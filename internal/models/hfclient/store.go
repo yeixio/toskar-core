@@ -1,6 +1,7 @@
 package hfclient
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -32,8 +33,9 @@ const sizeLookups = 6
 
 type storeRepo struct {
 	hfModel
-	Likes     int       `json:"likes"`
-	CreatedAt time.Time `json:"createdAt"`
+	Likes         int       `json:"likes"`
+	TrendingScore float64   `json:"trendingScore"`
+	CreatedAt     time.Time `json:"createdAt"`
 	// Gated is false, or "auto" or "manual" for a model that needs asking.
 	Gated any `json:"gated"`
 }
@@ -48,15 +50,64 @@ func (c *Client) Listing(ctx context.Context, sort, search string, limit int) ([
 	if cached, ok := c.StoreCache.Get(key); ok {
 		return cached, nil
 	}
+	// A model that sees pictures is listed as image-text-to-text, not
+	// text-generation, and most new chat models do: Qwen4 was missing from
+	// every shelf. Both lists are read and merged by the same sort.
+	var raw []storeRepo
+	seen := map[string]bool{}
+	for _, pipeline := range storePipelines {
+		list, err := c.listRepos(ctx, pipeline, sort, search, limit*4)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range list {
+			if !seen[r.ID] {
+				seen[r.ID] = true
+				raw = append(raw, r)
+			}
+		}
+	}
+	slices.SortStableFunc(raw, func(a, b storeRepo) int { return cmp.Compare(b.sortKey(sort), a.sortKey(sort)) })
+	var out []contracts.StoreModel
+	for _, r := range raw {
+		if m, ok := storeModel(r); ok {
+			out = append(out, m)
+		}
+		if len(out) == limit {
+			break
+		}
+	}
+	c.withSizes(ctx, out)
+	c.StoreCache.Put(key, out)
+	return out, nil
+}
+
+// storePipelines are the Hugging Face tasks a chat model is listed under.
+var storePipelines = []string{"text-generation", "image-text-to-text"}
+
+// sortKey is the repository's value for a Hugging Face sort.
+func (r storeRepo) sortKey(sort string) float64 {
+	switch sort {
+	case "likes":
+		return float64(r.Likes)
+	case "createdAt":
+		return float64(r.CreatedAt.Unix())
+	default:
+		return r.TrendingScore
+	}
+}
+
+// listRepos reads one Hugging Face listing of GGUF repositories.
+func (c *Client) listRepos(ctx context.Context, pipeline, sort, search string, limit int) ([]storeRepo, error) {
 	u, _ := url.Parse(c.BaseURL + "/models")
 	vals := u.Query()
 	vals.Set("filter", "gguf")
-	vals.Set("pipeline_tag", "text-generation")
+	vals.Set("pipeline_tag", pipeline)
 	vals.Set("sort", sort)
 	vals.Set("direction", "-1")
 	vals.Set("full", "true")
 	// Many are left out, so ask for more than a shelf holds.
-	vals.Set("limit", fmt.Sprint(limit*4))
+	vals.Set("limit", fmt.Sprint(limit))
 	if search != "" {
 		vals.Set("search", search)
 	}
@@ -79,18 +130,7 @@ func (c *Client) Listing(ctx context.Context, sort, search string, limit int) ([
 	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
 		return nil, err
 	}
-	var out []contracts.StoreModel
-	for _, r := range raw {
-		if m, ok := storeModel(r); ok {
-			out = append(out, m)
-		}
-		if len(out) == limit {
-			break
-		}
-	}
-	c.withSizes(ctx, out)
-	c.StoreCache.Put(key, out)
-	return out, nil
+	return raw, nil
 }
 
 // storeModel is a repository as the store shows it, if the store shows it: not

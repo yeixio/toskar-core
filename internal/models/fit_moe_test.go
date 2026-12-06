@@ -150,3 +150,27 @@ func TestSplitModelsHaveNoGuessedSpeed(t *testing.T) {
 		t.Errorf("7B without a card: no estimate")
 	}
 }
+
+// Qwen4's n-gram table is read from disk as it's needed, not held in
+// memory, so it counts toward the download but not the fit.
+func TestLazyBytesLeaveTheFit(t *testing.T) {
+	c, err := NewCatalogEmbedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, ok := c.Get("qwen4-35b-a3b-q4")
+	if !ok {
+		t.Fatal("qwen4-35b-a3b-q4 isn't in the catalog")
+	}
+	if q.LazyBytes == 0 || q.LazyBytes >= q.SizeBytes {
+		t.Fatalf("lazy %d of %d bytes", q.LazyBytes, q.SizeBytes)
+	}
+	all := q
+	all.LazyBytes = 0
+	mac := apple(gib(64), gib(48))
+	opts := FitOptions{ContextTokens: 32768}
+	lazy, held := ClassifyFit(q, mac, "", "", opts), ClassifyFit(all, mac, "", "", opts)
+	if got := held.RuntimeMemoryLowBytes - lazy.RuntimeMemoryLowBytes; got != q.LazyBytes {
+		t.Errorf("the table took %d bytes off the fit, want %d", got, q.LazyBytes)
+	}
+}

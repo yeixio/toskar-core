@@ -504,6 +504,9 @@ func hasBackend(hw contracts.HardwareInventory, name string) bool {
 
 func weightBytes(e CatalogEntry) (uint64, bool) {
 	if e.SizeBytes > 0 {
+		if e.LazyBytes > 0 && e.LazyBytes < e.SizeBytes {
+			return e.SizeBytes - e.LazyBytes, false
+		}
 		return e.SizeBytes, false
 	}
 	billions := parameterBillions(e.Parameters)
