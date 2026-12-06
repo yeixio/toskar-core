@@ -425,6 +425,7 @@
     "likes": "Likes on Hugging Face",
     "downloads": "Downloads on Hugging Face",
     "installFailed": "That model couldn't be installed. Try again, or choose another.",
+    "uncensoredHint": "Safeguards removed: it answers what the original would refuse.",
     "shelves": {
       "picks": {
         "title": "Recommended",
@@ -454,6 +455,10 @@
         "title": "Sees pictures",
         "hint": "Models that can read images and screenshots."
       },
+      "uncensored": {
+        "title": "Uncensored",
+        "hint": "Re-uploads with their safeguards removed. They answer what the original would refuse."
+      },
       "small": {
         "title": "Small and fast",
         "hint": "3 GB or less, for quick answers."
@@ -474,7 +479,8 @@
       "coding": "Code",
       "vision": "Sees pictures",
       "reasoning": "Reasoning",
-      "general": "Everyday"
+      "general": "Everyday",
+      "uncensored": "Uncensored"
     },
     "details": {
       "fit": "On this computer",

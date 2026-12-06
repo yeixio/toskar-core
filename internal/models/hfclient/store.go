@@ -24,9 +24,10 @@ var StoreCachePolicy = cache.Policy{
 	TTL: time.Hour, Invalidation: "age", Scope: "this computer", Privacy: cache.Public, MaxEntries: 16,
 }
 
-// notForTheStore are names the store's shelves leave out: re-uploads with their
-// safeguards removed. Search can still find them.
-var notForTheStore = regexp.MustCompile(`(?i)uncensored|abliterated|heretic|nsfw|erotic|roleplay`)
+// uncensored are names of re-uploads with their safeguards removed. They're
+// on the shelves like any other, tagged "uncensored" so each card says so
+// and they have a shelf of their own.
+var uncensored = regexp.MustCompile(`(?i)uncensored|abliterated|obliterated|heretic|nsfw|erotic|roleplay`)
 
 // sizeLookups is how many repositories' file sizes are read at once.
 const sizeLookups = 6
@@ -134,15 +135,18 @@ func (c *Client) listRepos(ctx context.Context, pipeline, sort, search string, l
 }
 
 // storeModel is a repository as the store shows it, if the store shows it: not
-// gated, not an unsafe re-upload, and with a file in a standard size that this
+// gated, and with a file in a standard size that this
 // build can run, since a shelf shouldn't offer what may not load.
 func storeModel(r storeRepo) (contracts.StoreModel, bool) {
 	if gated, isBool := r.Gated.(bool); r.Gated != nil && (!isBool || gated) {
 		return contracts.StoreModel{}, false
 	}
 	b := mapRepo(r.hfModel)
-	if b.SourceURL == "" || notForTheStore.MatchString(b.RepoID) || notForTheStore.MatchString(strings.Join(r.Tags, " ")) {
+	if b.SourceURL == "" {
 		return contracts.StoreModel{}, false
+	}
+	if uncensored.MatchString(b.RepoID) || uncensored.MatchString(strings.Join(r.Tags, " ")) {
+		b.Tags = append(slices.Clone(b.Tags), "uncensored")
 	}
 	if !slices.Contains(preferredQuants, strings.ToLower(b.Variant)) || strings.Contains(strings.ToLower(b.Filename), "gsq") {
 		return contracts.StoreModel{}, false

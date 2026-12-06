@@ -433,6 +433,7 @@
     "likes": "Curtidas no Hugging Face",
     "downloads": "Downloads no Hugging Face",
     "installFailed": "Não foi possível instalar esse modelo. Tente de novo ou escolha outro.",
+    "uncensoredHint": "Proteções removidas: responde ao que o original recusaria.",
     "shelves": {
       "picks": {
         "title": "Recomendados",
@@ -462,6 +463,10 @@
         "title": "Veem imagens",
         "hint": "Modelos que leem imagens e capturas de tela."
       },
+      "uncensored": {
+        "title": "Sem censura",
+        "hint": "Versões republicadas sem as proteções. Respondem ao que o original recusaria."
+      },
       "small": {
         "title": "Pequenos e rápidos",
         "hint": "3 GB ou menos, para respostas rápidas."
@@ -482,7 +487,8 @@
       "coding": "Código",
       "vision": "Vê imagens",
       "reasoning": "Raciocínio",
-      "general": "Dia a dia"
+      "general": "Dia a dia",
+      "uncensored": "Sem censura"
     },
     "details": {
       "fit": "Neste computador",

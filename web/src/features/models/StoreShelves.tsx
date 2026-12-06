@@ -22,7 +22,7 @@ function inCategory(m: StoreModel, category: Category): boolean {
 }
 
 /** Shelves in the order they're shown; one this build doesn't know is left out. */
-const SHELF_ORDER = ['picks', 'popular', 'top_rated', 'new', 'everyday', 'code', 'sees', 'small', 'tested']
+const SHELF_ORDER = ['picks', 'popular', 'top_rated', 'new', 'everyday', 'code', 'sees', 'uncensored', 'small', 'tested']
 
 function compact(value: number): string {
   return formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
@@ -317,6 +317,11 @@ function StoreCard({
             {t(`store.purpose.${tag}`)}
           </span>
         ))}
+        {(model.tags ?? []).includes('uncensored') ? (
+          <span className="status-chip bg-warning/15 text-warning" title={t('store.uncensoredHint')}>
+            {t('store.purpose.uncensored')}
+          </span>
+        ) : null}
         {model.catalog_id ? <span className="status-chip bg-success/10 text-success">{t('store.tested')}</span> : null}
         <LicenseChip model={model} />
       </p>

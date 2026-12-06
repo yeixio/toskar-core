@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -46,7 +47,8 @@ func TestListingForTheStore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 1 {
+	// Locked, Odd and Raw can't be installed; Uncensored is listed, and says so.
+	if len(got) != 2 || got[1].RepoID != "org/Good-Uncensored-GGUF" || !slices.Contains(got[1].Tags, "uncensored") || slices.Contains(got[0].Tags, "uncensored") {
 		t.Fatalf("got %+v", got)
 	}
 	m := got[0]

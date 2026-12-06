@@ -433,6 +433,7 @@
     "likes": "Mi piace su Hugging Face",
     "downloads": "Download su Hugging Face",
     "installFailed": "Non è stato possibile installare il modello. Riprova o scegline un altro.",
+    "uncensoredHint": "Protezioni rimosse: risponde a ciò che l'originale rifiuterebbe.",
     "shelves": {
       "picks": {
         "title": "Consigliati",
@@ -462,6 +463,10 @@
         "title": "Vede le immagini",
         "hint": "Modelli che leggono immagini e screenshot."
       },
+      "uncensored": {
+        "title": "Senza censura",
+        "hint": "Versioni ricaricate senza le protezioni. Rispondono a ciò che l'originale rifiuterebbe."
+      },
       "small": {
         "title": "Piccoli e veloci",
         "hint": "3 GB o meno, per risposte rapide."
@@ -482,7 +487,8 @@
       "coding": "Codice",
       "vision": "Vede le immagini",
       "reasoning": "Ragionamento",
-      "general": "Ogni giorno"
+      "general": "Ogni giorno",
+      "uncensored": "Senza censura"
     },
     "details": {
       "fit": "Su questo computer",
