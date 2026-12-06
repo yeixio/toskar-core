@@ -433,6 +433,7 @@
     "likes": "J'aime sur Hugging Face",
     "downloads": "Téléchargements sur Hugging Face",
     "installFailed": "Impossible d'installer ce modèle. Réessayez ou choisissez-en un autre.",
+    "uncensoredHint": "Garde-fous retirés : il répond à ce que l'original refuserait.",
     "shelves": {
       "picks": {
         "title": "Recommandés",
@@ -462,6 +463,10 @@
         "title": "Voit les images",
         "hint": "Des modèles qui lisent les images et les captures d'écran."
       },
+      "uncensored": {
+        "title": "Non censuré",
+        "hint": "Versions republiées sans leurs garde-fous. Elles répondent à ce que l'original refuserait."
+      },
       "small": {
         "title": "Petits et rapides",
         "hint": "3 Go ou moins, pour des réponses rapides."
@@ -482,7 +487,8 @@
       "coding": "Code",
       "vision": "Voit les images",
       "reasoning": "Raisonnement",
-      "general": "Quotidien"
+      "general": "Quotidien",
+      "uncensored": "Non censuré"
     },
     "details": {
       "fit": "Sur cet ordinateur",

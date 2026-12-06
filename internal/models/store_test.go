@@ -159,3 +159,24 @@ func TestStoreDropsLookAlikesAndParts(t *testing.T) {
 		t.Fatalf("everyday: got %v, want %v", got, want)
 	}
 }
+
+// Models with their safeguards removed aren't hidden: they're on the
+// shelves, with one of their own, but never a recommendation.
+func TestStoreShowsUncensoredModels(t *testing.T) {
+	hw := contracts.HardwareInventory{Memory: contracts.MemoryInfo{TotalBytes: 16_000_000_000, AvailableBytes: 12_000_000_000}}
+	now := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	listings := StoreListings{Trending: []contracts.StoreModel{
+		storeItem("org/Open-Abliterated", 2_000_000_000, 900, 24*time.Hour, "general", "uncensored"),
+		storeItem("org/Plain", 2_000_000_000, 100, 24*time.Hour, "general"),
+	}}
+	shelves := StoreShelves(listings, nil, nil, "", hw, FitOptions{}, now)
+	if got := shelfOf(shelves, "uncensored"); len(got) != 1 || got[0] != "org/Open-Abliterated" {
+		t.Errorf("uncensored shelf %v", got)
+	}
+	if got := shelfOf(shelves, "picks"); len(got) != 1 || got[0] != "org/Plain" {
+		t.Errorf("picks %v", got)
+	}
+	if got := shelfOf(shelves, "popular"); !strings.Contains(strings.Join(got, " "), "org/Open-Abliterated") {
+		t.Errorf("popular %v", got)
+	}
+}

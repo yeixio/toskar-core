@@ -417,6 +417,7 @@
     "likes": "Hugging Face 点赞",
     "downloads": "Hugging Face 下载量",
     "installFailed": "无法安装该模型。请重试,或选择其他模型。",
+    "uncensoredHint": "安全防护已移除：会回答原模型会拒绝的问题。",
     "shelves": {
       "picks": {
         "title": "推荐",
@@ -446,6 +447,10 @@
         "title": "能看图片",
         "hint": "能读取图片和截图的模型。"
       },
+      "uncensored": {
+        "title": "无审查",
+        "hint": "移除了安全防护后重新上传的模型。会回答原模型会拒绝的问题。"
+      },
       "small": {
         "title": "小而快",
         "hint": "不超过 3 GB,回答迅速。"
@@ -466,7 +471,8 @@
       "coding": "代码",
       "vision": "能看图片",
       "reasoning": "推理",
-      "general": "日常"
+      "general": "日常",
+      "uncensored": "无审查"
     },
     "details": {
       "fit": "在此电脑上",

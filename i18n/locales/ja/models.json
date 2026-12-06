@@ -417,6 +417,7 @@
     "likes": "Hugging Face のいいね",
     "downloads": "Hugging Face のダウンロード数",
     "installFailed": "このモデルをインストールできませんでした。もう一度試すか、別のモデルを選んでください。",
+    "uncensoredHint": "安全対策が取り除かれています。元のモデルが断る質問にも答えます。",
     "shelves": {
       "picks": {
         "title": "おすすめ",
@@ -446,6 +447,10 @@
         "title": "画像を理解",
         "hint": "画像やスクリーンショットを読めるモデル。"
       },
+      "uncensored": {
+        "title": "無検閲",
+        "hint": "安全対策を取り除いて再アップロードされたモデルです。元のモデルが断る質問にも答えます。"
+      },
       "small": {
         "title": "小さくて速い",
         "hint": "3 GB 以下で、すばやく回答。"
@@ -466,7 +471,8 @@
       "coding": "コード",
       "vision": "画像を理解",
       "reasoning": "推論",
-      "general": "普段使い"
+      "general": "普段使い",
+      "uncensored": "無検閲"
     },
     "details": {
       "fit": "このコンピューターでは",

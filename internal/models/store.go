@@ -118,6 +118,8 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 	slices.SortStableFunc(everyday, byLikes)
 	sees := filterStore(everything, func(m contracts.StoreModel) bool { return slices.Contains(m.Tags, "vision") })
 	slices.SortStableFunc(sees, byLikes)
+	unsafe := filterStore(everything, func(m contracts.StoreModel) bool { return slices.Contains(m.Tags, "uncensored") })
+	slices.SortStableFunc(unsafe, byLikes)
 	small := filterStore(everything, func(m contracts.StoreModel) bool { return m.SizeBytes > 0 && m.SizeBytes <= smallSize })
 	slices.SortStableFunc(small, byLikes)
 
@@ -134,6 +136,7 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 		{ID: "everyday", Models: everyday},
 		{ID: "code", Models: slices.Concat(finishes, rankedCode, testedCode)},
 		{ID: "sees", Models: sees},
+		{ID: "uncensored", Models: unsafe},
 		{ID: "small", Models: small},
 		{ID: "tested", Models: testedList},
 	}
@@ -159,6 +162,10 @@ func storePicks(tested, trending []contracts.StoreModel, bestOverall string) []c
 	for _, m := range trending {
 		if len(picks) == picksSize {
 			break
+		}
+		// A safe choice first: no model with its safeguards removed.
+		if slices.Contains(m.Tags, "uncensored") {
+			continue
 		}
 		if m.Fit != nil && (m.Fit.Label == contracts.FitExcellent || m.Fit.Label == contracts.FitGood) {
 			picks = append(picks, m)

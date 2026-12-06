@@ -433,6 +433,7 @@
     "likes": "Me gusta en Hugging Face",
     "downloads": "Descargas en Hugging Face",
     "installFailed": "No se pudo instalar ese modelo. Inténtalo de nuevo o elige otro.",
+    "uncensoredHint": "Salvaguardas eliminadas: responde lo que el original rechazaría.",
     "shelves": {
       "picks": {
         "title": "Recomendados",
@@ -462,6 +463,10 @@
         "title": "Ven imágenes",
         "hint": "Modelos que leen imágenes y capturas de pantalla."
       },
+      "uncensored": {
+        "title": "Sin censura",
+        "hint": "Versiones resubidas sin sus salvaguardas. Responden lo que el original rechazaría."
+      },
       "small": {
         "title": "Pequeños y rápidos",
         "hint": "3 GB o menos, para respuestas rápidas."
@@ -482,7 +487,8 @@
       "coding": "Código",
       "vision": "Ve imágenes",
       "reasoning": "Razonamiento",
-      "general": "Cada día"
+      "general": "Cada día",
+      "uncensored": "Sin censura"
     },
     "details": {
       "fit": "En este equipo",
