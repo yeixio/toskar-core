@@ -17,12 +17,16 @@ type CatalogEntry struct {
 	// each token, such as 3.6B of gpt-oss-20b's 21B (#1140). Its cache and
 	// its speed follow these: each token reads only the experts it picks.
 	// Empty is a dense model, which uses all of Parameters.
-	ActiveParameters  string                      `json:"active_parameters,omitempty"`
-	SizeBytes         uint64                      `json:"size_bytes,omitempty"`
-	MemoryNeededBytes uint64                      `json:"memory_needed_bytes,omitempty"`
-	Context           int                         `json:"context,omitempty"`
-	Capabilities      contracts.ModelCapabilities `json:"capabilities"`
-	Source            contracts.ModelSource       `json:"source"`
+	ActiveParameters  string `json:"active_parameters,omitempty"`
+	SizeBytes         uint64 `json:"size_bytes,omitempty"`
+	MemoryNeededBytes uint64 `json:"memory_needed_bytes,omitempty"`
+	// LazyBytes is the part of the file llama.cpp reads from disk as it
+	// needs it instead of holding in memory, such as Qwen4's n-gram table
+	// (per_layer_token_embd). It counts toward the download, not the fit.
+	LazyBytes    uint64                      `json:"lazy_bytes,omitempty"`
+	Context      int                         `json:"context,omitempty"`
+	Capabilities contracts.ModelCapabilities `json:"capabilities"`
+	Source       contracts.ModelSource       `json:"source"`
 	// NoSystemRole marks a model whose chat template has no system role,
 	// such as Gemma's: Toskar's instructions go in the first user message,
 	// marked as instructions, instead of a system message.

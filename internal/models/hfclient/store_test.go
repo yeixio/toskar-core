@@ -53,7 +53,8 @@ func TestListingForTheStore(t *testing.T) {
 	if m.RepoID != "org/Good-GGUF" || m.Likes != 50 || m.License != "apache-2.0" || m.SizeBytes != 2_000_000_000 || m.DetailsURL != "https://huggingface.co/org/Good-GGUF" || m.CreatedAt.IsZero() {
 		t.Fatalf("%+v", m)
 	}
-	if _, err := c.Listing(context.Background(), "trendingScore", "", 8); err != nil || calls != 1 {
+	// One read for each of the two tasks a chat model is listed under.
+	if _, err := c.Listing(context.Background(), "trendingScore", "", 8); err != nil || calls != 2 {
 		t.Fatalf("not kept: %d calls, %v", calls, err)
 	}
 }
@@ -86,5 +87,45 @@ func TestListingPicksTheModelFile(t *testing.T) {
 	got, err := c.Listing(context.Background(), "likes", "", 8)
 	if err != nil || len(got) != 1 || got[0].Filename != "Bolt-UD-Q4_K_XL.gguf" || got[0].SizeBytes != 5_000_000_000 {
 		t.Fatalf("%+v %v", got, err)
+	}
+}
+
+// A chat model that sees pictures is listed as image-text-to-text, as Qwen4
+// is. The store reads both lists and ranks them together.
+func TestListingHasModelsThatSeePictures(t *testing.T) {
+	var pipelines []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/tree/") {
+			_ = json.NewEncoder(w).Encode([]map[string]any{})
+			return
+		}
+		pipeline := r.URL.Query().Get("pipeline_tag")
+		pipelines = append(pipelines, pipeline)
+		repo := func(id string, score float64) map[string]any {
+			name := strings.TrimPrefix(id, "org/")
+			return map[string]any{"id": id, "trendingScore": score, "siblings": []map[string]any{{"rfilename": name + "-Q4_K_M.gguf"}}}
+		}
+		switch pipeline {
+		case "text-generation":
+			_ = json.NewEncoder(w).Encode([]map[string]any{repo("org/Text", 300), repo("org/Older", 10)})
+		case "image-text-to-text":
+			_ = json.NewEncoder(w).Encode([]map[string]any{repo("org/Qwen4", 1800), repo("org/Text", 300)})
+		default:
+			t.Errorf("pipeline %q", pipeline)
+		}
+	}))
+	defer srv.Close()
+	c := hfclient.New()
+	c.BaseURL = srv.URL
+	got, err := c.Listing(context.Background(), "trendingScore", "", 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, m := range got {
+		ids = append(ids, m.RepoID)
+	}
+	if strings.Join(ids, " ") != "org/Qwen4 org/Text org/Older" {
+		t.Fatalf("got %v from %v", ids, pipelines)
 	}
 }

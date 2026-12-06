@@ -1717,6 +1717,200 @@
       ],
       "generation": "3.6",
       "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0", "commercial": "yes" }
+    },
+    {
+      "id": "qwen4-35b-a3b-q4",
+      "display_name": "Qwen 4 35B-A3B",
+      "summary": "Qwen's newest mixture of experts: fast for its size, since each word uses 3B of its 35B parameters, with a window of a million tokens. Sees pictures too.",
+      "family": "qwen",
+      "variant": "Q4_K_M",
+      "parameters": "35B",
+      "active_parameters": "3B",
+      "size_bytes": 37308182816,
+      "lazy_bytes": 14080315392,
+      "memory_needed_bytes": 27000000000,
+      "context": 1048576,
+      "thinking": "when_asked",
+      "full_attention_interval": 4,
+      "capabilities": {
+        "tool_calling": true,
+        "vision": true,
+        "coding": true
+      },
+      "source": {
+        "url": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF/resolve/beca70cfdea28322e3ed11e224848936fb0ccfc6/Qwen4-35B-A3B-Q4_K_M.gguf",
+        "sha256": "e460b427a02773d2efb8f7c267460763333991ef46fb7e6db632894f7a2da3e7",
+        "format": "gguf"
+      },
+      "projector": {
+        "url": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF/resolve/beca70cfdea28322e3ed11e224848936fb0ccfc6/mmproj-Qwen4-35B-A3B-bf16.gguf",
+        "sha256": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+        "size_bytes": 902822112
+      },
+      "purpose": [
+        "coding",
+        "assistant",
+        "general",
+        "research"
+      ],
+      "tags": [
+        "general",
+        "vision",
+        "coding"
+      ],
+      "primary_category": "chat_coding",
+      "categories": [
+        "chat_coding",
+        "vision"
+      ],
+      "tasks": [
+        "conversation",
+        "code_generation",
+        "code_editing",
+        "tool_use",
+        "image_understanding"
+      ],
+      "input_modalities": [
+        "text",
+        "code",
+        "image"
+      ],
+      "output_modalities": [
+        "text",
+        "code"
+      ],
+      "runtime": [
+        "llamacpp"
+      ],
+      "recommended_roles": [
+        "assistant",
+        "coordinator",
+        "reviewer"
+      ],
+      "languages": [
+        {
+          "language": "en",
+          "level": "excellent",
+          "confidence": "high",
+          "sources": [
+            "model_card"
+          ]
+        },
+        {
+          "language": "zh-Hans",
+          "level": "excellent",
+          "confidence": "high",
+          "sources": [
+            "model_card"
+          ]
+        },
+        {
+          "language": "fr",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "es",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "pt",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "de",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "it",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "ru",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "ja",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "ko",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "vi",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "th",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        },
+        {
+          "language": "ar",
+          "level": "good",
+          "confidence": "medium",
+          "sources": [
+            "model_card",
+            "maintainer"
+          ]
+        }
+      ],
+      "generation": "4",
+      "license": {
+        "id": "apache-2.0",
+        "name": "Apache 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "commercial": "yes"
+      }
     }
   ]
 }
