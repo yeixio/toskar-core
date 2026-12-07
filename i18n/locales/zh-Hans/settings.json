@@ -482,6 +482,28 @@
       "cancel": "取消",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "它的声音目前未在这里安装，所以由 {{voice}} 代为朗读。"
+    },
+    "phrases": {
+      "title": "Toskar 查找时说的话",
+      "hint": "当回答需要等待某件事，比如网页搜索或你的日历时，Toskar 会说几句相应的话，比如“我查一下。”。只是在思考时，只播放思考音。可以为每种情况添加你自己的话，每行一句，或只用你自己的。仅对你生效，并在 Toskar 用{{language}}回答时说。",
+      "kind": "当 Toskar 正在",
+      "kinds": {
+        "web": "搜索网页",
+        "files": "读取你的文件",
+        "data": "查看数据和笔记",
+        "calendar": "查看你的日历",
+        "home": "使用家里的设备和摄像头",
+        "messages": "读写邮件",
+        "code": "处理代码",
+        "media": "制作图片、视频或声音",
+        "other": "使用其他工具",
+        "still": "过了一会儿还在处理"
+      },
+      "placeholder": "每行一句，例如：我去翻一翻。",
+      "replace": "只用我的话",
+      "replaceHint": "留空的类型继续使用 Toskar 自己的。",
+      "save": "保存",
+      "saved": "已保存。"
     }
   },
   "sections": {
