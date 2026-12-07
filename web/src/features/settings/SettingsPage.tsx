@@ -280,6 +280,9 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
   const profiles = profilesQuery.data ?? []
 
   const patch = (body: SettingsPatch) => patchMutation.mutate(body)
+  // The household's languages as ticked, kept while only one is: it takes
+  // two to choose among (#1494).
+  const [pickedAmong, setPickedAmong] = useState<string[] | null>(null)
   // Nothing saves until the settings are read, so a failed read can't
   // overwrite them with defaults (#217).
   const busy = patchMutation.isPending || !settings
@@ -596,6 +599,32 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                     ))}
                   </select>
                 </label>
+                {!settings.voice_language && (
+                  <fieldset className="text-sm" disabled={busy}>
+                    <legend className="font-medium text-ink">{t('voice.languagesAmong')}</legend>
+                    <span className="mt-1 block text-ink-muted">{t('voice.languagesAmongHint')}</span>
+                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+                      {byLanguageName(hearingLanguages).map((code) => {
+                        const among = pickedAmong ?? (settings.voice_languages ?? '').split(',').filter(Boolean)
+                        return (
+                          <label key={code} className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={among.includes(code)}
+                              onChange={(e) => {
+                                const next = e.target.checked ? [...among, code] : among.filter((c) => c !== code)
+                                // One language alone is "Language voice hears"; it takes two to choose among.
+                                patch({ voice_languages: next.length >= 2 ? next.join(',') : '' })
+                                setPickedAmong(next)
+                              }}
+                            />
+                            <span>{languageName(code)}</span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                  </fieldset>
+                )}
                 <div className="flex items-start justify-between gap-4 border-t border-line pt-3">
                   <div>
                     <span className="block text-sm font-medium text-ink">{t('voice.smartTurn')}</span>

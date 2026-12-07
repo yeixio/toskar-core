@@ -59,6 +59,7 @@ var settingsPatchKeys = map[string]bool{
 	"voice_hearing":              true,
 	"voice_smart_turn":           true,
 	"voice_language":             true,
+	"voice_languages":            true,
 	"web_ui_enabled":             true,
 }
 

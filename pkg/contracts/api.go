@@ -1634,6 +1634,10 @@ type SettingsView struct {
 	// as de, for a household that always speaks it; "" detects each turn's
 	// (#1405, contract 1.123).
 	VoiceLanguage string `json:"voice_language"`
+	// VoiceLanguages is the languages a household speaks, such as "en,es":
+	// voice detects each turn's language among them only; "" detects any
+	// (#1494, contract 1.142).
+	VoiceLanguages string `json:"voice_languages"`
 	// ModelStorageLimitGB is 0 for unlimited.
 	ModelStorageLimitGB int  `json:"model_storage_limit_gb"`
 	SaveChatHistory     bool `json:"save_chat_history"`

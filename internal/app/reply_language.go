@@ -23,6 +23,11 @@ import (
 // the assistant language setting: "" or "account" keeps the setting, "app"
 // the App language, "auto" the request's language, or a language tag.
 func (a *App) replyLanguage(ctx context.Context, conversationID, message, response string) replylang.Decision {
+	return replylang.Resolve(a.replyInput(ctx, conversationID, message, response))
+}
+
+// replyInput is what replyLanguage decides from.
+func (a *App) replyInput(ctx context.Context, conversationID, message, response string) replylang.Input {
 	// The language the message was spoken in, in voice chat or at the door (#1322).
 	in := replylang.Input{Mode: replylang.ModeAuto, Message: message, System: systemLanguage(), Spoken: voice.HeardLanguage(ctx), Voice: heardTurn(ctx)}
 	if a.Settings != nil {
@@ -53,7 +58,7 @@ func (a *App) replyLanguage(ctx context.Context, conversationID, message, respon
 			}
 		}
 	}
-	return replylang.Resolve(in)
+	return in
 }
 
 // heardTurn is a turn the person said aloud: in voice mode, or asked by
