@@ -85,6 +85,7 @@ var outboundHosts = map[string]string{
 	// XML namespaces and local names, not addresses.
 	"schemas.openxmlformats.org": "",
 	"schemas.xmlsoap.org":        "",
+	"www.w3.org":                 "",
 	"wails.localhost":            "",
 }
 
