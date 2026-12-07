@@ -1957,19 +1957,48 @@ func (e *chatExecEnv) modelForRole(role string) string {
 // TurnInstructions returns trusted instructions for this turn: a specialized
 // AI's system instructions. The simple orchestrator places them ahead of its
 // own system prompt.
-// nowLine tells the model the date and time where the person is, such as
-// "Friday, October 2, 2026, 6:42 PM AKDT (UTC-08:00, America/Juneau)".
+// nowLine tells the model the date where the person is, and their time
+// zone, such as "Friday, October 2, 2026 (AKDT, UTC-08:00, America/Juneau)".
+// It's in the system prompt, which comes before the whole chat, so it
+// changes only once a day: with the minute in it, about 1 turn in 9 read
+// the whole chat again instead of reusing the model server's cache
+// (#1524). The time is in timeNote, next to the question.
 func nowLine(now time.Time, loc *time.Location) string {
+	t := clockAt(now, loc)
+	return "The current date for the user: " + t.Format("Monday, January 2, 2006") + " (" + zoneOf(t, loc) +
+		"). The time is given with their message. Use them for anything relative to now, such as \"today\", \"this Friday\", or \"in 3 hours\"."
+}
+
+// timeNote is the time where the person is, such as "5:42 PM AKDT",
+// sent with their message, after everything the model server keeps.
+func timeNote(now time.Time, loc *time.Location) string {
+	t := clockAt(now, loc)
+	return "(Current time for the user: " + t.Format("3:04 PM MST") + ", " + t.Format("Monday") + ".)"
+}
+
+func clockAt(now time.Time, loc *time.Location) time.Time {
 	if now.IsZero() {
 		now = time.Now()
 	}
-	t := now.In(loc)
-	zone := t.Format("MST (UTC-07:00")
+	return now.In(loc)
+}
+
+func zoneOf(t time.Time, loc *time.Location) string {
+	zone := t.Format("MST, UTC-07:00")
 	if name := loc.String(); name != "" && name != "Local" && name != "UTC" {
 		zone += ", " + name
 	}
-	return "The current date and time for the user: " + t.Format("Monday, January 2, 2006, 3:04 PM ") + zone +
-		"). Use it for anything relative to now, such as \"today\", \"this Friday\", or \"in 3 hours\"."
+	return zone
+}
+
+// TimeNote is the time where the person is, for the orchestrator to send
+// with their message (#1524).
+func (e *chatExecEnv) TimeNote(ctx context.Context) string {
+	tctx := e.ctx
+	if tctx == nil {
+		tctx = ctx
+	}
+	return timeNote(e.startedAt, locale.TimeZone(tctx))
 }
 
 func (e *chatExecEnv) TurnInstructions(ctx context.Context, prompt string) string {
@@ -2052,10 +2081,10 @@ func (e *chatExecEnv) TurnInstructions(ctx context.Context, prompt string) strin
 		parts = append(parts, location)
 	}
 	// The model has no clock: "this Friday" or "in 3 hours" needs the date
-	// and time where the person is. It goes last because it changes every
-	// minute: what comes before it stays the same from turn to turn, so the
-	// model server reuses its work on it instead of reading it all again,
-	// which a live voice turn feels (#795).
+	// and time where the person is. The date goes last because it changes
+	// each day; the minute goes with the question, so the system prompt
+	// stays the same from turn to turn and the model server reuses its work
+	// on the whole chat, which a live voice turn feels (#795, #1524).
 	parts = append(parts, nowLine(e.startedAt, locale.TimeZone(tctx)))
 	return strings.Join(parts, "\n\n")
 }
