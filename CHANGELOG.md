@@ -8,6 +8,65 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.16.0] - 2026-12-07
+
+### Added
+
+- Your own voice mode avatar: upload an SVG under Settings › Voice, starting from the template there. Parts named body, eye-left, eye-right and mouth breathe, blink and talk like the built-in characters. Toskar cleans each picture before keeping it, and an Admin can turn uploads off for Members.
+- Your own thinking sound: under Settings › Voice, upload a short WAV, MP3,
+  M4A or OGG file to play instead of the bubbles while Toskar thinks. Toskar
+  trims it to 1.5 seconds and makes it soft, and the door plays it for your
+  automations too (#1484).
+- Qwen 4 35B-A3B in the model store: Qwen's newest mixture of experts, with a
+  million-token window, that also sees pictures.
+- Your own phrases in voice chat: under Settings › Voice, add what Toskar
+  says while it looks something up, for each kind of tool, or use only yours.
+
+### Changed
+
+- Your own avatar now shows on the car's screen too, breathing, looking
+  around and talking like the built-in characters.
+- One main model now answers everything in a chat on Auto, web look-ups, research, files and code included. Settings › Models & AI › Model lifecycle › Main model picks it; Advanced mode can still add a small model for quick questions or a coding model. A main chat model chosen in 1.15 carries over.
+- When a phone, watch or car asks for another model that won't fit beside the loaded main model, the main model answers instead of being pushed out of memory.
+- Admins can give each voice persona an avatar. Voice mode shows it to
+  people who picked that persona and haven't chosen an avatar of their own.
+- A notice a model wrote, such as an automation's result or a door visit's summary, now reaches email, ntfy and webhooks in Toskar's language when its owner reads another. Their own push notifications stay in theirs.
+- The model store no longer hides uncensored and abliterated models. They
+  have their own Uncensored shelf, and each card says its safeguards were
+  removed. Recommended never suggests one.
+- Voice chat's phrases while an answer waits now fit the tool, such as "Let
+  me check your calendar." or "Let me look that up.", from over a hundred in
+  English and dozens in each voice language, and none repeats until the
+  others are used. Plain thinking only plays the thinking bubbles, with no
+  "Umm, just a sec." (#1493)
+- Voice mode, CarPlay, and the watch no longer switch language on a short
+  or misheard turn. A longer turn in another language asks whether to
+  switch, and "speak Spanish" keeps the conversation in Spanish until
+  you ask for another language.
+- The Apple Watch and Wear OS apps read each answer aloud in the watch's own voice, through its speaker or connected headphones. Stop reading turns it off until Read aloud turns it on again.
+- Watches can talk with Toskar a turn at a time and hear the answer in the
+  computer's voice, in a smaller audio format made for the watch's link to
+  the phone.
+
+### Fixed
+
+- The phone app can load your own avatar and your own thinking sound.
+  Before, the computer turned the phone away.
+- Clearing an automation's history, or deleting its failed runs one at a
+  time, also clears its failure message, so it stops showing as failed or
+  needing attention (#1510).
+- Talking on the watch keeps each answer in the chat, so the next turn
+  follows on from it.
+- An automation's notice reaches shared destinations, such as ntfy and
+  email, in the install's language even when its words came out in
+  another one.
+- Members can pick their own voice persona again.
+- The store's Trending, Most liked and New shelves show new models that see
+  pictures, such as Qwen 4, which Hugging Face lists apart from text-only ones.
+- Answers start sooner in long chats and voice: the current time now goes
+  with your message instead of in the instructions, so the model server no
+  longer reads the whole chat again each time the minute changes (#1524).
+
 ## [1.15.3] - 2026-11-28
 
 ### Fixed
