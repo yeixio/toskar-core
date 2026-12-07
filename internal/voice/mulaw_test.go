@@ -44,4 +44,3 @@ func muLawDecode(u byte) int16 {
 	}
 	return int16(v)
 }
-
