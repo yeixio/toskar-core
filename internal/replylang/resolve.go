@@ -1,7 +1,9 @@
 package replylang
 
 import (
+	"regexp"
 	"strings"
+	"unicode"
 
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
@@ -49,6 +51,10 @@ type Input struct {
 	// was confident of it, such as es (#1322). A word or two said aloud,
 	// such as "¿Hola?", is too short to tell from its text.
 	Spoken string
+	// Voice is a turn spoken aloud in voice mode, on a watch or in a car,
+	// where a short turn is easily misheard (#1494): it never switches the
+	// language, and a longer one in another language is asked about first.
+	Voice bool
 	// Speakable, for an answer read aloud, says whether this computer has
 	// a voice for a language. A language it can't read is passed over for
 	// the next choice, and the decision says which it was (#1405); nil
@@ -68,6 +74,10 @@ type Decision struct {
 	Unspoken string
 	// Offer is what would add that voice, or "".
 	Offer string
+	// Asked is the language a spoken turn sounded like, when it differs
+	// from the person's usual one (#1494): the answer stays in Tag and
+	// asks whether to switch. A yes, or another turn in it, switches.
+	Asked string
 }
 
 // ValidMode reports a known assistant_language_mode; "" is the default.
@@ -113,6 +123,14 @@ func resolve(in Input) Decision {
 	if tag, ok := Requested(in.Message); ok {
 		return Decision{Tag: tag, Source: FromRequest}
 	}
+	// Said aloud, "speak Spanish" holds for the rest of the conversation,
+	// until another request (#1494).
+	if tag, ok := stickyRequest(in.History); ok && in.Voice {
+		return Decision{Tag: tag, Source: FromRequest}
+	}
+	if in.Voice && in.Mode != ModeLanguage && in.Mode != ModeApp {
+		return resolveSpoken(in)
+	}
 	switch in.Mode {
 	case ModeLanguage:
 		if tag := canonical(in.Setting); tag != "" {
@@ -141,6 +159,124 @@ func resolve(in Input) Decision {
 		return Decision{Tag: tag, Source: FromSystem}
 	}
 	return Decision{Tag: "en", Source: FromDefault}
+}
+
+// resolveSpoken decides a spoken turn in Auto (#1494). A short turn, such
+// as "ok" or "sí", never switches: it keeps the conversation's language, or
+// the person's. A longer one in another language is answered in the usual
+// one, which asks whether to switch; a yes to that, or a second such turn
+// straight after, switches.
+func resolveSpoken(in Input) Decision {
+	usual, pending := usualLanguage(in)
+	heard := ""
+	source := FromMessage
+	if long(in.Message) {
+		var ok bool
+		if heard, ok = Detect(in.Message); !ok {
+			heard, source = canonical(in.Spoken), FromSpeech
+		}
+	}
+	switch {
+	case heard != "" && (usual.Tag == "" || sameLanguage(heard, usual.Tag)):
+		return Decision{Tag: heard, Source: source}
+	case heard != "" && pending != "" && sameLanguage(heard, pending):
+		return Decision{Tag: heard, Source: source}
+	case heard != "":
+		usual.Asked = heard
+		return usual
+	case pending != "" && yes(in.Message):
+		return Decision{Tag: pending, Source: FromConversation}
+	case usual.Tag != "":
+		return usual
+	}
+	return Decision{Tag: "en", Source: FromDefault}
+}
+
+// usualLanguage is the person's language before this turn, from the App
+// language (or this computer's) and the conversation, oldest first: a
+// longer turn in another language is pending until a yes or a second such
+// turn makes it the usual one. pending is a switch the last turn asked
+// about, or "".
+func usualLanguage(in Input) (usual Decision, pending string) {
+	if tag := canonical(in.App); tag != "" && !pseudo(tag) {
+		usual = Decision{Tag: tag, Source: FromApp}
+	} else if tag := canonical(in.System); tag != "" {
+		usual = Decision{Tag: tag, Source: FromSystem}
+	}
+	for _, m := range in.History {
+		was := pending
+		pending = ""
+		tag, ok := Detect(m)
+		switch {
+		case was != "" && yes(m):
+			usual = Decision{Tag: was, Source: FromConversation}
+		case !ok:
+		case usual.Tag == "" || sameLanguage(tag, usual.Tag):
+			usual = Decision{Tag: tag, Source: FromConversation}
+		case !long(m):
+		case was != "" && sameLanguage(tag, was):
+			usual = Decision{Tag: tag, Source: FromConversation}
+		default:
+			pending = tag
+		}
+	}
+	return usual, pending
+}
+
+// stickyRequest is the language the conversation's latest request asked
+// for, such as "speak Spanish", or ok false. Asking for a translation is
+// a one-off and isn't kept.
+func stickyRequest(history []string) (string, bool) {
+	for i := len(history) - 1; i >= 0; i-- {
+		if oneOff.MatchString(history[i]) {
+			continue
+		}
+		if tag, ok := Requested(history[i]); ok {
+			return tag, true
+		}
+	}
+	return "", false
+}
+
+var oneOff = regexp.MustCompile(`(?i)translat|übersetz|tradu|翻訳|翻译|翻譯|번역`)
+
+// long is a turn with enough words to trust the language it was heard
+// in: five words, or ten letters in a language written without spaces.
+func long(text string) bool {
+	if len(strings.Fields(text)) >= 5 {
+		return true
+	}
+	letters := 0
+	for _, r := range text {
+		if unicode.IsLetter(r) {
+			letters++
+		}
+	}
+	return len(strings.Fields(text)) < 3 && letters >= 10
+}
+
+// yes is a short yes, in the languages of the app.
+func yes(text string) bool {
+	t := strings.ToLower(strings.Trim(strings.TrimSpace(text), ".!?¡¿,。！？ "))
+	for _, prefix := range []string{"no", "nein", "non", "nee", "não", "nie", "いいえ", "아니", "不"} {
+		if t == prefix || strings.HasPrefix(t, prefix+" ") || strings.HasPrefix(t, prefix+",") {
+			return false
+		}
+	}
+	for _, w := range strings.FieldsFunc(t, func(r rune) bool { return !unicode.IsLetter(r) }) {
+		switch w {
+		case "yes", "yeah", "yep", "sure", "please", "sí", "si", "claro", "ja", "jawohl", "gerne", "oui", "volontiers",
+			"sim", "certo", "tak", "evet", "da", "はい", "ええ", "네", "예", "응", "是", "是的", "好", "对", "對":
+			return true
+		}
+	}
+	return false
+}
+
+func sameLanguage(a, b string) bool {
+	ba, _ := language.Make(a).Base()
+	bb, _ := language.Make(b).Base()
+	return ba == bb
 }
 
 func canonical(tag string) string {
@@ -186,6 +322,12 @@ func (d Decision) Instruction() string {
 			line += " and that " + d.Offer + " would add a voice for it"
 		}
 		line += "."
+	}
+	if d.Asked != "" && d.Asked != d.Tag {
+		// The turn sounded like another language (#1494): don't switch on
+		// a guess, ask.
+		line += " The person's last words sounded like " + Name(d.Asked) + ", which may be a mishearing. Answer them in " + Name(d.Tag) +
+			", then ask in one short sentence, in " + Name(d.Tag) + ", whether they want to switch to " + Name(d.Asked) + "."
 	}
 	return line
 }

@@ -142,3 +142,38 @@ func TestResolveSpeakable(t *testing.T) {
 		t.Fatalf("written = %+v", d)
 	}
 }
+
+// Spoken turns don't switch language on a guess (#1494).
+func TestResolveHeard(t *testing.T) {
+	cases := []struct {
+		name string
+		in   Input
+		want Decision
+	}{
+		{"a short turn keeps the person's language", Input{App: "en", Voice: true, Message: "¿Hola?", Spoken: "es"}, Decision{Tag: "en", Source: FromApp}},
+		{"a short turn keeps the conversation's", Input{App: "en", Voice: true, Message: "ja", Spoken: "de", History: []string{"What is the weather like in Juneau today?"}}, Decision{Tag: "en", Source: FromConversation}},
+		{"a long turn in the usual language", Input{App: "en", Voice: true, Message: "What is the tallest mountain in Europe?", Spoken: "en"}, Decision{Tag: "en", Source: FromMessage}},
+		{"a long turn in another language asks", Input{App: "en", Voice: true, Message: "¿Cuál es la montaña más alta de Europa?", Spoken: "es"}, Decision{Tag: "en", Source: FromApp, Asked: "es"}},
+		{"a yes switches", Input{App: "en", Voice: true, Message: "Sí, por favor", History: []string{"¿Cuál es la montaña más alta de Europa?"}}, Decision{Tag: "es", Source: FromConversation}},
+		{"a no doesn't", Input{App: "en", Voice: true, Message: "no", History: []string{"¿Cuál es la montaña más alta de Europa?"}}, Decision{Tag: "en", Source: FromApp}},
+		{"nor does going on after it", Input{App: "en", Voice: true, Message: "ok", History: []string{"¿Cuál es la montaña más alta de Europa?", "no"}}, Decision{Tag: "en", Source: FromApp}},
+		{"after a yes, short turns stay", Input{App: "en", Voice: true, Message: "ok", History: []string{"¿Cuál es la montaña más alta de Europa?", "sí"}}, Decision{Tag: "es", Source: FromConversation}},
+		{"a second long turn switches", Input{App: "en", Voice: true, Message: "¿Y cuál es la más alta de América?", History: []string{"¿Cuál es la montaña más alta de Europa?"}}, Decision{Tag: "es", Source: FromMessage}},
+		{"speak Spanish holds", Input{App: "en", Voice: true, Message: "ok", History: []string{"Speak Spanish", "What time is it?"}}, Decision{Tag: "es", Source: FromRequest}},
+		{"until told otherwise", Input{App: "en", Voice: true, Message: "ok", History: []string{"Speak Spanish", "Now speak English"}}, Decision{Tag: "en", Source: FromRequest}},
+		{"said in the language itself", Input{App: "en", Voice: true, Message: "Hablemos en español"}, Decision{Tag: "es", Source: FromRequest}},
+		{"a translation is a one-off", Input{App: "en", Voice: true, Message: "ok", History: []string{"Translate this into German: good morning"}}, Decision{Tag: "en", Source: FromApp}},
+		{"a chosen language still wins", Input{Mode: ModeLanguage, Setting: "de", Voice: true, Message: "¿Cuál es la montaña más alta de Europa?", Spoken: "es"}, Decision{Tag: "de", Source: FromSetting}},
+	}
+	for _, c := range cases {
+		if got := Resolve(c.in); got != c.want {
+			t.Errorf("%s: Resolve = %+v, want %+v", c.name, got, c.want)
+		}
+	}
+	if line := (Decision{Tag: "en", Asked: "es"}).Instruction(); !strings.Contains(line, "switch to Spanish") {
+		t.Errorf("instruction = %q", line)
+	}
+	if _, ok := Requested("Do you speak Spanish?"); ok {
+		t.Error(`"Do you speak Spanish?" is a question, not a request`)
+	}
+}

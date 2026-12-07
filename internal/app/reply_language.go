@@ -7,6 +7,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/replylang"
+	"github.com/yeixio/toskar-core/internal/runlog"
 	"github.com/yeixio/toskar-core/internal/turnopts"
 	"github.com/yeixio/toskar-core/internal/voice"
 )
@@ -23,7 +24,7 @@ import (
 // the App language, "auto" the request's language, or a language tag.
 func (a *App) replyLanguage(ctx context.Context, conversationID, message, response string) replylang.Decision {
 	// The language the message was spoken in, in voice chat or at the door (#1322).
-	in := replylang.Input{Mode: replylang.ModeAuto, Message: message, System: systemLanguage(), Spoken: voice.HeardLanguage(ctx)}
+	in := replylang.Input{Mode: replylang.ModeAuto, Message: message, System: systemLanguage(), Spoken: voice.HeardLanguage(ctx), Voice: heardTurn(ctx)}
 	if a.Settings != nil {
 		in.Mode = a.personalString(ctx, "assistant_language_mode", replylang.ModeAuto)
 		in.Setting = a.personalString(ctx, "assistant_language", "")
@@ -53,6 +54,20 @@ func (a *App) replyLanguage(ctx context.Context, conversationID, message, respon
 		}
 	}
 	return replylang.Resolve(in)
+}
+
+// heardTurn is a turn the person said aloud: in voice mode, or asked by
+// dictation in a car or on a watch, where short words are easily misheard
+// (#1494). At the door, a visitor's language is followed as heard.
+func heardTurn(ctx context.Context) bool {
+	if turnopts.HeardFrom(ctx) {
+		return true
+	}
+	switch runlog.OriginFrom(ctx).Client {
+	case "car", "watch":
+		return true
+	}
+	return false
 }
 
 // systemLanguage is this computer's language from the environment, such as

@@ -51,6 +51,11 @@ var requestPatterns = func() []*regexp.Regexp {
 		regexp.MustCompile(`(?i)\b(?:answer|reply|respond|write|speak|talk|explain|continue|translate (?:it|this|that|your answer)? ?into)\b[^.?!\n]{0,40}?\b(?:in|into) ` + lang + `\b`),
 		regexp.MustCompile(`(?i)(?:^|[.!?]\s*)in ` + lang + `,? please\b`),
 		regexp.MustCompile(`(?i)\b` + lang + ` please[.!]?\s*$`),
+		// "Speak Spanish" / "let's talk German" (#1494), said as a request,
+		// not "do you speak Spanish?"
+		regexp.MustCompile(`(?i)(?:^|[.!,]\s*|\blet's |\blets |\bplease |\bnow )(?:speak|talk)(?: to me| with me)? ` + lang + `\b`),
+		// In the language itself: habla español / hablemos en español / sprich Deutsch / parle français / parla italiano / fala português
+		regexp.MustCompile(`(?i)(?:^|[.!,¡]\s*)(?:habla|háblame|hablame|hablemos|sprich|sprechen wir|lass uns|parle|parle-moi|parlons|parla|parlami|parliamo|fala|fale|falemos|vamos falar)(?: \S+){0,2}? (?:en |auf |in |em )?` + lang + `\b`),
 		// German: antworte auf Englisch / bitte auf Deutsch
 		regexp.MustCompile(`(?i)\b(?:antworte|antworten|antwort|schreib|schreibe|schreiben|erkläre|erklär|sprich|rede|übersetze)\b[^.?!\n]{0,40}?\bauf ` + lang + `\b`),
 		regexp.MustCompile(`(?i)\bbitte auf ` + lang + `\b|\bauf ` + lang + `,? bitte\b`),
