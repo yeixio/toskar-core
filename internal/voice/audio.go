@@ -71,7 +71,9 @@ func ParseWAV(b []byte) (samples []int16, rate int, err error) {
 			if end-body < 16 {
 				return nil, 0, errors.New("short WAV format chunk")
 			}
-			if format := binary.LittleEndian.Uint16(b[body:]); format != 1 {
+			// 1 is PCM; 0xFFFE, extensible, is how some recorders, such
+			// as Apple's, may label it.
+			if format := binary.LittleEndian.Uint16(b[body:]); format != 1 && format != 0xFFFE {
 				return nil, 0, fmt.Errorf("WAV format %d isn't PCM", format)
 			}
 			channels = int(binary.LittleEndian.Uint16(b[body+2:]))
