@@ -117,5 +117,10 @@ func (s *Server) handleVoiceTurn(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	// The answer is kept in the chat after it's written; this request
+	// ending would stop that, and the next turn wouldn't see it.
+	if chat != nil {
+		chat.Saved(ctx)
+	}
 	send("done", voiceTurnDone{ConversationID: id(), Language: lang})
 }

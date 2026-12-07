@@ -213,6 +213,20 @@ func (c *voiceChat) Continue(ctx context.Context, id string) error {
 	return nil
 }
 
+// Saved waits until the last answer is kept in the chat (#1509).
+func (c *voiceChat) Saved(ctx context.Context) {
+	c.mu.Lock()
+	saving := c.saving
+	c.mu.Unlock()
+	if saving == nil {
+		return
+	}
+	select {
+	case <-saving:
+	case <-ctx.Done():
+	}
+}
+
 // ConversationID is the chat the answers are in.
 func (c *voiceChat) ConversationID() string {
 	c.mu.Lock()

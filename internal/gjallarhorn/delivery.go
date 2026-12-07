@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/replylang"
 )
 
 // SettingsStore keeps quiet hours with the other settings.
@@ -160,7 +161,7 @@ const translateFor = 90 * time.Second
 // goes as written.
 func (h *Hub) shared(ctx context.Context, n Notification) Notification {
 	out := h.localized(ctx, n)
-	if n.Message != nil || h.translate == nil || out.lang == h.languageOf(ctx, n.PersonID) {
+	if h.translate == nil {
 		return out
 	}
 	key := n.ID + "\x00" + out.lang
@@ -169,24 +170,65 @@ func (h *Hub) shared(ctx context.Context, n Notification) Notification {
 		out.Title, out.Body = t[0], t[1]
 		return out
 	}
+	// Text a person or a model wrote is translated when it isn't in the
+	// install's language: by its words, or, when they're too few to tell,
+	// by its person's language. A model can write in English for an
+	// Owner whose install is German, so the person alone isn't enough.
+	person := h.languageOf(ctx, n.PersonID)
+	foreign := func(text string) bool {
+		if strings.TrimSpace(text) == "" {
+			return false
+		}
+		if tag, ok := replylang.Detect(text); ok {
+			return !sameLanguage(tag, out.lang)
+		}
+		return !sameLanguage(person, out.lang)
+	}
 	tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), translateFor)
 	defer cancel()
-	title, body := out.Title, out.Body
-	if strings.TrimSpace(body) != "" {
-		b, err := h.translate(tctx, body, out.lang)
-		if err != nil || strings.TrimSpace(b) == "" {
-			return out
+	failed := false
+	translate := func(text string) string {
+		if !foreign(text) {
+			return text
 		}
-		body = strings.TrimSpace(b)
-	}
-	if strings.TrimSpace(title) != "" {
-		if t, err := h.translate(tctx, title, out.lang); err == nil && strings.TrimSpace(t) != "" {
-			title = strings.TrimSpace(t)
+		t, err := h.translate(tctx, text, out.lang)
+		if err != nil || strings.TrimSpace(t) == "" {
+			failed = true
+			return text
 		}
+		return strings.TrimSpace(t)
 	}
-	h.translated.Store(key, [2]string{title, body})
-	out.Title, out.Body = title, body
+	if n.Message != nil {
+		// The catalog's own words are already in the install's language;
+		// the literal parts, such as an automation's own words, may not be.
+		m := *n.Message
+		if m.Title.Text != "" {
+			m.Title.Text = translate(m.Title.Text)
+		}
+		m.Body = append([]locale.Text(nil), m.Body...)
+		for i := range m.Body {
+			if m.Body[i].Text != "" {
+				m.Body[i].Text = translate(m.Body[i].Text)
+			}
+		}
+		out.Title, out.Body = m.Render(out.lang)
+	} else {
+		out.Body = translate(out.Body)
+		out.Title = translate(out.Title)
+	}
+	if !failed {
+		h.translated.Store(key, [2]string{out.Title, out.Body})
+	}
 	return out
+}
+
+// sameLanguage reports whether two tags, such as de and de-AT, are one
+// language.
+func sameLanguage(a, b string) bool {
+	base := func(t string) string {
+		return strings.ToLower(strings.SplitN(strings.ReplaceAll(t, "_", "-"), "-", 2)[0])
+	}
+	return base(a) == base(b)
 }
 
 // SetEgress records email and webhook deliveries in What left this computer.

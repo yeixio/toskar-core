@@ -100,6 +100,9 @@ var visitorRoutes = map[string]bool{
 
 // memberRoutes are, besides the visitors', what Members may reach.
 var memberRoutes = map[string]bool{
+	// Voice personas: everyone picks their own; Admins make them (#1319).
+	"GET /api/v1/voice/personas": true,
+	"PUT /api/v1/voice/persona":  true,
 	// The AI news from toskar.ai (#750); installing a model it names is an
 	// Admin's.
 	"GET /api/v1/news": true,
