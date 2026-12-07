@@ -223,6 +223,19 @@ func usualLanguage(in Input) (usual Decision, pending string) {
 	return usual, pending
 }
 
+// Asked is the language the conversation's last turn sounded like, when
+// the answer asked whether to switch to it (#1494), or "".
+func Asked(in Input) string {
+	if !in.Voice || in.Mode == ModeLanguage || in.Mode == ModeApp {
+		return ""
+	}
+	if _, ok := stickyRequest(in.History); ok {
+		return ""
+	}
+	_, pending := usualLanguage(in)
+	return pending
+}
+
 // stickyRequest is the language the conversation's latest request asked
 // for, such as "speak Spanish", or ok false. Asking for a translation is
 // a one-off and isn't kept.

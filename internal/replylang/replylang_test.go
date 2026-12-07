@@ -190,3 +190,17 @@ func TestResolveHeard(t *testing.T) {
 		t.Error(`"Do you speak Spanish?" is a question, not a request`)
 	}
 }
+
+// The language a switch was asked about, for hearing the reply (#1494).
+func TestAsked(t *testing.T) {
+	long := "¿Cuál es la montaña más alta de Europa?"
+	if got := Asked(Input{App: "en", Voice: true, History: []string{long}}); got != "es" {
+		t.Errorf("after a long Spanish turn: %q", got)
+	}
+	if got := Asked(Input{App: "en", Voice: true, History: []string{long, "no"}}); got != "" {
+		t.Errorf("after a no: %q", got)
+	}
+	if got := Asked(Input{App: "en", History: []string{long}}); got != "" {
+		t.Errorf("typed: %q", got)
+	}
+}

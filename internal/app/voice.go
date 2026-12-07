@@ -394,6 +394,18 @@ func (c *voiceChat) AnswerLanguage(ctx context.Context, text string) string {
 	return ""
 }
 
+// AskedLanguage is the language the last answer asked whether to switch
+// to (#1494), so a short "Sí" is heard in it.
+func (c *voiceChat) AskedLanguage(ctx context.Context) string {
+	c.mu.Lock()
+	id := c.conversationID
+	c.mu.Unlock()
+	if id == "" {
+		return ""
+	}
+	return replylang.Asked(c.app.replyInput(turnopts.WithHeard(turnopts.WithSpoken(c.ctx)), id, "", ""))
+}
+
 // carStyle is how an answer asked in CarPlay is written: the phone reads
 // all of it aloud to someone driving, so it must stand on its own. Without
 // it, the answer came in Markdown with headings and lists, and the car said
