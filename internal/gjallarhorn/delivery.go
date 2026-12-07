@@ -142,6 +142,53 @@ func (h *Hub) SetQuietHours(ctx context.Context, q QuietHours) (QuietHours, erro
 // SetSettings gives the hub a place for quiet hours.
 func (h *Hub) SetSettings(s SettingsStore) { h.settings = s }
 
+// Translator writes text in lang, such as "de", with a model on this
+// computer (#1470).
+type Translator func(ctx context.Context, text, lang string) (string, error)
+
+// SetTranslator lets model-written notices reach shared destinations in
+// their language.
+func (h *Hub) SetTranslator(t Translator) { h.translate = t }
+
+// translateFor bounds a translation, so a slow model doesn't hold a
+// delivery past its own time.
+const translateFor = 90 * time.Second
+
+// shared is n for a destination the whole household reads, such as email
+// or ntfy: in the install's language. Text a model wrote in its owner's
+// language is translated when theirs differs (#1470); if that fails, it
+// goes as written.
+func (h *Hub) shared(ctx context.Context, n Notification) Notification {
+	out := h.localized(ctx, n)
+	if n.Message != nil || h.translate == nil || out.lang == h.languageOf(ctx, n.PersonID) {
+		return out
+	}
+	key := n.ID + "\x00" + out.lang
+	if v, ok := h.translated.Load(key); ok {
+		t := v.([2]string)
+		out.Title, out.Body = t[0], t[1]
+		return out
+	}
+	tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), translateFor)
+	defer cancel()
+	title, body := out.Title, out.Body
+	if strings.TrimSpace(body) != "" {
+		b, err := h.translate(tctx, body, out.lang)
+		if err != nil || strings.TrimSpace(b) == "" {
+			return out
+		}
+		body = strings.TrimSpace(b)
+	}
+	if strings.TrimSpace(title) != "" {
+		if t, err := h.translate(tctx, title, out.lang); err == nil && strings.TrimSpace(t) != "" {
+			title = strings.TrimSpace(t)
+		}
+	}
+	h.translated.Store(key, [2]string{title, body})
+	out.Title, out.Body = title, body
+	return out
+}
+
 // SetEgress records email and webhook deliveries in What left this computer.
 func (h *Hub) SetEgress(e EgressRecorder) { h.egress = e }
 
@@ -275,7 +322,7 @@ func (h *Hub) send(ctx context.Context, n Notification, channel, destinationID s
 	if dest.Kind == KindApp {
 		return h.sendTo(dctx, dest, h.localizedFor(ctx, n))
 	}
-	return h.sendTo(dctx, dest, h.localized(ctx, n))
+	return h.sendTo(dctx, dest, h.shared(ctx, n))
 }
 
 // sendTo delivers to a destination and records what left this computer.
