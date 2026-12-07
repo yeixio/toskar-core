@@ -70,6 +70,11 @@ as a Kitten voice after Kitten was removed, answers `reads: false` with the
 voice that reads instead in `reads_with`. Cloned voices and styles wait for
 the larger Kitten model.
 
+A persona can carry an `avatar` (#1369, contract 1.139): a built-in
+character or `none`. Voice mode shows it to whoever picked the persona and
+left their own `voice_avatar` unset; a character they chose themselves, or
+their own picture, still wins. Empty leaves the default, Ratatoskr.
+
 ### Saying it's looking
 
 When an answer has to wait on a tool, such as a web search, places, the

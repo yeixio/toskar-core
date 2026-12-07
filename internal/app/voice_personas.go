@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -89,6 +90,18 @@ func (a *App) pickedPersona(ctx context.Context) (speech.Persona, bool) {
 	return speech.Persona{}, false
 }
 
+// shownAvatar is the character voice mode shows the person under ctx: the
+// one they chose, else their persona's (#1369), else the default.
+func (a *App) shownAvatar(ctx context.Context) string {
+	saved := a.personalString(ctx, settingVoiceAvatar, "")
+	if saved == "" {
+		if p, ok := a.pickedPersona(ctx); ok && p.Avatar != "" {
+			saved = p.Avatar
+		}
+	}
+	return voiceAvatarOf(saved)
+}
+
 // pickVoicePersona has the person under ctx read aloud in persona id, ""
 // for none.
 func (a *App) pickVoicePersona(ctx context.Context, id string) error {
@@ -109,6 +122,7 @@ func (a *App) checkPersona(p *speech.Persona) error {
 	p.Name = strings.TrimSpace(p.Name)
 	p.Language = strings.ToLower(strings.TrimSpace(p.Language))
 	p.Voice = strings.TrimSpace(p.Voice)
+	p.Avatar = strings.TrimSpace(p.Avatar)
 	if p.Speed == 0 {
 		p.Speed = 1
 	}
@@ -117,6 +131,8 @@ func (a *App) checkPersona(p *speech.Persona) error {
 		return contracts.Errorf("PERSONA_NAME_INVALID", nil, "a persona's name is 1 to 40 characters")
 	case !speech.ValidSpeed(p.Speed):
 		return contracts.Errorf("PERSONA_SPEED_INVALID", nil, "a persona's speed is from %.1f to %.1f", speech.MinSpeed, speech.MaxSpeed)
+	case p.Avatar != "" && p.Avatar != NoVoiceAvatar && !slices.Contains(VoiceAvatars, p.Avatar):
+		return contracts.Errorf("INVALID_SETTING", map[string]any{"setting": "avatar", "value": p.Avatar}, "a persona's avatar is \"none\" or one of %s", strings.Join(VoiceAvatars, ", "))
 	case a.voiceWorker == nil:
 		return errors.New("speech isn't set up on this computer")
 	case !a.voiceWorker.ValidVoice(p.Language, p.Voice):

@@ -2020,6 +2020,8 @@ export interface VoicePersonaInput {
   voice: string
   /** 0.5 to 2; 1 is normal. */
   speed: number
+  /** The character voice mode shows while it reads, for people who chose none (#1369, contract 1.139): a built-in one or "none"; empty for the default. */
+  avatar?: string
 }
 
 /** A voice persona an Admin made (#1319, contract 1.129). reads is false when its voice can't read here now; reads_with then reads instead. */

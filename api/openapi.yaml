@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.138"
+  version: "1.139"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -8734,6 +8734,7 @@ components:
         language: {type: string, description: A language code, such as de}
         voice: {type: string}
         speed: {type: number, minimum: 0.5, maximum: 2}
+        avatar: {type: string, description: 'The character voice mode shows while it reads, for people who chose none of their own: a built-in character or none; empty for the default (contract 1.139)'}
         reads: {type: boolean, description: Whether its voice can read here now; only in answers}
         reads_with: {type: string, description: The voice that reads in its place when reads is false}
     VoicePersonas:

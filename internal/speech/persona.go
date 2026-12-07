@@ -17,6 +17,10 @@ type Persona struct {
 	Language string  `json:"language"`
 	Voice    string  `json:"voice"`
 	Speed    float64 `json:"speed"`
+	// Avatar is the character voice mode shows while this persona reads,
+	// for whoever hasn't chosen one of their own (#1369): a built-in
+	// character or "none"; "" leaves the default.
+	Avatar string `json:"avatar,omitempty"`
 }
 
 // VoicePersona is a persona as the Voice settings show it: Reads is false
