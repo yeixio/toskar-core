@@ -36,6 +36,8 @@ func (c *turnChat) Continue(_ context.Context, id string) error {
 
 func (c *turnChat) ConversationID() string { return c.id }
 
+func (c *turnChat) Saved(context.Context) {}
+
 func (c *turnChat) AnswerLanguage(context.Context, string) string { return "en" }
 
 // A watch's tap-to-talk turn: a WAV goes up, and what was heard, the

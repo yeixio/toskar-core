@@ -6,6 +6,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/locale"
 )
 
@@ -145,5 +146,34 @@ func TestModelWrittenNoticesAreTranslatedForSharedDestinations(t *testing.T) {
 	}
 	if got := hub.shared(ctx, Notification{ID: "n3", PersonID: "sam", Message: modelReady()}); strings.HasPrefix(got.Body, "[") {
 		t.Fatalf("a catalog notice was translated: %q", got.Body)
+	}
+}
+
+// An automation's own words reach a shared destination in the install's
+// language even for the Owner, whose language is the install's: a model
+// can write in English for a German household, and an automation's notice
+// carries its words inside a catalog message (#1470, found in the 1.16
+// simulator run).
+func TestAutomationWordsAreTranslatedForTheOwner(t *testing.T) {
+	ctx := context.Background()
+	hub, _ := newHub(t)
+	hub.SetSettings(&memSettings{m: map[string]string{"ui_locale": "de"}})
+	hub.SetTranslator(func(_ context.Context, text, lang string) (string, error) {
+		return "[" + lang + "] " + text, nil
+	})
+	words := "Please remember to drink water today."
+	n := Notification{ID: "n1", PersonID: auth.OwnerID, Message: &locale.Message{
+		Title: locale.Key("notifications:notices.automationUnnamed", nil),
+		Body:  []locale.Text{locale.Literal(words)},
+	}}
+	got := hub.shared(ctx, n)
+	if !strings.Contains(got.Body, "[de] "+words) {
+		t.Fatalf("the automation's words: %q", got.Body)
+	}
+	if strings.HasPrefix(got.Title, "[") {
+		t.Fatalf("the catalog title was translated: %q", got.Title)
+	}
+	if got := hub.shared(ctx, Notification{ID: "n2", PersonID: auth.OwnerID, Body: "Bitte denk daran, heute Wasser zu trinken."}); strings.HasPrefix(got.Body, "[") {
+		t.Fatalf("German words were translated: %q", got.Body)
 	}
 }

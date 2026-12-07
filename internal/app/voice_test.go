@@ -82,3 +82,45 @@ func TestVoiceChatSavesAnswers(t *testing.T) {
 		t.Error("the second turn didn't hear the first answer")
 	}
 }
+
+// A watch's turns each come on their own request (#1509): the answer is
+// kept in the chat before the request ends, so the next turn hears it.
+func TestVoiceTurnsOnTheirOwnRequestsKeepAnswers(t *testing.T) {
+	t.Setenv("TOSKAR_STUB_INFERENCE", "1")
+	t.Setenv("TOSKAR_DISCOVERY_ENABLED", "false")
+	a, err := New(Options{DataDir: t.TempDir(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = a.DB.Close() })
+	a.StubReply = func(string, []pluginapi.ChatMessage) string { return "The capital of France is Paris." }
+	id := ""
+	for range 2 {
+		req, cancel := context.WithCancel(context.Background())
+		chat := &voiceChat{app: a, ctx: req}
+		if id != "" {
+			if err := chat.Continue(req, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := chat.Respond(req, "What's the capital of France?", func(string) {}); err != nil {
+			t.Fatal(err)
+		}
+		chat.Saved(req)
+		id = chat.ConversationID()
+		cancel()
+	}
+	msgs, err := a.Conversations.ListMessages(context.Background(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	answers := 0
+	for _, m := range msgs {
+		if m.Role == "assistant" {
+			answers++
+		}
+	}
+	if answers != 2 {
+		t.Fatalf("%d answers kept, want 2", answers)
+	}
+}

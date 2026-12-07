@@ -733,4 +733,8 @@ type Continuer interface {
 	Continue(ctx context.Context, id string) error
 	// ConversationID is the chat answered in, "" before the first turn.
 	ConversationID() string
+	// Saved waits until the last answer is kept in the chat, or ctx ends.
+	// A turn on its own request waits for it before the request ends,
+	// which would stop the saving.
+	Saved(ctx context.Context)
 }
