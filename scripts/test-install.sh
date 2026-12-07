@@ -57,7 +57,19 @@ echo "== GPU support (#317)"
 if getent group render >/dev/null; then
 	id -nG yggdrasil | tr ' ' '\n' | grep -qx render || { echo "yggdrasil is not in the render group: $(id -nG yggdrasil)" >&2; exit 1; }
 fi
-dpkg -s libvulkan1 mesa-vulkan-drivers >/dev/null || { echo "the recommended Vulkan packages weren't installed" >&2; exit 1; }
+for vk in libvulkan1 mesa-vulkan-drivers; do
+	dpkg -s "$vk" >/dev/null 2>&1 && continue
+	apt-cache policy "$vk" >&2
+	# Ubuntu's mirrors sometimes drop a version before its replacement is
+	# listed: apt can't bring what has no candidate, and skips a
+	# recommendation it can't fetch.
+	if apt-cache policy "$vk" | grep -q 'Candidate: (none)'; then
+		echo "$vk has no candidate in this mirror right now; not counted" >&2
+		continue
+	fi
+	echo "the recommended Vulkan package $vk wasn't installed" >&2
+	exit 1
+done
 
 echo "== installing again leaves it running"
 sh scripts/install.sh | grep -q "already installed and running"
