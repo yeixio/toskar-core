@@ -137,7 +137,7 @@ func TestDoorAnswer(t *testing.T) {
 		if m.Role == "system" {
 			system = append(system, m.Content)
 		} else {
-			convo = append(convo, m.Role+": "+m.Content)
+			convo = append(convo, m.Role+": "+noTimeNote(m.Content))
 		}
 	}
 	if !strings.Contains(strings.Join(system, "\n"), "Never say whether anyone is home") {

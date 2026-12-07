@@ -62,7 +62,7 @@ func TestRetryAndEditInAPastChat(t *testing.T) {
 		var parts []string
 		for _, m := range sent {
 			if m.Role != "system" {
-				parts = append(parts, m.Content)
+				parts = append(parts, noTimeNote(m.Content))
 			}
 		}
 		return strings.Join(parts, " | ")

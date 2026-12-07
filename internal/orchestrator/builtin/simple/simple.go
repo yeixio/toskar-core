@@ -376,7 +376,7 @@ func (o *Orchestrator) Run(
 		}
 		// count is the answering model's tokenizer, or an estimate (§66).
 		count := tokenCounter(ctx, env, role)
-		userMsg := withReference(task.Prompt, reference)
+		userMsg := withTimeNote(ctx, env, withReference(task.Prompt, reference))
 		messages := []pluginapi.ChatMessage{{Role: "system", Content: sys}}
 		prior := priorMessages(ctx, env, count, userMsg, sys, profile.Orchestration.ContextShare)
 		messages = append(messages, prior...)
@@ -1014,6 +1014,23 @@ func withReference(prompt, reference string) string { return mimir.WithReference
 // one turn: a specialized AI's system instructions and connected knowledge.
 type turnInstructions interface {
 	TurnInstructions(ctx context.Context, prompt string) string
+}
+
+// turnClock is implemented by environments that tell the model the time
+// with the question, after what the model server caches (#1524).
+type turnClock interface {
+	TimeNote(ctx context.Context) string
+}
+
+func withTimeNote(ctx context.Context, env pluginapi.ExecutionEnvironment, msg string) string {
+	src, ok := env.(turnClock)
+	if !ok {
+		return msg
+	}
+	if note := strings.TrimSpace(src.TimeNote(ctx)); note != "" {
+		return note + "\n\n" + msg
+	}
+	return msg
 }
 
 func turnGuidance(ctx context.Context, env pluginapi.ExecutionEnvironment, prompt string) string {
