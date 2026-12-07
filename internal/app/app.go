@@ -1715,6 +1715,10 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	suggestModels := a.personalString(ctx, "suggest_models", "true") != "false"
 	thinkingSound := a.personalString(ctx, "thinking_sound", "true") != "false"
 	voiceAvatar := voiceAvatarOf(a.personalString(ctx, settingVoiceAvatar, ""))
+	voiceFillers := a.ownFillers(ctx)
+	if voiceFillers.Phrases == nil {
+		voiceFillers.Phrases = map[string][]string{}
+	}
 	assistantMode := a.personalString(ctx, "assistant_language_mode", replylang.ModeAuto)
 	assistantLanguage := a.personalString(ctx, "assistant_language", "")
 	digest, _ := a.Settings.GetString(ctx, settingDigest, "")
@@ -1781,6 +1785,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		SuggestModels:           suggestModels,
 		ThinkingSound:           thinkingSound,
 		VoiceAvatar:             voiceAvatar,
+		VoiceFillers:            voiceFillers,
 		AssistantLanguageMode:   assistantMode,
 		AssistantLanguage:       assistantLanguage,
 		AutomationDigest:        digest,
@@ -1955,6 +1960,22 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			v = NoVoiceAvatar
 		}
 		if err := a.setPersonal(ctx, settingVoiceAvatar, v); err != nil {
+			return err
+		}
+	}
+	// Each person's own (#1493): their phrases while an answer waits on a tool.
+	if v, ok := patch[settingVoiceFillers]; ok {
+		raw, _ := json.Marshal(v)
+		var in contracts.VoiceFillers
+		if err := json.Unmarshal(raw, &in); err != nil {
+			return contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceFillers}, "voice_fillers is {replace, language, phrases: {kind: [phrase]}}")
+		}
+		clean, err := cleanFillers(in)
+		if err != nil {
+			return err
+		}
+		saved, _ := json.Marshal(clean)
+		if err := a.setPersonal(ctx, settingVoiceFillers, string(saved)); err != nil {
 			return err
 		}
 	}

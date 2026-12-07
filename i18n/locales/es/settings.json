@@ -500,6 +500,28 @@
       "cancel": "Cancelar",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "Su voz no está instalada aquí ahora, así que lee {{voice}}."
+    },
+    "phrases": {
+      "title": "Lo que dice Toskar mientras busca",
+      "hint": "Cuando una respuesta espera algo, como una búsqueda web o tu calendario, Toskar dice unas palabras a juego, como «Déjame buscarlo». Si solo piensa, suena el sonido de pensar. Añade tus propias frases para cada tipo, una por línea, o usa solo las tuyas. Solo para ti, y se dicen cuando Toskar responde en {{language}}.",
+      "kind": "Cuando Toskar está",
+      "kinds": {
+        "web": "buscando en la web",
+        "files": "leyendo tus archivos",
+        "data": "revisando datos y notas",
+        "calendar": "revisando tu calendario",
+        "home": "usando dispositivos y cámaras de casa",
+        "messages": "leyendo o escribiendo correo",
+        "code": "trabajando con código",
+        "media": "creando imágenes, vídeo o sonido",
+        "other": "usando otra herramienta",
+        "still": "todavía en ello, un rato después"
+      },
+      "placeholder": "Una frase por línea, por ejemplo: Déjame buscarlo bien.",
+      "replace": "Usar solo mis frases",
+      "replaceHint": "Los tipos que dejes vacíos mantienen las de Toskar.",
+      "save": "Guardar frases",
+      "saved": "Guardado."
     }
   },
   "sections": {

@@ -8,38 +8,90 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
-// While a tool runs, voice mode says it's looking: in the answer's
-// language, fitting the tool, and not the same words twice in a row (#1487).
-func TestVoiceFillers(t *testing.T) {
-	c := &voiceChat{}
-	first := c.filler("en", "internet.search")
-	if !strings.Contains(strings.ToLower(first), "look") && !strings.Contains(strings.ToLower(first), "check") {
-		t.Fatalf("a web search says %q", first)
+// Each tool gets phrases that fit it (#1493).
+func TestFillerKinds(t *testing.T) {
+	for tool, want := range map[string]string{
+		"internet.search": "web", "places.search": "web", "filesystem.read": "files",
+		"spreadsheet.query": "data", "calendar.search": "calendar", "homeassistant.call": "home",
+		"email.search": "messages", "git.log": "code", "image.generate": "media", "time.now": "other",
+	} {
+		if got := fillerKind(tool); got != want {
+			t.Errorf("%s: %s, want %s", tool, got, want)
+		}
 	}
-	if again := c.filler("en", "internet.search"); again == first {
-		t.Fatalf("said %q twice in a row", again)
-	}
-	if es := c.filler("es-MX", "places.search"); !strings.Contains(es, "momento") && !strings.Contains(es, "busc") {
-		t.Fatalf("in Spanish: %q", es)
-	}
-	if got := c.filler("sv", "filesystem.read"); got == "" || !isASCII(got) {
-		t.Fatalf("a language without fillers falls back to English: %q", got)
-	}
+}
+
+// 100+ phrases, every kind in every language, each a sentence of its own
+// so it's spoken at once (#1493).
+func TestFillerLibrary(t *testing.T) {
+	total := 0
 	for lang, set := range voiceFillers {
-		for _, list := range [][]string{set.web, set.data, set.other, set.wait} {
-			if len(list) == 0 {
-				t.Fatalf("%s has an empty list", lang)
+		for _, kind := range fillerKinds {
+			list := set[kind]
+			if len(list) < 6 {
+				t.Errorf("%s %s has %d phrases", lang, kind, len(list))
 			}
+			seen := map[string]bool{}
 			for _, s := range list {
-				// Each is a sentence of its own, so it's spoken at once.
-				if !strings.ContainsAny(s[len(s)-3:], ".。") {
-					t.Fatalf("%s %q doesn't end a sentence", lang, s)
+				r := []rune(s)
+				if !strings.ContainsRune(".!?。", r[len(r)-1]) {
+					t.Errorf("%s %q doesn't end a sentence", lang, s)
 				}
+				if seen[s] {
+					t.Errorf("%s %s has %q twice", lang, kind, s)
+				}
+				seen[s] = true
+			}
+			if lang == "en" {
+				total += len(list)
 			}
 		}
+	}
+	if total < 100 {
+		t.Fatalf("%d English phrases", total)
+	}
+}
+
+// No phrase comes back until its pool is used up, never twice in a row,
+// and a new chat doesn't open with the last one heard (#1493).
+func TestFillersDontRepeat(t *testing.T) {
+	ctx := context.Background()
+	c := &voiceChat{ctx: ctx}
+	none := contracts.VoiceFillers{}
+	pool := voiceFillers["en"]["web"]
+	said := map[string]bool{}
+	for range pool {
+		s := c.filler(none, "en", "web")
+		if said[s] {
+			t.Fatalf("%q again before the pool was used up", s)
+		}
+		said[s] = true
+	}
+	last := ""
+	for i := 0; i < 40; i++ {
+		s := c.filler(none, "en-US", "still")
+		if s == last {
+			t.Fatalf("%q twice in a row", s)
+		}
+		last = s
+	}
+	for i := 0; i < 20; i++ {
+		next := &voiceChat{ctx: ctx}
+		if s := next.filler(none, "en", "still"); s == last {
+			t.Fatalf("a new chat opened with %q, the last one heard", s)
+		} else {
+			last = s
+		}
+	}
+	if es := c.filler(none, "es-MX", "web"); !strings.ContainsAny(es, "áéíóúñ") && !strings.Contains(es, "busc") && !strings.Contains(es, "momento") {
+		t.Fatalf("in Spanish: %q", es)
+	}
+	if got := c.filler(none, "sv", "files"); got == "" || !isASCII(got) {
+		t.Fatalf("a language without phrases falls back to English: %q", got)
 	}
 }
 
@@ -52,9 +104,33 @@ func isASCII(s string) bool {
 	return true
 }
 
-// A slow answer has a "just a sec" or two while it starts, then the answer;
-// one quicker than the first filler has none (#1487).
-func TestVoiceWaitFillers(t *testing.T) {
+// A person's own phrases are added, or replace the built-in ones, in
+// their language only (#1493).
+func TestOwnFillers(t *testing.T) {
+	own := contracts.VoiceFillers{Language: "en", Phrases: map[string][]string{"web": {"Let me ask the oracle."}}}
+	if got := fillerPhrases(own, "en", "web"); len(got) != len(voiceFillers["en"]["web"])+1 {
+		t.Fatalf("added: %d", len(got))
+	}
+	own.Replace = true
+	if got := fillerPhrases(own, "en-GB", "web"); len(got) != 1 || got[0] != "Let me ask the oracle." {
+		t.Fatalf("replaced: %q", got)
+	}
+	if got := fillerPhrases(own, "en", "files"); len(got) != len(voiceFillers["en"]["files"]) {
+		t.Fatalf("a kind without own phrases keeps the built-in ones: %d", len(got))
+	}
+	if got := fillerPhrases(own, "de", "web"); len(got) != len(voiceFillers["de"]["web"]) {
+		t.Fatalf("English phrases in a German answer: %q", got)
+	}
+	clean, err := cleanFillers(contracts.VoiceFillers{Phrases: map[string][]string{"still": {"  Nearly   there ", "Nearly there", ""}}})
+	if err != nil || len(clean.Phrases["still"]) != 1 || clean.Phrases["still"][0] != "Nearly there." {
+		t.Fatalf("cleaned: %v %v", clean, err)
+	}
+	if _, err := cleanFillers(contracts.VoiceFillers{Phrases: map[string][]string{"gossip": {"Ooh."}}}); err == nil {
+		t.Fatal("an unknown kind was kept")
+	}
+}
+
+func newFillerApp(t *testing.T) *App {
 	t.Setenv("TOSKAR_STUB_INFERENCE", "1")
 	t.Setenv("TOSKAR_DISCOVERY_ENABLED", "false")
 	a, err := New(Options{DataDir: t.TempDir(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
@@ -62,44 +138,48 @@ func TestVoiceWaitFillers(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = a.DB.Close() })
-	first, next := firstWaitFiller, nextWaitFiller
-	t.Cleanup(func() { firstWaitFiller, nextWaitFiller = first, next })
-	slow := time.Duration(0)
+	return a
+}
+
+// Own phrases are saved in settings and shown back (#1493).
+func TestOwnFillersSetting(t *testing.T) {
+	a := newFillerApp(t)
+	ctx := context.Background()
+	patch := map[string]any{"voice_fillers": map[string]any{"replace": true, "language": "en", "phrases": map[string]any{"web": []any{"Let me ask the oracle"}}}}
+	if err := a.applySettingsPatch(ctx, patch); err != nil {
+		t.Fatal(err)
+	}
+	view, err := a.settingsView(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := view.VoiceFillers; !got.Replace || len(got.Phrases["web"]) != 1 || got.Phrases["web"][0] != "Let me ask the oracle." {
+		t.Fatalf("saved: %+v", got)
+	}
+	if err := a.applySettingsPatch(ctx, map[string]any{"voice_fillers": "lots"}); err == nil {
+		t.Fatal("a string was taken")
+	}
+}
+
+// A slow answer with no tool says nothing before it: the thinking bubbles
+// keep the person company (#1493).
+func TestNoFillerWithoutTool(t *testing.T) {
+	a := newFillerApp(t)
+	saved := stillAfter
+	t.Cleanup(func() { stillAfter = saved })
+	stillAfter = 20 * time.Millisecond
 	a.StubReply = func(string, []pluginapi.ChatMessage) string {
-		time.Sleep(slow)
+		time.Sleep(300 * time.Millisecond)
 		return "Otters hold hands while they sleep."
 	}
 	ctx := context.Background()
 	chat := &voiceChat{app: a, ctx: ctx}
-	ask := func() string {
-		var said strings.Builder
-		if err := chat.Respond(ctx, "Tell me about otters.", func(s string) { said.WriteString(s) }); err != nil {
-			t.Fatal(err)
-		}
-		<-chat.saving
-		return said.String()
+	var said strings.Builder
+	if err := chat.Respond(ctx, "Tell me about otters.", func(s string) { said.WriteString(s) }); err != nil {
+		t.Fatal(err)
 	}
-	// Quicker than the first filler's time.
-	firstWaitFiller = time.Minute
-	if got := ask(); got != "Otters hold hands while they sleep." {
-		t.Fatalf("a quick answer: %q", got)
-	}
-	firstWaitFiller, nextWaitFiller = 40*time.Millisecond, 60*time.Millisecond
-	slow = 400 * time.Millisecond
-	got := ask()
-	answer := strings.Index(got, "Otters")
-	if answer < 0 {
-		t.Fatalf("no answer: %q", got)
-	}
-	before := got[:answer]
-	if !strings.Contains(before, voiceFillers["en"].wait[0]) {
-		t.Fatalf("a slow answer: %q", got)
-	}
-	if n := strings.Count(before, ". "); n > maxFillers {
-		t.Fatalf("%d fillers: %q", n, got)
-	}
-	time.Sleep(150 * time.Millisecond)
-	if strings.Contains(got[answer:], "sec") {
-		t.Fatalf("a filler after the answer started: %q", got)
+	<-chat.saving
+	if got := said.String(); got != "Otters hold hands while they sleep." {
+		t.Fatalf("a slow answer with no tool: %q", got)
 	}
 }

@@ -21,6 +21,7 @@ Columns:
 | Answer language (fixed) | `assistant_language` | Settings › General › Language | General | Account | Basic | none | `assistant_language_mode` = language | Behavioral |
 | Suggest a better model | `suggest_models` | Settings › Privacy › History | Personalization | Account | Basic | On | none | Behavioral |
 | Thinking sound | `thinking_sound` | Settings › Voice | Voice | Account | Basic | On | none | Behavioral |
+| Voice phrases | `voice_fillers` | Settings › Voice | Voice | Account | Advanced | Toskar's own | none | Behavioral |
 | Avatar | `voice_avatar` | Settings › Voice | Voice | Account | Basic | Ratatoskr | none | Behavioral |
 | Memory | `memory_enabled` | Memory page | Personalization | Account | Basic | On | none | Data |
 | Hugging Face token | `huggingface_token` | Models › a model behind a license | Models (contextual) | Account | Advanced | none | none | Security |

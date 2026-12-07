@@ -500,6 +500,28 @@
       "cancel": "Annulla",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "La sua voce ora non è installata qui, quindi legge {{voice}}."
+    },
+    "phrases": {
+      "title": "Cosa dice Toskar mentre cerca",
+      "hint": "Quando una risposta aspetta qualcosa, come una ricerca web o il tuo calendario, Toskar dice qualche parola adatta, come «Lo cerco subito.». Se sta solo pensando, suona solo il suono di riflessione. Aggiungi frasi tue per ogni tipo, una per riga, o usa solo le tue. Solo per te, e dette quando Toskar risponde in {{language}}.",
+      "kind": "Quando Toskar sta",
+      "kinds": {
+        "web": "cercando sul web",
+        "files": "leggendo i tuoi file",
+        "data": "controllando dati e note",
+        "calendar": "controllando il tuo calendario",
+        "home": "usando dispositivi e telecamere di casa",
+        "messages": "leggendo o scrivendo email",
+        "code": "lavorando con il codice",
+        "media": "creando immagini, video o suoni",
+        "other": "usando un altro strumento",
+        "still": "ancora lavorando, dopo un po'"
+      },
+      "placeholder": "Una frase per riga, per esempio: Vado a scovarlo.",
+      "replace": "Usa solo le mie frasi",
+      "replaceHint": "I tipi lasciati vuoti mantengono quelle di Toskar.",
+      "save": "Salva frasi",
+      "saved": "Salvato."
     }
   },
   "sections": {

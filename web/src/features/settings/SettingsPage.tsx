@@ -26,6 +26,7 @@ import { useRole } from '@/lib/role'
 import { Toggle } from '@/components/ui/Toggle'
 import { LanguageSettings } from './LanguageSettings'
 import { Personalization } from './Personalization'
+import { VoicePhrases } from './VoicePhrases'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { formatGigabytes, formatSize } from '@/i18n/format'
 import { MainModelSelect } from './MainModelSelect'
@@ -556,6 +557,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                   </div>
                   {isAvatar(settings.voice_avatar) ? <VoiceAvatar key={settings.voice_avatar} character={settings.voice_avatar} status="listening" size={80} /> : null}
                 </div>
+                <VoicePhrases value={settings.voice_fillers} />
               </section>
             ) : null}
             {show('voice') && admin && settings ? (

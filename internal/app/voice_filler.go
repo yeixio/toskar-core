@@ -2,135 +2,198 @@ package app
 
 import (
 	"context"
+	"encoding/json"
+	"math/rand/v2"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/voice"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
-// What voice mode says when an answer has to wait on a tool (#1487): a few
-// words, as a person would say while they go and check, so the pause reads
-// as Toskar looking it up rather than not hearing. Mike asked for it on
-// 2026-11-27, with the thinking bubbles (#1334) playing around it.
-type fillerSet struct {
-	// web is for looking on the internet, places, maps, and the news;
-	// data for the person's files, sheets, and connected services; other
-	// for any other tool.
-	web, data, other []string
-	// wait is for an answer that's slow to start without a tool: in order,
-	// the first after firstWaitFiller, the next nextWaitFiller later.
-	wait []string
-}
+// What voice mode says when an answer has to wait on a tool (#1487, #1493):
+// a few words that fit what Toskar is doing, as a person would say while
+// they go and check, so the pause reads as Toskar looking it up rather than
+// not hearing. Plain thinking with no tool says nothing: the thinking
+// bubbles (#1334) play on their own. A tool still running a while later
+// gets a "Still looking." now and then.
+//
+// No phrase comes back until its kind's pool is used up in the voice chat,
+// and the first of a new chat is never the last one the person heard.
 
-// The waiting fillers' timing: the first a little after the first
-// thinking bubbles, and the next ones well apart, so they keep the person
-// company rather than talk over the wait. A turn says at most maxFillers,
-// waiting and tool ones together.
+// The follow-up lines' timing: the first stillAfter after the tool's
+// phrase, the next ones stillEvery apart. A turn says at most maxFillers.
 var (
-	firstWaitFiller = 3200 * time.Millisecond
-	nextWaitFiller  = 6 * time.Second
+	stillAfter = 7 * time.Second
+	stillEvery = 8 * time.Second
 )
 
 const maxFillers = 3
 
-var voiceFillers = map[string]fillerSet{
-	"en": {
-		web:   []string{"Hmm, let me look that up.", "Not sure, let me check on that.", "One sec, I'll look that up."},
-		data:  []string{"Hmm, let me check.", "Let me have a look.", "One sec, I'll check."},
-		other: []string{"Hmm, one moment.", "Let me work on that.", "Give me a second."},
-		wait:  []string{"Umm, just a sec.", "Hmm, let me think.", "Still on it."},
-	},
-	"de": {
-		web:   []string{"Hm, ich schau mal nach.", "Moment, ich suche das kurz."},
-		data:  []string{"Hm, ich schau mal.", "Moment, ich sehe nach."},
-		other: []string{"Hm, einen Moment.", "Moment bitte."},
-		wait:  []string{"Ähm, einen Moment.", "Hm, lass mich überlegen.", "Ich bin noch dran."},
-	},
-	"es": {
-		web:   []string{"Mmm, déjame buscarlo.", "Un momento, lo busco."},
-		data:  []string{"Mmm, déjame ver.", "Un momento, lo reviso."},
-		other: []string{"Mmm, un momento.", "Dame un segundo."},
-		wait:  []string{"Eh, un segundo.", "Mmm, déjame pensar.", "Sigo en ello."},
-	},
-	"fr": {
-		web:   []string{"Hum, je regarde ça.", "Un instant, je cherche."},
-		data:  []string{"Hum, je vérifie.", "Un instant, je regarde."},
-		other: []string{"Hum, un instant.", "Une seconde."},
-		wait:  []string{"Euh, une seconde.", "Hum, laisse-moi réfléchir.", "Je suis toujours dessus."},
-	},
-	"it": {
-		web:   []string{"Mmm, lo cerco subito.", "Un attimo, controllo."},
-		data:  []string{"Mmm, fammi vedere.", "Un attimo, controllo."},
-		other: []string{"Mmm, un attimo.", "Dammi un secondo."},
-		wait:  []string{"Ehm, un secondo.", "Mmm, fammi pensare.", "Ci sto ancora lavorando."},
-	},
-	"pt": {
-		web:   []string{"Hum, deixa eu procurar.", "Um momento, vou ver isso."},
-		data:  []string{"Hum, deixa eu ver.", "Um momento, vou conferir."},
-		other: []string{"Hum, um momento.", "Só um segundo."},
-		wait:  []string{"Hum, só um segundo.", "Hum, deixa eu pensar.", "Ainda estou nisso."},
-	},
-	"ja": {
-		web:   []string{"えっと、調べてみますね。", "ちょっと調べますね。"},
-		data:  []string{"えっと、確認しますね。", "ちょっと見てみますね。"},
-		other: []string{"えっと、少々お待ちください。", "ちょっと待ってくださいね。"},
-		wait:  []string{"えーと、ちょっと待ってね。", "うーん、考えてみますね。", "まだ調べています。"},
-	},
-	"ko": {
-		web:   []string{"음, 찾아볼게요.", "잠깐만요, 확인해 볼게요."},
-		data:  []string{"음, 확인해 볼게요.", "잠깐만요, 볼게요."},
-		other: []string{"음, 잠시만요.", "잠깐만 기다려 주세요."},
-		wait:  []string{"음, 잠깐만요.", "음, 생각해 볼게요.", "아직 하고 있어요."},
-	},
-	"zh": {
-		web:   []string{"嗯，我查一下。", "稍等，我找一找。"},
-		data:  []string{"嗯，我看一下。", "稍等，我确认一下。"},
-		other: []string{"嗯，稍等一下。", "请稍等。"},
-		wait:  []string{"嗯，稍等一下。", "嗯，让我想想。", "我还在处理。"},
-	},
-}
+// settingVoiceFillers is the personal setting with a person's own phrases.
+const settingVoiceFillers = "voice_fillers"
 
-// fillerKind is which of a fillerSet's lists suits a tool.
-func fillerKind(set fillerSet, toolID string) []string {
+// fillerKind is which kind of phrase suits a tool.
+func fillerKind(toolID string) string {
 	group, _, _ := strings.Cut(toolID, ".")
 	switch group {
-	case "internet", "web", "browser", "news", "places", "maps":
-		return set.web
-	case "filesystem", "spreadsheet", "svc", "automations", "github", "git":
-		return set.data
+	case "internet", "web", "browser", "news", "places", "maps", "flights", "weather":
+		return "web"
+	case "filesystem", "files", "documents", "pdf":
+		return "files"
+	case "spreadsheet", "svc", "linear", "knowledge", "memory", "database", "sql":
+		return "data"
+	case "calendar":
+		return "calendar"
+	case "homeassistant", "camera", "reolink", "automations", "devices":
+		return "home"
+	case "email", "mail", "messages":
+		return "messages"
+	case "git", "github", "code", "terminal", "shell":
+		return "code"
+	case "image", "video", "comfyui", "speech", "music", "audio":
+		return "media"
 	}
-	return set.other
+	return "other"
 }
 
-// filler is the next thing to say while toolID runs, in lang, or English
-// when there are none in it. Each turn's is a different one.
-func (c *voiceChat) filler(lang, toolID string) string {
-	list := fillerKind(fillersIn(lang), toolID)
-	c.mu.Lock()
-	n := c.fillers
-	c.fillers++
-	c.mu.Unlock()
-	return list[n%len(list)]
-}
-
-// waitFiller is the next thing to say while a slow answer hasn't started,
-// in lang, or English when there are none in it.
-func (c *voiceChat) waitFiller(lang string) string {
-	list := fillersIn(lang).wait
-	c.mu.Lock()
-	n := c.waits
-	c.waits++
-	c.mu.Unlock()
-	return list[n%len(list)]
-}
-
-// fillersIn is lang's fillers, or English's.
-func fillersIn(lang string) fillerSet {
-	base, _, _ := strings.Cut(strings.ToLower(lang), "-")
+// fillersIn is lang's phrases, or English's.
+func fillersIn(lang string) (string, map[string][]string) {
+	base := fillerBase(lang)
 	if set, ok := voiceFillers[base]; ok {
-		return set
+		return base, set
 	}
-	return voiceFillers["en"]
+	return "en", voiceFillers["en"]
+}
+
+func fillerBase(lang string) string {
+	base, _, _ := strings.Cut(strings.ToLower(strings.ReplaceAll(lang, "_", "-")), "-")
+	return base
+}
+
+// fillerPhrases is what may be said for kind in lang: the built-in ones,
+// with the person's own added, or only theirs when they chose to replace
+// them. Their own are said only in their language.
+func fillerPhrases(own contracts.VoiceFillers, lang, kind string) []string {
+	base, set := fillersIn(lang)
+	list := set[kind]
+	if mine := own.Phrases[kind]; len(mine) > 0 && (own.Language == "" || fillerBase(own.Language) == base) {
+		if own.Replace {
+			return mine
+		}
+		return append(append([]string(nil), list...), mine...)
+	}
+	return list
+}
+
+// fillerPools keeps a voice chat's phrases not yet said, by language and
+// kind, and the last one said.
+type fillerPools struct {
+	mu    sync.Mutex
+	left  map[string][]string
+	last  string
+	shuff func([]string)
+}
+
+// next is the next of list to say under key, never last.
+func (p *fillerPools) next(key string, list []string) string {
+	if len(list) == 0 {
+		return ""
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.left == nil {
+		p.left = map[string][]string{}
+	}
+	left := p.left[key]
+	if len(left) == 0 {
+		left = append([]string(nil), list...)
+		if p.shuff != nil {
+			p.shuff(left)
+		} else {
+			rand.Shuffle(len(left), func(i, j int) { left[i], left[j] = left[j], left[i] })
+		}
+		if len(left) > 1 && left[0] == p.last {
+			left[0], left[len(left)-1] = left[len(left)-1], left[0]
+		}
+	}
+	phrase := left[0]
+	p.left[key] = left[1:]
+	p.last = phrase
+	return phrase
+}
+
+// lastFillers is the last phrase each person heard, so a new voice chat
+// doesn't open with it.
+var lastFillers sync.Map
+
+// filler is the next thing to say for kind in lang.
+func (c *voiceChat) filler(own contracts.VoiceFillers, lang, kind string) string {
+	who := auth.PersonID(c.ctx)
+	c.pools.mu.Lock()
+	if c.pools.last == "" {
+		if v, ok := lastFillers.Load(who); ok {
+			c.pools.last = v.(string)
+		}
+	}
+	c.pools.mu.Unlock()
+	base, _ := fillersIn(lang)
+	phrase := c.pools.next(base+"/"+kind, fillerPhrases(own, lang, kind))
+	if phrase != "" {
+		lastFillers.Store(who, phrase)
+	}
+	return phrase
+}
+
+// ownFillers is the person's own phrases, if they have any.
+func (a *App) ownFillers(ctx context.Context) contracts.VoiceFillers {
+	var own contracts.VoiceFillers
+	if a == nil {
+		return own
+	}
+	if raw := a.personalString(ctx, settingVoiceFillers, ""); raw != "" {
+		_ = json.Unmarshal([]byte(raw), &own)
+	}
+	return own
+}
+
+// cleanFillers checks and tidies a person's own phrases before they're
+// saved: known kinds, whole short sentences, at most 50 a kind.
+func cleanFillers(in contracts.VoiceFillers) (contracts.VoiceFillers, error) {
+	out := contracts.VoiceFillers{Replace: in.Replace, Language: strings.TrimSpace(in.Language), Phrases: map[string][]string{}}
+	for kind, list := range in.Phrases {
+		known := false
+		for _, k := range fillerKinds {
+			known = known || k == kind
+		}
+		if !known {
+			return out, contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceFillers, "kind": kind}, "%s isn't a kind of phrase; the kinds are %s", kind, strings.Join(fillerKinds, ", "))
+		}
+		seen := map[string]bool{}
+		for _, s := range list {
+			s = strings.Join(strings.Fields(s), " ")
+			if s == "" {
+				continue
+			}
+			if len([]rune(s)) > 80 {
+				return out, contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceFillers, "kind": kind}, "a phrase is at most 80 characters")
+			}
+			if !strings.ContainsAny(string([]rune(s)[len([]rune(s))-1:]), ".!?。！？") {
+				s += "."
+			}
+			if seen[s] {
+				continue
+			}
+			seen[s] = true
+			out.Phrases[kind] = append(out.Phrases[kind], s)
+		}
+		if len(out.Phrases[kind]) > 50 {
+			return out, contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceFillers, "kind": kind}, "at most 50 phrases a kind")
+		}
+	}
+	return out, nil
 }
 
 // fillerLanguage is the language the answer will be in, so the filler and

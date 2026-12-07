@@ -500,6 +500,28 @@
       "cancel": "Cancelar",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "A voz dela não está instalada aqui agora, então {{voice}} lê no lugar."
+    },
+    "phrases": {
+      "title": "O que o Toskar diz enquanto procura",
+      "hint": "Quando uma resposta espera por algo, como uma busca na web ou sua agenda, o Toskar diz algumas palavras que combinam, como \"Deixa eu procurar.\". Quando só está pensando, toca apenas o som de pensar. Adicione suas próprias frases para cada tipo, uma por linha, ou use só as suas. Só para você, e ditas quando o Toskar responde em {{language}}.",
+      "kind": "Quando o Toskar está",
+      "kinds": {
+        "web": "buscando na web",
+        "files": "lendo seus arquivos",
+        "data": "conferindo dados e notas",
+        "calendar": "conferindo sua agenda",
+        "home": "usando aparelhos e câmeras da casa",
+        "messages": "lendo ou escrevendo e-mail",
+        "code": "trabalhando com código",
+        "media": "criando imagens, vídeo ou som",
+        "other": "usando outra ferramenta",
+        "still": "ainda nisso, um tempo depois"
+      },
+      "placeholder": "Uma frase por linha, por exemplo: Deixa eu cavar isso.",
+      "replace": "Usar só as minhas frases",
+      "replaceHint": "Os tipos que você deixar vazios mantêm as do Toskar.",
+      "save": "Salvar frases",
+      "saved": "Salvo."
     }
   },
   "sections": {

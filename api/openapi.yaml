@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.135"
+  version: "1.136"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1244,6 +1244,8 @@ paths:
                   type: string
                   enum: ["", none, ratatoskr, pebble, lumen]
                   description: The character you see in voice chat, whose mouth moves with the spoken answer (#1369, contract 1.130); ratatoskr until you choose, and none for the plain circle (contract 1.135). "" from older apps means none
+                voice_fillers:
+                  $ref: '#/components/schemas/VoiceFillers'
                 notify_task_finish:
                   type: boolean
                   description: Your finished automations notify you, with a push to your own phones and, for the Owner, a desktop notice (#1391, contract 1.128); until you choose, the Owner's choice. On by default
@@ -8549,6 +8551,15 @@ components:
       scheme: bearer
       description: An API key from the API Access page, or TOSKAR_API_KEY
   schemas:
+    VoiceFillers:
+      type: object
+      description: Your own phrases that voice chat says while an answer waits on a tool, such as a web search (#1493, contract 1.136). Kinds are web, files, data, calendar, home, messages, code, media, other, and still (said when a tool is still running a while later); at most 50 a kind, 80 characters each.
+      properties:
+        replace: {type: boolean, description: 'Say only your phrases for the kinds you filled in, instead of adding them to Toskar''s own'}
+        language: {type: string, description: 'The answer language your phrases are said in, such as en; empty for any'}
+        phrases:
+          type: object
+          additionalProperties: {type: array, items: {type: string}}
     Feature:
       type: object
       description: A feature and whether it works here now (#1355)

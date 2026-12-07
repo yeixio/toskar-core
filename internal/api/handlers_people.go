@@ -53,7 +53,7 @@ func (s *Server) atLeast(min auth.Role, h http.HandlerFunc) http.HandlerFunc {
 }
 
 // myPreferences are the settings each person keeps for themselves (#206).
-var myPreferences = map[string]bool{"ui_locale": true, "assistant_language_mode": true, "assistant_language": true, "suggest_models": true, "thinking_sound": true, "notify_task_finish": true, "voice_avatar": true}
+var myPreferences = map[string]bool{"ui_locale": true, "assistant_language_mode": true, "assistant_language": true, "suggest_models": true, "thinking_sound": true, "notify_task_finish": true, "voice_avatar": true, "voice_fillers": true}
 
 // myOnOff are the preferences that are true or false: suggest_models
 // (#707), thinking_sound (#1334), and notify_task_finish (#1391). The rest
@@ -76,13 +76,16 @@ func (s *Server) handleMyPreferences(w http.ResponseWriter, r *http.Request) {
 	patch := map[string]any{}
 	for k, v := range in {
 		if !myPreferences[k] {
-			writeErr(w, http.StatusBadRequest, "INVALID_SETTING", "Only ui_locale, assistant_language_mode, assistant_language, suggest_models, thinking_sound, notify_task_finish, and voice_avatar are your own.", map[string]any{"setting": k})
+			writeErr(w, http.StatusBadRequest, "INVALID_SETTING", "Only ui_locale, assistant_language_mode, assistant_language, suggest_models, thinking_sound, notify_task_finish, voice_avatar, and voice_fillers are your own.", map[string]any{"setting": k})
 			return
 		}
-		if _, isBool := v.(bool); myOnOff[k] && !isBool {
+		if _, isObject := v.(map[string]any); k == "voice_fillers" && !isObject {
+			writeErr(w, http.StatusBadRequest, "INVALID_SETTING", "voice_fillers is an object.", map[string]any{"setting": k})
+			return
+		} else if _, isBool := v.(bool); myOnOff[k] && !isBool {
 			writeErr(w, http.StatusBadRequest, "INVALID_SETTING", k+" is true or false.", map[string]any{"setting": k})
 			return
-		} else if _, ok := v.(string); !ok && !myOnOff[k] {
+		} else if _, ok := v.(string); !ok && !myOnOff[k] && k != "voice_fillers" {
 			writeErr(w, http.StatusBadRequest, "INVALID_SETTING", "Each preference is a string.", map[string]any{"setting": k})
 			return
 		}

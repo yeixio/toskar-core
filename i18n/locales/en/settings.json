@@ -461,6 +461,28 @@
     "avatar": "Avatar",
     "avatarHint": "In voice chat, a character whose mouth moves as Toskar talks. It stays still when Reduce Motion is on. Only for you.",
     "avatarOff": "Off",
+    "phrases": {
+      "title": "What Toskar says while it looks",
+      "hint": "When an answer waits on something, such as a web search or your calendar, Toskar says a few words that fit, like \"Let me look that up.\" Plain thinking only plays the thinking sound. Add your own phrases for each kind, one a line, or use only yours. Only for you, and said when Toskar answers in {{language}}.",
+      "kind": "When Toskar is",
+      "kinds": {
+        "web": "Searching the web",
+        "files": "Reading your files",
+        "data": "Checking data and notes",
+        "calendar": "Checking your calendar",
+        "home": "Using home devices and cameras",
+        "messages": "Reading or writing email",
+        "code": "Working with code",
+        "media": "Making pictures, video or sound",
+        "other": "Using any other tool",
+        "still": "Still at it, a while later"
+      },
+      "placeholder": "One phrase a line, such as: Let me dig that up.",
+      "replace": "Use only my phrases",
+      "replaceHint": "Kinds you left empty keep Toskar's own.",
+      "save": "Save phrases",
+      "saved": "Saved."
+    },
     "hearing": "How voice hears you",
     "hearingHint": "Accurate hears noticeably better in a noisy room or with a far microphone, such as a webcam's. It answers a few tenths of a second later, downloads about 480 MB once, and uses about 500 MB more memory. For live voice and the doorbell.",
     "hearingFast": "Fast",

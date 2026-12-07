@@ -500,6 +500,28 @@
       "cancel": "Annuler",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "Sa voix n'est pas installée ici pour l'instant, donc {{voice}} lit à sa place."
+    },
+    "phrases": {
+      "title": "Ce que dit Toskar pendant qu'il cherche",
+      "hint": "Quand une réponse attend quelque chose, comme une recherche web ou ton agenda, Toskar dit quelques mots adaptés, comme « Je regarde ça. ». S'il réfléchit seulement, seul le son de réflexion joue. Ajoute tes propres phrases pour chaque type, une par ligne, ou n'utilise que les tiennes. Rien que pour toi, et dites quand Toskar répond en {{language}}.",
+      "kind": "Quand Toskar est en train de",
+      "kinds": {
+        "web": "chercher sur le web",
+        "files": "lire tes fichiers",
+        "data": "vérifier des données et des notes",
+        "calendar": "vérifier ton agenda",
+        "home": "utiliser les appareils et caméras de la maison",
+        "messages": "lire ou écrire des e-mails",
+        "code": "travailler sur du code",
+        "media": "créer des images, des vidéos ou du son",
+        "other": "utiliser un autre outil",
+        "still": "toujours dessus, un peu plus tard"
+      },
+      "placeholder": "Une phrase par ligne, par exemple : Je fouille un peu.",
+      "replace": "N'utiliser que mes phrases",
+      "replaceHint": "Les types laissés vides gardent celles de Toskar.",
+      "save": "Enregistrer les phrases",
+      "saved": "Enregistré."
     }
   },
   "sections": {

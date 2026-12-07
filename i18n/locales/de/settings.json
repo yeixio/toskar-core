@@ -491,6 +491,28 @@
       "cancel": "Abbrechen",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "Ihre Stimme ist hier gerade nicht installiert, daher liest {{voice}}."
+    },
+    "phrases": {
+      "title": "Was Toskar sagt, während es nachsieht",
+      "hint": "Wenn eine Antwort auf etwas wartet, etwa eine Websuche oder deinen Kalender, sagt Toskar ein paar passende Worte, wie „Ich schau mal nach.“ Beim bloßen Nachdenken spielt nur der Denkton. Füge für jede Art eigene Sätze hinzu, einen pro Zeile, oder nutze nur deine. Nur für dich, und gesagt, wenn Toskar auf {{language}} antwortet.",
+      "kind": "Wenn Toskar gerade",
+      "kinds": {
+        "web": "im Web sucht",
+        "files": "deine Dateien liest",
+        "data": "Daten und Notizen prüft",
+        "calendar": "deinen Kalender prüft",
+        "home": "Geräte und Kameras im Haus nutzt",
+        "messages": "E-Mails liest oder schreibt",
+        "code": "mit Code arbeitet",
+        "media": "Bilder, Videos oder Ton erstellt",
+        "other": "ein anderes Werkzeug nutzt",
+        "still": "nach einer Weile noch dabei ist"
+      },
+      "placeholder": "Ein Satz pro Zeile, etwa: Ich grab das mal aus.",
+      "replace": "Nur meine Sätze verwenden",
+      "replaceHint": "Arten, die du leer lässt, behalten Toskars eigene.",
+      "save": "Sätze speichern",
+      "saved": "Gespeichert."
     }
   },
   "sections": {
