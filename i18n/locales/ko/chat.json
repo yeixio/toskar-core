@@ -668,6 +668,8 @@
     "specialistTopic": "자동이 이 주제에 맞게 학습된 전문 AI인 {{name}}을(를) 선택했어요({{words}})",
     "profileCoding": "{{profile}}의 코딩 모델인 {{model}}을(를) 사용했어요",
     "profileFast": "{{profile}}의 간단한 질문용 모델인 {{model}}을(를) 사용했어요",
+    "profileMain": "{{profile}}의 메인 모델인 {{model}}을(를) 사용했어요",
+    "mainNoRoom": "지금은 {{other}}을(를) 함께 올릴 공간이 없어 메인 모델인 {{model}}을(를) 사용했어요",
     "currentInfo": "이 질문에는 웹의 최신 정보가 필요해서 {{model}}을(를) 사용했어요",
     "madePicture": "{{model}}(으)로 이미지를 만들었습니다",
     "editedPicture": "{{model}}(으)로 이미지를 편집했습니다",

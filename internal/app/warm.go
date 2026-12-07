@@ -67,6 +67,10 @@ func (a *App) warmModelID(ctx context.Context, req contracts.ModelWarmRequest) (
 	}
 	if profileID != "" && a.Profiles != nil {
 		if profile, err := a.Profiles.Get(ctx, profileID); err == nil {
+			// The main model, which answers most questions (#1490).
+			if id := mainOf(profile); id != "" && !a.recentlyFailed(id) && a.chatInstalled(ctx, id) {
+				return id, nil
+			}
 			if id, _, ok := a.profileRoleModel(ctx, a.appLanguage(ctx), profile, "", false); ok {
 				return id, nil
 			}
