@@ -196,9 +196,8 @@ type voiceChat struct {
 
 	mu             sync.Mutex
 	conversationID string
-	// fillers and waits count the tool and waiting fillers said, so the
-	// next is a different one.
-	fillers, waits int
+	// pools keeps the phrases not yet said in this chat (#1493).
+	pools fillerPools
 	// saving closes once the last answer is saved.
 	saving chan struct{}
 }
@@ -249,29 +248,22 @@ func (c *voiceChat) Respond(ctx context.Context, text string, delta func(string)
 	var answered, toolFilled bool
 	fillers := 0
 	lang := c.fillerLanguage(ctx, text)
+	own := c.app.ownFillers(c.ctx)
 	// say speaks a filler unless the answer has started or the turn has
 	// had its share. Called with deltaMu held.
 	say := func(phrase string) bool {
-		if answered || fillers >= maxFillers {
+		if answered || fillers >= maxFillers || phrase == "" {
 			return false
 		}
 		fillers++
 		delta(phrase + " ")
 		return true
 	}
+	// Plain thinking says nothing: the thinking bubbles play (#1493).
 	// When the answer waits on a tool, such as a web search, a short
-	// spoken filler says Toskar is looking it up, as a person would,
-	// instead of silence (#1487): once a turn, and only before the answer
-	// has started.
-	turn = turnopts.WithToolStart(turn, func(toolID string) {
-		deltaMu.Lock()
-		defer deltaMu.Unlock()
-		if !toolFilled && say(c.filler(lang, toolID)) {
-			toolFilled = true
-		}
-	})
-	// And while it waits anyway, "Umm, just a sec." now and then, between
-	// the thinking bubbles, as ChatGPT's voice does (#1487).
+	// phrase that fits it says Toskar is looking (#1487), once a turn and
+	// only before the answer has started; and while the tool still runs,
+	// "Still looking." now and then.
 	waited := make(chan struct{})
 	defer func() {
 		deltaMu.Lock()
@@ -279,8 +271,8 @@ func (c *voiceChat) Respond(ctx context.Context, text string, delta func(string)
 		deltaMu.Unlock()
 		close(waited)
 	}()
-	go func() {
-		wait := time.NewTimer(firstWaitFiller)
+	still := func() {
+		wait := time.NewTimer(stillAfter)
 		defer wait.Stop()
 		for {
 			select {
@@ -291,14 +283,25 @@ func (c *voiceChat) Respond(ctx context.Context, text string, delta func(string)
 			case <-wait.C:
 			}
 			deltaMu.Lock()
-			ok := say(c.waitFiller(lang))
+			ok := !answered && fillers < maxFillers && say(c.filler(own, lang, "still"))
 			deltaMu.Unlock()
 			if !ok {
 				return
 			}
-			wait.Reset(nextWaitFiller)
+			wait.Reset(stillEvery)
 		}
-	}()
+	}
+	turn = turnopts.WithToolStart(turn, func(toolID string) {
+		deltaMu.Lock()
+		defer deltaMu.Unlock()
+		if toolFilled || answered || fillers >= maxFillers {
+			return
+		}
+		if say(c.filler(own, lang, fillerKind(toolID))) {
+			toolFilled = true
+			go still()
+		}
+	})
 	chunks, err := c.app.RunChat(turn, "", id, text, true, "", "")
 	if err != nil {
 		cancel()

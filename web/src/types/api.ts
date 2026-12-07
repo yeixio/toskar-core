@@ -1200,6 +1200,8 @@ export interface SettingsView {
   thinking_sound?: boolean
   /** The character this person sees in voice chat (#1369, contract 1.130): '' for none, the default. */
   voice_avatar?: string
+  /** This person's own phrases while a voice answer waits on a tool (#1493, contract 1.136). */
+  voice_fillers?: VoiceFillers
   /** auto (the language the person writes in), app (the App language), or language (assistant_language). */
   assistant_language_mode?: AssistantLanguageMode
   /** The language answers are written in with assistant_language_mode language, such as de. */
@@ -1546,6 +1548,8 @@ export interface SettingsPatch {
   thinking_sound?: boolean
   /** This person's own: the character they see in voice chat (#1369). */
   voice_avatar?: string
+  /** This person's own: phrases while a voice answer waits on a tool (#1493). */
+  voice_fillers?: VoiceFillers
   /** The person's Hugging Face token, for models behind a license; '' forgets it. Never read back (#551). */
   huggingface_token?: string
   community_ratings?: boolean
@@ -3271,4 +3275,11 @@ export interface MainModelView {
   chosen?: boolean
   profile_id?: string
   profile_name?: string
+}
+
+/** A person's own phrases for voice chat while an answer waits on a tool (#1493), by kind. */
+export interface VoiceFillers {
+  replace: boolean
+  language?: string
+  phrases: Record<string, string[]>
 }

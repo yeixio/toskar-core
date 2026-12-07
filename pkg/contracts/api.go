@@ -1693,6 +1693,9 @@ type SettingsView struct {
 	// contract 1.130): a built-in character's id, "ratatoskr" until the
 	// person chooses (contract 1.135), or "none" for the plain circle.
 	VoiceAvatar string `json:"voice_avatar"`
+	// VoiceFillers is this person's own phrases that voice chat says while
+	// an answer waits on a tool (#1493, contract 1.136).
+	VoiceFillers VoiceFillers `json:"voice_fillers"`
 	// AssistantLanguageMode is the language answers are written in (§11,
 	// §30): "auto", the language the person writes in (the default); "app",
 	// the App language; or "language", AssistantLanguage. A language asked
@@ -1719,4 +1722,16 @@ type Recommendation struct {
 	// CommunityChosen is true when community ratings moved the main model
 	// ahead of the curated first choice.
 	CommunityChosen bool `json:"community_chosen,omitempty"`
+}
+
+// VoiceFillers is a person's own phrases for voice chat to say while an
+// answer waits on a tool (#1493), by kind: web, files, data, calendar,
+// home, messages, code, media, other, and still, said when a tool is still
+// running a while later. They're added to the built-in phrases, or replace
+// them when Replace is set, and said only when the answer is in Language
+// ("" for any).
+type VoiceFillers struct {
+	Replace  bool                `json:"replace"`
+	Language string              `json:"language,omitempty"`
+	Phrases  map[string][]string `json:"phrases"`
 }

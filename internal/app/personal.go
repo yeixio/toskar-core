@@ -58,6 +58,8 @@ var personalKeys = map[string]bool{
 	settingVoicePersona: true,
 	// The character a person sees in voice chat (#1369).
 	settingVoiceAvatar: true,
+	// The phrases a person hears while an answer waits on a tool (#1493).
+	settingVoiceFillers: true,
 }
 
 // personalSettingKey is where ctx's person keeps key.
