@@ -1721,7 +1721,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	uiLocale := a.personalString(ctx, "ui_locale", "")
 	suggestModels := a.personalString(ctx, "suggest_models", "true") != "false"
 	thinkingSound := a.personalString(ctx, "thinking_sound", "true") != "false"
-	voiceAvatar := voiceAvatarOf(a.personalString(ctx, settingVoiceAvatar, ""))
+	voiceAvatar := a.shownAvatar(ctx)
 	_, ownAvatar := a.OwnAvatar(ctx)
 	if voiceAvatar == OwnAvatarID && !ownAvatar {
 		voiceAvatar = DefaultVoiceAvatar

@@ -69,11 +69,12 @@ describe('VoicePersonas (#1319)', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Max' } })
     expect(screen.getByRole('combobox', { name: 'Voice' })).toHaveDisplayValue('Thorsten (Piper)')
     fireEvent.change(screen.getByRole('slider', { name: 'Speed' }), { target: { value: '1.5' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Avatar' }), { target: { value: 'lumen' } })
     fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
     await waitFor(() => expect(api.previewVoice).toHaveBeenCalledWith(expect.any(String), 'de_DE-thorsten-medium', 'de', 1.5))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
-      expect(api.createVoicePersona).toHaveBeenCalledWith({ name: 'Max', language: 'de', voice: 'de_DE-thorsten-medium', speed: 1.5 }),
+      expect(api.createVoicePersona).toHaveBeenCalledWith({ name: 'Max', language: 'de', voice: 'de_DE-thorsten-medium', speed: 1.5, avatar: 'lumen' }),
     )
     expect(await screen.findByText('Thorsten · German · 1×')).toBeInTheDocument()
 

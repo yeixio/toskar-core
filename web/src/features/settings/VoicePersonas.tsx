@@ -6,6 +6,7 @@ import { ShownError, shownOr } from '@/components/ui/ShownError'
 import type { VoiceChoice, VoicePersona, VoicePersonaInput, VoicePersonas as Personas } from '@/types/api'
 import { voiceSample } from './voiceSamples'
 import { byLanguageName, languageName } from './languageNames'
+import { AVATARS, AVATAR_NAMES } from '@/features/chat/avatars'
 
 const queryKey = ['voice-personas']
 
@@ -147,10 +148,10 @@ function PersonaEditor({
   const { t } = useTranslation('settings')
   const ordered = byLanguageName(languages.map((c) => c.language))
   const [draft, setDraft] = useState<VoicePersonaInput>(() => {
-    if (persona) return { name: persona.name, language: persona.language, voice: persona.voice, speed: persona.speed }
+    if (persona) return { name: persona.name, language: persona.language, voice: persona.voice, speed: persona.speed, avatar: persona.avatar ?? '' }
     const language = ordered.includes('en') ? 'en' : ordered[0] ?? ''
     const choice = languages.find((c) => c.language === language)
-    return { name: '', language, voice: choice?.voice || choice?.automatic || '', speed: 1 }
+    return { name: '', language, voice: choice?.voice || choice?.automatic || '', speed: 1, avatar: '' }
   })
   const choice = languages.find((c) => c.language === draft.language)
   const save = useMutation({
@@ -256,6 +257,29 @@ function PersonaEditor({
           onChange={(e) => setDraft({ ...draft, speed: Number(e.target.value) })}
         />
         <span className="w-12 text-end text-sm text-ink-muted">{speedText(draft.speed)}</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor={`persona-avatar-${id}`} className="w-24 shrink-0 text-sm text-ink">
+          {t('voice.personas.avatar')}
+        </label>
+        <select
+          id={`persona-avatar-${id}`}
+          className="field min-w-0 flex-1"
+          aria-describedby={`persona-avatar-hint-${id}`}
+          value={draft.avatar ?? ''}
+          onChange={(e) => setDraft({ ...draft, avatar: e.target.value })}
+        >
+          <option value="">{t('voice.personas.avatarDefault')}</option>
+          {AVATARS.map((a) => (
+            <option key={a} value={a}>
+              {AVATAR_NAMES[a]}
+            </option>
+          ))}
+          <option value="none">{t('voice.avatarOff')}</option>
+        </select>
+        <p id={`persona-avatar-hint-${id}`} className="basis-full text-xs text-ink-muted">
+          {t('voice.personas.avatarHint')}
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className="btn-primary px-3 py-1.5 text-sm" disabled={save.isPending || !draft.name.trim() || !draft.voice}>

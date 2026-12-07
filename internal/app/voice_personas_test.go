@@ -67,3 +67,35 @@ func TestVoicePersonas(t *testing.T) {
 		t.Fatal("deleted it twice")
 	}
 }
+
+// A persona's avatar shows for whoever picked it and chose no avatar of
+// their own; their own choice wins (#1369).
+func TestPersonaAvatar(t *testing.T) {
+	a := voiceLanguageApp(t)
+	owner := context.Background()
+	sam := auth.WithPrincipal(owner, auth.Principal{Person: auth.Person{ID: "sam", Role: auth.RoleMember}})
+	de, _ := speech.VoiceFor("de")
+
+	if _, err := a.createVoicePersona(owner, speech.Persona{Name: "Greta", Language: "de", Voice: de, Avatar: "own"}); err == nil {
+		t.Fatal("a persona took someone's own avatar")
+	}
+	greta, err := a.createVoicePersona(owner, speech.Persona{Name: "Greta", Language: "de", Voice: de, Avatar: "lumen"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := a.shownAvatar(sam); got != DefaultVoiceAvatar {
+		t.Fatalf("before picking: %q", got)
+	}
+	if err := a.pickVoicePersona(sam, greta.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.shownAvatar(sam); got != "lumen" {
+		t.Fatalf("with Greta: %q", got)
+	}
+	if err := a.setPersonal(sam, settingVoiceAvatar, "pebble"); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.shownAvatar(sam); got != "pebble" {
+		t.Fatalf("with Sam's own choice: %q", got)
+	}
+}
