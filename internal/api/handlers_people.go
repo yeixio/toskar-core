@@ -28,6 +28,7 @@ var (
 func (s *Server) peopleRoutes(api *mux.Router) {
 	api.HandleFunc("/me", s.handleMe).Methods(http.MethodGet)
 	api.HandleFunc("/me/preferences", s.handleMyPreferences).Methods(http.MethodPatch)
+	api.HandleFunc("/me/thinking-sound", s.handleMyThinkingSound).Methods(http.MethodGet, http.MethodPut, http.MethodDelete)
 	api.HandleFunc("/session", s.handleSignIn).Methods(http.MethodPost)
 	api.HandleFunc("/session", s.handleSignOut).Methods(http.MethodDelete)
 	api.HandleFunc("/invites/{token}", s.handlePeekInvite).Methods(http.MethodGet)
@@ -464,4 +465,46 @@ func (s *Server) handlePersonLink(w http.ResponseWriter, r *http.Request) {
 	}
 	s.record(r.Context(), target, "link_made", link.Kind)
 	writeJSON(w, http.StatusCreated, link)
+}
+
+// handleMyThinkingSound is the request's person's own thinking sound
+// (#1484): GET answers it as WAV, PUT keeps a short WAV recording in its
+// place (made short and soft), and DELETE goes back to the bubbles.
+func (s *Server) handleMyThinkingSound(w http.ResponseWriter, r *http.Request) {
+	if s.deps.OwnThinkingSound == nil || s.deps.SetOwnThinkingSound == nil || s.deps.ForgetOwnThinkingSound == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Your own thinking sound isn't available.", nil)
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		b, ok := s.deps.OwnThinkingSound(r.Context())
+		if !ok {
+			writeErr(w, http.StatusNotFound, "NOT_FOUND", "You haven't added your own thinking sound.", nil)
+			return
+		}
+		w.Header().Set("Content-Type", "audio/wav")
+		w.Header().Set("Cache-Control", "private, no-cache")
+		_, _ = w.Write(b)
+	case http.MethodPut:
+		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<20))
+		if err != nil {
+			writeErr(w, http.StatusRequestEntityTooLarge, "TOO_LARGE", "A thinking sound is at most 8 MB before it's shortened.", nil)
+			return
+		}
+		if err := s.deps.SetOwnThinkingSound(r.Context(), b); err != nil {
+			if code, _ := contracts.ErrorCode(err); code != "" {
+				writeErrFrom(w, http.StatusBadRequest, code, err)
+				return
+			}
+			writeErr(w, http.StatusInternalServerError, "SAVE_FAILED", "Couldn't keep the sound.", map[string]any{"cause": err.Error()})
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	case http.MethodDelete:
+		if err := s.deps.ForgetOwnThinkingSound(r.Context()); err != nil {
+			writeErr(w, http.StatusInternalServerError, "DELETE_FAILED", "Couldn't remove the sound.", map[string]any{"cause": err.Error()})
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
 }

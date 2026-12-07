@@ -513,6 +513,15 @@
       "replaceHint": "Arten, die du leer lässt, behalten Toskars eigene.",
       "save": "Sätze speichern",
       "saved": "Gespeichert."
+    },
+    "ownSound": {
+      "hint": "Nutze statt der Blubberblasen einen eigenen kurzen Ton: eine WAV-, MP3-, M4A- oder OGG-Datei. Toskar kürzt ihn auf 1,5 Sekunden und macht ihn leise.",
+      "using": "Statt der Blubberblasen spielt dein eigener Ton.",
+      "upload": "Eigenen hochladen…",
+      "replace": "Ersetzen…",
+      "play": "Abspielen",
+      "remove": "Blubberblasen verwenden",
+      "unreadable": "Diese Datei ließ sich nicht als Audio lesen."
     }
   },
   "sections": {

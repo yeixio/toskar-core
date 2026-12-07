@@ -70,6 +70,8 @@ export class VoiceAudio {
   private muted = false
   private thinkingTimer: ReturnType<typeof setTimeout> | null = null
   private chime: AudioBufferSourceNode | null = null
+  /** The person's own thinking sound, when they uploaded one (#1484); else the bubbles. */
+  private ownChime: AudioBuffer | null = null
   /** The answer passes through here on its way out, so an avatar can follow how loud it is (#1369). */
   private output: AnalyserNode
   private samples: Float32Array<ArrayBuffer>
@@ -166,12 +168,24 @@ export class VoiceAudio {
    * soft chime, again every few seconds, until stopThinking. It isn't the
    * answer, so it doesn't count as playing.
    */
+  /** Plays wav, the person's own thinking sound, in place of the bubbles (#1484). */
+  async useOwnThinkingSound(wav: ArrayBuffer) {
+    try {
+      this.ownChime = await this.context.decodeAudioData(wav)
+    } catch {
+      this.ownChime = null
+    }
+  }
+
   startThinking() {
     if (this.thinkingTimer) return
     const chime = () => {
-      const samples = thinkingSound(this.context.sampleRate)
-      const buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate)
-      buffer.copyToChannel(samples, 0)
+      let buffer = this.ownChime
+      if (!buffer) {
+        const samples = thinkingSound(this.context.sampleRate)
+        buffer = this.context.createBuffer(1, samples.length, this.context.sampleRate)
+        buffer.copyToChannel(samples, 0)
+      }
       const node = this.context.createBufferSource()
       node.buffer = buffer
       node.connect(this.context.destination)

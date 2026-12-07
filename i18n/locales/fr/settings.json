@@ -522,6 +522,15 @@
       "replaceHint": "Les types laissés vides gardent celles de Toskar.",
       "save": "Enregistrer les phrases",
       "saved": "Enregistré."
+    },
+    "ownSound": {
+      "hint": "Utilise ton propre son court à la place des bulles : un fichier WAV, MP3, M4A ou OGG. Toskar le coupe à 1,5 seconde et l'adoucit.",
+      "using": "Ton propre son joue à la place des bulles.",
+      "upload": "Importer le tien…",
+      "replace": "Remplacer…",
+      "play": "Écouter",
+      "remove": "Utiliser les bulles",
+      "unreadable": "Ce fichier n'a pas pu être lu comme audio."
     }
   },
   "sections": {

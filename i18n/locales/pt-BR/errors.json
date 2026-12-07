@@ -312,5 +312,8 @@
   "PERSONA_NAME_INVALID": "O nome de uma persona tem de 1 a 40 caracteres.",
   "PERSONA_SPEED_INVALID": "Uma persona lê de metade a duas vezes mais rápido.",
   "PERSONA_LIMIT": "Pode haver no máximo {{limit}} personas de voz.",
-  "PERSONA_NOT_FOUND": "Essa persona de voz não existe mais."
+  "PERSONA_NOT_FOUND": "Essa persona de voz não existe mais.",
+  "INVALID_SOUND": "{{detail}}",
+  "SAVE_FAILED": "{{detail}}",
+  "TOO_LARGE": "{{detail}}"
 }

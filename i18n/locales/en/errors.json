@@ -312,5 +312,8 @@
   "PERSONA_NAME_INVALID": "A persona's name is 1 to 40 characters.",
   "PERSONA_SPEED_INVALID": "A persona reads from half to twice as fast.",
   "PERSONA_LIMIT": "There can be at most {{limit}} voice personas.",
-  "PERSONA_NOT_FOUND": "That voice persona isn't here anymore."
+  "PERSONA_NOT_FOUND": "That voice persona isn't here anymore.",
+  "INVALID_SOUND": "{{detail}}",
+  "SAVE_FAILED": "{{detail}}",
+  "TOO_LARGE": "{{detail}}"
 }

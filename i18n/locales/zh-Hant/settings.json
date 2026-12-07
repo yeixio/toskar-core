@@ -504,6 +504,15 @@
       "replaceHint": "留空的類型繼續使用 Toskar 自己的。",
       "save": "儲存",
       "saved": "已儲存。"
+    },
+    "ownSound": {
+      "hint": "用你自己的短音效代替氣泡聲：WAV、MP3、M4A 或 OGG 檔案。Toskar 會把它裁到 1.5 秒並調柔和。",
+      "using": "正在用你自己的聲音代替氣泡聲。",
+      "upload": "上傳你自己的…",
+      "replace": "替換…",
+      "play": "播放",
+      "remove": "使用氣泡聲",
+      "unreadable": "無法把這個檔案讀取為音訊。"
     }
   },
   "sections": {

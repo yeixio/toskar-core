@@ -312,5 +312,8 @@
   "PERSONA_NAME_INVALID": "ペルソナの名前は1〜40文字です。",
   "PERSONA_SPEED_INVALID": "ペルソナの速さは0.5倍から2倍までです。",
   "PERSONA_LIMIT": "音声ペルソナは最大 {{limit}} 個までです。",
-  "PERSONA_NOT_FOUND": "その音声ペルソナはもうありません。"
+  "PERSONA_NOT_FOUND": "その音声ペルソナはもうありません。",
+  "INVALID_SOUND": "{{detail}}",
+  "SAVE_FAILED": "{{detail}}",
+  "TOO_LARGE": "{{detail}}"
 }

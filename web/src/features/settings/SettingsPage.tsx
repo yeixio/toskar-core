@@ -27,6 +27,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { LanguageSettings } from './LanguageSettings'
 import { Personalization } from './Personalization'
 import { VoicePhrases } from './VoicePhrases'
+import { OwnThinkingSound } from './OwnThinkingSound'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { formatGigabytes, formatSize } from '@/i18n/format'
 import { MainModelSelect } from './MainModelSelect'
@@ -532,6 +533,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                     }
                   />
                 </div>
+                {(settings.thinking_sound ?? true) ? <OwnThinkingSound has={settings.own_thinking_sound ?? false} /> : null}
                 <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4">
                   <div className="min-w-0 flex-1">
                     <label htmlFor="voice-avatar" className="section-title">

@@ -522,6 +522,15 @@
       "replaceHint": "I tipi lasciati vuoti mantengono quelle di Toskar.",
       "save": "Salva frasi",
       "saved": "Salvato."
+    },
+    "ownSound": {
+      "hint": "Usa un tuo suono breve al posto delle bolle: un file WAV, MP3, M4A o OGG. Toskar lo accorcia a 1,5 secondi e lo rende morbido.",
+      "using": "Al posto delle bolle suona il tuo suono.",
+      "upload": "Carica il tuo…",
+      "replace": "Sostituisci…",
+      "play": "Riproduci",
+      "remove": "Usa le bolle",
+      "unreadable": "Non è stato possibile leggere il file come audio."
     }
   },
   "sections": {
