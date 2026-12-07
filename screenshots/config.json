@@ -75,28 +75,28 @@
     },
     {
       "id": "computers",
-      "path": "/nodes",
+      "path": "/settings/computers",
       "filename": "03-computers.png",
       "headline": "Build Multi-Machine AI Clusters",
       "readyText": "Studio"
     },
     {
       "id": "performance",
-      "path": "/performance",
+      "path": "/settings/performance",
       "filename": "04-performance.png",
       "headline": "Benchmark Model Performance",
       "readyText": "What your AI is doing right now"
     },
     {
       "id": "diagnostics",
-      "path": "/diagnostics",
+      "path": "/settings/diagnostics",
       "filename": "05-diagnostics.png",
       "headline": "Understand Your AI Hardware",
       "readyText": "All systems operational"
     },
     {
       "id": "api-manager",
-      "path": "/api-access",
+      "path": "/settings/developer",
       "filename": "06-api-manager.png",
       "headline": "Manage Local AI APIs",
       "readyText": "Running"
@@ -118,7 +118,7 @@
     },
     {
       "id": "train",
-      "path": "/train",
+      "path": "/models/train",
       "query": "ai=ai-trail",
       "filename": "09-train.png",
       "headline": "Train Your Own AI",
@@ -133,14 +133,14 @@
     },
     {
       "id": "memory",
-      "path": "/memory",
+      "path": "/settings/memory",
       "filename": "11-memory.png",
       "headline": "Remember What Matters",
       "readyText": "hand-dyed yarn"
     },
     {
       "id": "tools",
-      "path": "/tools",
+      "path": "/settings/tools",
       "query": "tab=add",
       "filename": "12-tools.png",
       "headline": "Connect Your Tools",

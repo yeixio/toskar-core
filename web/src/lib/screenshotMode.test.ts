@@ -8,7 +8,7 @@ describe('screenshotPath', () => {
     expect(screenshotPath('computers')).toBe('/settings/computers')
     expect(screenshotPath('performance')).toBe('/settings/performance')
     expect(screenshotPath('diagnostics')).toBe('/settings/diagnostics')
-    expect(screenshotPath('api-manager')).toBe('/settings/network')
+    expect(screenshotPath('api-manager')).toBe('/settings/developer')
     expect(screenshotPath('automations')).toBe('/automations')
     expect(screenshotPath('automations-create')).toBe('/automations')
     expect(screenshotPath('unknown')).toBe('/chat')
