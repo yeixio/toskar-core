@@ -225,7 +225,9 @@ func (h *Hub) shared(ctx context.Context, n Notification) Notification {
 // sameLanguage reports whether two tags, such as de and de-AT, are one
 // language.
 func sameLanguage(a, b string) bool {
-	base := func(t string) string { return strings.ToLower(strings.SplitN(strings.ReplaceAll(t, "_", "-"), "-", 2)[0]) }
+	base := func(t string) string {
+		return strings.ToLower(strings.SplitN(strings.ReplaceAll(t, "_", "-"), "-", 2)[0])
+	}
 	return base(a) == base(b)
 }
 
