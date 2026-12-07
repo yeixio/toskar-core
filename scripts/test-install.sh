@@ -63,7 +63,7 @@ for vk in libvulkan1 mesa-vulkan-drivers; do
 	# apt skips a recommendation it can't install, such as while Ubuntu's
 	# mirrors are part way through publishing a new version of it and
 	# its dependencies; that isn't the .deb's doing.
-	if ! sudo apt-get install -s -y "$vk" >"$work/vk.log" 2>&1; then
+	if ! apt-get install -s -y "$vk" >"$work/vk.log" 2>&1; then
 		tail -n 20 "$work/vk.log" >&2
 		echo "$vk can't be installed from this mirror right now; not counted" >&2
 		continue
