@@ -10,7 +10,7 @@ const routes: Record<string, string> = {
   computers: '/settings/computers',
   performance: '/settings/performance',
   diagnostics: '/settings/diagnostics',
-  'api-manager': '/settings/network',
+  'api-manager': '/settings/developer',
   automations: '/automations',
   'automations-create': '/automations',
   train: '/models/train',
