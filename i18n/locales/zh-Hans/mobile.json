@@ -765,7 +765,12 @@
     "reportSent": "在手机上打开 Toskar 以发送报告。",
     "locked": "从手表提问随 Toskar Unlock 提供。请在手机上的 Toskar 中解锁。",
     "readAloud": "朗读",
-    "stopReading": "停止朗读"
+    "stopReading": "停止朗读",
+    "talk": "说话",
+    "listeningTap": "正在听… 轻点发送",
+    "heardNothing": "没听清。",
+    "talkAgain": "再说一次",
+    "micDenied": "Toskar 需要麦克风才能听到你。请在设置中允许。"
   },
   "watchLink": {
     "companionName": "{{device}} 的手表",

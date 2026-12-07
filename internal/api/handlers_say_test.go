@@ -66,6 +66,13 @@ func TestSpeechSayAnswersAWAV(t *testing.T) {
 		t.Errorf("asked to speak %q in %q with %q", tts.text, tts.lang, tts.voice)
 	}
 
+	// A watch's smaller audio (#1509).
+	res = post(map[string]string{"text": "Hi", "format": "small"})
+	small, _ := io.ReadAll(res.Body)
+	if res.StatusCode != http.StatusOK || len(small) < 44 || small[20] != 7 || len(small)*2 > len(wav) {
+		t.Fatalf("small: %d, %d bytes against %d", res.StatusCode, len(small), len(wav))
+	}
+
 	for _, c := range []struct {
 		body any
 		code string
@@ -75,6 +82,7 @@ func TestSpeechSayAnswersAWAV(t *testing.T) {
 		{map[string]string{"text": strings.Repeat("a", maxSayRunes+1)}, "BAD_REQUEST", http.StatusBadRequest},
 		{map[string]string{"text": "fail"}, "SPEECH_FAILED", http.StatusBadRequest},
 		{"not an object", "INVALID_JSON", http.StatusBadRequest},
+		{map[string]string{"text": "Hi", "format": "mp3"}, "BAD_REQUEST", http.StatusBadRequest},
 	} {
 		res := post(c.body)
 		var e struct{ Error struct{ Code string } }

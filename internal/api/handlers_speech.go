@@ -29,6 +29,7 @@ func (s *Server) speechRoutes(api *mux.Router) {
 	api.HandleFunc("/speech/kitten", s.atLeast(auth.RoleAdmin, s.handleInstallKitten)).Methods(http.MethodPost)
 	api.HandleFunc("/speech/kitten", s.atLeast(auth.RoleAdmin, s.handleRemoveKitten)).Methods(http.MethodDelete)
 	api.HandleFunc("/voice/realtime", s.handleRealtime).Methods(http.MethodGet)
+	api.HandleFunc("/voice/turn", s.handleVoiceTurn).Methods(http.MethodPost)
 }
 
 // handleTranscribe turns a recording the person attached into text, for
@@ -125,9 +126,16 @@ func (s *Server) handleSay(w http.ResponseWriter, r *http.Request) {
 		// Speed is how fast to read, 0.5 to 2, such as to preview a voice
 		// persona (#1319); 0 is the caller's persona's, or normal.
 		Speed float64 `json:"speed"`
+		// Format is wav, the default, or small: 16 kHz µ-law, a third
+		// the size, for a watch (#1509).
+		Format string `json:"format"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeErr(w, http.StatusBadRequest, "INVALID_JSON", "invalid body", nil)
+		return
+	}
+	if body.Format != "" && body.Format != "wav" && body.Format != "small" {
+		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "format is wav or small", nil)
 		return
 	}
 	if body.Speed != 0 && !speech.ValidSpeed(body.Speed) {
@@ -157,6 +165,9 @@ func (s *Server) handleSay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	wav := voice.WAV(samples, voice.SampleRate)
+	if body.Format == "small" {
+		wav = voice.MuLawWAV(samples, voice.SampleRate)
+	}
 	w.Header().Set("Content-Type", "audio/wav")
 	w.Header().Set("Content-Length", strconv.Itoa(len(wav)))
 	w.Header().Set("Cache-Control", "no-store")
