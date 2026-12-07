@@ -274,6 +274,9 @@ type Dependencies struct {
 	OwnThinkingSound       func(ctx context.Context) ([]byte, bool)
 	SetOwnThinkingSound    func(ctx context.Context, wav []byte) error
 	ForgetOwnThinkingSound func(ctx context.Context) error
+	OwnAvatar              func(ctx context.Context) ([]byte, bool)
+	SetOwnAvatar           func(ctx context.Context, svg []byte) (int, error)
+	ForgetOwnAvatar        func(ctx context.Context) error
 	ResetApp               func(ctx context.Context, deleteModels bool) (contracts.SettingsView, error)
 	ListPerformance        func(ctx context.Context, sort, order string, limit int) ([]contracts.GenerationRun, error)
 	ListBenchmarkWorkloads func() []contracts.BenchmarkWorkload

@@ -22,9 +22,13 @@ var visitorRoutes = map[string]bool{
 	"POST /api/v1/me/password":     true,
 	"PATCH /api/v1/me/preferences": true,
 	// One's own thinking sound (#1484).
-	"GET /api/v1/me/thinking-sound":           true,
-	"PUT /api/v1/me/thinking-sound":           true,
-	"DELETE /api/v1/me/thinking-sound":        true,
+	"GET /api/v1/me/thinking-sound":    true,
+	"PUT /api/v1/me/thinking-sound":    true,
+	"DELETE /api/v1/me/thinking-sound": true,
+	// One's own voice chat avatar (#1477).
+	"GET /api/v1/me/avatar":                   true,
+	"PUT /api/v1/me/avatar":                   true,
+	"DELETE /api/v1/me/avatar":                true,
 	"GET /api/v1/me/devices":                  true,
 	"GET /api/v1/me/push":                     true,
 	"PUT /api/v1/me/push":                     true,

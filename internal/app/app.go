@@ -700,6 +700,9 @@ func New(opts Options) (*App, error) {
 			return a.settingsView(ctx)
 		},
 		OwnThinkingSound:       a.OwnThinkingSound,
+		OwnAvatar:              a.OwnAvatar,
+		SetOwnAvatar:           a.SetOwnAvatar,
+		ForgetOwnAvatar:        a.ForgetOwnAvatar,
 		SetOwnThinkingSound:    a.SetOwnThinkingSound,
 		ForgetOwnThinkingSound: a.ForgetOwnThinkingSound,
 		UpdateSettings: func(ctx context.Context, patch map[string]any) (contracts.SettingsView, error) {
@@ -1718,6 +1721,11 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	suggestModels := a.personalString(ctx, "suggest_models", "true") != "false"
 	thinkingSound := a.personalString(ctx, "thinking_sound", "true") != "false"
 	voiceAvatar := voiceAvatarOf(a.personalString(ctx, settingVoiceAvatar, ""))
+	_, ownAvatar := a.OwnAvatar(ctx)
+	if voiceAvatar == OwnAvatarID && !ownAvatar {
+		voiceAvatar = DefaultVoiceAvatar
+	}
+	avatarUploads, _ := a.Settings.GetBool(ctx, settingAvatarUploads, true)
 	voiceFillers := a.ownFillers(ctx)
 	_, ownThinking := a.OwnThinkingSound(ctx)
 	if voiceFillers.Phrases == nil {
@@ -1791,6 +1799,8 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		VoiceAvatar:             voiceAvatar,
 		VoiceFillers:            voiceFillers,
 		OwnThinkingSound:        ownThinking,
+		OwnAvatar:               ownAvatar,
+		AvatarUploads:           avatarUploads,
 		AssistantLanguageMode:   assistantMode,
 		AssistantLanguage:       assistantLanguage,
 		AutomationDigest:        digest,
@@ -1951,6 +1961,12 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 	// Each person's own (#1334): the chime while a spoken answer is on its way.
 	if v, ok := patch["thinking_sound"].(bool); ok {
 		if err := a.setPersonal(ctx, "thinking_sound", strconv.FormatBool(v)); err != nil {
+			return err
+		}
+	}
+	// Whether Members may add their own voice chat avatar (#1477).
+	if v, ok := patch[settingAvatarUploads].(bool); ok {
+		if err := a.Settings.SetBool(ctx, settingAvatarUploads, v); err != nil {
 			return err
 		}
 	}

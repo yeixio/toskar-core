@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.137"
+  version: "1.138"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1251,6 +1251,56 @@ paths:
     delete:
       summary: Go back to the bubbles
       operationId: forgetOwnThinkingSound
+      tags: [People]
+      responses:
+        "204":
+          description: Removed, or there was none
+  /api/v1/me/avatar:
+    get:
+      summary: Your own voice chat avatar
+      operationId: getOwnAvatar
+      tags: [People]
+      description: The picture voice chat shows when voice_avatar is "own" (#1477, contract 1.138), as cleaned SVG. Parts with the ids body, eye-left, eye-right and mouth move; mouth-open, when there is one, shows while the mouth is open.
+      responses:
+        "200":
+          description: The picture
+          content:
+            image/svg+xml:
+              schema: {type: string}
+        "404":
+          description: You haven't added one
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    put:
+      summary: Keep your own voice chat avatar
+      operationId: setOwnAvatar
+      tags: [People]
+      description: An SVG of at most 200 KB. Toskar keeps shapes, paths, gradients, clipping and embedded PNG, JPEG or WebP pictures, and leaves out everything else, such as scripts, fonts and links to other sites. It then shows the picture in voice chat. Refused with INVALID_AVATAR when it isn't usable SVG, and with AVATAR_UPLOADS_OFF when an Admin turned uploads off for Members.
+      requestBody:
+        required: true
+        content:
+          image/svg+xml:
+            schema: {type: string}
+      responses:
+        "200":
+          description: Kept
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OwnAvatarSaved'}
+        "400":
+          description: Not usable SVG
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: An Admin turned off adding your own avatar
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Go back to the default character
+      operationId: forgetOwnAvatar
       tags: [People]
       responses:
         "204":
@@ -8593,6 +8643,11 @@ components:
       scheme: bearer
       description: An API key from the API Access page, or TOSKAR_API_KEY
   schemas:
+    OwnAvatarSaved:
+      type: object
+      required: [removed]
+      properties:
+        removed: {type: integer, description: How many parts Toskar left out of the picture, such as a script or a link to another site}
     VoiceFillers:
       type: object
       description: Your own phrases that voice chat says while an answer waits on a tool, such as a web search (#1493, contract 1.136). Kinds are web, files, data, calendar, home, messages, code, media, other, and still (said when a tool is still running a while later); at most 50 a kind, 80 characters each.

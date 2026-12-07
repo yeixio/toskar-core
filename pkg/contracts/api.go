@@ -1693,6 +1693,13 @@ type SettingsView struct {
 	// sound, played in place of the bubbles (#1484, contract 1.137); GET
 	// /api/v1/me/thinking-sound has it.
 	OwnThinkingSound bool `json:"own_thinking_sound"`
+	// OwnAvatar is whether this person added their own voice chat avatar
+	// (#1477, contract 1.138); GET /api/v1/me/avatar has it, and
+	// voice_avatar "own" shows it.
+	OwnAvatar bool `json:"own_avatar"`
+	// AvatarUploads is whether Members may add their own avatar (#1477,
+	// contract 1.138); on by default. Admins always may.
+	AvatarUploads bool `json:"avatar_uploads"`
 	// VoiceAvatar is the character this person sees in voice chat (#1369,
 	// contract 1.130): a built-in character's id, "ratatoskr" until the
 	// person chooses (contract 1.135), or "none" for the plain circle.
@@ -1738,4 +1745,11 @@ type VoiceFillers struct {
 	Replace  bool                `json:"replace"`
 	Language string              `json:"language,omitempty"`
 	Phrases  map[string][]string `json:"phrases"`
+}
+
+// OwnAvatarSaved answers PUT /api/v1/me/avatar (#1477, contract 1.138).
+// Removed counts the parts Toskar left out of the picture, such as a
+// script or a link to another site.
+type OwnAvatarSaved struct {
+	Removed int `json:"removed"`
 }

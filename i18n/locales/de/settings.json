@@ -522,7 +522,18 @@
       "play": "Abspielen",
       "remove": "Blubberblasen verwenden",
       "unreadable": "Diese Datei ließ sich nicht als Audio lesen."
-    }
+    },
+    "ownAvatar": {
+      "hint": "Oder nutze dein eigenes Bild: ein SVG mit höchstens 200 KB. Teile namens body, eye-left, eye-right und mouth bewegen sich beim Sprechen.",
+      "template": "Vorlage herunterladen",
+      "upload": "Eigenes hochladen…",
+      "replace": "Ersetzen…",
+      "remove": "Mein Bild entfernen",
+      "cleaned": "Teile, die Toskar nicht zeigen kann, etwa Skripte oder Links, wurden weggelassen ({{count}}).",
+      "option": "Mein eigenes Bild"
+    },
+    "avatarUploads": "Mitglieder können einen eigenen Avatar hinzufügen",
+    "avatarUploadsHint": "Mitglieder können ein eigenes Bild für den Sprachchat hochladen. Toskar bereinigt jedes, bevor es gespeichert wird. Admins können es immer."
   },
   "sections": {
     "account": "Konto",

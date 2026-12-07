@@ -513,7 +513,18 @@
       "play": "재생",
       "remove": "거품 소리 사용",
       "unreadable": "이 파일을 오디오로 읽을 수 없었어요."
-    }
+    },
+    "ownAvatar": {
+      "hint": "내 그림을 쓸 수도 있어요: 200KB 이하의 SVG. body, eye-left, eye-right, mouth라는 이름의 부분이 말할 때 움직여요.",
+      "template": "템플릿 다운로드",
+      "upload": "내 그림 업로드…",
+      "replace": "바꾸기…",
+      "remove": "내 그림 삭제",
+      "cleaned": "스크립트나 링크처럼 Toskar가 보여줄 수 없는 부분은 뺐어요({{count}}).",
+      "option": "내 그림"
+    },
+    "avatarUploads": "멤버가 자신의 아바타를 추가할 수 있음",
+    "avatarUploadsHint": "멤버가 음성 채팅용 자신의 그림을 업로드할 수 있어요. Toskar는 저장하기 전에 각각을 정리해요. 관리자는 언제나 가능해요."
   },
   "sections": {
     "account": "계정",

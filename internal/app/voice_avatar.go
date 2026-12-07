@@ -19,10 +19,10 @@ const (
 	NoVoiceAvatar      = "none"
 )
 
-// validAvatar reports whether id is no character ("" or "none") or a
-// built-in one.
+// validAvatar reports whether id is no character ("" or "none"), a
+// built-in one, or the person's own (#1477).
 func validAvatar(id string) bool {
-	return id == "" || id == NoVoiceAvatar || slices.Contains(VoiceAvatars, id)
+	return id == "" || id == NoVoiceAvatar || id == OwnAvatarID || slices.Contains(VoiceAvatars, id)
 }
 
 // voiceAvatarOf is what a saved choice shows: the default until the person

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Toskar avatar template</title>
+  <!--
+    Your own voice chat avatar. Keep these ids so Toskar can move the parts:
+      body       breathes and leans (around its bottom edge)
+      eye-left   blinks and looks around
+      eye-right  blinks and looks around
+      mouth      opens with how loud the answer is
+      mouth-open optional: shown instead of mouth while it's open
+    Draw anything else you like. Keep it under 200 KB, with no scripts,
+    fonts or links to other sites: Toskar leaves those out.
+  -->
+  <ellipse cx="60" cy="110" rx="30" ry="4" fill="#000000" opacity="0.12"/>
+  <g id="body">
+    <path d="M60 28 C 88 28, 100 50, 98 74 C 96 96, 80 106, 60 106 C 40 106, 24 96, 22 74 C 20 50, 32 28, 60 28 Z" fill="#7fc8c0" stroke="#3f8f87" stroke-width="3"/>
+    <circle cx="37" cy="74" r="5" fill="#ff9a8a" opacity="0.45"/>
+    <circle cx="83" cy="74" r="5" fill="#ff9a8a" opacity="0.45"/>
+    <ellipse id="eye-left" cx="46" cy="62" rx="4.5" ry="5" fill="#1f2a33"/>
+    <ellipse id="eye-right" cx="74" cy="62" rx="4.5" ry="5" fill="#1f2a33"/>
+    <ellipse id="mouth" cx="60" cy="80" rx="6" ry="1.6" fill="#3b2a2a"/>
+    <ellipse id="mouth-open" cx="60" cy="81" rx="7" ry="5" fill="#3b2a2a" opacity="0"/>
+  </g>
+</svg>

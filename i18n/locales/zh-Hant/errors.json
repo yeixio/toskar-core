@@ -314,6 +314,8 @@
   "PERSONA_LIMIT": "最多只能有 {{limit}} 個語音角色。",
   "PERSONA_NOT_FOUND": "該語音角色已不存在。",
   "INVALID_SOUND": "{{detail}}",
+  "INVALID_AVATAR": "{{detail}}",
+  "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}"
 }

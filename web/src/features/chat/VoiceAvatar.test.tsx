@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { VoiceAvatar } from './VoiceAvatar'
-import { AVATARS, isAvatar, mouthFollower } from './avatars'
+import { AVATARS, isAvatar, mouthFollower, ownAvatarNode } from './avatars'
 
 describe('VoiceAvatar (#1369)', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -47,5 +47,22 @@ describe('mouthFollower', () => {
     level = 0
     for (let i = 0; i < 20; i++) mouth()
     expect(mouth()).toBe(0)
+  })
+})
+
+describe('ownAvatarNode', () => {
+  it('keeps the named parts and leaves out what could run or reach outside', () => {
+    const svg = ownAvatarNode(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="x()"><script>x()</script><g id="body"><ellipse id="mouth" onclick="x()"/><image href="https://example.com/a.png"/></g></svg>',
+    )
+    expect(svg).not.toBeNull()
+    const html = svg!.outerHTML
+    expect(html).toContain('id="body"')
+    expect(html).toContain('id="mouth"')
+    for (const bad of ['script', 'onload', 'onclick', 'https://']) expect(html).not.toContain(bad)
+  })
+
+  it('refuses what isn’t SVG', async () => {
+    expect(ownAvatarNode('<html><body></body></html>')).toBeNull()
   })
 })

@@ -513,7 +513,18 @@
       "play": "播放",
       "remove": "使用氣泡聲",
       "unreadable": "無法把這個檔案讀取為音訊。"
-    }
+    },
+    "ownAvatar": {
+      "hint": "也可以使用你自己的圖片：不超過 200 KB 的 SVG。名為 body、eye-left、eye-right 和 mouth 的部分會在說話時動起來。",
+      "template": "下載範本",
+      "upload": "上傳你自己的…",
+      "replace": "替換…",
+      "remove": "移除我的圖片",
+      "cleaned": "已略去 Toskar 無法顯示的部分，例如指令碼或連結（{{count}}）。",
+      "option": "我自己的圖片"
+    },
+    "avatarUploads": "成員可以新增自己的頭像",
+    "avatarUploadsHint": "允許成員為語音聊天上傳自己的圖片。Toskar 會在儲存前清理每一張。管理員始終可以。"
   },
   "sections": {
     "account": "帳號",

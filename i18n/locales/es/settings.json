@@ -531,7 +531,18 @@
       "play": "Reproducir",
       "remove": "Usar las burbujas",
       "unreadable": "No se pudo leer ese archivo como audio."
-    }
+    },
+    "ownAvatar": {
+      "hint": "O usa tu propia imagen: un SVG de 200 KB como máximo. Las partes llamadas body, eye-left, eye-right y mouth se mueven al hablar.",
+      "template": "Descargar la plantilla",
+      "upload": "Subir la tuya…",
+      "replace": "Reemplazar…",
+      "remove": "Quitar mi imagen",
+      "cleaned": "Se omitieron partes que Toskar no puede mostrar, como scripts o enlaces ({{count}}).",
+      "option": "Mi propia imagen"
+    },
+    "avatarUploads": "Los miembros pueden añadir su propio avatar",
+    "avatarUploadsHint": "Permite a los miembros subir su propia imagen para el chat de voz. Toskar limpia cada una antes de guardarla. Los administradores siempre pueden."
   },
   "sections": {
     "account": "Cuenta",

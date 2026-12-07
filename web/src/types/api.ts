@@ -1200,6 +1200,10 @@ export interface SettingsView {
   thinking_sound?: boolean
   /** Whether this person uploaded their own thinking sound, played in place of the bubbles (#1484, contract 1.137). */
   own_thinking_sound?: boolean
+  /** Whether this person added their own voice chat avatar, shown with voice_avatar 'own' (#1477, contract 1.138). */
+  own_avatar?: boolean
+  /** Whether Members may add their own avatar (#1477, contract 1.138); on by default. Admins always may. */
+  avatar_uploads?: boolean
   /** The character this person sees in voice chat (#1369, contract 1.130): '' for none, the default. */
   voice_avatar?: string
   /** This person's own phrases while a voice answer waits on a tool (#1493, contract 1.136). */
@@ -1548,8 +1552,10 @@ export interface SettingsPatch {
   suggest_models?: boolean
   /** This person's own: voice chat's thinking sound (#1334). */
   thinking_sound?: boolean
-  /** This person's own: the character they see in voice chat (#1369). */
+  /** This person's own: the character they see in voice chat (#1369), or 'own' for their own picture (#1477). */
   voice_avatar?: string
+  /** Whether Members may add their own voice chat avatar (#1477). */
+  avatar_uploads?: boolean
   /** This person's own: phrases while a voice answer waits on a tool (#1493). */
   voice_fillers?: VoiceFillers
   /** The person's Hugging Face token, for models behind a license; '' forgets it. Never read back (#551). */

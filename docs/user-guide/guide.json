@@ -2755,6 +2755,28 @@
         },
         {
           "type": "heading",
+          "text": "Make your own avatar"
+        },
+        {
+          "type": "paragraph",
+          "text": "You can show your own picture in voice mode instead of a built-in character. Under Settings › Voice, choose Download the template, draw over it in any vector drawing app, and save it as SVG. Then choose Upload your own and pick the file. Voice mode shows it at once, and Avatar lists it as My own picture."
+        },
+        {
+          "type": "list",
+          "title": "How it moves",
+          "items": [
+            "A part with the id body breathes, leans in while you talk, and bobs while Toskar thinks.",
+            "Parts with the ids eye-left and eye-right blink and look around.",
+            "A part with the id mouth opens with how loud the answer is. An optional mouth-open part shows instead while the mouth is open.",
+            "A picture without these parts still shows, as a still picture. With Reduce Motion it never moves."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Keep it calm and friendly, with a plain background, as it's seen small. The file can be at most 200 KB. Toskar keeps shapes, paths, gradients and embedded PNG, JPEG or WebP pictures, and leaves out scripts, fonts and links to other sites; it tells you when it left something out. Remove my picture goes back to Ratatoskr. An Admin can turn off Members can add their own avatar under Voice; Admins can always add one."
+        },
+        {
+          "type": "heading",
           "text": "Languages"
         },
         {

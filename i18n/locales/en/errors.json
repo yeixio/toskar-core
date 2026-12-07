@@ -314,6 +314,8 @@
   "PERSONA_LIMIT": "There can be at most {{limit}} voice personas.",
   "PERSONA_NOT_FOUND": "That voice persona isn't here anymore.",
   "INVALID_SOUND": "{{detail}}",
+  "INVALID_AVATAR": "{{detail}}",
+  "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}"
 }
