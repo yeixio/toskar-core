@@ -955,6 +955,7 @@ func New(opts Options) (*App, error) {
 	a.Notifications.SetSecrets(secrets)
 	a.Notifications.SetSettings(settingsRepo)
 	a.Notifications.SetEgress(a.Egress)
+	a.Notifications.SetTranslator(a.translateNotice)
 	// The Toskar apps, through the push relay (#460).
 	a.Push = push.NewStore(db.SQL)
 	a.API.BindNotifications(a.Notifications)

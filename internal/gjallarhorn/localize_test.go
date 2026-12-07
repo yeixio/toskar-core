@@ -118,3 +118,32 @@ func TestPushesAreWrittenInTheirPersonsLanguage(t *testing.T) {
 		t.Fatalf("email and webhooks are in %q, not the install's", got.lang)
 	}
 }
+
+// A notice a model wrote in its owner's language reaches a destination the
+// household shares in the install's, translated once (#1470); one in the
+// install's language already, or from the catalog, goes as it is.
+func TestModelWrittenNoticesAreTranslatedForSharedDestinations(t *testing.T) {
+	ctx := context.Background()
+	hub, _ := newHub(t)
+	hub.SetSettings(&memSettings{m: map[string]string{"ui_locale": "de", "ui_locale@sam": "fr"}})
+	calls := 0
+	hub.SetTranslator(func(_ context.Context, text, lang string) (string, error) {
+		calls++
+		return "[" + lang + "] " + text, nil
+	})
+	n := Notification{ID: "n1", PersonID: "sam", Title: "Visite", Body: "Un livreur a déposé un colis."}
+	got := hub.shared(ctx, n)
+	if got.Body != "[de] Un livreur a déposé un colis." || got.Title != "[de] Visite" {
+		t.Fatalf("shared copy: %q / %q", got.Title, got.Body)
+	}
+	hub.shared(ctx, n)
+	if calls != 2 {
+		t.Fatalf("translated %d times, want once per part", calls)
+	}
+	if got := hub.shared(ctx, Notification{ID: "n2", PersonID: "ana", Body: "Ein Paket kam."}); got.Body != "Ein Paket kam." {
+		t.Fatalf("already in the install's language, yet %q", got.Body)
+	}
+	if got := hub.shared(ctx, Notification{ID: "n3", PersonID: "sam", Message: modelReady()}); strings.HasPrefix(got.Body, "[") {
+		t.Fatalf("a catalog notice was translated: %q", got.Body)
+	}
+}

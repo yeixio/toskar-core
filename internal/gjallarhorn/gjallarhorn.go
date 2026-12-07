@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -199,6 +200,10 @@ type Hub struct {
 	push     PushSender
 	client   *http.Client
 	wake     chan struct{}
+	// translate and translated: model-written notices in a shared
+	// destination's language, once per notice and language (#1470).
+	translate  Translator
+	translated sync.Map
 }
 
 func newID() string { return uuid.NewString() }
