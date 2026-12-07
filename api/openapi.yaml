@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.142"
+  version: "1.143"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2219,6 +2219,29 @@ paths:
       responses:
         "200":
           description: Status
+  /api/v1/connectors/{id}/helper:
+    post:
+      summary: Install, update, or repair the program a service runs on this computer, such as a Reolink camera's reolink-cli (#1559)
+      description: Downloads the pinned release from its maker, checks it against the checksum Toskar was built with, installs it in Toskar's runtimes folder, and starts what it needs. Answers with the service's status, whose `helper` says how it is now.
+      operationId: installConnectorHelper
+      tags: [Tools]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorStatus"
+        "400":
+          description: It couldn't be installed, or the service runs nothing on this computer
+        "404":
+          description: Unknown service
   /api/v1/devices:
     get:
       summary: The connected services' devices, by kind (#586)
@@ -11548,6 +11571,21 @@ components:
                 description: Words that show a message is about this tool's service, such as a connected home's device names.
                 items: {type: string}
               always: {type: boolean, description: '`always` offers the tool with every request, not only ones about its service: a tool source the person set to always be available.'}
+        helper:
+          type: object
+          description: 'A program the connection runs on this computer, and its health: reolink-cli for a Reolink camera (#1559).'
+          required: [can_install, latest, license, managed, name, state]
+          properties:
+            name: {type: string, description: reolink-cli}
+            state: {type: string, description: 'Ok, installing, missing (not installed, or without its gateway), outdated (Toskar''s own copy is an older version), or unavailable (Toskar can''t install one here).'}
+            managed: {type: boolean, description: 'Toskar''s own copy, which it updates'}
+            version: {type: string}
+            path: {type: string}
+            gateway: {type: string, description: 'Running, stopped (Toskar starts it when a visit needs it), or remote (another computer''s, left to whoever runs it).'}
+            problem: {type: string}
+            can_install: {type: boolean}
+            latest: {type: string, description: The version Install puts in.}
+            license: {type: string}
     DiagnosticsReport:
       type: object
       description: 'What a "Report this" sends with a problem (#588): enough to find it, nothing that says who or where the person is.'

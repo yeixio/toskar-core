@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -35,20 +34,9 @@ const ReolinkTalkRate = 16000
 // the last moment of what it's sent, so the words end before it does.
 const reolinkTail = 800 * time.Millisecond
 
-// reolinkCLI finds reolink-cli: on the PATH, or where its installer puts
-// it, ~/.local/bin. Tests replace it.
-var reolinkCLI = func() (string, error) {
-	if p, err := exec.LookPath("reolink-cli"); err == nil {
-		return p, nil
-	}
-	if home, err := os.UserHomeDir(); err == nil {
-		p := filepath.Join(home, ".local", "bin", "reolink-cli")
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p, nil
-		}
-	}
-	return "", errors.New("reolink-cli isn't installed on this computer; install it from github.com/reolink/reolink-cli to speak through the camera")
-}
+// reolinkCLI finds the reolink-cli Toskar runs: its own copy (#1559), else
+// one installed by hand with its gateway. Tests replace it.
+var reolinkCLI = findReolinkCLI
 
 var (
 	talkNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)

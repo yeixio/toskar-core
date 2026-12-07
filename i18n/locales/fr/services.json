@@ -20,5 +20,15 @@
   "asksFirst": "{{name}} (demande d'abord)",
   "connectService": "Connecter {{name}}",
   "advanced": "Avancé",
-  "doorbellAutomation": "Créer une automatisation de sonnette"
+  "doorbellAutomation": "Créer une automatisation de sonnette",
+  "helperManaged": "reolink-cli {{version}}, installé et tenu à jour par Toskar",
+  "helperByHand": "reolink-cli installé à la main dans {{path}}",
+  "helperGatewayRunning": "Sa passerelle est en marche.",
+  "helperGatewayStopped": "Toskar démarre sa passerelle quand une caméra en a besoin.",
+  "helperGatewayRemote": "Sa passerelle est sur un autre ordinateur.",
+  "helperInstalling": "Installation de reolink-cli…",
+  "helperInstall": "Installer reolink-cli",
+  "helperFix": "Réparer",
+  "helperUpdate": "Mettre à jour vers {{version}}",
+  "helperLicense": "Télécharge reolink-cli {{version}} depuis Reolink et le vérifie. En l'installant, vous acceptez <a>la licence de Reolink</a>."
 }

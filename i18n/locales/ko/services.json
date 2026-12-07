@@ -20,5 +20,15 @@
   "asksFirst": "{{name}} (먼저 물어봄)",
   "connectService": "{{name}} 연결",
   "advanced": "고급",
-  "doorbellAutomation": "초인종 자동화 만들기"
+  "doorbellAutomation": "초인종 자동화 만들기",
+  "helperManaged": "reolink-cli {{version}}, Toskar가 설치하고 최신 상태로 유지",
+  "helperByHand": "직접 설치한 reolink-cli: {{path}}",
+  "helperGatewayRunning": "게이트웨이가 실행 중입니다.",
+  "helperGatewayStopped": "카메라에 필요할 때 Toskar가 게이트웨이를 시작합니다.",
+  "helperGatewayRemote": "게이트웨이가 다른 컴퓨터에 있습니다.",
+  "helperInstalling": "reolink-cli 설치 중…",
+  "helperInstall": "reolink-cli 설치",
+  "helperFix": "해결하기",
+  "helperUpdate": "{{version}}(으)로 업데이트",
+  "helperLicense": "Reolink에서 reolink-cli {{version}}을(를) 내려받아 확인합니다. 설치하면 <a>Reolink 라이선스</a>에 동의하게 됩니다."
 }

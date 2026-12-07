@@ -72,7 +72,12 @@ func ensureGateway(ctx context.Context, bin, addr string, restart bool) {
 	gateway.mu.Lock()
 	defer gateway.mu.Unlock()
 	if !restart && gatewayUp(addr) {
-		return
+		// A gateway Toskar started from another copy of reolink-cli, such
+		// as the one before an update, is started again from this one.
+		if gateway.cmd == nil || gateway.cmd.Path == gatewayCommand(bin, addr).Path {
+			return
+		}
+		restart = true
 	}
 	if restart {
 		stop, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -180,13 +185,29 @@ func withPath(env []string, dir string) []string {
 	return out
 }
 
-// gatewayExited says why the gateway stopped as it started.
+// gatewayExited says why the gateway stopped as it started. reolink-cli
+// with no reolink-gateway to run says only "No such file or directory", so
+// that's said plainly, with what to do (#1559).
 func gatewayExited(path string, err error, output string) error {
 	why := "it stopped"
 	if err != nil {
 		why = "it stopped (" + err.Error() + ")"
 	}
+	if filepath.Base(path) == exeName("reolink-cli") && gatewayBinary(filepath.Dir(path)) == "" {
+		return fmt.Errorf("started reolink-cli's gateway (%s) but %s%s. %v", path, why, outputNote(output), reolinkCLIMissing(path))
+	}
 	return fmt.Errorf("started reolink-cli's gateway (%s) but %s%s", path, why, outputNote(output))
+}
+
+// stopOwnGateway stops a gateway Toskar started, so the next visit starts
+// it again from the reolink-cli installed now.
+func stopOwnGateway() {
+	gateway.mu.Lock()
+	defer gateway.mu.Unlock()
+	if gateway.cmd != nil && gateway.cmd.Process != nil {
+		_ = gateway.cmd.Process.Kill()
+	}
+	gateway.cmd, gateway.failed = nil, nil
 }
 
 func outputNote(output string) string {

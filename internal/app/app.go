@@ -526,6 +526,11 @@ func New(opts Options) (*App, error) {
 	// Connected services add tools; their credentials stay in the secrets
 	// directory and are added only when a tool runs (§32).
 	a.Connectors = connectors.NewManager(db.SQL, secrets, toolReg, connectors.GitHub{}, connectors.HomeAssistant{}, connectors.Email{}, connectors.Calendar{}, connectors.Flights{}, connectors.Reolink{})
+	// A Reolink camera's reolink-cli is Toskar's own copy, which it keeps
+	// at the version it was built with (#1559). A sandboxed app can't run
+	// what it downloads.
+	connectors.SetReolinkTools(cfg.RuntimesDir, !pyenv.Sandboxed() && !pyenv.InContainer(cfg.RuntimesDir))
+	go connectors.UpdateReolinkCLI(context.Background())
 	if err := a.Connectors.Load(context.Background()); err != nil {
 		logger.Warn("load connected services", "error", err)
 	}

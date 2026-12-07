@@ -38,7 +38,8 @@ func (Reolink) Description() string {
 }
 func (Reolink) Scopes() string {
 	return "Toskar signs in to the camera itself, on your network. In the Reolink app, add a user for Toskar under Settings › Advanced › User Management, " +
-		"and turn on the camera's HTTP or HTTPS server under Settings › Network › Advanced › Server Settings. Nothing goes through Reolink's cloud."
+		"and turn on the camera's HTTP or HTTPS server under Settings › Network › Advanced › Server Settings. Nothing goes through Reolink's cloud. " +
+		"To speak and listen through the camera, connecting also installs Reolink's reolink-cli on this computer, under Reolink's license (github.com/reolink/reolink-cli#license)."
 }
 
 func (Reolink) Fields() []Field {
@@ -50,7 +51,7 @@ func (Reolink) Fields() []Field {
 		{Key: "channel", Label: "Channel", Optional: true, Placeholder: "0",
 			Help: "Leave empty for a camera on its own. A doorbell or battery camera paired to a Home Hub or NVR has no address of its own: use the hub's address and the camera's channel there, counted from 0. Toskar finds the hub's other cameras too."},
 		{Key: "talk_camera", Label: "reolink-cli camera name", Optional: true, Advanced: true,
-			Help: "Leave empty. To speak and listen through the camera, Toskar runs Reolink's reolink-cli with the address, channel and login above, so all it needs is reolink-cli installed on this computer. Give a name only to use a camera you added to reolink-cli yourself."},
+			Help: "Leave empty. To speak and listen through the camera, Toskar runs Reolink's reolink-cli, which it installs itself, with the address, channel and login above. Give a name only to use a camera you added to reolink-cli yourself."},
 		{Key: "talk_gateway", Label: "reolink-cli gateway", Optional: true, Advanced: true,
 			Help: "Leave empty to use " + DefaultGateway + ". Toskar starts reolink-cli's gateway there when it isn't running, and does the same at another address on this computer, such as 127.0.0.1:9100. A gateway on another computer is left to whoever runs it."},
 	}

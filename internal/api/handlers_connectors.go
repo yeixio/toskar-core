@@ -17,6 +17,7 @@ func (s *Server) connectorRoutes(api *mux.Router) {
 	api.HandleFunc("/connectors/{id}", s.connectorHandler(s.handleConnect)).Methods(http.MethodPut)
 	api.HandleFunc("/connectors/{id}", s.connectorHandler(s.handleDisconnect)).Methods(http.MethodDelete)
 	api.HandleFunc("/connectors/{id}/check", s.connectorHandler(s.handleCheckConnector)).Methods(http.MethodPost)
+	api.HandleFunc("/connectors/{id}/helper", s.connectorHandler(s.handleInstallHelper)).Methods(http.MethodPost)
 	api.HandleFunc("/devices", s.connectorHandler(s.handleDevices)).Methods(http.MethodGet)
 }
 
@@ -97,6 +98,17 @@ func (s *Server) handleDisconnect(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCheckConnector(w http.ResponseWriter, r *http.Request) {
 	st, err := s.connectors.Check(r.Context(), mux.Vars(r)["id"])
+	if err != nil {
+		writeConnectorErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+// handleInstallHelper installs, updates, or repairs the program a service
+// runs on this computer, such as a Reolink camera's reolink-cli (#1559).
+func (s *Server) handleInstallHelper(w http.ResponseWriter, r *http.Request) {
+	st, err := s.connectors.InstallHelper(r.Context(), mux.Vars(r)["id"])
 	if err != nil {
 		writeConnectorErr(w, err)
 		return

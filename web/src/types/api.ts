@@ -2590,6 +2590,23 @@ export interface Connector {
   error?: string
   values?: Record<string, string>
   tools: { id: string; name: string; description: string; risk: string; default_policy: string }[]
+  /** A program the connection runs on this computer, and its health: reolink-cli for a Reolink camera (#1559, contract 1.143). */
+  helper?: ConnectorHelper
+}
+
+/** reolink-cli under a Reolink connection: Toskar's own copy, which it installs and updates, or one installed by hand (#1559). */
+export interface ConnectorHelper {
+  name: string
+  state: 'ok' | 'installing' | 'missing' | 'outdated' | 'unavailable'
+  managed: boolean
+  version?: string
+  path?: string
+  gateway?: 'running' | 'stopped' | 'remote'
+  problem?: string
+  can_install: boolean
+  /** The version Install puts in. */
+  latest: string
+  license: string
 }
 
 /** How the person likes answers (spec §38). Style only: it never changes what tools may do. */

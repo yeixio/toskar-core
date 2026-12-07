@@ -20,5 +20,15 @@
   "asksFirst": "{{name}} (pregunta primero)",
   "connectService": "Conectar {{name}}",
   "advanced": "Avanzado",
-  "doorbellAutomation": "Crear una automatización del timbre"
+  "doorbellAutomation": "Crear una automatización del timbre",
+  "helperManaged": "reolink-cli {{version}}, instalado y actualizado por Toskar",
+  "helperByHand": "reolink-cli instalado a mano en {{path}}",
+  "helperGatewayRunning": "Su pasarela está en marcha.",
+  "helperGatewayStopped": "Toskar inicia su pasarela cuando una cámara la necesita.",
+  "helperGatewayRemote": "Su pasarela está en otro equipo.",
+  "helperInstalling": "Instalando reolink-cli…",
+  "helperInstall": "Instalar reolink-cli",
+  "helperFix": "Arreglarlo",
+  "helperUpdate": "Actualizar a {{version}}",
+  "helperLicense": "Descarga reolink-cli {{version}} de Reolink y lo comprueba. Al instalarlo aceptas <a>la licencia de Reolink</a>."
 }

@@ -11,6 +11,7 @@ vi.mock('@/lib/api', () => ({
     listConnectors: vi.fn(),
     connectService: vi.fn(),
     checkConnector: vi.fn(),
+    installConnectorHelper: vi.fn(),
     disconnectService: vi.fn(),
   },
 }))
@@ -160,5 +161,43 @@ describe('ConnectedServices', () => {
     expect(alert).toHaveTextContent(/couldn't reach a camera at that address/i)
     expect(address).toHaveAttribute('aria-invalid', 'true')
     expect(address).toHaveAttribute('aria-describedby', alert.id)
+  })
+  // Regression: toskar-core#1559
+  // A reolink-cli copied without its gateway is said plainly, with a Fix
+  // it button that installs Toskar's own copy and Reolink's license.
+  it('offers to fix reolink-cli when its gateway is missing', async () => {
+    const reolink: Connector = {
+      id: 'reolink',
+      name: 'Reolink',
+      description: '',
+      scopes: '',
+      fields: [{ key: 'url', label: 'Camera address', secret: false }],
+      connected: true,
+      status: 'connected',
+      tools: [],
+      helper: {
+        name: 'reolink-cli',
+        state: 'missing',
+        managed: false,
+        path: '/usr/local/bin/reolink-cli',
+        problem: 'reolink-cli at /usr/local/bin/reolink-cli has no reolink-gateway beside it, so it can\'t reach the camera.',
+        can_install: true,
+        latest: '0.24.1',
+        license: 'https://github.com/reolink/reolink-cli#license',
+      },
+    }
+    const fixed: Connector = {
+      ...reolink,
+      helper: { ...reolink.helper!, state: 'ok', managed: true, version: '0.24.1', path: '/data/runtimes/reolink-cli/0.24.1/reolink-cli', problem: undefined, gateway: 'running' },
+    }
+    vi.mocked(api.listConnectors).mockReset().mockResolvedValueOnce([reolink]).mockResolvedValue([fixed])
+    vi.mocked(api.installConnectorHelper).mockReset().mockResolvedValue(fixed)
+    renderIt()
+    expect(await screen.findByText(/has no reolink-gateway beside it/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "Reolink's license" })).toHaveAttribute('href', 'https://github.com/reolink/reolink-cli#license')
+    fireEvent.click(screen.getByRole('button', { name: 'Fix it' }))
+    await waitFor(() => expect(api.installConnectorHelper).toHaveBeenCalledWith('reolink'))
+    expect(await screen.findByText(/reolink-cli 0\.24\.1, installed and kept up to date by Toskar/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Fix it' })).toBeNull()
   })
 })
