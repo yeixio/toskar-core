@@ -763,7 +763,9 @@
     },
     "reportOnPhone": "スマートフォンで報告",
     "reportSent": "スマートフォンで Toskar を開いてレポートを送ってください。",
-    "locked": "ウォッチからの質問は Toskar Unlock で使えます。スマートフォンの Toskar でロック解除してください。"
+    "locked": "ウォッチからの質問は Toskar Unlock で使えます。スマートフォンの Toskar でロック解除してください。",
+    "readAloud": "読み上げる",
+    "stopReading": "読み上げを停止"
   },
   "watchLink": {
     "companionName": "{{device}} のウォッチ",

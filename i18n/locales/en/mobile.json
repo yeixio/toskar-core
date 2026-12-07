@@ -870,7 +870,9 @@
     },
     "reportOnPhone": "Report on phone",
     "reportSent": "Open Toskar on your phone to send the report.",
-    "locked": "Asking from your watch comes with Toskar Unlock. Unlock it in Toskar on your phone."
+    "locked": "Asking from your watch comes with Toskar Unlock. Unlock it in Toskar on your phone.",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading"
   },
   "watchLink": {
     "companionName": "Watch with {{device}}",

@@ -763,7 +763,9 @@
     },
     "reportOnPhone": "휴대폰에서 신고",
     "reportSent": "휴대폰에서 Toskar를 열어 보고서를 보내세요.",
-    "locked": "워치에서 질문하기는 Toskar Unlock으로 사용할 수 있어요. 휴대폰의 Toskar에서 잠금 해제하세요."
+    "locked": "워치에서 질문하기는 Toskar Unlock으로 사용할 수 있어요. 휴대폰의 Toskar에서 잠금 해제하세요.",
+    "readAloud": "소리 내어 읽기",
+    "stopReading": "읽기 중지"
   },
   "watchLink": {
     "companionName": "{{device}}의 워치",

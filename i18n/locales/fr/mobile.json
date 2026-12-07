@@ -781,7 +781,9 @@
     },
     "reportOnPhone": "Signaler sur le téléphone",
     "reportSent": "Ouvrez Toskar sur votre téléphone pour envoyer le rapport.",
-    "locked": "Demander depuis votre montre vient avec Toskar Unlock. Débloquez-le dans Toskar sur votre téléphone."
+    "locked": "Demander depuis votre montre vient avec Toskar Unlock. Débloquez-le dans Toskar sur votre téléphone.",
+    "readAloud": "Lire à voix haute",
+    "stopReading": "Arrêter la lecture"
   },
   "watchLink": {
     "companionName": "Montre avec {{device}}",
