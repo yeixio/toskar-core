@@ -781,7 +781,9 @@
     },
     "reportOnPhone": "Informar en el teléfono",
     "reportSent": "Abre Toskar en tu teléfono para enviar el informe.",
-    "locked": "Preguntar desde tu reloj viene con Toskar Unlock. Desbloquéalo en Toskar en tu teléfono."
+    "locked": "Preguntar desde tu reloj viene con Toskar Unlock. Desbloquéalo en Toskar en tu teléfono.",
+    "readAloud": "Leer en voz alta",
+    "stopReading": "Dejar de leer"
   },
   "watchLink": {
     "companionName": "Reloj con {{device}}",
