@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import i18n from '@/i18n'
 import { api } from '@/lib/api'
-import type { Connector, ConnectorField } from '@/types/api'
+import type { Connector, ConnectorField, ConnectorHelper } from '@/types/api'
 import { errorText } from '@/lib/errorText'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
@@ -31,7 +31,13 @@ function storedSettings(service: Connector): Record<string, string> {
 
 export function ConnectedServices() {
   const { t } = useTranslation('services')
-  const query = useQuery({ queryKey: KEY, queryFn: () => api.listConnectors(), retry: false })
+  const query = useQuery({
+    queryKey: KEY,
+    queryFn: () => api.listConnectors(),
+    retry: false,
+    // While Toskar installs a connection's program, show when it's done.
+    refetchInterval: (q) => (q.state.data?.some((s) => s.helper?.state === 'installing') ? 2000 : false),
+  })
   const services = query.data ?? []
   return (
     <section className="card space-y-4">
@@ -197,6 +203,7 @@ function ServiceRow({ service }: { service: Connector }) {
         </form>
       )}
       {error && !fieldError && <ShownError {...error} className="mt-2 text-xs text-danger" />}
+      {service.connected && service.helper && <HelperRow serviceId={service.id} helper={service.helper} />}
       {/* A connected doorbell leads to answering the door (#1341). */}
       {service.connected && service.id === 'reolink' && (
         <Link to="/automations?idea=door" className="mt-2 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline">
@@ -212,6 +219,71 @@ function ServiceRow({ service }: { service: Connector }) {
           })}
         </p>
       )}
+    </div>
+  )
+}
+
+/**
+ * The program a connection runs on this computer, such as a Reolink
+ * camera's reolink-cli: Toskar installs and updates its own copy, and
+ * offers to fix one that can't work (#1559).
+ */
+function HelperRow({ serviceId, helper }: { serviceId: string; helper: ConnectorHelper }) {
+  const { t } = useTranslation('services')
+  const queryClient = useQueryClient()
+  const [error, setError] = useState<Shown | null>(null)
+  const install = useMutation({
+    mutationFn: () => api.installConnectorHelper(serviceId),
+    onSuccess: () => setError(null),
+    onError: (err) => setError(shownOr(err, i18n.t('services:generic'))),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: KEY }),
+  })
+  const working = install.isPending || helper.state === 'installing'
+  const needsFix = helper.state === 'missing' || helper.state === 'outdated'
+  const gateway =
+    helper.gateway === 'running'
+      ? t('helperGatewayRunning')
+      : helper.gateway === 'stopped'
+        ? t('helperGatewayStopped')
+        : helper.gateway === 'remote'
+          ? t('helperGatewayRemote')
+          : ''
+  const label =
+    helper.state === 'outdated'
+      ? t('helperUpdate', { version: helper.latest })
+      : helper.path
+        ? t('helperFix')
+        : t('helperInstall')
+  return (
+    <div className="mt-2 space-y-1 text-xs" data-testid="connector-helper">
+      {working ? (
+        <p className="text-ink-muted" role="status">
+          {t('helperInstalling')}
+        </p>
+      ) : helper.state === 'ok' ? (
+        <p className="text-ink-faint">
+          {helper.managed ? t('helperManaged', { version: helper.version }) : t('helperByHand', { path: helper.path })}
+          {gateway && ` ${gateway}`}
+        </p>
+      ) : (
+        helper.problem && <p className={helper.state === 'outdated' ? 'text-ink-muted' : 'text-danger'}>{helper.problem}</p>
+      )}
+      {needsFix && helper.can_install && !working && (
+        <div className="space-y-1">
+          <button type="button" className="btn-primary px-3 py-1.5 text-xs" onClick={() => install.mutate()}>
+            {label}
+          </button>
+          <p className="text-ink-faint">
+            <Trans
+              t={t}
+              i18nKey="helperLicense"
+              values={{ version: helper.latest }}
+              components={{ a: <a href={helper.license} target="_blank" rel="noreferrer" className="underline" /> }}
+            />
+          </p>
+        </div>
+      )}
+      {error && <ShownError {...error} className="text-danger" />}
     </div>
   )
 }

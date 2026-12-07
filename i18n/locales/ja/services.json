@@ -20,5 +20,15 @@
   "asksFirst": "{{name}}（事前に確認）",
   "connectService": "{{name}} を接続",
   "advanced": "詳細設定",
-  "doorbellAutomation": "インターホンのオートメーションを作成"
+  "doorbellAutomation": "インターホンのオートメーションを作成",
+  "helperManaged": "reolink-cli {{version}}（Toskar がインストールし、最新に保っています）",
+  "helperByHand": "手動でインストールされた reolink-cli：{{path}}",
+  "helperGatewayRunning": "ゲートウェイは動作中です。",
+  "helperGatewayStopped": "カメラが必要とするときに Toskar がゲートウェイを起動します。",
+  "helperGatewayRemote": "ゲートウェイは別のコンピューターにあります。",
+  "helperInstalling": "reolink-cli をインストール中…",
+  "helperInstall": "reolink-cli をインストール",
+  "helperFix": "修正する",
+  "helperUpdate": "{{version}} に更新",
+  "helperLicense": "Reolink から reolink-cli {{version}} をダウンロードして検証します。インストールすると<a>Reolink のライセンス</a>に同意したことになります。"
 }

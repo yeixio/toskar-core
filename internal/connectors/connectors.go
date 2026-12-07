@@ -89,6 +89,9 @@ type Status struct {
 	// Values shows non-secret fields as stored, and secret ones masked.
 	Values map[string]string  `json:"values,omitempty"`
 	Tools  []tools.Definition `json:"tools"`
+	// Helper is a program the connection runs on this computer, and its
+	// health: reolink-cli for a Reolink camera (#1559).
+	Helper *ReolinkCLIHealth `json:"helper,omitempty"`
 }
 
 // ErrUnknown is returned for a service id that does not exist.
@@ -207,6 +210,39 @@ func (m *Manager) Connect(ctx context.Context, id string, values map[string]stri
 	}
 	m.register(s)
 	m.learnLocked(ctx, s, cred)
+	if id == "reolink" {
+		// Connecting a camera installs what speaking and listening through
+		// it need, as the form says (#1559).
+		if h := reolinkCLIHealth(cred); h.State == "missing" && h.CanInstall {
+			go installReolinkCLIInBackground()
+		}
+	}
+	return m.statusLocked(ctx, s)
+}
+
+// InstallHelper installs, updates, or repairs the program a service runs on
+// this computer, then starts what it needs: reolink-cli and its gateway for
+// a Reolink camera (#1559).
+func (m *Manager) InstallHelper(ctx context.Context, id string) (Status, error) {
+	s, err := m.service(id)
+	if err != nil {
+		return Status{}, err
+	}
+	if id != "reolink" {
+		return Status{}, fmt.Errorf("%s runs nothing on this computer", s.Name())
+	}
+	if err := InstallReolinkCLI(ctx); err != nil {
+		return Status{}, err
+	}
+	if cred, err := m.credential(id); err == nil {
+		if t, err := targetOf(cred); err == nil {
+			if bin, err := reolinkCLI(); err == nil {
+				ensureGateway(ctx, bin, t.gateway, false)
+			}
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	return m.statusLocked(ctx, s)
 }
 
@@ -327,6 +363,10 @@ func (m *Manager) statusLocked(ctx context.Context, s Service) (Status, error) {
 				}
 				st.Values[f.Key] = v
 			}
+		}
+		if s.ID() == "reolink" {
+			h := reolinkCLIHealth(cred)
+			st.Helper = &h
 		}
 	}
 	return st, nil

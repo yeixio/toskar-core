@@ -20,5 +20,15 @@
   "asksFirst": "{{name}}（先征求同意）",
   "connectService": "连接 {{name}}",
   "advanced": "高级",
-  "doorbellAutomation": "创建门铃自动化"
+  "doorbellAutomation": "创建门铃自动化",
+  "helperManaged": "reolink-cli {{version}}，由 Toskar 安装并保持最新",
+  "helperByHand": "手动安装的 reolink-cli：{{path}}",
+  "helperGatewayRunning": "其网关正在运行。",
+  "helperGatewayStopped": "摄像头需要时，Toskar 会启动其网关。",
+  "helperGatewayRemote": "其网关在另一台电脑上。",
+  "helperInstalling": "正在安装 reolink-cli…",
+  "helperInstall": "安装 reolink-cli",
+  "helperFix": "修复",
+  "helperUpdate": "更新到 {{version}}",
+  "helperLicense": "从 Reolink 下载 reolink-cli {{version}} 并进行校验。安装即表示你同意<a>Reolink 的许可</a>。"
 }

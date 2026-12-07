@@ -20,5 +20,15 @@
   "asksFirst": "{{name}} (fragt vorher)",
   "connectService": "{{name}} verbinden",
   "advanced": "Erweitert",
-  "doorbellAutomation": "Türklingel-Automation erstellen"
+  "doorbellAutomation": "Türklingel-Automation erstellen",
+  "helperManaged": "reolink-cli {{version}}, von Toskar installiert und aktuell gehalten",
+  "helperByHand": "reolink-cli von Hand installiert unter {{path}}",
+  "helperGatewayRunning": "Sein Gateway läuft.",
+  "helperGatewayStopped": "Toskar startet sein Gateway, wenn eine Kamera es braucht.",
+  "helperGatewayRemote": "Sein Gateway läuft auf einem anderen Computer.",
+  "helperInstalling": "reolink-cli wird installiert…",
+  "helperInstall": "reolink-cli installieren",
+  "helperFix": "Beheben",
+  "helperUpdate": "Auf {{version}} aktualisieren",
+  "helperLicense": "Lädt reolink-cli {{version}} von Reolink herunter und prüft es. Mit der Installation stimmst du <a>Reolinks Lizenz</a> zu."
 }

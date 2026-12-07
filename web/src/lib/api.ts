@@ -1674,6 +1674,9 @@ export const api = {
 
   checkConnector: (id: string) => request<Connector>(`/api/v1/connectors/${id}/check`, { method: 'POST' }),
 
+  /** Installs, updates, or repairs what a service runs on this computer, such as reolink-cli (#1559). */
+  installConnectorHelper: (id: string) => request<Connector>(`/api/v1/connectors/${id}/helper`, { method: 'POST' }),
+
   disconnectService: (id: string) => request<null>(`/api/v1/connectors/${id}`, { method: 'DELETE' }),
 
   listNotifications: async (unreadOnly = false) =>

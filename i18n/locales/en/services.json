@@ -20,5 +20,15 @@
   "asksFirst": "{{name}} (asks first)",
   "connectService": "Connect {{name}}",
   "advanced": "Advanced",
-  "doorbellAutomation": "Make a doorbell automation"
+  "doorbellAutomation": "Make a doorbell automation",
+  "helperManaged": "reolink-cli {{version}}, installed and kept up to date by Toskar",
+  "helperByHand": "reolink-cli installed by hand at {{path}}",
+  "helperGatewayRunning": "Its gateway is running.",
+  "helperGatewayStopped": "Toskar starts its gateway when a camera needs it.",
+  "helperGatewayRemote": "Its gateway is on another computer.",
+  "helperInstalling": "Installing reolink-cli…",
+  "helperInstall": "Install reolink-cli",
+  "helperFix": "Fix it",
+  "helperUpdate": "Update to {{version}}",
+  "helperLicense": "Downloads reolink-cli {{version}} from Reolink and checks it. Installing it means you agree to <a>Reolink's license</a>."
 }
