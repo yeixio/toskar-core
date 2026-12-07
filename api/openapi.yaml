@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.139"
+  version: "1.140"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -5236,6 +5236,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/voice/turn:
+    post:
+      summary: One tap-to-talk voice turn, over plain HTTPS (#1509)
+      description: "For a watch, which can't hold live voice mode's WebSocket. The body is the recording, a WAV file (16-bit PCM, mono, any rate, at most 4 MB). The server transcribes it, answers it in a chat of the caller's, and streams server-sent events: heard with what it heard, token with the answer as it's written, then done with the chat's id, to send as conversation_id with the next turn, and the answer's language for reading it aloud with POST /speech/say. A failure after the stream starts is an error event. Paired devices and watches may use it, with the voice capability (contract 1.140)."
+      operationId: voiceTurn
+      tags: [Chat]
+      parameters:
+        - name: conversation_id
+          in: query
+          schema: {type: string}
+          description: The chat to go on in, from the last turn's done; empty starts one
+        - name: language
+          in: query
+          schema: {type: string}
+          description: The language spoken, such as de; empty detects it
+      requestBody:
+        required: true
+        content:
+          audio/wav:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: The turn as server-sent events
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              x-events:
+                heard: {$ref: "#/components/schemas/VoiceTurnHeard"}
+                token: {$ref: "#/components/schemas/ChatToken"}
+                done: {$ref: "#/components/schemas/VoiceTurnDone"}
+                error: {$ref: "#/components/schemas/ErrorBody"}
+        "400":
+          description: BAD_REQUEST when the body isn't a 16-bit PCM WAV file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: NOT_FOUND when conversation_id isn't one of the caller's chats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: TOO_LARGE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: SPEECH_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/speech/say:
     post:
       summary: Read a little text aloud in the computer's voice (#795)
@@ -5261,6 +5319,10 @@ paths:
                   minimum: 0.5
                   maximum: 2
                   description: How fast to read, such as to preview a voice persona; omitted or 0 is the caller's persona's speed, or normal (#1319, contract 1.129)
+                format:
+                  type: string
+                  enum: [wav, small]
+                  description: "wav (the default) is 16-bit PCM at 24 kHz; small is G.711 µ-law at 16 kHz, a third the size, for a watch (#1509, contract 1.140)"
       responses:
         "200":
           description: The text read aloud
@@ -10782,6 +10844,20 @@ components:
       properties:
         content: {type: string}
         metrics: {$ref: '#/components/schemas/GenerationMetrics'}
+    VoiceTurnHeard:
+      type: object
+      description: 'A voice turn''s heard event: what speech to text heard, empty for nothing, and the language it was sure of, or empty (#1509).'
+      required: [text, language]
+      properties:
+        text: {type: string}
+        language: {type: string}
+    VoiceTurnDone:
+      type: object
+      description: 'A voice turn''s done event (#1509).'
+      required: [conversation_id, language]
+      properties:
+        conversation_id: {type: string, description: The chat the answer is in; empty when nothing was heard on a first turn}
+        language: {type: string, description: 'The answer''s language, for reading it aloud; empty when unknown'}
     ChatToken:
       type: object
       description: 'A token event: the next piece of the answer.'

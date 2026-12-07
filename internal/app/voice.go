@@ -202,6 +202,24 @@ type voiceChat struct {
 	saving chan struct{}
 }
 
+// Continue answers in the person's chat id (#1509).
+func (c *voiceChat) Continue(ctx context.Context, id string) error {
+	if _, err := c.app.Conversations.Get(c.ctx, id); err != nil {
+		return err
+	}
+	c.mu.Lock()
+	c.conversationID = id
+	c.mu.Unlock()
+	return nil
+}
+
+// ConversationID is the chat the answers are in.
+func (c *voiceChat) ConversationID() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.conversationID
+}
+
 func (c *voiceChat) Respond(ctx context.Context, text string, delta func(string)) error {
 	// The last answer is saved before this one is asked, so the model hears
 	// it as part of the chat.

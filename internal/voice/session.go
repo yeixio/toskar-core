@@ -723,3 +723,14 @@ func (s *Session) interrupt() {
 	r.cancel()
 	<-r.finished
 }
+
+// Continuer is a Responder that can answer in a chat the person already
+// has, for a voice turn that goes on from the last one (#1509): the
+// watch's tap-to-talk sends each turn on its own request.
+type Continuer interface {
+	// Continue answers in conversation id; an error when it isn't the
+	// person's.
+	Continue(ctx context.Context, id string) error
+	// ConversationID is the chat answered in, "" before the first turn.
+	ConversationID() string
+}

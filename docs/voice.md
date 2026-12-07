@@ -148,6 +148,20 @@ Errors are `error` events with `error.code`, such as `invalid_audio`,
 `unsupported_audio_format`, `input_audio_buffer_commit_empty`, and
 `speech_unavailable`.
 
+## Tap-to-talk on a watch
+
+A watch can't hold the WebSocket (watchOS revokes its audio session after
+about 38 seconds), so it talks one turn at a time over plain HTTPS
+(#1509, contract 1.140), which works through the relay too. `POST
+/api/v1/voice/turn` takes the recording as a WAV file (16-bit PCM, mono,
+any rate) and streams server-sent events: `heard` (`text`, `language`),
+`token` (`content`) as the answer is written, and `done`
+(`conversation_id`, `language`). The next turn sends that
+`conversation_id` in the query to go on in the same chat, and the watch
+reads the answer with `POST /api/v1/speech/say`, a sentence at a time,
+asking for `"format": "small"`: G.711 µ-law at 16 kHz, about 16 KB a
+second, a third of the 24 kHz WAV, for the phone's Bluetooth link.
+
 ## How a turn is answered
 
 - **Turn detection** (`internal/voice/vad.go`) compares each 20 ms frame's

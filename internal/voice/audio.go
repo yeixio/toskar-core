@@ -137,3 +137,58 @@ func level(frame []int16) float64 {
 
 // ms is how long n samples play.
 func ms(n int) int { return n * 1000 / SampleRate }
+
+// SmallRate is the rate of MuLawWAV: enough for speech on a watch's
+// speaker (#1509).
+const SmallRate = 16000
+
+// MuLawWAV is samples, at rate, as a G.711 µ-law WAV file at SmallRate:
+// a third the size of WAV's 24 kHz 16-bit audio, about 16 KB a second,
+// for a watch that fetches speech over the phone's Bluetooth link (#1509).
+// Apple's and Android's players both read it.
+func MuLawWAV(samples []int16, rate int) []byte {
+	samples = Resample(samples, rate, SmallRate)
+	data := make([]byte, len(samples))
+	for i, s := range samples {
+		data[i] = muLaw(s)
+	}
+	var b bytes.Buffer
+	b.WriteString("RIFF")
+	_ = binary.Write(&b, binary.LittleEndian, uint32(4+26+12+8+len(data)))
+	b.WriteString("WAVEfmt ")
+	_ = binary.Write(&b, binary.LittleEndian, uint32(18))
+	_ = binary.Write(&b, binary.LittleEndian, uint16(7)) // µ-law
+	_ = binary.Write(&b, binary.LittleEndian, uint16(1)) // mono
+	_ = binary.Write(&b, binary.LittleEndian, uint32(SmallRate))
+	_ = binary.Write(&b, binary.LittleEndian, uint32(SmallRate))
+	_ = binary.Write(&b, binary.LittleEndian, uint16(1))
+	_ = binary.Write(&b, binary.LittleEndian, uint16(8))
+	_ = binary.Write(&b, binary.LittleEndian, uint16(0))
+	b.WriteString("fact")
+	_ = binary.Write(&b, binary.LittleEndian, uint32(4))
+	_ = binary.Write(&b, binary.LittleEndian, uint32(len(data)))
+	b.WriteString("data")
+	_ = binary.Write(&b, binary.LittleEndian, uint32(len(data)))
+	b.Write(data)
+	return b.Bytes()
+}
+
+// muLaw is one sample in G.711 µ-law.
+func muLaw(s int16) byte {
+	const bias, clip = 0x84, 32635
+	v := int(s)
+	sign := 0
+	if v < 0 {
+		v, sign = -v, 0x80
+	}
+	if v > clip {
+		v = clip
+	}
+	v += bias
+	exp := 7
+	for mask := 0x4000; exp > 0 && v&mask == 0; mask >>= 1 {
+		exp--
+	}
+	mant := (v >> (exp + 3)) & 0x0f
+	return ^byte(sign | exp<<4 | mant)
+}
