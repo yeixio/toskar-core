@@ -60,12 +60,12 @@ fi
 for vk in libvulkan1 mesa-vulkan-drivers; do
 	dpkg -s "$vk" >/dev/null 2>&1 && continue
 	apt-cache policy "$vk" >&2
-	# apt skips a recommendation it can't install, such as while Ubuntu's
-	# mirrors are part way through publishing a new version of it and
-	# its dependencies; that isn't the .deb's doing.
-	if ! apt-get install -s -y "$vk" >"$work/vk.log" 2>&1; then
-		tail -n 20 "$work/vk.log" >&2
-		echo "$vk can't be installed from this mirror right now; not counted" >&2
+	# apt skips a recommendation it can't install without upgrading what's
+	# already installed, as when this image's Mesa is older than the
+	# mirror's newest; that isn't the .deb's doing.
+	if ! apt-get install -s -y "$vk" >"$work/vk.log" 2>&1 || grep -q '^Inst [^ ]* \[' "$work/vk.log"; then
+		grep '^Inst' "$work/vk.log" >&2 || tail -n 20 "$work/vk.log" >&2
+		echo "$vk needs other packages upgraded first here, so apt rightly left it; not counted" >&2
 		continue
 	fi
 	tail -n 20 "$work/vk.log" >&2
