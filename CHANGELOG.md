@@ -8,6 +8,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.16.1] - 2026-12-07
+
+### Added
+
+- Settings › Voice › Languages spoken here: tick the languages your
+  household speaks, such as English and Spanish, and voice hears each
+  turn as one of them, so a short word isn't taken for another language.
+
+### Fixed
+
+- The Linux install script refreshes apt's package lists and tries again
+  when a dependency can't be fetched because the lists are out of date.
+- Asking Toskar to "switch to Spanish", "can you speak Spanish?" or
+  "cambia a español" now switches the language. Before, voice mode could
+  answer that it can't change language mid-conversation.
+- After voice mode asks whether to switch language, a short "Sí" is heard
+  in that language instead of as English "See.", so the switch happens.
+- A Reolink camera's visits no longer fail with "No such file or directory"
+  when reolink-cli was installed without its gateway. Toskar now installs
+  reolink-cli and its gateway itself when you connect a camera, keeps them at
+  a checked version, updates them with Toskar, and shows their state in
+  Settings › Connections › Reolink camera with an Install, Fix it, or Update
+  button.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added
