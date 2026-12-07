@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -34,7 +35,7 @@ func (a *App) voiceParts(ctx context.Context) (voice.Parts, error) {
 		return voice.Parts{}, contracts.NewError("SPEECH_UNAVAILABLE", map[string]any{"detail": why}, errors.New(why))
 	}
 	parts := voice.Parts{
-		Transcriber: workerTurns{w: a.voiceWorker, quality: a.voiceHearing(ctx), language: a.voiceLanguage(ctx)},
+		Transcriber: workerTurns{w: a.voiceWorker, quality: a.voiceHearing(ctx), language: a.voiceLanguage(ctx), among: a.voiceLanguages(ctx)},
 		Responder:   &voiceChat{app: a, ctx: ctx},
 		Speaker:     workerVoice{a.voiceWorker},
 	}
@@ -88,6 +89,39 @@ func (a *App) voiceLanguage(ctx context.Context) string {
 	return v
 }
 
+// settingVoiceLanguages is the languages a household speaks, such as
+// "en,es": voice detects each turn's language among them only (#1494).
+// "" detects any.
+const settingVoiceLanguages = "voice_languages"
+
+// voiceLanguages is the household's languages voice chooses among, or nil.
+func (a *App) voiceLanguages(ctx context.Context) []string {
+	if a.Settings == nil {
+		return nil
+	}
+	v, _ := a.Settings.GetString(ctx, settingVoiceLanguages, "")
+	return hearableLanguages(v)
+}
+
+// hearableLanguages is the languages in a list such as "en, es" that voice
+// can hear, each once, or nil when fewer than two: one is voice_language's
+// job, and none detects any.
+func hearableLanguages(list string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, l := range strings.Split(list, ",") {
+		l = strings.ToLower(strings.TrimSpace(l))
+		if speech.Hears(l) && !seen[l] {
+			seen[l] = true
+			out = append(out, l)
+		}
+	}
+	if len(out) < 2 {
+		return nil
+	}
+	return out
+}
+
 // voiceHearing is the quality voice hears with: fast or accurate.
 func (a *App) voiceHearing(ctx context.Context) string {
 	if a.Settings == nil {
@@ -122,6 +156,8 @@ type workerTurns struct {
 	quality string
 	// language is the one language to hear, or "" to detect it (#1405).
 	language string
+	// among is the household's languages, when it detects (#1494).
+	among []string
 }
 
 func (t workerTurns) Transcribe(ctx context.Context, wav []byte, language string) (string, error) {
@@ -145,7 +181,7 @@ func (t workerTurns) Hear(ctx context.Context, wav []byte, language string) (voi
 		text, err := t.w.Transcribe(ctx, pcm, firstNonEmpty(t.quality, "fast"), t.language)
 		return voice.Heard{Text: text, Language: t.language, Confidence: 1}, err
 	}
-	text, heard, sure, err := t.w.Hear(ctx, pcm, firstNonEmpty(t.quality, "fast"), language)
+	text, heard, sure, err := t.w.HearAmong(ctx, pcm, firstNonEmpty(t.quality, "fast"), language, t.among)
 	return voice.Heard{Text: text, Language: heard, Confidence: sure}, err
 }
 

@@ -1772,6 +1772,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		DownloadBehavior:        downloadBehavior,
 		VoiceHearing:            voiceHearing,
 		VoiceLanguage:           a.voiceLanguage(ctx),
+		VoiceLanguages:          strings.Join(a.voiceLanguages(ctx), ","),
 		VoiceSmartTurn:          a.smartTurnOn(ctx),
 		MainModelReady:          a.mainReadyChoice(ctx),
 		MainModel:               a.mainModelView(ctx),
@@ -1913,6 +1914,16 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			return contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceLanguage, "value": v}, "voice can't hear %q", v)
 		}
 		if err := a.Settings.Set(ctx, settingVoiceLanguage, v); err != nil {
+			return err
+		}
+	}
+	if v, ok := patch[settingVoiceLanguages].(string); ok {
+		// "" detects any language again.
+		among := hearableLanguages(v)
+		if strings.TrimSpace(v) != "" && among == nil {
+			return contracts.Errorf("INVALID_SETTING", map[string]any{"setting": settingVoiceLanguages, "value": v}, "voice can't choose among %q: name two or more languages it hears", v)
+		}
+		if err := a.Settings.Set(ctx, settingVoiceLanguages, strings.Join(among, ",")); err != nil {
 			return err
 		}
 	}
@@ -2322,6 +2333,7 @@ func (a *App) ResetApp(ctx context.Context, deleteModels bool) (contracts.Settin
 	_ = a.Settings.Set(ctx, "download_behavior", "ask")
 	_ = a.Settings.Set(ctx, settingVoiceHearing, "fast")
 	_ = a.Settings.Set(ctx, settingVoiceLanguage, "")
+	_ = a.Settings.Set(ctx, settingVoiceLanguages, "")
 	_ = a.Settings.SetBool(ctx, settingSmartTurn, false)
 	_ = a.Settings.Set(ctx, settingMainReady, "")
 	_ = a.Settings.Set(ctx, settingMainReadyPinned, "")
