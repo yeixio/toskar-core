@@ -54,6 +54,13 @@ var requestPatterns = func() []*regexp.Regexp {
 		// "Speak Spanish" / "let's talk German" (#1494), said as a request,
 		// not "do you speak Spanish?"
 		regexp.MustCompile(`(?i)(?:^|[.!,]\s*|\blet's |\blets |\bplease |\bnow )(?:speak|talk)(?: to me| with me)? ` + lang + `\b`),
+		// "Switch to Spanish" / "can we change the language to German?" /
+		// "can you speak Spanish?" asked of Toskar itself (#1494)
+		regexp.MustCompile(`(?i)\b(?:switch|change|go back|swap)(?: over| back)?(?: the language| languages)?(?: to| into) ` + lang + `\b`),
+		regexp.MustCompile(`(?i)\b(?:can|could|would|will) (?:you|we) (?:please )?(?:speak|talk|answer|reply|respond|continue|switch)(?: to me| with me)? ` + lang + `\b`),
+		// ¿Puedes hablar español? / cambia a español / wechsle zu Deutsch / passe au français / mude para português
+		regexp.MustCompile(`(?i)\b(?:puedes|podemos|podrías|podrias|kannst du|können wir|peux-tu|pouvons-nous|puoi|possiamo|pode|podemos) (?:hablar|sprechen|parler|parlare|falar)(?: en| in| em)? ` + lang + `\b`),
+		regexp.MustCompile(`(?i)\b(?:cambia|cambiemos|cambiar|wechsle|wechseln wir|wechseln|passe|passons|passer|cambia|passa|mude|mudar|mudemos)(?: \S+){0,2}? (?:a|al|zu|auf|au|en|in|para|para o|ao) ` + lang + `\b`),
 		// In the language itself: habla español / hablemos en español / sprich Deutsch / parle français / parla italiano / fala português
 		regexp.MustCompile(`(?i)(?:^|[.!,¡]\s*)(?:habla|háblame|hablame|hablemos|sprich|sprechen wir|lass uns|parle|parle-moi|parlons|parla|parlami|parliamo|fala|fale|falemos|vamos falar)(?: \S+){0,2}? (?:en |auf |in |em )?` + lang + `\b`),
 		// German: antworte auf Englisch / bitte auf Deutsch

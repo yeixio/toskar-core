@@ -173,6 +173,19 @@ func TestResolveHeard(t *testing.T) {
 	if line := (Decision{Tag: "en", Asked: "es"}).Instruction(); !strings.Contains(line, "switch to Spanish") {
 		t.Errorf("instruction = %q", line)
 	}
+	for text, want := range map[string]string{
+		"Switch to Spanish":                     "es",
+		"Can we change the language to German?": "de",
+		"Can you speak Spanish?":                "es",
+		"Could you talk to me in French please": "fr",
+		"¿Puedes hablar español?":               "es",
+		"Cambia a español, por favor":           "es",
+		"Wechsle bitte zu Englisch":             "en",
+	} {
+		if got, ok := Requested(text); !ok || got != want {
+			t.Errorf("Requested(%q) = %q, %v; want %q", text, got, ok, want)
+		}
+	}
 	if _, ok := Requested("Do you speak Spanish?"); ok {
 		t.Error(`"Do you speak Spanish?" is a question, not a request`)
 	}
