@@ -60,13 +60,15 @@ fi
 for vk in libvulkan1 mesa-vulkan-drivers; do
 	dpkg -s "$vk" >/dev/null 2>&1 && continue
 	apt-cache policy "$vk" >&2
-	# Ubuntu's mirrors sometimes drop a version before its replacement is
-	# listed: apt can't bring what has no candidate, and skips a
-	# recommendation it can't fetch.
-	if apt-cache policy "$vk" | grep -q 'Candidate: (none)'; then
-		echo "$vk has no candidate in this mirror right now; not counted" >&2
+	# apt skips a recommendation it can't install, such as while Ubuntu's
+	# mirrors are part way through publishing a new version of it and
+	# its dependencies; that isn't the .deb's doing.
+	if ! sudo apt-get install -s -y "$vk" >"$work/vk.log" 2>&1; then
+		tail -n 20 "$work/vk.log" >&2
+		echo "$vk can't be installed from this mirror right now; not counted" >&2
 		continue
 	fi
+	tail -n 20 "$work/vk.log" >&2
 	echo "the recommended Vulkan package $vk wasn't installed" >&2
 	exit 1
 done
