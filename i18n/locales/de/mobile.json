@@ -772,7 +772,9 @@
     },
     "reportOnPhone": "Auf dem Telefon melden",
     "reportSent": "Öffne Toskar auf deinem Telefon, um den Bericht zu senden.",
-    "locked": "Fragen von deiner Uhr gibt es mit Toskar Unlock. Schalte es in Toskar auf deinem Telefon frei."
+    "locked": "Fragen von deiner Uhr gibt es mit Toskar Unlock. Schalte es in Toskar auf deinem Telefon frei.",
+    "readAloud": "Vorlesen",
+    "stopReading": "Vorlesen beenden"
   },
   "watchLink": {
     "companionName": "Uhr mit {{device}}",

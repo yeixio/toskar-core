@@ -1689,6 +1689,10 @@ type SettingsView struct {
 	// chime while a spoken answer takes a while (#1334, contract 1.121); on
 	// by default.
 	ThinkingSound bool `json:"thinking_sound"`
+	// OwnThinkingSound is whether this person uploaded their own thinking
+	// sound, played in place of the bubbles (#1484, contract 1.137); GET
+	// /api/v1/me/thinking-sound has it.
+	OwnThinkingSound bool `json:"own_thinking_sound"`
 	// VoiceAvatar is the character this person sees in voice chat (#1369,
 	// contract 1.130): a built-in character's id, "ratatoskr" until the
 	// person chooses (contract 1.135), or "none" for the plain circle.

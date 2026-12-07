@@ -132,12 +132,12 @@
     "keepMinutes_other": "{{count}} 分钟",
     "keepHours_other": "{{count}} 小时",
     "keepAlways": "直到我停止它们",
-    "mainModel": "主聊天模型",
+    "mainModel": "主模型",
     "mainModelHint": "新聊天使用的模型。始终就绪会让它保持加载，回答立即开始。交给 Toskar 管理会在有空间时保持就绪，需要时释放内存。",
     "mainModelHintNamed": "{{model}} 需要约 {{size}} 内存。始终就绪会让它保持加载，回答立即开始。交给 Toskar 管理会在有空间时保持就绪，需要时释放内存。",
     "mainAlways": "始终就绪",
     "mainManaged": "交给 Toskar 管理",
-    "mainModelPick": "主聊天模型",
+    "mainModelPick": "主模型",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto（{{model}}）",
     "mainModelOption": "{{model}} · {{size}}"
@@ -504,6 +504,15 @@
       "replaceHint": "留空的类型继续使用 Toskar 自己的。",
       "save": "保存",
       "saved": "已保存。"
+    },
+    "ownSound": {
+      "hint": "用你自己的短音效代替气泡声：WAV、MP3、M4A 或 OGG 文件。Toskar 会把它裁到 1.5 秒并调柔和。",
+      "using": "正在用你自己的声音代替气泡声。",
+      "upload": "上传你自己的…",
+      "replace": "替换…",
+      "play": "播放",
+      "remove": "使用气泡声",
+      "unreadable": "无法把这个文件读取为音频。"
     }
   },
   "sections": {

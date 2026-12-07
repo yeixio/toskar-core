@@ -1419,6 +1419,37 @@ export const api = {
   /** Delete a voice persona. Admins only. */
   deleteVoicePersona: (id: string) => request<VoicePersonas>(`/api/v1/voice/personas/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
+  /** This person's own thinking sound as WAV, or null when they have none (#1484). */
+  getOwnThinkingSound: async (): Promise<ArrayBuffer | null> => {
+    let res: Response
+    try {
+      res = await fetch(`${getApiBase()}/api/v1/me/thinking-sound`, { headers: { [CLIENT_CONTRACT_HEADER]: CLIENT_CONTRACT, ...authHeaders() } })
+    } catch (err) {
+      throw unreachable(err)
+    }
+    if (res.status === 404) return null
+    if (!res.ok) throw await responseError(res)
+    return res.arrayBuffer()
+  },
+
+  /** Keep a WAV recording as this person's own thinking sound; Toskar makes it short and soft (#1484). */
+  setOwnThinkingSound: async (wav: Blob): Promise<void> => {
+    let res: Response
+    try {
+      res = await fetch(`${getApiBase()}/api/v1/me/thinking-sound`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'audio/wav', [CLIENT_CONTRACT_HEADER]: CLIENT_CONTRACT, ...authHeaders() },
+        body: wav,
+      })
+    } catch (err) {
+      throw unreachable(err)
+    }
+    if (!res.ok) throw await responseError(res)
+  },
+
+  /** Go back to the built-in thinking bubbles (#1484). */
+  forgetOwnThinkingSound: () => request<void>('/api/v1/me/thinking-sound', { method: 'DELETE' }),
+
   /** A little text read aloud in the computer's voice, as a WAV file, to preview a voice (#795). */
   /** speed is how fast to read, 0.5 to 2, such as to preview a voice persona (#1319); omitted is normal. */
   previewVoice: async (text: string, voice: string, language: string, speed?: number): Promise<Blob> => {

@@ -93,6 +93,8 @@ func (a *App) RemovePerson(ctx context.Context, id, transferTo string) error {
 				}
 			}
 		}
+		// Their own thinking sound (#1484).
+		_ = a.ForgetOwnThinkingSound(theirs)
 		// Their projects, with their files (#1136); their chats and
 		// memories went above.
 		if a.Projects != nil {

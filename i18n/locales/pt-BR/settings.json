@@ -136,12 +136,12 @@
     "keepHours_many": "{{count}} horas",
     "keepHours_other": "{{count}} horas",
     "keepAlways": "Até eu parar",
-    "mainModel": "Modelo de chat principal",
+    "mainModel": "Modelo principal",
     "mainModelHint": "O modelo que um chat novo usa. Sempre pronto o mantém carregado para as respostas começarem na hora. Deixar o Toskar gerenciar o mantém pronto enquanto houver espaço e libera a memória quando preciso.",
     "mainModelHintNamed": "{{model}} precisa de cerca de {{size}} de memória. Sempre pronto o mantém carregado para as respostas começarem na hora. Deixar o Toskar gerenciar o mantém pronto enquanto houver espaço e libera a memória quando preciso.",
     "mainAlways": "Sempre pronto",
     "mainManaged": "Deixar o Toskar gerenciar",
-    "mainModelPick": "Modelo de chat principal",
+    "mainModelPick": "Modelo principal",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
     "mainModelOption": "{{model}} · {{size}}"
@@ -522,6 +522,15 @@
       "replaceHint": "Os tipos que você deixar vazios mantêm as do Toskar.",
       "save": "Salvar frases",
       "saved": "Salvo."
+    },
+    "ownSound": {
+      "hint": "Use seu próprio som curto no lugar das bolhas: um arquivo WAV, MP3, M4A ou OGG. O Toskar corta para 1,5 segundo e deixa suave.",
+      "using": "Seu próprio som toca no lugar das bolhas.",
+      "upload": "Enviar o seu…",
+      "replace": "Substituir…",
+      "play": "Tocar",
+      "remove": "Usar as bolhas",
+      "unreadable": "Não foi possível ler esse arquivo como áudio."
     }
   },
   "sections": {

@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/auth"
+	"github.com/yeixio/toskar-core/internal/huginn"
+	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/profiles"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -115,16 +117,18 @@ func (a *App) mainModelView(ctx context.Context) *contracts.MainModelView {
 	if a.Profiles != nil {
 		if p, err := a.Profiles.Get(ctx, a.defaultProfileID(ctx)); err == nil {
 			view.ProfileID, view.ProfileName = p.ID, p.Name
-			view.Chosen = profiles.RoleModel(p, profiles.RoleFast) == m.ID
+			view.Chosen = mainOf(p) == m.ID
 		}
 	}
 	return view
 }
 
-// setMainChatModel makes modelID the main chat model: the Fast model of the
-// profile new chats use, which answers quick questions on Auto (#1481).
-// "" gives the choice back to Auto. When the main chat model is kept
-// running, the new one is kept running instead.
+// setMainChatModel makes modelID the main model: the model of the profile
+// new chats use, which answers everything on Auto (#1490). A model for quick
+// questions that was the main model before goes, so it doesn't answer in
+// its place; one chosen apart from it in Advanced stays. "" gives the choice
+// back to Auto. When the main model is kept running, the new one is kept
+// running instead.
 func (a *App) setMainChatModel(ctx context.Context, modelID string) error {
 	if a.Profiles == nil || a.Models == nil {
 		return nil
@@ -139,22 +143,7 @@ func (a *App) setMainChatModel(ctx context.Context, modelID string) error {
 	if err != nil {
 		return err
 	}
-	roles := make([]contracts.ModelRole, 0, len(p.Roles)+1)
-	found := false
-	for _, r := range p.Roles {
-		if r.Role == profiles.RoleFast {
-			found = true
-			if modelID == "" && r.NodeID == "" && !r.Required {
-				continue
-			}
-			r.ModelID = modelID
-		}
-		roles = append(roles, r)
-	}
-	if !found && modelID != "" {
-		roles = append(roles, contracts.ModelRole{Role: profiles.RoleFast, ModelID: modelID})
-	}
-	p.Roles = roles
+	p.Roles = withMainModel(p, modelID)
 	if err := a.Profiles.Update(ctx, p); err != nil {
 		return err
 	}
@@ -168,6 +157,32 @@ func (a *App) setMainChatModel(ctx context.Context, modelID string) error {
 		go a.readyMainModel(context.WithoutCancel(ctx))
 	}
 	return nil
+}
+
+// withMainModel is p's roles with modelID as its main model.
+func withMainModel(p profiles.Profile, modelID string) []contracts.ModelRole {
+	old := mainOf(p)
+	roles := make([]contracts.ModelRole, 0, len(p.Roles)+1)
+	found := false
+	for _, r := range p.Roles {
+		switch r.Role {
+		case profiles.RolePrimary:
+			found = true
+			if modelID == "" && r.NodeID == "" && !r.Required {
+				continue
+			}
+			r.ModelID = modelID
+		case profiles.RoleFast:
+			if r.ModelID == old && r.NodeID == "" && !r.Required {
+				continue
+			}
+		}
+		roles = append(roles, r)
+	}
+	if !found && modelID != "" {
+		roles = append(roles, contracts.ModelRole{Role: profiles.RolePrimary, ModelID: modelID})
+	}
+	return roles
 }
 
 // setMainReady saves a choice. "always" keeps the main chat model running,
@@ -230,4 +245,34 @@ func (a *App) readyMainModel(ctx context.Context) {
 	if _, err := a.startModelLocal(load, id); err != nil && a.Logger != nil {
 		a.Logger.Warn("main chat model didn't load", "model", id, "error", err)
 	}
+}
+
+// mainInsteadOf is the main model, when it's loaded and modelID isn't and
+// won't fit beside it, so a question from another device that asked for
+// modelID is answered by the main model rather than pushing it out (#1490).
+func (a *App) mainInsteadOf(ctx context.Context, lang, modelID string) (id, reason string, ok bool) {
+	main := a.mainChatModelID(ctx)
+	if main == "" || modelID == "" || modelID == main || modelID == huginn.AutoModelID {
+		return "", "", false
+	}
+	running, _ := a.localRunningViews(ctx)
+	loaded := false
+	for _, v := range running {
+		if v.ModelID == main {
+			loaded = true
+		}
+	}
+	installed := a.installedModels(ctx)
+	if !loaded || warmStatus(modelID, installed, running, false, false, a.memoryTotal(ctx)) != "no_room" {
+		return "", "", false
+	}
+	name := func(id string) string {
+		for _, m := range installed {
+			if m.ID == id {
+				return huginn.Name(m)
+			}
+		}
+		return id
+	}
+	return main, locale.T(lang, "chat:steps.mainNoRoom", map[string]any{"model": name(main), "other": name(modelID)}), true
 }

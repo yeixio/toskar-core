@@ -668,6 +668,8 @@
     "specialistTopic": "「自動」が、この用途向けに訓練された特化型AIの{{name}}を選びました（{{words}}）",
     "profileCoding": "{{profile}}のコーディング用モデル、{{model}}を使用しました",
     "profileFast": "{{profile}}の簡単な質問用モデル、{{model}}を使用しました",
+    "profileMain": "{{profile}}のメインモデル、{{model}}を使用しました",
+    "mainNoRoom": "{{other}}は今は並べて読み込めないため、メインモデルの{{model}}を使用しました",
     "currentInfo": "この質問にはWebの最新情報が必要なため、{{model}}を使用しました",
     "madePicture": "{{model}} で画像を作成しました",
     "editedPicture": "{{model}} で画像を編集しました",

@@ -40,7 +40,10 @@ func (v *doorVisit) thinking(ctx context.Context) (stop func()) {
 	if every <= 0 {
 		every = voice.ThinkingGap
 	}
-	chime := voice.ThinkingSound(connectors.ReolinkTalkRate)
+	chime := v.chime
+	if len(chime) == 0 {
+		chime = voice.ThinkingSound(connectors.ReolinkTalkRate)
+	}
 	quit, done := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(done)
@@ -101,6 +104,8 @@ type doorVisit struct {
 	talk       doorTalker
 	parts      voice.Parts
 	automation automations.Automation
+	// chime is the thinking sound, or nil for the bubbles.
+	chime []int16
 	// lang is the household's language, which the greeting is in.
 	lang string
 	// spoken is the language the visitor speaks, once heard with
@@ -335,7 +340,9 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 			return a.doorAnswer(ctx, automation, modelID, doorTalkStyle, lines)
 		},
 		wait: 10 * time.Second, longest: 30 * time.Second, echo: time.Second, grace: doorGrace,
-		thinkAfter: voice.ThinkingDelay}
+		thinkAfter: voice.ThinkingDelay,
+		// The automation's owner's own thinking sound, when they have one (#1484).
+		chime: a.thinkingChime(automation.PersonID, connectors.ReolinkTalkRate)}
 	lines, err := v.run(ctx, greeting)
 	if a.Egress != nil {
 		a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(automation.Say.Connector), "heard the door")

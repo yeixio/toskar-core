@@ -134,12 +134,12 @@
     "keepHours_one": "1 hour",
     "keepHours_other": "{{count}} hours",
     "keepAlways": "Until I stop them",
-    "mainModel": "Main chat model",
-    "mainModelHint": "The model a new chat uses. Always ready keeps it loaded so answers start at once. Let Toskar manage keeps it ready while there is room and frees the memory when needed.",
+    "mainModel": "Main model",
+    "mainModelHint": "The model that answers everything in a new chat, web look-ups and research included. Always ready keeps it loaded so answers start at once. Let Toskar manage keeps it ready while there is room and frees the memory when needed.",
     "mainModelHintNamed": "{{model}} needs about {{size}} of memory. Always ready keeps it loaded so answers start at once. Let Toskar manage keeps it ready while there is room and frees the memory when needed.",
     "mainAlways": "Always ready",
     "mainManaged": "Let Toskar manage",
-    "mainModelPick": "Main chat model",
+    "mainModelPick": "Main model",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
     "mainModelOption": "{{model}} · {{size}}"
@@ -513,6 +513,15 @@
       "cancel": "Cancel",
       "summary": "{{voice}} · {{language}} · {{speed}}",
       "readsWith": "Its voice isn't installed here now, so {{voice}} reads instead."
+    },
+    "ownSound": {
+      "hint": "Use your own short sound instead of the bubbles: a WAV, MP3, M4A or OGG file. Toskar trims it to 1.5 seconds and makes it soft.",
+      "using": "Your own sound plays instead of the bubbles.",
+      "upload": "Upload your own…",
+      "replace": "Replace…",
+      "play": "Play",
+      "remove": "Use the bubbles",
+      "unreadable": "That file couldn't be read as audio."
     }
   },
   "sections": {

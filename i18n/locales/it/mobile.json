@@ -781,7 +781,9 @@
     },
     "reportOnPhone": "Segnala sul telefono",
     "reportSent": "Apri Toskar sul telefono per inviare la segnalazione.",
-    "locked": "Chiedere dall'orologio arriva con Toskar Unlock. Sbloccalo in Toskar sul telefono."
+    "locked": "Chiedere dall'orologio arriva con Toskar Unlock. Sbloccalo in Toskar sul telefono.",
+    "readAloud": "Leggi ad alta voce",
+    "stopReading": "Interrompi lettura"
   },
   "watchLink": {
     "companionName": "Orologio con {{device}}",

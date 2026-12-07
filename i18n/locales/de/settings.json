@@ -134,12 +134,12 @@
     "keepHours_one": "1 Stunde",
     "keepHours_other": "{{count}} Stunden",
     "keepAlways": "Bis ich sie stoppe",
-    "mainModel": "Haupt-Chatmodell",
+    "mainModel": "Hauptmodell",
     "mainModelHint": "Das Modell, das ein neuer Chat verwendet. Immer bereit hält es geladen, damit Antworten sofort beginnen. Toskar entscheiden lassen hält es bereit, solange Platz ist, und gibt den Speicher bei Bedarf frei.",
     "mainModelHintNamed": "{{model}} braucht etwa {{size}} Speicher. Immer bereit hält es geladen, damit Antworten sofort beginnen. Toskar entscheiden lassen hält es bereit, solange Platz ist, und gibt den Speicher bei Bedarf frei.",
     "mainAlways": "Immer bereit",
     "mainManaged": "Toskar entscheiden lassen",
-    "mainModelPick": "Haupt-Chatmodell",
+    "mainModelPick": "Hauptmodell",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
     "mainModelOption": "{{model}} · {{size}}"
@@ -513,6 +513,15 @@
       "replaceHint": "Arten, die du leer lässt, behalten Toskars eigene.",
       "save": "Sätze speichern",
       "saved": "Gespeichert."
+    },
+    "ownSound": {
+      "hint": "Nutze statt der Blubberblasen einen eigenen kurzen Ton: eine WAV-, MP3-, M4A- oder OGG-Datei. Toskar kürzt ihn auf 1,5 Sekunden und macht ihn leise.",
+      "using": "Statt der Blubberblasen spielt dein eigener Ton.",
+      "upload": "Eigenen hochladen…",
+      "replace": "Ersetzen…",
+      "play": "Abspielen",
+      "remove": "Blubberblasen verwenden",
+      "unreadable": "Diese Datei ließ sich nicht als Audio lesen."
     }
   },
   "sections": {

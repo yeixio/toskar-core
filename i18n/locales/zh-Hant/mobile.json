@@ -763,7 +763,9 @@
     },
     "reportOnPhone": "在手機上回報",
     "reportSent": "在手機上開啟 Toskar 以傳送報告。",
-    "locked": "從手錶提問隨 Toskar Unlock 提供。請在手機上的 Toskar 中解鎖。"
+    "locked": "從手錶提問隨 Toskar Unlock 提供。請在手機上的 Toskar 中解鎖。",
+    "readAloud": "朗讀",
+    "stopReading": "停止朗讀"
   },
   "watchLink": {
     "companionName": "{{device}} 的手錶",

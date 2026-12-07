@@ -689,6 +689,8 @@
     "specialistTopic": "Auto chose {{name}}, the specialized AI trained for this ({{words}})",
     "profileCoding": "Used {{model}}, the coding model of {{profile}}",
     "profileFast": "Used {{model}}, the model for quick questions of {{profile}}",
+    "profileMain": "Used {{model}}, the main model of {{profile}}",
+    "mainNoRoom": "Used {{model}}, the main model, because {{other}} doesn't fit beside it right now",
     "currentInfo": "Used {{model}} because this question needs current information from the web",
     "madePicture": "Made the picture with {{model}}",
     "editedPicture": "Edited the picture with {{model}}",
@@ -929,7 +931,7 @@
   },
   "modelReady": {
     "title": "Keep {{model}} ready to answer?",
-    "body": "When a model sits unused, Toskar unloads it to free memory, and the next reply waits while it loads again. Choose how your main chat model works.",
+    "body": "When a model sits unused, Toskar unloads it to free memory, and the next reply waits while it loads again. Choose how your main model works.",
     "always": "Always ready",
     "alwaysHint": "Answers start right away. Keeps about {{size}} of memory in use.",
     "alwaysHintOf": "Answers start right away. Keeps about {{size}} of this computer's {{total}} in use.",

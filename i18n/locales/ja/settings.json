@@ -132,12 +132,12 @@
     "keepMinutes_other": "{{count}} 分",
     "keepHours_other": "{{count}} 時間",
     "keepAlways": "自分で停止するまで",
-    "mainModel": "メインのチャットモデル",
+    "mainModel": "メインモデル",
     "mainModelHint": "新しいチャットが使うモデルです。常に準備は読み込んだままにして、すぐに答え始めます。Toskar に任せるは余裕がある間は準備しておき、必要なときにメモリを空けます。",
     "mainModelHintNamed": "{{model}} は約 {{size}} のメモリが必要です。常に準備は読み込んだままにして、すぐに答え始めます。Toskar に任せるは余裕がある間は準備しておき、必要なときにメモリを空けます。",
     "mainAlways": "常に準備",
     "mainManaged": "Toskar に任せる",
-    "mainModelPick": "メインのチャットモデル",
+    "mainModelPick": "メインモデル",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto（{{model}}）",
     "mainModelOption": "{{model}} · {{size}}"
@@ -504,6 +504,15 @@
       "replaceHint": "空のままの種類はToskarのものを使います。",
       "save": "フレーズを保存",
       "saved": "保存しました。"
+    },
+    "ownSound": {
+      "hint": "泡の音の代わりに自分の短い音を使えます（WAV、MP3、M4A、OGG）。Toskarが1.5秒に短くし、音量を控えめにします。",
+      "using": "泡の音の代わりに自分の音が鳴ります。",
+      "upload": "自分の音をアップロード…",
+      "replace": "置き換え…",
+      "play": "再生",
+      "remove": "泡の音を使う",
+      "unreadable": "このファイルは音声として読み込めませんでした。"
     }
   },
   "sections": {

@@ -267,9 +267,13 @@ type Dependencies struct {
 	// can yet: false while the API answers only on this computer.
 	PhoneAddress func() (address string, reachable bool)
 	// EnableLANForPhone turns on local network access so a phone can connect.
-	EnableLANForPhone      func(ctx context.Context) error
-	GetSettings            func(ctx context.Context) (contracts.SettingsView, error)
-	UpdateSettings         func(ctx context.Context, patch map[string]any) (contracts.SettingsView, error)
+	EnableLANForPhone func(ctx context.Context) error
+	GetSettings       func(ctx context.Context) (contracts.SettingsView, error)
+	UpdateSettings    func(ctx context.Context, patch map[string]any) (contracts.SettingsView, error)
+	// A person's own thinking sound (#1484), as WAV.
+	OwnThinkingSound       func(ctx context.Context) ([]byte, bool)
+	SetOwnThinkingSound    func(ctx context.Context, wav []byte) error
+	ForgetOwnThinkingSound func(ctx context.Context) error
 	ResetApp               func(ctx context.Context, deleteModels bool) (contracts.SettingsView, error)
 	ListPerformance        func(ctx context.Context, sort, order string, limit int) ([]contracts.GenerationRun, error)
 	ListBenchmarkWorkloads func() []contracts.BenchmarkWorkload
