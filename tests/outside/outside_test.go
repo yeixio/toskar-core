@@ -327,6 +327,8 @@ func (l *lab) startCore() {
 		"-v", binDir + ":/opt/bin:ro", "-v", relayDir + ":/relay:ro",
 		"-e", "TOSKAR_API_HOST=0.0.0.0", "-e", "TOSKAR_API_KEY=" + apiKey,
 		"-e", "TOSKAR_DISCOVERY_ENABLED=false", "-e", "TOSKAR_NODE_NAME=outside-check",
+		// Chat answers without a model, for the suite over the relay (#1525).
+		"-e", "TOSKAR_STUB_INFERENCE=1",
 		"-e", "TOSKAR_RELAY_CA=/relay/ca.pem"}, nil,
 		"sh", "-c", "ip route replace default via "+routerLAN+" && exec /opt/bin/toskar --data-dir /data")
 	l.eventually(30*time.Second, "Core's API to answer", func() (bool, string) {
@@ -485,6 +487,12 @@ type tryResult struct {
 type device struct {
 	Reached string      `json:"reached"`
 	Tries   []tryResult `json:"tries"`
+	Suite   []struct {
+		Name  string `json:"name"`
+		OK    bool   `json:"ok"`
+		Error string `json:"error"`
+		MS    int64  `json:"ms"`
+	} `json:"suite"`
 }
 
 func (d device) try(name string) tryResult {
@@ -498,7 +506,7 @@ func (d device) try(name string) tryResult {
 
 // device runs the paired device at home or away, trying home, then the
 // router's outside port, then the relay, as the app does.
-func (l *lab) device(away bool, direct string) device {
+func (l *lab) device(away bool, direct string, flags ...string) device {
 	l.t.Helper()
 	// At home the way out is the router, as for a phone on home Wi-Fi;
 	// away, the device is on the internet itself.
@@ -507,8 +515,9 @@ func (l *lab) device(away bool, direct string) device {
 		network, ip, route = inetNet, awayDev, "ip route del default 2>/dev/null"
 	}
 	args := []string{"run", "--rm", "--name", prefix + "device", "--network", network, "--ip", ip, "--cap-add", "NET_ADMIN",
-		"-v", binDir + ":/opt/bin:ro", image, "sh", "-c", route + `; exec /opt/bin/client "$@"`, "client", "-key", l.key, "-pin", l.pin, "-timeout", "6s",
-		"-try", "home=" + l.home}
+		"-v", binDir + ":/opt/bin:ro", image, "sh", "-c", route + `; exec /opt/bin/client "$@"`, "client", "-key", l.key, "-pin", l.pin, "-timeout", "6s"}
+	args = append(args, flags...)
+	args = append(args, "-try", "home="+l.home)
 	if direct != "" {
 		args = append(args, "-try", "direct="+direct)
 	}
@@ -636,6 +645,30 @@ func TestAwayRelayOnly(t *testing.T) {
 		t.Errorf("the check should say the relay works: %+v", r.Check.Relay)
 	}
 	agree(t, r, d)
+}
+
+// Away, with only the relay, the app's everyday requests come through it
+// whole: a chat answer streamed to its end, the events stream, a large
+// download, and speech (#1525). A CarPlay or phone fix that changes how
+// requests are made can be checked here without leaving home.
+func TestAwayRelaySuite(t *testing.T) {
+	l := newLab(t, router{mode: "none"})
+	l.anywhere(true, "")
+	l.settled(true)
+	d := l.device(true, "", "-suite")
+	if d.Reached != "relay" {
+		t.Fatalf("away, the device should come through the relay: %+v", d)
+	}
+	if len(d.Suite) == 0 {
+		t.Fatal("the suite didn't run")
+	}
+	for _, c := range d.Suite {
+		if !c.OK {
+			t.Errorf("%s over the relay: %s", c.Name, c.Error)
+		} else {
+			t.Logf("%s over the relay: %d ms", c.Name, c.MS)
+		}
+	}
 }
 
 // Away, behind a carrier's NAT: the router's own outside address is the
