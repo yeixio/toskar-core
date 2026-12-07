@@ -213,6 +213,16 @@ second, a third of the 24 kHz WAV, for the phone's Bluetooth link.
   memory, and tools. A session is one chat, named Voice chat, in their
   chats. The answer is asked to be short and spoken, with no Markdown, and
   without the model's thinking first.
+- **Which language** an answer is in, for words said aloud in voice mode,
+  in a car, or on a watch with Assistant language on Auto (#1494): a short
+  turn, under five words, never switches, so "ok" or "sí" keeps the
+  conversation's language, or the App language. A longer turn in another
+  language is answered in the usual one, which asks whether to switch,
+  such as "Did you want to switch to Spanish?"; a yes, or another long
+  turn in that language, switches. "Speak Spanish", "let's talk in
+  German", or "hablemos en español" switches at once and holds for the
+  rest of the conversation, until another such request. Typed chat and
+  visitors at the door follow the language as written or heard.
 - **Speaking** reads one answer in one language's voice, chosen at its
   first sentence when that's long enough to tell, else from what the person
   said, so a short "Claro." doesn't switch the accent. It is a sentence at

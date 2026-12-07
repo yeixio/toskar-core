@@ -116,6 +116,21 @@ func SpokenFrom(ctx context.Context) bool {
 	return on
 }
 
+type heardKey struct{}
+
+// WithHeard says the turn is the person's own words, heard in voice mode,
+// on a watch or in a car, where a short turn is easily misheard: it keeps
+// the conversation's language rather than switch on a guess (#1494).
+func WithHeard(ctx context.Context) context.Context {
+	return context.WithValue(ctx, heardKey{}, true)
+}
+
+// HeardFrom says the turn is the person's own words, heard.
+func HeardFrom(ctx context.Context) bool {
+	on, _ := ctx.Value(heardKey{}).(bool)
+	return on
+}
+
 type toolStartKey struct{}
 
 // WithToolStart calls started with each tool's id as the turn starts it,

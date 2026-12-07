@@ -272,7 +272,7 @@ func (c *voiceChat) Respond(ctx context.Context, text string, delta func(string)
 		c.conversationID = id
 		c.mu.Unlock()
 	}
-	turn = turnopts.WithSpoken(turn)
+	turn = turnopts.WithHeard(turnopts.WithSpoken(turn))
 	turn = pluginapi.WithAnswerOptions(turn, pluginapi.GenerateOptions{NoThinking: true})
 	// The answer and the fillers share delta, from three goroutines: the
 	// chat's tools start on their own, and the waiting fillers keep time.
@@ -381,13 +381,14 @@ func (c *voiceChat) AnswerLanguage(ctx context.Context, text string) string {
 	c.mu.Lock()
 	id := c.conversationID
 	c.mu.Unlock()
-	d := c.app.replyLanguage(turnopts.WithSpoken(voice.WithHeardLanguage(c.ctx, voice.HeardLanguage(ctx))), id, text, "")
+	d := c.app.replyLanguage(turnopts.WithHeard(turnopts.WithSpoken(voice.WithHeardLanguage(c.ctx, voice.HeardLanguage(ctx)))), id, text, "")
 	switch d.Source {
 	case replylang.FromRequest, replylang.FromMessage, replylang.FromSpeech, replylang.FromConversation, replylang.FromSetting:
 		return d.Tag
 	}
-	// The person's language has no voice here: the one the answer is in.
-	if d.Unspoken != "" {
+	// The person's language has no voice here, or the turn sounded like
+	// another language and the answer asks (#1494): the one it is in.
+	if d.Unspoken != "" || d.Asked != "" {
 		return d.Tag
 	}
 	return ""
