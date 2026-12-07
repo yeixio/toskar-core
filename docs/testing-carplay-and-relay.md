@@ -16,8 +16,8 @@ TOSKAR_RELAY_SRC=../toskar-relay go test -tags outside -v -timeout 30m ./tests/o
 ```
 
 - `TestAwayRelaySuite` does what the apps do over the relay: a chat answer
-  streamed to its end, the events stream, a large download (the model
-  store), and speech. Each check prints how long it took.
+  streamed to its end, the events stream, a large download (the models
+  list), and speech. Each check prints how long it took.
 - `TestRelayRestart` restarts the relay mid-session and waits for the device
   to come back through it.
 - The other tests cover the router modes (none, UPnP, PCP, a forwarded port,

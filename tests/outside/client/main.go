@@ -208,9 +208,9 @@ func runSuite(address, sni, key, pin string) []Check {
 			}
 			return nil
 		}),
-		// A large answer comes through whole: the model store.
+		// A large answer comes through whole: the models list, with the catalog.
 		do("download", 30*time.Second, func(ctx context.Context) error {
-			resp, err := request(ctx, http.MethodGet, "/api/v1/models/store", "")
+			resp, err := request(ctx, http.MethodGet, "/api/v1/models", "")
 			if err != nil {
 				return err
 			}
@@ -219,7 +219,7 @@ func runSuite(address, sni, key, pin string) []Check {
 			if err != nil {
 				return fmt.Errorf("broke after %d bytes: %w", n, err)
 			}
-			if resp.StatusCode != http.StatusOK || n < 20_000 {
+			if resp.StatusCode != http.StatusOK || n < 10_000 {
 				return fmt.Errorf("%d, %d bytes", resp.StatusCode, n)
 			}
 			return nil
