@@ -36,14 +36,19 @@ jobs:
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
     steps:
+      # Sparse checkouts go in a folder of their own: one left in the
+      # runner's workspace made later jobs on that runner fail to check out
+      # (home-ci-5, 2026-12-07).
       - uses: actions/checkout@v7
         if: github.event_name == 'workflow_dispatch'
         with:
+          path: release-meta
           sparse-checkout: |
             .github/scripts
             CHANGELOG.md
           sparse-checkout-cone-mode: false
       - id: pick
+        working-directory: ${{ github.event_name == 'workflow_dispatch' && 'release-meta' || '.' }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -68,8 +73,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          path: release-meta
           sparse-checkout: .github/scripts
       - name: The tagged commit is green
+        working-directory: release-meta
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/require-green.sh
