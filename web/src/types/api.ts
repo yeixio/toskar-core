@@ -2590,7 +2590,7 @@ export interface Connector {
   error?: string
   values?: Record<string, string>
   tools: { id: string; name: string; description: string; risk: string; default_policy: string }[]
-  /** A program the connection runs on this computer, and its health: reolink-cli for a Reolink camera (#1559, contract 1.142). */
+  /** A program the connection runs on this computer, and its health: reolink-cli for a Reolink camera (#1559, contract 1.143). */
   helper?: ConnectorHelper
 }
 
