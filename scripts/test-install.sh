@@ -57,7 +57,21 @@ echo "== GPU support (#317)"
 if getent group render >/dev/null; then
 	id -nG yggdrasil | tr ' ' '\n' | grep -qx render || { echo "yggdrasil is not in the render group: $(id -nG yggdrasil)" >&2; exit 1; }
 fi
-dpkg -s libvulkan1 mesa-vulkan-drivers >/dev/null || { echo "the recommended Vulkan packages weren't installed" >&2; exit 1; }
+for vk in libvulkan1 mesa-vulkan-drivers; do
+	dpkg -s "$vk" >/dev/null 2>&1 && continue
+	apt-cache policy "$vk" >&2
+	# apt skips a recommendation it can't install without upgrading what's
+	# already installed, as when this image's Mesa is older than the
+	# mirror's newest; that isn't the .deb's doing.
+	if ! apt-get install -s -y "$vk" >"$work/vk.log" 2>&1 || grep -q '^Inst [^ ]* \[' "$work/vk.log"; then
+		grep '^Inst' "$work/vk.log" >&2 || tail -n 20 "$work/vk.log" >&2
+		echo "$vk needs other packages upgraded first here, so apt rightly left it; not counted" >&2
+		continue
+	fi
+	tail -n 20 "$work/vk.log" >&2
+	echo "the recommended Vulkan package $vk wasn't installed" >&2
+	exit 1
+done
 
 echo "== installing again leaves it running"
 sh scripts/install.sh | grep -q "already installed and running"

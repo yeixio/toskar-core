@@ -230,7 +230,13 @@ start_service_linux() {
 install_linux() {
 	if command -v apt-get >/dev/null 2>&1 && command -v dpkg >/dev/null 2>&1; then
 		pkg="$(download_release "toskar_[0-9][^ ]*_${arch}\.deb" "yggdrasil_[0-9][^ ]*_${arch}\.deb")"
-		quietly "apt-get couldn't install ${pkg##*/}" as_root apt-get install -y "$pkg"
+		# A dependency apt-get can't fetch, because its package lists are
+		# older than the mirror (404 Not Found), is fetched again after
+		# refreshing them.
+		if ! as_root apt-get install -y "$pkg" >"$tmp/install.log" 2>&1; then
+			quietly "apt-get couldn't refresh its package lists" as_root apt-get update
+			quietly "apt-get couldn't install ${pkg##*/}" as_root apt-get install -y "$pkg"
+		fi
 	elif command -v rpm >/dev/null 2>&1; then
 		rarch="x86_64"
 		[ "$arch" = "arm64" ] && rarch="aarch64"
