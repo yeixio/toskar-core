@@ -783,7 +783,12 @@
     "reportSent": "Apri Toskar sul telefono per inviare la segnalazione.",
     "locked": "Chiedere dall'orologio arriva con Toskar Unlock. Sbloccalo in Toskar sul telefono.",
     "readAloud": "Leggi ad alta voce",
-    "stopReading": "Interrompi lettura"
+    "stopReading": "Interrompi lettura",
+    "talk": "Parla",
+    "listeningTap": "Ti ascolto… tocca per inviare",
+    "heardNothing": "Non ho capito.",
+    "talkAgain": "Parla ancora",
+    "micDenied": "Toskar ha bisogno del microfono per sentirti. Consentilo nelle Impostazioni."
   },
   "watchLink": {
     "companionName": "Orologio con {{device}}",

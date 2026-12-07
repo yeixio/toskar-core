@@ -774,7 +774,12 @@
     "reportSent": "Öffne Toskar auf deinem Telefon, um den Bericht zu senden.",
     "locked": "Fragen von deiner Uhr gibt es mit Toskar Unlock. Schalte es in Toskar auf deinem Telefon frei.",
     "readAloud": "Vorlesen",
-    "stopReading": "Vorlesen beenden"
+    "stopReading": "Vorlesen beenden",
+    "talk": "Sprechen",
+    "listeningTap": "Ich höre zu… zum Senden tippen",
+    "heardNothing": "Das habe ich nicht verstanden.",
+    "talkAgain": "Weitersprechen",
+    "micDenied": "Toskar braucht das Mikrofon, um dich zu hören. Erlaube es in den Einstellungen."
   },
   "watchLink": {
     "companionName": "Uhr mit {{device}}",

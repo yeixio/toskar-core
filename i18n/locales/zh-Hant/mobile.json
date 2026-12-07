@@ -765,7 +765,12 @@
     "reportSent": "在手機上開啟 Toskar 以傳送報告。",
     "locked": "從手錶提問隨 Toskar Unlock 提供。請在手機上的 Toskar 中解鎖。",
     "readAloud": "朗讀",
-    "stopReading": "停止朗讀"
+    "stopReading": "停止朗讀",
+    "talk": "說話",
+    "listeningTap": "正在聽… 輕點傳送",
+    "heardNothing": "沒聽清楚。",
+    "talkAgain": "再說一次",
+    "micDenied": "Toskar 需要麥克風才能聽到你。請在設定中允許。"
   },
   "watchLink": {
     "companionName": "{{device}} 的手錶",

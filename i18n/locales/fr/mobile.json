@@ -783,7 +783,12 @@
     "reportSent": "Ouvrez Toskar sur votre téléphone pour envoyer le rapport.",
     "locked": "Demander depuis votre montre vient avec Toskar Unlock. Débloquez-le dans Toskar sur votre téléphone.",
     "readAloud": "Lire à voix haute",
-    "stopReading": "Arrêter la lecture"
+    "stopReading": "Arrêter la lecture",
+    "talk": "Parler",
+    "listeningTap": "J'écoute… touchez pour envoyer",
+    "heardNothing": "Je n'ai pas compris.",
+    "talkAgain": "Parler encore",
+    "micDenied": "Toskar a besoin du micro pour vous entendre. Autorisez-le dans les Réglages."
   },
   "watchLink": {
     "companionName": "Montre avec {{device}}",

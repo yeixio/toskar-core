@@ -872,7 +872,12 @@
     "reportSent": "Open Toskar on your phone to send the report.",
     "locked": "Asking from your watch comes with Toskar Unlock. Unlock it in Toskar on your phone.",
     "readAloud": "Read aloud",
-    "stopReading": "Stop reading"
+    "stopReading": "Stop reading",
+    "talk": "Talk",
+    "listeningTap": "Listening… tap to send",
+    "heardNothing": "I didn't catch that.",
+    "talkAgain": "Talk again",
+    "micDenied": "Toskar needs the microphone to hear you. Allow it in Settings."
   },
   "watchLink": {
     "companionName": "Watch with {{device}}",
