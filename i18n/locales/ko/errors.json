@@ -312,5 +312,8 @@
   "PERSONA_NAME_INVALID": "페르소나 이름은 1~40자입니다.",
   "PERSONA_SPEED_INVALID": "페르소나는 0.5배에서 2배 속도로 읽습니다.",
   "PERSONA_LIMIT": "음성 페르소나는 최대 {{limit}}개까지 만들 수 있습니다.",
-  "PERSONA_NOT_FOUND": "그 음성 페르소나는 더 이상 없습니다."
+  "PERSONA_NOT_FOUND": "그 음성 페르소나는 더 이상 없습니다.",
+  "INVALID_SOUND": "{{detail}}",
+  "SAVE_FAILED": "{{detail}}",
+  "TOO_LARGE": "{{detail}}"
 }

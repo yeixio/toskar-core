@@ -522,6 +522,15 @@
       "replaceHint": "Los tipos que dejes vacíos mantienen las de Toskar.",
       "save": "Guardar frases",
       "saved": "Guardado."
+    },
+    "ownSound": {
+      "hint": "Usa tu propio sonido corto en lugar de las burbujas: un archivo WAV, MP3, M4A u OGG. Toskar lo recorta a 1,5 segundos y lo suaviza.",
+      "using": "Suena tu propio sonido en lugar de las burbujas.",
+      "upload": "Subir el tuyo…",
+      "replace": "Reemplazar…",
+      "play": "Reproducir",
+      "remove": "Usar las burbujas",
+      "unreadable": "No se pudo leer ese archivo como audio."
     }
   },
   "sections": {

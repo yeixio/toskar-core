@@ -522,6 +522,15 @@
       "replaceHint": "Os tipos que você deixar vazios mantêm as do Toskar.",
       "save": "Salvar frases",
       "saved": "Salvo."
+    },
+    "ownSound": {
+      "hint": "Use seu próprio som curto no lugar das bolhas: um arquivo WAV, MP3, M4A ou OGG. O Toskar corta para 1,5 segundo e deixa suave.",
+      "using": "Seu próprio som toca no lugar das bolhas.",
+      "upload": "Enviar o seu…",
+      "replace": "Substituir…",
+      "play": "Tocar",
+      "remove": "Usar as bolhas",
+      "unreadable": "Não foi possível ler esse arquivo como áudio."
     }
   },
   "sections": {

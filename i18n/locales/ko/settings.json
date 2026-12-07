@@ -504,6 +504,15 @@
       "replaceHint": "비워 둔 종류는 Toskar의 문구를 그대로 씁니다.",
       "save": "문구 저장",
       "saved": "저장했어요."
+    },
+    "ownSound": {
+      "hint": "거품 소리 대신 나만의 짧은 소리를 쓸 수 있어요(WAV, MP3, M4A, OGG). Toskar가 1.5초로 줄이고 부드럽게 만듭니다.",
+      "using": "거품 소리 대신 내 소리가 재생돼요.",
+      "upload": "내 소리 올리기…",
+      "replace": "바꾸기…",
+      "play": "재생",
+      "remove": "거품 소리 사용",
+      "unreadable": "이 파일을 오디오로 읽을 수 없었어요."
     }
   },
   "sections": {

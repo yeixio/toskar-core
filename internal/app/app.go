@@ -699,6 +699,9 @@ func New(opts Options) (*App, error) {
 		GetSettings: func(ctx context.Context) (contracts.SettingsView, error) {
 			return a.settingsView(ctx)
 		},
+		OwnThinkingSound:       a.OwnThinkingSound,
+		SetOwnThinkingSound:    a.SetOwnThinkingSound,
+		ForgetOwnThinkingSound: a.ForgetOwnThinkingSound,
 		UpdateSettings: func(ctx context.Context, patch map[string]any) (contracts.SettingsView, error) {
 			if err := a.applySettingsPatch(ctx, patch); err != nil {
 				return contracts.SettingsView{}, err
@@ -1716,6 +1719,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	thinkingSound := a.personalString(ctx, "thinking_sound", "true") != "false"
 	voiceAvatar := voiceAvatarOf(a.personalString(ctx, settingVoiceAvatar, ""))
 	voiceFillers := a.ownFillers(ctx)
+	_, ownThinking := a.OwnThinkingSound(ctx)
 	if voiceFillers.Phrases == nil {
 		voiceFillers.Phrases = map[string][]string{}
 	}
@@ -1786,6 +1790,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		ThinkingSound:           thinkingSound,
 		VoiceAvatar:             voiceAvatar,
 		VoiceFillers:            voiceFillers,
+		OwnThinkingSound:        ownThinking,
 		AssistantLanguageMode:   assistantMode,
 		AssistantLanguage:       assistantLanguage,
 		AutomationDigest:        digest,

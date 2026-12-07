@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.136"
+  version: "1.137"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1213,6 +1213,48 @@ paths:
           description: Disconnected; it needs a new code to connect again
         "400":
           description: The request didn't come from a connected device's key (NOT_A_DEVICE)
+  /api/v1/me/thinking-sound:
+    get:
+      summary: Your own thinking sound
+      operationId: getOwnThinkingSound
+      tags: [People]
+      description: The sound voice chat, the phone, the car and the door play in place of the bubbles while an answer is on its way (#1484, contract 1.137), as a 24 kHz mono WAV.
+      responses:
+        "200":
+          description: The sound
+          content:
+            audio/wav:
+              schema: {type: string, format: binary}
+        "404":
+          description: You haven't added one
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    put:
+      summary: Keep your own thinking sound
+      operationId: setOwnThinkingSound
+      tags: [People]
+      description: A 16-bit PCM WAV recording, at most 8 MB. Toskar trims the silence around it, keeps at most 1.5 seconds, fades it in and out, and makes it as soft as the bubbles. A silent or unreadable file is refused with INVALID_SOUND.
+      requestBody:
+        required: true
+        content:
+          audio/wav:
+            schema: {type: string, format: binary}
+      responses:
+        "204":
+          description: Kept
+        "400":
+          description: Not a usable WAV
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Go back to the bubbles
+      operationId: forgetOwnThinkingSound
+      tags: [People]
+      responses:
+        "204":
+          description: Removed, or there was none
   /api/v1/me/preferences:
     patch:
       summary: Save your own languages (#206)

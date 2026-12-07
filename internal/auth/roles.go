@@ -19,8 +19,12 @@ var visitorRoutes = map[string]bool{
 	"GET /api/v1/license":             true,
 	"GET /api/v1/me":                  true,
 	// Changing one's own password, such as one an Admin set (#592).
-	"POST /api/v1/me/password":                true,
-	"PATCH /api/v1/me/preferences":            true,
+	"POST /api/v1/me/password":     true,
+	"PATCH /api/v1/me/preferences": true,
+	// One's own thinking sound (#1484).
+	"GET /api/v1/me/thinking-sound":           true,
+	"PUT /api/v1/me/thinking-sound":           true,
+	"DELETE /api/v1/me/thinking-sound":        true,
 	"GET /api/v1/me/devices":                  true,
 	"GET /api/v1/me/push":                     true,
 	"PUT /api/v1/me/push":                     true,

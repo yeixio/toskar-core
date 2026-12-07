@@ -61,6 +61,7 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
   const ref = useDialog(true, onClose)
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api.getSettings(), retry: false })
   const thinkingSound = settings.data?.thinking_sound ?? true
+  const ownThinking = settings.data?.own_thinking_sound ?? false
   // The character the person chose to see, if any (#1369).
   const avatar = settings.data?.voice_avatar
 
@@ -72,6 +73,21 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
     if (status === 'thinking' && thinkingSound) audio.startThinking()
     else audio.stopThinking()
   }, [status, thinkingSound])
+
+  // The person's own thinking sound, fetched once, in place of the bubbles (#1484).
+  useEffect(() => {
+    if (!ownThinking) return
+    let gone = false
+    void api
+      .getOwnThinkingSound()
+      .then((wav) => {
+        if (!gone && wav) void audioRef.current?.useOwnThinkingSound(wav)
+      })
+      .catch(() => {})
+    return () => {
+      gone = true
+    }
+  }, [ownThinking])
 
   useEffect(() => {
     // The user guide's screenshot shows a turn in progress, without a microphone.

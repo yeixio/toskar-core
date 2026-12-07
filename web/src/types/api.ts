@@ -1198,6 +1198,8 @@ export interface SettingsView {
   suggest_models?: boolean
   /** This person's choice that voice chat plays a soft chime while a spoken answer takes a while (#1334, contract 1.121); on by default. */
   thinking_sound?: boolean
+  /** Whether this person uploaded their own thinking sound, played in place of the bubbles (#1484, contract 1.137). */
+  own_thinking_sound?: boolean
   /** The character this person sees in voice chat (#1369, contract 1.130): '' for none, the default. */
   voice_avatar?: string
   /** This person's own phrases while a voice answer waits on a tool (#1493, contract 1.136). */
