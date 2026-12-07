@@ -513,7 +513,18 @@
       "play": "再生",
       "remove": "泡の音を使う",
       "unreadable": "このファイルは音声として読み込めませんでした。"
-    }
+    },
+    "ownAvatar": {
+      "hint": "自分の画像も使えます：200 KB 以下の SVG。body、eye-left、eye-right、mouth という名前のパーツが話すと動きます。",
+      "template": "テンプレートをダウンロード",
+      "upload": "自分の画像をアップロード…",
+      "replace": "置き換える…",
+      "remove": "自分の画像を削除",
+      "cleaned": "スクリプトやリンクなど、Toskar が表示できない部分を除きました（{{count}}）。",
+      "option": "自分の画像"
+    },
+    "avatarUploads": "メンバーが自分のアバターを追加できる",
+    "avatarUploadsHint": "メンバーが音声チャット用の自分の画像をアップロードできます。Toskar は保存前にそれぞれをクリーンにします。管理者はいつでも追加できます。"
   },
   "sections": {
     "account": "アカウント",

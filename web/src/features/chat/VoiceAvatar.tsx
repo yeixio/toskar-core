@@ -1,9 +1,11 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
+import { api } from '@/lib/api'
 import { animate } from '@/lib/ratatoskr/loop'
 import { Rig, type MascotState } from '@/lib/ratatoskr/rig'
 import type { VoiceStatus } from '@/lib/voice/realtime'
 import { readScreenshotLaunch } from '@/lib/screenshotMode'
-import { mouthFollower, type AvatarId } from './avatars'
+import { mouthFollower, OWN_AVATAR, ownAvatarNode, type AvatarId, type ShownAvatar } from './avatars'
 
 /** What the character is doing, from the conversation's status. */
 type Mood = 'idle' | 'hearing' | 'thinking' | 'speaking' | 'asleep' | 'upset'
@@ -52,7 +54,7 @@ export function VoiceAvatar({
   size = 144,
   muted = false,
 }: {
-  character: AvatarId
+  character: ShownAvatar
   status: VoiceStatus
   /** How loud the answer is right now, 0 to 1. */
   level?: () => number
@@ -61,6 +63,7 @@ export function VoiceAvatar({
 }) {
   const mood = moodOf(status)
   const className = ['shrink-0 transition-opacity duration-300', muted ? 'opacity-40' : ''].join(' ')
+  if (character === OWN_AVATAR) return <OwnAvatar mood={mood} level={level} size={size} className={className} />
   if (character === 'ratatoskr') return <RatatoskrAvatar mood={mood} level={level} size={size} className={className} />
   return <DrawnAvatar character={character} mood={mood} level={level} size={size} className={className} />
 }
@@ -231,4 +234,87 @@ function DrawnAvatar({ character, mood, level, size, className }: { character: E
       </g>
     </svg>
   )
+}
+
+/** Moves one part of the picture with a CSS transform, around its own bottom (body) or centre. */
+function place(el: Element | null, transform: string, origin = 'center') {
+  if (!(el instanceof SVGElement)) return
+  el.style.transformBox = 'fill-box'
+  el.style.transformOrigin = origin
+  el.style.transform = transform
+}
+
+/**
+ * The person's own picture (#1477). Its parts named body, eye-left,
+ * eye-right and mouth move as the built-in characters' do; mouth-open, when
+ * there is one, shows while the mouth is open. A picture without them is
+ * still.
+ */
+function OwnAvatar({ mood, level, size, className }: { mood: Mood; level: () => number; size: number; className: string }) {
+  const { data } = useQuery({ queryKey: ['own-avatar'], queryFn: () => api.getOwnAvatar(), staleTime: 60_000 })
+  const holder = useRef<HTMLDivElement>(null)
+  const moodRef = useRef(mood)
+  const levelRef = useRef(level)
+  moodRef.current = mood
+  levelRef.current = level
+
+  useEffect(() => {
+    const box = holder.current
+    if (!box || !data) return
+    const svg = ownAvatarNode(data)
+    box.replaceChildren(...(svg ? [svg] : []))
+    if (!svg) return
+    const part = (id: string) => svg.querySelector(`[id="${id}"]`)
+    const body = part('body')
+    const eyes = [part('eye-left'), part('eye-right')]
+    const mouthEl = part('mouth')
+    const mouthOpen = part('mouth-open')
+    const pose = (open: number, blink: number, lookX: number, lookY: number, breath: number, lean: number, bob: number) => {
+      place(body, `translateY(${bob}px) scale(${1 + lean + breath}, ${1 + lean - breath})`, 'center bottom')
+      for (const eye of eyes) place(eye, `translate(${lookX}px, ${lookY}px) scaleY(${Math.max(0.12, blink)})`)
+      place(mouthEl, `scaleY(${1 + open * 1.6})`)
+      if (mouthOpen instanceof SVGElement) mouthOpen.style.opacity = open > 0.25 ? '1' : '0'
+      if (mouthOpen && mouthEl instanceof SVGElement) mouthEl.style.opacity = open > 0.25 ? '0' : '1'
+    }
+    const still = STILL[moodRef.current]
+    pose(still.open, still.blink, still.lookX, still.lookY, 0, 0, 0)
+    if (wantsStill() || typeof requestAnimationFrame === 'undefined') return
+    const mouth = mouthFollower(() => levelRef.current())
+    let t = 0
+    let last = 0
+    let nextBlink = 1.5 + Math.random() * 3
+    let blinkT = -1
+    let lookX = 0
+    let lookY = 0
+    let frame = 0
+    const draw = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60
+      last = now
+      t += dt
+      const m = moodRef.current
+      const rate = m === 'asleep' ? 1.2 : m === 'hearing' ? 3 : 2
+      const breath = Math.sin(t * rate) * (m === 'asleep' ? 0.03 : 0.018)
+      nextBlink -= dt
+      if (nextBlink < 0 && blinkT < 0 && m !== 'asleep') {
+        blinkT = 0
+        nextBlink = 2.2 + Math.random() * 3.5
+      }
+      let blink = STILL[m].blink
+      if (blinkT >= 0) {
+        blinkT += dt
+        const b = blinkT / 0.16
+        blink *= b < 1 ? Math.abs(1 - 2 * b) : 1
+        if (b >= 1) blinkT = -1
+      }
+      lookX += (STILL[m].lookX - lookX) * 0.1
+      lookY += (STILL[m].lookY - lookY) * 0.1
+      const open = m === 'speaking' ? mouth() : STILL[m].open
+      pose(open, blink, lookX, lookY, breath, m === 'hearing' ? 0.04 : 0, m === 'thinking' ? Math.sin(t * 1.6) * 2 : 0)
+      frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  }, [data])
+
+  return <div ref={holder} aria-hidden="true" data-avatar="own" data-avatar-mood={mood} className={className} style={{ width: size, height: size }} />
 }

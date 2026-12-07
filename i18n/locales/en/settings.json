@@ -522,7 +522,18 @@
       "play": "Play",
       "remove": "Use the bubbles",
       "unreadable": "That file couldn't be read as audio."
-    }
+    },
+    "ownAvatar": {
+      "hint": "Or use your own picture: an SVG of at most 200 KB. Parts named body, eye-left, eye-right and mouth move as you talk.",
+      "template": "Download the template",
+      "upload": "Upload your own…",
+      "replace": "Replace…",
+      "remove": "Remove my picture",
+      "cleaned": "Parts Toskar can't show, such as scripts or links, were left out ({{count}}).",
+      "option": "My own picture"
+    },
+    "avatarUploads": "Members can add their own avatar",
+    "avatarUploadsHint": "Lets Members upload their own picture for voice chat. Toskar cleans each one before keeping it. Admins always can."
   },
   "sections": {
     "account": "Account",

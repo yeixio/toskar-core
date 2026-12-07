@@ -314,6 +314,8 @@
   "PERSONA_LIMIT": "音声ペルソナは最大 {{limit}} 個までです。",
   "PERSONA_NOT_FOUND": "その音声ペルソナはもうありません。",
   "INVALID_SOUND": "{{detail}}",
+  "INVALID_AVATAR": "{{detail}}",
+  "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}"
 }

@@ -12,6 +12,7 @@ var settingsPatchKeys = map[string]bool{
 	"assistant_language":         true,
 	"assistant_language_mode":    true,
 	"automation_digest":          true,
+	"avatar_uploads":             true,
 	"automation_digest_zone":     true,
 	"check_links":                true,
 	"community_ratings":          true,

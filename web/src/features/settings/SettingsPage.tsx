@@ -28,6 +28,7 @@ import { LanguageSettings } from './LanguageSettings'
 import { Personalization } from './Personalization'
 import { VoicePhrases } from './VoicePhrases'
 import { OwnThinkingSound } from './OwnThinkingSound'
+import { OwnAvatarUpload } from './OwnAvatarUpload'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { formatGigabytes, formatSize } from '@/i18n/format'
 import { MainModelSelect } from './MainModelSelect'
@@ -37,7 +38,7 @@ import { VoiceSettings } from './VoiceSettings'
 import { byLanguageName, languageName } from './languageNames'
 import { VoicePersonas } from './VoicePersonas'
 import { VoiceAvatar } from '@/features/chat/VoiceAvatar'
-import { AVATARS, AVATAR_NAMES, isAvatar } from '@/features/chat/avatars'
+import { AVATARS, AVATAR_NAMES, OWN_AVATAR, isShownAvatar } from '@/features/chat/avatars'
 import { answerLanguages } from '@/i18n/answerLanguages'
 import { LoadError } from '@/components/ui/LoadError'
 import { defaultProfileIdOf, profileName } from '@/features/profiles/profilePresentation'
@@ -543,7 +544,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                     <select
                       id="voice-avatar"
                       className="field mt-2 w-full max-w-xs"
-                      value={isAvatar(settings.voice_avatar) ? settings.voice_avatar : 'none'}
+                      value={isShownAvatar(settings.voice_avatar) ? settings.voice_avatar : 'none'}
                       disabled={busy}
                       onChange={(e) =>
                         void api.setMyPreferences({ voice_avatar: e.target.value }).then(() => queryClient.invalidateQueries({ queryKey: ['settings'] }))
@@ -555,10 +556,12 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                           {AVATAR_NAMES[id]}
                         </option>
                       ))}
+                      {settings.own_avatar ? <option value={OWN_AVATAR}>{t('voice.ownAvatar.option')}</option> : null}
                     </select>
                   </div>
-                  {isAvatar(settings.voice_avatar) ? <VoiceAvatar key={settings.voice_avatar} character={settings.voice_avatar} status="listening" size={80} /> : null}
+                  {isShownAvatar(settings.voice_avatar) ? <VoiceAvatar key={settings.voice_avatar} character={settings.voice_avatar} status="listening" size={80} /> : null}
                 </div>
+                {admin || (settings.avatar_uploads ?? true) ? <OwnAvatarUpload has={settings.own_avatar ?? false} /> : null}
                 <VoicePhrases value={settings.voice_fillers} />
               </section>
             ) : null}
@@ -603,6 +606,18 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                     checked={settings.voice_smart_turn ?? false}
                     disabled={busy}
                     onChange={() => patch({ voice_smart_turn: !(settings.voice_smart_turn ?? false) })}
+                  />
+                </div>
+                <div className="flex items-start justify-between gap-4 border-t border-line pt-3">
+                  <div>
+                    <span className="block text-sm font-medium text-ink">{t('voice.avatarUploads')}</span>
+                    <span className="mt-1 block text-sm text-ink-muted">{t('voice.avatarUploadsHint')}</span>
+                  </div>
+                  <Toggle
+                    label={t('voice.avatarUploads')}
+                    checked={settings.avatar_uploads ?? true}
+                    disabled={busy}
+                    onChange={() => patch({ avatar_uploads: !(settings.avatar_uploads ?? true) })}
                   />
                 </div>
               </section>

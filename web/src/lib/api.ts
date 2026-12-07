@@ -1450,6 +1450,38 @@ export const api = {
   /** Go back to the built-in thinking bubbles (#1484). */
   forgetOwnThinkingSound: () => request<void>('/api/v1/me/thinking-sound', { method: 'DELETE' }),
 
+  /** This person's own voice chat avatar as cleaned SVG text, or null when they have none (#1477). */
+  getOwnAvatar: async (): Promise<string | null> => {
+    let res: Response
+    try {
+      res = await fetch(`${getApiBase()}/api/v1/me/avatar`, { headers: { [CLIENT_CONTRACT_HEADER]: CLIENT_CONTRACT, ...authHeaders() } })
+    } catch (err) {
+      throw unreachable(err)
+    }
+    if (res.status === 404) return null
+    if (!res.ok) throw await responseError(res)
+    return res.text()
+  },
+
+  /** Keep an SVG as this person's own avatar; Toskar cleans it and says how many parts it left out (#1477). */
+  setOwnAvatar: async (svg: Blob): Promise<{ removed: number }> => {
+    let res: Response
+    try {
+      res = await fetch(`${getApiBase()}/api/v1/me/avatar`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'image/svg+xml', [CLIENT_CONTRACT_HEADER]: CLIENT_CONTRACT, ...authHeaders() },
+        body: svg,
+      })
+    } catch (err) {
+      throw unreachable(err)
+    }
+    if (!res.ok) throw await responseError(res)
+    return res.json() as Promise<{ removed: number }>
+  },
+
+  /** Remove this person's own avatar; voice chat goes back to Ratatoskr (#1477). */
+  forgetOwnAvatar: () => request<void>('/api/v1/me/avatar', { method: 'DELETE' }),
+
   /** A little text read aloud in the computer's voice, as a WAV file, to preview a voice (#795). */
   /** speed is how fast to read, 0.5 to 2, such as to preview a voice persona (#1319); omitted is normal. */
   previewVoice: async (text: string, voice: string, language: string, speed?: number): Promise<Blob> => {

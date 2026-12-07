@@ -15,7 +15,7 @@ import { VoiceConnection, resolveVoiceSocketUrl, type VoiceStatus } from '@/lib/
 import { readScreenshotLaunch } from '@/lib/screenshotMode'
 import { formatLocale } from '@/i18n/format'
 import { VoiceAvatar } from './VoiceAvatar'
-import { isAvatar } from './avatars'
+import { isShownAvatar } from './avatars'
 
 /** A heard language's name, such as Spanish for es, in the App language. */
 function heardName(tag: string): string {
@@ -184,7 +184,7 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
         <h2 id="voice-mode-title" className="sr-only">
           {t('voiceMode.title')}
         </h2>
-        {isAvatar(avatar) ? (
+        {isShownAvatar(avatar) ? (
           <VoiceAvatar character={avatar} status={status} level={() => audioRef.current?.level() ?? 0} muted={muted} />
         ) : (
           <div

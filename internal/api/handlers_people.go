@@ -29,6 +29,7 @@ func (s *Server) peopleRoutes(api *mux.Router) {
 	api.HandleFunc("/me", s.handleMe).Methods(http.MethodGet)
 	api.HandleFunc("/me/preferences", s.handleMyPreferences).Methods(http.MethodPatch)
 	api.HandleFunc("/me/thinking-sound", s.handleMyThinkingSound).Methods(http.MethodGet, http.MethodPut, http.MethodDelete)
+	api.HandleFunc("/me/avatar", s.handleMyAvatar).Methods(http.MethodGet, http.MethodPut, http.MethodDelete)
 	api.HandleFunc("/session", s.handleSignIn).Methods(http.MethodPost)
 	api.HandleFunc("/session", s.handleSignOut).Methods(http.MethodDelete)
 	api.HandleFunc("/invites/{token}", s.handlePeekInvite).Methods(http.MethodGet)
@@ -503,6 +504,57 @@ func (s *Server) handleMyThinkingSound(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		if err := s.deps.ForgetOwnThinkingSound(r.Context()); err != nil {
 			writeErr(w, http.StatusInternalServerError, "DELETE_FAILED", "Couldn't remove the sound.", map[string]any{"cause": err.Error()})
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// handleMyAvatar is the request's person's own voice chat avatar (#1477):
+// GET answers it as cleaned SVG, PUT cleans an SVG and keeps it (and shows
+// it in voice chat), answering how many parts it left out, and DELETE goes
+// back to the default character.
+func (s *Server) handleMyAvatar(w http.ResponseWriter, r *http.Request) {
+	if s.deps.OwnAvatar == nil || s.deps.SetOwnAvatar == nil || s.deps.ForgetOwnAvatar == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Your own avatar isn't available.", nil)
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		b, ok := s.deps.OwnAvatar(r.Context())
+		if !ok {
+			writeErr(w, http.StatusNotFound, "NOT_FOUND", "You haven't added your own avatar.", nil)
+			return
+		}
+		w.Header().Set("Content-Type", "image/svg+xml")
+		// Shown as a picture, never run as a page.
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Cache-Control", "private, no-cache")
+		_, _ = w.Write(b)
+	case http.MethodPut:
+		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 200<<10))
+		if err != nil {
+			writeErr(w, http.StatusRequestEntityTooLarge, "TOO_LARGE", "An avatar is at most 200 KB.", nil)
+			return
+		}
+		removed, err := s.deps.SetOwnAvatar(r.Context(), b)
+		if err != nil {
+			if code, _ := contracts.ErrorCode(err); code != "" {
+				status := http.StatusBadRequest
+				if code == "AVATAR_UPLOADS_OFF" {
+					status = http.StatusForbidden
+				}
+				writeErrFrom(w, status, code, err)
+				return
+			}
+			writeErr(w, http.StatusInternalServerError, "SAVE_FAILED", "Couldn't keep the avatar.", map[string]any{"cause": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, contracts.OwnAvatarSaved{Removed: removed})
+	case http.MethodDelete:
+		if err := s.deps.ForgetOwnAvatar(r.Context()); err != nil {
+			writeErr(w, http.StatusInternalServerError, "DELETE_FAILED", "Couldn't remove the avatar.", map[string]any{"cause": err.Error()})
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
