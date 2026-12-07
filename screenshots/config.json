@@ -96,7 +96,7 @@
     },
     {
       "id": "api-manager",
-      "path": "/settings/network",
+      "path": "/settings/developer",
       "filename": "06-api-manager.png",
       "headline": "Manage Local AI APIs",
       "readyText": "Running"
