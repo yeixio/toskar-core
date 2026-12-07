@@ -689,6 +689,8 @@
     "specialistTopic": "„Automatisch“ hat {{name}} gewählt, die dafür trainierte spezialisierte KI ({{words}})",
     "profileCoding": "{{model}} genutzt, das Programmiermodell von {{profile}}",
     "profileFast": "{{model}} genutzt, das Modell für kurze Fragen von {{profile}}",
+    "profileMain": "{{model}} genutzt, das Hauptmodell von {{profile}}",
+    "mainNoRoom": "{{model}} genutzt, das Hauptmodell, weil {{other}} gerade nicht daneben passt",
     "currentInfo": "{{model}} genutzt, weil diese Frage aktuelle Informationen aus dem Web braucht",
     "madePicture": "Bild mit {{model}} erstellt",
     "editedPicture": "Bild mit {{model}} bearbeitet",

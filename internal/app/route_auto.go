@@ -272,37 +272,58 @@ func preferredFallback(failedID string, installed []contracts.Model, preferred [
 }
 
 // profileRoleModel is the profile's own model for this kind of request when
-// the chat is on Auto (§20): its coding model for coding, and its fast model
-// for a quick question. reason is in the App language lang. ok is false
-// when the profile has none installed.
+// the chat is on Auto (§20): its coding model for coding, its fast model for
+// a quick question, and otherwise its main model. reason is in the App
+// language lang. ok is false when the profile has none installed.
 func (a *App) profileRoleModel(ctx context.Context, lang string, profile profiles.Profile, message string, data bool) (id, reason string, ok bool) {
 	kind := huginn.Classify(message)
 	if data && kind == huginn.Chat {
 		kind = huginn.Research
 	}
-	role := ""
+	// One main model answers everything (#1490): web look-ups, research and
+	// files included. A coding model or a small model for quick questions
+	// are Advanced choices that answer their kind first.
+	key := ""
 	switch kind {
 	case huginn.Coding:
-		role = profiles.RoleCoding
+		id, key = profiles.RoleModel(profile, profiles.RoleCoding), "chat:steps.profileCoding"
 	case huginn.Chat:
-		role = profiles.RoleFast
-	default:
-		return "", "", false
+		if fast := profiles.RoleModel(profile, profiles.RoleFast); fast != "" && fast != mainOf(profile) {
+			id, key = fast, "chat:steps.profileFast"
+		}
 	}
-	id = profiles.RoleModel(profile, role)
+	if id == "" || a.recentlyFailed(id) || !a.chatInstalled(ctx, id) {
+		id, key = mainOf(profile), "chat:steps.profileMain"
+	}
 	if id == "" || a.recentlyFailed(id) {
 		return "", "", false
 	}
 	for _, m := range a.installedModels(ctx) {
 		if m.ID == id && (m.Installed || m.Status == "installed") && !huginn.Supporting(m) {
-			key := "chat:steps.profileCoding"
-			if role == profiles.RoleFast {
-				key = "chat:steps.profileFast"
-			}
 			return id, locale.T(lang, key, map[string]any{"model": huginn.Name(m), "profile": profile.Name}), true
 		}
 	}
 	return "", "", false
+}
+
+// mainOf is a profile's main model: the one that answers everything on Auto
+// (#1490). It's the profile's own model, or before one was chosen, the model
+// for quick questions an earlier version made the main chat model (#1481).
+func mainOf(profile profiles.Profile) string {
+	if id := profiles.RoleModel(profile, profiles.RolePrimary); id != "" {
+		return id
+	}
+	return profiles.RoleModel(profile, profiles.RoleFast)
+}
+
+// chatInstalled reports that id is a chat model installed here.
+func (a *App) chatInstalled(ctx context.Context, id string) bool {
+	for _, m := range a.installedModels(ctx) {
+		if m.ID == id && (m.Installed || m.Status == "installed") && !huginn.Supporting(m) {
+			return true
+		}
+	}
+	return false
 }
 
 // turnHasData reports whether a turn will answer from the user's own data:

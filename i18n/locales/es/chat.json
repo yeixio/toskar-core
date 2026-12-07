@@ -710,6 +710,8 @@
     "specialistTopic": "Automático eligió {{name}}, la IA especializada entrenada para esto ({{words}})",
     "profileCoding": "Usé {{model}}, el modelo de programación de {{profile}}",
     "profileFast": "Usé {{model}}, el modelo para preguntas rápidas de {{profile}}",
+    "profileMain": "Usé {{model}}, el modelo principal de {{profile}}",
+    "mainNoRoom": "Usé {{model}}, el modelo principal, porque {{other}} no cabe a su lado ahora",
     "currentInfo": "Usé {{model}} porque esta pregunta necesita información actual de la web",
     "madePicture": "Imagen hecha con {{model}}",
     "editedPicture": "Imagen editada con {{model}}",

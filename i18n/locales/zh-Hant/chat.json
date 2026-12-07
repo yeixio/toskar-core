@@ -668,6 +668,8 @@
     "specialistTopic": "「自動」選擇了 {{name}}，這是專為此訓練的專用 AI（{{words}}）",
     "profileCoding": "使用了 {{profile}} 的程式設計模型 {{model}}",
     "profileFast": "使用了 {{profile}} 用於簡單問題的模型 {{model}}",
+    "profileMain": "使用了 {{profile}} 的主模型 {{model}}",
+    "mainNoRoom": "{{other}} 目前放不下，所以使用了主模型 {{model}}",
     "currentInfo": "使用了 {{model}}，因為這個問題需要來自網路的最新資訊",
     "madePicture": "用 {{model}} 產生了圖片",
     "editedPicture": "用 {{model}} 編輯了圖片",

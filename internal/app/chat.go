@@ -267,6 +267,12 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 				routeNotice = a.languageWeakNotice(ctx, choice.Model, lang)
 			}
 		}
+	} else if fromDevice(runlog.OriginFrom(ctx)) {
+		// Another device's own model never pushes the main model out of
+		// memory: the main model answers instead (#1490).
+		if id, reason, ok := a.mainInsteadOf(ctx, appLang, modelID); ok {
+			modelID, routeReason = id, reason
+		}
 	}
 	// OpenAI /v1 and Chat both may hit presets with empty role model_ids.
 	// Chat usually supplies a UI pick; when none is given, fill from an installed model.

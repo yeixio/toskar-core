@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/profiles"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 func TestMainFits(t *testing.T) {
@@ -76,31 +77,80 @@ func TestMainModelReadyChoice(t *testing.T) {
 	}
 }
 
-// Choosing the main chat model sets the Fast model of the profile new chats
-// use, and "" gives the choice back to Auto (#1481).
+// Choosing the main model sets the model of the profile new chats use, and
+// "" gives the choice back to Auto (#1490). A model for quick questions that
+// was the main model before (#1481) goes; one chosen apart from it stays.
 func TestMainChatModelChoice(t *testing.T) {
 	a, _, _ := pictureApp(t, false)
 	ctx := context.Background()
-	fast := func() string {
+	role := func(r string) string {
 		p, err := a.Profiles.Get(ctx, a.defaultProfileID(ctx))
 		if err != nil {
 			t.Fatal(err)
 		}
-		return profiles.RoleModel(p, profiles.RoleFast)
+		return profiles.RoleModel(p, r)
+	}
+	setRoles := func(roles ...contracts.ModelRole) {
+		p, err := a.Profiles.Get(ctx, a.defaultProfileID(ctx))
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Roles = roles
+		if err := a.Profiles.Update(ctx, p); err != nil {
+			t.Fatal(err)
+		}
+		a.mainModel.at = time.Time{}
+	}
+
+	// As an earlier version left it: the Fast model was the main one.
+	setRoles(contracts.ModelRole{Role: profiles.RoleFast, ModelID: "see-model"})
+	if a.mainChatModelID(ctx) != "see-model" {
+		t.Fatalf("main = %q, want the earlier Fast choice", a.mainChatModelID(ctx))
 	}
 	if err := a.applySettingsPatch(ctx, map[string]any{"main_chat_model": "text-model"}); err != nil {
 		t.Fatal(err)
 	}
-	if fast() != "text-model" || a.mainChatModelID(ctx) != "text-model" {
-		t.Fatalf("fast = %q, main = %q", fast(), a.mainChatModelID(ctx))
+	if role(profiles.RolePrimary) != "text-model" || role(profiles.RoleFast) != "" || a.mainChatModelID(ctx) != "text-model" {
+		t.Fatalf("main role = %q, fast = %q, main = %q", role(profiles.RolePrimary), role(profiles.RoleFast), a.mainChatModelID(ctx))
 	}
+
+	// A small model for quick questions chosen in Advanced stays.
+	setRoles(contracts.ModelRole{Role: profiles.RolePrimary, ModelID: "text-model"}, contracts.ModelRole{Role: profiles.RoleFast, ModelID: "see-model"})
+	if err := a.applySettingsPatch(ctx, map[string]any{"main_chat_model": "text-model"}); err != nil {
+		t.Fatal(err)
+	}
+	if role(profiles.RoleFast) != "see-model" {
+		t.Fatal("choosing the main model dropped the Advanced fast model")
+	}
+
 	if err := a.applySettingsPatch(ctx, map[string]any{"main_chat_model": "no-such-model"}); err == nil {
 		t.Fatal("a model that isn't installed was chosen")
 	}
 	if err := a.applySettingsPatch(ctx, map[string]any{"main_chat_model": ""}); err != nil {
 		t.Fatal(err)
 	}
-	if fast() != "" {
-		t.Fatalf("Auto didn't clear the Fast model: %q", fast())
+	if role(profiles.RolePrimary) != "" {
+		t.Fatalf("Auto didn't clear the main model: %q", role(profiles.RolePrimary))
+	}
+}
+
+// On Auto the main model answers everything: research, web look-ups and code
+// too, unless Advanced set a model for that kind (#1490).
+func TestMainModelAnswersEverything(t *testing.T) {
+	a, _, _ := pictureApp(t, false)
+	ctx := context.Background()
+	p := profiles.Profile{Name: "General", Roles: []contracts.ModelRole{{Role: profiles.RolePrimary, ModelID: "text-model"}}}
+	for _, msg := range []string{"hi there", "Compare three approaches to pricing a SaaS product and write a detailed plan", "What's the weather in Anchorage today?", "Fix this Go function that panics on nil"} {
+		id, _, ok := a.profileRoleModel(ctx, "en", p, msg, false)
+		if !ok || id != "text-model" {
+			t.Errorf("%q: got %q, %v; want the main model", msg, id, ok)
+		}
+	}
+	p.Roles = append(p.Roles, contracts.ModelRole{Role: profiles.RoleFast, ModelID: "see-model"})
+	if id, _, _ := a.profileRoleModel(ctx, "en", p, "hi there", false); id != "see-model" {
+		t.Errorf("a quick question went to %q, not the Advanced fast model", id)
+	}
+	if id, _, _ := a.profileRoleModel(ctx, "en", p, "Compare three approaches to pricing a SaaS product and write a detailed plan", false); id != "text-model" {
+		t.Errorf("research went to %q, not the main model", id)
 	}
 }
