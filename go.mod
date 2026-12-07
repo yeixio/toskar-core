@@ -46,6 +46,8 @@ require (
 	github.com/oapi-codegen/runtime v1.8.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect
+	github.com/srwiley/oksvg v0.0.0-20261206015105-b66d710fef9d // indirect
+	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect

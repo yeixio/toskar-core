@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.140"
+  version: "1.141"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1255,6 +1255,25 @@ paths:
       responses:
         "204":
           description: Removed, or there was none
+  /api/v1/me/avatar/car:
+    get:
+      summary: Your own avatar as the car shows it (apps #547)
+      description: "CarPlay can't draw SVG, so the computer draws your own avatar's loops for its voice screen: 10 frames while listening, 8 while thinking and 6 while answering, each a 240-pixel PNG in base64, posed as the phone poses it. Paired devices may use it (contract 1.141)."
+      operationId: myCarAvatar
+      tags: [People]
+      responses:
+        "200":
+          description: The frames
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CarAvatar"
+        "404":
+          description: NOT_FOUND when you haven't added your own avatar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/me/avatar:
     get:
       summary: Your own voice chat avatar
@@ -8705,6 +8724,14 @@ components:
       scheme: bearer
       description: An API key from the API Access page, or TOSKAR_API_KEY
   schemas:
+    CarAvatar:
+      type: object
+      description: Your own avatar's loops for CarPlay, 240-pixel PNGs in base64 (apps #547, contract 1.141)
+      required: [listening, thinking, answering]
+      properties:
+        listening: {type: array, items: {type: string}}
+        thinking: {type: array, items: {type: string}}
+        answering: {type: array, items: {type: string}}
     OwnAvatarSaved:
       type: object
       required: [removed]

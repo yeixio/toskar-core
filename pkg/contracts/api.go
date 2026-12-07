@@ -1753,3 +1753,11 @@ type VoiceFillers struct {
 type OwnAvatarSaved struct {
 	Removed int `json:"removed"`
 }
+
+// CarAvatar is one's own avatar as CarPlay shows it (yeixio/toskar-apps#547):
+// each state's loop, 240-pixel PNGs in base64.
+type CarAvatar struct {
+	Listening []string `json:"listening"`
+	Thinking  []string `json:"thinking"`
+	Answering []string `json:"answering"`
+}

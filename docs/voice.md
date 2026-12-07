@@ -116,6 +116,12 @@ with a C++ compiler, so it's left out for now (#1319).
 
 Audio both ways is `pcm16`: 16-bit little-endian PCM, mono, 24 kHz, base64.
 
+CarPlay can't draw SVG, so `GET /api/v1/me/avatar/car` (apps #547,
+contract 1.141) has the computer draw a person's own avatar as the car's
+loops: 10 frames listening, 8 thinking, 6 answering, each a 240-pixel PNG
+in base64, posed as the phone poses it (internal/app/avatar_car.go, with
+oksvg).
+
 ## Events
 
 From the client:
