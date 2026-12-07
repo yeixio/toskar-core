@@ -53,14 +53,30 @@ def transcribe(req):
     pcm = np.frombuffer(base64.b64decode(req["pcm"]), dtype=np.int16).astype(np.float32) / 32768.0
     # The turn was already cut at the person's pauses; one beam is enough
     # for a sentence or two, and much faster.
-    segments, info = model.transcribe(pcm, language=req.get("language") or None, beam_size=1, vad_filter=False,
+    language = req.get("language") or None
+    segments, info = model.transcribe(pcm, language=language, beam_size=1, vad_filter=False,
                                       condition_on_previous_text=False)
+    probability = float(info.language_probability or 0)
+    among = [a for a in (req.get("languages") or []) if a]
+    if language is None and among:
+        # The household speaks only these (#1494): the likeliest of them,
+        # so a short Spanish "Sí" isn't heard as English "See." or as Thai.
+        probs = {lang: p for lang, p in (info.all_language_probs or [])}
+        total = sum(probs.get(a, 0.0) for a in among)
+        best = max(among, key=lambda a: probs.get(a, 0.0))
+        if best != info.language:
+            segments, info = model.transcribe(pcm, language=best, beam_size=1, vad_filter=False,
+                                              condition_on_previous_text=False)
+        probability = probs.get(best, 0.0) / total if total > 0 else 0.0
+        info_language = best
+    else:
+        info_language = info.language
     # Whisper writes words even for noise, such as "Thank you." for a fan:
     # a segment it rates as probably not speech, and isn't sure of, is left
     # out, by Whisper's own rule (#795).
     text = " ".join(s.text.strip() for s in segments
                     if not (s.no_speech_prob > 0.6 and s.avg_logprob < -1.0)).strip()
-    return {"text": text, "language": info.language, "probability": float(info.language_probability or 0)}
+    return {"text": text, "language": info_language, "probability": probability}
 
 
 def voice_for(req):

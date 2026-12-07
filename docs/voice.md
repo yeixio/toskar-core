@@ -221,7 +221,11 @@ second, a third of the 24 kHz WAV, for the phone's Bluetooth link.
   such as "Did you want to switch to Spanish?"; a yes, or another long
   turn in that language, switches. "Speak Spanish", "let's talk in
   German", or "hablemos en español" switches at once and holds for the
-  rest of the conversation, until another such request. Typed chat and
+  rest of the conversation, until another such request. Right after an
+  answer asks about switching, a short reply is heard in the language
+  asked about, so "Sí" isn't heard as English "See." An Admin can pick
+  the **Languages spoken here** under Settings › Voice (`voice_languages`,
+  such as `en,es`): each turn is then heard as the likeliest of them only. Typed chat and
   visitors at the door follow the language as written or heard.
 - **Speaking** reads one answer in one language's voice, chosen at its
   first sentence when that's long enough to tell, else from what the person

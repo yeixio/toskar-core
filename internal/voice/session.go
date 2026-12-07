@@ -61,6 +61,36 @@ func HeardLanguage(ctx context.Context) string {
 	return l
 }
 
+// SwitchAsker is a Responder whose last answer may have asked whether to
+// switch language (#1494): AskedLanguage is that language, such as es, or "".
+type SwitchAsker interface {
+	AskedLanguage(ctx context.Context) string
+}
+
+// HearReply is Hear, for a turn that may answer "Did you want to switch to
+// Spanish?" (#1494). Speech to text left to guess hears a short "Sí" as
+// English "See.", so a short reply is heard again in the language asked
+// about.
+func HearReply(ctx context.Context, t Transcriber, responder Responder, wav []byte, language string) (text, heard string, err error) {
+	text, heard, err = Hear(ctx, t, wav, language)
+	if err != nil || language != "" {
+		return text, heard, err
+	}
+	a, ok := responder.(SwitchAsker)
+	if !ok || len(strings.Fields(text)) >= 4 {
+		return text, heard, nil
+	}
+	asked := a.AskedLanguage(ctx)
+	if asked == "" || heard == asked {
+		return text, heard, nil
+	}
+	again, err := t.Transcribe(ctx, wav, asked)
+	if err != nil || strings.TrimSpace(again) == "" {
+		return text, heard, nil
+	}
+	return again, asked, nil
+}
+
 // Hear transcribes wav, and says the language heard when the transcriber
 // can and was sure of it, unless language sets one.
 func Hear(ctx context.Context, t Transcriber, wav []byte, language string) (text, heard string, err error) {
@@ -674,7 +704,7 @@ func (s *Session) turn(item string, audio []int16, lang string, create bool, sto
 		case <-ctx.Done():
 		}
 	}()
-	text, heard, err := Hear(ctx, s.parts.Transcriber, WAV(audio, SampleRate), lang)
+	text, heard, err := HearReply(ctx, s.parts.Transcriber, s.parts.Responder, WAV(audio, SampleRate), lang)
 	if err != nil {
 		s.emit("conversation.item.input_audio_transcription.failed", map[string]any{"item_id": item, "content_index": 0, "error": map[string]any{"type": "transcription_error", "message": err.Error()}})
 		return

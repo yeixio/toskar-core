@@ -468,6 +468,8 @@
     "language": "Sprache, die die Sprachfunktion hört",
     "languageHint": "Erkennt die Sprache jedes Beitrags und antwortet darin. Wähle eine Sprache, wenn hier alle immer sie sprechen: Toskar hört sie dann zuverlässiger und hält ein kurzes Wort nicht für eine andere Sprache.",
     "languageDetect": "Sprache jedes Beitrags erkennen",
+    "languagesAmong": "Hier gesprochene Sprachen",
+    "languagesAmongHint": "Wähle die Sprachen, die hier gesprochen werden, und jeder Satz wird als eine davon gehört, sodass ein kurzes „sí“ nicht für Englisch oder Thai gehalten wird. Ohne Auswahl wird jede Sprache gehört.",
     "smartTurn": "Warten, wenn eine Pause unfertig klingt",
     "smartTurnHint": "Ein kleines Modell hört, ob du bei einer Pause fertig klingst, und wartet sonst bis zu 2 Sekunden länger, damit du nachdenken kannst. In einem lauten Raum können Antworten dadurch später beginnen. Für Live-Sprache und die Türklingel; lädt einmal etwa 9 MB herunter.",
     "memberNote": "Die Stimmen, mit denen Toskar spricht, und wie es dich hört, legt ein Admin fest.",

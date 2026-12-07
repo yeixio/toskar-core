@@ -111,6 +111,18 @@ func (w *Worker) Transcribe(ctx context.Context, pcm []byte, quality, language s
 // Whisper is of it, from 0 to 1 (#1322). With a language given, that's
 // the language, at 1.
 func (w *Worker) Hear(ctx context.Context, pcm []byte, quality, language string) (text, heard string, sure float64, err error) {
+	return w.HearAmong(ctx, pcm, quality, language, nil)
+}
+
+// HearAmong is Hear, choosing only among languages, such as en and es, when
+// language is "" (#1494): the household's languages, so a word or two
+// isn't heard as one nobody there speaks. sure is then shared among them.
+func (w *Worker) HearAmong(ctx context.Context, pcm []byte, quality, language string, languages []string) (text, heard string, sure float64, err error) {
+	for _, l := range languages {
+		if !languageRe.MatchString(l) {
+			return "", "", 0, fmt.Errorf("language must be a code such as en or de")
+		}
+	}
 	if language != "" && !languageRe.MatchString(language) {
 		return "", "", 0, fmt.Errorf("language must be a code such as en or de")
 	}
@@ -120,7 +132,7 @@ func (w *Worker) Hear(ctx context.Context, pcm []byte, quality, language string)
 	}
 	w.Engine.beforeWhisper(ctx, model)
 	a, err := w.ask(ctx, envSpeech, map[string]any{"op": "transcribe", "pcm": base64.StdEncoding.EncodeToString(pcm), "model": model,
-		"models_dir": filepath.Join(w.Engine.Dir, "whisper"), "language": language})
+		"models_dir": filepath.Join(w.Engine.Dir, "whisper"), "language": language, "languages": languages})
 	if language != "" {
 		return a.Text, language, 1, err
 	}

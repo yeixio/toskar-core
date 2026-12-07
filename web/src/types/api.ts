@@ -1156,6 +1156,8 @@ export interface SettingsView {
   voice_hearing?: 'fast' | 'accurate'
   /** The one language voice mode and the door hear, such as de; "" detects each turn's (#1405, contract 1.123). */
   voice_language?: string
+  /** The languages a household speaks, such as "en,es": voice hears each turn as one of them; "" hears any (#1494, contract 1.142). */
+  voice_languages?: string
   /** Smart Turn hears whether a paused turn sounds finished; off by default (#1460, contract 1.131). */
   voice_smart_turn?: boolean
   /** How the main chat model stays ready: "" until an Admin chooses (Toskar keeps it ready while it fits), "always" (kept running), or "managed" (#1472, contract 1.132). */
@@ -1593,6 +1595,7 @@ export interface SettingsPatch {
   download_behavior?: 'ask' | 'automatic'
   voice_hearing?: 'fast' | 'accurate'
   voice_language?: string
+  voice_languages?: string
   voice_smart_turn?: boolean
   main_model_ready?: 'always' | 'managed'
   /** Makes a model the main chat model, the Fast model of the profile new chats use; "" gives the choice back to Auto (#1481, contract 1.134). */

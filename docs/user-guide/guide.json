@@ -2785,7 +2785,7 @@
         },
         {
           "type": "paragraph",
-          "text": "If everyone in your household always speaks one language, an Admin can choose it under Settings › Voice, in Language voice hears. Voice mode and the doorbell then hear only that language, which is more reliable and doesn't mistake a short word for another language. Leave it on Detect each turn's language to switch between languages."
+          "text": "If everyone in your household always speaks one language, an Admin can choose it under Settings › Voice, in Language voice hears. Voice mode and the doorbell then hear only that language, which is more reliable and doesn't mistake a short word for another language. Leave it on Detect each turn's language to switch between languages. If your household speaks two or more, tick them under Languages spoken here, and each turn is heard as one of them, so a short \"sí\" isn't taken for English."
         },
         {
           "type": "heading",

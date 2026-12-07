@@ -223,6 +223,19 @@ func usualLanguage(in Input) (usual Decision, pending string) {
 	return usual, pending
 }
 
+// Asked is the language the conversation's last turn sounded like, when
+// the answer asked whether to switch to it (#1494), or "".
+func Asked(in Input) string {
+	if !in.Voice || in.Mode == ModeLanguage || in.Mode == ModeApp {
+		return ""
+	}
+	if _, ok := stickyRequest(in.History); ok {
+		return ""
+	}
+	_, pending := usualLanguage(in)
+	return pending
+}
+
 // stickyRequest is the language the conversation's latest request asked
 // for, such as "speak Spanish", or ok false. Asking for a translation is
 // a one-off and isn't kept.
@@ -313,6 +326,11 @@ func Name(tag string) string {
 func (d Decision) Instruction() string {
 	line := "Write your reply in " + Name(d.Tag) + ", whatever language the question, sources, or earlier messages are in. " +
 		"Keep code, commands, file names, and quoted text as they are."
+	if d.Source != FromRequest && d.Source != FromSetting {
+		// Never "I can't switch languages" (#1494): Toskar can, and a
+		// request it didn't catch still gets its way.
+		line += " If this message asks you to use another language from now on, never say you can't: reply in that language instead."
+	}
 	if d.Unspoken != "" {
 		// The person hears the answer, and this computer has no voice for
 		// their language (#1405): say so once, so the switch isn't a mystery.

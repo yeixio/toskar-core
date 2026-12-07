@@ -90,7 +90,7 @@ func (s *Server) handleVoiceTurn(w http.ResponseWriter, r *http.Request) {
 		}
 		send("error", voiceTurnError{Code: code, Message: err.Error()})
 	}
-	text, heard, err := voice.Hear(ctx, parts.Transcriber, wav, r.URL.Query().Get("language"))
+	text, heard, err := voice.HearReply(ctx, parts.Transcriber, parts.Responder, wav, r.URL.Query().Get("language"))
 	if err != nil {
 		fail(err)
 		return
