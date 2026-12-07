@@ -317,7 +317,12 @@ var deviceRoutes = map[string]bool{
 	"GET /api/v1/version":  true,
 	// A watch going along with the phone gets a key of its own
 	// (yeixio/toskar-apps#213).
-	"POST /api/v1/me/devices":                 true,
+	"POST /api/v1/me/devices": true,
+	// One's own thinking sound and avatar, for voice mode and the car
+	// (#1484, #1477, yeixio/toskar-apps#547).
+	"GET /api/v1/me/thinking-sound":           true,
+	"GET /api/v1/me/avatar":                   true,
+	"GET /api/v1/me/avatar/car":               true,
 	"DELETE /api/v1/me/device":                true,
 	"GET /api/v1/settings":                    true,
 	"GET /api/v1/profiles":                    true,

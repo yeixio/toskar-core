@@ -27,6 +27,7 @@ var visitorRoutes = map[string]bool{
 	"DELETE /api/v1/me/thinking-sound": true,
 	// One's own voice chat avatar (#1477).
 	"GET /api/v1/me/avatar":                   true,
+	"GET /api/v1/me/avatar/car":               true,
 	"PUT /api/v1/me/avatar":                   true,
 	"DELETE /api/v1/me/avatar":                true,
 	"GET /api/v1/me/devices":                  true,

@@ -701,6 +701,7 @@ func New(opts Options) (*App, error) {
 		},
 		OwnThinkingSound:       a.OwnThinkingSound,
 		OwnAvatar:              a.OwnAvatar,
+		CarAvatar:              a.CarAvatar,
 		SetOwnAvatar:           a.SetOwnAvatar,
 		ForgetOwnAvatar:        a.ForgetOwnAvatar,
 		SetOwnThinkingSound:    a.SetOwnThinkingSound,

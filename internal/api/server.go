@@ -275,6 +275,8 @@ type Dependencies struct {
 	SetOwnThinkingSound    func(ctx context.Context, wav []byte) error
 	ForgetOwnThinkingSound func(ctx context.Context) error
 	OwnAvatar              func(ctx context.Context) ([]byte, bool)
+	// CarAvatar is the own avatar as the car's frames (apps #547).
+	CarAvatar              func(ctx context.Context) (map[string][]string, error)
 	SetOwnAvatar           func(ctx context.Context, svg []byte) (int, error)
 	ForgetOwnAvatar        func(ctx context.Context) error
 	ResetApp               func(ctx context.Context, deleteModels bool) (contracts.SettingsView, error)

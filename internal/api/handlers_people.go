@@ -30,6 +30,7 @@ func (s *Server) peopleRoutes(api *mux.Router) {
 	api.HandleFunc("/me/preferences", s.handleMyPreferences).Methods(http.MethodPatch)
 	api.HandleFunc("/me/thinking-sound", s.handleMyThinkingSound).Methods(http.MethodGet, http.MethodPut, http.MethodDelete)
 	api.HandleFunc("/me/avatar", s.handleMyAvatar).Methods(http.MethodGet, http.MethodPut, http.MethodDelete)
+	api.HandleFunc("/me/avatar/car", s.handleMyCarAvatar).Methods(http.MethodGet)
 	api.HandleFunc("/session", s.handleSignIn).Methods(http.MethodPost)
 	api.HandleFunc("/session", s.handleSignOut).Methods(http.MethodDelete)
 	api.HandleFunc("/invites/{token}", s.handlePeekInvite).Methods(http.MethodGet)
@@ -508,6 +509,23 @@ func (s *Server) handleMyThinkingSound(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+// handleMyCarAvatar is the person's own avatar as CarPlay shows it
+// (yeixio/toskar-apps#547): each state's loop of frames, as PNGs, since the
+// car can't draw SVG.
+func (s *Server) handleMyCarAvatar(w http.ResponseWriter, r *http.Request) {
+	if s.deps.CarAvatar == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Your own avatar isn't available.", nil)
+		return
+	}
+	frames, err := s.deps.CarAvatar(r.Context())
+	if err != nil {
+		writeErr(w, http.StatusNotFound, "NOT_FOUND", "You haven't added your own avatar.", nil)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-cache")
+	writeJSON(w, http.StatusOK, contracts.CarAvatar{Listening: frames["listening"], Thinking: frames["thinking"], Answering: frames["answering"]})
 }
 
 // handleMyAvatar is the request's person's own voice chat avatar (#1477):
