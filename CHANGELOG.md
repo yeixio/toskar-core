@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.16.3] - 2026-12-08
+
+### Fixed
+
+- Videos and pictures no longer fail on a computer with a graphics card when
+  the main chat model is kept ready there, such as Qwen 4 35B on a 24 GB card.
+  The kept model steps aside while the clip is made and loads again after.
+- The Wear OS app opens with the Toskar icon on black, and long answers no
+  longer run off the edge of a round watch (yeixio/toskar-apps#559).
+
 ## [1.16.2] - 2026-12-08
 
 ### Added
