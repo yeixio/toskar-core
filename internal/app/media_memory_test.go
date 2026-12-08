@@ -109,3 +109,33 @@ func TestWorksWell(t *testing.T) {
 		}
 	}
 }
+
+// A model kept running steps aside for a picture or clip only on a
+// graphics card with memory of its own, where the job runs short beside
+// it, such as a 35B main model kept ready on a 24 GB card (#1566).
+func TestPinnedYieldingToMedia(t *testing.T) {
+	pinned := []loadedModel{{ModelID: "main", OnGPU: true}, {ModelID: "embed"}}
+	if got := ids(pinnedYieldingToMedia(pinned, true)); got != "main" {
+		t.Fatalf("dedicated GPU: %q steps aside", got)
+	}
+	if got := ids(pinnedYieldingToMedia(pinned, false)); got != "" {
+		t.Fatalf("unified memory: %q steps aside", got)
+	}
+}
+
+// A model that stepped aside comes back only once no picture or clip is
+// being made and a while has passed, so the next shot of a longer video
+// still finds the room (#1566).
+func TestMediaYieldHolds(t *testing.T) {
+	now := time.Now()
+	old := yield{forModel: mediaYield, at: now.Add(-time.Hour)}
+	if !yieldHolds(old, []string{mediaYield}, now) {
+		t.Fatal("came back while a clip was being made")
+	}
+	if yieldHolds(old, nil, now) {
+		t.Fatal("stayed stopped long after the clip")
+	}
+	if !yieldHolds(yield{forModel: mediaYield, at: now.Add(-10 * time.Second)}, nil, now) {
+		t.Fatal("came back between two shots")
+	}
+}

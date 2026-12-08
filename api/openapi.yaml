@@ -4488,7 +4488,7 @@ paths:
   /api/v1/models/{id}/always-running:
     put:
       summary: Keep a model running
-      description: 'Keep a chat model installed on this computer loaded, or let the idle sweep unload it again. Turning it on loads it. It loads when Toskar starts and again if it stops, and is not unloaded when idle or to make room for a picture or clip (#966, contract 1.94).'
+      description: 'Keep a chat model installed on this computer loaded, or let the idle sweep unload it again. Turning it on loads it. It loads when Toskar starts and again if it stops, and is not unloaded when idle (#966, contract 1.94). On a graphics card with memory of its own it steps aside while a picture or clip is made, and loads again two minutes after the last one ends (#1566).'
       operationId: setModelAlwaysRunning
       tags: [Models]
       parameters:

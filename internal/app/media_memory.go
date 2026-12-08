@@ -115,8 +115,23 @@ func (a *App) mediaRoom(ctx context.Context, need int64, what string) (func(), e
 		return nil, err
 	}
 	a.freeForMedia(ctx, need)
-	return release, nil
+	return func() {
+		// A model kept running that made room comes back a while after
+		// the job, so the next shot of a longer video finds the room still
+		// free (#1566).
+		a.pinYielded.Range(func(id, y any) bool {
+			if yy := y.(yield); yy.forModel == mediaYield {
+				a.pinYielded.Store(id, yield{forModel: mediaYield, at: time.Now()})
+			}
+			return true
+		})
+		release()
+	}, nil
 }
+
+// mediaYield is what a model kept running yields to while a picture or
+// clip is made, as pinYielded records it.
+const mediaYield = "(picture or clip)"
 
 func (a *App) freeForMedia(ctx context.Context, need int64) {
 	if a.Runtimes == nil || a.stubInference {
@@ -126,25 +141,37 @@ func (a *App) freeForMedia(ctx context.Context, need int64) {
 	if err != nil || len(views) == 0 {
 		return
 	}
-	loaded := make([]loadedModel, 0, len(views))
-	for _, v := range views {
-		// A model kept running stays; the job makes do with the rest
-		// (#966).
-		if a.alwaysRunning(ctx, v.ModelID) {
-			continue
-		}
-		m := loadedModel{InstanceID: v.InstanceID, ModelID: v.ModelID, Memory: int64(v.MemoryBytes), OnGPU: v.Accelerator != "" && v.Accelerator != "CPU"}
-		if v.LastUsedAt != nil {
-			m.LastUsed = *v.LastUsedAt
-		}
-		loaded = append(loaded, m)
-	}
 	memory, dedicated := int64(0), false
 	if hw, err := a.detectHardware(ctx); err == nil {
 		memory = int64(hw.Memory.TotalBytes)
 		dedicated = hasDedicatedGPU(hw)
 	}
+	loaded := make([]loadedModel, 0, len(views))
+	var pinned []loadedModel
+	for _, v := range views {
+		m := loadedModel{InstanceID: v.InstanceID, ModelID: v.ModelID, Memory: int64(v.MemoryBytes), OnGPU: v.Accelerator != "" && v.Accelerator != "CPU"}
+		if v.LastUsedAt != nil {
+			m.LastUsed = *v.LastUsedAt
+		}
+		if a.alwaysRunning(ctx, v.ModelID) {
+			pinned = append(pinned, m)
+			continue
+		}
+		loaded = append(loaded, m)
+	}
 	stop := mediaUnloads(loaded, need, memory, dedicated)
+	// A model kept running stays in system or unified memory, and the job
+	// makes do with the rest (#966). On a graphics card it steps aside for
+	// the job and comes back after: a chat model kept there, such as the
+	// main model kept ready, leaves too little for any clip (#1566).
+	yielded := pinnedYieldingToMedia(pinned, dedicated)
+	for _, m := range yielded {
+		a.pinYielded.Store(m.ModelID, yield{forModel: mediaYield, at: time.Now()})
+		if a.Logger != nil {
+			a.Logger.Info("model kept running steps aside for a picture or clip", "model_id", m.ModelID)
+		}
+	}
+	stop = append(stop, yielded...)
 	if len(stop) == 0 {
 		return
 	}
@@ -162,6 +189,22 @@ func (a *App) freeForMedia(ctx context.Context, need int64) {
 			}))
 		}
 	}
+}
+
+// pinnedYieldingToMedia is the models kept running that a picture or clip
+// stops for: those on a graphics card with memory of its own, where the
+// job runs short. In system or unified memory they stay.
+func pinnedYieldingToMedia(pinned []loadedModel, dedicatedGPU bool) []loadedModel {
+	if !dedicatedGPU {
+		return nil
+	}
+	var out []loadedModel
+	for _, m := range pinned {
+		if m.OnGPU {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // hasDedicatedGPU reports a graphics card with memory of its own.

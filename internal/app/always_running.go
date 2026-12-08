@@ -15,7 +15,8 @@ import (
 
 // alwaysRunningKey is the setting that lists the models kept loaded on this
 // computer (#966): loaded when Toskar starts and again if one stops, and
-// never unloaded by the idle sweep or to make room for a picture.
+// never unloaded by the idle sweep. On a graphics card with memory of its
+// own, one steps aside while a picture or clip is made (#1566).
 const alwaysRunningKey = "always_running_models"
 
 // keepPinnedEvery is how often the keeper checks that each model kept
@@ -220,6 +221,11 @@ func (a *App) keepPinnedLoaded(ctx context.Context) {
 	running := make([]string, len(views))
 	for i, v := range views {
 		running[i] = v.ModelID
+	}
+	// A model that stepped aside for a picture or clip stays stopped
+	// while one is being made (#1566).
+	if _, _, ok := a.media.running(); ok {
+		running = append(running, mediaYield)
 	}
 	stopped := func(id string) bool {
 		if _, ok := a.pinStopped.Load(id); ok {
