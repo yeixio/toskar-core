@@ -90,6 +90,23 @@ func (r *Runtime) OnProcessExit(fn func(instanceID, modelID string, exitCode int
 }
 
 func (r *Runtime) StartModel(ctx context.Context, cfg pluginapi.ModelStartConfig) (pluginapi.RunningModel, error) {
+	m, err := r.startModel(ctx, cfg)
+	var old *tooOldError
+	if err == nil || !errors.As(err, &old) || ctx.Err() != nil {
+		return m, err
+	}
+	// A model newer than this llama.cpp, such as Qwen4 on a build from
+	// before 3 December 2026: update llama.cpp and start it again, once.
+	if updated, uerr := r.updateFor(ctx, old); uerr != nil || !updated {
+		if uerr != nil {
+			old.updateErr = uerr
+		}
+		return m, err
+	}
+	return r.startModel(ctx, cfg)
+}
+
+func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig) (pluginapi.RunningModel, error) {
 	r.installMu.RLock()
 	defer r.installMu.RUnlock()
 	det, err := r.Detect(ctx)
@@ -202,6 +219,9 @@ func (r *Runtime) StartModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 		_ = r.StopModel(ctx, instanceID)
 		if ctx.Err() != nil {
 			return pluginapi.RunningModel{}, err
+		}
+		if arch := unknownArchitecture(logPath); arch != "" {
+			err = &tooOldError{arch: arch, version: det.Version}
 		}
 		return pluginapi.RunningModel{}, pluginapi.LoadFailed(err)
 	}
