@@ -46,7 +46,10 @@ type Runtime struct {
 	// vulkan reports whether the Vulkan build would use a GPU here.
 	vulkan     func(ctx context.Context) bool
 	vulkanOnce sync.Once
-	vulkanOK   bool
+	// Updated, when set, is told of each llama.cpp release UpdateRelease
+	// installed by itself, from the one it replaced.
+	Updated  func(ctx context.Context, from, to string)
+	vulkanOK bool
 }
 
 // New creates a llama.cpp runtime adapter.

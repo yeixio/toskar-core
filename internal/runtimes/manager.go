@@ -93,6 +93,36 @@ type Upgradable interface {
 	UpgradeBuild(ctx context.Context) (bool, error)
 }
 
+// Updatable is a runtime Toskar keeps up to date by itself, as a
+// dependency: llama.cpp, whose new releases read new models.
+type Updatable interface {
+	// UpdateRelease installs a newer release when there is one, and
+	// reports whether it did.
+	UpdateRelease(ctx context.Context) (bool, error)
+}
+
+// UpdateReleases updates each runtime that keeps itself up to date and
+// returns the IDs it updated.
+func (m *Manager) UpdateReleases(ctx context.Context) ([]string, error) {
+	var done []string
+	var errs []error
+	for _, rt := range m.registry.List() {
+		u, ok := rt.(Updatable)
+		if !ok {
+			continue
+		}
+		did, err := u.UpdateRelease(ctx)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", rt.ID(), err))
+			continue
+		}
+		if did {
+			done = append(done, rt.ID())
+		}
+	}
+	return done, errors.Join(errs...)
+}
+
 // Install installs a runtime by ID. Already-installed runtimes are a no-op,
 // unless a better build fits this computer.
 func (m *Manager) Install(ctx context.Context, id string, opts InstallOptions) error {

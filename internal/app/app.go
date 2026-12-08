@@ -502,6 +502,11 @@ func New(opts Options) (*App, error) {
 	}
 	healthMonitor.Stopper = llamaStopper{rt: rtMgr}
 	healthMonitor.Memory = a.memoryPressure
+	// llama.cpp updated by itself is recorded in What left this computer.
+	llamaRT.Updated = func(ctx context.Context, from, to string) {
+		a.recordDownload(ctx, "github.com", "llama.cpp "+to+", replacing "+from+", so newer models load")
+		a.Logger.Info("llama.cpp updated", "from", from, "to", to)
+	}
 	llamaRT.OnProcessExit(func(instanceID, modelID string, exitCode int, stderrTail string) {
 		a.Health.ReportProcessExit(instanceID, exitCode, stderrTail)
 		a.Logger.Info("model runtime exited", "model_id", modelID, "running_model_id", instanceID, "exit_code", exitCode)
