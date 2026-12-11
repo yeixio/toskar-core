@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.16.4] - 2026-12-11
+
+### Changed
+
+- Toskar in CarPlay is rebuilt on voice mode: opening it in the car starts one spoken conversation with your computer, in one voice, with web lookups. It works with the phone locked and the app closed, and the microphone turns off when you tap End, switch apps, or stop talking for 20 seconds.
+
+### Fixed
+
+- New chats from the phone, CarPlay, the watch, and Apple TV start on General assistant (or your Default profile) instead of Programming when more than one computer is paired.
+
 ## [1.16.3] - 2026-12-08
 
 ### Fixed
