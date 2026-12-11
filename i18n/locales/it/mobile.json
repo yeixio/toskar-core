@@ -821,8 +821,10 @@
     "noModel": "Toskar sul tuo telefono non ha ancora un modello. Aggiungine uno quando hai parcheggiato.",
     "failed": "Non ha funzionato. Riprova.",
     "locked": "Toskar in auto è incluso in Toskar Unlock, che aggiunge anche altri modelli, le ricerche sul web e la memoria sul telefono. Toskar te lo proporrà sul telefono quando hai parcheggiato.",
-    "permission": "Toskar ha bisogno del microfono e del riconoscimento vocale. Consentili sul telefono quando hai parcheggiato.",
-    "unavailable": "Il riconoscimento vocale non è disponibile per la tua lingua su questo telefono."
+    "permission": "Toskar ha bisogno del microfono. Consentilo sul telefono quando hai parcheggiato.",
+    "unavailable": "Il riconoscimento vocale non è disponibile per la tua lingua su questo telefono.",
+    "noComputer": "Toskar in auto parla con il tuo computer. Abbinane uno nell’app Toskar quando hai parcheggiato.",
+    "unreachable": "Al momento non riesco a raggiungere il tuo computer. Riprova tra poco."
   },
   "anywhere": {
     "title": "Usa Toskar fuori casa",

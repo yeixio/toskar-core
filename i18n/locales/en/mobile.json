@@ -910,8 +910,10 @@
     "noModel": "Toskar on your phone has no model yet. Add one once you're parked.",
     "failed": "That didn't work. Try again.",
     "locked": "Toskar in the car comes with Toskar Unlock, which also adds more models, web lookups, and memory on your phone. Toskar will offer it on your phone once you're parked.",
-    "permission": "Toskar needs the microphone and speech recognition. Allow them on your phone once you're parked.",
-    "unavailable": "Speech recognition isn't available for your language on this phone."
+    "permission": "Toskar needs the microphone. Allow it on your phone once you're parked.",
+    "unavailable": "Speech recognition isn't available for your language on this phone.",
+    "noComputer": "Toskar in the car talks with your computer. Pair one in the Toskar app once you're parked.",
+    "unreachable": "I can't reach your computer right now. Try again in a moment."
   },
   "anywhere": {
     "title": "Use Toskar away from home",
