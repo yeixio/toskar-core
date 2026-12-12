@@ -319,5 +319,6 @@
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}",
   "DEPENDENCY_UNKNOWN": "Aucune dépendance ne s'appelle {{id}}.",
-  "DEPENDENCY_NOT_UPDATABLE": "Ce programme est mis à jour avec Toskar ; il ne peut pas être mis à jour seul."
+  "DEPENDENCY_NOT_UPDATABLE": "Ce programme est mis à jour avec Toskar ; il ne peut pas être mis à jour seul.",
+  "IMPORT_UNKNOWN_FORMAT": "Ce n'est pas un export de chats de ChatGPT, Claude ou Open WebUI. Choisissez le .zip envoyé par ChatGPT ou Claude, ou le .json exporté d'Open WebUI."
 }
