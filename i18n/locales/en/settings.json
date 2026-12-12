@@ -251,6 +251,12 @@
       "removed_one": "Removed {{count}} imported chat.",
       "removed_other": "Removed {{count}} imported chats.",
       "cancel": "Cancel"
+    },
+    "exportAll": {
+      "title": "Export all chats",
+      "hint": "Downloads every chat of yours, with its messages, as one JSON file.",
+      "running": "Exporting…",
+      "done": "Exported {{total}} chats."
     }
   },
   "ratings": {

@@ -370,7 +370,11 @@
     "newProject": "新しいプロジェクト",
     "openProject": "{{name}} を開く",
     "projectEmpty": "チャットはまだありません",
-    "moveToProject": "プロジェクトに移動…"
+    "moveToProject": "プロジェクトに移動…",
+    "inMessages": "メッセージ内",
+    "exportMarkdown": "Markdown で書き出す",
+    "exportJSON": "JSON で書き出す",
+    "exportYou": "あなた"
   },
   "errors": {
     "tryAgain": "再試行",

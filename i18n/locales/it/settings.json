@@ -265,6 +265,12 @@
       "removed_other": "{{count}} chat importate rimosse.",
       "removed_many": "{{count}} chat importate rimosse.",
       "cancel": "Annulla"
+    },
+    "exportAll": {
+      "title": "Esporta tutte le chat",
+      "hint": "Scarica tutte le tue chat, con i loro messaggi, in un unico file JSON.",
+      "running": "Esportazione…",
+      "done": "Chat esportate: {{total}}."
     }
   },
   "ratings": {

@@ -394,7 +394,11 @@
     "newProject": "Nouveau projet",
     "openProject": "Ouvrir {{name}}",
     "projectEmpty": "Aucune discussion pour l’instant",
-    "moveToProject": "Déplacer vers un projet…"
+    "moveToProject": "Déplacer vers un projet…",
+    "inMessages": "Dans les messages",
+    "exportMarkdown": "Exporter en Markdown",
+    "exportJSON": "Exporter en JSON",
+    "exportYou": "Vous"
   },
   "errors": {
     "tryAgain": "Réessayer",

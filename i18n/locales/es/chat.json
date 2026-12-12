@@ -394,7 +394,11 @@
     "newProject": "Nuevo proyecto",
     "openProject": "Abrir {{name}}",
     "projectEmpty": "Aún no hay chats",
-    "moveToProject": "Mover a un proyecto…"
+    "moveToProject": "Mover a un proyecto…",
+    "inMessages": "En los mensajes",
+    "exportMarkdown": "Exportar como Markdown",
+    "exportJSON": "Exportar como JSON",
+    "exportYou": "Tú"
   },
   "errors": {
     "tryAgain": "Reintentar",

@@ -135,7 +135,10 @@ type Dependencies struct {
 	LookupOutboundPairing func(source, code string) (auth.PairingOffer, error)
 	RevokeNode            func(ctx context.Context, nodeID string) error
 	ListConversations     func(ctx context.Context) ([]contracts.Conversation, error)
-	CreateConversation    func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error)
+	// SearchConversations finds the caller's chats by what was said in
+	// them (#1365).
+	SearchConversations func(ctx context.Context, query string, limit int) ([]contracts.ChatMatch, error)
+	CreateConversation  func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error)
 	// SetConversationProject sets the folder a chat works in (#1017).
 	SetConversationProject func(ctx context.Context, id, project string) error
 	// SetConversationProjectID puts a chat in a project, or "" takes it out
@@ -504,6 +507,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/logs", s.handleListLogs).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/logs/{name}", s.handleGetLog).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations", s.handleListConversations).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/conversations/search", s.handleSearchConversations).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations", s.handleCreateConversation).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/delete", s.handleDeleteConversations).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}", s.handleUpdateConversation).Methods(http.MethodPatch)
@@ -1375,6 +1379,23 @@ func (s *Server) handleCancelBenchmark(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okView{OK: true})
+}
+
+// handleSearchConversations finds the caller's chats by the words in their
+// messages: q, at least 2 characters (#1365).
+func (s *Server) handleSearchConversations(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	if s.deps.SearchConversations == nil || len([]rune(q)) < 2 {
+		writeJSON(w, http.StatusOK, []contracts.ChatMatch{})
+		return
+	}
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	items, err := s.deps.SearchConversations(r.Context(), q, limit)
+	if err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
 }
 
 func (s *Server) handleListConversations(w http.ResponseWriter, r *http.Request) {

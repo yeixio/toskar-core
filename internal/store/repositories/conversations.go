@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -253,4 +254,73 @@ func nullIfEmpty(s string) any {
 		return nil
 	}
 	return s
+}
+
+// Search finds the person's chats whose messages contain query, in any
+// case: the newest matching message of each, newest chats first, at most
+// limit (#1365). A swarm agent's own chats are left out, as history does.
+func (r *ConversationRepo) Search(ctx context.Context, query string, limit int) ([]contracts.ChatMatch, error) {
+	query = strings.TrimSpace(query)
+	out := []contracts.ChatMatch{}
+	if query == "" {
+		return out, nil
+	}
+	if limit <= 0 || limit > 100 {
+		limit = 50
+	}
+	like := "%" + likeEscape.Replace(query) + "%"
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT c.id, COALESCE(c.title,''), m.id, m.role, m.content, m.created_at
+		FROM messages m JOIN conversations c ON c.id = m.conversation_id
+		WHERE c.person_id = ? AND c.swarm_role = '' AND m.role IN ('user','assistant')
+		  AND m.content LIKE ? ESCAPE '\'
+		ORDER BY m.created_at DESC LIMIT ?`, auth.PersonID(ctx), like, limit*8)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	seen := map[string]bool{}
+	for rows.Next() {
+		var m contracts.ChatMatch
+		var content, created string
+		if err := rows.Scan(&m.ConversationID, &m.Title, &m.MessageID, &m.Role, &content, &created); err != nil {
+			return nil, err
+		}
+		if seen[m.ConversationID] || len(out) == limit {
+			continue
+		}
+		seen[m.ConversationID] = true
+		m.Snippet = snippetAround(content, query, 80)
+		m.CreatedAt = parseTime(created)
+		out = append(out, m)
+	}
+	return out, rows.Err()
+}
+
+var likeEscape = strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`)
+
+// snippetAround is the text around the first match of query, on one line,
+// about radius characters each side.
+func snippetAround(content, query string, radius int) string {
+	runes := []rune(strings.Join(strings.Fields(content), " "))
+	lower := []rune(strings.ToLower(string(runes)))
+	q := []rune(strings.ToLower(query))
+	at := 0
+	if len(lower) == len(runes) {
+		for i := 0; i+len(q) <= len(lower); i++ {
+			if string(lower[i:i+len(q)]) == string(q) {
+				at = i
+				break
+			}
+		}
+	}
+	start, end := at-radius, at+len(q)+radius
+	prefix, suffix := "…", "…"
+	if start <= 0 {
+		start, prefix = 0, ""
+	}
+	if end >= len(runes) {
+		end, suffix = len(runes), ""
+	}
+	return prefix + string(runes[start:end]) + suffix
 }

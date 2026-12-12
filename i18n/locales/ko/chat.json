@@ -370,7 +370,11 @@
     "newProject": "새 프로젝트",
     "openProject": "{{name}} 열기",
     "projectEmpty": "아직 채팅이 없습니다",
-    "moveToProject": "프로젝트로 이동…"
+    "moveToProject": "프로젝트로 이동…",
+    "inMessages": "메시지에서",
+    "exportMarkdown": "Markdown으로 내보내기",
+    "exportJSON": "JSON으로 내보내기",
+    "exportYou": "나"
   },
   "errors": {
     "tryAgain": "다시 시도",

@@ -1836,6 +1836,17 @@ type ChatImportResult struct {
 	Messages int    `json:"messages"`
 }
 
+// ChatMatch is a chat whose messages hold the words searched for (#1365),
+// with the newest matching message's text around them.
+type ChatMatch struct {
+	ConversationID string    `json:"conversation_id"`
+	Title          string    `json:"title"`
+	MessageID      string    `json:"message_id"`
+	Role           string    `json:"role"`
+	Snippet        string    `json:"snippet"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
 // ChatImports is how many of the person's chats were imported, for
 // Settings › Your data, and DELETE's answer: how many it removed.
 type ChatImports struct {

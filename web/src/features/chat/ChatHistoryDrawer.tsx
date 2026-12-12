@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } fro
 import { useTranslation } from 'react-i18next'
 import { useDialog } from '@/lib/useDialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import type { Conversation, Project } from '@/types/api'
+import type { ChatMatch, Conversation, Project } from '@/types/api'
 import { rovingKeyDown, useMenu } from '@/lib/roving'
 import { searchItems } from '@/lib/search'
 import { LoadError } from '@/components/ui/LoadError'
 import { ProjectIcon } from './ChatProjectLine'
+import { api } from '@/lib/api'
+import { chatJSON, chatMarkdown, downloadText, exportName, type ExportFormat } from '@/lib/chatExport'
 
 const PIN_MIN_WIDTH = 1100
 
@@ -190,6 +192,40 @@ export function ChatHistoryDrawer({
     // Typos forgiven (#451); exact matches first.
     return searchItems(conversations, search, (c) => [c.title])
   }, [conversations, search])
+
+  // What was said in each chat, found on the Toskar computer (#1365):
+  // chats whose title didn't match, with the matching line.
+  const [debounced, setDebounced] = useState('')
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(search.trim()), 300)
+    return () => clearTimeout(id)
+  }, [search])
+  const [found, setFound] = useState<{ q: string; items: ChatMatch[] }>({ q: '', items: [] })
+  useEffect(() => {
+    if (debounced.length < 2) return
+    let live = true
+    api
+      .searchConversations(debounced)
+      .then((items) => live && setFound({ q: debounced, items: items ?? [] }))
+      .catch(() => live && setFound({ q: debounced, items: [] }))
+    return () => {
+      live = false
+    }
+  }, [debounced])
+  const messageMatches = useMemo(() => {
+    if (debounced.length < 2 || found.q !== debounced) return []
+    const shownIds = new Set(filtered.map((c) => c.id))
+    return found.items.filter((m) => !shownIds.has(m.conversation_id))
+  }, [debounced, found, filtered])
+
+  const exportChat = async (conversation: Conversation, format: ExportFormat) => {
+    const messages = (await api.getMessages(conversation.id)) ?? []
+    const text =
+      format === 'markdown'
+        ? chatMarkdown(conversation, messages, { you: t('history.exportYou'), toskar: 'Toskar' })
+        : chatJSON(conversation, messages)
+    downloadText(exportName(conversation.title, format), text, format === 'markdown' ? 'text/markdown' : 'application/json')
+  }
 
   const grouped = useMemo(
     () => groupConversations(filtered, pinnedIds),
@@ -454,7 +490,7 @@ export function ChatHistoryDrawer({
           </div>
         )}
 
-        {!loading && conversations.length > 0 && grouped.length === 0 && (
+        {!loading && conversations.length > 0 && grouped.length === 0 && messageMatches.length === 0 && (
           <p className="px-2 text-xs text-ink-faint">{t('history.noMatches')}</p>
         )}
 
@@ -585,6 +621,21 @@ export function ChatHistoryDrawer({
                               >
                                 {isPinned ? t('history.unpin') : t('history.pin')}
                               </button>
+                              {(['markdown', 'json'] as const).map((format) => (
+                                <button
+                                  key={format}
+                                  type="button"
+                                  role="menuitem"
+                                  className="block w-full rounded-lg px-3 py-1.5 text-start text-sm text-ink hover:bg-raised"
+                                  onClick={(e) => {
+                                    setMenuOpenId(null)
+                                    e.stopPropagation()
+                                    void exportChat(conversation, format)
+                                  }}
+                                >
+                                  {t(format === 'markdown' ? 'history.exportMarkdown' : 'history.exportJSON')}
+                                </button>
+                              ))}
                               {onMoveToProject ? (
                                 <button
                                   type="button"
@@ -621,6 +672,25 @@ export function ChatHistoryDrawer({
             </ul>
           </div>
         ))}
+        {messageMatches.length > 0 ? (
+          <div className="mb-4">
+            <p className="label-caps mb-1 px-2.5">{t('history.inMessages')}</p>
+            <ul className="space-y-0.5">
+              {messageMatches.map((m) => (
+                <li key={m.conversation_id}>
+                  <button
+                    type="button"
+                    className="block w-full rounded-lg px-2.5 py-1.5 text-start hover:bg-raised"
+                    onClick={() => onSelect(m.conversation_id)}
+                  >
+                    <span className="block truncate text-sm text-ink">{m.title || t('history.untitled')}</span>
+                    <span className="line-clamp-2 block text-xs text-ink-muted">{m.snippet}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
       {selecting ? (
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/50 px-3 py-2.5">

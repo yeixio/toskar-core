@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.145"
+  version: "1.146"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1892,6 +1892,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OK"
+  /api/v1/conversations/search:
+    get:
+      summary: Find your chats by what was said in them
+      description: Matches the words in q, in any case, against the messages of the caller's chats, and answers each chat once, with its newest matching message and the text around the match, newest first (#1365, contract 1.146). A q shorter than 2 characters answers an empty list.
+      operationId: searchConversations
+      tags: [Conversations]
+      parameters:
+        - {name: q, in: query, required: true, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+      responses:
+        "200":
+          description: Matching chats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMatch"
   /api/v1/conversations:
     get:
       summary: List conversations
@@ -12383,6 +12401,16 @@ components:
         source: {type: string}
         imported: {type: integer}
         messages: {type: integer}
+    ChatMatch:
+      type: object
+      required: [conversation_id, title, message_id, role, snippet, created_at]
+      properties:
+        conversation_id: {type: string}
+        title: {type: string}
+        message_id: {type: string}
+        role: {type: string, enum: [user, assistant]}
+        snippet: {type: string, description: The matching message's text around the words, on one line}
+        created_at: {type: string, format: date-time}
     ChatImports:
       type: object
       required: [imported]

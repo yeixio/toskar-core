@@ -265,6 +265,12 @@
       "removed_other": "{{count}} chats importés supprimés.",
       "removed_many": "{{count}} chats importés supprimés.",
       "cancel": "Annuler"
+    },
+    "exportAll": {
+      "title": "Exporter toutes les discussions",
+      "hint": "Télécharge toutes vos discussions, avec leurs messages, dans un seul fichier JSON.",
+      "running": "Export en cours…",
+      "done": "{{total}} discussions exportées."
     }
   },
   "ratings": {

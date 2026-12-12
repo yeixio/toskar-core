@@ -3386,6 +3386,15 @@ export interface BackupInput {
   passphrase?: string
 }
 
+export interface ChatMatch {
+  conversation_id: string
+  title: string
+  message_id: string
+  role: 'user' | 'assistant'
+  snippet: string
+  created_at: string
+}
+
 export interface ChatImports {
   imported: number
   removed?: number

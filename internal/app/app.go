@@ -661,6 +661,7 @@ func New(opts Options) (*App, error) {
 		ListConversations: func(ctx context.Context) ([]contracts.Conversation, error) {
 			return convRepo.List(ctx)
 		},
+		SearchConversations: convRepo.Search,
 		CreateConversation: func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error) {
 			return convRepo.Create(ctx, title, profileID, modelID)
 		},
