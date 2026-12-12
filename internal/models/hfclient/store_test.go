@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yeixio/toskar-core/internal/models/hfclient"
 )
@@ -129,5 +130,47 @@ func TestListingHasModelsThatSeePictures(t *testing.T) {
 	}
 	if strings.Join(ids, " ") != "org/Qwen4 org/Text org/Older" {
 		t.Fatalf("got %v from %v", ids, pipelines)
+	}
+}
+
+func TestReleasesAndDailyStore(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.Contains(r.URL.Path, "/tree/"):
+			_ = json.NewEncoder(w).Encode([]map[string]any{{"type": "file", "path": "M-Q4_K_M.gguf", "size": 2_000_000_000}})
+		case r.URL.Path == "/store.json":
+			_, _ = w.Write([]byte(`{"version":1,"new":[{"id":"a","display_name":"A","repo_id":"o/A","filename":"a.gguf","source_url":"u"}]}`))
+		default:
+			if r.URL.Query().Get("sort") != "createdAt" || r.URL.Query().Get("author") == "" {
+				t.Errorf("query %s", r.URL.RawQuery)
+			}
+			author := r.URL.Query().Get("author")
+			repo := func(name string, likes int, created string) map[string]any {
+				return map[string]any{"id": author + "/" + name, "likes": likes, "downloads": 10, "createdAt": created, "tags": []string{"gguf"},
+					"siblings": []map[string]any{{"rfilename": "M-Q4_K_M.gguf"}}}
+			}
+			_ = json.NewEncoder(w).Encode([]map[string]any{
+				repo("Quiet-GGUF", 1, "2026-11-20T00:00:00Z"),
+				repo("Noticed-GGUF", 90, "2026-11-10T00:00:00Z"),
+				repo("Old-GGUF", 900, "2025-01-01T00:00:00Z"),
+			})
+		}
+	}))
+	defer srv.Close()
+	c := hfclient.New()
+	c.BaseURL = srv.URL
+	got, err := c.Releases(context.Background(), []string{"Qwen"}, time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].RepoID != "Qwen/Noticed-GGUF" || got[1].RepoID != "Qwen/Quiet-GGUF" || got[0].SizeBytes == 0 {
+		t.Fatalf("releases %+v", got)
+	}
+	daily, fresh, err := c.Daily(context.Background(), srv.URL+"/store.json")
+	if err != nil || !fresh || len(daily.New) != 1 || daily.New[0].RepoID != "o/A" {
+		t.Fatalf("daily %+v %v %v", daily, fresh, err)
+	}
+	if _, fresh, _ := c.Daily(context.Background(), srv.URL+"/store.json"); fresh {
+		t.Error("the daily store is kept for hours")
 	}
 }
