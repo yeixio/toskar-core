@@ -100,3 +100,19 @@ func TestPickGGUFSkipsExtras(t *testing.T) {
 		t.Fatalf("subfolder: picked %s", name)
 	}
 }
+
+// A model only in parts is offered by its first part, sized as all of them
+// (#1529); one with a part missing isn't offered.
+func TestPickGGUFOffersSplitModels(t *testing.T) {
+	name, size, _ := pickGGUF([]hfFile{
+		{RFilename: "Qwen4-Q4_K_M-00001-of-00002.gguf", Size: 30},
+		{RFilename: "Qwen4-Q4_K_M-00002-of-00002.gguf", Size: 12},
+		{RFilename: "mmproj-F16.gguf", Size: 1},
+	})
+	if name != "Qwen4-Q4_K_M-00001-of-00002.gguf" || size != 42 {
+		t.Fatalf("picked %s (%d bytes)", name, size)
+	}
+	if name, _, _ := pickGGUF([]hfFile{{RFilename: "m-Q4_K_M-00001-of-00003.gguf"}, {RFilename: "m-Q4_K_M-00002-of-00003.gguf"}}); name != "" {
+		t.Fatalf("a part is missing, but picked %s", name)
+	}
+}

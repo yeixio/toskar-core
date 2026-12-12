@@ -215,6 +215,8 @@ func (m *Manager) Install(ctx context.Context, modelID string, wait bool) error 
 
 var nonID = regexp.MustCompile(`[^a-z0-9-]+`)
 
+var splitSuffix = regexp.MustCompile(`-\d{5}-of-\d{5}$`)
+
 // InstallFromURL registers a dynamic catalog entry and starts download.
 func (m *Manager) InstallFromURL(ctx context.Context, req contracts.InstallFromURLRequest, wait bool) (string, error) {
 	src := strings.TrimSpace(req.SourceURL)
@@ -255,6 +257,10 @@ func (m *Manager) InstallFromURL(ctx context.Context, req contracts.InstallFromU
 	}
 	if len(entry.Tags) == 0 {
 		entry.Tags = []string{"general"}
+	}
+	// A model split into files: the first's address names the rest (#1529).
+	for _, part := range SplitParts(src) {
+		entry.Parts = append(entry.Parts, ModelFile{URL: part})
 	}
 	m.resolveFiles(ctx, &entry)
 	m.catalog.Upsert(entry)
@@ -330,6 +336,17 @@ func (m *Manager) resolveFiles(ctx context.Context, entry *CatalogEntry) {
 	if model.SizeBytes > 0 {
 		entry.SizeBytes = model.SizeBytes
 	}
+	// Each later part of a split model, its checksum and size too.
+	for i := range entry.Parts {
+		part, _, err := m.Resolve(ctx, entry.Parts[i].URL)
+		if err != nil {
+			continue
+		}
+		entry.Parts[i].SHA256, entry.Parts[i].SizeBytes = part.SHA256, part.SizeBytes
+		if model.SizeBytes > 0 {
+			entry.SizeBytes += part.SizeBytes
+		}
+	}
 	if projector != nil {
 		entry.Projector = projector
 		entry.Capabilities.Vision = true
@@ -349,6 +366,8 @@ func deriveIDFromURL(src, filename, variant string) string {
 		}
 	}
 	base = strings.TrimSuffix(strings.ToLower(base), ".gguf")
+	// A split model's first part names the model, not the part (#1529).
+	base = splitSuffix.ReplaceAllString(base, "")
 	if variant != "" {
 		base = base + "-" + strings.ToLower(variant)
 	}
