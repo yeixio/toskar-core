@@ -13,6 +13,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/models/hfclient"
@@ -57,6 +58,10 @@ func main() {
 	}
 	b, err := json.MarshalIndent(store, "", " ")
 	if err != nil {
+		fmt.Fprintln(os.Stderr, "storegen:", err)
+		os.Exit(1)
+	}
+	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, "storegen:", err)
 		os.Exit(1)
 	}
