@@ -39,6 +39,21 @@ The capability names `document.create`, `pdf.create`, and `spreadsheet.create` r
 
 `spreadsheet.analyze` summarizes a spreadsheet (`.xlsx`, `.csv`, or `.tsv`) attached to or made in the chat, by name or id. For each sheet it returns the number of rows and the first five. For each column it returns the type (number, date, text, or empty), how many cells are filled, and, for numbers, the minimum, maximum, average, and total; for other columns, how many distinct values there are and the most common ones. It reads up to 10 sheets, 50 columns, and 200,000 rows, so an answer can use a whole file that would not fit in the prompt. It is offered when a message mentions a spreadsheet, CSV, Excel, a workbook, or a sheet.
 
+## Databases and spreadsheets
+
+Three tools answer questions from a database or spreadsheet connected in Knowledge (#1372): a Database source (SQLite, PostgreSQL, MySQL), or a `.csv`, `.tsv` or `.xlsx` source, whose sheets become tables in an in-memory SQLite copy.
+
+| Tool | What it returns | Capability |
+| --- | --- | --- |
+| `data.schema` | With no `source` and more than one to choose from, the sources this chat may ask. Otherwise the source's SQL dialect, its tables (at most 40) with columns, types and three sample rows, and the term meanings saved for it. | Files |
+| `data.query` | Runs one read-only `SELECT` (or `WITH … SELECT`) on the source and returns `columns` and `rows`, at most 200, with `truncated`, and the `sql` it ran. A query that fails returns its error, so the model can fix it. The answer shows the query in a code block. | Files |
+| `data.remember` | Saves what a `term` means in the source, such as "active customer", replacing an earlier meaning of the same term. `data.schema` returns it from then on. | Files |
+
+- **Which sources:** the chat profile's Knowledge sources that are queryable. A profile with none gives an Admin every queryable source, and a Member none. A chat portal's guest and a Visitor get none.
+- **Read only:** a database is opened in a read-only transaction (a SQLite file in read-only mode), statements other than one `SELECT` are refused, a query stops after 30 seconds, and stored passwords are redacted from errors. Each connection to a remote database is listed in What left this computer.
+- **Trust:** rows are data anyone could have written, so after a query a tool that changes something asks first.
+- **When they're offered:** when a message mentions a database, a table, SQL, a spreadsheet, or records and totals, such as customers, orders, sales, "how many", or "last quarter".
+
 ## The AI news and automation results
 
 Two read-only tools read out what Toskar already keeps, in any chat, such as "read me today's AI news" or "what's in my briefing" said in the car (yeixio/toskar-apps#142).

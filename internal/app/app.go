@@ -1135,6 +1135,10 @@ func New(opts Options) (*App, error) {
 	// any chat, such as in the car (toskar-apps#142).
 	a.Tools.Register(&newsTool{news: a.News})
 	a.Tools.Register(&resultsTool{store: a.Automations})
+	// Questions over the person's databases and spreadsheets (#1372).
+	a.Tools.Register(&dataSchemaTool{app: a})
+	a.Tools.Register(&dataQueryTool{app: a})
+	a.Tools.Register(&dataRememberTool{app: a})
 	a.API.BindArtifacts(a.Artifacts)
 	a.API.BindKnowledge(a.Mimir)
 	a.Projects = &projects.Service{Store: projects.NewStore(db.SQL), Files: a.Mimir, Memories: a.Muninn,
