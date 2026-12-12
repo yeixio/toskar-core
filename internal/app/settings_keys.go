@@ -20,6 +20,7 @@ var settingsPatchKeys = map[string]bool{
 	"default_execution":          true,
 	"default_profile_id":         true,
 	"discovery_enabled":          true,
+	"dependency_updates":         true,
 	"download_behavior":          true,
 	"huggingface_token":          true,
 	"idle_unload_minutes":        true,

@@ -347,7 +347,25 @@
     "upToDate": "最新です",
     "checkUpdates": "アップデートを確認",
     "checkUpdatesHint": "1日に1回、Toskarはtoskar.aiに最新のバージョン番号を問い合わせます。それ以外は何も送信しません。",
-    "running": "実行中"
+    "running": "実行中",
+    "dependencies": {
+      "title": "依存関係",
+      "hint": "Toskar が機能のためにインストールするプログラムと、それぞれの更新方法です。",
+      "automatic": "依存関係を自動で更新",
+      "automaticHint": "起動時と週に一度、Toskar は llama.cpp と reolink-cli の新しいリリースをインストールし、新しいモデルを読み込めるようにします。その他は画像や声が変わるため、Toskar の更新と一緒に更新されます。",
+      "forcedOff": "このサーバーでは TOSKAR_RUNTIME_UPDATES=off でオフになっています。",
+      "notInstalled": "未インストール",
+      "version": "バージョン {{version}}",
+      "wanted": "{{version}} をインストールできます",
+      "updatesAutomatic": "自動で更新",
+      "updatesWithToskar": "Toskar と一緒に更新",
+      "updatesBundled": "アプリに同梱",
+      "checked": "{{when}} に確認",
+      "updated": "{{when}} に更新",
+      "updating": "更新中…",
+      "updateNow": "今すぐ更新",
+      "failed": "更新できませんでした: {{problem}}"
+    }
   },
   "reset": {
     "title": "アプリケーションをリセット",

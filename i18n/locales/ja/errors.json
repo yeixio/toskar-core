@@ -317,5 +317,7 @@
   "INVALID_AVATAR": "{{detail}}",
   "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
-  "TOO_LARGE": "{{detail}}"
+  "TOO_LARGE": "{{detail}}",
+  "DEPENDENCY_UNKNOWN": "{{id}} という依存関係はありません。",
+  "DEPENDENCY_NOT_UPDATABLE": "このプログラムは Toskar と一緒に更新されるため、単独では更新できません。"
 }
