@@ -375,6 +375,7 @@ type Server struct {
 	network         Network
 	external        ExternalServers
 	comfyui         ComfyUIs
+	backups         Backups
 	runs            RunStore
 	capabilities    CapabilitySource
 	caches          CacheSource
@@ -542,6 +543,7 @@ func (s *Server) routes() {
 	s.networkRoutes(api)
 	s.externalRoutes(api)
 	s.comfyuiRoutes(api)
+	s.backupRoutes(api)
 	s.runRoutes(api)
 	s.capabilityRoutes(api)
 	s.cacheRoutes(api)

@@ -712,5 +712,27 @@
         "what": "Ensine seu próprio material a uma IA, neste computador ou em um pareado."
       }
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Conversas, projetos, memórias, pessoas, automações, configurações e chaves salvas, criptografados com sua frase secreta. Os modelos ficam de fora: dá para baixá-los de novo.",
+    "folder": "Pasta",
+    "folderHint": "Escolha uma pasta em outro disco, ou uma que sua nuvem sincroniza, para que um disco com defeito não leve os backups junto. Vazio usa a pasta mostrada.",
+    "schedule": "Agendamento",
+    "off": "Desligado",
+    "daily": "Todo dia",
+    "weekly": "Toda semana",
+    "keep": "Manter",
+    "passphrase": "Frase secreta",
+    "passphraseSet": "Há uma frase secreta definida. Digite uma nova para trocá-la.",
+    "passphraseHint": "Pelo menos 8 caracteres. O Toskar não abre um backup sem ela, então guarde-a em lugar seguro.",
+    "save": "Salvar",
+    "now": "Fazer backup agora",
+    "running": "Fazendo backup…",
+    "saved": "Salvo.",
+    "failed": "O backup de {{date}} falhou: {{error}}",
+    "last": "Último backup: {{date}}, {{size}}. Backups na pasta: {{total}}.",
+    "none": "Nenhum backup ainda.",
+    "restore": "Para restaurar, feche o Toskar e execute toskarctl restore com o arquivo de backup, neste computador ou em um novo."
   }
 }

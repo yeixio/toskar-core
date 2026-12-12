@@ -22,6 +22,7 @@ import { WhatLeft } from './WhatLeft'
 import { YourData } from './YourData'
 import { ChatCleanup } from './ChatCleanup'
 import { ChatImport } from './ChatImport'
+import { Backup } from './Backup'
 import { YourAccount } from '@/features/people/YourAccount'
 import { YourDevices } from './YourDevices'
 import { useRole } from '@/lib/role'
@@ -824,6 +825,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
               </label>
               <ChatCleanup />
               <ChatImport />
+              {admin ? <Backup /> : null}
             </section>
             ) : null}
 

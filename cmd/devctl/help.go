@@ -232,6 +232,21 @@ var helpGroups = []helpGroup{
 			examples: []string{"toskarctl people list"},
 		},
 	}},
+	{"Backups", []helpEntry{
+		{
+			name: "backup", summary: "Show the backups, or make one now",
+			about:    "Shows the backup folder, schedule, and the backups in it. now makes a backup and waits for it. Backups hold chats, projects, memories, people, automations, settings, and saved keys, encrypted with the passphrase set in Settings › History › Backup; models are left out. Needs the Admin role.",
+			usage:    []string{"toskarctl backup [list|now] [--output json]"},
+			flags:    []helpFlag{{"--output json", outputFlagAbout}},
+			examples: []string{"toskarctl backup"},
+		},
+		{
+			name: "restore", summary: "Put a backup back while Toskar is stopped",
+			about: "Puts a backup back, on this computer or a new one, while Toskar is stopped. It checks the whole backup first; what it replaces is moved to a pre-restore folder in the data folder. The passphrase is asked for, or read from TOSKAR_BACKUP_PASSPHRASE. Models aren't in a backup: download them again from Models.",
+			usage: []string{"toskarctl restore <file> [--data-dir dir]"},
+			flags: []helpFlag{{"--data-dir dir", "the data folder to restore into (default this computer's)"}},
+		},
+	}},
 	{"About Toskar", []helpEntry{
 		{name: "version", summary: "The version, license, and source", about: "Prints the version, license, and corresponding source.", usage: []string{"toskarctl version"}, examples: []string{"toskarctl version"}},
 		{name: "about", summary: "The same as version", about: "Prints the version, license, and corresponding source.", usage: []string{"toskarctl about"}, examples: []string{"toskarctl about"}},

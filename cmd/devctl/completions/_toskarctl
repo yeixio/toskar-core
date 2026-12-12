@@ -19,6 +19,8 @@ _toskarctl() {
     'network:show this computer'"'"'s network and paired computers'
     'leave:leave the network and forget paired computers'
     'people:add, change, and remove the people who use this Toskar'
+    'backup:show the backups, or make one now'
+    'restore:put a backup back while Toskar is stopped'
     'completion:print a shell completion script'
     'help:show help for any command'
   )
@@ -83,6 +85,12 @@ _toskarctl() {
         '--profile[answer as this profile]:profile:' '--file[data to work on with the first message]:file:_files' \
         '--project[start or continue in a project: its name or id]:project:' \
         '--swarm[send each message to a swarm of agents]::mode:(split race)' '*:message:'
+      ;;
+    backup)
+      _arguments '--output[output format]:format:(text json)' '1:command:(list now)'
+      ;;
+    restore)
+      _arguments '--data-dir[the data folder to restore into]:dir:_directories' '1:backup file:_files'
       ;;
     projects)
       _arguments '--output[output format]:format:(text json)' '1:command:(list)'

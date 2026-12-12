@@ -712,5 +712,27 @@
         "what": "Enseña a una IA tu propio material, en este computador o en uno emparejado."
       }
     }
+  },
+  "backup": {
+    "title": "Copia de seguridad",
+    "hint": "Chats, proyectos, recuerdos, personas, automatizaciones, ajustes y claves guardadas, cifrados con tu frase de contraseña. Los modelos se excluyen: se pueden volver a descargar.",
+    "folder": "Carpeta",
+    "folderHint": "Elige una carpeta en otro disco, o una que sincronice tu nube, para que un disco averiado no se lleve las copias. Vacío usa la carpeta indicada.",
+    "schedule": "Programación",
+    "off": "Desactivada",
+    "daily": "Cada día",
+    "weekly": "Cada semana",
+    "keep": "Conservar",
+    "passphrase": "Frase de contraseña",
+    "passphraseSet": "Hay una frase de contraseña. Escribe una nueva para cambiarla.",
+    "passphraseHint": "Al menos 8 caracteres. Toskar no puede abrir una copia sin ella, así que guárdala en un lugar seguro.",
+    "save": "Guardar",
+    "now": "Hacer copia ahora",
+    "running": "Haciendo copia…",
+    "saved": "Guardado.",
+    "failed": "La copia del {{date}} falló: {{error}}",
+    "last": "Última copia: {{date}}, {{size}}. Copias en la carpeta: {{total}}.",
+    "none": "Aún no hay copias.",
+    "restore": "Para restaurar, detén Toskar y ejecuta toskarctl restore con el archivo de copia, en este equipo o en uno nuevo."
   }
 }

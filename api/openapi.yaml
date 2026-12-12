@@ -4051,6 +4051,65 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/backup:
+    get:
+      summary: Backup settings, the last result, and the backups in the folder (Admin)
+      operationId: getBackup
+      tags: [Settings]
+      responses:
+        "200":
+          description: Backup status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupStatus"
+        "403":
+          description: Needs the admin role
+    put:
+      summary: Change the backup folder, schedule, how many to keep, or the passphrase (Admin)
+      description: The passphrase is stored in the secrets folder and never returned. An empty passphrase keeps the stored one. A schedule other than off needs a passphrase.
+      operationId: setBackup
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schedule]
+              properties:
+                folder: {type: string, description: Full path; empty uses default_folder}
+                schedule: {type: string, enum: ["off", daily, weekly]}
+                keep: {type: integer}
+                passphrase: {type: string}
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupStatus"
+        "400":
+          description: A relative folder, an unknown schedule, a short passphrase, or a schedule without one
+        "403":
+          description: Needs the admin role
+  /api/v1/backup/run:
+    post:
+      summary: Start a backup now (Admin)
+      description: Returns at once with running true; GET /backup shows when it is done. Restoring is toskarctl restore while Toskar is stopped.
+      operationId: runBackup
+      tags: [Settings]
+      responses:
+        "202":
+          description: Started, or already running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackupStatus"
+        "400":
+          description: No passphrase is set
+        "403":
+          description: Needs the admin role
   /api/v1/comfyui:
     get:
       summary: The connected ComfyUI and what a check finds on it (Admin)
@@ -9097,6 +9156,30 @@ components:
           type: string
           maxLength: 120
           description: Where the person is, such as a town. Used only for questions about nearby places, weather, and directions, and as the start of the places tools when no place is named.
+    BackupStatus:
+      type: object
+      required: [folder, default_folder, schedule, keep, has_passphrase, running, backups]
+      properties:
+        folder: {type: string}
+        default_folder: {type: string}
+        schedule: {type: string, enum: ["off", daily, weekly]}
+        keep: {type: integer, description: How many backups stay in the folder}
+        has_passphrase: {type: boolean}
+        running: {type: boolean}
+        last_success_at: {type: string, format: date-time}
+        last_error: {type: string}
+        last_error_at: {type: string, format: date-time}
+        next_at: {type: string, format: date-time}
+        backups:
+          type: array
+          items:
+            type: object
+            required: [name, path, size, created_at]
+            properties:
+              name: {type: string}
+              path: {type: string}
+              size: {type: integer, format: int64}
+              created_at: {type: string, format: date-time}
     ComfyUIStatus:
       type: object
       required: [base_url, has_token]

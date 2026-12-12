@@ -134,6 +134,8 @@ import type {
   ChatImportPreview,
   ChatImportResult,
   ChatImports,
+  BackupStatus,
+  BackupInput,
   ProLicense,
   APITLS,
   Principal,
@@ -862,6 +864,9 @@ export const api = {
     return request<ChatImportResult>(`/api/v1/imports/chats?${q}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } })
   },
   getChatImports: () => request<ChatImports>('/api/v1/imports/chats'),
+  getBackup: () => request<BackupStatus>('/api/v1/backup'),
+  setBackup: (input: BackupInput) => request<BackupStatus>('/api/v1/backup', { method: 'PUT', body: JSON.stringify(input) }),
+  runBackup: () => request<BackupStatus>('/api/v1/backup/run', { method: 'POST' }),
   removeImportedChats: () => request<ChatImports>('/api/v1/imports/chats', { method: 'DELETE' }),
   getDependencies: () => request<Dependencies>('/api/v1/dependencies'),
   updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),
