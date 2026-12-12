@@ -10,6 +10,7 @@ import (
 	"path"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -199,8 +200,17 @@ func pickGGUF(files []hfFile) (name string, size int64, variant string) {
 		// A draft head for speculative decoding (MTP) and one part of a
 		// split model can't run alone.
 		if strings.Contains(path.Base(low), "mtp") || strings.Contains(path.Base(low), "dflash") || strings.Contains(path.Base(low), "draft") ||
-			strings.Contains(path.Base(low), "imatrix") || splitPart.MatchString(low) {
+			strings.Contains(path.Base(low), "imatrix") {
 			continue
+		}
+		// A model split into files is offered by its first part, with the
+		// size of them all; Toskar downloads every part (#1529).
+		if splitPart.MatchString(low) {
+			total, ok := splitTotal(files, f.RFilename)
+			if !ok {
+				continue
+			}
+			f.Size = total
 		}
 		quant := detectQuant(low)
 		rank := 100
@@ -294,3 +304,32 @@ func sanitizeID(s string) string {
 	}
 	return strings.Trim(out, "-")
 }
+
+// splitTotal is the size of every part of the split model whose first part
+// is first (name-00001-of-00003.gguf), and false when first isn't a first
+// part or a part is missing.
+func splitTotal(files []hfFile, first string) (int64, bool) {
+	m := splitFirstPart.FindStringSubmatch(first)
+	if m == nil {
+		return 0, false
+	}
+	count, err := strconv.Atoi(m[2])
+	if err != nil || count < 2 {
+		return 0, false
+	}
+	sizes := map[string]int64{}
+	for _, f := range files {
+		sizes[f.RFilename] = f.Size
+	}
+	var total int64
+	for i := 1; i <= count; i++ {
+		size, ok := sizes[fmt.Sprintf("%s-%05d-of-%s.gguf", m[1], i, m[2])]
+		if !ok {
+			return 0, false
+		}
+		total += size
+	}
+	return total, true
+}
+
+var splitFirstPart = regexp.MustCompile(`^(.*)-00001-of-(\d{5})\.gguf$`)
