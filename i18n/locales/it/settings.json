@@ -363,7 +363,25 @@
     "upToDate": "Aggiornato",
     "checkUpdates": "Cerca aggiornamenti",
     "checkUpdatesHint": "Una volta al giorno, Toskar chiede a toskar.ai il numero dell'ultima versione. Non viene inviato nient'altro.",
-    "running": "In esecuzione"
+    "running": "In esecuzione",
+    "dependencies": {
+      "title": "Dipendenze",
+      "hint": "Programmi che Toskar installa per le funzioni, e come ognuno viene tenuto aggiornato.",
+      "automatic": "Aggiorna le dipendenze automaticamente",
+      "automaticHint": "All'avvio e una volta alla settimana, Toskar installa le nuove versioni di llama.cpp e reolink-cli, così i nuovi modelli si caricano. Le altre si aggiornano con Toskar, perché cambiano immagini o voci.",
+      "forcedOff": "Disattivato su questo server con TOSKAR_RUNTIME_UPDATES=off.",
+      "notInstalled": "Non installato",
+      "version": "Versione {{version}}",
+      "wanted": "{{version}} è pronta da installare",
+      "updatesAutomatic": "Si aggiorna da sola",
+      "updatesWithToskar": "Si aggiorna con Toskar",
+      "updatesBundled": "Inclusa nell'app",
+      "checked": "Controllato {{when}}",
+      "updated": "Aggiornato {{when}}",
+      "updating": "Aggiornamento…",
+      "updateNow": "Aggiorna ora",
+      "failed": "Aggiornamento non riuscito: {{problem}}"
+    }
   },
   "reset": {
     "title": "Ripristina applicazione",

@@ -174,12 +174,16 @@ type Dependencies struct {
 	// Kitten in the background, and RemoveKitten deletes it. Admins only.
 	// Features are one-step setup's check (#1355): each feature and what it
 	// still needs here; SetUpFeature starts installing all of it.
-	Features       func(ctx context.Context) []features.Feature
-	SetUpFeature   func(ctx context.Context, id string) (features.Feature, error)
-	SpeechVoices   func(ctx context.Context) (speech.VoiceSettings, error)
-	SetSpeechVoice func(ctx context.Context, language, voice string) error
-	InstallKitten  func(ctx context.Context) error
-	RemoveKitten   func(ctx context.Context) error
+	Features     func(ctx context.Context) []features.Feature
+	SetUpFeature func(ctx context.Context, id string) (features.Feature, error)
+	// Dependencies are the programs Toskar installs and keeps up to date
+	// (#1564); UpdateDependency starts Update now for one. Admins only.
+	Dependencies     func(ctx context.Context) contracts.Dependencies
+	UpdateDependency func(ctx context.Context, id string) (contracts.Dependency, error)
+	SpeechVoices     func(ctx context.Context) (speech.VoiceSettings, error)
+	SetSpeechVoice   func(ctx context.Context, language, voice string) error
+	InstallKitten    func(ctx context.Context) error
+	RemoveKitten     func(ctx context.Context) error
 	// VoicePersonas are the voices Admins make for people to pick (#1319).
 	VoicePersonas speech.Personas
 	// Transcribe turns an attached recording into text with speech.transcribe,
@@ -538,6 +542,7 @@ func (s *Server) routes() {
 	s.speechRoutes(api)
 	s.voicePersonaRoutes(api)
 	s.featureRoutes(api)
+	s.dependencyRoutes(api)
 	s.imageRoutes(api)
 
 	s.mcpRootRoutes(s.router)

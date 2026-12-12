@@ -355,7 +355,25 @@
     "upToDate": "Up to date",
     "checkUpdates": "Check for updates",
     "checkUpdatesHint": "Once a day, Toskar asks toskar.ai for the latest version number. Nothing else is sent.",
-    "running": "Running"
+    "running": "Running",
+    "dependencies": {
+      "title": "Dependencies",
+      "hint": "Programs Toskar installs for features, and how each is kept up to date.",
+      "automatic": "Update dependencies automatically",
+      "automaticHint": "As Toskar starts and once a week, it installs newer releases of llama.cpp and reolink-cli, so new models load. Others update with Toskar, since they change pictures or voices.",
+      "forcedOff": "Turned off on this server with TOSKAR_RUNTIME_UPDATES=off.",
+      "notInstalled": "Not installed",
+      "version": "Version {{version}}",
+      "wanted": "{{version}} is ready to install",
+      "updatesAutomatic": "Updates by itself",
+      "updatesWithToskar": "Updates with Toskar",
+      "updatesBundled": "Ships with the app",
+      "checked": "Checked {{when}}",
+      "updated": "Updated {{when}}",
+      "updating": "Updating…",
+      "updateNow": "Update now",
+      "failed": "Couldn't update: {{problem}}"
+    }
   },
   "reset": {
     "title": "Reset application",
