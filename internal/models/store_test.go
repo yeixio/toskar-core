@@ -180,3 +180,21 @@ func TestStoreShowsUncensoredModels(t *testing.T) {
 		t.Errorf("popular %v", got)
 	}
 }
+
+// Known makers' new releases lead What's new in the daily store's order, so
+// a release shows there without being added by hand (#1529).
+func TestStoreNewLeadsWithReleases(t *testing.T) {
+	hw := contracts.HardwareInventory{Memory: contracts.MemoryInfo{TotalBytes: 16_000_000_000, AvailableBytes: 12_000_000_000}}
+	now := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	listings := StoreListings{
+		Trending: []contracts.StoreModel{storeItem("org/Newest", 2_000_000_000, 300, time.Hour, "general")},
+		New: []contracts.StoreModel{
+			storeItem("Qwen/Qwen9-GGUF", 2_000_000_000, 5, 10*24*time.Hour, "general"),
+			storeItem("org/Old-GGUF", 2_000_000_000, 900, 400*24*time.Hour, "general"),
+		},
+	}
+	got := shelfOf(StoreShelves(listings, nil, nil, "", hw, FitOptions{}, now), "new")
+	if len(got) != 2 || got[0] != "Qwen/Qwen9-GGUF" || got[1] != "org/Newest" {
+		t.Errorf("new shelf %v", got)
+	}
+}

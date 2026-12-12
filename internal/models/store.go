@@ -50,6 +50,9 @@ const (
 // StoreListings are the store's raw listings from Hugging Face.
 type StoreListings struct {
 	Trending, Liked, Code []contracts.StoreModel
+	// New are known makers' and quantizers' recent uploads, most noticed
+	// first, from the daily store (#1529).
+	New []contracts.StoreModel
 }
 
 // StoreShelves arranges the store's front page: Hugging Face's rankings for
@@ -91,8 +94,8 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 		}
 		return out
 	}
-	trending, liked, code := prepare(listings.Trending), prepare(listings.Liked), prepare(listings.Code)
-	everything := append(append(slices.Clone(trending), liked...), code...)
+	trending, liked, code, releases := prepare(listings.Trending), prepare(listings.Liked), prepare(listings.Code), prepare(listings.New)
+	everything := slices.Concat(trending, liked, code, releases)
 
 	testedList := testedModels(catalog, installed, hw, opts)
 	// Measured to finish tasks first, then Hugging Face's ranking, then the
@@ -114,6 +117,11 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 		return m.Likes >= newLikes && !m.CreatedAt.IsZero() && now.Sub(m.CreatedAt) < newFor
 	})
 	slices.SortStableFunc(fresh, func(a, b contracts.StoreModel) int { return b.CreatedAt.Compare(a.CreatedAt) })
+	// Known makers' releases come first, in the daily store's order: how
+	// much each has been noticed (#1529).
+	fresh = slices.Concat(filterStore(releases, func(m contracts.StoreModel) bool {
+		return !m.CreatedAt.IsZero() && now.Sub(m.CreatedAt) < newFor
+	}), fresh)
 	everyday := filterStore(everything, func(m contracts.StoreModel) bool { return slices.Contains(m.Tags, "general") })
 	slices.SortStableFunc(everyday, byLikes)
 	sees := filterStore(everything, func(m contracts.StoreModel) bool { return slices.Contains(m.Tags, "vision") })

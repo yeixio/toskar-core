@@ -40,10 +40,13 @@ var CachePolicy = cache.Policy{
 }
 
 // New creates a Hub client with a short in-memory cache.
+// defaultBaseURL is Hugging Face's API.
+const defaultBaseURL = "https://huggingface.co/api"
+
 func New() *Client {
 	return &Client{
 		HTTP:    &http.Client{Timeout: 20 * time.Second},
-		BaseURL: "https://huggingface.co/api",
+		BaseURL: defaultBaseURL,
 		Cache:   cache.New[[]contracts.BrowseModel](CachePolicy),
 	}
 }
