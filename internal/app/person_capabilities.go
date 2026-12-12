@@ -25,7 +25,7 @@ var capabilityTools = map[auth.Capability][]string{
 	auth.CapMakePictures: {"image.generate", "image.edit", "comfyui.run"},
 	auth.CapMakeVideo:    {"video.generate", "video.extend", "video.shots"},
 	auth.CapVoice:        {"speech.transcribe", "speech.synthesize"},
-	auth.CapFiles:        {"filesystem.search", "filesystem.read", "filesystem.write", "files.create", "spreadsheet.analyze"},
+	auth.CapFiles:        {"filesystem.search", "filesystem.read", "filesystem.write", "files.create", "spreadsheet.analyze", "data.schema", "data.query", "data.remember"},
 	auth.CapAutomations:  {"automations.schedule", "automations.results"},
 }
 

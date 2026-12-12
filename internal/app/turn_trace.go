@@ -434,6 +434,9 @@ func (t *turnTrace) tool(toolID string, args, result map[string]any) {
 				}
 			}
 		}
+	case "data.schema", "data.query":
+		// Rows are the person's data, written by anyone (§58).
+		t.untrusted = true
 	case "automations.results":
 		// A result may quote the pages its run read (§58).
 		t.untrusted = true

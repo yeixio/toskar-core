@@ -38,6 +38,8 @@ var toolGroups = map[string][]string{
 	// person's automations, such as a morning briefing (toskar-apps#142).
 	"news":    {"news.read"},
 	"results": {"automations.results"},
+	// data asks the person's databases and spreadsheets (#1372).
+	"data": {"data.schema", "data.query", "data.remember"},
 }
 
 // Groups each kind of request gets before cues in the message add more.
@@ -53,6 +55,9 @@ var kindGroups = map[Kind][]string{
 }
 
 var (
+	// cueData is a question about records: totals, counts, customers,
+	// orders, a database or a table (#1372).
+	cueData  = regexp.MustCompile(`(?i)\b(databases?|sql|quer(y|ies)|tables?|spreadsheets?|csv|xlsx|records?|customers?|orders?|invoices?|sales|revenue|inventory|how many|total|top \d+|count|sum|average|per (month|week|day|year|customer)|last (month|quarter|year)|this (month|quarter|year))\b`)
 	cueRead  = regexp.MustCompile(`(?i)(\b(files?|folders?|director(y|ies)|documents?|workspace|repo|repository|project|readme|log file)\b|[~./][\w./-]*/[\w.-]+|\b\w+\.(go|py|js|ts|tsx|md|txt|json|ya?ml|toml|csv|log|sh)\b)`)
 	cueWrite = regexp.MustCompile(`(?i)\b(save|write|edit|update|change|fix|rename|append|create)\b.{0,40}\b(file|files|folder|config|readme|script)\b`)
 	// "make" is the build tool only as one: "make test", a Makefile, or
@@ -180,6 +185,9 @@ func ToolsFor(k Kind, message string, available []string) []string {
 	}
 	if AsksForResults(message) {
 		want["results"] = true
+	}
+	if cueData.MatchString(message) {
+		want["data"] = true
 	}
 	var out []string
 	for _, id := range available {

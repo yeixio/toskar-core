@@ -112,6 +112,9 @@ func generalToolPolicies() []contracts.ToolPolicy {
 		{ToolID: "comfyui.run", Policy: "allow"},
 		{ToolID: "automations.schedule", Policy: "allow"},
 		{ToolID: "automations.results", Policy: "allow"},
+		{ToolID: "data.schema", Policy: "allow"},
+		{ToolID: "data.query", Policy: "allow"},
+		{ToolID: "data.remember", Policy: "allow"},
 		{ToolID: "news.read", Policy: "allow"},
 		{ToolID: "terminal", Policy: "ask"},
 		{ToolID: "git.status", Policy: "allow"},
@@ -155,6 +158,9 @@ func codingToolPolicies() []contracts.ToolPolicy {
 		{ToolID: "comfyui.run", Policy: "allow"},
 		{ToolID: "automations.schedule", Policy: "allow"},
 		{ToolID: "automations.results", Policy: "allow"},
+		{ToolID: "data.schema", Policy: "allow"},
+		{ToolID: "data.query", Policy: "allow"},
+		{ToolID: "data.remember", Policy: "allow"},
 		{ToolID: "news.read", Policy: "allow"},
 		{ToolID: "terminal", Policy: "ask"},
 		{ToolID: "git.status", Policy: "allow"},
@@ -198,6 +204,9 @@ func researchToolPolicies() []contracts.ToolPolicy {
 		{ToolID: "comfyui.run", Policy: "allow"},
 		{ToolID: "automations.schedule", Policy: "allow"},
 		{ToolID: "automations.results", Policy: "allow"},
+		{ToolID: "data.schema", Policy: "allow"},
+		{ToolID: "data.query", Policy: "allow"},
+		{ToolID: "data.remember", Policy: "allow"},
 		{ToolID: "news.read", Policy: "allow"},
 		{ToolID: "terminal", Policy: "deny"},
 		{ToolID: "git.status", Policy: "allow"},
@@ -216,7 +225,7 @@ func offlineToolPolicies() []contracts.ToolPolicy {
 			continue
 		}
 		// Files stay on this computer, so they work offline.
-		if strings.HasPrefix(policies[i].ToolID, "filesystem.") || policies[i].ToolID == "files.create" || policies[i].ToolID == "spreadsheet.analyze" || policies[i].ToolID == "automations.schedule" || policies[i].ToolID == "automations.results" ||
+		if strings.HasPrefix(policies[i].ToolID, "filesystem.") || policies[i].ToolID == "files.create" || policies[i].ToolID == "spreadsheet.analyze" || policies[i].ToolID == "automations.schedule" || policies[i].ToolID == "automations.results" || strings.HasPrefix(policies[i].ToolID, "data.") ||
 			strings.HasPrefix(policies[i].ToolID, "speech.") || strings.HasPrefix(policies[i].ToolID, "image.") || strings.HasPrefix(policies[i].ToolID, "video.") {
 			policies[i].Policy = "allow"
 			continue

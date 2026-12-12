@@ -130,6 +130,9 @@ func BuiltinCatalog() []Definition {
 		// them gets them before the model answers, as a service's data does.
 		{ID: "news.read", Name: "AI News", Description: "Today's AI news from toskar.ai: new open models, runtime releases, and the labs' announcements, newest first, each with a title, a one-line summary, and its source. Use it, not web search, when the user asks for the AI news. \"count\" is how many items, 1 to 10 (default 5).", Capability: CapInternet, Source: "builtin", Schema: `{"count":"integer"}`, DefaultPolicy: PolicyAllow, Risk: RiskRead, Prefetch: true},
 		{ID: "automations.results", Name: "Automation Results", Description: "The latest result of each of the user's own automations, such as a morning briefing: its name, when it ran, and what it said, most recent first. \"name\" narrows it to automations whose name contains it, such as \"briefing\"; leave it empty for all. Use it when the user asks what's in their briefing or what an automation found.", Capability: CapAutomations, Source: "builtin", Schema: `{"name":"string"}`, DefaultPolicy: PolicyAllow, Risk: RiskRead, Prefetch: true},
+		{ID: "data.schema", Name: "Data Tables", Description: "The tables, columns, a few sample rows, and saved term meanings of a database or spreadsheet connected in Knowledge. \"source\" is its name; leave it empty to list the sources. Call it before data.query.", Capability: CapFiles, Source: "builtin", Schema: `{"source":"string"}`, DefaultPolicy: PolicyAllow, Risk: RiskRead},
+		{ID: "data.query", Name: "Query Data", Description: "Run one read-only SQL SELECT on a database or spreadsheet connected in Knowledge and get its rows (at most 200). Use it to answer questions such as totals, counts, top customers, or a month's sales. Aggregate in SQL rather than reading every row.", Capability: CapFiles, Source: "builtin", Schema: `{"source":"string","sql":"string"}`, DefaultPolicy: PolicyAllow, Risk: RiskRead},
+		{ID: "data.remember", Name: "Remember Data Meaning", Description: "Save what a term means in a connected database or spreadsheet, such as \"active customer\" meaning an order in the last 90 days, after the user explains it. Saved meanings come back with data.schema.", Capability: CapFiles, Source: "builtin", Schema: `{"source":"string","term":"string","meaning":"string"}`, DefaultPolicy: PolicyAllow, Risk: RiskCreate},
 		{ID: "terminal", Name: "Terminal", Description: TerminalDescription(runtime.GOOS), Capability: CapShell, Source: "builtin", Schema: `{"command":"string"}`, DefaultPolicy: PolicyAllow, Risk: "write"},
 		{ID: "git.status", Name: "Git Status", Description: "Show changed files in the workspace.", Capability: CapGit, Source: "builtin", Schema: `{}`, DefaultPolicy: PolicyAllow, Risk: "read"},
 		{ID: "git.diff", Name: "Git Diff", Description: "Show the current git diff.", Capability: CapGit, Source: "builtin", Schema: `{"path":"string"}`, DefaultPolicy: PolicyAllow, Risk: "read"},
@@ -331,4 +334,7 @@ var summaries = map[string]string{
 	"automations.schedule": "Set up a task that runs on a schedule, such as a morning briefing.",
 	"news.read":            "Today's AI news from toskar.ai.",
 	"automations.results":  "The latest result of each of your automations.",
+	"data.schema":          "See the tables in a database or spreadsheet connected in Knowledge.",
+	"data.query":           "Answer questions from a connected database or spreadsheet.",
+	"data.remember":        "Remember what a term means in your data.",
 }
