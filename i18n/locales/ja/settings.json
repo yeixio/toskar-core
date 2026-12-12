@@ -219,7 +219,32 @@
     "compactNormal": "標準（50%）",
     "compactLate": "遅め（70%）",
     "suggestModels": "より良いモデルを提案",
-    "suggestModelsHint": "回答のあと、その種類の質問によりうまく答えられる、このコンピュータで動くモデルを提案します。あなただけの設定です。"
+    "suggestModelsHint": "回答のあと、その種類の質問によりうまく答えられる、このコンピュータで動くモデルを提案します。あなただけの設定です。",
+    "import": {
+      "title": "他のアシスタントからチャットを読み込む",
+      "hint": "ChatGPT、Claude、Open WebUI のチャットを持ち込めます。エクスポートファイル（ChatGPT または Claude の .zip、Open WebUI の .json）を選んでください。このコンピューターで読み取り、選んだチャットだけをあなたのものとして保存します。",
+      "choose": "エクスポートファイルを選ぶ",
+      "reading": "エクスポートを読み取り中…",
+      "found_one": "{{source}} のチャット {{count}} 件、メッセージは全部で {{messages}} 件です。",
+      "found_other": "{{source}} のチャット {{count}} 件、メッセージは全部で {{messages}} 件です。",
+      "all": "すべて選択",
+      "none": "選択を解除",
+      "chatLine_one": "{{date}} · メッセージ {{count}} 件",
+      "chatLine_other": "{{date}} · メッセージ {{count}} 件",
+      "import_one": "{{count}} 件のチャットを読み込む",
+      "import_other": "{{count}} 件のチャットを読み込む",
+      "saving": "読み込み中…",
+      "done_one": "{{count}} 件のチャットを読み込みました。読み込み済みとしてチャットにあります。",
+      "done_other": "{{count}} 件のチャットを読み込みました。読み込み済みとしてチャットにあります。",
+      "have_one": "読み込んだチャット {{count}} 件",
+      "have_other": "読み込んだチャット {{count}} 件",
+      "remove": "読み込んだチャットを削除",
+      "removeConfirm_one": "読み込んだチャット {{count}} 件を削除",
+      "removeConfirm_other": "読み込んだチャット {{count}} 件を削除",
+      "removed_one": "読み込んだチャット {{count}} 件を削除しました。",
+      "removed_other": "読み込んだチャット {{count}} 件を削除しました。",
+      "cancel": "キャンセル"
+    }
   },
   "ratings": {
     "title": "コミュニティ評価",
@@ -347,7 +372,25 @@
     "upToDate": "最新です",
     "checkUpdates": "アップデートを確認",
     "checkUpdatesHint": "1日に1回、Toskarはtoskar.aiに最新のバージョン番号を問い合わせます。それ以外は何も送信しません。",
-    "running": "実行中"
+    "running": "実行中",
+    "dependencies": {
+      "title": "依存関係",
+      "hint": "Toskar が機能のためにインストールするプログラムと、それぞれの更新方法です。",
+      "automatic": "依存関係を自動で更新",
+      "automaticHint": "起動時と週に一度、Toskar は llama.cpp と reolink-cli の新しいリリースをインストールし、新しいモデルを読み込めるようにします。その他は画像や声が変わるため、Toskar の更新と一緒に更新されます。",
+      "forcedOff": "このサーバーでは TOSKAR_RUNTIME_UPDATES=off でオフになっています。",
+      "notInstalled": "未インストール",
+      "version": "バージョン {{version}}",
+      "wanted": "{{version}} をインストールできます",
+      "updatesAutomatic": "自動で更新",
+      "updatesWithToskar": "Toskar と一緒に更新",
+      "updatesBundled": "アプリに同梱",
+      "checked": "{{when}} に確認",
+      "updated": "{{when}} に更新",
+      "updating": "更新中…",
+      "updateNow": "今すぐ更新",
+      "failed": "更新できませんでした: {{problem}}"
+    }
   },
   "reset": {
     "title": "アプリケーションをリセット",

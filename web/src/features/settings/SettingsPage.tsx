@@ -17,9 +17,11 @@ import type { SettingsPatch, CompactAt } from '@/types/api'
 import { RealmKicker } from '@/components/ui/Realm'
 import { NotificationDestinations } from './NotificationDestinations'
 import { UpdateCheckSetting, UpdateNotice } from './Updates'
+import { DependencyList } from './Dependencies'
 import { WhatLeft } from './WhatLeft'
 import { YourData } from './YourData'
 import { ChatCleanup } from './ChatCleanup'
+import { ChatImport } from './ChatImport'
 import { YourAccount } from '@/features/people/YourAccount'
 import { YourDevices } from './YourDevices'
 import { useRole } from '@/lib/role'
@@ -821,6 +823,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                 </select>
               </label>
               <ChatCleanup />
+              <ChatImport />
             </section>
             ) : null}
 
@@ -971,6 +974,13 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                 disabled={busy}
                 onToggle={() => patch({ update_check: !(settings?.update_check ?? true) })}
               />
+              {admin ? (
+                <DependencyList
+                  checked={settings?.dependency_updates ?? true}
+                  disabled={busy}
+                  onToggle={() => patch({ dependency_updates: !(settings?.dependency_updates ?? true) })}
+                />
+              ) : null}
               <Link to="/settings/diagnostics" className="btn-secondary inline-block">
                 {t('about.diagnostics')}
               </Link>

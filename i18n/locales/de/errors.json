@@ -317,5 +317,8 @@
   "INVALID_AVATAR": "{{detail}}",
   "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
-  "TOO_LARGE": "{{detail}}"
+  "TOO_LARGE": "{{detail}}",
+  "DEPENDENCY_UNKNOWN": "Es gibt keine Abhängigkeit namens {{id}}.",
+  "DEPENDENCY_NOT_UPDATABLE": "Dieses Programm wird mit Toskar aktualisiert und kann nicht einzeln aktualisiert werden.",
+  "IMPORT_UNKNOWN_FORMAT": "Das ist kein Chat-Export von ChatGPT, Claude oder Open WebUI. Wähle die .zip, die ChatGPT oder Claude dir geschickt hat, oder die exportierte .json von Open WebUI."
 }

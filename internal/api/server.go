@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/yeixio/toskar-core/internal/offline"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -149,6 +150,12 @@ type Dependencies struct {
 	RecognizeUpload func(name string, data []byte) bool
 	// DeleteConversations deletes several of the caller's chats at once (#452).
 	DeleteConversations func(ctx context.Context, ids []string) (contracts.ConversationsDeleted, error)
+	// Chat imports (#1359): another assistant's export read on this
+	// computer, previewed, saved for the caller, counted, and removed.
+	PreviewChatImport   func(ctx context.Context, r io.ReaderAt, size int64) (contracts.ChatImportPreview, error)
+	ImportChats         func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error)
+	ChatImports         func(ctx context.Context) (contracts.ChatImports, error)
+	RemoveImportedChats func(ctx context.Context, source string) (contracts.ChatImports, error)
 	ListMessages        func(ctx context.Context, conversationID string) ([]contracts.Message, error)
 	// ShowVersion shows a version of its point in a chat and returns the
 	// chat as shown (#447).
@@ -174,12 +181,16 @@ type Dependencies struct {
 	// Kitten in the background, and RemoveKitten deletes it. Admins only.
 	// Features are one-step setup's check (#1355): each feature and what it
 	// still needs here; SetUpFeature starts installing all of it.
-	Features       func(ctx context.Context) []features.Feature
-	SetUpFeature   func(ctx context.Context, id string) (features.Feature, error)
-	SpeechVoices   func(ctx context.Context) (speech.VoiceSettings, error)
-	SetSpeechVoice func(ctx context.Context, language, voice string) error
-	InstallKitten  func(ctx context.Context) error
-	RemoveKitten   func(ctx context.Context) error
+	Features     func(ctx context.Context) []features.Feature
+	SetUpFeature func(ctx context.Context, id string) (features.Feature, error)
+	// Dependencies are the programs Toskar installs and keeps up to date
+	// (#1564); UpdateDependency starts Update now for one. Admins only.
+	Dependencies     func(ctx context.Context) contracts.Dependencies
+	UpdateDependency func(ctx context.Context, id string) (contracts.Dependency, error)
+	SpeechVoices     func(ctx context.Context) (speech.VoiceSettings, error)
+	SetSpeechVoice   func(ctx context.Context, language, voice string) error
+	InstallKitten    func(ctx context.Context) error
+	RemoveKitten     func(ctx context.Context) error
 	// VoicePersonas are the voices Admins make for people to pick (#1319).
 	VoicePersonas speech.Personas
 	// Transcribe turns an attached recording into text with speech.transcribe,
@@ -538,6 +549,8 @@ func (s *Server) routes() {
 	s.speechRoutes(api)
 	s.voicePersonaRoutes(api)
 	s.featureRoutes(api)
+	s.dependencyRoutes(api)
+	s.chatImportRoutes(api)
 	s.imageRoutes(api)
 
 	s.mcpRootRoutes(s.router)

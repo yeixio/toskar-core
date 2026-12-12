@@ -833,9 +833,12 @@ type Conversation struct {
 	SwarmID string `json:"swarm_id,omitempty"`
 	// SwarmRole is agent:N for an agent's chat, and empty for the
 	// coordinator's or a chat in no swarm.
-	SwarmRole string    `json:"swarm_role,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	SwarmRole string `json:"swarm_role,omitempty"`
+	// ImportedFrom is chatgpt, claude, or openwebui for a chat brought in
+	// from that assistant's export (#1359, contract 1.145), else empty.
+	ImportedFrom string    `json:"imported_from,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // Swarm is several agents working at once on one request, each in a chat of
@@ -1662,6 +1665,11 @@ type SettingsView struct {
 	// UpdateCheck looks at toskar.ai once a day for a newer version, and
 	// says so in the app. Builds that update themselves don't check.
 	UpdateCheck bool `json:"update_check"`
+	// DependencyUpdates keeps the programs Toskar installs, such as
+	// llama.cpp and reolink-cli, up to date by themselves (#1564, contract
+	// 1.144). On by default; admins only. TOSKAR_RUNTIME_UPDATES=off turns
+	// it off whatever it says.
+	DependencyUpdates bool `json:"dependency_updates"`
 	// AINews reads the AI news toskar.ai publishes when News is opened,
 	// at most every six hours (#750).
 	AINews bool `json:"ai_news"`
@@ -1764,4 +1772,73 @@ type CarAvatar struct {
 	Listening []string `json:"listening"`
 	Thinking  []string `json:"thinking"`
 	Answering []string `json:"answering"`
+}
+
+// Dependency is a program Toskar installs for a feature and keeps up to
+// date (#1564, contract 1.144), in Settings › About.
+type Dependency struct {
+	// ID is llamacpp, sdcpp, kitten, or reolink-cli.
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Installed bool   `json:"installed"`
+	// Version is the installed version, when one is.
+	Version string `json:"version,omitempty"`
+	// Wanted is the version this Toskar installs, when it's pinned.
+	Wanted string `json:"wanted,omitempty"`
+	// Updates is how it's kept current: automatic (checked as Toskar
+	// starts and weekly), with_toskar (pinned, so a Toskar update brings a
+	// newer one, since it can change answers or voices), or bundled (it
+	// ships inside the app).
+	Updates string `json:"updates"`
+	// State is current, update_ready, updating, not_installed, or failed.
+	State string `json:"state"`
+	// CanUpdate is true when Update now can install a newer one.
+	CanUpdate bool       `json:"can_update"`
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+	// Problem is why the last check or update failed, or what's pending.
+	Problem string `json:"problem,omitempty"`
+}
+
+// Dependencies is GET /api/v1/dependencies (#1564, contract 1.144).
+type Dependencies struct {
+	// AutomaticUpdates is the dependency_updates setting, false also when
+	// ForcedOff.
+	AutomaticUpdates bool `json:"automatic_updates"`
+	// ForcedOff is true when TOSKAR_RUNTIME_UPDATES=off turns them off.
+	ForcedOff    bool         `json:"forced_off,omitempty"`
+	Dependencies []Dependency `json:"dependencies"`
+}
+
+// ChatImportPreview is what an export holds, before anything is saved
+// (#1359, contract 1.145): POST /api/v1/imports/chats?preview=true.
+type ChatImportPreview struct {
+	// Source is chatgpt, claude, or openwebui.
+	Source string `json:"source"`
+	// Chats are newest first; Index is what POST takes back in "chats".
+	Chats    []ChatImportItem `json:"chats"`
+	Messages int              `json:"messages"`
+}
+
+// ChatImportItem is one chat of an export.
+type ChatImportItem struct {
+	Index     int       `json:"index"`
+	Title     string    `json:"title"`
+	Messages  int       `json:"messages"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ChatImportResult is what an import saved.
+type ChatImportResult struct {
+	Source   string `json:"source"`
+	Imported int    `json:"imported"`
+	Messages int    `json:"messages"`
+}
+
+// ChatImports is how many of the person's chats were imported, for
+// Settings › Your data, and DELETE's answer: how many it removed.
+type ChatImports struct {
+	Imported int `json:"imported"`
+	Removed  int `json:"removed,omitempty"`
 }

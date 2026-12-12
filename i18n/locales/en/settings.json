@@ -226,7 +226,32 @@
     "compactNormal": "Normal (50%)",
     "compactLate": "Late (70%)",
     "suggestModels": "Suggest better models",
-    "suggestModelsHint": "After an answer, offer a model this computer can run that would answer that kind of question better. Only for you."
+    "suggestModelsHint": "After an answer, offer a model this computer can run that would answer that kind of question better. Only for you.",
+    "import": {
+      "title": "Import chats from another assistant",
+      "hint": "Bring your chats from ChatGPT, Claude, or Open WebUI: choose the export file (ChatGPT's or Claude's .zip, or Open WebUI's .json). It's read on this computer, and only the chats you pick are saved, as yours.",
+      "choose": "Choose an export file",
+      "reading": "Reading the export…",
+      "found_one": "{{count}} chat from {{source}}, {{messages}} messages in all.",
+      "found_other": "{{count}} chats from {{source}}, {{messages}} messages in all.",
+      "all": "Select all",
+      "none": "Select none",
+      "chatLine_one": "{{date}} · {{count}} message",
+      "chatLine_other": "{{date}} · {{count}} messages",
+      "import_one": "Import {{count}} chat",
+      "import_other": "Import {{count}} chats",
+      "saving": "Importing…",
+      "done_one": "Imported {{count}} chat. It's in your chats, marked as imported.",
+      "done_other": "Imported {{count}} chats. They're in your chats, marked as imported.",
+      "have_one": "{{count}} imported chat",
+      "have_other": "{{count}} imported chats",
+      "remove": "Remove imported chats",
+      "removeConfirm_one": "Remove {{count}} imported chat",
+      "removeConfirm_other": "Remove {{count}} imported chats",
+      "removed_one": "Removed {{count}} imported chat.",
+      "removed_other": "Removed {{count}} imported chats.",
+      "cancel": "Cancel"
+    }
   },
   "ratings": {
     "title": "Community ratings",
@@ -355,7 +380,25 @@
     "upToDate": "Up to date",
     "checkUpdates": "Check for updates",
     "checkUpdatesHint": "Once a day, Toskar asks toskar.ai for the latest version number. Nothing else is sent.",
-    "running": "Running"
+    "running": "Running",
+    "dependencies": {
+      "title": "Dependencies",
+      "hint": "Programs Toskar installs for features, and how each is kept up to date.",
+      "automatic": "Update dependencies automatically",
+      "automaticHint": "As Toskar starts and once a week, it installs newer releases of llama.cpp and reolink-cli, so new models load. Others update with Toskar, since they change pictures or voices.",
+      "forcedOff": "Turned off on this server with TOSKAR_RUNTIME_UPDATES=off.",
+      "notInstalled": "Not installed",
+      "version": "Version {{version}}",
+      "wanted": "{{version}} is ready to install",
+      "updatesAutomatic": "Updates by itself",
+      "updatesWithToskar": "Updates with Toskar",
+      "updatesBundled": "Ships with the app",
+      "checked": "Checked {{when}}",
+      "updated": "Updated {{when}}",
+      "updating": "Updating…",
+      "updateNow": "Update now",
+      "failed": "Couldn't update: {{problem}}"
+    }
   },
   "reset": {
     "title": "Reset application",

@@ -219,7 +219,32 @@
     "compactNormal": "標準（50%）",
     "compactLate": "較晚（70%）",
     "suggestModels": "推薦更好的模型",
-    "suggestModelsHint": "回答之後，推薦一個這台電腦能執行、能更好回答這類問題的模型。只對你生效。"
+    "suggestModelsHint": "回答之後，推薦一個這台電腦能執行、能更好回答這類問題的模型。只對你生效。",
+    "import": {
+      "title": "從其他助理匯入聊天",
+      "hint": "把你在 ChatGPT、Claude 或 Open WebUI 的聊天帶過來：選擇匯出檔案（ChatGPT 或 Claude 的 .zip，或 Open WebUI 的 .json）。檔案在這台電腦上讀取，只有你選取的聊天會以你的聊天儲存。",
+      "choose": "選擇匯出檔案",
+      "reading": "正在讀取匯出檔案…",
+      "found_one": "來自 {{source}} 的 {{count}} 個聊天，共 {{messages}} 則訊息。",
+      "found_other": "來自 {{source}} 的 {{count}} 個聊天，共 {{messages}} 則訊息。",
+      "all": "全選",
+      "none": "全不選",
+      "chatLine_one": "{{date}} · {{count}} 則訊息",
+      "chatLine_other": "{{date}} · {{count}} 則訊息",
+      "import_one": "匯入 {{count}} 個聊天",
+      "import_other": "匯入 {{count}} 個聊天",
+      "saving": "正在匯入…",
+      "done_one": "已匯入 {{count}} 個聊天，它們在你的聊天中，標為已匯入。",
+      "done_other": "已匯入 {{count}} 個聊天，它們在你的聊天中，標為已匯入。",
+      "have_one": "{{count}} 個已匯入的聊天",
+      "have_other": "{{count}} 個已匯入的聊天",
+      "remove": "刪除已匯入的聊天",
+      "removeConfirm_one": "刪除 {{count}} 個已匯入的聊天",
+      "removeConfirm_other": "刪除 {{count}} 個已匯入的聊天",
+      "removed_one": "已刪除 {{count}} 個已匯入的聊天。",
+      "removed_other": "已刪除 {{count}} 個已匯入的聊天。",
+      "cancel": "取消"
+    }
   },
   "ratings": {
     "title": "社群評分",
@@ -347,7 +372,25 @@
     "upToDate": "已是最新版本",
     "checkUpdates": "檢查更新",
     "checkUpdatesHint": "Toskar 每天向 toskar.ai 詢問一次最新版本號，不會傳送其他任何內容。",
-    "running": "正在執行"
+    "running": "正在執行",
+    "dependencies": {
+      "title": "相依項目",
+      "hint": "Toskar 為各項功能安裝的程式，以及每個程式如何保持最新。",
+      "automatic": "自動更新相依項目",
+      "automaticHint": "Toskar 會在啟動時和每週一次安裝 llama.cpp 與 reolink-cli 的新版本，讓新模型能載入。其他程式會改變圖片或聲音，因此隨 Toskar 一起更新。",
+      "forcedOff": "此伺服器已透過 TOSKAR_RUNTIME_UPDATES=off 關閉。",
+      "notInstalled": "未安裝",
+      "version": "版本 {{version}}",
+      "wanted": "{{version}} 可以安裝",
+      "updatesAutomatic": "自動更新",
+      "updatesWithToskar": "隨 Toskar 更新",
+      "updatesBundled": "隨 App 附帶",
+      "checked": "{{when}} 已檢查",
+      "updated": "{{when}} 已更新",
+      "updating": "正在更新…",
+      "updateNow": "立即更新",
+      "failed": "無法更新：{{problem}}"
+    }
   },
   "reset": {
     "title": "重置應用程式",

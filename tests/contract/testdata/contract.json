@@ -1,5 +1,5 @@
 {
-  "version": "1.143",
+  "version": "1.145",
   "types": {
     "ActivityStep": [
       "kind",
@@ -69,6 +69,7 @@
       "compact_off",
       "created_at",
       "id",
+      "imported_from",
       "memory_off",
       "model_id",
       "profile_id",

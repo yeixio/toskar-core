@@ -30,6 +30,7 @@ Columns:
 | Quality results | `quality_results` | Settings › Privacy › Community ratings | Models › Results (contextual) | Application | Basic | On | none | Network |
 | Ask me to rate models | `ratings_prompts` | Settings › Privacy › Community ratings | Models (contextual) | Application | Basic | On | none | Behavioral |
 | Check for updates | `update_check` | Settings › About | About | Application | Basic | On | none | Network |
+| Update dependencies automatically | `dependency_updates` | Settings › About | About | Application | Administrative | On | none | Network |
 | AI news | `ai_news` | Settings › Privacy › AI news | News (contextual) | Application | Basic | Off | none | Network |
 | Check links in answers | `check_links` | Settings › Privacy › Links in answers | Privacy & security | Application | Advanced | Off | none | Network |
 | Problem reports | `problem_reports` | Settings › Privacy › Problem reports | Privacy & security | Application | Basic | Off | none | Data |

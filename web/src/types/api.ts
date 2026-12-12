@@ -744,6 +744,8 @@ export interface Conversation {
   swarm_id?: string
   /** agent:N for an agent's chat; empty for the coordinator's or a chat in no swarm. */
   swarm_role?: string
+  /** chatgpt, claude, or openwebui for a chat imported from that assistant's export (#1359, contract 1.145). */
+  imported_from?: string
   created_at: string
   updated_at: string
 }
@@ -1183,6 +1185,8 @@ export interface SettingsView {
   ratings_prompts?: boolean
   /** Look at toskar.ai once a day for a newer version. */
   update_check?: boolean
+  /** Keep llama.cpp and reolink-cli up to date by themselves (#1564, contract 1.144). Admins only. */
+  dependency_updates?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   /** Asks each linked site whether an answer's links open (#209). */
@@ -1565,6 +1569,7 @@ export interface SettingsPatch {
   community_ratings?: boolean
   quality_results?: boolean
   update_check?: boolean
+  dependency_updates?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   check_links?: boolean
@@ -3312,4 +3317,46 @@ export interface VoiceFillers {
   replace: boolean
   language?: string
   phrases: Record<string, string[]>
+}
+
+/** A program Toskar installs for a feature and keeps up to date (#1564, contract 1.144). */
+export interface Dependency {
+  id: 'llamacpp' | 'sdcpp' | 'kitten' | 'reolink-cli' | string
+  name: string
+  installed: boolean
+  version?: string
+  /** The version this Toskar installs, when it's pinned. */
+  wanted?: string
+  updates: 'automatic' | 'with_toskar' | 'bundled'
+  state: 'current' | 'update_ready' | 'updating' | 'not_installed' | 'failed'
+  can_update: boolean
+  checked_at?: string
+  updated_at?: string
+  problem?: string
+}
+
+/** GET /api/v1/dependencies (#1564, contract 1.144). */
+export interface Dependencies {
+  automatic_updates: boolean
+  /** TOSKAR_RUNTIME_UPDATES=off turns them off on this server. */
+  forced_off?: boolean
+  dependencies: Dependency[]
+}
+
+/** What a chat export holds, before anything is saved (#1359, contract 1.145). */
+export interface ChatImportPreview {
+  source: 'chatgpt' | 'claude' | 'openwebui' | string
+  chats: { index: number; title: string; messages: number; created_at: string; updated_at: string }[]
+  messages: number
+}
+
+export interface ChatImportResult {
+  source: string
+  imported: number
+  messages: number
+}
+
+export interface ChatImports {
+  imported: number
+  removed?: number
 }

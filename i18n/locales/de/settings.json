@@ -226,7 +226,32 @@
     "compactNormal": "Normal (50 %)",
     "compactLate": "Spät (70 %)",
     "suggestModels": "Bessere Modelle vorschlagen",
-    "suggestModelsHint": "Nach einer Antwort ein Modell anbieten, das dieser Computer ausführen kann und das solche Fragen besser beantwortet. Nur für dich."
+    "suggestModelsHint": "Nach einer Antwort ein Modell anbieten, das dieser Computer ausführen kann und das solche Fragen besser beantwortet. Nur für dich.",
+    "import": {
+      "title": "Chats aus einem anderen Assistenten importieren",
+      "hint": "Bring deine Chats aus ChatGPT, Claude oder Open WebUI mit: Wähle die Exportdatei (die .zip von ChatGPT oder Claude, oder die .json von Open WebUI). Sie wird auf diesem Computer gelesen, und nur die Chats, die du auswählst, werden als deine gespeichert.",
+      "choose": "Exportdatei wählen",
+      "reading": "Export wird gelesen…",
+      "found_one": "{{count}} Chat aus {{source}}, insgesamt {{messages}} Nachrichten.",
+      "found_other": "{{count}} Chats aus {{source}}, insgesamt {{messages}} Nachrichten.",
+      "all": "Alle auswählen",
+      "none": "Keine auswählen",
+      "chatLine_one": "{{date}} · {{count}} Nachricht",
+      "chatLine_other": "{{date}} · {{count}} Nachrichten",
+      "import_one": "{{count}} Chat importieren",
+      "import_other": "{{count}} Chats importieren",
+      "saving": "Wird importiert…",
+      "done_one": "{{count}} Chat importiert. Er ist in deinen Chats, als importiert markiert.",
+      "done_other": "{{count}} Chats importiert. Sie sind in deinen Chats, als importiert markiert.",
+      "have_one": "{{count}} importierter Chat",
+      "have_other": "{{count}} importierte Chats",
+      "remove": "Importierte Chats entfernen",
+      "removeConfirm_one": "{{count}} importierten Chat entfernen",
+      "removeConfirm_other": "{{count}} importierte Chats entfernen",
+      "removed_one": "{{count}} importierter Chat entfernt.",
+      "removed_other": "{{count}} importierte Chats entfernt.",
+      "cancel": "Abbrechen"
+    }
   },
   "ratings": {
     "title": "Community-Bewertungen",
@@ -355,7 +380,25 @@
     "upToDate": "Auf dem neuesten Stand",
     "checkUpdates": "Nach Updates suchen",
     "checkUpdatesHint": "Einmal am Tag fragt Toskar bei toskar.ai nach der neuesten Versionsnummer. Sonst wird nichts gesendet.",
-    "running": "Läuft"
+    "running": "Läuft",
+    "dependencies": {
+      "title": "Abhängigkeiten",
+      "hint": "Programme, die Toskar für Funktionen installiert, und wie jedes aktuell gehalten wird.",
+      "automatic": "Abhängigkeiten automatisch aktualisieren",
+      "automaticHint": "Beim Start und einmal pro Woche installiert Toskar neuere Versionen von llama.cpp und reolink-cli, damit neue Modelle laden. Andere werden mit Toskar aktualisiert, da sie Bilder oder Stimmen verändern.",
+      "forcedOff": "Auf diesem Server mit TOSKAR_RUNTIME_UPDATES=off ausgeschaltet.",
+      "notInstalled": "Nicht installiert",
+      "version": "Version {{version}}",
+      "wanted": "{{version}} ist bereit zur Installation",
+      "updatesAutomatic": "Aktualisiert sich selbst",
+      "updatesWithToskar": "Wird mit Toskar aktualisiert",
+      "updatesBundled": "Wird mit der App geliefert",
+      "checked": "Geprüft {{when}}",
+      "updated": "Aktualisiert {{when}}",
+      "updating": "Wird aktualisiert…",
+      "updateNow": "Jetzt aktualisieren",
+      "failed": "Aktualisierung fehlgeschlagen: {{problem}}"
+    }
   },
   "reset": {
     "title": "App zurücksetzen",

@@ -461,3 +461,12 @@ func extractFiles(asset string, archive []byte, dir string, names []string) (map
 	}
 	return out, nil
 }
+
+// ReolinkCLIInstalled is the version of Toskar's own reolink-cli, "" when
+// Toskar hasn't installed one, and whether Toskar can install one here
+// (#1564).
+func ReolinkCLIInstalled() (version string, canInstall bool) {
+	_, version = managedCLI()
+	_, assetErr := reolinkAsset()
+	return version, reolinkTools.canInstall && assetErr == nil
+}

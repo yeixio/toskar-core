@@ -654,6 +654,10 @@
           "text": "Settings › History deletes chats last used more than 30, 90, or 365 days ago. It keeps pinned chats, and says how many it will delete before you confirm."
         },
         {
+          "type": "paragraph",
+          "text": "To bring your chats from ChatGPT, Claude, or Open WebUI, ask that app for an export of your data, then choose the file under Settings › History › Import chats from another assistant: ChatGPT's or Claude's .zip, or Open WebUI's .json. Toskar reads it on this computer and lists the chats it found, newest first, with their dates. Tick the ones you want and choose Import. They're saved as your own chats, with their dates, and you can carry on any of them with a model here. Remove imported chats deletes them all in one step and leaves your other chats alone."
+        },
+        {
           "type": "heading",
           "text": "Give a chat a folder to work in"
         },
@@ -5918,6 +5922,10 @@
               "`brew upgrade toskar`"
             ]
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar also keeps the programs it installs for features up to date. llama.cpp, which runs models, and reolink-cli, for Reolink cameras, update by themselves as Toskar starts and once a week, so a newly released model loads. stable-diffusion.cpp and Kitten TTS change pictures and voices, so a Toskar update brings their new versions. Settings › About › Dependencies lists each one with its version and when it was last checked. An admin can press Update now, or turn off Update dependencies automatically."
         },
         {
           "type": "paragraph",

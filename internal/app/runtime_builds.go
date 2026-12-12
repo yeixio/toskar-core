@@ -2,10 +2,9 @@ package app
 
 import (
 	"context"
-	"strings"
 	"time"
 
-	"github.com/yeixio/toskar-core/internal/config"
+	"github.com/yeixio/toskar-core/internal/connectors"
 )
 
 // runtimeUpdateEvery is how often Toskar looks for a newer llama.cpp. A
@@ -41,29 +40,40 @@ func (a *App) upgradeRuntimeBuilds(ctx context.Context) {
 	}()
 }
 
-// keepRuntimesUpdated installs llama.cpp's newer releases now and then once
-// a week, as Toskar's other dependencies are kept up to date, so a model
-// released since works. TOSKAR_RUNTIME_UPDATES=off turns it off.
+// keepRuntimesUpdated installs llama.cpp's newer releases, and the
+// reolink-cli this Toskar was built with, as Toskar starts and then once a
+// week, so a model released since works (#1564). The dependency_updates
+// setting, or TOSKAR_RUNTIME_UPDATES=off, turns it off.
 func (a *App) keepRuntimesUpdated(ctx context.Context) {
-	switch strings.ToLower(strings.TrimSpace(config.Env("RUNTIME_UPDATES"))) {
-	case "off", "0", "false", "no":
-		return
-	}
-	if a.stubInference {
-		return
-	}
 	for {
-		done, err := a.Runtimes.UpdateReleases(ctx)
-		if err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("runtime not updated", "error", err)
-		}
-		if len(done) > 0 {
-			a.invalidateCapabilities()
+		if a.automaticDependencyUpdates(ctx) {
+			a.updateDependenciesOnce(ctx)
 		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-time.After(runtimeUpdateEvery):
 		}
+	}
+}
+
+func (a *App) updateDependenciesOnce(ctx context.Context) {
+	if v, _ := connectors.ReolinkCLIInstalled(); v != "" {
+		was := v
+		connectors.UpdateReolinkCLI(ctx)
+		now, _ := connectors.ReolinkCLIInstalled()
+		a.depState.note("reolink-cli", true, now != was, nil)
+	}
+	if a.stubInference || !a.depState.begin("llamacpp") {
+		return
+	}
+	defer a.depState.end("llamacpp")
+	done, err := a.Runtimes.UpdateReleases(ctx)
+	if err != nil && ctx.Err() == nil && a.Logger != nil {
+		a.Logger.Warn("runtime not updated", "error", err)
+	}
+	a.depState.note("llamacpp", true, len(done) > 0, err)
+	if len(done) > 0 {
+		a.invalidateCapabilities()
 	}
 }

@@ -332,6 +332,8 @@ type App struct {
 
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
+	// depState is when each dependency was last checked and updated (#1564).
+	depState dependencyState
 }
 
 // Options configures application startup.
@@ -535,7 +537,6 @@ func New(opts Options) (*App, error) {
 	// at the version it was built with (#1559). A sandboxed app can't run
 	// what it downloads.
 	connectors.SetReolinkTools(cfg.RuntimesDir, !pyenv.Sandboxed() && !pyenv.InContainer(cfg.RuntimesDir))
-	go connectors.UpdateReolinkCLI(context.Background())
 	if err := a.Connectors.Load(context.Background()); err != nil {
 		logger.Warn("load connected services", "error", err)
 	}
@@ -682,6 +683,10 @@ func New(opts Options) (*App, error) {
 		RecognizeUpload:     a.recognizeUpload,
 		DeleteConversation:  a.deleteConversation,
 		DeleteConversations: a.deleteConversations,
+		PreviewChatImport:   a.previewChatImport,
+		ImportChats:         a.importChats,
+		ChatImports:         a.chatImports,
+		RemoveImportedChats: a.removeImportedChats,
 		ListMessages: func(ctx context.Context, id string) ([]contracts.Message, error) {
 			return convRepo.ListMessages(ctx, id)
 		},
@@ -693,6 +698,8 @@ func New(opts Options) (*App, error) {
 		SpeechVoices:       a.speechVoices,
 		Features:           a.Features,
 		SetUpFeature:       a.SetUpFeature,
+		Dependencies:       a.Dependencies,
+		UpdateDependency:   a.UpdateDependency,
 		SetSpeechVoice:     a.setSpeechVoice,
 		VoicePersonas:      personaStore{a},
 		InstallKitten:      a.installKitten,
@@ -1721,6 +1728,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	qualityResults, _ := a.Settings.GetBool(ctx, ratings.SettingQuality, true)
 	ratingsPrompts, _ := a.Settings.GetBool(ctx, ratings.SettingAsk, true)
 	updateCheck, _ := a.Settings.GetBool(ctx, updates.Setting, true)
+	dependencyUpdates, _ := a.Settings.GetBool(ctx, settingDependencyUpdates, true)
 	aiNews, _ := a.Settings.GetBool(ctx, news.Setting, false)
 	checkLinks, _ := a.Settings.GetBool(ctx, settingCheckLinks, false)
 	problemReports, _ := a.Settings.GetBool(ctx, settingProblemReports, false)
@@ -1798,6 +1806,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		QualityResults:          qualityResults,
 		RatingsPrompts:          ratingsPrompts,
 		UpdateCheck:             updateCheck,
+		DependencyUpdates:       dependencyUpdates,
 		AINews:                  aiNews,
 		CheckLinks:              checkLinks,
 		ProblemReports:          problemReports,
@@ -1954,7 +1963,7 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			return err
 		}
 	}
-	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn} {
+	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn} {
 		if v, ok := patch[key].(bool); ok {
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err

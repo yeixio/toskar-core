@@ -317,5 +317,8 @@
   "INVALID_AVATAR": "{{detail}}",
   "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
-  "TOO_LARGE": "{{detail}}"
+  "TOO_LARGE": "{{detail}}",
+  "DEPENDENCY_UNKNOWN": "沒有名為 {{id}} 的相依項目。",
+  "DEPENDENCY_NOT_UPDATABLE": "此程式隨 Toskar 一起更新，無法單獨更新。",
+  "IMPORT_UNKNOWN_FORMAT": "這不是 ChatGPT、Claude 或 Open WebUI 的聊天匯出。請選擇 ChatGPT 或 Claude 寄給你的 .zip，或 Open WebUI 匯出的 .json。"
 }

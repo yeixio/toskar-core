@@ -129,6 +129,11 @@ import type {
   GPUSetup,
   NewsView,
   UpdatesStatus,
+  Dependencies,
+  Dependency,
+  ChatImportPreview,
+  ChatImportResult,
+  ChatImports,
   ProLicense,
   APITLS,
   Principal,
@@ -847,6 +852,19 @@ export const api = {
 
   getVersion: () => request<VersionResponse>('/api/v1/version'),
   getUpdates: () => request<UpdatesStatus>('/api/v1/updates'),
+  /** The programs Toskar installs and keeps up to date (#1564). Admins only. */
+  /** Another assistant's chat export, read on the Toskar computer (#1359). */
+  previewChatImport: (file: Blob) =>
+    request<ChatImportPreview>('/api/v1/imports/chats?preview=true', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
+  importChats: (file: Blob, chats: number[], projectId?: string) => {
+    const q = new URLSearchParams({ chats: chats.join(',') })
+    if (projectId) q.set('project_id', projectId)
+    return request<ChatImportResult>(`/api/v1/imports/chats?${q}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } })
+  },
+  getChatImports: () => request<ChatImports>('/api/v1/imports/chats'),
+  removeImportedChats: () => request<ChatImports>('/api/v1/imports/chats', { method: 'DELETE' }),
+  getDependencies: () => request<Dependencies>('/api/v1/dependencies'),
+  updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),
   getNews: () => request<NewsView>('/api/v1/news'),
   getLicense: () => request<ProLicense>('/api/v1/license'),
 

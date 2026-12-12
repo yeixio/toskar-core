@@ -30,7 +30,7 @@ type ConversationPatch struct {
 
 func (r *ConversationRepo) List(ctx context.Context) ([]contracts.Conversation, error) {
 	rows, err := r.db.QueryContext(ctx, `
-		SELECT id, COALESCE(title,''), COALESCE(profile_id,''), COALESCE(model_id,''), memory_off, compact_off, project, project_id, swarm_id, swarm_role, created_at, updated_at
+		SELECT id, COALESCE(title,''), COALESCE(profile_id,''), COALESCE(model_id,''), memory_off, compact_off, project, project_id, swarm_id, swarm_role, imported_from, created_at, updated_at
 		FROM conversations WHERE person_id = ? ORDER BY updated_at DESC`, auth.PersonID(ctx))
 	if err != nil {
 		return nil, err
@@ -52,7 +52,7 @@ func (r *ConversationRepo) List(ctx context.Context) ([]contracts.Conversation, 
 
 func (r *ConversationRepo) Get(ctx context.Context, id string) (contracts.Conversation, error) {
 	row := r.db.QueryRowContext(ctx, `
-		SELECT id, COALESCE(title,''), COALESCE(profile_id,''), COALESCE(model_id,''), memory_off, compact_off, project, project_id, swarm_id, swarm_role, created_at, updated_at
+		SELECT id, COALESCE(title,''), COALESCE(profile_id,''), COALESCE(model_id,''), memory_off, compact_off, project, project_id, swarm_id, swarm_role, imported_from, created_at, updated_at
 		FROM conversations WHERE id = ? AND person_id = ?`, id, auth.PersonID(ctx))
 	c, err := scanConversation(row)
 	if err == sql.ErrNoRows {
@@ -230,7 +230,7 @@ func scanConversation(s conversationScanner) (contracts.Conversation, error) {
 	var c contracts.Conversation
 	var created, updated string
 	var memoryOff, compactOff int
-	if err := s.Scan(&c.ID, &c.Title, &c.ProfileID, &c.ModelID, &memoryOff, &compactOff, &c.Project, &c.ProjectID, &c.SwarmID, &c.SwarmRole, &created, &updated); err != nil {
+	if err := s.Scan(&c.ID, &c.Title, &c.ProfileID, &c.ModelID, &memoryOff, &compactOff, &c.Project, &c.ProjectID, &c.SwarmID, &c.SwarmRole, &c.ImportedFrom, &created, &updated); err != nil {
 		return contracts.Conversation{}, err
 	}
 	c.MemoryOff, c.CompactOff = memoryOff != 0, compactOff != 0
