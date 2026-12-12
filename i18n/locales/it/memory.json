@@ -69,7 +69,8 @@
     "delete": "Elimina",
     "deleteLabel": "Elimina ricordo: {{content}}",
     "more": "Altre azioni per questo ricordo",
-    "paused": "In pausa"
+    "paused": "In pausa",
+    "learned": "Imparato in una chat"
   },
   "project": {
     "heading": "Progetto: {{name}}",
@@ -77,5 +78,31 @@
     "unknown": "Un progetto",
     "toPersonal": "Sposta nella memoria personale",
     "toPersonalHint": "Così tutte le tue chat potranno usarlo, non solo quelle di questo progetto."
+  },
+  "learn": {
+    "toggle": "Impara dalle conversazioni",
+    "hint": "Toskar coglie i fatti duraturi che menzioni nelle chat, tiene solo ciò che le tue parole confermano e non cambia mai un ricordo che hai salvato tu."
+  },
+  "learned": {
+    "title": "Imparato da solo",
+    "hint": "Ciò che Toskar ha raccolto dalle tue chat. Puoi annullare ogni modifica.",
+    "yesterday": "Torna alla memoria di ieri",
+    "restored_one": "Annullata {{count}} modifica.",
+    "restored_other": "Annullate {{count}} modifiche.",
+    "restored_many": "Annullate {{count}} modifiche.",
+    "all_one": "Mostra tutte ({{count}})",
+    "all_other": "Mostra tutte ({{count}})",
+    "all_many": "Mostra tutte ({{count}})",
+    "fewer": "Mostra meno",
+    "action": {
+      "add": "Imparato",
+      "edit": "Aggiornato",
+      "retire": "Ritirato"
+    },
+    "was": "Prima: {{text}}",
+    "because": "Da «{{words}}»",
+    "openChat": "Apri la chat",
+    "undo": "Annulla",
+    "undone": "Annullato"
   }
 }

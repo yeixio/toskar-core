@@ -69,7 +69,8 @@
     "delete": "删除",
     "deleteLabel": "删除记忆：{{content}}",
     "more": "此记忆的更多操作",
-    "paused": "已暂停"
+    "paused": "已暂停",
+    "learned": "从聊天中学到"
   },
   "project": {
     "heading": "项目：{{name}}",
@@ -77,5 +78,27 @@
     "unknown": "一个项目",
     "toPersonal": "移到个人记忆",
     "toPersonalHint": "移动后，你的所有聊天都能使用它，而不只是这个项目的聊天。"
+  },
+  "learn": {
+    "toggle": "从对话中学习",
+    "hint": "Toskar 会记住你在聊天中提到的长期事实，只保留你自己的话能证实的内容，绝不更改你自己保存的记忆。"
+  },
+  "learned": {
+    "title": "自动学到的内容",
+    "hint": "Toskar 从你的聊天中记下的内容。任何更改都可以撤销。",
+    "yesterday": "恢复到昨天的记忆",
+    "restored_other": "已撤销 {{count}} 项更改。",
+    "all_other": "显示全部（{{count}}）",
+    "fewer": "收起",
+    "action": {
+      "add": "已学到",
+      "edit": "已更新",
+      "retire": "已移除"
+    },
+    "was": "原为：{{text}}",
+    "because": "来自“{{words}}”",
+    "openChat": "打开聊天",
+    "undo": "撤销",
+    "undone": "已撤销"
   }
 }

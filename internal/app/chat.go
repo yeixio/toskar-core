@@ -864,6 +864,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		// turn placed on a paired computer never loads a model on this one.
 		if conversationID != "" && full != "" && env.ranLocally() {
 			a.summarizeLater(ctx, conversationID, env.modelID(), env.ContextLimit())
+			a.learnLater(ctx, conversationID, env.modelID(), memoryProject, message)
 		}
 		if len(roleSteps) > 0 {
 			payload["role_steps"] = roleSteps

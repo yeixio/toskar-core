@@ -25,6 +25,7 @@ Columns:
 | Voice phrases | `voice_fillers` | Settings › Voice | Voice | Account | Advanced | Toskar's own | none | Behavioral |
 | Avatar | `voice_avatar` | Settings › Voice | Voice | Account | Basic | Ratatoskr | none | Behavioral |
 | Memory | `memory_enabled` | Memory page | Personalization | Account | Basic | On | none | Data |
+| Learn from conversations | `memory_learn:<person>` | Memory page | Personalization | Account | Basic | On | none | Data |
 | Hugging Face token | `huggingface_token` | Models › a model behind a license | Models (contextual) | Account | Advanced | none | none | Security |
 | Show community ratings | `community_ratings` | Settings › Privacy › Community ratings | Models (contextual) | Application | Basic | Off | none | Network |
 | Quality results | `quality_results` | Settings › Privacy › Community ratings | Models › Results (contextual) | Application | Basic | On | none | Network |

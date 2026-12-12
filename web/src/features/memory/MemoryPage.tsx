@@ -8,7 +8,7 @@ import { useRole } from '@/lib/role'
 import { api } from '@/lib/api'
 import { rovingKeyDown, useMenu } from '@/lib/roving'
 import { subscribeEvents } from '@/lib/events'
-import type { MemoryCategory, MemoryItem, Project } from '@/types/api'
+import type { MemoryCategory, MemoryChange, MemoryItem, Project } from '@/types/api'
 import { RealmKicker } from '@/components/ui/Realm'
 import { formatDate } from '@/i18n/format'
 import { nameInItself } from '@/i18n/answerLanguages'
@@ -88,6 +88,7 @@ export function MemoryPage() {
               {showIntro ? t('page.hideHowItWorks') : t('page.howItWorks')}
             </button>
           ) : null}
+          <LearnToggle />
           {admin ? (
             <div className="flex items-center gap-2.5" title={t('page.useInChatsHint')}>
               <Toggle checked={on} disabled={toggleAll.isPending || !settings.data} label={t('page.useInChats')} onChange={() => toggleAll.mutate(!on)} />
@@ -132,6 +133,7 @@ export function MemoryPage() {
         onExample={(text) => setExample({ text })}
         onAdded={refresh}
       />
+      <LearnedChanges onChanged={refresh} />
       {memory.isLoading && <Skeleton label={t('page.loading')} />}
       {memory.isError && !memory.data && (
         <LoadError error={memory.error} onRetry={() => void memory.refetch()} retrying={memory.isFetching} />
@@ -338,7 +340,7 @@ function MemoryRow({ memory, categories, onChanged }: { memory: MemoryItem; cate
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-faint">
               <span>
-                {memory.source_type === 'explicit' ? t('row.fromChat') : t('row.addedHere')} · {formatDate(memory.updated_at)}
+                {memory.source_type === 'explicit' ? t('row.fromChat') : memory.source_type === 'learned' ? t('row.learned') : t('row.addedHere')} · {formatDate(memory.updated_at)}
                 {otherLanguage ? (
                   <span lang={memory.language} title={t('row.languageHint')}>
                     {' · '}
@@ -446,6 +448,124 @@ function MemoryRow({ memory, categories, onChanged }: { memory: MemoryItem; cate
         </div>
       )}
       {(update.error || remove.error) && <ShownError {...shownError(update.error ?? remove.error)} className="mt-1 text-xs text-danger" />}
+    </li>
+  )
+}
+
+// "Learn from conversations" is each person's own switch (#1371).
+function LearnToggle() {
+  const { t } = useTranslation('memory')
+  const queryClient = useQueryClient()
+  const learning = useQuery({ queryKey: ['memory', 'learning'], queryFn: () => api.getMemoryLearning(), retry: false })
+  const set = useMutation({
+    mutationFn: (on: boolean) => api.setMemoryLearning(on),
+    onSuccess: (data) => queryClient.setQueryData(['memory', 'learning'], data),
+  })
+  if (!learning.data) return null
+  const on = learning.data.enabled
+  return (
+    <div className="flex items-center gap-2.5" title={t('learn.hint')}>
+      <Toggle checked={on} disabled={set.isPending} label={t('learn.toggle')} onChange={() => set.mutate(!on)} />
+      <span className="text-sm font-medium text-ink" aria-hidden>
+        {t('learn.toggle')}
+      </span>
+    </div>
+  )
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// What Toskar learned on its own, newest first, each with Undo, and a way
+// back to yesterday's memory (#1371).
+function LearnedChanges({ onChanged }: { onChanged: () => void }) {
+  const { t } = useTranslation('memory')
+  const queryClient = useQueryClient()
+  const learning = useQuery({ queryKey: ['memory', 'learning'], queryFn: () => api.getMemoryLearning(), retry: false })
+  const [showAll, setShowAll] = useState(false)
+  const [restored, setRestored] = useState<number | null>(null)
+  const done = () => {
+    void queryClient.invalidateQueries({ queryKey: ['memory'] })
+    onChanged()
+  }
+  const undo = useMutation({ mutationFn: (id: string) => api.undoMemoryChange(id), onSuccess: done })
+  const restore = useMutation({
+    mutationFn: () => api.restoreMemory(new Date(Date.now() - DAY_MS).toISOString()),
+    onSuccess: (r) => {
+      setRestored(r?.undone ?? 0)
+      done()
+    },
+  })
+  const changes = learning.data?.changes ?? []
+  if (changes.length === 0) return null
+  const recent = changes.some((c) => c.status === 'kept' && Date.now() - new Date(c.created_at).getTime() < DAY_MS)
+  const shown = showAll ? changes : changes.slice(0, 5)
+  return (
+    <section className="space-y-2" aria-labelledby="memory-learned">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="memory-learned" className="label-caps">
+            {t('learned.title')}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-faint">{t('learned.hint')}</p>
+        </div>
+        {recent ? (
+          <button type="button" className="btn-secondary btn-sm" disabled={restore.isPending} onClick={() => restore.mutate()}>
+            {t('learned.yesterday')}
+          </button>
+        ) : null}
+      </div>
+      {restored != null ? (
+        <p role="status" className="text-sm text-ink-muted">
+          {t('learned.restored', { count: restored })}
+        </p>
+      ) : null}
+      <ul className="space-y-2">
+        {shown.map((c) => (
+          <LearnedRow key={c.id} change={c} pending={undo.isPending} onUndo={() => undo.mutate(c.id)} />
+        ))}
+      </ul>
+      {changes.length > 5 ? (
+        <button type="button" className="btn-ghost btn-sm" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? t('learned.fewer') : t('learned.all', { count: changes.length })}
+        </button>
+      ) : null}
+      {(undo.error || restore.error) && <ShownError {...shownError(undo.error ?? restore.error)} className="text-sm text-danger" />}
+    </section>
+  )
+}
+
+function LearnedRow({ change, pending, onUndo }: { change: MemoryChange; pending: boolean; onUndo: () => void }) {
+  const { t } = useTranslation('memory')
+  const text = change.action === 'retire' ? change.before : change.after
+  return (
+    <li className="card flex items-start gap-3 !p-3.5">
+      <div className={['min-w-0 flex-1', change.status === 'undone' ? 'opacity-60' : ''].join(' ')}>
+        <p className="text-xs font-medium text-ink-muted">{t(`learned.action.${change.action}`)}</p>
+        <p dir="auto" className={['text-[15px] text-ink', change.action === 'retire' ? 'line-through' : ''].join(' ')}>
+          {text}
+        </p>
+        {change.action === 'edit' && change.before ? (
+          <p dir="auto" className="mt-0.5 text-xs text-ink-faint">
+            {t('learned.was', { text: change.before })}
+          </p>
+        ) : null}
+        <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-ink-faint">
+          {change.evidence ? <span dir="auto">{t('learned.because', { words: change.evidence })}</span> : null}
+          <span>{formatDate(change.created_at)}</span>
+          {change.conversation_id ? (
+            <Link to={`/chat?c=${encodeURIComponent(change.conversation_id)}`} className="text-primary-active hover:underline">
+              {t('learned.openChat')}
+            </Link>
+          ) : null}
+        </p>
+      </div>
+      {change.status === 'kept' ? (
+        <button type="button" className="btn-secondary btn-sm shrink-0" disabled={pending} onClick={onUndo}>
+          {t('learned.undo')}
+        </button>
+      ) : (
+        <span className="status-chip shrink-0 bg-raised text-ink-muted">{t('learned.undone')}</span>
+      )}
     </li>
   )
 }

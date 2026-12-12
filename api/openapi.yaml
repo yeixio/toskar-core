@@ -6149,6 +6149,100 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/memory/learning:
+    get:
+      summary: "Learn from conversations: the person's switch and what was learned (#1371)"
+      operationId: getMemoryLearning
+      tags: [Memory]
+      responses:
+        "200":
+          description: The switch and the latest kept or undone changes, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryLearning"
+    put:
+      summary: Turn learning from conversations on or off for the person
+      operationId: setMemoryLearning
+      tags: [Memory]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+              required: [enabled]
+      responses:
+        "200":
+          description: The switch and changes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryLearning"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/memory/changes/{id}/undo:
+    post:
+      summary: Undo one learned change
+      operationId: undoMemoryChange
+      tags: [Memory]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Undone
+        "400":
+          description: Not a kept change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/memory/restore:
+    post:
+      summary: Undo every learned change kept after a time
+      operationId: restoreMemory
+      tags: [Memory]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                before:
+                  type: string
+                  format: date-time
+              required: [before]
+      responses:
+        "200":
+          description: How many changes were undone
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryRestored"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/memory/{id}:
     patch:
       summary: Edit, turn off, or keep a memory on this computer only
@@ -9931,6 +10025,38 @@ components:
         agents: {type: integer, minimum: 2, maximum: 8, description: The most agents. Empty is the profile's max_workers, or 4.}
         tokens: {type: integer, minimum: 10000, maximum: 4000000, description: The most the whole swarm may use. Empty is 400000.}
         minutes: {type: integer, minimum: 1, maximum: 240, description: The most a swarm may run. Empty is 5 for a question and 30 for a task.}
+    MemoryLearning:
+      type: object
+      required: [enabled, changes]
+      properties:
+        enabled:
+          type: boolean
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemoryChange"
+    MemoryRestored:
+      type: object
+      required: [undone]
+      properties:
+        undone: {type: integer}
+    MemoryChange:
+      type: object
+      description: "A change Toskar made to memory on its own (#1371): add, edit, or retire, kept or undone."
+      required: [id, action, status, created_at]
+      properties:
+        id: {type: string}
+        memory_id: {type: string}
+        action: {type: string, enum: [add, edit, retire]}
+        before: {type: string}
+        after: {type: string}
+        category: {type: string}
+        project_id: {type: string}
+        conversation_id: {type: string}
+        evidence: {type: string}
+        status: {type: string, enum: [kept, rejected, undone]}
+        reason: {type: string}
+        created_at: {type: string, format: date-time}
     Memory:
       type: object
       description: One durable fact or preference.

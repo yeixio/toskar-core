@@ -12,7 +12,7 @@ vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
   return {
     ...actual,
-    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn() },
+    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn(), getMemoryLearning: vi.fn(), setMemoryLearning: vi.fn(), undoMemoryChange: vi.fn(), restoreMemory: vi.fn() },
   }
 })
 
@@ -159,5 +159,28 @@ describe('memory sources', () => {
     expect(label).toHaveTextContent('Español')
     // A memory in the App language says nothing more.
     expect(document.querySelector('span[lang="en"]')).toBeNull()
+  })
+})
+
+describe('MemoryPage, learning', () => {
+  it('shows what was learned, undoes one, and turns learning off', async () => {
+    const now = new Date().toISOString()
+    vi.mocked(api.listMemory).mockResolvedValue({ memories: [{ ...mem('1', 'The user leads the Berlin sales team.', 'identity'), source_type: 'learned' }], categories: ['identity'] })
+    vi.mocked(api.getSettings).mockResolvedValue({ memory_enabled: true } as SettingsView)
+    vi.mocked(api.getMemoryLearning).mockResolvedValue({
+      enabled: true,
+      changes: [{ id: 'c1', memory_id: '1', action: 'add', after: 'The user leads the Berlin sales team.', evidence: 'I lead the Berlin sales team', status: 'kept', created_at: now, conversation_id: 'conv' }],
+    })
+    vi.mocked(api.undoMemoryChange).mockResolvedValue(null)
+    vi.mocked(api.setMemoryLearning).mockResolvedValue({ enabled: false, changes: [] })
+    wrap(<MemoryPage />)
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Learned on its own' })).toBeInTheDocument())
+    expect(screen.getByText('From “I lead the Berlin sales team”')).toBeInTheDocument()
+    expect(screen.getByText(/Learned from a chat/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: "Go back to yesterday's memory" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(api.undoMemoryChange).toHaveBeenCalledWith('c1'))
+    fireEvent.click(screen.getByRole('switch', { name: 'Learn from conversations' }))
+    await waitFor(() => expect(api.setMemoryLearning).toHaveBeenCalledWith(false))
   })
 })

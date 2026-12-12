@@ -349,6 +349,7 @@ type Server struct {
 	projects    ProjectService
 	swarms      SwarmService
 	memory      *muninn.Store
+	learning    Learning
 	artifacts   *artifacts.Store
 	speech      *speech.Engine
 	speechStore *artifacts.Store

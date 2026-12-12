@@ -69,7 +69,8 @@
     "delete": "刪除",
     "deleteLabel": "刪除記憶：{{content}}",
     "more": "此記憶的更多動作",
-    "paused": "已暫停"
+    "paused": "已暫停",
+    "learned": "從聊天中學到"
   },
   "project": {
     "heading": "專案：{{name}}",
@@ -77,5 +78,27 @@
     "unknown": "一個專案",
     "toPersonal": "移到個人記憶",
     "toPersonalHint": "移動後，你的所有聊天都能使用它，而不只是這個專案的聊天。"
+  },
+  "learn": {
+    "toggle": "從對話中學習",
+    "hint": "Toskar 會記住你在聊天中提到的長期事實，只保留你自己的話能證實的內容，絕不更改你自己儲存的記憶。"
+  },
+  "learned": {
+    "title": "自動學到的內容",
+    "hint": "Toskar 從你的聊天中記下的內容。任何變更都可以復原。",
+    "yesterday": "回到昨天的記憶",
+    "restored_other": "已復原 {{count}} 項變更。",
+    "all_other": "顯示全部（{{count}}）",
+    "fewer": "收合",
+    "action": {
+      "add": "已學到",
+      "edit": "已更新",
+      "retire": "已移除"
+    },
+    "was": "原為：{{text}}",
+    "because": "來自「{{words}}」",
+    "openChat": "開啟聊天",
+    "undo": "復原",
+    "undone": "已復原"
   }
 }

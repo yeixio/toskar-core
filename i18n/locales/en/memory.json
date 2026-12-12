@@ -69,7 +69,8 @@
     "delete": "Delete",
     "deleteLabel": "Delete memory: {{content}}",
     "more": "More actions for this memory",
-    "paused": "Paused"
+    "paused": "Paused",
+    "learned": "Learned from a chat"
   },
   "project": {
     "heading": "Project: {{name}}",
@@ -77,5 +78,29 @@
     "unknown": "A project",
     "toPersonal": "Move to personal memory",
     "toPersonalHint": "Then all your chats can use it, not only this project's."
+  },
+  "learn": {
+    "toggle": "Learn from conversations",
+    "hint": "Toskar picks up lasting facts you mention in chats, keeps only what your own words back, and never changes a memory you saved yourself."
+  },
+  "learned": {
+    "title": "Learned on its own",
+    "hint": "What Toskar picked up from your chats. Undo any change.",
+    "yesterday": "Go back to yesterday's memory",
+    "restored_one": "Undid {{count}} change.",
+    "restored_other": "Undid {{count}} changes.",
+    "all_one": "Show all {{count}}",
+    "all_other": "Show all {{count}}",
+    "fewer": "Show fewer",
+    "action": {
+      "add": "Learned",
+      "edit": "Updated",
+      "retire": "Retired"
+    },
+    "was": "Was: {{text}}",
+    "because": "From “{{words}}”",
+    "openChat": "Open the chat",
+    "undo": "Undo",
+    "undone": "Undone"
   }
 }

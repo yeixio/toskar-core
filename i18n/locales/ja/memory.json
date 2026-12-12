@@ -69,7 +69,8 @@
     "delete": "削除",
     "deleteLabel": "メモリを削除：{{content}}",
     "more": "このメモリーのその他の操作",
-    "paused": "一時停止中"
+    "paused": "一時停止中",
+    "learned": "チャットから学習"
   },
   "project": {
     "heading": "プロジェクト: {{name}}",
@@ -77,5 +78,27 @@
     "unknown": "プロジェクト",
     "toPersonal": "個人のメモリに移動",
     "toPersonalHint": "移動すると、このプロジェクトのチャットだけでなく、すべてのチャットで使われます。"
+  },
+  "learn": {
+    "toggle": "会話から学習する",
+    "hint": "Toskar はチャットで話した長く使える事実を覚えます。あなた自身の言葉で裏付けられたものだけを残し、あなたが保存した記憶は決して変えません。"
+  },
+  "learned": {
+    "title": "自動で学習した内容",
+    "hint": "Toskar がチャットから覚えたこと。どの変更も元に戻せます。",
+    "yesterday": "昨日の記憶に戻す",
+    "restored_other": "{{count}} 件の変更を元に戻しました。",
+    "all_other": "すべて表示（{{count}}）",
+    "fewer": "表示を減らす",
+    "action": {
+      "add": "学習",
+      "edit": "更新",
+      "retire": "削除"
+    },
+    "was": "以前: {{text}}",
+    "because": "「{{words}}」から",
+    "openChat": "チャットを開く",
+    "undo": "元に戻す",
+    "undone": "元に戻しました"
   }
 }
