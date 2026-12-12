@@ -658,6 +658,10 @@
           "text": "To bring your chats from ChatGPT, Claude, or Open WebUI, ask that app for an export of your data, then choose the file under Settings › History › Import chats from another assistant: ChatGPT's or Claude's .zip, or Open WebUI's .json. Toskar reads it on this computer and lists the chats it found, newest first, with their dates. Tick the ones you want and choose Import. They're saved as your own chats, with their dates, and you can carry on any of them with a model here. Remove imported chats deletes them all in one step and leaves your other chats alone."
         },
         {
+          "type": "paragraph",
+          "text": "To keep everything safe, an Admin sets up Settings › History › Backup: a folder, a schedule (every day or every week), how many backups to keep, and a passphrase. Each backup holds chats, projects, memories, people, automations, settings and saved keys in one file, encrypted with the passphrase. Models are left out, since they can be downloaded again. Choose a folder on another drive, or one your cloud drive syncs, so a dead disk doesn't take the backups with it. Toskar sends a notification when a backup fails or none has worked for a week. To restore, on this computer or a new one, quit Toskar and run toskarctl restore with the backup file. It checks the whole backup first and moves what it replaces into a pre-restore folder, so nothing is lost."
+        },
+        {
           "type": "heading",
           "text": "Give a chat a folder to work in"
         },

@@ -87,6 +87,10 @@ func main() {
 		dir, _ := os.Getwd()
 		home, _ := os.UserHomeDir()
 		exit(connectCommand(os.Args[2:], newDaemon(), os.Stdout, dir, home))
+	case "backup":
+		exit(backupCommand(os.Args[2:], newDaemon(), os.Stdout, time.Hour))
+	case "restore":
+		exit(restoreCommand(os.Args[2:], newDaemon(), restoreIO{in: os.Stdin, out: os.Stdout, prompt: os.Stderr, terminal: term.IsTerminal(int(os.Stdin.Fd())), readPass: readBackupPassphrase}, time.Now()))
 	case "completion":
 		if err := completionCommand(os.Args[2:], os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)

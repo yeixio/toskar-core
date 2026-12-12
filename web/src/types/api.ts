@@ -3356,6 +3356,36 @@ export interface ChatImportResult {
   messages: number
 }
 
+export type BackupSchedule = 'off' | 'daily' | 'weekly'
+
+export interface BackupFile {
+  name: string
+  path: string
+  size: number
+  created_at: string
+}
+
+export interface BackupStatus {
+  folder: string
+  default_folder: string
+  schedule: BackupSchedule
+  keep: number
+  has_passphrase: boolean
+  running: boolean
+  last_success_at?: string
+  last_error?: string
+  last_error_at?: string
+  next_at?: string
+  backups: BackupFile[]
+}
+
+export interface BackupInput {
+  folder: string
+  schedule: BackupSchedule
+  keep: number
+  passphrase?: string
+}
+
 export interface ChatImports {
   imported: number
   removed?: number

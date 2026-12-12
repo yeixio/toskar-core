@@ -6,7 +6,7 @@ _toskarctl() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "version about paths ask chat projects connect models automations mcp join join-token network leave people completion help" -- "$cur"))
+    COMPREPLY=($(compgen -W "version about paths ask chat projects connect models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
     return
   fi
 
@@ -30,6 +30,22 @@ _toskarctl() {
         COMPREPLY=($(compgen -f -- "$cur"))
       elif [[ "$prev" == --swarm ]]; then
         COMPREPLY=($(compgen -W "split race" -- "$cur"))
+      fi
+      ;;
+    backup)
+      if [[ ${COMP_CWORD} -eq 2 && "$cur" != -* ]]; then
+        COMPREPLY=($(compgen -W "list now" -- "$cur"))
+      elif [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--output" -- "$cur"))
+      fi
+      ;;
+    restore)
+      if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--data-dir" -- "$cur"))
+      elif [[ "$prev" == --data-dir ]]; then
+        COMPREPLY=($(compgen -d -- "$cur"))
+      else
+        COMPREPLY=($(compgen -f -- "$cur"))
       fi
       ;;
     projects)

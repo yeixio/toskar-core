@@ -696,5 +696,27 @@
         "what": "Teach an AI your own material, on this computer or a paired one."
       }
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Chats, projects, memories, people, automations, settings and saved keys, encrypted with your passphrase. Models are left out: they can be downloaded again.",
+    "folder": "Folder",
+    "folderHint": "Choose a folder on another drive, or one your cloud drive syncs, so a dead disk doesn't take the backups with it. Empty uses the folder shown.",
+    "schedule": "Schedule",
+    "off": "Off",
+    "daily": "Every day",
+    "weekly": "Every week",
+    "keep": "Keep",
+    "passphrase": "Passphrase",
+    "passphraseSet": "A passphrase is set. Type a new one to change it.",
+    "passphraseHint": "At least 8 characters. Toskar can't open a backup without it, so keep it somewhere safe.",
+    "save": "Save",
+    "now": "Back up now",
+    "running": "Backing up…",
+    "saved": "Saved.",
+    "failed": "The backup on {{date}} failed: {{error}}",
+    "last": "Last backup: {{date}}, {{size}}. Backups in the folder: {{total}}.",
+    "none": "No backups yet.",
+    "restore": "To restore, stop Toskar and run toskarctl restore with the backup file, on this computer or a new one."
   }
 }

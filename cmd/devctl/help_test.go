@@ -82,7 +82,7 @@ func TestCompletionsOfferEveryCommand(t *testing.T) {
 func TestHelpShape(t *testing.T) {
 	// These change the network or need something from another computer, so
 	// they can't show an example that runs anywhere.
-	noExamples := []string{"join", "leave"}
+	noExamples := []string{"join", "leave", "restore"}
 	check := func(path string, e helpEntry) {
 		t.Helper()
 		if e.summary == "" || e.about == "" || len(e.usage) == 0 {

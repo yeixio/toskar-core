@@ -696,5 +696,27 @@
         "what": "Bring einer KI dein eigenes Material bei, auf diesem oder einem gekoppelten Computer."
       }
     }
+  },
+  "backup": {
+    "title": "Sicherung",
+    "hint": "Chats, Projekte, Erinnerungen, Personen, Automatisierungen, Einstellungen und gespeicherte Schlüssel, verschlüsselt mit deiner Passphrase. Modelle bleiben außen vor: Sie lassen sich erneut herunterladen.",
+    "folder": "Ordner",
+    "folderHint": "Wähle einen Ordner auf einem anderen Laufwerk oder einen, den dein Cloud-Speicher synchronisiert, damit eine defekte Festplatte die Sicherungen nicht mitnimmt. Leer verwendet den angezeigten Ordner.",
+    "schedule": "Zeitplan",
+    "off": "Aus",
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "keep": "Behalten",
+    "passphrase": "Passphrase",
+    "passphraseSet": "Eine Passphrase ist gesetzt. Gib eine neue ein, um sie zu ändern.",
+    "passphraseHint": "Mindestens 8 Zeichen. Ohne sie kann Toskar keine Sicherung öffnen, bewahre sie also sicher auf.",
+    "save": "Speichern",
+    "now": "Jetzt sichern",
+    "running": "Wird gesichert…",
+    "saved": "Gespeichert.",
+    "failed": "Die Sicherung am {{date}} ist fehlgeschlagen: {{error}}",
+    "last": "Letzte Sicherung: {{date}}, {{size}}. Sicherungen im Ordner: {{total}}.",
+    "none": "Noch keine Sicherungen.",
+    "restore": "Zum Wiederherstellen Toskar beenden und toskarctl restore mit der Sicherungsdatei ausführen, auf diesem oder einem neuen Computer."
   }
 }

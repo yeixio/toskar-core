@@ -1022,6 +1022,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindNetwork(a)
 	a.API.BindExternal(a)
 	a.API.BindComfyUI(a)
+	a.API.BindBackups(a)
 	a.API.BindRuns(a.RunLog)
 	a.API.BindCapabilities(a)
 	a.API.BindCaches(a)
@@ -1438,6 +1439,7 @@ func (a *App) Start(ctx context.Context) error {
 	a.watchCapabilities(ctx)
 	a.keepRunRecordsTidy(ctx)
 	a.upgradeRuntimeBuilds(ctx)
+	a.keepBackingUp(ctx)
 	_ = a.syncInternalBind()
 	// A mistake in the trusted proxies stops the start rather than letting
 	// people in another way (#206).

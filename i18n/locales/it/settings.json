@@ -712,5 +712,27 @@
         "what": "Insegna a un'IA il tuo materiale, su questo computer o su uno associato."
       }
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "hint": "Chat, progetti, ricordi, persone, automazioni, impostazioni e chiavi salvate, cifrati con la tua passphrase. I modelli sono esclusi: si possono riscaricare.",
+    "folder": "Cartella",
+    "folderHint": "Scegli una cartella su un altro disco, o una sincronizzata dal tuo cloud, così un disco guasto non si porta via i backup. Vuoto usa la cartella indicata.",
+    "schedule": "Pianificazione",
+    "off": "Disattivata",
+    "daily": "Ogni giorno",
+    "weekly": "Ogni settimana",
+    "keep": "Conserva",
+    "passphrase": "Passphrase",
+    "passphraseSet": "Una passphrase è impostata. Scrivine una nuova per cambiarla.",
+    "passphraseHint": "Almeno 8 caratteri. Toskar non può aprire un backup senza, quindi conservala in un posto sicuro.",
+    "save": "Salva",
+    "now": "Esegui backup ora",
+    "running": "Backup in corso…",
+    "saved": "Salvato.",
+    "failed": "Il backup del {{date}} non è riuscito: {{error}}",
+    "last": "Ultimo backup: {{date}}, {{size}}. Backup nella cartella: {{total}}.",
+    "none": "Ancora nessun backup.",
+    "restore": "Per ripristinare, chiudi Toskar ed esegui toskarctl restore con il file di backup, su questo computer o su uno nuovo."
   }
 }

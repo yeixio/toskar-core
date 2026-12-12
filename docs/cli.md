@@ -39,6 +39,8 @@ How it is started depends on how it was installed:
 | `toskarctl ask [flags] [prompt]` | Send one prompt and print the answer, for scripts and CI jobs (below) |
 | `toskarctl chat [flags] [message]` | Chat in the terminal, in the same chats as the apps (below) |
 | `toskarctl projects [--output json]` | Your projects, most recently used first, with each one's id and how many chats are in it. `chat --project` chats in one (below) |
+| `toskarctl backup [list\|now] [--output json]` | The backup folder, schedule and backups; `now` makes one and waits for it. Admin role |
+| `toskarctl restore <file> [--data-dir dir]` | Put a backup back while Toskar is stopped; what it replaces is moved to a `pre-restore-…` folder. The passphrase is asked for, or read from `TOSKAR_BACKUP_PASSPHRASE` |
 | `toskarctl connect <agent> [--model id] [--swarm profile] [--write]` | Print, or write, the settings for a coding agent to use a model on Toskar, and with `--swarm`, its subagents a swarm (below) |
 | `toskarctl models list [--installed] [--json]` | The models, smallest first, with download size, fit on this computer, and whether each is installed |
 | `toskarctl models install <id> [--node <id>]` | Download a model and wait until it's installed, printing its progress every tenth of the way |

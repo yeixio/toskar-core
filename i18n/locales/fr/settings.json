@@ -712,5 +712,27 @@
         "what": "Apprenez votre propre contenu à une IA, sur cet ordinateur ou un ordinateur associé."
       }
     }
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "hint": "Discussions, projets, souvenirs, personnes, automatisations, réglages et clés enregistrées, chiffrés avec votre phrase secrète. Les modèles sont exclus : ils peuvent être retéléchargés.",
+    "folder": "Dossier",
+    "folderHint": "Choisissez un dossier sur un autre disque, ou un dossier synchronisé par votre cloud, pour qu'un disque en panne n'emporte pas les sauvegardes. Vide utilise le dossier indiqué.",
+    "schedule": "Fréquence",
+    "off": "Désactivée",
+    "daily": "Chaque jour",
+    "weekly": "Chaque semaine",
+    "keep": "Conserver",
+    "passphrase": "Phrase secrète",
+    "passphraseSet": "Une phrase secrète est définie. Saisissez-en une nouvelle pour la changer.",
+    "passphraseHint": "Au moins 8 caractères. Toskar ne peut pas ouvrir une sauvegarde sans elle : gardez-la en lieu sûr.",
+    "save": "Enregistrer",
+    "now": "Sauvegarder maintenant",
+    "running": "Sauvegarde en cours…",
+    "saved": "Enregistré.",
+    "failed": "La sauvegarde du {{date}} a échoué : {{error}}",
+    "last": "Dernière sauvegarde : {{date}}, {{size}}. Sauvegardes dans le dossier : {{total}}.",
+    "none": "Aucune sauvegarde pour l'instant.",
+    "restore": "Pour restaurer, arrêtez Toskar et lancez toskarctl restore avec le fichier de sauvegarde, sur cet ordinateur ou un nouveau."
   }
 }
