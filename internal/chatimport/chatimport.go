@@ -171,7 +171,7 @@ func chatGPT(raw json.RawMessage) (Chat, error) {
 		} `json:"mapping"`
 	}
 	if err := json.Unmarshal(raw, &c); err != nil {
-		return Chat{}, fmt.Errorf("ChatGPT chat: %w", err)
+		return Chat{}, fmt.Errorf("read a chat from ChatGPT: %w", err)
 	}
 	// The chat as it was last shown: from the current node back to the root.
 	var path []string
@@ -218,7 +218,7 @@ func claude(raw json.RawMessage) (Chat, error) {
 		} `json:"chat_messages"`
 	}
 	if err := json.Unmarshal(raw, &c); err != nil {
-		return Chat{}, fmt.Errorf("Claude chat: %w", err)
+		return Chat{}, fmt.Errorf("read a chat from Claude: %w", err)
 	}
 	chat := Chat{Title: c.Name, CreatedAt: c.CreatedAt.UTC(), UpdatedAt: c.UpdatedAt.UTC()}
 	for _, m := range c.Messages {
@@ -256,7 +256,7 @@ func openWebUI(raw json.RawMessage) (Chat, error) {
 		} `json:"chat"`
 	}
 	if err := json.Unmarshal(raw, &c); err != nil {
-		return Chat{}, fmt.Errorf("Open WebUI chat: %w", err)
+		return Chat{}, fmt.Errorf("read a chat from Open WebUI: %w", err)
 	}
 	chat := Chat{Title: cmpOr(c.Title, c.Chat.Title), CreatedAt: unix(c.CreatedAt), UpdatedAt: unix(c.UpdatedAt)}
 	for _, m := range c.Chat.Messages {
