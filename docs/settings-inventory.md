@@ -89,6 +89,7 @@ Columns:
 | Your data stays private | Settings › Privacy | Privacy & security | Application | Basic | none | none (information) |
 | What left this computer | Settings › Privacy | Privacy & security | Application | Basic | none | none (record) |
 | Chat cleanup (delete old chats) | Settings › Privacy › History | Chats & history | Application | Basic | Keep | Data, destructive |
+| Export all chats (JSON download) | Settings › History | Chats & history | Account | Basic | none | Data |
 | Backup (folder, schedule, keep, passphrase; `backup_*` settings, passphrase in the secrets folder) | Settings › History › Backup | Chats & history | Application | Administrative | Off, keep 7, data folder's backups | Data, Security |
 | Folders (data, models, runtimes, logs) | Settings › Storage › Folders | Models & AI (data and models), Advanced (runtimes, logs) | Application | Advanced | Platform default | none (information) |
 | Version, build, source | Settings › About | About | Application | Basic | none | none |

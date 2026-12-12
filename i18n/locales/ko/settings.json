@@ -244,6 +244,12 @@
       "removed_one": "가져온 채팅 {{count}}개를 삭제했습니다.",
       "removed_other": "가져온 채팅 {{count}}개를 삭제했습니다.",
       "cancel": "취소"
+    },
+    "exportAll": {
+      "title": "모든 채팅 내보내기",
+      "hint": "내 모든 채팅을 메시지와 함께 JSON 파일 하나로 내려받습니다.",
+      "running": "내보내는 중…",
+      "done": "채팅 {{total}}개를 내보냈습니다."
     }
   },
   "ratings": {

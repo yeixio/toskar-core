@@ -265,6 +265,12 @@
       "removed_other": "Se quitaron {{count}} chats importados.",
       "removed_many": "Se quitaron {{count}} chats importados.",
       "cancel": "Cancelar"
+    },
+    "exportAll": {
+      "title": "Exportar todos los chats",
+      "hint": "Descarga todos tus chats, con sus mensajes, en un solo archivo JSON.",
+      "running": "Exportando…",
+      "done": "Se exportaron {{total}} chats."
     }
   },
   "ratings": {

@@ -244,6 +244,12 @@
       "removed_one": "已删除 {{count}} 个已导入的聊天。",
       "removed_other": "已删除 {{count}} 个已导入的聊天。",
       "cancel": "取消"
+    },
+    "exportAll": {
+      "title": "导出所有聊天",
+      "hint": "把你的所有聊天及其消息下载为一个 JSON 文件。",
+      "running": "正在导出…",
+      "done": "已导出 {{total}} 个聊天。"
     }
   },
   "ratings": {

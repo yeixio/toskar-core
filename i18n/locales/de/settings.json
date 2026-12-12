@@ -251,6 +251,12 @@
       "removed_one": "{{count}} importierter Chat entfernt.",
       "removed_other": "{{count}} importierte Chats entfernt.",
       "cancel": "Abbrechen"
+    },
+    "exportAll": {
+      "title": "Alle Chats exportieren",
+      "hint": "Lädt alle deine Chats mit ihren Nachrichten als eine JSON-Datei herunter.",
+      "running": "Wird exportiert…",
+      "done": "{{total}} Chats exportiert."
     }
   },
   "ratings": {

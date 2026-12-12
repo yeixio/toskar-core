@@ -370,7 +370,11 @@
     "newProject": "新建项目",
     "openProject": "打开{{name}}",
     "projectEmpty": "还没有聊天",
-    "moveToProject": "移到项目…"
+    "moveToProject": "移到项目…",
+    "inMessages": "消息中",
+    "exportMarkdown": "导出为 Markdown",
+    "exportJSON": "导出为 JSON",
+    "exportYou": "你"
   },
   "errors": {
     "tryAgain": "重试",

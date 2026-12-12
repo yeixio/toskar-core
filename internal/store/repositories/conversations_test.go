@@ -171,3 +171,36 @@ func TestImportChatKeepsDatesAndRemovesInOneStep(t *testing.T) {
 		t.Errorf("own chats stay: %+v", list)
 	}
 }
+
+func TestSearchFindsChatsByWhatWasSaid(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	repo := repositories.NewConversationRepo(db.SQL)
+	ctx := context.Background()
+
+	trip, _ := repo.Create(ctx, "Trip", "", "")
+	_, _ = repo.AddMessage(ctx, trip.ID, "user", "Plan a three-day trip to Juneau in June")
+	_, _ = repo.AddMessage(ctx, trip.ID, "assistant", "Day one: the Mendenhall Glacier. Day two: whale watching near Juneau.")
+	other, _ := repo.Create(ctx, "Bread", "", "")
+	_, _ = repo.AddMessage(ctx, other.ID, "user", "How long does sourdough take to rise? 100% hydration")
+
+	got, err := repo.Search(ctx, "juneau", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].ConversationID != trip.ID || got[0].Title != "Trip" {
+		t.Fatalf("one chat, once: %+v", got)
+	}
+	if got[0].Role != "assistant" {
+		t.Fatalf("the newest matching message: %+v", got[0])
+	}
+	if got, _ := repo.Search(ctx, "100%", 10); len(got) != 1 || got[0].ConversationID != other.ID {
+		t.Fatalf("a literal %%: %+v", got)
+	}
+	if got, _ := repo.Search(ctx, "10_%", 10); len(got) != 0 {
+		t.Fatalf("_ is not a wildcard: %+v", got)
+	}
+}

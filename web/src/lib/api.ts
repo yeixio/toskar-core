@@ -134,6 +134,7 @@ import type {
   ChatImportPreview,
   ChatImportResult,
   ChatImports,
+  ChatMatch,
   BackupStatus,
   BackupInput,
   ProLicense,
@@ -1261,6 +1262,8 @@ export const api = {
       body: JSON.stringify({ ids }),
       keepalive: opts?.keepalive,
     }),
+
+  searchConversations: (q: string) => request<ChatMatch[]>(`/api/v1/conversations/search?q=${encodeURIComponent(q)}`),
 
   getMessages: (conversationId: string) =>
     request<Message[]>(`/api/v1/conversations/${conversationId}/messages`),
