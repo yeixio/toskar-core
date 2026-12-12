@@ -81,6 +81,10 @@
     "thorough": {
       "label": "Approfondi",
       "hint": "Lit plus de pages, utilise le plus grand modèle qui tient en mémoire et vérifie les chiffres deux fois."
+    },
+    "research": {
+      "label": "Recherche",
+      "hint": "Découpe la question en plusieurs, cherche et lit de nombreuses pages pour chacune, puis rédige un rapport avec des sources numérotées. Prend quelques minutes."
     }
   },
   "thinking": {

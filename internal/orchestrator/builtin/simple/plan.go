@@ -27,9 +27,34 @@ const workerInstructions = "You are working on one part of a larger request. Wri
 	"the facts, numbers, names, and links that matter, from the reference material when there is some. " +
 	"Do not answer the whole request, and do not write an introduction or a conclusion."
 
+// citeInstructions is added to a part's instructions in deep research.
+const citeInstructions = " After each fact, put the link of the page it came from in parentheses. Leave out facts no page in the reference material gives."
+
+// researchGuidance is how deep research writes its answer (#1358).
+const researchGuidance = "This is deep research: Toskar split the request into questions and looked each one up; the notes, with the link each fact came from, are in the reference material. " +
+	"Write a report: a short summary first, then a section with a heading for each main finding. " +
+	"Cite sources inline as numbers in square brackets, such as [1], numbering each distinct link once in order of first use, and end with a Sources list giving each number, the page title and the full link. " +
+	"Use only facts from the notes. Where only one source supports a claim, or sources disagree, say so with (not confirmed) or by naming the disagreement. " +
+	"Do not mention the notes or the questions."
+
+// researchNoWebGuidance is added when the web isn't allowed.
+const researchNoWebGuidance = " Web search is off for this profile, so the research used only the person's files and knowledge: say so in one line at the start."
+
+// researchPlanPrompt asks the planner for research questions.
+func researchPlanPrompt(prompt string) string {
+	return "Split this into the questions a researcher would answer to cover it well, each one searchable on its own, and set needs_web to true.\n\n" + prompt
+}
+
 const planGuidance = "Toskar worked through this request in parts; the notes from each part are in the reference material. " +
 	"Use them to answer the whole request in one reply, and compare or combine them where the request asks. " +
 	"Do not mention the notes or the parts."
+
+func workerFor(plan huginn.Plan) string {
+	if plan.Cite {
+		return workerInstructions + citeInstructions
+	}
+	return workerInstructions
+}
 
 // runPlan works through a request with several parts (spec §22–23). Web
 // lookups for independent parts run at the same time. With worker slots
@@ -95,7 +120,7 @@ func runPlan(ctx context.Context, env pluginapi.ExecutionEnvironment, ch chan<- 
 			ref = joinReference(ref, "Notes from earlier parts:\n"+earlier)
 		}
 		ask := []pluginapi.ChatMessage{
-			{Role: "system", Content: workerInstructions},
+			{Role: "system", Content: workerFor(plan)},
 			{Role: "user", Content: withReference("The whole request: "+prompt+"\n\nYour part: "+step, ref)},
 		}
 		content, metrics, err := generateText(ctx, env, roles[i], ask)

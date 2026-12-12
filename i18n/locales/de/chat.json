@@ -81,6 +81,10 @@
     "thorough": {
       "label": "Gründlich",
       "hint": "Liest mehr Seiten, nutzt das größte passende Modell und prüft Zahlen zweimal."
+    },
+    "research": {
+      "label": "Recherche",
+      "hint": "Teilt die Frage in mehrere auf, sucht und liest zu jeder viele Seiten und schreibt einen Bericht mit nummerierten Quellen. Dauert ein paar Minuten."
     }
   },
   "thinking": {

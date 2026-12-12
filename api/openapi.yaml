@@ -4968,7 +4968,7 @@ paths:
                   description: "A model id, auto, or sai:<slug>"
                 effort:
                   type: string
-                  enum: [auto, fast, balanced, thorough]
+                  enum: [auto, fast, balanced, thorough, research]
                 temperature:
                   type: number
                   minimum: 0
@@ -9103,7 +9103,7 @@ components:
             type: string
         effort:
           type: string
-          enum: [auto, fast, balanced, thorough]
+          enum: [auto, fast, balanced, thorough, research]
         placement:
           type: string
           enum: [local, automatic]

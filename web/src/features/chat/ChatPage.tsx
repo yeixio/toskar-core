@@ -85,11 +85,11 @@ type TeamStep = {
 type RunMode = 'automatic' | 'local'
 
 /** How much work a message gets (spec §15). Auto lets Yggdrasil decide. */
-type Effort = 'auto' | 'fast' | 'balanced' | 'thorough'
+type Effort = 'auto' | 'fast' | 'balanced' | 'thorough' | 'research'
 const EFFORT_KEY = 'toskar.chat.effort'
 moveStored('ygg.chat.effort', EFFORT_KEY)
 // The efforts, in order; their names and hints are chat:effort.<id> in the catalog.
-const EFFORTS: Effort[] = ['auto', 'fast', 'balanced', 'thorough']
+const EFFORTS: Effort[] = ['auto', 'fast', 'balanced', 'thorough', 'research']
 
 const THINKING_KEY = 'toskar.chat.thinking'
 // A model that answers first (#593) starts with thinking off, and its
