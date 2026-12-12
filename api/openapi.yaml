@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.143"
+  version: "1.144"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2807,6 +2807,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UpdateStatus"
+  /api/v1/dependencies:
+    get:
+      summary: The programs Toskar installs for features, and how each is kept up to date (#1564)
+      operationId: getDependencies
+      tags: [Settings]
+      description: llama.cpp, stable-diffusion.cpp, Kitten TTS, and reolink-cli, each with its installed version, how it updates (automatic, with_toskar, or bundled), its state, and when Toskar last checked and updated it while running. automatic_updates is the `dependency_updates` setting; forced_off says TOSKAR_RUNTIME_UPDATES=off turns updates off. Admins only (contract 1.144).
+      responses:
+        "200":
+          description: The dependencies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependencies"
+  /api/v1/dependencies/{id}/update:
+    post:
+      summary: Update one dependency now (#1564)
+      operationId: updateDependency
+      tags: [Settings]
+      description: Starts installing a newer release of llama.cpp, or the reolink-cli this Toskar was built with, and returns at once with the dependency in state updating; GET /api/v1/dependencies shows how it went. Admins only (contract 1.144).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: The dependency, updating
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependency"
+        "404":
+          description: DEPENDENCY_UNKNOWN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: DEPENDENCY_NOT_UPDATABLE, for one a Toskar update brings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/news:
     get:
       summary: The AI news from toskar.ai
@@ -12176,6 +12220,32 @@ components:
         name: {type: string}
         description: {type: string}
         content: {type: string}
+    Dependency:
+      type: object
+      description: A program Toskar installs for a feature (#1564, contract 1.144).
+      required: [id, name, installed, updates, state, can_update]
+      properties:
+        id: {type: string, description: 'llamacpp, sdcpp, kitten, or reolink-cli.'}
+        name: {type: string}
+        installed: {type: boolean}
+        version: {type: string}
+        wanted: {type: string, description: The version this Toskar installs, when it's pinned.}
+        updates: {type: string, enum: [automatic, with_toskar, bundled]}
+        state: {type: string, enum: [current, update_ready, updating, not_installed, failed]}
+        can_update: {type: boolean}
+        checked_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        problem: {type: string}
+    Dependencies:
+      type: object
+      required: [automatic_updates, dependencies]
+      properties:
+        automatic_updates: {type: boolean}
+        forced_off: {type: boolean}
+        dependencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Dependency"
     UpdateStatus:
       type: object
       description: 'What the app shows: whether a newer version is out.'

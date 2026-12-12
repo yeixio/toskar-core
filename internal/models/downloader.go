@@ -11,8 +11,12 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"sync"
 	"time"
 
@@ -128,7 +132,34 @@ func (d *Downloader) Download(ctx context.Context, entry CatalogEntry) error {
 		}
 		done += n
 	}
-	if !installed {
+	if !installed && len(entry.Parts) > 0 {
+		// A split model (#1529): the later parts first, then the first,
+		// so the model counts as installed only once every part is there.
+		dir, tmp := d.storage.SplitDir(entry.ID), d.storage.SplitTempDir(entry.ID)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return d.fail(ctx, entry.ID, downloadID, err)
+		}
+		var total uint64
+		for _, part := range entry.Parts {
+			name := partName(part.URL)
+			_, n, err := d.fetchAny(ctx, dctx, entry.ID, part.URL, part.SHA256, filepath.Join(tmp, name+".part"), filepath.Join(dir, name), done, need)
+			if err != nil {
+				return d.fail(ctx, entry.ID, downloadID, err)
+			}
+			done += n
+			total += n
+		}
+		finalPath = filepath.Join(dir, partName(entry.Source.URL))
+		sum, n, err := d.fetchAny(ctx, dctx, entry.ID, entry.Source.URL, entry.Source.SHA256,
+			filepath.Join(tmp, partName(entry.Source.URL)+".part"), finalPath, done, need)
+		if err != nil {
+			return d.fail(ctx, entry.ID, downloadID, err)
+		}
+		_ = os.RemoveAll(tmp)
+		if err := d.storage.MarkInstalled(ctx, entry.ID, finalPath, sum, total+n); err != nil {
+			return err
+		}
+	} else if !installed {
 		finalPath = d.storage.ModelPath(entry.ID)
 		sum, n, err := d.fetchAny(ctx, dctx, entry.ID, entry.Source.URL, entry.Source.SHA256,
 			d.storage.TempPath(entry.ID), finalPath, done, need)
@@ -336,4 +367,41 @@ func (d *Downloader) fail(ctx context.Context, modelID, downloadID string, err e
 		"error_details": failure.Details,
 	}))
 	return err
+}
+
+// partName is a split model's part's file name, from its address, as
+// llama.cpp expects it beside the first (name-00002-of-00003.gguf).
+func partName(rawURL string) string {
+	if u, err := url.Parse(rawURL); err == nil {
+		rawURL = u.Path
+	}
+	return path.Base(rawURL)
+}
+
+var splitFirst = regexp.MustCompile(`^(.*)-00001-of-(\d{5})\.gguf$`)
+
+// SplitParts are the addresses of the parts after the first of a model
+// split into files, from the first's address (name-00001-of-00003.gguf),
+// or nil when it isn't the first part of a split model (#1529).
+func SplitParts(rawURL string) []string {
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return nil
+	}
+	m := splitFirst.FindStringSubmatch(u.Path)
+	if m == nil {
+		return nil
+	}
+	count, err := strconv.Atoi(m[2])
+	if err != nil || count < 2 || count > 999 {
+		return nil
+	}
+	var out []string
+	for i := 2; i <= count; i++ {
+		v := *u
+		v.Path = fmt.Sprintf("%s-%05d-of-%s.gguf", m[1], i, m[2])
+		v.RawPath = ""
+		out = append(out, v.String())
+	}
+	return out
 }

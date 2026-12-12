@@ -129,6 +129,8 @@ import type {
   GPUSetup,
   NewsView,
   UpdatesStatus,
+  Dependencies,
+  Dependency,
   ProLicense,
   APITLS,
   Principal,
@@ -847,6 +849,9 @@ export const api = {
 
   getVersion: () => request<VersionResponse>('/api/v1/version'),
   getUpdates: () => request<UpdatesStatus>('/api/v1/updates'),
+  /** The programs Toskar installs and keeps up to date (#1564). Admins only. */
+  getDependencies: () => request<Dependencies>('/api/v1/dependencies'),
+  updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),
   getNews: () => request<NewsView>('/api/v1/news'),
   getLicense: () => request<ProLicense>('/api/v1/license'),
 

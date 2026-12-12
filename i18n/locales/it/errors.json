@@ -317,5 +317,7 @@
   "INVALID_AVATAR": "{{detail}}",
   "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
-  "TOO_LARGE": "{{detail}}"
+  "TOO_LARGE": "{{detail}}",
+  "DEPENDENCY_UNKNOWN": "Non esiste una dipendenza chiamata {{id}}.",
+  "DEPENDENCY_NOT_UPDATABLE": "Questo programma si aggiorna con Toskar, quindi non si può aggiornare da solo."
 }

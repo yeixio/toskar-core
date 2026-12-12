@@ -33,6 +33,17 @@ func (s *Storage) TempPath(modelID string) string {
 	return filepath.Join(s.modelsDir, ".partial", modelID+".gguf.part")
 }
 
+// SplitDir is the folder of a model split into parts (#1529), each part
+// under its own name, since llama.cpp finds the others by the first's.
+func (s *Storage) SplitDir(modelID string) string {
+	return filepath.Join(s.modelsDir, modelID+".split")
+}
+
+// SplitTempDir is where a split model's parts download.
+func (s *Storage) SplitTempDir(modelID string) string {
+	return filepath.Join(s.modelsDir, ".partial", modelID+".split")
+}
+
 // ProjectorPath is where a vision model's projector is kept, beside it.
 func (s *Storage) ProjectorPath(modelID string) string {
 	return filepath.Join(s.modelsDir, modelID+".mmproj.gguf")
@@ -160,6 +171,8 @@ func (s *Storage) DeleteInstalled(ctx context.Context, modelID string) error {
 	if path != "" && s.owns(path) {
 		_ = os.Remove(path)
 	}
+	// A split model's parts are in their own folder (#1529).
+	_ = os.RemoveAll(s.SplitDir(modelID))
 	_ = os.Remove(s.ProjectorPath(modelID))
 	_ = os.Remove(s.DraftPath(modelID))
 	_, err = s.db.ExecContext(ctx, `DELETE FROM installed_models WHERE model_id = ?`, modelID)

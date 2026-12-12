@@ -317,5 +317,7 @@
   "INVALID_AVATAR": "{{detail}}",
   "AVATAR_UPLOADS_OFF": "{{detail}}",
   "SAVE_FAILED": "{{detail}}",
-  "TOO_LARGE": "{{detail}}"
+  "TOO_LARGE": "{{detail}}",
+  "DEPENDENCY_UNKNOWN": "沒有名為 {{id}} 的相依項目。",
+  "DEPENDENCY_NOT_UPDATABLE": "此程式隨 Toskar 一起更新，無法單獨更新。"
 }
