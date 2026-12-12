@@ -319,5 +319,6 @@
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}",
   "DEPENDENCY_UNKNOWN": "{{id}} という依存関係はありません。",
-  "DEPENDENCY_NOT_UPDATABLE": "このプログラムは Toskar と一緒に更新されるため、単独では更新できません。"
+  "DEPENDENCY_NOT_UPDATABLE": "このプログラムは Toskar と一緒に更新されるため、単独では更新できません。",
+  "IMPORT_UNKNOWN_FORMAT": "これは ChatGPT、Claude、Open WebUI のチャットのエクスポートではありません。ChatGPT や Claude から届いた .zip、または Open WebUI からエクスポートした .json を選んでください。"
 }

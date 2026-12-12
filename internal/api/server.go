@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/yeixio/toskar-core/internal/offline"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -149,6 +150,12 @@ type Dependencies struct {
 	RecognizeUpload func(name string, data []byte) bool
 	// DeleteConversations deletes several of the caller's chats at once (#452).
 	DeleteConversations func(ctx context.Context, ids []string) (contracts.ConversationsDeleted, error)
+	// Chat imports (#1359): another assistant's export read on this
+	// computer, previewed, saved for the caller, counted, and removed.
+	PreviewChatImport   func(ctx context.Context, r io.ReaderAt, size int64) (contracts.ChatImportPreview, error)
+	ImportChats         func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error)
+	ChatImports         func(ctx context.Context) (contracts.ChatImports, error)
+	RemoveImportedChats func(ctx context.Context, source string) (contracts.ChatImports, error)
 	ListMessages        func(ctx context.Context, conversationID string) ([]contracts.Message, error)
 	// ShowVersion shows a version of its point in a chat and returns the
 	// chat as shown (#447).
@@ -543,6 +550,7 @@ func (s *Server) routes() {
 	s.voicePersonaRoutes(api)
 	s.featureRoutes(api)
 	s.dependencyRoutes(api)
+	s.chatImportRoutes(api)
 	s.imageRoutes(api)
 
 	s.mcpRootRoutes(s.router)

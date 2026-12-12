@@ -744,6 +744,8 @@ export interface Conversation {
   swarm_id?: string
   /** agent:N for an agent's chat; empty for the coordinator's or a chat in no swarm. */
   swarm_role?: string
+  /** chatgpt, claude, or openwebui for a chat imported from that assistant's export (#1359, contract 1.145). */
+  imported_from?: string
   created_at: string
   updated_at: string
 }
@@ -3339,4 +3341,22 @@ export interface Dependencies {
   /** TOSKAR_RUNTIME_UPDATES=off turns them off on this server. */
   forced_off?: boolean
   dependencies: Dependency[]
+}
+
+/** What a chat export holds, before anything is saved (#1359, contract 1.145). */
+export interface ChatImportPreview {
+  source: 'chatgpt' | 'claude' | 'openwebui' | string
+  chats: { index: number; title: string; messages: number; created_at: string; updated_at: string }[]
+  messages: number
+}
+
+export interface ChatImportResult {
+  source: string
+  imported: number
+  messages: number
+}
+
+export interface ChatImports {
+  imported: number
+  removed?: number
 }

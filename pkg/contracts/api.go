@@ -833,9 +833,12 @@ type Conversation struct {
 	SwarmID string `json:"swarm_id,omitempty"`
 	// SwarmRole is agent:N for an agent's chat, and empty for the
 	// coordinator's or a chat in no swarm.
-	SwarmRole string    `json:"swarm_role,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	SwarmRole string `json:"swarm_role,omitempty"`
+	// ImportedFrom is chatgpt, claude, or openwebui for a chat brought in
+	// from that assistant's export (#1359, contract 1.145), else empty.
+	ImportedFrom string    `json:"imported_from,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // Swarm is several agents working at once on one request, each in a chat of
@@ -1805,4 +1808,37 @@ type Dependencies struct {
 	// ForcedOff is true when TOSKAR_RUNTIME_UPDATES=off turns them off.
 	ForcedOff    bool         `json:"forced_off,omitempty"`
 	Dependencies []Dependency `json:"dependencies"`
+}
+
+// ChatImportPreview is what an export holds, before anything is saved
+// (#1359, contract 1.145): POST /api/v1/imports/chats?preview=true.
+type ChatImportPreview struct {
+	// Source is chatgpt, claude, or openwebui.
+	Source string `json:"source"`
+	// Chats are newest first; Index is what POST takes back in "chats".
+	Chats    []ChatImportItem `json:"chats"`
+	Messages int              `json:"messages"`
+}
+
+// ChatImportItem is one chat of an export.
+type ChatImportItem struct {
+	Index     int       `json:"index"`
+	Title     string    `json:"title"`
+	Messages  int       `json:"messages"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ChatImportResult is what an import saved.
+type ChatImportResult struct {
+	Source   string `json:"source"`
+	Imported int    `json:"imported"`
+	Messages int    `json:"messages"`
+}
+
+// ChatImports is how many of the person's chats were imported, for
+// Settings › Your data, and DELETE's answer: how many it removed.
+type ChatImports struct {
+	Imported int `json:"imported"`
+	Removed  int `json:"removed,omitempty"`
 }

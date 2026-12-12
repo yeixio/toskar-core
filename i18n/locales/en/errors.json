@@ -319,5 +319,6 @@
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}",
   "DEPENDENCY_UNKNOWN": "There's no dependency called {{id}}.",
-  "DEPENDENCY_NOT_UPDATABLE": "This program is updated with Toskar, so it can't be updated on its own."
+  "DEPENDENCY_NOT_UPDATABLE": "This program is updated with Toskar, so it can't be updated on its own.",
+  "IMPORT_UNKNOWN_FORMAT": "This isn't a ChatGPT, Claude, or Open WebUI chat export. Choose the .zip ChatGPT or Claude emailed you, or Open WebUI's exported .json."
 }

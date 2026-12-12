@@ -683,6 +683,10 @@ func New(opts Options) (*App, error) {
 		RecognizeUpload:     a.recognizeUpload,
 		DeleteConversation:  a.deleteConversation,
 		DeleteConversations: a.deleteConversations,
+		PreviewChatImport:   a.previewChatImport,
+		ImportChats:         a.importChats,
+		ChatImports:         a.chatImports,
+		RemoveImportedChats: a.removeImportedChats,
 		ListMessages: func(ctx context.Context, id string) ([]contracts.Message, error) {
 			return convRepo.ListMessages(ctx, id)
 		},

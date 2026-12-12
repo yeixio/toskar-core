@@ -319,5 +319,6 @@
   "SAVE_FAILED": "{{detail}}",
   "TOO_LARGE": "{{detail}}",
   "DEPENDENCY_UNKNOWN": "{{id}}(이)라는 종속 항목이 없습니다.",
-  "DEPENDENCY_NOT_UPDATABLE": "이 프로그램은 Toskar와 함께 업데이트되므로 따로 업데이트할 수 없습니다."
+  "DEPENDENCY_NOT_UPDATABLE": "이 프로그램은 Toskar와 함께 업데이트되므로 따로 업데이트할 수 없습니다.",
+  "IMPORT_UNKNOWN_FORMAT": "ChatGPT, Claude, Open WebUI의 채팅 내보내기가 아닙니다. ChatGPT나 Claude가 보내 준 .zip 또는 Open WebUI에서 내보낸 .json을 선택하세요."
 }

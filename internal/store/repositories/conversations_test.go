@@ -4,6 +4,7 @@ import (
 	"context"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/yeixio/toskar-core/internal/store"
 	"github.com/yeixio/toskar-core/internal/store/repositories"
@@ -130,5 +131,43 @@ func TestListMessagesKeepsInsertionOrder(t *testing.T) {
 	}
 	if got != "abcd" {
 		t.Fatalf("order %q, want abcd", got)
+	}
+}
+
+func TestImportChatKeepsDatesAndRemovesInOneStep(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	repo := repositories.NewConversationRepo(db.SQL)
+	created := time.Date(2025, 3, 1, 9, 0, 0, 0, time.UTC)
+	id, err := repo.ImportChat(ctx, "chatgpt", "Old chat", "", created, created.Add(time.Hour), []repositories.ImportedMessage{
+		{Role: "user", Content: "hi", CreatedAt: created},
+		{Role: "assistant", Content: "hello"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := repo.Get(ctx, id)
+	if err != nil || c.ImportedFrom != "chatgpt" || !c.CreatedAt.Equal(created) {
+		t.Fatalf("%+v %v", c, err)
+	}
+	msgs, err := repo.ListMessages(ctx, id)
+	if err != nil || len(msgs) != 2 || msgs[1].Content != "hello" || !msgs[1].CreatedAt.After(msgs[0].CreatedAt) {
+		t.Fatalf("%+v %v", msgs, err)
+	}
+	if _, err := repo.Create(ctx, "mine", "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := repo.ImportedCount(ctx); n != 1 {
+		t.Errorf("imported %d", n)
+	}
+	if n, err := repo.DeleteImported(ctx, ""); err != nil || n != 1 {
+		t.Fatalf("removed %d, %v", n, err)
+	}
+	if list, _ := repo.List(ctx); len(list) != 1 || list[0].Title != "mine" {
+		t.Errorf("own chats stay: %+v", list)
 	}
 }
