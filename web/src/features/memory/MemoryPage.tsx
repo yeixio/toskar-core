@@ -462,7 +462,7 @@ function LearnToggle() {
     onSuccess: (data) => queryClient.setQueryData(['memory', 'learning'], data),
   })
   if (!learning.data) return null
-  const on = learning.data.enabled
+  const on = learning.data.enabled === true
   return (
     <div className="flex items-center gap-2.5" title={t('learn.hint')}>
       <Toggle checked={on} disabled={set.isPending} label={t('learn.toggle')} onChange={() => set.mutate(!on)} />
