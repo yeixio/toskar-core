@@ -81,6 +81,10 @@
     "thorough": {
       "label": "Thorough",
       "hint": "Reads more pages, uses the largest model that fits, and checks figures twice."
+    },
+    "research": {
+      "label": "Research",
+      "hint": "Splits the question into several, searches and reads many pages for each, and writes a report with numbered sources. Takes a few minutes."
     }
   },
   "thinking": {

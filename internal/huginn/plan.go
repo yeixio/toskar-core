@@ -17,6 +17,9 @@ type Plan struct {
 	Parallel bool
 	// NeedsWeb is true when the steps should look things up.
 	NeedsWeb bool
+	// Cite has each part's notes keep the link of the page each fact came
+	// from, for a report with numbered sources (#1358).
+	Cite bool
 }
 
 // maxSteps caps a plan so a long list cannot run away.

@@ -153,6 +153,12 @@ func (o *Orchestrator) Run(
 			budget.Plan, budget.Verify = true, true
 			budget.Corrections = max(budget.Corrections, 1)
 		}
+		// Deep research (#1358) always asks the planner for the questions to
+		// look up, whatever the request looks like or the strategy says.
+		if budget.Research && !jsonOnly && !isAgent {
+			strat.alwaysPlan, escalate, budget.Plan = true, true, true
+			hasParts = false
+		}
 		// A message with pictures is answered by the model that sees them,
 		// in one reply: plan steps and checks would read only text (#191).
 		var images []string
@@ -280,7 +286,14 @@ func (o *Orchestrator) Run(
 			if limit == 0 {
 				limit = defaultTeamParts
 			}
-			if p, ok := askPlanner(ctx, env, ch, plannerRole(profile, role), task.Prompt, limit); ok && (len(p.Steps) > 1 || strat.team) {
+			ask := task.Prompt
+			if budget.Research {
+				ask = researchPlanPrompt(task.Prompt)
+			}
+			if p, ok := askPlanner(ctx, env, ch, plannerRole(profile, role), ask, limit); ok && (len(p.Steps) > 1 || strat.team || budget.Research) {
+				if budget.Research {
+					p.NeedsWeb, p.Cite = true, true
+				}
 				plan, hasParts = p, true
 			}
 		}
@@ -302,7 +315,14 @@ func (o *Orchestrator) Run(
 			}
 			if notes != "" {
 				reference = joinReference(reference, notes)
-				instructions += "\n" + planGuidance
+				switch {
+				case budget.Research && webAllowed(profile):
+					instructions += "\n" + researchGuidance
+				case budget.Research:
+					instructions += "\n" + researchGuidance + researchNoWebGuidance
+				default:
+					instructions += "\n" + planGuidance
+				}
 				if plan.NeedsWeb && webAllowed(profile) {
 					profile = withoutWeb(profile)
 					lookedUp = true

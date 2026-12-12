@@ -81,6 +81,10 @@
     "thorough": {
       "label": "Minucioso",
       "hint": "Lee más páginas, usa el modelo más grande que quepa y comprueba las cifras dos veces."
+    },
+    "research": {
+      "label": "Investigación",
+      "hint": "Divide la pregunta en varias, busca y lee muchas páginas para cada una y escribe un informe con fuentes numeradas. Tarda unos minutos."
     }
   },
   "thinking": {

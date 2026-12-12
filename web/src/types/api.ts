@@ -1247,7 +1247,7 @@ export interface ChatRequest {
   /** Artifact ids from uploadArtifact. */
   attachments?: string[]
   /** How much work the message gets: auto (default), fast, balanced, or thorough. */
-  effort?: 'auto' | 'fast' | 'balanced' | 'thorough'
+  effort?: 'auto' | 'fast' | 'balanced' | 'thorough' | 'research'
   /** off asks a reasoning model to answer without thinking first (#840); on asks one that answers first to think (#593); left out, it does as the model does. */
   thinking?: 'on' | 'off'
   /** The person's IANA time zone, for the date and time the answer uses; set by the api client. */

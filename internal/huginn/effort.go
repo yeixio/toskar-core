@@ -17,6 +17,10 @@ const (
 	EffortFast     Effort = "fast"
 	EffortBalanced Effort = "balanced"
 	EffortThorough Effort = "thorough"
+	// EffortResearch is deep research (#1358): the request is split into
+	// questions, each looked up on the web and in knowledge, reading
+	// several pages, and the answer is a report with numbered sources.
+	EffortResearch Effort = "research"
 )
 
 // Reasoning is how long a model that sets its own thinking's length should
@@ -28,7 +32,7 @@ func (e Effort) Reasoning() string {
 		return "low"
 	case EffortBalanced:
 		return "medium"
-	case EffortThorough:
+	case EffortThorough, EffortResearch:
 		return "high"
 	}
 	return ""
@@ -43,6 +47,8 @@ func ParseEffort(s string) Effort {
 		return EffortBalanced
 	case EffortThorough:
 		return EffortThorough
+	case EffortResearch:
+		return EffortResearch
 	default:
 		return EffortAuto
 	}
@@ -76,6 +82,9 @@ type Budget struct {
 	// Sequential works through a plan's parts one at a time, even ones
 	// that could be looked up side by side.
 	Sequential bool
+	// Research always splits the request into questions and writes the
+	// answer as a cited report (#1358).
+	Research bool
 }
 
 // With applies a profile's orchestration controls (§40) on top of the
@@ -100,7 +109,9 @@ func (b Budget) With(o contracts.OrchestrationPolicy) Budget {
 	if o.MaxToolCalls > 0 {
 		b.MaxToolCalls = o.MaxToolCalls
 	}
-	b.MaxWorkers = o.MaxWorkers
+	if o.MaxWorkers > 0 || !b.Research {
+		b.MaxWorkers = o.MaxWorkers
+	}
 	b.Sequential = o.Parallel == "off"
 	return b
 }
@@ -109,7 +120,12 @@ var budgets = map[Effort]Budget{
 	EffortFast:     {Effort: EffortFast, Plan: false, Pages: 0, Corrections: 0, MaxToolCalls: 3, Verify: true},
 	EffortBalanced: {Effort: EffortBalanced, Plan: true, Pages: 1, Corrections: 1, MaxToolCalls: 10, Verify: true},
 	EffortThorough: {Effort: EffortThorough, Plan: true, Pages: 2, Corrections: 2, MaxToolCalls: 16, Verify: true},
+	EffortResearch: {Effort: EffortResearch, Plan: true, Pages: 3, Corrections: 1, MaxToolCalls: 40, Verify: true, MaxWorkers: researchQuestions, Research: true},
 }
+
+// researchQuestions is how many questions deep research splits a request
+// into.
+const researchQuestions = 6
 
 // BudgetFor resolves an effort for a kind of request. Auto keeps a quick
 // question fast, gives a request that needs a detailed answer the thorough
