@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/models/hfclient"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -35,11 +36,41 @@ func (a *App) modelStore(ctx context.Context) (contracts.ModelStore, error) {
 		}
 		*into, live = list, true
 	}
-	wg.Add(3)
+	// The daily store (#1529): known makers' new releases, and the listings
+	// as they were this morning for any Hugging Face doesn't answer now.
+	var daily hfclient.DailyStore
+	dailyRead := false
+	wg.Add(4)
 	go read(&listings.Trending, "trendingScore", "")
 	go read(&listings.Liked, "likes", "")
 	go read(&listings.Code, "likes", "code")
+	go func() {
+		defer wg.Done()
+		got, fresh, err := a.HF.Daily(ctx, "")
+		if err != nil {
+			a.Logger.Warn("daily model store", "error", err)
+			return
+		}
+		if fresh && a.Egress != nil {
+			a.Egress.Add(context.WithoutCancel(ctx), egress.Models, "raw.githubusercontent.com", "the daily model store listing (toskar-model-data)")
+		}
+		daily, dailyRead = got, true
+	}()
 	wg.Wait()
+	if dailyRead {
+		listings.New = daily.New
+		for _, l := range []struct {
+			into *[]contracts.StoreModel
+			kept []contracts.StoreModel
+		}{
+			{&listings.Trending, daily.Trending}, {&listings.Liked, daily.Liked}, {&listings.Code, daily.Code},
+		} {
+			if len(*l.into) == 0 {
+				*l.into = l.kept
+			}
+		}
+		live = live || len(daily.Trending) > 0
+	}
 
 	hw, err := a.detectHardware(ctx)
 	if err != nil {
