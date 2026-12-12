@@ -36,12 +36,16 @@ type CatalogEntry struct {
 	Projector *ModelFile `json:"projector,omitempty"`
 	// Draft is a small model of the same family, downloaded with it, that
 	// guesses ahead for it to check: the same answers, faster (#835).
-	Draft            *ModelFile `json:"draft,omitempty"`
-	Purpose          []string   `json:"purpose,omitempty"`
-	Tags             []string   `json:"tags,omitempty"`
-	Runtime          []string   `json:"runtime,omitempty"`
-	RecommendedRoles []string   `json:"recommended_roles,omitempty"`
-	Dynamic          bool       `json:"dynamic,omitempty"`
+	Draft *ModelFile `json:"draft,omitempty"`
+	// Parts are a model split into several files (-00001-of-00003.gguf),
+	// after the first, which is Source (#1529). They're downloaded into one
+	// folder, and llama.cpp opens the first and reads the rest beside it.
+	Parts            []ModelFile `json:"parts,omitempty"`
+	Purpose          []string    `json:"purpose,omitempty"`
+	Tags             []string    `json:"tags,omitempty"`
+	Runtime          []string    `json:"runtime,omitempty"`
+	RecommendedRoles []string    `json:"recommended_roles,omitempty"`
+	Dynamic          bool        `json:"dynamic,omitempty"`
 	// HeaderRead marks a dynamic entry whose installed file's header Core
 	// has read for what its address didn't say: family, window, size, and
 	// whether it calls tools or thinks. The header is read once.
