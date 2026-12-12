@@ -15,7 +15,7 @@ import (
 
 type fakeLearning struct{ on bool }
 
-func (f *fakeLearning) LearningOn(context.Context) bool             { return f.on }
+func (f *fakeLearning) LearningOn(context.Context) bool              { return f.on }
 func (f *fakeLearning) SetLearning(_ context.Context, on bool) error { f.on = on; return nil }
 
 // The Memory page shows what was learned, undoes one, and goes back to an
