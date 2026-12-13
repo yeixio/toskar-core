@@ -121,7 +121,7 @@ func TestHelpNamesEveryFlag(t *testing.T) {
 	for name, usage := range map[string]string{
 		"ask": askUsage, "chat": chatUsage, "connect": connectUsage, "models": modelsUsage, "automations": automationsUsage,
 		"join": joinUsage, "join-token": joinTokenUsage, "network": networkUsage, "leave": leaveUsage, "people": peopleUsage,
-		"projects": projectsUsage, "tools": toolsUsage, "import": importUsage,
+		"projects": projectsUsage, "tools": toolsUsage, "import": importUsage, "chats": chatsUsage,
 	} {
 		entry, ok := findEntry(helpEntries(), name)
 		if !ok {

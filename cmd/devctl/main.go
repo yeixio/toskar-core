@@ -60,6 +60,8 @@ func main() {
 		exit(askCommand(os.Args[2:], askIO{stdin: os.Stdin, stdinPiped: piped, out: os.Stdout}, newAskClient))
 	case "chat":
 		exit(runChatCLI(os.Args[2:]))
+	case "chats":
+		exit(chatsCommand(os.Args[2:], newDaemon(), os.Stdout))
 	case "code":
 		dir, _ := os.Getwd()
 		home, _ := os.UserHomeDir()

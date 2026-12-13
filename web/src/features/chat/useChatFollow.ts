@@ -127,5 +127,18 @@ export function useChatFollow(conversationId: string | null) {
     }
   }, [applyStick, conversationId])
 
-  return { scrollerRef, contentRef, showJump, jumpToLatest, followLatest }
+  // showMessage scrolls to one message and stops following, as when a search
+  // result is opened (#1585). False when it isn't on the page yet.
+  const showMessage = useCallback(
+    (id: string) => {
+      const el = contentRef.current?.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`)
+      if (!el) return false
+      applyStick(false)
+      el.scrollIntoView({ block: 'center' })
+      return true
+    },
+    [applyStick],
+  )
+
+  return { scrollerRef, contentRef, showJump, jumpToLatest, followLatest, showMessage }
 }

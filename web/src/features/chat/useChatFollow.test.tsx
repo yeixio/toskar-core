@@ -118,3 +118,38 @@ describe('useChatFollow', () => {
     vi.unstubAllGlobals()
   })
 })
+
+function Found({ id }: { id: string }) {
+  const { scrollerRef, contentRef, showJump, showMessage } = useChatFollow('chat-1')
+  return (
+    <div>
+      <div ref={scrollerRef} data-testid="scroller">
+        <div ref={contentRef}>
+          <div data-message-id="m1">First</div>
+          <div data-message-id="m2">Second</div>
+        </div>
+      </div>
+      <button type="button" onClick={() => showMessage(id)}>
+        Show
+      </button>
+      {showJump ? <span>Latest</span> : null}
+    </div>
+  )
+}
+
+describe('useChatFollow showMessage (#1585)', () => {
+  it('scrolls to a message and stops following', () => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled
+    const view = render(<Found id="m2" />)
+    act(() => {
+      screen.getByRole('button', { name: 'Show' }).click()
+    })
+    expect(scrolled).toHaveBeenCalledWith({ block: 'center' })
+    expect(scrolled.mock.contexts[0]).toBe(screen.getByText('Second'))
+    expect(screen.getByText('Latest')).toBeTruthy()
+    view.unmount()
+    vi.unstubAllGlobals()
+  })
+})
