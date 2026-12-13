@@ -174,7 +174,14 @@ func (a *App) learn(ctx context.Context, conversationID, modelID, projectID stri
 	if len(proposals) == 0 {
 		return nil
 	}
-	changes, err := a.Muninn.Learn(ctx, projectID, conversationID, said, proposals)
+	// Past questions from other chats, so a change that makes memory answer
+	// them worse is left out. Without them the change is checked as before.
+	past, err := a.Conversations.RecentQuestions(ctx, conversationID, muninn.PastQuestions)
+	if err != nil {
+		a.Logger.Debug("past questions for the recall check", "error", err)
+		past = nil
+	}
+	changes, err := a.Muninn.LearnChecked(ctx, projectID, conversationID, said, past, proposals)
 	if err != nil {
 		return err
 	}

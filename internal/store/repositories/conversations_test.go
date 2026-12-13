@@ -204,3 +204,27 @@ func TestSearchFindsChatsByWhatWasSaid(t *testing.T) {
 		t.Fatalf("_ is not a wildcard: %+v", got)
 	}
 }
+
+func TestRecentQuestionsLeaveOutTheChat(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	repo := repositories.NewConversationRepo(db.SQL)
+	ctx := context.Background()
+
+	here, _ := repo.Create(ctx, "Here", "", "")
+	_, _ = repo.AddMessage(ctx, here.ID, "user", "I moved to Seattle")
+	other, _ := repo.Create(ctx, "Other", "", "")
+	_, _ = repo.AddMessage(ctx, other.ID, "user", "What's the weather in Juneau?")
+	_, _ = repo.AddMessage(ctx, other.ID, "assistant", "Rainy.")
+
+	got, err := repo.RecentQuestions(ctx, here.ID, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0] != "What's the weather in Juneau?" {
+		t.Fatalf("only the person's words in other chats: %q", got)
+	}
+}

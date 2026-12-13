@@ -297,6 +297,34 @@ func (r *ConversationRepo) Search(ctx context.Context, query string, limit int) 
 	return out, rows.Err()
 }
 
+// RecentQuestions are the person's latest messages in their other chats,
+// newest first: what memory is checked against before a learned change is
+// kept (#1589).
+func (r *ConversationRepo) RecentQuestions(ctx context.Context, exceptConversation string, limit int) ([]string, error) {
+	if limit <= 0 {
+		return nil, nil
+	}
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT m.content FROM messages m JOIN conversations c ON c.id = m.conversation_id
+		WHERE c.person_id = ? AND c.swarm_role = '' AND m.role = 'user' AND c.id <> ?
+		ORDER BY m.created_at DESC LIMIT ?`, auth.PersonID(ctx), exceptConversation, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var content string
+		if err := rows.Scan(&content); err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(content) != "" {
+			out = append(out, content)
+		}
+	}
+	return out, rows.Err()
+}
+
 var likeEscape = strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`)
 
 // snippetAround is the text around the first match of query, on one line,

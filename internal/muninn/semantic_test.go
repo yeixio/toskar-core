@@ -146,3 +146,21 @@ func TestMemoryWithoutEmbeddings(t *testing.T) {
 		t.Fatalf("by words: %v %v", ids(got), err)
 	}
 }
+
+func TestLearnFindsTheSameMemoryInAnotherLanguage(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	s.SetEmbedder(func(context.Context) (Embedder, error) { return &conceptEmbedder{model: "m"}, nil })
+	first, _ := s.Learn(ctx, "", "c1", []string{"I have a dog"}, []Proposal{{Action: "add", Content: "dog", Because: "I have a dog"}})
+	if first[0].Status != StatusKept {
+		t.Fatalf("kept: %+v", first)
+	}
+	again, _ := s.Learn(ctx, "", "c2", []string{"tengo un perro"}, []Proposal{{Action: "add", Content: "perro", Because: "tengo un perro"}})
+	if again[0].Status != StatusKept || again[0].Action != ActionEdit || again[0].MemoryID != first[0].MemoryID {
+		t.Fatalf("the same memory in Spanish changes the learned one: %+v", again)
+	}
+	all, _ := s.List(ctx)
+	if len(all) != 1 {
+		t.Fatalf("one memory: %+v", all)
+	}
+}
