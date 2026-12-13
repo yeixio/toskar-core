@@ -64,10 +64,11 @@ func (r *Runtime) UpdateRelease(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if !newerBuild(asset.Tag, have) {
+	// A release that broke a model here stays off until a newer one (#1574).
+	if !newerBuild(asset.Tag, have) || asset.Tag == r.heldRelease() {
 		return false, nil
 	}
-	did, err := r.install(ctx, r.goos == "windows")
+	did, err := r.install(ctx, r.goos == "windows", true)
 	if did && r.Updated != nil {
 		r.Updated(ctx, have, asset.Tag)
 	}

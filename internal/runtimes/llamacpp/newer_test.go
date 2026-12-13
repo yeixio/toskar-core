@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
 // llama.cpp says which architecture it doesn't know, as b12948 did for Qwen4.
@@ -103,5 +105,29 @@ func TestUpdateRelease(t *testing.T) {
 	}
 	if did, err := r.UpdateRelease(context.Background()); did || err != nil || downloads != 1 {
 		t.Fatalf("up to date: %v %v, %d downloads", did, err, downloads)
+	}
+
+	// The update kept b12900 to go back to (#1574). A model that started
+	// on it and doesn't load now brings it back, and b13056 stays off.
+	if v := r.previousVersion(); v != "b12900" {
+		t.Fatalf("kept %q", v)
+	}
+	loadErr := pluginapi.LoadFailed(errors.New("llama-server exited"))
+	if r.shouldRollBack("/m/a.gguf", loadErr) {
+		t.Fatal("a model that never started on b12900 isn't a reason to go back")
+	}
+	r.noteStarted("/m/a.gguf", "b12900")
+	if r.shouldRollBack("/m/a.gguf", errors.New("no memory")) {
+		t.Fatal("only a model that didn't load is")
+	}
+	if !r.shouldRollBack("/m/a.gguf", loadErr) {
+		t.Fatal("a model that started on b12900 and doesn't load on b13056")
+	}
+	from, to, err := r.rollBack(context.Background())
+	if err != nil || from != "b13056" || to != "b12900" || readVersion(r.binaryPath()) != "b12900" || r.heldRelease() != "b13056" {
+		t.Fatalf("rolled back %s>%s: %v, now %s, held %q", from, to, err, readVersion(r.binaryPath()), r.heldRelease())
+	}
+	if did, err := r.UpdateRelease(context.Background()); did || err != nil || downloads != 1 {
+		t.Fatalf("held release came back: %v %v, %d downloads", did, err, downloads)
 	}
 }

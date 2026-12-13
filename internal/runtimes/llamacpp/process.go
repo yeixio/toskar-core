@@ -92,8 +92,23 @@ func (r *Runtime) OnProcessExit(fn func(instanceID, modelID string, exitCode int
 func (r *Runtime) StartModel(ctx context.Context, cfg pluginapi.ModelStartConfig) (pluginapi.RunningModel, error) {
 	m, err := r.startModel(ctx, cfg)
 	var old *tooOldError
-	if err == nil || !errors.As(err, &old) || ctx.Err() != nil {
+	if err == nil || ctx.Err() != nil {
 		return m, err
+	}
+	if !errors.As(err, &old) {
+		// It started on the build an update replaced: put that back and
+		// start it again, once (#1574).
+		if !r.shouldRollBack(cfg.ModelPath, err) {
+			return m, err
+		}
+		from, to, rerr := r.rollBack(ctx)
+		if rerr != nil || from == "" {
+			return m, err
+		}
+		if r.RolledBack != nil {
+			r.RolledBack(ctx, from, to)
+		}
+		return r.startModel(ctx, cfg)
 	}
 	// A model newer than this llama.cpp, such as Qwen4 on a build from
 	// before 3 December 2026: update llama.cpp and start it again, once.
@@ -226,6 +241,7 @@ func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 		return pluginapi.RunningModel{}, pluginapi.LoadFailed(err)
 	}
 
+	r.noteStarted(cfg.ModelPath, det.Version)
 	// llama-server logs where it put the model before it answers.
 	acc := readAcceleration(logPath)
 	r.sup.mu.Lock()

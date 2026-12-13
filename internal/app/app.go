@@ -530,6 +530,12 @@ func New(opts Options) (*App, error) {
 		a.recordDownload(ctx, "github.com", "llama.cpp "+to+", replacing "+from+", so newer models load")
 		a.Logger.Info("llama.cpp updated", "from", from, "to", to)
 	}
+	// A model that started before didn't load on the new release, so the one
+	// before came back (#1574): Settings › About › Dependencies says so.
+	llamaRT.RolledBack = func(ctx context.Context, from, to string) {
+		a.noteDependency(ctx, "llamacpp", true, true, fmt.Errorf("llama.cpp %s didn't load a model that worked on %s, so Toskar went back to %s and skips %s", from, to, to, from))
+		a.Logger.Warn("llama.cpp rolled back", "from", from, "to", to)
+	}
 	llamaRT.OnProcessExit(func(instanceID, modelID string, exitCode int, stderrTail string) {
 		a.Health.ReportProcessExit(instanceID, exitCode, stderrTail)
 		a.Logger.Info("model runtime exited", "model_id", modelID, "running_model_id", instanceID, "exit_code", exitCode)

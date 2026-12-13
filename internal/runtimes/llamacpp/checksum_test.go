@@ -43,7 +43,7 @@ func TestInstallChecksTheArchive(t *testing.T) {
 				Digest:             digest,
 			}}}}, nil
 		}
-		_, err := r.install(context.Background(), false)
+		_, err := r.install(context.Background(), false, false)
 		return r, err
 	}
 
