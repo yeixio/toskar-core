@@ -67,6 +67,19 @@ var helpGroups = []helpGroup{
 			examples: []string{`echo "Build failed on line 12" | toskarctl chat "Why did this fail?"`},
 		},
 		{
+			name: "code", summary: "Code in this folder with Toskar, on a model measured on coding tasks",
+			about: "Starts a coding chat in the folder you're in, as the Programming profile, on the installed model measured to finish coding tasks. It reads the folder freely, asks before it changes a file or runs a command, and follows AGENTS.md, TOSKAR.md or CLAUDE.md. When no such model is installed, it offers one that suits this computer. With --with claude-code, codex or opencode, it sets that agent up to use Toskar's models, as connect --write does, and starts it here. Everything toskarctl chat does works while coding.",
+			usage: []string{"toskarctl code [flags] [message]"},
+			flags: []helpFlag{
+				{"--with agent", "run claude-code, codex or opencode on Toskar's models instead"},
+				{"--model id", "a model, or auto"},
+				{"--resume [id]", "continue a chat"},
+				{"--project name", "start or continue in a project"},
+				{"--swarm [split|race]", "send each message to a swarm of agents"},
+			},
+			examples: []string{`echo "TODO: add tests for the parser" | toskarctl code "What should I work on first?"`},
+		},
+		{
 			name: "projects", summary: "List your projects, to chat in one with chat --project",
 			about:    "Lists your projects, most recently used first: each one's id, name, and how many chats are in it. toskarctl chat --project name starts or continues a chat in one. Make and change projects in the web or desktop app.",
 			usage:    []string{"toskarctl projects [list] [--output json]"},
@@ -444,7 +457,9 @@ func unknownCommand(parent, word string, entries []helpEntry) error {
 func nearestName(word string, names []string) string {
 	best, bestDistance := "", 3
 	for _, name := range names {
-		if d := editDistance(word, name); d < bestDistance {
+		// On a tie, a name with the same first letter is the likelier typo.
+		d := editDistance(word, name)
+		if d < bestDistance || (d == bestDistance && best != "" && word != "" && best[0] != word[0] && name[0] == word[0]) {
 			best, bestDistance = name, d
 		}
 	}

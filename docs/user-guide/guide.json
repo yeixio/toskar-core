@@ -719,6 +719,10 @@
         },
         {
           "type": "paragraph",
+          "text": "`toskarctl code` starts a coding chat in the folder you're in. It answers as the Programming profile, on the installed model measured to finish coding tasks, and offers to install one that suits your computer when there is none. It reads the folder freely and asks before it changes a file or runs a command. To use Claude Code, Codex, or OpenCode on Toskar's models instead, run `toskarctl code --with codex`: it sets the agent up and starts it."
+        },
+        {
+          "type": "paragraph",
           "text": "The Python SDK streams the same answer a piece at a time. [Connect another app through the API](#api) covers the other languages and API keys."
         },
         {

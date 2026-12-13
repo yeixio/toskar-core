@@ -260,6 +260,8 @@ func (d daemonChat) decide(requestID string, allow, forChat bool) error {
 
 // chatSession is one terminal chat.
 type chatSession struct {
+	// code is a toskarctl code session (#1367).
+	code    bool
 	api     chatAPI
 	io      chatIO
 	lines   *bufio.Scanner
@@ -324,6 +326,9 @@ func chatCommand(args []string, streams chatIO, newAPI func() (chatAPI, error)) 
 	file := fs.String("file", "", "")
 	project := fs.String("project", "", "")
 	resume := fs.Bool("resume", false, "")
+	// code is toskarctl code (#1367): the Programming profile and a model
+	// measured on coding tasks.
+	code := fs.Bool("code", false, "")
 	flagArgs, resumeID := resumeArg(args)
 	flagArgs, swarmMode, err := swarmArg(flagArgs)
 	if err != nil {
@@ -360,7 +365,10 @@ func chatCommand(args []string, streams chatIO, newAPI func() (chatAPI, error)) 
 	if err := checkModelInstalled(client, *model); err != nil {
 		return err
 	}
-	s := &chatSession{api: client, io: streams, lines: bufio.NewScanner(streams.in), model: *model, profile: *profile, asks: make(chan toolAsk, 4), decided: make(chan string, 8), status: make(chan string, 8),
+	if *code && *profile == "" {
+		*profile = codeProfile
+	}
+	s := &chatSession{api: client, io: streams, lines: bufio.NewScanner(streams.in), model: *model, profile: *profile, code: *code, asks: make(chan toolAsk, 4), decided: make(chan string, 8), status: make(chan string, 8),
 		swarmMode: swarmMode, swarmChanged: make(chan struct{}, 1)}
 	if *project != "" {
 		list, err := client.projects()
@@ -380,7 +388,12 @@ func chatCommand(args []string, streams chatIO, newAPI func() (chatAPI, error)) 
 	s.typed = make(chan string)
 	go s.readInput(ctx)
 	go s.watch(ctx)
-	if *model == "" {
+	switch {
+	case *model == "" && *code:
+		if err := s.ensureCodeModel(); err != nil {
+			return err
+		}
+	case *model == "":
 		if err := s.ensureModel(); err != nil {
 			return err
 		}
