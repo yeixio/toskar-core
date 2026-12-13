@@ -3,8 +3,11 @@ package app
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"testing"
 
+	"github.com/yeixio/toskar-core/internal/store"
+	"github.com/yeixio/toskar-core/internal/store/repositories"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -72,5 +75,54 @@ func TestDependencyStateShowsFailureAndUpdating(t *testing.T) {
 	s.fill(&d)
 	if d.State != "current" || d.UpdatedAt == nil {
 		t.Errorf("after an update: %+v", d)
+	}
+}
+
+// Automatic updates turn off for one dependency only, and the times it was
+// checked and updated come back after a restart (#1574).
+func TestDependencyUpdatesForOneAndSavedTimes(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+	settings := repositories.NewSettingsRepo(db.SQL)
+	a := &App{Settings: settings}
+
+	if _, err := a.SetDependencyUpdates(ctx, "llamacpp", "off"); err != nil {
+		t.Fatal(err)
+	}
+	if a.dependencyUpdatesOn(ctx, "llamacpp") || !a.dependencyUpdatesOn(ctx, "reolink-cli") {
+		t.Error("off for llama.cpp only")
+	}
+	byID := map[string]contracts.Dependency{}
+	for _, d := range a.Dependencies(ctx).Dependencies {
+		byID[d.ID] = d
+	}
+	if byID["llamacpp"].Updates != "off" || byID["reolink-cli"].Updates != "automatic" {
+		t.Errorf("updates: llama.cpp %q, reolink-cli %q", byID["llamacpp"].Updates, byID["reolink-cli"].Updates)
+	}
+	for id, code := range map[string]string{"kitten": "DEPENDENCY_NOT_UPDATABLE", "nope": "DEPENDENCY_UNKNOWN"} {
+		if _, err := a.SetDependencyUpdates(ctx, id, "off"); func() string { c, _ := contracts.ErrorCode(err); return c }() != code {
+			t.Errorf("%s: %v, want %s", id, err, code)
+		}
+	}
+	if _, err := a.SetDependencyUpdates(ctx, "llamacpp", "sometimes"); func() string { c, _ := contracts.ErrorCode(err); return c }() != "DEPENDENCY_UPDATES_INVALID" {
+		t.Errorf("bad value: %v", err)
+	}
+	if _, err := a.SetDependencyUpdates(ctx, "llamacpp", "automatic"); err != nil || !a.dependencyUpdatesOn(ctx, "llamacpp") {
+		t.Errorf("back on: %v", err)
+	}
+
+	a.noteDependency(ctx, "reolink-cli", true, true, nil)
+	restarted := &App{Settings: settings}
+	for _, d := range restarted.Dependencies(ctx).Dependencies {
+		if d.ID == "reolink-cli" && (d.CheckedAt == nil || d.UpdatedAt == nil) {
+			t.Errorf("times after a restart: %+v", d)
+		}
+		if d.ID == "llamacpp" && d.CheckedAt != nil {
+			t.Errorf("llama.cpp was never checked: %+v", d)
+		}
 	}
 }

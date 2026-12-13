@@ -403,7 +403,10 @@
       "updated": "Aktualisiert {{when}}",
       "updating": "Wird aktualisiert…",
       "updateNow": "Jetzt aktualisieren",
-      "failed": "Aktualisierung fehlgeschlagen: {{problem}}"
+      "failed": "Aktualisierung fehlgeschlagen: {{problem}}",
+      "updatesOff": "Bleibt bei dieser Version",
+      "keepVersion": "Diese Version behalten",
+      "updateAutomatically": "Automatisch aktualisieren"
     }
   },
   "reset": {

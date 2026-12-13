@@ -3443,7 +3443,8 @@ export interface Dependency {
   version?: string
   /** The version this Toskar installs, when it's pinned. */
   wanted?: string
-  updates: 'automatic' | 'with_toskar' | 'bundled'
+  /** off is an automatic one turned off for itself (#1574, contract 1.149). */
+  updates: 'automatic' | 'off' | 'with_toskar' | 'bundled'
   state: 'current' | 'update_ready' | 'updating' | 'not_installed' | 'failed'
   can_update: boolean
   checked_at?: string

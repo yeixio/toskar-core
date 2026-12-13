@@ -892,6 +892,8 @@ export const api = {
   removeImportedChats: () => request<ChatImports>('/api/v1/imports/chats', { method: 'DELETE' }),
   getDependencies: () => request<Dependencies>('/api/v1/dependencies'),
   updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),
+  setDependencyUpdates: (id: string, updates: 'automatic' | 'off') =>
+    request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ updates }) }),
   getNews: () => request<NewsView>('/api/v1/news'),
   getLicense: () => request<ProLicense>('/api/v1/license'),
 

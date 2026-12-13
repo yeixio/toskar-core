@@ -36,6 +36,17 @@ export function DependencyList({
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["dependencies"] }),
   });
+  const keep = useMutation({
+    mutationFn: ({
+      id,
+      updates,
+    }: {
+      id: string;
+      updates: "automatic" | "off";
+    }) => api.setDependencyUpdates(id, updates),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["dependencies"] }),
+  });
   const data = query.data;
   if (!data?.dependencies) return null;
   return (
@@ -55,12 +66,25 @@ export function DependencyList({
             dep={d}
             busy={update.isPending && update.variables === d.id}
             onUpdate={() => update.mutate(d.id)}
+            // Each automatic one can keep its version (#1574), while
+            // automatic updates are on for all.
+            onKeep={
+              checked &&
+              !data.forced_off &&
+              (d.updates === "automatic" || d.updates === "off")
+                ? () =>
+                    keep.mutate({
+                      id: d.id,
+                      updates: d.updates === "off" ? "automatic" : "off",
+                    })
+                : undefined
+            }
           />
         ))}
       </ul>
-      {update.error ? (
+      {update.error || keep.error ? (
         <ShownError
-          {...shownError(update.error)}
+          {...shownError(update.error ?? keep.error)}
           className="text-xs text-danger"
         />
       ) : null}
@@ -90,18 +114,22 @@ function DependencyRow({
   dep,
   busy,
   onUpdate,
+  onKeep,
 }: {
   dep: Dependency;
   busy: boolean;
   onUpdate: () => void;
+  onKeep?: () => void;
 }) {
   const { t } = useTranslation("settings");
   const how =
     dep.updates === "automatic"
       ? t("about.dependencies.updatesAutomatic")
-      : dep.updates === "bundled"
-        ? t("about.dependencies.updatesBundled")
-        : t("about.dependencies.updatesWithToskar");
+      : dep.updates === "off"
+        ? t("about.dependencies.updatesOff")
+        : dep.updates === "bundled"
+          ? t("about.dependencies.updatesBundled")
+          : t("about.dependencies.updatesWithToskar");
   const details = [
     dep.installed
       ? dep.version
@@ -139,6 +167,17 @@ function DependencyRow({
         ) : null}
         {dep.state === "update_ready" && dep.problem ? (
           <p className="text-xs text-ink-muted">{dep.problem}</p>
+        ) : null}
+        {onKeep && dep.installed ? (
+          <button
+            type="button"
+            className="mt-1 text-xs text-primary hover:underline"
+            onClick={onKeep}
+          >
+            {dep.updates === "off"
+              ? t("about.dependencies.updateAutomatically")
+              : t("about.dependencies.keepVersion")}
+          </button>
         ) : null}
       </div>
       {dep.state === "updating" || busy ? (

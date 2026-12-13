@@ -58,13 +58,13 @@ func (a *App) keepRuntimesUpdated(ctx context.Context) {
 }
 
 func (a *App) updateDependenciesOnce(ctx context.Context) {
-	if v, _ := connectors.ReolinkCLIInstalled(); v != "" {
+	if v, _ := connectors.ReolinkCLIInstalled(); v != "" && a.dependencyUpdatesOn(ctx, "reolink-cli") {
 		was := v
 		connectors.UpdateReolinkCLI(ctx)
 		now, _ := connectors.ReolinkCLIInstalled()
-		a.depState.note("reolink-cli", true, now != was, nil)
+		a.noteDependency(ctx, "reolink-cli", true, now != was, nil)
 	}
-	if a.stubInference || !a.depState.begin("llamacpp") {
+	if a.stubInference || !a.dependencyUpdatesOn(ctx, "llamacpp") || !a.depState.begin("llamacpp") {
 		return
 	}
 	defer a.depState.end("llamacpp")
@@ -72,7 +72,7 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 	if err != nil && ctx.Err() == nil && a.Logger != nil {
 		a.Logger.Warn("runtime not updated", "error", err)
 	}
-	a.depState.note("llamacpp", true, len(done) > 0, err)
+	a.noteDependency(ctx, "llamacpp", true, len(done) > 0, err)
 	if len(done) > 0 {
 		a.invalidateCapabilities()
 	}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"sync"
 	"time"
@@ -26,22 +27,46 @@ var ErrDependencyUnknown = contracts.Errorf("DEPENDENCY_UNKNOWN", nil, "no such 
 // can't be updated now.
 var ErrDependencyPinned = contracts.Errorf("DEPENDENCY_NOT_UPDATABLE", nil, "this program is updated with Toskar")
 
+// ErrDependencyUpdatesValue is an updates value other than automatic or off.
+var ErrDependencyUpdatesValue = contracts.Errorf("DEPENDENCY_UPDATES_INVALID", nil, "updates is automatic or off")
+
+// settingDependencyTimes keeps when each dependency was last checked and
+// updated across restarts (#1574): JSON, id to dependencyTimes.
+const settingDependencyTimes = "dependency_times"
+
+// settingDependencyUpdatesFor is dependency_updates for one dependency
+// (#1574): dependency_updates:<id>, on unless turned off.
+func settingDependencyUpdatesFor(id string) string { return settingDependencyUpdates + ":" + id }
+
+// automaticDependencies are the ones Toskar updates by itself.
+var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true}
+
+type dependencyTimes struct {
+	CheckedAt *time.Time `json:"checked_at,omitempty"`
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
 // dependencyState is when each dependency was last checked and updated, and
-// why the last try failed, while Toskar runs.
+// why the last try failed.
 type dependencyState struct {
 	mu       sync.Mutex
+	loaded   bool
 	checked  map[string]time.Time
 	updated  map[string]time.Time
 	problem  map[string]string
 	updating map[string]bool
 }
 
-func (s *dependencyState) note(id string, checked bool, updated bool, err error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *dependencyState) init() {
 	if s.checked == nil {
 		s.checked, s.updated, s.problem, s.updating = map[string]time.Time{}, map[string]time.Time{}, map[string]string{}, map[string]bool{}
 	}
+}
+
+func (s *dependencyState) note(id string, checked bool, updated bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.init()
 	now := time.Now().UTC()
 	if checked {
 		s.checked[id] = now
@@ -95,6 +120,113 @@ func (s *dependencyState) fill(d *contracts.Dependency) {
 	}
 }
 
+// times is what's saved in dependency_times.
+func (s *dependencyState) times() map[string]dependencyTimes {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[string]dependencyTimes{}
+	for id, t := range s.checked {
+		t := t
+		v := out[id]
+		v.CheckedAt = &t
+		out[id] = v
+	}
+	for id, t := range s.updated {
+		t := t
+		v := out[id]
+		v.UpdatedAt = &t
+		out[id] = v
+	}
+	return out
+}
+
+// restore fills in the saved times, once, without replacing newer ones.
+func (s *dependencyState) restore(saved map[string]dependencyTimes) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.init()
+	s.loaded = true
+	for id, t := range saved {
+		if t.CheckedAt != nil && s.checked[id].Before(*t.CheckedAt) {
+			s.checked[id] = *t.CheckedAt
+		}
+		if t.UpdatedAt != nil && s.updated[id].Before(*t.UpdatedAt) {
+			s.updated[id] = *t.UpdatedAt
+		}
+	}
+}
+
+func (s *dependencyState) isLoaded() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.loaded
+}
+
+// loadDependencyTimes reads dependency_times the first time it's needed.
+func (a *App) loadDependencyTimes(ctx context.Context) {
+	if a.depState.isLoaded() || a.Settings == nil {
+		return
+	}
+	saved := map[string]dependencyTimes{}
+	if raw, ok, err := a.Settings.Get(ctx, settingDependencyTimes); err == nil && ok {
+		_ = json.Unmarshal([]byte(raw), &saved)
+	}
+	a.depState.restore(saved)
+}
+
+// noteDependency records a check or update and saves the times.
+func (a *App) noteDependency(ctx context.Context, id string, checked, updated bool, err error) {
+	a.loadDependencyTimes(ctx)
+	a.depState.note(id, checked, updated, err)
+	if a.Settings == nil || (!checked && !updated) {
+		return
+	}
+	if raw, err := json.Marshal(a.depState.times()); err == nil {
+		_ = a.Settings.Set(context.WithoutCancel(ctx), settingDependencyTimes, string(raw))
+	}
+}
+
+// dependencyUpdatesOn reports whether Toskar updates this dependency by
+// itself: automatic updates are on, and not turned off for it.
+func (a *App) dependencyUpdatesOn(ctx context.Context, id string) bool {
+	if !a.automaticDependencyUpdates(ctx) {
+		return false
+	}
+	if a.Settings == nil {
+		return true
+	}
+	on, err := a.Settings.GetBool(ctx, settingDependencyUpdatesFor(id), true)
+	return err != nil || on
+}
+
+// SetDependencyUpdates turns automatic updates on or off for one
+// dependency (#1574): updates is automatic or off.
+func (a *App) SetDependencyUpdates(ctx context.Context, id, updates string) (contracts.Dependency, error) {
+	if !automaticDependencies[id] {
+		for _, d := range a.Dependencies(ctx).Dependencies {
+			if d.ID == id {
+				return contracts.Dependency{}, ErrDependencyPinned
+			}
+		}
+		return contracts.Dependency{}, ErrDependencyUnknown
+	}
+	if updates != "automatic" && updates != "off" {
+		return contracts.Dependency{}, ErrDependencyUpdatesValue
+	}
+	if a.Settings == nil {
+		return contracts.Dependency{}, ErrDependencyUnknown
+	}
+	if err := a.Settings.SetBool(ctx, settingDependencyUpdatesFor(id), updates == "automatic"); err != nil {
+		return contracts.Dependency{}, err
+	}
+	for _, d := range a.Dependencies(ctx).Dependencies {
+		if d.ID == id {
+			return d, nil
+		}
+	}
+	return contracts.Dependency{}, ErrDependencyUnknown
+}
+
 // dependencyUpdatesForcedOff reports whether TOSKAR_RUNTIME_UPDATES=off
 // turns automatic updates off.
 func dependencyUpdatesForcedOff() bool {
@@ -126,7 +258,13 @@ func (a *App) Dependencies(ctx context.Context) contracts.Dependencies {
 		ForcedOff:        dependencyUpdatesForcedOff(),
 		Dependencies:     []contracts.Dependency{},
 	}
+	a.loadDependencyTimes(ctx)
 	for _, d := range []contracts.Dependency{a.llamaDependency(ctx), a.imagesDependency(), a.kittenDependency(), reolinkDependency()} {
+		if d.Updates == "automatic" && a.Settings != nil {
+			if on, err := a.Settings.GetBool(ctx, settingDependencyUpdatesFor(d.ID), true); err == nil && !on {
+				d.Updates = "off"
+			}
+		}
 		a.depState.fill(&d)
 		out.Dependencies = append(out.Dependencies, d)
 	}
@@ -238,7 +376,7 @@ func (a *App) UpdateDependency(ctx context.Context, id string) (contracts.Depend
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Minute)
 			defer cancel()
 			did, err := run(ctx)
-			a.depState.note(id, true, did && err == nil, err)
+			a.noteDependency(ctx, id, true, did && err == nil, err)
 		}()
 	}
 	for _, d := range a.Dependencies(ctx).Dependencies {

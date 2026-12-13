@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.148"
+  version: "1.149"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2838,6 +2838,49 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Dependencies"
+  /api/v1/dependencies/{id}:
+    patch:
+      summary: Turn automatic updates on or off for one dependency (#1574)
+      operationId: setDependencyUpdates
+      tags: [Settings]
+      description: For llama.cpp and reolink-cli, which Toskar updates by itself as it starts and weekly. off keeps the installed version until Update now or automatic again; the dependency_updates setting still turns them all off. Admins only (contract 1.149).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DependencyPatch"
+      responses:
+        "200":
+          description: The dependency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dependency"
+        "400":
+          description: DEPENDENCY_UPDATES_INVALID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: DEPENDENCY_UNKNOWN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: DEPENDENCY_NOT_UPDATABLE, for one a Toskar update brings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/dependencies/{id}/update:
     post:
       summary: Update one dependency now (#1564)
@@ -13086,12 +13129,18 @@ components:
         installed: {type: boolean}
         version: {type: string}
         wanted: {type: string, description: The version this Toskar installs, when it's pinned.}
-        updates: {type: string, enum: [automatic, with_toskar, bundled]}
+        updates: {type: string, enum: [automatic, "off", with_toskar, bundled], description: 'off is an automatic one turned off for itself (#1574, contract 1.149).'}
         state: {type: string, enum: [current, update_ready, updating, not_installed, failed]}
         can_update: {type: boolean}
         checked_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
         problem: {type: string}
+    DependencyPatch:
+      type: object
+      description: Turns automatic updates on or off for one dependency (#1574, contract 1.149).
+      required: [updates]
+      properties:
+        updates: {type: string, enum: [automatic, "off"]}
     Dependencies:
       type: object
       required: [automatic_updates, dependencies]

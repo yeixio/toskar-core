@@ -5942,7 +5942,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Toskar also keeps the programs it installs for features up to date. llama.cpp, which runs models, and reolink-cli, for Reolink cameras, update by themselves as Toskar starts and once a week, so a newly released model loads. stable-diffusion.cpp and Kitten TTS change pictures and voices, so a Toskar update brings their new versions. Settings › About › Dependencies lists each one with its version and when it was last checked. An admin can press Update now, or turn off Update dependencies automatically."
+          "text": "Toskar also keeps the programs it installs for features up to date. llama.cpp, which runs models, and reolink-cli, for Reolink cameras, update by themselves as Toskar starts and once a week, so a newly released model loads. stable-diffusion.cpp and Kitten TTS change pictures and voices, so a Toskar update brings their new versions. Settings › About › Dependencies lists each one with its version and when it was last checked. An admin can press Update now, or turn off Update dependencies automatically. To stay on the version you have of llama.cpp or reolink-cli only, choose Keep this version under it; Update automatically puts it back. The times it was last checked and updated are kept when Toskar restarts."
         },
         {
           "type": "paragraph",

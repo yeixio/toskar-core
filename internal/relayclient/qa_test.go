@@ -36,8 +36,10 @@ func TestQARecordResentAfterRelayRestart(t *testing.T) {
 	f.record = nil
 	f.mu.Unlock()
 	f.srv.CloseClientConnections()
+	// The record can come back a moment before the state says connected, so
+	// wait for both.
 	reconnected, resent := false, false
-	for deadline := time.Now().Add(8 * time.Second); time.Now().Before(deadline) && !resent; time.Sleep(50 * time.Millisecond) {
+	for deadline := time.Now().Add(8 * time.Second); time.Now().Before(deadline) && (!resent || !reconnected); time.Sleep(50 * time.Millisecond) {
 		f.mu.Lock()
 		resent = f.record != nil
 		f.mu.Unlock()

@@ -418,7 +418,10 @@
       "updated": "Mis à jour {{when}}",
       "updating": "Mise à jour…",
       "updateNow": "Mettre à jour",
-      "failed": "Échec de la mise à jour : {{problem}}"
+      "failed": "Échec de la mise à jour : {{problem}}",
+      "updatesOff": "Gardé à cette version",
+      "keepVersion": "Garder cette version",
+      "updateAutomatically": "Mettre à jour automatiquement"
     }
   },
   "reset": {
