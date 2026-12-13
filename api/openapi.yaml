@@ -6257,7 +6257,11 @@ paths:
               properties:
                 openapi:
                   type: string
-              required: [openapi]
+                openapi_url:
+                  type: string
+                  description: Where to read the description instead
+                local_network:
+                  type: boolean
       responses:
         "200":
           description: What the description holds
@@ -6272,6 +6276,41 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
   /api/v1/web-apis/{id}:
+    patch:
+      summary: Change an added web API (name, address, key, which operations only read)
+      operationId: updateWebAPI
+      tags: [Tools]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebAPIPatch"
+      responses:
+        "200":
+          description: The changed API
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAPI"
+        "400":
+          description: Not a change Toskar can make
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
     delete:
       summary: Remove a web API, its key, and its tools
       operationId: deleteWebAPI
@@ -10352,15 +10391,17 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WebAPIParam"
+        risk: {type: string, enum: [read, write], description: "Overrides what the method says"}
     WebAPI:
       type: object
-      description: "A web API whose operations are tools (#1139). A GET reads; any other method asks first. The key is never returned."
+      description: "A web API whose operations are tools (#1139). A GET reads and any other method asks first, unless an operation is marked otherwise. The key is never returned."
       required: [id, name, base_url, has_key, operations, source, created_at]
       properties:
         id: {type: string}
         name: {type: string}
         base_url: {type: string}
         auth_header: {type: string}
+        auth_query: {type: string, description: "The query parameter the key goes in, instead of a header"}
         has_key: {type: boolean}
         local_network: {type: boolean, description: "Calls may go to an address on the local network"}
         operations:
@@ -10377,6 +10418,7 @@ components:
         title: {type: string}
         base_url: {type: string}
         auth_header: {type: string}
+        auth_query: {type: string}
         operations:
           type: array
           items:
@@ -10394,8 +10436,27 @@ components:
         request:
           $ref: "#/components/schemas/WebAPIOperation"
         auth_header: {type: string}
+        auth_query: {type: string}
         key: {type: string, description: "Stored in the secrets directory; never shown again"}
         local_network: {type: boolean}
+        openapi_url: {type: string, description: "Where to read the description, when openapi is empty"}
+        risks:
+          type: object
+          additionalProperties: {type: string, enum: [read, write]}
+          description: "Operations marked read or write, by id"
+    WebAPIPatch:
+      type: object
+      description: "Fields left out stay as they are. key \"-\" removes the key."
+      properties:
+        name: {type: string}
+        base_url: {type: string}
+        auth_header: {type: string}
+        auth_query: {type: string}
+        key: {type: string}
+        local_network: {type: boolean}
+        risks:
+          type: object
+          additionalProperties: {type: string, enum: [read, write]}
     MemoryLearning:
       type: object
       required: [enabled, changes]

@@ -120,6 +120,7 @@ import type {
   MemoryLearning,
   WebAPI,
   WebAPIInput,
+  WebAPIPatch,
   WebAPISpec,
   Artifact,
   SpeechResult,
@@ -1719,7 +1720,9 @@ export const api = {
 
   // Web APIs as tools (#1139), Admin.
   listWebAPIs: async () => (await request<{ apis: WebAPI[] }>('/api/v1/web-apis'))?.apis ?? [],
-  previewWebAPI: (openapi: string) => request<WebAPISpec>('/api/v1/web-apis/preview', { method: 'POST', body: JSON.stringify({ openapi }) }),
+  previewWebAPI: (input: { openapi?: string; openapi_url?: string; local_network?: boolean }) =>
+    request<WebAPISpec>('/api/v1/web-apis/preview', { method: 'POST', body: JSON.stringify(input) }),
+  updateWebAPI: (id: string, patch: WebAPIPatch) => request<WebAPI>(`/api/v1/web-apis/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   addWebAPI: (input: WebAPIInput) => request<WebAPI>('/api/v1/web-apis', { method: 'POST', body: JSON.stringify(input) }),
   deleteWebAPI: (id: string) => request<null>(`/api/v1/web-apis/${id}`, { method: 'DELETE' }),
 

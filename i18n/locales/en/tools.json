@@ -320,7 +320,6 @@
     "read": "Read it",
     "pick_one": "Pick the operations to use ({{count}} found)",
     "pick_other": "Pick the operations to use ({{count}} found)",
-    "asksFirst": "asks first",
     "method": "Method",
     "address": "Address, with {placeholders} for what changes",
     "summary": "What it does, for the model",
@@ -331,6 +330,22 @@
     "local": "It's on the local network",
     "localHint": "Allow calls to an address on this network, such as a company server.",
     "save": "Add",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editLabel": "Edit {{name}}",
+    "openapiURL": "Or the description's address",
+    "baseURL": "Base address",
+    "keyPlace": "Where the key goes",
+    "inHeader": "Header",
+    "inQuery": "Query parameter",
+    "queryName": "Query parameter name",
+    "keyKeptHint": "Kept. Type a new key to replace it",
+    "dropKey": "Remove the key",
+    "riskLabel": "What {{op}} does",
+    "risk": {
+      "read": "Only reads",
+      "write": "Changes things, asks first"
+    },
+    "saveEdit": "Save"
   }
 }

@@ -315,7 +315,6 @@
     "openapiPlaceholder": "API의 openapi.json 또는 openapi.yaml을 붙여 넣으세요",
     "read": "읽기",
     "pick_other": "사용할 작업 선택({{count}}개 찾음)",
-    "asksFirst": "먼저 물음",
     "method": "메서드",
     "address": "주소(바뀌는 부분은 {자리표시자})",
     "summary": "하는 일(모델용)",
@@ -326,6 +325,22 @@
     "local": "로컬 네트워크에 있음",
     "localHint": "회사 서버처럼 이 네트워크의 주소로 호출을 허용합니다.",
     "save": "추가",
-    "cancel": "취소"
+    "cancel": "취소",
+    "edit": "편집",
+    "editLabel": "{{name}} 편집",
+    "openapiURL": "또는 설명의 주소",
+    "baseURL": "기본 주소",
+    "keyPlace": "키를 보낼 곳",
+    "inHeader": "헤더",
+    "inQuery": "쿼리 매개변수",
+    "queryName": "쿼리 매개변수 이름",
+    "keyKeptHint": "저장됨. 바꾸려면 새 키를 입력하세요",
+    "dropKey": "키 삭제",
+    "riskLabel": "{{op}}의 동작",
+    "risk": {
+      "read": "읽기만",
+      "write": "변경함, 먼저 확인"
+    },
+    "saveEdit": "저장"
   }
 }
