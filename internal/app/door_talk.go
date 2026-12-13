@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/automations"
@@ -131,6 +132,65 @@ type doorVisit struct {
 	// turns finds when the visitor talks, learning the street's noise over
 	// the visit.
 	turns *voice.Turns
+
+	// present says whether the camera sees someone now, or nil when it
+	// can't tell. While it does, the door keeps listening past wait: a
+	// visitor who is still there hasn't left, however long they take to
+	// answer (Mike, 2026-12-13). The hub's person signal can drop for a
+	// few seconds while someone stands still, so they count as there for
+	// linger after the camera last saw them.
+	present func(ctx context.Context) (bool, error)
+	linger  time.Duration
+	// seen is when the camera last saw someone, in Unix nanoseconds.
+	seen atomic.Int64
+}
+
+// doorSeenPoll is how often a visit asks the camera whether it still sees
+// someone; tests shorten it. doorLinger is how long they count as there
+// once it doesn't.
+var doorSeenPoll = time.Second
+
+const doorLinger = 10 * time.Second
+
+// watchPresence asks the camera whether it still sees someone, every
+// doorSeenPoll, until ctx ends. The visitor was just seen: that's what
+// started the visit.
+func (v *doorVisit) watchPresence(ctx context.Context) {
+	v.seen.Store(v.now().UnixNano())
+	if v.present == nil {
+		return
+	}
+	go func() {
+		t := time.NewTicker(doorSeenPoll)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+			ask, cancel := context.WithTimeout(ctx, 3*time.Second)
+			there, err := v.present(ask)
+			cancel()
+			if err == nil && there {
+				v.seen.Store(v.now().UnixNano())
+			}
+		}
+	}()
+}
+
+// stillThere is whether the camera saw someone within linger: only when it
+// can tell. A door that can't tell ends a silent visit after wait, as
+// before.
+func (v *doorVisit) stillThere() bool {
+	if v.present == nil {
+		return false
+	}
+	linger := v.linger
+	if linger <= 0 {
+		linger = doorLinger
+	}
+	return v.now().Sub(time.Unix(0, v.seen.Load())) < linger
 }
 
 // doneMark ends the visit: the model adds it to its goodbye.
@@ -154,6 +214,7 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 		return []doorLine{{Text: greeting}}, err
 	}
 	lines := []doorLine{{Text: greeting}}
+	v.watchPresence(ctx)
 	// The greeting may still be playing as listening starts.
 	v.drain(ctx, h, v.echo)
 	wait := v.wait
@@ -246,11 +307,21 @@ func (v *doorVisit) hear(ctx context.Context, h *connectors.Hearing, wait time.D
 			return nil, ctx.Err()
 		case <-start.C:
 			if !speaking {
+				if v.stillThere() {
+					// Someone's still there: keep listening for them.
+					start.Reset(doorSeenPoll)
+					longest.Reset(doorSeenPoll + v.longest)
+					continue
+				}
 				return nil, errNoOneThere
 			}
 		case <-longest.C:
 			if speaking || judged != nil || hold != nil {
 				return heard, nil
+			}
+			if v.stillThere() {
+				longest.Reset(doorSeenPoll + v.longest)
+				continue
 			}
 			return nil, errNoOneThere
 		case unfinished := <-judged:
@@ -340,6 +411,9 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 			return a.doorAnswer(ctx, automation, modelID, doorTalkStyle, lines)
 		},
 		wait: 10 * time.Second, longest: 30 * time.Second, echo: time.Second, grace: doorGrace,
+		present: func(ctx context.Context) (bool, error) {
+			return a.Connectors.SeesSomeone(ctx, automation.Say.Connector, automation.Say.Device)
+		},
 		thinkAfter: voice.ThinkingDelay,
 		// The automation's owner's own thinking sound, when they have one (#1484).
 		chime: a.thinkingChime(automation.PersonID, connectors.ReolinkTalkRate)}
