@@ -177,6 +177,10 @@ func (t *dataQueryTool) Execute(ctx context.Context, args map[string]any) (map[s
 		return map[string]any{"source": src.Name, "sql": q, "error": err.Error(), "status": "The query failed. Fix it and try again, or call data.schema to check the names."}, nil
 	}
 	status := "Answer from these rows. Show the query you ran in a sql code block under the answer, so the user can check it."
+	// A trend or a comparison reads better as a chart (#1587).
+	if len(res.Rows) >= 2 && len(res.Columns) >= 2 {
+		status += ` When the rows show a trend over time or compare a few groups, add a chart above the query: a chart code block holding JSON like {"type":"line","title":"Orders per month","labels":["Jan","Feb"],"series":[{"name":"Orders","values":[12,18]}]}, with "type" "bar" to compare groups, numbers only in "values", and at most 4 series.`
+	}
 	// A spoken answer is heard: a table and a query read aloud are noise
 	// (#1587).
 	if turnopts.SpokenFrom(ctx) {

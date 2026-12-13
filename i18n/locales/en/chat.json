@@ -959,5 +959,10 @@
     "chosenAuto": "Chosen by Auto",
     "chosenProfile": "Chosen for the {{profile}} profile",
     "change": "Change"
+  },
+  "chart": {
+    "label": "Chart",
+    "showTable": "Show as a table",
+    "showChart": "Show as a chart"
   }
 }

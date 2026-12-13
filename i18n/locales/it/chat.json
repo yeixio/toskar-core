@@ -1007,5 +1007,10 @@
     "chosenAuto": "Scelto da Auto",
     "chosenProfile": "Scelto per il profilo {{profile}}",
     "change": "Cambia"
+  },
+  "chart": {
+    "label": "Grafico",
+    "showTable": "Mostra come tabella",
+    "showChart": "Mostra come grafico"
   }
 }

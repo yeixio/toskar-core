@@ -912,5 +912,10 @@
     "chosenAuto": "Auto が選択",
     "chosenProfile": "{{profile}} プロファイル用に選択",
     "change": "変更"
+  },
+  "chart": {
+    "label": "グラフ",
+    "showTable": "表で表示",
+    "showChart": "グラフで表示"
   }
 }

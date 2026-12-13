@@ -959,5 +959,10 @@
     "chosenAuto": "Von Auto gewählt",
     "chosenProfile": "Für das Profil {{profile}} gewählt",
     "change": "Ändern"
+  },
+  "chart": {
+    "label": "Diagramm",
+    "showTable": "Als Tabelle zeigen",
+    "showChart": "Als Diagramm zeigen"
   }
 }

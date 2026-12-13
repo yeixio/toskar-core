@@ -912,5 +912,10 @@
     "chosenAuto": "由 Auto 选择",
     "chosenProfile": "为 {{profile}} 配置文件选择",
     "change": "更改"
+  },
+  "chart": {
+    "label": "图表",
+    "showTable": "以表格显示",
+    "showChart": "以图表显示"
   }
 }
