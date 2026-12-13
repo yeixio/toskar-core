@@ -140,7 +140,9 @@ func (s *chatSession) ensureCodeModel() error {
 			pick = &list[i]
 		}
 	}
-	installed := slices.ContainsFunc(list, func(m contracts.Model) bool { return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:") })
+	installed := slices.ContainsFunc(list, func(m contracts.Model) bool {
+		return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:")
+	})
 	if pick == nil {
 		if !installed {
 			return s.ensureModel()
@@ -191,5 +193,7 @@ func hasChatModel(api chatAPI) bool {
 	if err != nil {
 		return false
 	}
-	return slices.ContainsFunc(list, func(m contracts.Model) bool { return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:") })
+	return slices.ContainsFunc(list, func(m contracts.Model) bool {
+		return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:")
+	})
 }
