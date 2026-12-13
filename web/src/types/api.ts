@@ -1299,6 +1299,27 @@ export interface UpdateConversationRequest {
 
 export type MemoryCategory = 'identity' | 'preferences' | 'projects' | 'technical' | 'interests' | 'people' | 'other'
 
+/** A change Toskar made to memory on its own (#1371). */
+export interface MemoryChange {
+  id: string
+  memory_id?: string
+  action: 'add' | 'edit' | 'retire'
+  before?: string
+  after?: string
+  category?: string
+  project_id?: string
+  conversation_id?: string
+  evidence?: string
+  status: 'kept' | 'rejected' | 'undone'
+  reason?: string
+  created_at: string
+}
+
+export interface MemoryLearning {
+  enabled: boolean
+  changes: MemoryChange[]
+}
+
 export interface MemoryItem {
   id: string
   content: string

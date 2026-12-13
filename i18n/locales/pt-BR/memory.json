@@ -69,7 +69,8 @@
     "delete": "Apagar",
     "deleteLabel": "Apagar memória: {{content}}",
     "more": "Mais ações para esta memória",
-    "paused": "Pausada"
+    "paused": "Pausada",
+    "learned": "Aprendido em um chat"
   },
   "project": {
     "heading": "Projeto: {{name}}",
@@ -77,5 +78,31 @@
     "unknown": "Um projeto",
     "toPersonal": "Mover para a memória pessoal",
     "toPersonalHint": "Assim todos os seus chats poderão usá-la, não só os deste projeto."
+  },
+  "learn": {
+    "toggle": "Aprender com as conversas",
+    "hint": "O Toskar guarda fatos duradouros que você menciona nos chats, mantém só o que suas próprias palavras confirmam e nunca muda uma memória que você salvou."
+  },
+  "learned": {
+    "title": "Aprendido sozinho",
+    "hint": "O que o Toskar tirou dos seus chats. Qualquer mudança pode ser desfeita.",
+    "yesterday": "Voltar à memória de ontem",
+    "restored_one": "{{count}} mudança desfeita.",
+    "restored_other": "{{count}} mudanças desfeitas.",
+    "restored_many": "{{count}} mudanças desfeitas.",
+    "all_one": "Mostrar todas ({{count}})",
+    "all_other": "Mostrar todas ({{count}})",
+    "all_many": "Mostrar todas ({{count}})",
+    "fewer": "Mostrar menos",
+    "action": {
+      "add": "Aprendido",
+      "edit": "Atualizado",
+      "retire": "Removido"
+    },
+    "was": "Antes: {{text}}",
+    "because": "De “{{words}}”",
+    "openChat": "Abrir o chat",
+    "undo": "Desfazer",
+    "undone": "Desfeito"
   }
 }

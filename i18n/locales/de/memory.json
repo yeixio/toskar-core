@@ -69,7 +69,8 @@
     "delete": "Löschen",
     "deleteLabel": "Erinnerung löschen: {{content}}",
     "more": "Weitere Aktionen für diese Erinnerung",
-    "paused": "Pausiert"
+    "paused": "Pausiert",
+    "learned": "Aus einem Chat gelernt"
   },
   "project": {
     "heading": "Projekt: {{name}}",
@@ -77,5 +78,29 @@
     "unknown": "Ein Projekt",
     "toPersonal": "In persönliches Gedächtnis verschieben",
     "toPersonalHint": "Dann können alle deine Chats sie nutzen, nicht nur die dieses Projekts."
+  },
+  "learn": {
+    "toggle": "Aus Gesprächen lernen",
+    "hint": "Toskar merkt sich dauerhafte Fakten, die du in Chats nennst, behält nur, was deine eigenen Worte belegen, und ändert nie eine Erinnerung, die du selbst gespeichert hast."
+  },
+  "learned": {
+    "title": "Selbst gelernt",
+    "hint": "Was Toskar aus deinen Chats übernommen hat. Jede Änderung lässt sich rückgängig machen.",
+    "yesterday": "Zur Erinnerung von gestern zurück",
+    "restored_one": "{{count}} Änderung rückgängig gemacht.",
+    "restored_other": "{{count}} Änderungen rückgängig gemacht.",
+    "all_one": "Alle {{count}} anzeigen",
+    "all_other": "Alle {{count}} anzeigen",
+    "fewer": "Weniger anzeigen",
+    "action": {
+      "add": "Gelernt",
+      "edit": "Aktualisiert",
+      "retire": "Entfernt"
+    },
+    "was": "Vorher: {{text}}",
+    "because": "Aus „{{words}}“",
+    "openChat": "Chat öffnen",
+    "undo": "Rückgängig",
+    "undone": "Rückgängig gemacht"
   }
 }

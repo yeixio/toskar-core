@@ -116,6 +116,7 @@ import type {
   SampleFile,
   MemoryCategory,
   MemoryItem,
+  MemoryLearning,
   Artifact,
   SpeechResult,
   VoiceSettings,
@@ -1387,6 +1388,14 @@ export const api = {
     request<MemoryItem>(`/api/v1/memory/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
 
   deleteMemory: (id: string) => request<null>(`/api/v1/memory/${id}`, { method: 'DELETE' }),
+
+  // Learn from conversations (#1371): the person's switch and what was learned.
+  getMemoryLearning: () => request<MemoryLearning>('/api/v1/memory/learning'),
+  setMemoryLearning: (enabled: boolean) =>
+    request<MemoryLearning>('/api/v1/memory/learning', { method: 'PUT', body: JSON.stringify({ enabled }) }),
+  undoMemoryChange: (id: string) => request<null>(`/api/v1/memory/changes/${id}/undo`, { method: 'POST' }),
+  restoreMemory: (before: string) =>
+    request<{ undone: number }>('/api/v1/memory/restore', { method: 'POST', body: JSON.stringify({ before }) }),
 
   /** Upload a file to attach to a chat message. */
   uploadArtifact: (upload: Upload, conversationId?: string) =>

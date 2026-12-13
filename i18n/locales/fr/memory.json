@@ -69,7 +69,8 @@
     "delete": "Supprimer",
     "deleteLabel": "Supprimer le souvenir : {{content}}",
     "more": "Plus d'actions pour ce souvenir",
-    "paused": "En pause"
+    "paused": "En pause",
+    "learned": "Appris dans un chat"
   },
   "project": {
     "heading": "Projet : {{name}}",
@@ -77,5 +78,31 @@
     "unknown": "Un projet",
     "toPersonal": "Déplacer vers la mémoire personnelle",
     "toPersonalHint": "Toutes vos discussions pourront alors l’utiliser, pas seulement celles de ce projet."
+  },
+  "learn": {
+    "toggle": "Apprendre des conversations",
+    "hint": "Toskar retient les faits durables que vous mentionnez dans les chats, ne garde que ce que vos propres mots confirment et ne modifie jamais un souvenir que vous avez enregistré vous-même."
+  },
+  "learned": {
+    "title": "Appris seul",
+    "hint": "Ce que Toskar a retenu de vos chats. Chaque changement peut être annulé.",
+    "yesterday": "Revenir à la mémoire d'hier",
+    "restored_one": "{{count}} changement annulé.",
+    "restored_other": "{{count}} changements annulés.",
+    "restored_many": "{{count}} changements annulés.",
+    "all_one": "Tout afficher ({{count}})",
+    "all_other": "Tout afficher ({{count}})",
+    "all_many": "Tout afficher ({{count}})",
+    "fewer": "Afficher moins",
+    "action": {
+      "add": "Appris",
+      "edit": "Mis à jour",
+      "retire": "Retiré"
+    },
+    "was": "Avant : {{text}}",
+    "because": "D'après « {{words}} »",
+    "openChat": "Ouvrir le chat",
+    "undo": "Annuler",
+    "undone": "Annulé"
   }
 }
