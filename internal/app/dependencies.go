@@ -39,7 +39,7 @@ const settingDependencyTimes = "dependency_times"
 func settingDependencyUpdatesFor(id string) string { return settingDependencyUpdates + ":" + id }
 
 // automaticDependencies are the ones Toskar updates by itself.
-var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true}
+var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true, "kitten": true}
 
 type dependencyTimes struct {
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
@@ -302,13 +302,11 @@ func (a *App) imagesDependency() contracts.Dependency {
 	return d
 }
 
+// kittenDependency is Kitten TTS. Since #1574 it updates by itself between
+// Toskar releases, through a test sentence first, unless Toskar's installer
+// brought it.
 func (a *App) kittenDependency() contracts.Dependency {
-	d := contracts.Dependency{ID: "kitten", Name: "Kitten TTS (" + speech.KittenCredit + ")", Updates: "with_toskar", State: "not_installed"}
-	for _, r := range speech.KittenRequirements {
-		if v, ok := strings.CutPrefix(r, "kittenml=="); ok {
-			d.Wanted = v
-		}
-	}
+	d := contracts.Dependency{ID: "kitten", Name: "Kitten TTS (" + speech.KittenCredit + ")", Updates: "automatic", Wanted: speech.KittenVersion(), State: "not_installed"}
 	if a.python == nil {
 		return d
 	}
@@ -316,6 +314,7 @@ func (a *App) kittenDependency() contracts.Dependency {
 	switch {
 	case st.Installed:
 		d.Installed, d.Version, d.State = true, d.Wanted, "current"
+		d.CanUpdate = a.voiceWorker != nil && !st.Bundled
 		if st.Bundled {
 			d.Updates = "bundled"
 		}
@@ -365,7 +364,12 @@ func (a *App) UpdateDependency(ctx context.Context, id string) (contracts.Depend
 			}
 			return true, connectors.InstallReolinkCLI(ctx)
 		}
-	case "sdcpp", "kitten":
+	case "kitten":
+		if !a.kittenUpdatable() {
+			return contracts.Dependency{}, ErrDependencyPinned
+		}
+		run = a.updateKitten
+	case "sdcpp":
 		return contracts.Dependency{}, ErrDependencyPinned
 	default:
 		return contracts.Dependency{}, ErrDependencyUnknown

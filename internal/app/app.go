@@ -1145,6 +1145,8 @@ func New(opts Options) (*App, error) {
 	a.Speech = &speech.Engine{Python: a.python, Dir: filepath.Join(cfg.RuntimesDir, "speech")}
 	a.Speech.Fetching = a.recordDownload
 	a.voiceWorker = &speech.Worker{Engine: a.Speech, Choice: a.chosenVoice, Persona: a.pickedPersona}
+	// A Kitten an update moved past the pinned one keeps speaking (#1574).
+	a.loadKittenVersion(context.Background())
 	a.toolNet = a.newToolNetwork(cfg)
 	a.registerPortable(&speech.TranscribeTool{Engine: a.Speech, Store: a.Artifacts})
 	a.registerPortable(&speech.SynthesizeTool{Engine: a.Speech, Store: a.Artifacts})

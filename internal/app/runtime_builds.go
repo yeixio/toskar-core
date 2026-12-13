@@ -64,6 +64,14 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		now, _ := connectors.ReolinkCLIInstalled()
 		a.noteDependency(ctx, "reolink-cli", true, now != was, nil)
 	}
+	if a.kittenUpdatable() && a.dependencyUpdatesOn(ctx, "kitten") && a.depState.begin("kitten") {
+		did, err := a.updateKitten(ctx)
+		a.depState.end("kitten")
+		if err != nil && ctx.Err() == nil && a.Logger != nil {
+			a.Logger.Warn("kitten not updated", "error", err)
+		}
+		a.noteDependency(ctx, "kitten", true, did, err)
+	}
 	if a.stubInference || !a.dependencyUpdatesOn(ctx, "llamacpp") || !a.depState.begin("llamacpp") {
 		return
 	}

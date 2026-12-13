@@ -2,6 +2,7 @@ package speech
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"strings"
@@ -38,7 +39,9 @@ for line in sys.stdin:
 
 // kittenEnv installs environments by name, as pyenv does.
 type kittenEnv struct {
-	py      string
+	py string
+	// broken environments' Python doesn't run.
+	broken  map[string]bool
 	mu      sync.Mutex
 	have    map[string]bool
 	removed []string
@@ -55,7 +58,11 @@ func (e *kittenEnv) Unavailable(pyenv.Spec) string { return "" }
 func (e *kittenEnv) Status(spec pyenv.Spec) pyenv.Status {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return pyenv.Status{Name: spec.Name, Installed: e.have[spec.Name], Python: e.py}
+	py := e.py
+	if e.broken[spec.Name] {
+		py = "/nonexistent/python3"
+	}
+	return pyenv.Status{Name: spec.Name, Installed: e.have[spec.Name], Python: py}
 }
 func (e *kittenEnv) Remove(name string) error {
 	e.mu.Lock()
@@ -205,5 +212,50 @@ func TestCanSpeak(t *testing.T) {
 	// Japanese has no voice here yet, and Kitten wouldn't add one.
 	if w.CanSpeak("ja") || w.VoiceOffer("ja") != "" {
 		t.Fatal("Japanese can be read aloud")
+	}
+}
+
+// A newer Kitten installs beside the one in use and is kept only when it
+// reads the test sentence; one that doesn't is removed and the old one
+// keeps speaking (#1574).
+func TestKittenUpdateCanary(t *testing.T) {
+	py, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 is not installed")
+	}
+	t.Cleanup(func() { SetKittenVersion("") })
+	env := &kittenEnv{py: py, have: map[string]bool{}, broken: map[string]bool{"speech-kitten-9.9.9": true}}
+	w := &Worker{Engine: &Engine{Python: env, Dir: t.TempDir()}, Script: []byte(fakeKitten), Plain: true}
+	t.Cleanup(w.Close)
+	if err := w.UpdateKitten(context.Background(), "1.0.0"); err == nil {
+		t.Fatal("updated a Kitten that isn't installed")
+	}
+	if err := w.InstallKitten(); err != nil {
+		t.Fatal(err)
+	}
+	waitKitten(t, w, KittenInstalled)
+
+	err = w.UpdateKitten(context.Background(), "9.9.9")
+	if !errors.Is(err, ErrKittenCanary) {
+		t.Fatalf("a Kitten that can't speak: %v", err)
+	}
+	if KittenVersion() != KittenPinned() || env.have["speech-kitten-9.9.9"] || !env.have["speech-kitten"] {
+		t.Fatalf("the old Kitten stays: %s %v", KittenVersion(), env.have)
+	}
+	if got := said(t, w, "Guten Tag", "", "de"); got != "kitten Lena de" {
+		t.Fatalf("after a failed update: %q", got)
+	}
+
+	if err := w.UpdateKitten(context.Background(), "1.0.0"); err != nil {
+		t.Fatal(err)
+	}
+	if KittenVersion() != "1.0.0" || !env.have["speech-kitten-1.0.0"] || env.have["speech-kitten"] {
+		t.Fatalf("the new Kitten replaces the old: %s %v", KittenVersion(), env.have)
+	}
+	if spec := KittenSpec(); spec.Requirements[0] != "kittenml==1.0.0" || KittenRequirements[0] == "kittenml==1.0.0" {
+		t.Fatalf("spec: %+v", spec)
+	}
+	if got := said(t, w, "Guten Tag", "", "de"); got != "kitten Lena de" {
+		t.Fatalf("after the update: %q", got)
 	}
 }
