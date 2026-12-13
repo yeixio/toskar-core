@@ -209,7 +209,7 @@ func (s *Setup) InstalledBuild() string {
 	if s.CLI() == "" {
 		return ""
 	}
-	if raw, err := os.ReadFile(filepath.Join(s.ProgramDir, Release, "build")); err == nil {
+	if raw, err := os.ReadFile(filepath.Join(s.ProgramDir, ActiveRelease(), "build")); err == nil {
 		if b := strings.TrimSpace(string(raw)); b != "" {
 			return b
 		}
@@ -331,7 +331,7 @@ func (s *Setup) unsupported() string {
 // Status reports what is installed and any setup in progress.
 func (s *Setup) Status() Status {
 	why := s.unsupported()
-	st := Status{Supported: why == "", Unsupported: why, Release: Release, Program: s.CLI() != "", Active: s.ActiveModel()}
+	st := Status{Supported: why == "", Unsupported: why, Release: ActiveRelease(), Program: s.CLI() != "", Active: s.ActiveModel()}
 	// A setup from an earlier release counts as ready: its program is
 	// updated before the next job (update.go).
 	st.Ready = st.Supported && (st.Program || s.stale()) && st.Active != ""
@@ -359,11 +359,12 @@ func (s *Setup) Status() Status {
 
 // CLI returns the installed sd-cli, or "".
 func (s *Setup) CLI() string {
-	raw, err := os.ReadFile(filepath.Join(s.ProgramDir, Release, "cli"))
+	rel := ActiveRelease()
+	raw, err := os.ReadFile(filepath.Join(s.ProgramDir, rel, "cli"))
 	if err != nil {
 		return ""
 	}
-	path := filepath.Join(s.ProgramDir, Release, strings.TrimSpace(string(raw)))
+	path := filepath.Join(s.ProgramDir, rel, strings.TrimSpace(string(raw)))
 	if st, err := os.Stat(path); err != nil || st.IsDir() {
 		return ""
 	}
@@ -645,7 +646,7 @@ func (s *Setup) installProgram(ctx context.Context, archive Archive, add func(in
 		add(archive.Size)
 		return nil
 	}
-	dir := filepath.Join(s.ProgramDir, Release)
+	dir := filepath.Join(s.ProgramDir, ActiveRelease())
 	if err := os.MkdirAll(s.ProgramDir, 0o755); err != nil {
 		return err
 	}

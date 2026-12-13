@@ -35,6 +35,7 @@ Columns:
 | Update dependencies automatically | `dependency_updates` | Settings › About | About | Application | Administrative | On | none | Network |
 | Keep this version (per dependency) | `dependency_updates:<id>` | Settings › About › Dependencies | About | Application | Administrative | On (updates automatically) | none | Network |
 | Kitten TTS version in use (after an update) | `kitten_version` | Settings › About › Dependencies (shown, set by updates) | About | Application | Administrative | Empty (the version Toskar was built with) | none | Network |
+| stable-diffusion.cpp release in use (after an update) | `sdcpp_release` | Settings › About › Dependencies (shown, set by updates) | About | Application | Administrative | Empty (the release Toskar was built with) | none | Network |
 | AI news | `ai_news` | Settings › Privacy › AI news | News (contextual) | Application | Basic | Off | none | Network |
 | Check links in answers | `check_links` | Settings › Privacy › Links in answers | Privacy & security | Application | Advanced | Off | none | Network |
 | Problem reports | `problem_reports` | Settings › Privacy › Problem reports | Privacy & security | Application | Basic | Off | none | Data |

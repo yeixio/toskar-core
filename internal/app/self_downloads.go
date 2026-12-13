@@ -30,8 +30,8 @@ func (a *App) runtimeUpgraded(ctx context.Context, id string) {
 // imagesUpdated records and tells that stable-diffusion.cpp's release for
 // this Toskar replaced the earlier one.
 func (a *App) imagesUpdated(ctx context.Context, archive string) {
-	a.recordDownload(ctx, "github.com", "stable-diffusion.cpp "+imagegen.Release+" ("+archive+"), replacing the earlier release")
-	a.tellDownloaded(ctx, "sdcpp:"+imagegen.Release, "imagesUpdated", "imagesUpdatedBody", map[string]any{"release": imagegen.Release}, "/settings/privacy")
+	a.recordDownload(ctx, "github.com", "stable-diffusion.cpp "+imagegen.ActiveRelease()+" ("+archive+"), replacing the earlier release")
+	a.tellDownloaded(ctx, "sdcpp:"+imagegen.ActiveRelease(), "imagesUpdated", "imagesUpdatedBody", map[string]any{"release": imagegen.ActiveRelease()}, "/settings/privacy")
 }
 
 // pythonInstalled records Python and spec's packages, set up for a

@@ -8,11 +8,50 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 )
 
-// Release is the stable-diffusion.cpp build setup installs. It is pinned,
-// with each archive's checksum, so an update is a deliberate change here.
+// Release is the stable-diffusion.cpp build this Toskar was built with,
+// pinned with each archive's checksum. A newer one replaces it between
+// Toskar releases only after it renders a test picture (#1574); see
+// ActiveRelease.
 const Release = "master-956-1b0ba10"
+
+// active is the release in use when an update moved past Release.
+var active struct {
+	sync.Mutex
+	release  string
+	archives []Archive
+}
+
+// ActiveRelease is the stable-diffusion.cpp release in use.
+func ActiveRelease() string {
+	active.Lock()
+	defer active.Unlock()
+	if active.release != "" {
+		return active.release
+	}
+	return Release
+}
+
+// SetRelease puts a release in use, with this computer's builds of it;
+// "" goes back to Release.
+func SetRelease(release string, builds []Archive) {
+	active.Lock()
+	defer active.Unlock()
+	if release == Release {
+		release = ""
+	}
+	active.release = release
+	active.archives = nil
+	for _, b := range builds {
+		b.Release = release
+		active.archives = append(active.archives, b)
+	}
+	if release == "" {
+		active.archives = nil
+	}
+}
 
 // Archive is one platform's build.
 type Archive struct {
@@ -21,6 +60,8 @@ type Archive struct {
 	SHA256 string
 	// Build is how it runs: metal or vulkan on the GPU, or cpu (#154).
 	Build string
+	// Release is the release it belongs to, when not Release.
+	Release string `json:"release,omitempty"`
 }
 
 // Builds.
@@ -35,7 +76,11 @@ func gpuBuild(build string) bool { return build == BuildMetal || build == BuildV
 
 // URL is where the archive is downloaded from.
 func (a Archive) URL() string {
-	return "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + Release + "/" + a.Name
+	rel := a.Release
+	if rel == "" {
+		rel = Release
+	}
+	return "https://github.com/leejet/stable-diffusion.cpp/releases/download/" + rel + "/" + a.Name
 }
 
 // archives are the builds for each GOOS/GOARCH, the GPU build first. macOS
@@ -61,6 +106,11 @@ var archives = map[string][]Archive{
 
 // platformArchives returns this computer's builds, the GPU build first.
 func platformArchives() []Archive {
+	active.Lock()
+	defer active.Unlock()
+	if active.archives != nil {
+		return active.archives
+	}
 	return archives[runtime.GOOS+"/"+runtime.GOARCH]
 }
 

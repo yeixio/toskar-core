@@ -21,7 +21,7 @@ func (s *Setup) earlierReleases() []string {
 	}
 	var out []string
 	for _, e := range entries {
-		if !e.IsDir() || e.Name() == Release {
+		if !e.IsDir() || e.Name() == ActiveRelease() {
 			continue
 		}
 		if _, err := os.Stat(filepath.Join(s.ProgramDir, e.Name(), "cli")); err == nil {
@@ -65,7 +65,7 @@ func (e *Engine) ensureCurrent(ctx context.Context) error {
 		return nil
 	}
 	if e.Logger != nil {
-		e.Logger.Info("updating stable-diffusion.cpp", "release", Release)
+		e.Logger.Info("updating stable-diffusion.cpp", "release", ActiveRelease())
 	}
 	return e.Setup.update(ctx)
 }
