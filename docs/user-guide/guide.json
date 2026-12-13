@@ -636,7 +636,7 @@
         },
         {
           "type": "paragraph",
-          "text": "History lists your chats by date, with a search box at the top. The search finds chats by their titles, and under In messages, by what was said in them, with the matching line. Each chat's menu renames, pins, exports, or deletes it: Export as Markdown makes a file you can read anywhere, and Export as JSON keeps every message as stored. Settings › History › Export all chats downloads all of yours in one JSON file. Pinned chats stay at the top."
+          "text": "History lists your chats by date, with a search box at the top. The search finds chats by their titles, and under In messages, by what was said in them, with the matching line. Opening one of those shows that message, highlighted for a moment. Each chat's menu renames, pins, exports, or deletes it: Export as Markdown makes a file you can read anywhere, and Export as JSON keeps every message as stored. Settings › History › Export all chats downloads all of yours in one JSON file. In the terminal, toskarctl chats lists, searches, and exports them too. Pinned chats stay at the top."
         },
         {
           "type": "steps",

@@ -386,7 +386,10 @@ export function ChatPage() {
       document.removeEventListener('keydown', onKey)
     }
   }, [optionsOpen])
-  const { scrollerRef, contentRef, showJump, jumpToLatest, followLatest } = useChatFollow(selectedId)
+  const { scrollerRef, contentRef, showJump, jumpToLatest, followLatest, showMessage } = useChatFollow(selectedId)
+  // The message a History search found, shown once its chat is open (#1585).
+  const [shownMessage, setShownMessage] = useState<string | null>(null)
+  const [foundMessage, setFoundMessage] = useState<string | null>(null)
 
   // Each chat keeps its last reading, so switching back shows it rather
   // than an empty gauge until the next answer (#230).
@@ -1813,6 +1816,19 @@ export function ChatPage() {
   }, [chatHistoryPinned, canPinHistory])
 
   const messages = messagesQuery.data ?? []
+  useEffect(() => {
+    if (!foundMessage || !messagesQuery.data?.some((m) => m.id === foundMessage)) return
+    const frame = requestAnimationFrame(() => {
+      if (showMessage(foundMessage)) setShownMessage(foundMessage)
+      setFoundMessage(null)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [foundMessage, messagesQuery.data, showMessage])
+  useEffect(() => {
+    if (!shownMessage) return
+    const id = setTimeout(() => setShownMessage(null), 2500)
+    return () => clearTimeout(id)
+  }, [shownMessage])
   // Each finished swarm folds above its answer; one still at work shows live (#1135).
   const swarmAnswers = swarmsByAnswer(messages, chatSwarms.views)
   const attachedSwarms = new Set([...swarmAnswers.values()].flat().map((v) => v.id))
@@ -1893,8 +1909,9 @@ export function ChatPage() {
       onCancelRename={() => setRenamingId(null)}
       onClose={() => setHistoryOpen(false)}
       onNewChat={startNewChat}
-      onSelect={(id) => {
+      onSelect={(id, messageId) => {
         setSelectedId(id)
+        setFoundMessage(messageId ?? null)
         if (historyMode === 'overlay') {
           setHistoryOpen(false)
         }
@@ -2469,11 +2486,13 @@ export function ChatPage() {
                   {message.role === 'assistant' ? swarmAnswers.get(message.id)?.map((view) => swarmLanes(view, false)) : null}
                   <div
                     key={message.id}
-                    className={
+                    data-message-id={message.id}
+                    className={[
                       message.role === 'user'
                         ? 'group relative ms-auto flex w-fit max-w-[85%] flex-col items-end'
-                        : `group chat-reply${editing === message.id ? ' ring-2 ring-primary/40' : ''}`
-                    }
+                        : `group chat-reply${editing === message.id ? ' ring-2 ring-primary/40' : ''}`,
+                      shownMessage === message.id ? 'rounded-lg ring-2 ring-accent/50 ring-offset-4 ring-offset-canvas transition' : '',
+                    ].join(' ')}
                   >
                     {message.role === 'assistant' ? (
                       <>

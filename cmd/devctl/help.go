@@ -67,6 +67,23 @@ var helpGroups = []helpGroup{
 			examples: []string{`echo "Build failed on line 12" | toskarctl chat "Why did this fail?"`},
 		},
 		{
+			name: "chats", summary: "List, search, and export your chats",
+			about: "Lists your chats, newest first, finds words in what was said in them, or writes one out as Markdown or JSON: the same as Export in History's chat menu. A chat is named by its id or its title.",
+			usage: []string{"toskarctl chats [list|search|export] [flags]"},
+			flags: []helpFlag{{"--output json", outputFlagAbout}},
+			subs: []helpEntry{
+				{name: "list", summary: "Your chats, newest first", about: "Lists your chats, newest first, with their ids.", usage: []string{"toskarctl chats list [--output json]"}},
+				{name: "search", summary: "Find words in what was said", about: "Finds chats whose messages hold the words, with the line that does.", usage: []string{"toskarctl chats search <words> [--output json]"}, examples: []string{"toskarctl chats search tide tables"}},
+				{
+					name: "export", summary: "Write a chat out as Markdown or JSON", about: "Writes a chat out as Markdown, or as JSON with every message as stored, to standard output or a file.",
+					usage:    []string{"toskarctl chats export <id|title> [flags]"},
+					flags:    []helpFlag{{"--format markdown|json", "Markdown (default) or JSON"}, {"--out file", "write to this file"}},
+					examples: []string{`toskarctl chats export "Trip to Juneau" --out trip.md`},
+				},
+			},
+			examples: []string{"toskarctl chats"},
+		},
+		{
 			name: "code", summary: "Code in this folder with Toskar, on a model measured on coding tasks",
 			about: "Starts a coding chat in the folder you're in, as the Programming profile, on the installed model measured to finish coding tasks. It reads the folder freely, asks before it changes a file or runs a command, and follows AGENTS.md, TOSKAR.md or CLAUDE.md. When no such model is installed, it offers one that suits this computer. With --with claude-code, codex or opencode, it sets that agent up to use Toskar's models, as connect --write does, and starts it here. Everything toskarctl chat does works while coding.",
 			usage: []string{"toskarctl code [flags] [message]"},

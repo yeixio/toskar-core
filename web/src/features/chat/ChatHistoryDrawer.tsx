@@ -92,7 +92,8 @@ type ChatHistoryDrawerProps = {
   onRetry?: () => void
   retrying?: boolean
   onClose: () => void
-  onSelect: (id: string) => void
+  /** messageId is the message a search found, to show it (#1585). */
+  onSelect: (id: string, messageId?: string) => void
   onNewChat: () => void
   onRename: (conversation: Conversation) => void
   onTogglePin: (id: string) => void
@@ -681,7 +682,7 @@ export function ChatHistoryDrawer({
                   <button
                     type="button"
                     className="block w-full rounded-lg px-2.5 py-1.5 text-start hover:bg-raised"
-                    onClick={() => onSelect(m.conversation_id)}
+                    onClick={() => onSelect(m.conversation_id, m.message_id)}
                   >
                     <span className="block truncate text-sm text-ink">{m.title || t('history.untitled')}</span>
                     <span className="line-clamp-2 block text-xs text-ink-muted">{m.snippet}</span>

@@ -38,6 +38,7 @@ How it is started depends on how it was installed:
 | `toskarctl paths` | Default data, model, runtime, log, and database paths |
 | `toskarctl ask [flags] [prompt]` | Send one prompt and print the answer, for scripts and CI jobs (below) |
 | `toskarctl chat [flags] [message]` | Chat in the terminal, in the same chats as the apps (below) |
+| `toskarctl chats [list\|search <words>\|export <id\|title>] [--format markdown\|json] [--out file] [--output json]` | List your chats, find words in what was said, or write one out as Markdown or JSON |
 | `toskarctl projects [--output json]` | Your projects, most recently used first, with each one's id and how many chats are in it. `chat --project` chats in one (below) |
 | `toskarctl backup [list\|now] [--output json]` | The backup folder, schedule and backups; `now` makes one and waits for it. Admin role |
 | `toskarctl restore <file> [--data-dir dir]` | Put a backup back while Toskar is stopped; what it replaces is moved to a `pre-restore-…` folder. The passphrase is asked for, or read from `TOSKAR_BACKUP_PASSPHRASE` |
