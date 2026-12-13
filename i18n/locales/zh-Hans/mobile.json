@@ -498,7 +498,10 @@
     },
     "readAloud": "朗读",
     "stopReading": "停止朗读",
-    "ranOnComputer": "{{computer}} 上的 {{model}}"
+    "ranOnComputer": "{{computer}} 上的 {{model}}",
+    "inMessages": "消息中",
+    "shareChat": "分享聊天",
+    "exportYou": "你"
   },
   "effort": {
     "title": "投入程度",

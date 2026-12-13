@@ -508,7 +508,10 @@
     },
     "readAloud": "Leer en voz alta",
     "stopReading": "Dejar de leer",
-    "ranOnComputer": "{{model}} en {{computer}}"
+    "ranOnComputer": "{{model}} en {{computer}}",
+    "inMessages": "En los mensajes",
+    "shareChat": "Compartir chat",
+    "exportYou": "Tú"
   },
   "effort": {
     "title": "Esfuerzo",
