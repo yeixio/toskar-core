@@ -87,5 +87,6 @@
     "description": "추천 설정이 설치되었어요. 로컬 AI와 채팅을 시작하세요.",
     "start": "채팅 시작"
   },
-  "setupLater": "나중에 설정"
+  "setupLater": "나중에 설정",
+  "restoreFromBackup": "다른 컴퓨터에서 옮기나요? 백업 복원"
 }

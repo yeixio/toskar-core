@@ -42,7 +42,7 @@ var ErrPassphrase = errors.New("the passphrase doesn't open this backup")
 var skipped = map[string]bool{
 	"models": true, "runtimes": true, "logs": true, "browser": true,
 	"code-runs": true, "image-jobs": true, "video-jobs": true, "cache": true,
-	"backups": true, "tmp": true, "python": true, "pyenvs": true,
+	"backups": true, "restore-uploads": true, "tmp": true, "python": true, "pyenvs": true,
 }
 
 // skippedPaths are deeper paths left out, slash-separated from the data folder.
@@ -437,23 +437,42 @@ func Check(file, passphrase string) (Manifest, error) {
 	return m, err
 }
 
+// stagedDir is where a backup waits, unpacked and checked, for Toskar's next
+// start (#1581).
+const stagedDir = ".restore-staged"
+
+// stagedManifest is the staged backup's manifest, inside stagedDir.
+const stagedManifest = ".manifest.json"
+
 // Restore puts a backup into dataDir, which Toskar must not be using. It
 // unpacks and checks the whole backup first; only then does it move what it
 // replaces into a pre-restore-<time> folder in dataDir, so nothing is lost.
 // It returns that folder, empty when nothing was replaced.
 func Restore(file, passphrase, dataDir string, now time.Time) (Manifest, string, error) {
-	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+	m, err := Stage(file, passphrase, dataDir)
+	if err != nil {
 		return Manifest{}, "", err
 	}
-	stamp := now.UTC().Format("20060102-150405")
-	unpack := filepath.Join(dataDir, ".restore-"+stamp)
-	if err := os.Mkdir(unpack, 0o700); err != nil {
-		return Manifest{}, "", err
+	_, aside, err := ApplyStaged(dataDir, now)
+	return m, aside, err
+}
+
+// Stage unpacks and checks a backup into dataDir while Toskar runs, to take
+// the place of what's there at its next start (ApplyStaged). A backup
+// staged before is replaced. Nothing Toskar uses is touched.
+func Stage(file, passphrase, dataDir string) (Manifest, error) {
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return Manifest{}, err
+	}
+	final := filepath.Join(dataDir, stagedDir)
+	unpack, err := os.MkdirTemp(dataDir, ".restore-unpack-")
+	if err != nil {
+		return Manifest{}, err
 	}
 	defer os.RemoveAll(unpack)
 	var m Manifest
 	tops := map[string]bool{}
-	err := Open(file, passphrase, func(got Manifest) error { m = got; return nil }, func(rel string, hdr *tar.Header, r io.Reader) error {
+	err = Open(file, passphrase, func(got Manifest) error { m = got; return nil }, func(rel string, hdr *tar.Header, r io.Reader) error {
 		tops[strings.SplitN(rel, "/", 2)[0]] = true
 		dst := filepath.Join(unpack, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
@@ -474,26 +493,75 @@ func Restore(file, passphrase, dataDir string, now time.Time) (Manifest, string,
 		return os.Chtimes(dst, hdr.ModTime, hdr.ModTime)
 	})
 	if err != nil {
-		return Manifest{}, "", err
+		return Manifest{}, err
 	}
 	for top := range tops {
 		if strings.HasSuffix(top, ".db") {
 			if err := integrity(filepath.Join(unpack, top)); err != nil {
-				return Manifest{}, "", fmt.Errorf("%s in the backup is damaged: %w", top, err)
+				return Manifest{}, fmt.Errorf("%s in the backup is damaged: %w", top, err)
 			}
 		}
 	}
 	if err := portableConfig(filepath.Join(unpack, "config.json")); err != nil {
-		return Manifest{}, "", err
+		return Manifest{}, err
 	}
+	body, err := json.Marshal(m)
+	if err != nil {
+		return Manifest{}, err
+	}
+	if err := os.WriteFile(filepath.Join(unpack, stagedManifest), body, 0o600); err != nil {
+		return Manifest{}, err
+	}
+	if err := os.RemoveAll(final); err != nil {
+		return Manifest{}, err
+	}
+	if err := os.Rename(unpack, final); err != nil {
+		return Manifest{}, err
+	}
+	return m, nil
+}
 
-	aside := filepath.Join(dataDir, "pre-restore-"+stamp)
-	moved := false
-	names := make([]string, 0, len(tops))
-	for top := range tops {
-		names = append(names, top)
+// Staged is the backup waiting for the next start, if there is one.
+func Staged(dataDir string) (Manifest, bool) {
+	body, err := os.ReadFile(filepath.Join(dataDir, stagedDir, stagedManifest))
+	if err != nil {
+		return Manifest{}, false
+	}
+	var m Manifest
+	if json.Unmarshal(body, &m) != nil {
+		return Manifest{}, false
+	}
+	return m, true
+}
+
+// Unstage drops a staged backup.
+func Unstage(dataDir string) error {
+	return os.RemoveAll(filepath.Join(dataDir, stagedDir))
+}
+
+// ApplyStaged moves a staged backup into dataDir, which Toskar must not be
+// using yet: what it replaces goes into a pre-restore-<time> folder. It
+// reports whether a backup was staged, and that folder, empty when nothing
+// was replaced.
+func ApplyStaged(dataDir string, now time.Time) (applied bool, aside string, err error) {
+	staged := filepath.Join(dataDir, stagedDir)
+	if _, ok := Staged(dataDir); !ok {
+		return false, "", nil
+	}
+	defer os.RemoveAll(staged)
+	entries, err := os.ReadDir(staged)
+	if err != nil {
+		return false, "", err
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if e.Name() != stagedManifest {
+			names = append(names, e.Name())
+		}
 	}
 	sort.Strings(names)
+	aside = filepath.Join(dataDir, "pre-restore-"+now.UTC().Format("20060102-150405"))
+	moved := false
 	for _, top := range names {
 		olds := []string{top}
 		if strings.HasSuffix(top, ".db") {
@@ -506,22 +574,22 @@ func Restore(file, passphrase, dataDir string, now time.Time) (Manifest, string,
 			}
 			if !moved {
 				if err := os.Mkdir(aside, 0o700); err != nil {
-					return Manifest{}, "", err
+					return true, "", err
 				}
 				moved = true
 			}
 			if err := os.Rename(src, filepath.Join(aside, old)); err != nil {
-				return Manifest{}, "", err
+				return true, "", err
 			}
 		}
-		if err := os.Rename(filepath.Join(unpack, top), filepath.Join(dataDir, top)); err != nil {
-			return Manifest{}, "", err
+		if err := os.Rename(filepath.Join(staged, top), filepath.Join(dataDir, top)); err != nil {
+			return true, "", err
 		}
 	}
 	if !moved {
 		aside = ""
 	}
-	return m, aside, nil
+	return true, aside, nil
 }
 
 func integrity(dbPath string) error {

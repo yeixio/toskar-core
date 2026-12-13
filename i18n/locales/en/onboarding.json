@@ -88,5 +88,6 @@
     "description": "Your recommended setup is installed. Start chatting with your local AI.",
     "start": "Start chatting"
   },
-  "setupLater": "Set up later"
+  "setupLater": "Set up later",
+  "restoreFromBackup": "Moving from another computer? Restore a backup"
 }

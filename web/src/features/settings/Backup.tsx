@@ -6,12 +6,13 @@ import { formatDateTime } from "@/i18n/format";
 import { formatBytes } from "@/lib/format";
 import { ShownError, shownError } from "@/components/ui/ShownError";
 import type { BackupSchedule } from "@/types/api";
+import { RestoreBackup } from "./RestoreBackup";
 
 /**
  * Backup (#1360): chats, projects, memories, people, settings and the
  * secrets folder, written to a folder on a schedule and encrypted with a
  * passphrase. Models are left out: they can be downloaded again. Restoring
- * is `toskarctl restore` while Toskar is stopped.
+ * is RestoreBackup below, or `toskarctl restore` while Toskar is stopped.
  */
 export function Backup() {
   const { t } = useTranslation("settings");
@@ -186,7 +187,9 @@ export function Backup() {
             })
           : t("backup.none")}
       </p>
-      <p className="text-xs text-ink-muted">{t("backup.restore")}</p>
+      <div className="border-t border-line/50 pt-3">
+        <RestoreBackup backups={data.backups} />
+      </div>
     </div>
   );
 }

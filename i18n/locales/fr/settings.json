@@ -738,7 +738,21 @@
     "saved": "Enregistré.",
     "failed": "La sauvegarde du {{date}} a échoué : {{error}}",
     "last": "Dernière sauvegarde : {{date}}, {{size}}. Sauvegardes dans le dossier : {{total}}.",
-    "none": "Aucune sauvegarde pour l'instant.",
-    "restore": "Pour restaurer, arrêtez Toskar et lancez toskarctl restore avec le fichier de sauvegarde, sur cet ordinateur ou un nouveau."
+    "none": "Aucune sauvegarde pour l'instant."
+  },
+  "restore": {
+    "title": "Restaurer une sauvegarde",
+    "hint": "Remet les chats, projets, souvenirs, personnes, réglages et secrets d’une sauvegarde. Les modèles se retéléchargent au besoin.",
+    "waiting": "Une sauvegarde du {{date}} est prête. Elle remplace les données de cet ordinateur au prochain démarrage de Toskar.",
+    "cancel": "Ne pas restaurer",
+    "which": "Sauvegarde",
+    "orFile": "Ou un fichier de sauvegarde depuis ce navigateur",
+    "file": "Fichier de sauvegarde",
+    "passphrase": "Sa phrase secrète",
+    "replaces": "Ce qu’elle remplace est gardé dans un dossier pre-restore du dossier de données de Toskar.",
+    "confirm": "Restaurer cette sauvegarde ? Toskar la vérifie, puis redémarre avec ses chats, personnes et réglages à la place de ceux de cet ordinateur.",
+    "restore": "Restaurer et redémarrer",
+    "checking": "Vérification de la sauvegarde…",
+    "restarting": "Toskar redémarre avec la sauvegarde restaurée. Cette page se recharge dès qu’il est de retour."
   }
 }

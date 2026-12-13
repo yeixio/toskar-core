@@ -2,6 +2,9 @@ package app
 
 import (
 	"context"
+	"io"
+	"log/slog"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -68,5 +71,53 @@ func TestBackupSettingsAndAScheduledBackup(t *testing.T) {
 	a.wg.Wait()
 	if st, _ = a.Backup(ctx); len(st.Backups) != 1 {
 		t.Fatalf("backed up again within the day: %d", len(st.Backups))
+	}
+}
+
+// A backup restored while Toskar runs waits for the next start, an upload
+// isn't kept once it's unpacked, and Restart now asks Start to start again
+// (#1581).
+func TestRestoreFromSettingsWaitsForAStart(t *testing.T) {
+	a, data := backupApp(t)
+	a.startDataDir = data
+	a.restart = make(chan struct{}, 1)
+	a.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
+	ctx := context.Background()
+	if _, err := a.SetBackup(ctx, api.BackupInput{Schedule: "off", Passphrase: "correct horse"}); err != nil {
+		t.Fatal(err)
+	}
+	info, err := a.backupOnce(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(info.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	uploaded, err := a.UploadBackup(ctx, f)
+	f.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.RestoreBackup(ctx, api.RestoreInput{Path: uploaded, Passphrase: "wrong"}); err == nil || !strings.Contains(err.Error(), "passphrase") {
+		t.Fatalf("wrong passphrase: %v", err)
+	}
+	st, err := a.RestoreBackup(ctx, api.RestoreInput{Path: uploaded, Passphrase: "correct horse", RestartNow: true})
+	if err != nil || !st.Staged || !st.Restarting || st.CreatedAt == nil {
+		t.Fatalf("restore: %+v %v", st, err)
+	}
+	if _, err := os.Stat(uploaded); !os.IsNotExist(err) {
+		t.Fatalf("the upload was kept: %v", err)
+	}
+	select {
+	case <-a.restart:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no restart asked for")
+	}
+	if st, _ := a.CancelRestore(ctx); st.Staged {
+		t.Fatal("still staged after cancelling")
+	}
+	if st, _ := a.RestoreStatus(ctx); st.Staged {
+		t.Fatal("status says staged after cancelling")
 	}
 }

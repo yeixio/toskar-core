@@ -3446,6 +3446,22 @@ export interface BackupFile {
   created_at: string
 }
 
+/** A backup to restore: a file on the computer Toskar runs on (#1581). */
+export interface RestoreInput {
+  path: string
+  passphrase: string
+  restart_now?: boolean
+}
+
+/** The backup waiting for Toskar's next start, if any. */
+export interface RestoreStatus {
+  staged: boolean
+  created_at?: string
+  version?: string
+  files?: number
+  restarting?: boolean
+}
+
 export interface BackupStatus {
   folder: string
   default_folder: string

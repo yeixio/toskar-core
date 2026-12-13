@@ -23,6 +23,7 @@ import { modelOnHand, withModelOnHand } from './onHand'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { formatPercent } from '@/i18n/format'
 import { profileName } from '@/features/profiles/profilePresentation'
+import { RestoreBackup } from '@/features/settings/RestoreBackup'
 
 type OnboardingStep = 'setup' | 'recommend' | 'installing' | 'ready'
 
@@ -353,6 +354,13 @@ export function OnboardingPage() {
               <LoadingSpinner label={t('findingDetail')} />
             </div>
           ) : null}
+          {/* Moving from another computer: start from its backup (#1581). */}
+          <details className="card mt-6">
+            <summary className="cursor-pointer text-sm font-medium text-ink">{t('restoreFromBackup')}</summary>
+            <div className="mt-3">
+              <RestoreBackup />
+            </div>
+          </details>
         </>
       )}
 

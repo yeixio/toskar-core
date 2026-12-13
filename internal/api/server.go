@@ -556,6 +556,7 @@ func (s *Server) routes() {
 	s.externalRoutes(api)
 	s.comfyuiRoutes(api)
 	s.backupRoutes(api)
+	s.restoreRoutes(api)
 	s.runRoutes(api)
 	s.capabilityRoutes(api)
 	s.cacheRoutes(api)
