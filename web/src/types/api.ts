@@ -3557,6 +3557,8 @@ export interface ChatMatch {
   role: 'user' | 'assistant'
   snippet: string
   created_at: string
+  /** A match on what the chat was about, from the installed embedding model, rather than its words (#1585). */
+  by_meaning?: boolean
 }
 
 export interface ChatImports {

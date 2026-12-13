@@ -1884,6 +1884,9 @@ type ChatMatch struct {
 	Role           string    `json:"role"`
 	Snippet        string    `json:"snippet"`
 	CreatedAt      time.Time `json:"created_at"`
+	// ByMeaning is a match on what the chat was about, from the installed
+	// embedding model, rather than on its words (#1585).
+	ByMeaning bool `json:"by_meaning,omitempty"`
 }
 
 // ChatImports is how many of the person's chats were imported, for

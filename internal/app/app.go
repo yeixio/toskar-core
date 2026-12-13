@@ -287,7 +287,11 @@ type App struct {
 	learning learnQueue
 	// importSuggest is each person's look through imported chats for things to remember (#1578).
 	importSuggest importSuggestions
-	speeds        scheduler.Speeds
+	// chatMeaning indexes chat messages for search by meaning (#1585);
+	// meaningEmbedder replaces the embedding model in tests.
+	chatMeaning     chatMeaning
+	meaningEmbedder func(ctx context.Context) (embedder, error)
+	speeds          scheduler.Speeds
 	// spread is the Spread requests on each computer and model (#1135);
 	// spreadFind and spreadOpen stand in for finding and readying their
 	// targets in tests.
@@ -701,7 +705,7 @@ func New(opts Options) (*App, error) {
 		ListConversations: func(ctx context.Context) ([]contracts.Conversation, error) {
 			return convRepo.List(ctx)
 		},
-		SearchConversations: convRepo.Search,
+		SearchConversations: a.SearchConversations,
 		CreateConversation: func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error) {
 			return convRepo.Create(ctx, title, profileID, modelID)
 		},

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.150"
+  version: "1.151"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1895,7 +1895,7 @@ paths:
   /api/v1/conversations/search:
     get:
       summary: Find your chats by what was said in them
-      description: Matches the words in q, in any case, against the messages of the caller's chats, and answers each chat once, with its newest matching message and the text around the match, newest first (#1365, contract 1.146). A q shorter than 2 characters answers an empty list.
+      description: Matches the words in q, in any case, against the messages of the caller's chats, and answers each chat once, with its newest matching message and the text around the match, newest first (#1365, contract 1.146). A q shorter than 2 characters answers an empty list. With an embedding model installed, chats about the same thing in other words follow, marked by_meaning (#1585, contract 1.151).
       operationId: searchConversations
       tags: [Conversations]
       parameters:
@@ -13222,6 +13222,7 @@ components:
         role: {type: string, enum: [user, assistant]}
         snippet: {type: string, description: The matching message's text around the words, on one line}
         created_at: {type: string, format: date-time}
+        by_meaning: {type: boolean, description: "A match on what the chat was about, from the installed embedding model, rather than on its words (#1585, contract 1.151)"}
     ChatImports:
       type: object
       required: [imported]
