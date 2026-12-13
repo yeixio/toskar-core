@@ -391,7 +391,9 @@
     "exportJSON": "Als JSON exportieren",
     "exportYou": "Du",
     "imported": "Importiert",
-    "importedFrom": "Importiert aus {{source}}"
+    "importedFrom": "Importiert aus {{source}}",
+    "exportPDF": "Drucken oder als PDF sichern",
+    "exportSources": "Quellen"
   },
   "errors": {
     "tryAgain": "Erneut versuchen",

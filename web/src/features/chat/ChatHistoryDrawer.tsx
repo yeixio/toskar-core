@@ -233,6 +233,13 @@ export function ChatHistoryDrawer({
     downloadText(exportName(conversation.title, format), text, format === 'markdown' ? 'text/markdown' : 'application/json')
   }
 
+  // PDF (#1585): the print dialog's Save as PDF. Loaded when asked, since
+  // it renders the chat's Markdown to a page.
+  const printChat = async (conversation: Conversation) => {
+    const [messages, { chatPrintHTML, printHTML }] = await Promise.all([api.getMessages(conversation.id), import('@/lib/chatPrint')])
+    printHTML(chatPrintHTML(conversation, messages ?? [], { you: t('history.exportYou'), toskar: 'Toskar', sources: t('history.exportSources') }))
+  }
+
   const grouped = useMemo(
     () => groupConversations(filtered, pinnedIds),
     [filtered, pinnedIds],
@@ -650,6 +657,18 @@ export function ChatHistoryDrawer({
                                   {t(format === 'markdown' ? 'history.exportMarkdown' : 'history.exportJSON')}
                                 </button>
                               ))}
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="block w-full rounded-lg px-3 py-1.5 text-start text-sm text-ink hover:bg-raised"
+                                onClick={(e) => {
+                                  setMenuOpenId(null)
+                                  e.stopPropagation()
+                                  void printChat(conversation)
+                                }}
+                              >
+                                {t('history.exportPDF')}
+                              </button>
                               {onMoveToProject ? (
                                 <button
                                   type="button"

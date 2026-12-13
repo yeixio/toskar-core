@@ -404,7 +404,9 @@
     "exportJSON": "Esporta come JSON",
     "exportYou": "Tu",
     "imported": "Importata",
-    "importedFrom": "Importata da {{source}}"
+    "importedFrom": "Importata da {{source}}",
+    "exportPDF": "Stampa o salva come PDF",
+    "exportSources": "Fonti"
   },
   "errors": {
     "tryAgain": "Riprova",
