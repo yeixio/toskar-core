@@ -82,3 +82,25 @@ func (r *ConversationRepo) ImportedCount(ctx context.Context) (int, error) {
 	err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM conversations WHERE person_id = ? AND imported_from != ''`, auth.PersonID(ctx)).Scan(&n)
 	return n, err
 }
+
+// ImportedChat is one imported chat's id and title.
+type ImportedChat struct{ ID, Title string }
+
+// ImportedChats are the request's person's imported chats, newest first.
+func (r *ConversationRepo) ImportedChats(ctx context.Context, limit int) ([]ImportedChat, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT id, COALESCE(title, '') FROM conversations WHERE person_id = ? AND imported_from != '' ORDER BY updated_at DESC LIMIT ?`,
+		auth.PersonID(ctx), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []ImportedChat
+	for rows.Next() {
+		var c ImportedChat
+		if err := rows.Scan(&c.ID, &c.Title); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}

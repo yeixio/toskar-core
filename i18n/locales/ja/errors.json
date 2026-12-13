@@ -323,5 +323,6 @@
   "IMPORT_UNKNOWN_FORMAT": "これは ChatGPT、Claude、Open WebUI のチャットのエクスポートではありません。ChatGPT や Claude から届いた .zip、または Open WebUI からエクスポートした .json を選んでください。",
   "WEB_TOOL_INVALID": "{{reason}}",
   "WEB_TOOL_NOT_FOUND": "その Web API はありません。削除された可能性があります。",
-  "DEPENDENCY_UPDATES_INVALID": "このプログラムの更新は「自動」か「オフ」を選んでください。"
+  "DEPENDENCY_UPDATES_INVALID": "このプログラムの更新は「自動」か「オフ」を選んでください。",
+  "NO_IMPORTED_CHATS": "確認できるインポート済みのチャットがありません。"
 }

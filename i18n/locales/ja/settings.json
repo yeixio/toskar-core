@@ -243,7 +243,23 @@
       "removeConfirm_other": "読み込んだチャット {{count}} 件を削除",
       "removed_one": "読み込んだチャット {{count}} 件を削除しました。",
       "removed_other": "読み込んだチャット {{count}} 件を削除しました。",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "suggest": {
+        "title": "覚えておくことを探す",
+        "hint": "Toskar のメインモデルがこのコンピューター上でインポートしたチャットを読み、あなたについて覚えておくことを一覧にします。選ぶまで何も保存されません。",
+        "start": "覚えておくことを探す",
+        "again": "もう一度探す",
+        "reading": "チャット {{read}} / {{total}} を読んでいます…",
+        "none": "新しく覚えておくことは見つかりませんでした。",
+        "failed": "中断しました: {{problem}}",
+        "said": "あなたの発言: 「{{evidence}}」",
+        "from": "「{{title}}」より",
+        "save_one": "{{count}} 件を覚える",
+        "save_other": "{{count}} 件を覚える",
+        "saving": "保存しています…",
+        "saved_one": "{{count}} 件を覚えました。メモリーページで変更できます。",
+        "saved_other": "{{count}} 件を覚えました。メモリーページで変更できます。"
+      }
     },
     "exportAll": {
       "title": "すべてのチャットを書き出す",

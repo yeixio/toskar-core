@@ -250,7 +250,23 @@
       "removeConfirm_other": "{{count}} importierte Chats entfernen",
       "removed_one": "{{count}} importierter Chat entfernt.",
       "removed_other": "{{count}} importierte Chats entfernt.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "suggest": {
+        "title": "Dinge zum Merken finden",
+        "hint": "Toskars Hauptmodell liest deine importierten Chats auf diesem Computer und zeigt, was es sich über dich merken würde. Gespeichert wird nur, was du auswählst.",
+        "start": "Dinge zum Merken finden",
+        "again": "Erneut suchen",
+        "reading": "Lese Chat {{read}} von {{total}}…",
+        "none": "Nichts Neues zum Merken gefunden.",
+        "failed": "Die Suche wurde abgebrochen: {{problem}}",
+        "said": "Du hast gesagt: „{{evidence}}“",
+        "from": "Aus „{{title}}“",
+        "save_one": "{{count}} Sache merken",
+        "save_other": "{{count}} Sachen merken",
+        "saving": "Wird gespeichert…",
+        "saved_one": "{{count}} Sache gemerkt. Du kannst sie auf der Seite Erinnerungen ändern.",
+        "saved_other": "{{count}} Sachen gemerkt. Du kannst sie auf der Seite Erinnerungen ändern."
+      }
     },
     "exportAll": {
       "title": "Alle Chats exportieren",

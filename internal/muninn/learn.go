@@ -225,6 +225,27 @@ func (s *Store) LearnChecked(ctx context.Context, projectID, conversationID stri
 	return out, nil
 }
 
+// Suggest checks proposals as Learn does but changes nothing: it returns
+// the new memories that pass, for the person to choose from (#1578). One
+// the person already has, or close to one they saved, isn't suggested.
+func (s *Store) Suggest(ctx context.Context, said []string, proposals []Proposal) []Change {
+	heard := strings.Join(said, "\n")
+	var out []Change
+	for i, p := range proposals {
+		if i >= MaxProposals {
+			break
+		}
+		if strings.ToLower(strings.TrimSpace(p.Action)) != ActionAdd {
+			continue
+		}
+		c := s.check(ctx, "", heard, nil, p)
+		if c.Status == StatusKept && c.Action == ActionAdd {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // check decides one proposal. It doesn't change anything.
 func (s *Store) check(ctx context.Context, projectID, heard string, past []string, p Proposal) Change {
 	c := Change{Action: strings.ToLower(strings.TrimSpace(p.Action)), MemoryID: p.ID, Evidence: strings.TrimSpace(p.Because), Status: StatusRejected}

@@ -21,6 +21,8 @@ func (s *Server) chatImportRoutes(api *mux.Router) {
 	api.HandleFunc("/imports/chats", s.handleChatImports).Methods(http.MethodGet)
 	api.HandleFunc("/imports/chats", s.handleImportChats).Methods(http.MethodPost)
 	api.HandleFunc("/imports/chats", s.handleRemoveImportedChats).Methods(http.MethodDelete)
+	api.HandleFunc("/imports/chats/suggestions", s.handleImportSuggestions).Methods(http.MethodGet)
+	api.HandleFunc("/imports/chats/suggestions", s.handleStartImportSuggestions).Methods(http.MethodPost)
 }
 
 func (s *Server) handleChatImports(w http.ResponseWriter, r *http.Request) {
@@ -110,4 +112,28 @@ func (s *Server) handleRemoveImportedChats(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	writeJSON(w, http.StatusOK, got)
+}
+
+// handleImportSuggestions is the person's latest look through imported
+// chats for things to remember (#1578).
+func (s *Server) handleImportSuggestions(w http.ResponseWriter, r *http.Request) {
+	if s.deps.ImportSuggestions == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Suggesting memories isn't available.", nil)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.deps.ImportSuggestions(r.Context()))
+}
+
+// handleStartImportSuggestions starts one, unless one is running.
+func (s *Server) handleStartImportSuggestions(w http.ResponseWriter, r *http.Request) {
+	if s.deps.StartImportSuggestions == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Suggesting memories isn't available.", nil)
+		return
+	}
+	got, err := s.deps.StartImportSuggestions(r.Context())
+	if err != nil {
+		writeErrFrom(w, http.StatusBadRequest, "BAD_REQUEST", err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, got)
 }

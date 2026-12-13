@@ -3534,3 +3534,22 @@ export interface ChatImports {
   imported: number
   removed?: number
 }
+
+/** One thing a look through imported chats would remember (#1578). */
+export interface MemorySuggestion {
+  content: string
+  category?: MemoryCategory
+  /** The person's words it rests on. */
+  evidence: string
+  conversation_id: string
+  title?: string
+}
+
+/** A look through imported chats for things to remember. */
+export interface MemorySuggestions {
+  state: 'idle' | 'running' | 'done' | 'failed'
+  read: number
+  total: number
+  suggestions: MemorySuggestion[]
+  problem?: string
+}

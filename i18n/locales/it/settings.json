@@ -264,7 +264,25 @@
       "removed_one": "{{count}} chat importata rimossa.",
       "removed_other": "{{count}} chat importate rimosse.",
       "removed_many": "{{count}} chat importate rimosse.",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "suggest": {
+        "title": "Trova cose da ricordare",
+        "hint": "Il modello principale di Toskar legge le chat importate su questo computer ed elenca cosa ricorderebbe di te. Non viene salvato nulla finché non lo scegli.",
+        "start": "Trova cose da ricordare",
+        "again": "Cerca di nuovo",
+        "reading": "Lettura della chat {{read}} di {{total}}…",
+        "none": "Non è emerso nulla di nuovo da ricordare.",
+        "failed": "La ricerca si è fermata: {{problem}}",
+        "said": "Hai detto: «{{evidence}}»",
+        "from": "Da «{{title}}»",
+        "save_one": "Ricorda {{count}} cosa",
+        "save_other": "Ricorda {{count}} cose",
+        "save_many": "Ricorda {{count}} cose",
+        "saving": "Salvataggio…",
+        "saved_one": "{{count}} cosa ricordata. Puoi modificarla nella pagina Memoria.",
+        "saved_other": "{{count}} cose ricordate. Puoi modificarle nella pagina Memoria.",
+        "saved_many": "{{count}} cose ricordate. Puoi modificarle nella pagina Memoria."
+      }
     },
     "exportAll": {
       "title": "Esporta tutte le chat",

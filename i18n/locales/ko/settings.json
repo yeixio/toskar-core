@@ -243,7 +243,23 @@
       "removeConfirm_other": "가져온 채팅 {{count}}개 삭제",
       "removed_one": "가져온 채팅 {{count}}개를 삭제했습니다.",
       "removed_other": "가져온 채팅 {{count}}개를 삭제했습니다.",
-      "cancel": "취소"
+      "cancel": "취소",
+      "suggest": {
+        "title": "기억할 내용 찾기",
+        "hint": "Toskar의 기본 모델이 이 컴퓨터에서 가져온 채팅을 읽고 회원님에 대해 기억할 내용을 보여 줍니다. 선택하기 전에는 아무것도 저장되지 않습니다.",
+        "start": "기억할 내용 찾기",
+        "again": "다시 찾기",
+        "reading": "채팅 {{read}}/{{total}} 읽는 중…",
+        "none": "새로 기억할 내용이 없습니다.",
+        "failed": "찾기가 중단되었습니다: {{problem}}",
+        "said": "회원님의 말: “{{evidence}}”",
+        "from": "“{{title}}”에서",
+        "save_one": "{{count}}개 기억하기",
+        "save_other": "{{count}}개 기억하기",
+        "saving": "저장 중…",
+        "saved_one": "{{count}}개를 기억했습니다. 메모리 페이지에서 바꿀 수 있습니다.",
+        "saved_other": "{{count}}개를 기억했습니다. 메모리 페이지에서 바꿀 수 있습니다."
+      }
     },
     "exportAll": {
       "title": "모든 채팅 내보내기",

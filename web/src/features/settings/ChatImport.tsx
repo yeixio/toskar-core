@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/i18n/format";
 import { ShownError, shownError } from "@/components/ui/ShownError";
 import type { ChatImportPreview } from "@/types/api";
+import { ImportSuggestions } from "./ImportSuggestions";
 
 const SOURCES: Record<string, string> = {
   chatgpt: "ChatGPT",
@@ -213,6 +214,7 @@ export function ChatImport() {
           className="text-xs text-danger"
         />
       ) : null}
+      {imported > 0 ? <ImportSuggestions /> : null}
     </div>
   );
 }

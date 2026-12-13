@@ -146,3 +146,27 @@ func TestRecallScoreCountsWhatTheTopMemoriesHold(t *testing.T) {
 		t.Fatalf("skipped words don't count: %v", got)
 	}
 }
+
+func TestSuggestChangesNothing(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	if _, _, err := s.Add(ctx, "The user's dog is called Max.", "", SourceManual, ""); err != nil {
+		t.Fatal(err)
+	}
+	said := []string{"I lead the Berlin sales team, and my dog Max hates the vacuum."}
+	got := s.Suggest(ctx, said, []Proposal{
+		{Action: "add", Content: "The user leads the Berlin sales team.", Because: "I lead the Berlin sales team"},
+		{Action: "add", Content: "The user's dog is called Max.", Because: "my dog Max"},
+		{Action: "add", Content: "The user's manager is Petra.", Because: "I lead the Berlin sales team"},
+		{Action: "retire", ID: "x", Because: "I lead the Berlin sales team"},
+	})
+	if len(got) != 1 || got[0].After != "The user leads the Berlin sales team." {
+		t.Fatalf("only the new fact from their own words: %+v", got)
+	}
+	if all, _ := s.List(ctx); len(all) != 1 {
+		t.Fatalf("nothing saved: %+v", all)
+	}
+	if log, _ := s.Changes(ctx, 0, true); len(log) != 0 {
+		t.Fatalf("nothing logged: %+v", log)
+	}
+}

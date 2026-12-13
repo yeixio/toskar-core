@@ -164,6 +164,9 @@ func TestImportChatKeepsDatesAndRemovesInOneStep(t *testing.T) {
 	if n, _ := repo.ImportedCount(ctx); n != 1 {
 		t.Errorf("imported %d", n)
 	}
+	if chats, err := repo.ImportedChats(ctx, 10); err != nil || len(chats) != 1 || chats[0].ID != id || chats[0].Title != "Old chat" {
+		t.Errorf("imported chats %+v %v", chats, err)
+	}
 	if n, err := repo.DeleteImported(ctx, ""); err != nil || n != 1 {
 		t.Fatalf("removed %d, %v", n, err)
 	}

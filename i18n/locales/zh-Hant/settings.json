@@ -243,7 +243,23 @@
       "removeConfirm_other": "刪除 {{count}} 個已匯入的聊天",
       "removed_one": "已刪除 {{count}} 個已匯入的聊天。",
       "removed_other": "已刪除 {{count}} 個已匯入的聊天。",
-      "cancel": "取消"
+      "cancel": "取消",
+      "suggest": {
+        "title": "尋找要記住的內容",
+        "hint": "Toskar 的主模型會在這台電腦上讀取你匯入的聊天，並列出它會記住的關於你的內容。在你選擇之前不會儲存任何內容。",
+        "start": "尋找要記住的內容",
+        "again": "重新尋找",
+        "reading": "正在讀取第 {{read}}/{{total}} 個聊天…",
+        "none": "沒有發現新的要記住的內容。",
+        "failed": "尋找已停止：{{problem}}",
+        "said": "你說過：「{{evidence}}」",
+        "from": "來自「{{title}}」",
+        "save_one": "記住 {{count}} 項",
+        "save_other": "記住 {{count}} 項",
+        "saving": "正在儲存…",
+        "saved_one": "已記住 {{count}} 項。你可以在記憶頁面中修改。",
+        "saved_other": "已記住 {{count}} 項。你可以在記憶頁面中修改。"
+      }
     },
     "exportAll": {
       "title": "匯出所有聊天",
