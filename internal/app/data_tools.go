@@ -124,6 +124,11 @@ func (t *dataSchemaTool) Execute(ctx context.Context, args map[string]any) (map[
 	}
 	meanings, _ := t.app.Mimir.Meanings(ctx, src.ID)
 	out := map[string]any{"source": src.Name, "dialect": conn.Dialect, "tables": tables, "status": "Write one read-only SELECT for data.query in this dialect. If a word in the question could mean more than one thing in these columns, ask the user which they mean before querying."}
+	if !turnopts.SpokenFrom(ctx) {
+		// Written, the meanings are buttons to pick from (#1587); spoken,
+		// the question says them.
+		out["status"] = out["status"].(string) + " List the meanings in a ```choices block, one per line."
+	}
 	if len(meanings) > 0 {
 		m := make([]any, 0, len(meanings))
 		for _, x := range meanings {
