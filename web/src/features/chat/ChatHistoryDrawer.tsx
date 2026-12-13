@@ -705,25 +705,30 @@ export function ChatHistoryDrawer({
             </ul>
           </div>
         ))}
-        {messageMatches.length > 0 ? (
-          <div className="mb-4">
-            <p className="label-caps mb-1 px-2.5">{t('history.inMessages')}</p>
-            <ul className="space-y-0.5">
-              {messageMatches.map((m) => (
-                <li key={m.conversation_id}>
-                  <button
-                    type="button"
-                    className="block w-full rounded-lg px-2.5 py-1.5 text-start hover:bg-raised"
-                    onClick={() => onSelect(m.conversation_id, m.message_id)}
-                  >
-                    <span className="block truncate text-sm text-ink">{m.title || t('history.untitled')}</span>
-                    <span className="line-clamp-2 block text-xs text-ink-muted">{m.snippet}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {[
+          { key: 'words', label: t('history.inMessages'), items: messageMatches.filter((m) => !m.by_meaning) },
+          { key: 'meaning', label: t('history.byMeaning'), items: messageMatches.filter((m) => m.by_meaning) },
+        ].map((group) =>
+          group.items.length > 0 ? (
+            <div key={group.key} className="mb-4">
+              <p className="label-caps mb-1 px-2.5">{group.label}</p>
+              <ul className="space-y-0.5">
+                {group.items.map((m) => (
+                  <li key={m.conversation_id}>
+                    <button
+                      type="button"
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-start hover:bg-raised"
+                      onClick={() => onSelect(m.conversation_id, m.message_id)}
+                    >
+                      <span className="block truncate text-sm text-ink">{m.title || t('history.untitled')}</span>
+                      <span className="line-clamp-2 block text-xs text-ink-muted">{m.snippet}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null,
+        )}
       </div>
       {selecting ? (
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/50 px-3 py-2.5">
