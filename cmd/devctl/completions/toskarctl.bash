@@ -6,7 +6,7 @@ _toskarctl() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "version about paths ask chat chats code projects connect tools models automations mcp join join-token network leave people import backup restore completion help" -- "$cur"))
+    COMPREPLY=($(compgen -W "version about paths ask chat chats research code projects connect tools models automations mcp join join-token network leave people import backup restore completion help" -- "$cur"))
     return
   fi
 
@@ -39,6 +39,13 @@ _toskarctl() {
         COMPREPLY=($(compgen -W "--output --format --out" -- "$cur"))
       elif [[ "$prev" == --format ]]; then
         COMPREPLY=($(compgen -W "markdown json" -- "$cur"))
+      elif [[ "$prev" == --out ]]; then
+        COMPREPLY=($(compgen -f -- "$cur"))
+      fi
+      ;;
+    research)
+      if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--out --model --timeout" -- "$cur"))
       elif [[ "$prev" == --out ]]; then
         COMPREPLY=($(compgen -f -- "$cur"))
       fi

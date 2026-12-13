@@ -10,6 +10,7 @@ _toskarctl() {
     'ask:send one prompt and print the answer, for scripts and CI'
     'chat:chat with Toskar in the terminal, in the same chats as the apps'
     'chats:list, search, and export your chats'
+    'research:research a question on the web, and get a report with sources'
     'code:code in this folder with Toskar, on a model measured on coding tasks'
     'projects:list your projects, to chat in one with chat --project'
     'connect:print or write the settings for a coding agent to use Toskar'
@@ -93,6 +94,10 @@ _toskarctl() {
     chats)
       _arguments '--output[output format]:format:(text json)' '--format[export format]:format:(markdown json)' \
         '--out[write to this file]:file:_files' '1:command:(list search export)' '*:chat:'
+      ;;
+    research)
+      _arguments '--out[write the report to this file too]:file:_files' '--model[a model, or auto]:model:' \
+        '--timeout[how long to wait for the report]:duration:' '*:question:'
       ;;
     code)
       _arguments '--with[run a coding agent on Toskar models]:agent:(claude-code codex opencode)' '--model[a model, or auto]:model:' \

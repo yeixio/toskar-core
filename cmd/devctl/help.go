@@ -83,6 +83,12 @@ var helpGroups = []helpGroup{
 			examples: []string{"toskarctl chats"},
 		},
 		{
+			name: "research", summary: "Research a question on the web, and get a report with sources",
+			about: "Asks with the Research effort: Toskar splits the question into parts, looks each one up on the web, and writes a report with numbered sources, marking what it couldn't confirm. The report prints as it's written and is saved as a chat in History; --out writes it to a Markdown file too. It can take a few minutes.",
+			usage: []string{"toskarctl research [flags] <question>"},
+			flags: []helpFlag{{"--out file", "write the report to this file too"}, {"--model id", "a model, or auto (default auto)"}, {"--timeout d", "how long to wait for the report (default 30m)"}},
+		},
+		{
 			name: "code", summary: "Code in this folder with Toskar, on a model measured on coding tasks",
 			about: "Starts a coding chat in the folder you're in, as the Programming profile, on the installed model measured to finish coding tasks. It reads the folder freely, asks before it changes a file or runs a command, and follows AGENTS.md, TOSKAR.md or CLAUDE.md. When no such model is installed, it offers one that suits this computer. With --with claude-code, codex or opencode, it sets that agent up to use Toskar's models, as connect --write does, and starts it here. Everything toskarctl chat does works while coding.",
 			usage: []string{"toskarctl code [flags] [message]"},
