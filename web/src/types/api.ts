@@ -3552,6 +3552,17 @@ export interface BackupInput {
   passphrase?: string
 }
 
+/** The folders in a folder on this computer (#1581, contract 1.154). */
+export interface FolderList {
+  path: string
+  /** Empty at the top. */
+  parent?: string
+  home?: string
+  folders: { name: string; path: string }[]
+  /** There were more than were listed. */
+  more?: boolean
+}
+
 /** A chat's read-only page on the network (#1585, contract 1.153); no token when it isn't shared. */
 export interface ChatShare {
   token?: string

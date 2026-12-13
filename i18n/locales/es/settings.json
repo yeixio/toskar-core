@@ -762,7 +762,8 @@
     "failed": "La copia del {{date}} falló: {{error}}",
     "last": "Última copia: {{date}}, {{size}}. Copias en la carpeta: {{total}}.",
     "none": "Aún no hay copias.",
-    "sameDisk": "Esta carpeta está en el mismo disco que los datos de Toskar: si el disco falla, las copias se pierden con él. Elige una carpeta en otra unidad, un disco USB o una carpeta de red."
+    "sameDisk": "Esta carpeta está en el mismo disco que los datos de Toskar: si el disco falla, las copias se pierden con él. Elige una carpeta en otra unidad, un disco USB o una carpeta de red.",
+    "choose": "Elegir…"
   },
   "restore": {
     "title": "Restaurar una copia de seguridad",

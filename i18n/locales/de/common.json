@@ -166,5 +166,15 @@
     "available": "Starte deine kostenlose 14-tägige Testphase von Toskar Pro. 14 Tage lang ist alles offen; danach funktioniert, was eingerichtet ist, weiter, und Modelle installieren, Automatisierungen erstellen und Personen hinzufügen braucht das einmalige Unlock.",
     "startTrial": "Kostenlos testen",
     "unlockPrice": "Unlock: {{price}}, einmalig."
+  },
+  "folderPicker": {
+    "title": "Ordner wählen",
+    "up": "Nach oben",
+    "home": "Benutzerordner",
+    "folders": "Ordner",
+    "empty": "Hier gibt es keine Ordner.",
+    "more": "Nur die ersten 500 Ordner werden gezeigt.",
+    "cancel": "Abbrechen",
+    "use": "Diesen Ordner verwenden"
   }
 }

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.153"
+  version: "1.154"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -5452,6 +5452,25 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
+  /api/v1/folders:
+    get:
+      summary: "The folders in a folder on this computer, for choosing one (#1581, contract 1.154)"
+      description: Admin only. Lists folders, never files; hidden folders are left out. With no path, the home folder.
+      operationId: listFolders
+      tags: [Settings]
+      parameters:
+        - {name: path, in: query, required: false, schema: {type: string}, description: "A full path, or one starting with ~"}
+      responses:
+        "200":
+          description: The folders
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FolderList"}
+        "400":
+          description: Not a folder on this computer (NOT_A_FOLDER)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
   /api/v1/shared/{token}:
     get:
       summary: "A shared chat's page, for anyone on the network with the link (#1585)"
@@ -10339,6 +10358,23 @@ components:
     BenchmarkJob:
       type: object
       additionalProperties: true
+    FolderList:
+      type: object
+      description: The folders in a folder on this computer (#1581).
+      required: [path, folders]
+      properties:
+        path: {type: string}
+        parent: {type: string, description: "Empty at the top"}
+        home: {type: string}
+        folders:
+          type: array
+          items:
+            type: object
+            required: [name, path]
+            properties:
+              name: {type: string}
+              path: {type: string}
+        more: {type: boolean, description: "There were more than were listed"}
     ChatShare:
       type: object
       description: "A chat's read-only page on the network (#1585, contract 1.153); no token when it isn't shared."

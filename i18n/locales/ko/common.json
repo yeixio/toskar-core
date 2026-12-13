@@ -162,5 +162,15 @@
     "available": "Toskar Pro 14일 무료 체험을 시작하세요. 14일 동안 모든 기능을 쓸 수 있어요. 그 후에도 설정한 것은 계속 작동하고, 모델 설치, 자동화 만들기, 사람 추가에는 한 번 구매하는 Unlock이 필요해요.",
     "startTrial": "무료 체험 시작",
     "unlockPrice": "Unlock: {{price}}, 한 번 구매"
+  },
+  "folderPicker": {
+    "title": "폴더 선택",
+    "up": "위로",
+    "home": "홈 폴더",
+    "folders": "폴더",
+    "empty": "여기에는 폴더가 없습니다.",
+    "more": "처음 500개 폴더만 표시됩니다.",
+    "cancel": "취소",
+    "use": "이 폴더 사용"
   }
 }

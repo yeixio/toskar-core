@@ -811,6 +811,23 @@ type SwarmPolicy struct {
 	Minutes int `json:"minutes,omitempty"`
 }
 
+// FolderList is the folders in a folder on this computer (#1581, contract
+// 1.154), for choosing one without typing its path. Parent is "" at the
+// top; More says there were more than were listed.
+type FolderList struct {
+	Path    string   `json:"path"`
+	Parent  string   `json:"parent,omitempty"`
+	Home    string   `json:"home,omitempty"`
+	Folders []Folder `json:"folders"`
+	More    bool     `json:"more,omitempty"`
+}
+
+// Folder is one folder in a FolderList.
+type Folder struct {
+	Name string `json:"name"`
+	Path string `json:"path"`
+}
+
 // ChatShare is a chat's read-only page on the home network (#1585,
 // contract 1.153). Path is where it opens on this computer, such as
 // /s/<token>; an empty Token is a chat that isn't shared.

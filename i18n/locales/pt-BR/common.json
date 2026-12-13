@@ -170,5 +170,15 @@
     "available": "Comece seu teste grátis de 14 dias do Toskar Pro. Tudo fica aberto por 14 dias; depois, o que já está configurado continua funcionando, e instalar modelos, criar automações e adicionar pessoas precisa do Unlock, pago uma vez.",
     "startTrial": "Começar teste grátis",
     "unlockPrice": "Unlock: {{price}}, pagamento único."
+  },
+  "folderPicker": {
+    "title": "Escolher uma pasta",
+    "up": "Subir",
+    "home": "Pasta pessoal",
+    "folders": "Pastas",
+    "empty": "Nenhuma pasta aqui.",
+    "more": "Só as primeiras 500 pastas são mostradas.",
+    "cancel": "Cancelar",
+    "use": "Usar esta pasta"
   }
 }
