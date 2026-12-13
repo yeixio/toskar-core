@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const chatGPTExport = `[{"title":"Go help","create_time":1700000000.5,"update_time":1700000100,"current_node":"c",
+const chatGPTExport = `[{"title":"Go help","create_time":1700000000.5,"update_time":1700000100,"current_node":"c","gizmo_id":"g-p-abc123",
  "mapping":{
   "root":{"parent":null,"message":null},
   "s":{"parent":"root","message":{"author":{"role":"system"},"content":{"content_type":"text","parts":["hidden"]},"metadata":{"is_visually_hidden_from_conversation":true}}},
@@ -37,6 +37,9 @@ func TestChatGPT(t *testing.T) {
 			t.Errorf("message %d: %s:%s", i, m.Role, m.Content)
 		}
 	}
+	if c.Group != "g-p-abc123" {
+		t.Errorf("the project it was in: %q", c.Group)
+	}
 	if c.Title != "Go help" || c.CreatedAt.Unix() != 1700000000 || c.Messages[0].CreatedAt.Unix() != 1700000001 {
 		t.Errorf("%s %v %v", c.Title, c.CreatedAt, c.Messages[0].CreatedAt)
 	}
@@ -50,6 +53,9 @@ func TestClaudeInAZip(t *testing.T) {
 	 {"sender":"human","text":"My dog is Max.\nHe's a beagle.","created_at":"2026-01-02T03:04:05Z"},
 	 {"sender":"assistant","text":"","content":[{"type":"text","text":"Hi Max!"}],"created_at":"2026-01-02T03:04:09Z"}]},
 	 {"name":"empty","chat_messages":[]}]`))
+	f, _ = zw.Create("data-2026/projects.json")
+	_, _ = f.Write([]byte(`[{"name":"How to use Claude","is_starter_project":true},
+	 {"name":" Garden ","description":"Plans for the yard","prompt_template":"Answer as a gardener.","is_starter_project":false}]`))
 	_ = zw.Close()
 	ex, err := Read(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
 	if err != nil {
@@ -59,6 +65,10 @@ func TestClaudeInAZip(t *testing.T) {
 		t.Fatalf("%+v", ex)
 	}
 	c := ex.Chats[0]
+	// Its projects, without the starter one (#1578).
+	if len(ex.Projects) != 1 || ex.Projects[0] != (Project{Name: "Garden", Description: "Plans for the yard", Instructions: "Answer as a gardener."}) {
+		t.Errorf("projects %+v", ex.Projects)
+	}
 	if c.Title != "My dog is Max." || len(c.Messages) != 2 || c.Messages[1].Content != "Hi Max!" || c.Messages[1].Role != "assistant" {
 		t.Errorf("%+v", c)
 	}

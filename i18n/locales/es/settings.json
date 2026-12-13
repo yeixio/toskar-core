@@ -282,7 +282,12 @@
         "saved_one": "Se recordó {{count}} cosa. Puedes cambiarla en la página Memoria.",
         "saved_other": "Se recordaron {{count}} cosas. Puedes cambiarlas en la página Memoria.",
         "saved_many": "Se recordaron {{count}} cosas. Puedes cambiarlas en la página Memoria."
-      }
+      },
+      "projectsFound": "Proyectos en esta exportación: {{names}}.",
+      "makeProjects": "Crearlos también como proyectos en Toskar",
+      "madeProjects_one": "Se creó {{count}} proyecto.",
+      "madeProjects_many": "Se crearon {{count}} proyectos.",
+      "madeProjects_other": "Se crearon {{count}} proyectos."
     },
     "exportAll": {
       "title": "Exportar todos los chats",

@@ -25,6 +25,7 @@ export function ChatImport() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<ChatImportPreview | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [withProjects, setWithProjects] = useState(true);
   const [done, setDone] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const counts = useQuery({
@@ -41,9 +42,23 @@ export function ChatImport() {
     },
   });
   const save = useMutation({
-    mutationFn: () => api.importChats(file as File, [...picked]),
+    mutationFn: () =>
+      api.importChats(
+        file as File,
+        [...picked],
+        undefined,
+        withProjects && (preview?.projects?.length ?? 0) > 0,
+      ),
     onSuccess: (r) => {
-      setDone(t("history.import.done", { count: r?.imported ?? 0 }));
+      const made = r?.projects ?? 0;
+      setDone(
+        t("history.import.done", { count: r?.imported ?? 0 }) +
+          (made > 0
+            ? " " + t("history.import.madeProjects", { count: made })
+            : ""),
+      );
+      if (made > 0)
+        void queryClient.invalidateQueries({ queryKey: ["projects"] });
       setPreview(null);
       setFile(null);
       void queryClient.invalidateQueries({ queryKey: ["conversations"] });
@@ -147,12 +162,30 @@ export function ChatImport() {
                             date: formatDate(c.updated_at || c.created_at),
                             count: c.messages,
                           })}
+                          {c.project ? ` · ${c.project}` : ""}
                         </span>
                       </span>
                     </label>
                   </li>
                 ))}
               </ul>
+              {preview.projects && preview.projects.length > 0 ? (
+                <div className="space-y-1 text-sm">
+                  <p className="text-ink">
+                    {t("history.import.projectsFound", {
+                      names: preview.projects.map((p) => p.name).join(", "),
+                    })}
+                  </p>
+                  <label className="flex items-center gap-2 text-ink">
+                    <input
+                      type="checkbox"
+                      checked={withProjects}
+                      onChange={(e) => setWithProjects(e.target.checked)}
+                    />
+                    {t("history.import.makeProjects")}
+                  </label>
+                </div>
+              ) : null}
               <button
                 type="button"
                 className="btn-primary"

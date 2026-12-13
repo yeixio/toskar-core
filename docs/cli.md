@@ -41,7 +41,7 @@ How it is started depends on how it was installed:
 | `toskarctl chats [list\|search <words>\|export <id\|title>] [--format markdown\|json] [--out file] [--output json]` | List your chats, find words in what was said, or write one out as Markdown or JSON |
 | `toskarctl research [--out file] [--model id] [--timeout d] <question>` | Research a question on the web with the Research effort; prints a report with numbered sources, saved as a chat and with `--out` as a file |
 | `toskarctl projects [--output json]` | Your projects, most recently used first, with each one's id and how many chats are in it. `chat --project` chats in one (below) |
-| `toskarctl import <file> [--preview] [--project id\|name] [--output json]` | Bring your chats in from a ChatGPT, Claude, or Open WebUI export; `--preview` lists what's in it and saves nothing |
+| `toskarctl import <file> [--preview] [--project id\|name] [--with-projects] [--output json]` | Bring your chats in from a ChatGPT, Claude, or Open WebUI export; `--preview` lists what's in it and saves nothing; `--with-projects` makes the export's projects yours too |
 | `toskarctl backup [list\|now] [--output json]` | The backup folder, schedule and backups; `now` makes one and waits for it. Admin role |
 | `toskarctl restore <file> [--data-dir dir]` | Put a backup back while Toskar is stopped; what it replaces is moved to a `pre-restore-…` folder. The passphrase is asked for, or read from `TOSKAR_BACKUP_PASSPHRASE` |
 | `toskarctl connect <agent> [--model id] [--swarm profile] [--write]` | Print, or write, the settings for a coding agent to use a model on Toskar, and with `--swarm`, its subagents a swarm (below) |

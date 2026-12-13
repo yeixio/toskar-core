@@ -266,7 +266,11 @@
         "saving": "Wird gespeichert…",
         "saved_one": "{{count}} Sache gemerkt. Du kannst sie auf der Seite Erinnerungen ändern.",
         "saved_other": "{{count}} Sachen gemerkt. Du kannst sie auf der Seite Erinnerungen ändern."
-      }
+      },
+      "projectsFound": "Projekte in diesem Export: {{names}}.",
+      "makeProjects": "Auch als Projekte in Toskar anlegen",
+      "madeProjects_one": "{{count}} Projekt angelegt.",
+      "madeProjects_other": "{{count}} Projekte angelegt."
     },
     "exportAll": {
       "title": "Alle Chats exportieren",

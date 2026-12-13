@@ -282,7 +282,12 @@
         "saved_one": "{{count}} élément retenu. Vous pouvez le modifier sur la page Mémoire.",
         "saved_other": "{{count}} éléments retenus. Vous pouvez les modifier sur la page Mémoire.",
         "saved_many": "{{count}} éléments retenus. Vous pouvez les modifier sur la page Mémoire."
-      }
+      },
+      "projectsFound": "Projets dans cet export : {{names}}.",
+      "makeProjects": "Les créer aussi comme projets dans Toskar",
+      "madeProjects_one": "{{count}} projet créé.",
+      "madeProjects_many": "{{count}} projets créés.",
+      "madeProjects_other": "{{count}} projets créés."
     },
     "exportAll": {
       "title": "Exporter toutes les discussions",
