@@ -63,7 +63,8 @@
     "noModelDownload": "Nenhum modelo instalado ainda. Ao enviar, o download será feito automaticamente.",
     "openModels": "Abrir Modelos",
     "chooseRunOn": "Escolha <strong>Executar em</strong> antes de enviar (Configurações → Executar chats em).",
-    "external": " · externo"
+    "external": " · externo",
+    "researchSources": "Procurar em"
   },
   "effort": {
     "auto": {
@@ -1028,5 +1029,10 @@
     "gone": "Este chat não está mais compartilhado.",
     "failed": "Não foi possível carregar o chat.",
     "readOnly": "Compartilhado do Toskar. Somente leitura."
+  },
+  "researchSources": {
+    "both": "Web e conhecimento",
+    "web": "Web",
+    "knowledge": "Seu conhecimento"
   }
 }

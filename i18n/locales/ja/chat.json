@@ -63,7 +63,8 @@
     "noModelDownload": "モデルがまだインストールされていません。送信すると自動でダウンロードします。",
     "openModels": "モデルを開く",
     "chooseRunOn": "送信する前に<strong>実行場所</strong>を選んでください（設定 → チャットの実行場所）。",
-    "external": "・外部"
+    "external": "・外部",
+    "researchSources": "調べる場所"
   },
   "effort": {
     "auto": {
@@ -933,5 +934,10 @@
     "gone": "このチャットはもう共有されていません。",
     "failed": "チャットを読み込めませんでした。",
     "readOnly": "Toskar から共有。閲覧のみ。"
+  },
+  "researchSources": {
+    "both": "Web とナレッジ",
+    "web": "Web",
+    "knowledge": "あなたのナレッジ"
   }
 }

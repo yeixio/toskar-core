@@ -63,7 +63,8 @@
     "noModelDownload": "Noch kein Modell installiert – beim Senden wird automatisch eines geladen.",
     "openModels": "Modelle öffnen",
     "chooseRunOn": "Wähle vor dem Senden <strong>Ausführen auf</strong> (Einstellungen → Chats ausführen auf).",
-    "external": " · extern"
+    "external": " · extern",
+    "researchSources": "Suchen in"
   },
   "effort": {
     "auto": {
@@ -980,5 +981,10 @@
     "gone": "Dieser Chat wird nicht mehr geteilt.",
     "failed": "Der Chat konnte nicht geladen werden.",
     "readOnly": "Geteilt aus Toskar. Nur lesen."
+  },
+  "researchSources": {
+    "both": "Web und Wissen",
+    "web": "Web",
+    "knowledge": "Dein Wissen"
   }
 }

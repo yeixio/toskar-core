@@ -160,6 +160,17 @@ func (o *Orchestrator) Run(
 			strat.alwaysPlan, escalate, budget.Plan = true, true, true
 			hasParts = false
 		}
+		// Where it looks, as chosen (#1583): the web only leaves the
+		// connected knowledge out, and knowledge only the web.
+		sources := huginn.ResearchSourcesFrom(ctx)
+		if budget.Research {
+			switch sources {
+			case huginn.ResearchWeb:
+				reference = ""
+			case huginn.ResearchKnowledge:
+				profile = withoutWeb(profile)
+			}
+		}
 		// A message with pictures is answered by the model that sees them,
 		// in one reply: plan steps and checks would read only text (#191).
 		var images []string
@@ -300,7 +311,7 @@ func (o *Orchestrator) Run(
 			}
 			if p, ok := askPlanner(ctx, env, ch, plannerRole(profile, role), ask, limit); ok && (len(p.Steps) > 1 || strat.team || budget.Research) {
 				if budget.Research {
-					p.NeedsWeb, p.Cite = true, true
+					p.NeedsWeb, p.Cite = sources != huginn.ResearchKnowledge, true
 				}
 				plan, hasParts = p, true
 			}
@@ -324,10 +335,8 @@ func (o *Orchestrator) Run(
 			if notes != "" {
 				reference = joinReference(reference, notes)
 				switch {
-				case budget.Research && webAllowed(profile):
-					instructions += "\n" + researchGuidance
 				case budget.Research:
-					instructions += "\n" + researchGuidance + researchNoWebGuidance
+					instructions += "\n" + researchInstructions(sources, webAllowed(profile))
 				default:
 					instructions += "\n" + planGuidance
 				}

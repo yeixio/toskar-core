@@ -298,6 +298,8 @@ export function ChatPage() {
   // source's ready-made prompt.
   const [draft, setDraft] = useState(() => (location.state as { draft?: string } | null)?.draft ?? '')
   const [effort, setEffortState] = useState<Effort>(savedEffort)
+  // Where research looks (#1583): both, the web, or the connected knowledge.
+  const [researchSources, setResearchSources] = useState<'both' | 'web' | 'knowledge'>('both')
   const setEffort = (next: Effort) => {
     setEffortState(next)
     try {
@@ -1558,6 +1560,7 @@ export function ChatPage() {
           stream: true,
           execution: effectiveRunMode,
           effort,
+          research_sources: effort === 'research' && researchSources !== 'both' ? researchSources : undefined,
           thinking: thinkingToSend(chatModelThinks, chatModelAnswersFirst, thinking),
           attachments: attachments.length > 0 ? attachments.map((f) => f.id) : undefined,
           retry_of: branch?.retryOf,
@@ -2194,6 +2197,18 @@ export function ChatPage() {
                     ))}
                   </select>
                 </label>
+                {effort === 'research' ? (
+                  <label className="composer-select">
+                    <span className="composer-select-label">{t('composer.researchSources')}</span>
+                    <select value={researchSources} disabled={isSending} onChange={(event) => setResearchSources(event.target.value as typeof researchSources)}>
+                      {(['both', 'web', 'knowledge'] as const).map((s) => (
+                        <option key={s} value={s}>
+                          {t(`researchSources.${s}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 {chatModelThinks ? (
                   <label className="composer-select" title={t(`thinking.${thinking}.hint`)}>
                     <span className="composer-select-label">{t('composer.thinking')}</span>

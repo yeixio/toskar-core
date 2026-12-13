@@ -1250,6 +1250,8 @@ export interface ChatRequest {
   attachments?: string[]
   /** How much work the message gets: auto (default), fast, balanced, or thorough. */
   effort?: 'auto' | 'fast' | 'balanced' | 'thorough' | 'research'
+  /** Where research effort looks: the web or the connected knowledge only; left out, both (#1583, contract 1.156). */
+  research_sources?: 'web' | 'knowledge'
   /** off asks a reasoning model to answer without thinking first (#840); on asks one that answers first to think (#593); left out, it does as the model does. */
   thinking?: 'on' | 'off'
   /** The person's IANA time zone, for the date and time the answer uses; set by the api client. */
