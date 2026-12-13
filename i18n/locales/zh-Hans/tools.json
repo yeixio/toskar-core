@@ -342,7 +342,27 @@
       "write": "会更改，先询问"
     },
     "saveEdit": "保存",
-    "version": "版本 {{version}}，于 {{date}} 更改"
+    "version": "版本 {{version}}，于 {{date}} 更改",
+    "oauth": {
+      "auth": "登录方式",
+      "key": "密钥",
+      "clientCredentials": "OAuth:应用自己的令牌(客户端凭据)",
+      "authorizationCode": "OAuth:在浏览器中登录",
+      "tokenURL": "令牌地址",
+      "authURL": "登录地址",
+      "clientID": "客户端 ID",
+      "clientSecret": "客户端密钥",
+      "scopes": "权限范围",
+      "redirectHint": "请在 API 提供方的应用中登记此返回地址:",
+      "signIn": "登录",
+      "signInAgain": "重新登录",
+      "signInLabel": "登录 {{name}}",
+      "connected": "已登录",
+      "notConnected": "尚未登录",
+      "signedIn": "已登录 {{name}}。它的工具现在可以调用了。",
+      "signInFailed": "登录失败:{{reason}}",
+      "dismiss": "关闭"
+    }
   },
   "access": {
     "title": "谁可以使用 {{name}}",

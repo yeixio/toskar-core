@@ -352,7 +352,27 @@
       "write": "Cambia cosas, pregunta antes"
     },
     "saveEdit": "Guardar",
-    "version": "Versión {{version}}, cambiada el {{date}}"
+    "version": "Versión {{version}}, cambiada el {{date}}",
+    "oauth": {
+      "auth": "Inicio de sesión",
+      "key": "Una clave",
+      "clientCredentials": "OAuth: token propio de la app (client credentials)",
+      "authorizationCode": "OAuth: iniciar sesión en el navegador",
+      "tokenURL": "Dirección del token",
+      "authURL": "Dirección de inicio de sesión",
+      "clientID": "ID de cliente",
+      "clientSecret": "Secreto de cliente",
+      "scopes": "Ámbitos (scopes)",
+      "redirectHint": "Registra esta dirección de retorno en la app del proveedor de la API:",
+      "signIn": "Iniciar sesión",
+      "signInAgain": "Volver a iniciar sesión",
+      "signInLabel": "Iniciar sesión en {{name}}",
+      "connected": "sesión iniciada",
+      "notConnected": "sin sesión todavía",
+      "signedIn": "Sesión iniciada en {{name}}. Sus herramientas ya pueden llamarla.",
+      "signInFailed": "No se pudo iniciar sesión: {{reason}}",
+      "dismiss": "Cerrar"
+    }
   },
   "access": {
     "title": "Quién puede usar {{name}}",

@@ -352,7 +352,27 @@
       "write": "Modifie des choses, demande d’abord"
     },
     "saveEdit": "Enregistrer",
-    "version": "Version {{version}}, modifiée le {{date}}"
+    "version": "Version {{version}}, modifiée le {{date}}",
+    "oauth": {
+      "auth": "Connexion",
+      "key": "Une clé",
+      "clientCredentials": "OAuth : jeton propre à l'app (client credentials)",
+      "authorizationCode": "OAuth : se connecter dans le navigateur",
+      "tokenURL": "Adresse du jeton",
+      "authURL": "Adresse de connexion",
+      "clientID": "ID client",
+      "clientSecret": "Secret client",
+      "scopes": "Portées (scopes)",
+      "redirectHint": "Enregistrez cette adresse de retour dans l'app chez le fournisseur de l'API :",
+      "signIn": "Se connecter",
+      "signInAgain": "Se reconnecter",
+      "signInLabel": "Se connecter à {{name}}",
+      "connected": "connecté",
+      "notConnected": "pas encore connecté",
+      "signedIn": "Connecté à {{name}}. Ses outils peuvent maintenant l'appeler.",
+      "signInFailed": "La connexion n'a pas fonctionné : {{reason}}",
+      "dismiss": "Fermer"
+    }
   },
   "access": {
     "title": "Qui peut utiliser {{name}}",

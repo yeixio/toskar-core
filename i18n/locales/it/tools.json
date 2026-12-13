@@ -352,7 +352,27 @@
       "write": "Cambia qualcosa, chiede prima"
     },
     "saveEdit": "Salva",
-    "version": "Versione {{version}}, modificata il {{date}}"
+    "version": "Versione {{version}}, modificata il {{date}}",
+    "oauth": {
+      "auth": "Accesso",
+      "key": "Una chiave",
+      "clientCredentials": "OAuth: token proprio dell'app (client credentials)",
+      "authorizationCode": "OAuth: accedi nel browser",
+      "tokenURL": "Indirizzo del token",
+      "authURL": "Indirizzo di accesso",
+      "clientID": "ID client",
+      "clientSecret": "Segreto client",
+      "scopes": "Ambiti (scopes)",
+      "redirectHint": "Registra questo indirizzo di ritorno nell'app presso il fornitore dell'API:",
+      "signIn": "Accedi",
+      "signInAgain": "Accedi di nuovo",
+      "signInLabel": "Accedi a {{name}}",
+      "connected": "accesso effettuato",
+      "notConnected": "accesso non ancora effettuato",
+      "signedIn": "Accesso a {{name}} effettuato. I suoi strumenti ora possono chiamarla.",
+      "signInFailed": "L'accesso non è riuscito: {{reason}}",
+      "dismiss": "Chiudi"
+    }
   },
   "access": {
     "title": "Chi può usare {{name}}",

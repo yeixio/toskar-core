@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 
 	"github.com/gorilla/mux"
 	"github.com/yeixio/toskar-core/internal/webtools"
@@ -17,6 +18,8 @@ func (s *Server) webToolRoutes(api *mux.Router) {
 	api.HandleFunc("/web-apis", s.webToolHandler(s.handleListWebAPIs)).Methods(http.MethodGet)
 	api.HandleFunc("/web-apis", s.webToolHandler(s.handleAddWebAPI)).Methods(http.MethodPost)
 	api.HandleFunc("/web-apis/preview", s.webToolHandler(s.handlePreviewWebAPI)).Methods(http.MethodPost)
+	api.HandleFunc("/web-apis/oauth/callback", s.webToolHandler(s.handleWebAPISignInCallback)).Methods(http.MethodGet)
+	api.HandleFunc("/web-apis/{id}/oauth/start", s.webToolHandler(s.handleStartWebAPISignIn)).Methods(http.MethodPost)
 	api.HandleFunc("/web-apis/{id}", s.webToolHandler(s.handleUpdateWebAPI)).Methods(http.MethodPatch)
 	api.HandleFunc("/web-apis/{id}", s.webToolHandler(s.handleDeleteWebAPI)).Methods(http.MethodDelete)
 }
@@ -117,4 +120,52 @@ func (s *Server) handleDeleteWebAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// webAPISignIn is where to send the browser to sign in to a web API.
+type webAPISignIn struct {
+	URL         string `json:"url"`
+	RedirectURI string `json:"redirect_uri"`
+}
+
+// signInRedirect is the address the provider sends the browser back to:
+// this Toskar as the browser reached it.
+func signInRedirect(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
+	return scheme + "://" + r.Host + "/api/v1/web-apis/oauth/callback"
+}
+
+func (s *Server) handleStartWebAPISignIn(w http.ResponseWriter, r *http.Request) {
+	redirect := signInRedirect(r)
+	addr, err := s.webTools.StartSignIn(r.Context(), mux.Vars(r)["id"], redirect)
+	if errors.Is(err, webtools.ErrNotFound) {
+		writeErrFrom(w, http.StatusNotFound, "WEB_TOOL_NOT_FOUND", err)
+		return
+	}
+	if err != nil {
+		writeErrFrom(w, http.StatusBadRequest, "WEB_TOOL_INVALID", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, webAPISignIn{URL: addr, RedirectURI: redirect})
+}
+
+// handleWebAPISignInCallback finishes a sign-in and sends the browser back
+// to Tools, saying how it went.
+func (s *Server) handleWebAPISignInCallback(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	back := url.Values{}
+	if why := q.Get("error"); why != "" {
+		if d := q.Get("error_description"); d != "" {
+			why += ": " + d
+		}
+		back.Set("sign_in_error", why)
+	} else if a, err := s.webTools.FinishSignIn(r.Context(), q.Get("state"), q.Get("code")); err != nil {
+		back.Set("sign_in_error", err.Error())
+	} else {
+		back.Set("signed_in", a.ID)
+	}
+	http.Redirect(w, r, "/tools?"+back.Encode(), http.StatusSeeOther)
 }

@@ -63,6 +63,8 @@ type API struct {
 	// AuthQuery, when set, is the query parameter the key goes in instead.
 	AuthQuery string `json:"auth_query,omitempty"`
 	HasKey    bool   `json:"has_key"`
+	// OAuth, when set, gets each call's token instead of a key (#1593).
+	OAuth *OAuth `json:"oauth,omitempty"`
 	// LocalNetwork allows an address on the local network, such as a
 	// company's own server. The Admin who adds the API says so.
 	LocalNetwork bool        `json:"local_network,omitempty"`
@@ -112,6 +114,7 @@ type Store struct {
 	now     func() time.Time
 	mu      sync.Mutex
 	ids     map[string][]string
+	signIns map[string]pendingSignIn
 }
 
 // NewStore returns a store.
@@ -189,6 +192,8 @@ type Input struct {
 	LocalNetwork bool       `json:"local_network,omitempty"`
 	// Risks marks operations read or write, by id.
 	Risks map[string]string `json:"risks,omitempty"`
+	// OAuth sets up OAuth 2.0 instead of a key (#1593).
+	OAuth *OAuthInput `json:"oauth,omitempty"`
 }
 
 var placeholderRe = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_]*)\}`)
@@ -344,11 +349,25 @@ func (s *Store) Add(ctx context.Context, in Input) (API, error) {
 		}
 		a.HasKey = true
 	}
+	if in.OAuth != nil {
+		if err := s.setOAuth(&a, in.OAuth); err != nil {
+			s.dropOAuth(a.ID)
+			return API{}, contracts.NewError("WEB_TOOL_INVALID", map[string]any{"reason": err.Error()}, err)
+		}
+	}
 	raw, _ := json.Marshal(a)
 	if _, err := s.db.ExecContext(ctx, `INSERT INTO web_apis (id, def_json, created_by, created_at) VALUES (?, ?, ?, ?)`, a.ID, string(raw), a.CreatedBy, a.CreatedAt.Format(time.RFC3339Nano)); err != nil {
 		return API{}, err
 	}
 	s.register(a)
+	if a.OAuth != nil && a.OAuth.Grant == GrantClientCredentials {
+		// A wrong client secret isn't added.
+		connected, err := s.connectClient(ctx, a)
+		if err != nil {
+			_ = s.Delete(ctx, a.ID)
+		}
+		return connected, err
+	}
 	return a, nil
 }
 
@@ -406,6 +425,9 @@ type Patch struct {
 	Key          string            `json:"key,omitempty"`
 	LocalNetwork *bool             `json:"local_network,omitempty"`
 	Risks        map[string]string `json:"risks,omitempty"`
+	// OAuth sets OAuth up again; NoOAuth goes back to a key (#1593).
+	OAuth   *OAuthInput `json:"oauth,omitempty"`
+	NoOAuth bool        `json:"no_oauth,omitempty"`
 }
 
 // Update changes an added API and registers its tools again.
@@ -466,6 +488,15 @@ func (s *Store) Update(ctx context.Context, id string, p Patch) (API, error) {
 		}
 		a.HasKey = true
 	}
+	if p.NoOAuth {
+		s.dropOAuth(a.ID)
+		a.OAuth = nil
+	} else if p.OAuth != nil {
+		// Without a new client secret the one kept from before stays.
+		if err := s.setOAuth(&a, p.OAuth); err != nil {
+			return invalid(err)
+		}
+	}
 	now := s.now().UTC()
 	a.Version, a.UpdatedBy, a.UpdatedAt = max(a.Version, 1)+1, auth.PersonID(ctx), &now
 	raw, _ := json.Marshal(a)
@@ -474,6 +505,9 @@ func (s *Store) Update(ctx context.Context, id string, p Patch) (API, error) {
 	}
 	s.unregister(a.ID)
 	s.register(a)
+	if p.OAuth != nil && a.OAuth.Grant == GrantClientCredentials {
+		return s.connectClient(ctx, a)
+	}
 	return a, nil
 }
 
@@ -487,6 +521,7 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 		return ErrNotFound
 	}
 	_ = s.secrets.Delete(secretName(id))
+	s.dropOAuth(id)
 	s.unregister(id)
 	tools.SetConnected(source(id), nil)
 	return nil
@@ -661,17 +696,34 @@ func (s *Store) Call(ctx context.Context, a API, op Operation, args map[string]a
 		req.Header.Set("Content-Type", "application/json")
 	}
 	key := ""
-	if a.HasKey {
+	if a.OAuth != nil {
+		key, err = s.oauthToken(ctx, a)
+		if err != nil {
+			return map[string]any{"error": err.Error(), "status": "Tell the user " + a.Name + " needs an Admin to sign in to it again in Tools › Web APIs."}, nil
+		}
+		header := a.AuthHeader
+		if header == "" {
+			header = "Authorization"
+		}
+		if strings.EqualFold(header, "Authorization") {
+			req.Header.Set(header, "Bearer "+key)
+		} else {
+			req.Header.Set(header, key)
+		}
+	} else if a.HasKey {
 		key, err = s.secrets.Read(secretName(a.ID))
 		if err != nil {
 			return nil, fmt.Errorf("%s's key is missing: add it again in Tools", a.Name)
 		}
 	}
-	if key != "" && a.AuthQuery != "" {
+	switch {
+	case a.OAuth != nil:
+		// Its token is set above.
+	case key != "" && a.AuthQuery != "":
 		qs := req.URL.Query()
 		qs.Set(a.AuthQuery, key)
 		req.URL.RawQuery = qs.Encode()
-	} else if key != "" {
+	case key != "":
 		v := key
 		if strings.EqualFold(a.AuthHeader, "Authorization") && !strings.Contains(key, " ") {
 			v = "Bearer " + key

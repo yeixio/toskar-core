@@ -342,7 +342,27 @@
       "write": "會變更，先詢問"
     },
     "saveEdit": "儲存",
-    "version": "版本 {{version}}，於 {{date}} 變更"
+    "version": "版本 {{version}}，於 {{date}} 變更",
+    "oauth": {
+      "auth": "登入方式",
+      "key": "金鑰",
+      "clientCredentials": "OAuth:應用程式自己的權杖(用戶端憑證)",
+      "authorizationCode": "OAuth:在瀏覽器中登入",
+      "tokenURL": "權杖位址",
+      "authURL": "登入位址",
+      "clientID": "用戶端 ID",
+      "clientSecret": "用戶端密鑰",
+      "scopes": "權限範圍",
+      "redirectHint": "請在 API 提供者的應用程式中登記此返回位址:",
+      "signIn": "登入",
+      "signInAgain": "重新登入",
+      "signInLabel": "登入 {{name}}",
+      "connected": "已登入",
+      "notConnected": "尚未登入",
+      "signedIn": "已登入 {{name}}。它的工具現在可以呼叫了。",
+      "signInFailed": "登入失敗:{{reason}}",
+      "dismiss": "關閉"
+    }
   },
   "access": {
     "title": "誰可以使用 {{name}}",

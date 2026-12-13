@@ -1338,6 +1338,32 @@ export interface WebAPI {
   version?: number
   updated_by?: string
   updated_at?: string
+  /** OAuth 2.0 instead of a key (#1593). */
+  oauth?: WebAPIOAuth
+}
+
+export type WebAPIGrant = 'client_credentials' | 'authorization_code'
+
+/** How a web API's calls get their token. The client secret and tokens are never sent back. */
+export interface WebAPIOAuth {
+  grant: WebAPIGrant
+  auth_url?: string
+  token_url: string
+  client_id: string
+  scopes?: string[]
+  connected: boolean
+  connected_by?: string
+  connected_at?: string
+}
+
+export interface WebAPIOAuthInput {
+  grant: WebAPIGrant
+  auth_url?: string
+  token_url: string
+  client_id: string
+  client_secret?: string
+  /** Separated by spaces or commas. */
+  scopes?: string
 }
 
 /** Who gets a connected source's tools (#1593); a source with no rule is everyone's. */
@@ -1371,6 +1397,7 @@ export interface WebAPIInput {
   openapi_url?: string
   /** Operations marked read or write, by id. */
   risks?: Record<string, 'read' | 'write'>
+  oauth?: WebAPIOAuthInput
 }
 
 /** A change to an added web API; key "-" removes the key (#1593). */
@@ -1382,6 +1409,8 @@ export interface WebAPIPatch {
   key?: string
   local_network?: boolean
   risks?: Record<string, 'read' | 'write'>
+  oauth?: WebAPIOAuthInput
+  no_oauth?: boolean
 }
 
 /** A change Toskar made to memory on its own (#1371). */

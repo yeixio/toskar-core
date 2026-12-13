@@ -347,7 +347,27 @@
       "write": "Changes things, asks first"
     },
     "saveEdit": "Save",
-    "version": "Version {{version}}, changed {{date}}"
+    "version": "Version {{version}}, changed {{date}}",
+    "oauth": {
+      "auth": "Sign-in",
+      "key": "A key",
+      "clientCredentials": "OAuth: the app's own token (client credentials)",
+      "authorizationCode": "OAuth: sign in in the browser",
+      "tokenURL": "Token address",
+      "authURL": "Sign-in address",
+      "clientID": "Client ID",
+      "clientSecret": "Client secret",
+      "scopes": "Scopes",
+      "redirectHint": "Register this return address with the app at the API's provider:",
+      "signIn": "Sign in",
+      "signInAgain": "Sign in again",
+      "signInLabel": "Sign in to {{name}}",
+      "connected": "signed in",
+      "notConnected": "not signed in yet",
+      "signedIn": "Signed in to {{name}}. Its tools can call it now.",
+      "signInFailed": "Signing in didn't work: {{reason}}",
+      "dismiss": "Dismiss"
+    }
   },
   "access": {
     "title": "Who can use {{name}}",
