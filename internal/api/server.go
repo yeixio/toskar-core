@@ -384,6 +384,7 @@ type Server struct {
 	external        ExternalServers
 	comfyui         ComfyUIs
 	backups         Backups
+	toolAccess      ToolAccessService
 	runs            RunStore
 	capabilities    CapabilitySource
 	caches          CacheSource
@@ -479,6 +480,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/tools/runs", s.handleToolRuns).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/tools/activity", s.handleToolActivity).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/tools/providers", s.handleToolProviders).Methods(http.MethodGet, http.MethodOptions)
+	s.toolAccessRoutes(api)
 	api.HandleFunc("/tools/decide", s.handleToolDecide).Methods(http.MethodPost)
 	api.HandleFunc("/tools/{id}/enabled", s.handleSetToolEnabled).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/tools/{id}/test", s.handleTestTool).Methods(http.MethodPost, http.MethodOptions)

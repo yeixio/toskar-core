@@ -351,6 +351,16 @@
       "read": "Legge soltanto",
       "write": "Cambia qualcosa, chiede prima"
     },
-    "saveEdit": "Salva"
+    "saveEdit": "Salva",
+    "version": "Versione {{version}}, modificata il {{date}}"
+  },
+  "access": {
+    "title": "Chi può usare {{name}}",
+    "everyone": "Tutti",
+    "admins": "Solo amministratori",
+    "chosen": "Amministratori e le persone e i profili scelti",
+    "inProfile": "Chiunque chatti con {{profile}}",
+    "save": "Salva chi può usarlo",
+    "hint": "Le chat di chi non ha questi strumenti non li vedono."
   }
 }

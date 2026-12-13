@@ -993,6 +993,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindNotifications(a.Notifications)
 	a.API.BindConnectors(a.Connectors)
 	a.API.BindWebTools(a.WebTools)
+	a.API.BindToolAccess(a)
 	a.API.BindClientTools(clienttools.NewHub(a.Tools))
 	a.API.BindMCP(a.MCP, mcp.NewServer(a.mcpBackend()), ctlPath)
 	a.API.BindPersonal(a)
