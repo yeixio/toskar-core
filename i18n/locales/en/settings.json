@@ -250,7 +250,23 @@
       "removeConfirm_other": "Remove {{count}} imported chats",
       "removed_one": "Removed {{count}} imported chat.",
       "removed_other": "Removed {{count}} imported chats.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "suggest": {
+        "title": "Find things to remember",
+        "hint": "Toskar's main model reads your imported chats on this computer and lists what it would remember about you. Nothing is saved until you pick it.",
+        "start": "Find things to remember",
+        "again": "Look again",
+        "reading": "Reading chat {{read}} of {{total}}…",
+        "none": "Nothing new to remember turned up.",
+        "failed": "The look stopped: {{problem}}",
+        "said": "You said: “{{evidence}}”",
+        "from": "From “{{title}}”",
+        "save_one": "Remember {{count}} thing",
+        "save_other": "Remember {{count}} things",
+        "saving": "Saving…",
+        "saved_one": "Remembered {{count}} thing. You can change it on the Memory page.",
+        "saved_other": "Remembered {{count}} things. You can change them on the Memory page."
+      }
     },
     "exportAll": {
       "title": "Export all chats",

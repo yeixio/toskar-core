@@ -1892,3 +1892,26 @@ type ChatImports struct {
 	Imported int `json:"imported"`
 	Removed  int `json:"removed,omitempty"`
 }
+
+// MemorySuggestion is something to remember found in imported chats
+// (#1578, contract 1.150). It is only shown: the person saves the ones
+// they choose.
+type MemorySuggestion struct {
+	Content  string `json:"content"`
+	Category string `json:"category,omitempty"`
+	// Evidence quotes the person's words it rests on.
+	Evidence       string `json:"evidence"`
+	ConversationID string `json:"conversation_id"`
+	Title          string `json:"title,omitempty"`
+}
+
+// MemorySuggestions is a look through imported chats for things to
+// remember: state is idle, running, done, or failed.
+type MemorySuggestions struct {
+	State string `json:"state"`
+	// Read and Total count the imported chats looked through.
+	Read        int                `json:"read"`
+	Total       int                `json:"total"`
+	Suggestions []MemorySuggestion `json:"suggestions"`
+	Problem     string             `json:"problem,omitempty"`
+}

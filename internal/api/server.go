@@ -157,11 +157,14 @@ type Dependencies struct {
 	DeleteConversations func(ctx context.Context, ids []string) (contracts.ConversationsDeleted, error)
 	// Chat imports (#1359): another assistant's export read on this
 	// computer, previewed, saved for the caller, counted, and removed.
-	PreviewChatImport   func(ctx context.Context, r io.ReaderAt, size int64) (contracts.ChatImportPreview, error)
-	ImportChats         func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error)
-	ChatImports         func(ctx context.Context) (contracts.ChatImports, error)
-	RemoveImportedChats func(ctx context.Context, source string) (contracts.ChatImports, error)
-	ListMessages        func(ctx context.Context, conversationID string) ([]contracts.Message, error)
+	PreviewChatImport func(ctx context.Context, r io.ReaderAt, size int64) (contracts.ChatImportPreview, error)
+	ImportChats       func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error)
+	ChatImports       func(ctx context.Context) (contracts.ChatImports, error)
+	// ImportSuggestions and StartImportSuggestions look through imported chats for things to remember (#1578).
+	ImportSuggestions      func(ctx context.Context) contracts.MemorySuggestions
+	StartImportSuggestions func(ctx context.Context) (contracts.MemorySuggestions, error)
+	RemoveImportedChats    func(ctx context.Context, source string) (contracts.ChatImports, error)
+	ListMessages           func(ctx context.Context, conversationID string) ([]contracts.Message, error)
 	// ShowVersion shows a version of its point in a chat and returns the
 	// chat as shown (#447).
 	// RemoteReach is how the internet reaches access from anywhere (#456).

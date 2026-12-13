@@ -243,7 +243,23 @@
       "removeConfirm_other": "删除 {{count}} 个已导入的聊天",
       "removed_one": "已删除 {{count}} 个已导入的聊天。",
       "removed_other": "已删除 {{count}} 个已导入的聊天。",
-      "cancel": "取消"
+      "cancel": "取消",
+      "suggest": {
+        "title": "查找要记住的内容",
+        "hint": "Toskar 的主模型会在这台电脑上读取你导入的聊天，并列出它会记住的关于你的内容。在你选择之前不会保存任何内容。",
+        "start": "查找要记住的内容",
+        "again": "重新查找",
+        "reading": "正在读取第 {{read}}/{{total}} 个聊天…",
+        "none": "没有发现新的要记住的内容。",
+        "failed": "查找已停止：{{problem}}",
+        "said": "你说过：“{{evidence}}”",
+        "from": "来自“{{title}}”",
+        "save_one": "记住 {{count}} 项",
+        "save_other": "记住 {{count}} 项",
+        "saving": "正在保存…",
+        "saved_one": "已记住 {{count}} 项。你可以在记忆页面中修改。",
+        "saved_other": "已记住 {{count}} 项。你可以在记忆页面中修改。"
+      }
     },
     "exportAll": {
       "title": "导出所有聊天",

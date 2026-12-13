@@ -323,5 +323,6 @@
   "IMPORT_UNKNOWN_FORMAT": "Questo non è un export di chat di ChatGPT, Claude o Open WebUI. Scegli lo .zip che ti ha inviato ChatGPT o Claude, o il .json esportato da Open WebUI.",
   "WEB_TOOL_INVALID": "{{reason}}",
   "WEB_TOOL_NOT_FOUND": "Questa API web non esiste. Forse è stata rimossa.",
-  "DEPENDENCY_UPDATES_INVALID": "Scegli automatici o disattivati per gli aggiornamenti di questo programma."
+  "DEPENDENCY_UPDATES_INVALID": "Scegli automatici o disattivati per gli aggiornamenti di questo programma.",
+  "NO_IMPORTED_CHATS": "Non ci sono chat importate da esaminare."
 }

@@ -264,7 +264,25 @@
       "removed_one": "{{count}} chat importé supprimé.",
       "removed_other": "{{count}} chats importés supprimés.",
       "removed_many": "{{count}} chats importés supprimés.",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "suggest": {
+        "title": "Trouver des choses à retenir",
+        "hint": "Le modèle principal de Toskar lit vos discussions importées sur cet ordinateur et liste ce qu'il retiendrait de vous. Rien n'est enregistré tant que vous ne l'avez pas choisi.",
+        "start": "Trouver des choses à retenir",
+        "again": "Chercher à nouveau",
+        "reading": "Lecture de la discussion {{read}} sur {{total}}…",
+        "none": "Rien de nouveau à retenir.",
+        "failed": "La recherche s'est arrêtée : {{problem}}",
+        "said": "Vous avez dit : « {{evidence}} »",
+        "from": "Tiré de « {{title}} »",
+        "save_one": "Retenir {{count}} élément",
+        "save_other": "Retenir {{count}} éléments",
+        "save_many": "Retenir {{count}} éléments",
+        "saving": "Enregistrement…",
+        "saved_one": "{{count}} élément retenu. Vous pouvez le modifier sur la page Mémoire.",
+        "saved_other": "{{count}} éléments retenus. Vous pouvez les modifier sur la page Mémoire.",
+        "saved_many": "{{count}} éléments retenus. Vous pouvez les modifier sur la page Mémoire."
+      }
     },
     "exportAll": {
       "title": "Exporter toutes les discussions",

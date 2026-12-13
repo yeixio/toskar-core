@@ -141,6 +141,7 @@ import type {
   ChatImportPreview,
   ChatImportResult,
   ChatImports,
+  MemorySuggestions,
   ChatMatch,
   BackupStatus,
   BackupInput,
@@ -874,6 +875,9 @@ export const api = {
     return request<ChatImportResult>(`/api/v1/imports/chats?${q}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } })
   },
   getChatImports: () => request<ChatImports>('/api/v1/imports/chats'),
+  /** Things the main model would remember from imported chats; nothing is saved (#1578). */
+  getImportSuggestions: () => request<MemorySuggestions>('/api/v1/imports/chats/suggestions'),
+  startImportSuggestions: () => request<MemorySuggestions>('/api/v1/imports/chats/suggestions', { method: 'POST' }),
   getBackup: () => request<BackupStatus>('/api/v1/backup'),
   setBackup: (input: BackupInput) => request<BackupStatus>('/api/v1/backup', { method: 'PUT', body: JSON.stringify(input) }),
   runBackup: () => request<BackupStatus>('/api/v1/backup/run', { method: 'POST' }),

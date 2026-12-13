@@ -285,7 +285,9 @@ type App struct {
 	workTokens map[string]int
 	// learning holds the chats waiting for an idle learning pass (#1589).
 	learning learnQueue
-	speeds   scheduler.Speeds
+	// importSuggest is each person's look through imported chats for things to remember (#1578).
+	importSuggest importSuggestions
+	speeds        scheduler.Speeds
 	// spread is the Spread requests on each computer and model (#1135);
 	// spreadFind and spreadOpen stand in for finding and readying their
 	// targets in tests.
@@ -719,13 +721,15 @@ func New(opts Options) (*App, error) {
 				MemoryOff: memoryOff,
 			})
 		},
-		RecognizeUpload:     a.recognizeUpload,
-		DeleteConversation:  a.deleteConversation,
-		DeleteConversations: a.deleteConversations,
-		PreviewChatImport:   a.previewChatImport,
-		ImportChats:         a.importChats,
-		ChatImports:         a.chatImports,
-		RemoveImportedChats: a.removeImportedChats,
+		RecognizeUpload:        a.recognizeUpload,
+		DeleteConversation:     a.deleteConversation,
+		DeleteConversations:    a.deleteConversations,
+		PreviewChatImport:      a.previewChatImport,
+		ImportChats:            a.importChats,
+		ChatImports:            a.chatImports,
+		ImportSuggestions:      a.ImportSuggestions,
+		StartImportSuggestions: a.StartImportSuggestions,
+		RemoveImportedChats:    a.removeImportedChats,
 		ListMessages: func(ctx context.Context, id string) ([]contracts.Message, error) {
 			return convRepo.ListMessages(ctx, id)
 		},

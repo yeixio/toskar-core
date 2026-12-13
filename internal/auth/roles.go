@@ -71,9 +71,11 @@ var visitorRoutes = map[string]bool{
 	"POST /api/v1/conversations/delete":       true,
 	"GET /api/v1/conversations/{id}/messages": true,
 	// Each person brings their own history from another assistant (#1578).
-	"GET /api/v1/imports/chats":    true,
-	"POST /api/v1/imports/chats":   true,
-	"DELETE /api/v1/imports/chats": true,
+	"GET /api/v1/imports/chats":              true,
+	"POST /api/v1/imports/chats":             true,
+	"DELETE /api/v1/imports/chats":           true,
+	"GET /api/v1/imports/chats/suggestions":  true,
+	"POST /api/v1/imports/chats/suggestions": true,
 	// One's own projects, as one's own chats (#1136); a project's folder
 	// needs an Admin, which the handler checks.
 	"GET /api/v1/projects":                      true,

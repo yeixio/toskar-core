@@ -323,5 +323,6 @@
   "IMPORT_UNKNOWN_FORMAT": "這不是 ChatGPT、Claude 或 Open WebUI 的聊天匯出。請選擇 ChatGPT 或 Claude 寄給你的 .zip，或 Open WebUI 匯出的 .json。",
   "WEB_TOOL_INVALID": "{{reason}}",
   "WEB_TOOL_NOT_FOUND": "沒有這個 Web API，它可能已被移除。",
-  "DEPENDENCY_UPDATES_INVALID": "請為此程式的更新選擇「自動」或「關閉」。"
+  "DEPENDENCY_UPDATES_INVALID": "請為此程式的更新選擇「自動」或「關閉」。",
+  "NO_IMPORTED_CHATS": "沒有可查看的匯入聊天。"
 }

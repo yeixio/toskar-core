@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.149"
+  version: "1.150"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2908,6 +2908,35 @@ paths:
                 $ref: "#/components/schemas/Error"
         "409":
           description: DEPENDENCY_NOT_UPDATABLE, for one a Toskar update brings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/imports/chats/suggestions:
+    get:
+      summary: "The person's latest look through their imported chats for things to remember (#1578)"
+      operationId: getImportSuggestions
+      tags: [Conversations]
+      responses:
+        "200":
+          description: The look, and what it found so far
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemorySuggestions"
+    post:
+      summary: "Look through the person's imported chats with the main model for things to remember; nothing is saved (#1578)"
+      operationId: startImportSuggestions
+      tags: [Conversations]
+      responses:
+        "202":
+          description: Started, or already running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemorySuggestions"
+        "400":
+          description: No imported chats, or no main model
           content:
             application/json:
               schema:
@@ -13199,6 +13228,28 @@ components:
       properties:
         imported: {type: integer}
         removed: {type: integer}
+    MemorySuggestion:
+      type: object
+      description: Something to remember found in imported chats (#1578, contract 1.150). Only shown; the person saves the ones they choose.
+      required: [content, evidence, conversation_id]
+      properties:
+        content: {type: string}
+        category: {type: string}
+        evidence: {type: string, description: "The person's words it rests on"}
+        conversation_id: {type: string}
+        title: {type: string}
+    MemorySuggestions:
+      type: object
+      required: [state, read, total, suggestions]
+      properties:
+        state: {type: string, enum: [idle, running, done, failed]}
+        read: {type: integer, description: Imported chats looked through so far}
+        total: {type: integer}
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemorySuggestion"
+        problem: {type: string}
     Dependency:
       type: object
       description: A program Toskar installs for a feature (#1564, contract 1.144).
