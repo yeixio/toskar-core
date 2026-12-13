@@ -49,6 +49,11 @@ function recencyGroup(iso: string): Group {
   return 'older'
 }
 
+// importSourceName is the assistant an imported chat came from (#1578).
+function importSourceName(source: string): string {
+  return ({ chatgpt: 'ChatGPT', claude: 'Claude', openwebui: 'Open WebUI' } as Record<string, string>)[source] ?? source
+}
+
 const GROUP_ORDER: Group[] = ['pinned', 'today', 'yesterday', 'week', 'month', 'older']
 
 function groupConversations(
@@ -564,6 +569,14 @@ export function ChatHistoryDrawer({
                             <span className="min-w-0 truncate">
                               {conversation.title || t('history.untitled')}
                             </span>
+                            {conversation.imported_from ? (
+                              <span
+                                className="shrink-0 rounded border border-line px-1 text-[10px] leading-4 text-ink-faint"
+                                title={t('history.importedFrom', { source: importSourceName(conversation.imported_from) })}
+                              >
+                                {t('history.imported')}
+                              </span>
+                            ) : null}
                           </span>
                         </button>
                         <div className={['absolute end-1 top-1/2 -translate-y-1/2', selecting ? 'hidden' : ''].join(' ')}>

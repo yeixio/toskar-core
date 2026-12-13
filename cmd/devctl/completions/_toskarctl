@@ -23,6 +23,7 @@ _toskarctl() {
     'leave:leave the network and forget paired computers'
     'people:add, change, and remove the people who use this Toskar'
     'backup:show the backups, or make one now'
+    'import:bring your chats in from ChatGPT, Claude, or Open WebUI'
     'restore:put a backup back while Toskar is stopped'
     'completion:print a shell completion script'
     'help:show help for any command'
@@ -100,6 +101,10 @@ _toskarctl() {
       ;;
     backup)
       _arguments '--output[output format]:format:(text json)' '1:command:(list now)'
+      ;;
+    import)
+      _arguments '--preview[list what is in it and save nothing]' '--project[put the chats in this project]:project:' \
+        '--output[output format]:format:(text json)' '1:export file:_files'
       ;;
     restore)
       _arguments '--data-dir[the data folder to restore into]:dir:_directories' '1:backup file:_files'

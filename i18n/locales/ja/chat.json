@@ -376,7 +376,9 @@
     "inMessages": "メッセージ内",
     "exportMarkdown": "Markdown で書き出す",
     "exportJSON": "JSON で書き出す",
-    "exportYou": "あなた"
+    "exportYou": "あなた",
+    "imported": "インポート",
+    "importedFrom": "{{source}} からインポート"
   },
   "errors": {
     "tryAgain": "再試行",

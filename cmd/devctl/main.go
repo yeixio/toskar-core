@@ -75,6 +75,8 @@ func main() {
 		dir, _ := os.Getwd()
 		home, _ := os.UserHomeDir()
 		exit(connectCommand(os.Args[2:], newDaemon(), os.Stdout, dir, home))
+	case "import":
+		exit(importCommand(os.Args[2:], newDaemon(), os.Stdout))
 	case "backup":
 		exit(backupCommand(os.Args[2:], newDaemon(), os.Stdout, time.Hour))
 	case "restore":

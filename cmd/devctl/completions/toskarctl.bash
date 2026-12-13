@@ -6,7 +6,7 @@ _toskarctl() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "version about paths ask chat chats code projects connect tools models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
+    COMPREPLY=($(compgen -W "version about paths ask chat chats code projects connect tools models automations mcp join join-token network leave people import backup restore completion help" -- "$cur"))
     return
   fi
 
@@ -57,6 +57,15 @@ _toskarctl() {
         COMPREPLY=($(compgen -W "list now" -- "$cur"))
       elif [[ "$cur" == -* ]]; then
         COMPREPLY=($(compgen -W "--output" -- "$cur"))
+      fi
+      ;;
+    import)
+      if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--preview --project --output" -- "$cur"))
+      elif [[ "$prev" == --output ]]; then
+        COMPREPLY=($(compgen -W "text json" -- "$cur"))
+      elif [[ "$prev" != --project ]]; then
+        COMPREPLY=($(compgen -f -- "$cur"))
       fi
       ;;
     restore)

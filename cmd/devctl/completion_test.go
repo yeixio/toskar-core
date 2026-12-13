@@ -71,7 +71,7 @@ func TestBashCompletionCandidates(t *testing.T) {
 		line string
 		want string
 	}{
-		{"toskarctl ''", "version about paths ask chat chats code projects connect tools models automations mcp join join-token network leave people backup restore completion help"},
+		{"toskarctl ''", "version about paths ask chat chats code projects connect tools models automations mcp join join-token network leave people import backup restore completion help"},
 		{"toskarctl chat --", "--resume --model --profile --file --project --swarm"},
 		{"toskarctl chat --swarm ''", "split race"},
 		{"toskarctl code --with ''", "claude-code codex opencode"},
