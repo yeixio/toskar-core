@@ -213,3 +213,26 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 	}()
 	return h, nil
 }
+
+// SeesSomeone is whether the service's camera, device, sees a person now,
+// or has its doorbell button pressed: a visit at the door goes on while it
+// does. device is the camera, such as camera@4 on a hub's channel 4.
+func (m *Manager) SeesSomeone(ctx context.Context, service, device string) (bool, error) {
+	s, err := m.service(service)
+	if err != nil {
+		return false, err
+	}
+	if service != "reolink" {
+		return false, fmt.Errorf("%s can't say whether someone is there", s.Name())
+	}
+	cred, err := m.credential(service)
+	if err != nil {
+		return false, fmt.Errorf("%s is not connected. Connect it in Settings", s.Name())
+	}
+	cam, _ := reolinkDevice(cred, device)
+	states, err := reolinkStates(ctx, m.client, cam)
+	if err != nil {
+		return false, sanitizeErr(err, secretsOnly(s, cred))
+	}
+	return states[ReolinkPerson] == "on" || states[ReolinkDoorbell] == "on", nil
+}

@@ -463,3 +463,54 @@ func TestDoorWaitsOutAnUnfinishedPause(t *testing.T) {
 		t.Fatalf("heard %.2f s with %d judgments, want the first half", got, asked)
 	}
 }
+
+// lateDoor is a visitor who stands at the door a while before they answer.
+type lateDoor struct{ visitDoor }
+
+func (d *lateDoor) Listen(context.Context, string, string) (*connectors.Hearing, error) {
+	go func() {
+		time.Sleep(500 * time.Millisecond) // standing there, past the wait
+		d.send(0, 10)
+		d.send(6000, 25) // then talking
+		d.send(0, 60)
+	}()
+	return &connectors.Hearing{Audio: d.audio}, nil
+}
+
+// The door keeps listening while the camera still sees someone, however
+// long they take to answer; once it doesn't, a silent visit ends as before
+// (Mike, 2026-12-13: it greeted him and stopped listening).
+func TestDoorVisitListensWhileSomeoneIsThere(t *testing.T) {
+	poll := doorSeenPoll
+	doorSeenPoll = 20 * time.Millisecond
+	t.Cleanup(func() { doorSeenPoll = poll })
+	ctx := context.Background()
+	auto := automations.Automation{Schedule: automations.Schedule{TimeZone: "UTC"},
+		Say: &automations.Say{Connector: automations.SayReolink, Device: "camera", Listen: true}}
+	visit := func(present func(context.Context) (bool, error)) []doorLine {
+		t.Helper()
+		door := &lateDoor{visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}}
+		v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: &scriptedEars{heard: []string{"Hi, it's Mike."}}, Speaker: &fakeDoorVoice{}},
+			automation: auto, lang: "en",
+			reply: func(context.Context, []doorLine) (string, error) { return "Thanks, I'll pass that on. [done]", nil },
+			wait:  100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond,
+			present: present, linger: 60 * time.Millisecond}
+		lines, err := v.run(ctx, "Hello?")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return lines
+	}
+	there := func(context.Context) (bool, error) { return true, nil }
+	if lines := visit(there); len(lines) != 3 || lines[1].Text != "Hi, it's Mike." {
+		t.Fatalf("someone there: %+v", lines)
+	}
+	// The camera can't tell, or doesn't see anyone: the wait is as before.
+	if lines := visit(nil); len(lines) != 1 {
+		t.Fatalf("can't tell: %+v", lines)
+	}
+	gone := func(context.Context) (bool, error) { return false, nil }
+	if lines := visit(gone); len(lines) != 1 {
+		t.Fatalf("nobody seen: %+v", lines)
+	}
+}

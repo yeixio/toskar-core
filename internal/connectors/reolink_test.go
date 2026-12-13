@@ -320,3 +320,38 @@ func TestReolinkDeviceChannel(t *testing.T) {
 		t.Fatalf("talking through channel 4: %v %v", target.args, err)
 	}
 }
+
+// A visit at the door asks whether the camera still sees someone: a person,
+// or the doorbell held (Mike, 2026-12-13).
+func TestReolinkSeesSomeone(t *testing.T) {
+	door := reolinktest.New(false)
+	defer door.Close()
+	m := reolinkManager(t)
+	ctx := context.Background()
+	if _, err := m.Connect(ctx, "reolink", map[string]string{"url": door.URL, "username": "admin", "password": door.Password}); err != nil {
+		t.Fatal(err)
+	}
+	sees := func() bool {
+		t.Helper()
+		ok, err := m.SeesSomeone(ctx, "reolink", "camera")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	if sees() {
+		t.Fatal("saw someone at an empty door")
+	}
+	door.Visit(true)
+	if !sees() {
+		t.Fatal("didn't see the visitor")
+	}
+	door.Visit(false)
+	door.Ring(true)
+	if !sees() {
+		t.Fatal("didn't count the doorbell")
+	}
+	if _, err := m.SeesSomeone(ctx, "homeassistant", "camera"); err == nil {
+		t.Fatal("Home Assistant said whether someone was there")
+	}
+}
