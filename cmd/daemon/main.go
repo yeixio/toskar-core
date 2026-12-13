@@ -22,6 +22,9 @@ import (
 )
 
 func main() {
+	if code, forwarded := forwardToCtl(os.Args[1:]); forwarded {
+		os.Exit(code)
+	}
 	dataDir := flag.String("data-dir", "", "application data directory")
 	showVersion := flag.Bool("version", false, "print version, license, and corresponding source")
 	pythonEnvs := flag.Bool("python-envs", false, "print the Python environments to bundle with a sandboxed app, as JSON")
