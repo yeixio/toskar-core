@@ -481,6 +481,10 @@
       "languages": {
         "title": "여러 언어",
         "hint": "영어 외의 언어와 번역을 위한 모델."
+      },
+      "embeddings": {
+        "title": "문서 검색",
+        "hint": "지식과 메모리가 의미로 찾을 때 쓰는 임베딩 모델입니다. 작고, 기본 모델과 함께 실행됩니다."
       }
     },
     "purpose": {
@@ -527,7 +531,8 @@
       "reasoning": "추론",
       "tools": "도구 사용",
       "long_context": "긴 문서",
-      "languages": "언어"
+      "languages": "언어",
+      "embeddings": "검색용 임베딩"
     }
   },
   "results": {

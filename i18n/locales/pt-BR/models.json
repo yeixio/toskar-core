@@ -497,6 +497,10 @@
       "languages": {
         "title": "Vários idiomas",
         "hint": "Modelos feitos para idiomas além do inglês e para tradução."
+      },
+      "embeddings": {
+        "title": "Pesquisar seus documentos",
+        "hint": "Modelos de embeddings que Conhecimento e Memória usam para encontrar coisas pelo significado. São pequenos e rodam junto do seu modelo principal."
       }
     },
     "purpose": {
@@ -543,7 +547,8 @@
       "reasoning": "Raciocínio",
       "tools": "Ferramentas",
       "long_context": "Documentos longos",
-      "languages": "Idiomas"
+      "languages": "Idiomas",
+      "embeddings": "Embeddings para busca"
     }
   },
   "results": {

@@ -481,6 +481,10 @@
       "languages": {
         "title": "多言語",
         "hint": "英語以外の言語や翻訳向けのモデル。"
+      },
+      "embeddings": {
+        "title": "ドキュメントを検索",
+        "hint": "ナレッジとメモリーが意味で探すために使う埋め込みモデル。小さく、メインモデルと並んで動きます。"
       }
     },
     "purpose": {
@@ -527,7 +531,8 @@
       "reasoning": "推論",
       "tools": "ツール利用",
       "long_context": "長い文書",
-      "languages": "言語"
+      "languages": "言語",
+      "embeddings": "検索用の埋め込み"
     }
   },
   "results": {

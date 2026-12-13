@@ -489,6 +489,10 @@
       "languages": {
         "title": "Many languages",
         "hint": "Models made for languages beyond English, and for translation."
+      },
+      "embeddings": {
+        "title": "Search your documents",
+        "hint": "Embedding models Knowledge and memory use to find things by meaning. Small, and they run next to your main model."
       }
     },
     "purpose": {
@@ -535,7 +539,8 @@
       "reasoning": "Reasoning",
       "tools": "Tool use",
       "long_context": "Long documents",
-      "languages": "Languages"
+      "languages": "Languages",
+      "embeddings": "Embeddings for search"
     }
   },
   "results": {

@@ -174,3 +174,28 @@ func TestReleasesAndDailyStore(t *testing.T) {
 		t.Error("the daily store is kept for hours")
 	}
 }
+
+func TestEmbeddingListingReadsEmbeddingTasks(t *testing.T) {
+	var pipelines []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/tree/") {
+			_ = json.NewEncoder(w).Encode([]map[string]any{})
+			return
+		}
+		pipelines = append(pipelines, r.URL.Query().Get("pipeline_tag"))
+		_ = json.NewEncoder(w).Encode([]map[string]any{{"id": "org/nomic-embed-text", "likes": 50, "siblings": []map[string]any{{"rfilename": "nomic-embed-text-Q8_0.gguf"}}}})
+	}))
+	defer srv.Close()
+	c := hfclient.New()
+	c.BaseURL = srv.URL
+	got, err := c.EmbeddingListing(context.Background(), "likes", "", 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(pipelines, " ") != "feature-extraction sentence-similarity" {
+		t.Errorf("pipelines %v", pipelines)
+	}
+	if len(got) != 1 || strings.Join(got[0].Tags, " ") != "embedding" {
+		t.Fatalf("got %+v", got)
+	}
+}
