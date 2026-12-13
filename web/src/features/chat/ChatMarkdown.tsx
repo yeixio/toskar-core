@@ -3,6 +3,8 @@ import type { Components } from 'react-markdown'
 import ReactMarkdown from 'react-markdown'
 import { useTranslation } from 'react-i18next'
 import remarkGfm from 'remark-gfm'
+import { ChatChart } from './ChatChart'
+import { parseChart } from './chartSpec'
 import { prepareChatMarkdown } from './displayChatText'
 
 /** What asking each linked site found (#209, contract 1.97). */
@@ -38,11 +40,15 @@ const baseComponents: Components = {
   blockquote: ({ children }) => (
     <blockquote dir="auto" className="my-2 border-s-2 border-primary/40 ps-3 text-ink-muted">{children}</blockquote>
   ),
-  pre: ({ children }) => (
-    <pre className="my-2 overflow-x-auto rounded-lg bg-canvas p-3 font-mono text-xs leading-relaxed last:mb-0">
-      {children}
-    </pre>
-  ),
+  pre: ({ children, node }) => {
+    // A ```chart block is drawn (#1587); one that doesn't parse stays code.
+    const code = node?.children[0]
+    if (code?.type === 'element' && code.tagName === 'code' && String(code.properties?.className ?? '').includes('language-chart')) {
+      const spec = parseChart(code.children.map((c) => (c.type === 'text' ? c.value : '')).join(''))
+      if (spec) return <ChatChart spec={spec} />
+    }
+    return <pre className="my-2 overflow-x-auto rounded-lg bg-canvas p-3 font-mono text-xs leading-relaxed last:mb-0">{children}</pre>
+  },
   code: ({ className, children }) => {
     if (className) return <code className={className}>{children}</code>
     return <code className="rounded bg-canvas/80 px-1 py-0.5 font-mono text-[0.9em]">{children}</code>

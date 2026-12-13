@@ -56,6 +56,11 @@
 
 :root,
 [data-theme='light'] {
+  /* Chart series in answers (#1587), validated for color-vision deficiency on this surface. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
   /* Ratatoskr's ground shadow (docs/brand/mascot). */
   --ratatoskr-shadow: #284050;
   --ratatoskr-shadow-opacity: 0.2;
@@ -102,6 +107,10 @@
 }
 
 [data-theme='dark'] {
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
   --ratatoskr-shadow: #000000;
   --ratatoskr-shadow-opacity: 0.38;
   --rgb-canvas: 14 19 26; /* #0E131A — hair lighter than chrome */

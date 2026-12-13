@@ -42,6 +42,9 @@ func TestDataToolsAnswerFromASpreadsheet(t *testing.T) {
 	if rows := got["rows"].([][]string); len(rows) != 2 || rows[0][0] != "Acme" || rows[0][1] != "17" {
 		t.Fatalf("rows %v", got["rows"])
 	}
+	if !strings.Contains(got["status"].(string), "chart code block") {
+		t.Errorf("rows that compare groups can be a chart: %v", got["status"])
+	}
 	if !strings.Contains(got["status"].(string), "sql code block") {
 		t.Errorf("a written answer shows the query: %v", got["status"])
 	}

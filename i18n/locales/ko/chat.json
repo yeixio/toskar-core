@@ -912,5 +912,10 @@
     "chosenAuto": "Auto가 선택함",
     "chosenProfile": "{{profile}} 프로필용으로 선택함",
     "change": "변경"
+  },
+  "chart": {
+    "label": "차트",
+    "showTable": "표로 보기",
+    "showChart": "차트로 보기"
   }
 }
