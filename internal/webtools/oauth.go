@@ -75,7 +75,7 @@ func buildOAuth(in *OAuthInput, local bool) (*OAuth, error) {
 	}
 	address := func(raw, what string) error {
 		u, err := url.Parse(raw)
-		if err != nil || u.Host == "" || (u.Scheme != "https" && !(local && u.Scheme == "http")) {
+		if err != nil || u.Host == "" || (u.Scheme != "https" && (!local || u.Scheme != "http")) {
 			return fmt.Errorf("OAuth needs the %s address, starting with https://", what)
 		}
 		return nil
