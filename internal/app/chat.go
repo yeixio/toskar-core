@@ -304,6 +304,8 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	// Connected services' tools, at their default policies unless the
 	// profile sets its own (§32).
 	profile = tools.WithConnected(profile)
+	// Company-wide tools an Admin gave only some people (#1593).
+	profile = a.withToolAccess(ctx, profile)
 	// Whether the profile keeps work here, before a request narrows its
 	// tools: an API caller that turns tools off hasn't asked for that.
 	offline := profileOffline(profile)

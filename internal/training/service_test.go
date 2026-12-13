@@ -45,7 +45,10 @@ func (f *fakePython) Unavailable(pyenv.Spec) string {
 type fakeTrainer struct {
 	mode    string // "ok", "block", "fail"
 	started chan struct{}
-	spec    RunSpec
+	// hold, when set, keeps an "ok" run going until it is closed, so a
+	// test can act while a job is still training.
+	hold chan struct{}
+	spec RunSpec
 }
 
 func (f *fakeTrainer) ID() string                                          { return "mlx" }
@@ -60,6 +63,13 @@ func (f *fakeTrainer) Run(ctx context.Context, spec RunSpec, update func(Update)
 		select {
 		case f.started <- struct{}{}:
 		default:
+		}
+	}
+	if f.hold != nil {
+		select {
+		case <-f.hold:
+		case <-ctx.Done():
+			return RunResult{}, ErrCancelled
 		}
 	}
 	switch f.mode {
@@ -211,6 +221,9 @@ func TestBuildTrainEvaluateDeploy(t *testing.T) {
 		t.Fatalf("ready plan = %+v", plan)
 	}
 
+	// The run waits for hold, or on a busy computer it can finish before
+	// the second start below.
+	h.trainer.hold = make(chan struct{})
 	job, err := h.svc.StartTraining(ctx, ai.ID, "")
 	if err != nil {
 		t.Fatal(err)
@@ -218,6 +231,7 @@ func TestBuildTrainEvaluateDeploy(t *testing.T) {
 	if _, err := h.svc.StartTraining(ctx, ai.ID, ""); !errors.Is(err, ErrConflict) {
 		t.Fatalf("second start while training: %v", err)
 	}
+	close(h.trainer.hold)
 	job = waitJob(t, h, job.ID)
 	if job.State != StateComplete || job.Revision != 1 || job.StartedAt == nil || job.FinishedAt == nil {
 		t.Fatalf("job = %+v", job)

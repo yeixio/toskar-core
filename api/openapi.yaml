@@ -7308,6 +7308,47 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/NodeToolProviders"
+  /api/v1/tools/access:
+    get:
+      summary: Who gets each connected source's tools (Admin)
+      description: A source not listed is everyone's. Sources are webapi:<id> and mcp:<id>.
+      operationId: getToolAccess
+      tags: [Tools]
+      responses:
+        "200":
+          description: Rules by source
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolAccessList"
+        "403":
+          description: Needs the admin role
+    put:
+      summary: Set who gets one source's tools (Admin)
+      description: who is everyone (removes the rule), admins, or chosen (Admins and the people and profiles listed).
+      operationId: setToolAccess
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToolAccessInput"
+      responses:
+        "200":
+          description: Rules by source
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolAccessList"
+        "400":
+          description: Not a connected source, or an unknown who
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
   /api/v1/tools/decide:
     post:
       summary: Answer a tool approval request
@@ -10361,6 +10402,31 @@ components:
         agents: {type: integer, minimum: 2, maximum: 8, description: The most agents. Empty is the profile's max_workers, or 4.}
         tokens: {type: integer, minimum: 10000, maximum: 4000000, description: The most the whole swarm may use. Empty is 400000.}
         minutes: {type: integer, minimum: 1, maximum: 240, description: The most a swarm may run. Empty is 5 for a question and 30 for a task.}
+    ToolAccess:
+      type: object
+      required: [who]
+      properties:
+        who: {type: string, enum: [everyone, admins, chosen]}
+        people: {type: array, items: {type: string}}
+        profiles: {type: array, items: {type: string}}
+        changed_by: {type: string}
+        changed_at: {type: string, format: date-time}
+    ToolAccessInput:
+      type: object
+      required: [source, who]
+      properties:
+        source: {type: string, description: "webapi:<id> or mcp:<id>"}
+        who: {type: string, enum: [everyone, admins, chosen]}
+        people: {type: array, items: {type: string}}
+        profiles: {type: array, items: {type: string}}
+    ToolAccessList:
+      type: object
+      required: [sources]
+      properties:
+        sources:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ToolAccess"
     WebAPIList:
       type: object
       required: [apis]
@@ -10411,6 +10477,9 @@ components:
         source: {type: string, enum: [openapi, request]}
         created_by: {type: string}
         created_at: {type: string, format: date-time}
+        version: {type: integer, description: "Changes since it was added, starting at 1"}
+        updated_by: {type: string}
+        updated_at: {type: string, format: date-time}
     WebAPISpec:
       type: object
       required: [title, base_url, operations]

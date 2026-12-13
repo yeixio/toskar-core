@@ -341,6 +341,16 @@
       "read": "読み取りのみ",
       "write": "変更あり、先に確認"
     },
-    "saveEdit": "保存"
+    "saveEdit": "保存",
+    "version": "バージョン {{version}}、{{date}} に変更"
+  },
+  "access": {
+    "title": "{{name}} を使える人",
+    "everyone": "全員",
+    "admins": "管理者のみ",
+    "chosen": "管理者と選んだ人・プロフィール",
+    "inProfile": "{{profile}} とチャットする全員",
+    "save": "使える人を保存",
+    "hint": "使えない人のチャットには、これらのツールは表示されません。"
   }
 }

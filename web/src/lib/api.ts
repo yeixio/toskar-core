@@ -121,6 +121,7 @@ import type {
   WebAPI,
   WebAPIInput,
   WebAPIPatch,
+  ToolAccess,
   WebAPISpec,
   Artifact,
   SpeechResult,
@@ -1719,6 +1720,10 @@ export const api = {
   mcpShare: () => request<MCPShare>('/api/v1/mcp/share'),
 
   // Web APIs as tools (#1139), Admin.
+  /** Who gets each connected source's tools, by source such as webapi:<id> or mcp:<id> (#1593). */
+  getToolAccess: async () => (await request<{ sources: Record<string, ToolAccess> }>('/api/v1/tools/access'))?.sources ?? {},
+  setToolAccess: (source: string, access: ToolAccess) =>
+    request<{ sources: Record<string, ToolAccess> }>('/api/v1/tools/access', { method: 'PUT', body: JSON.stringify({ source, ...access }) }),
   listWebAPIs: async () => (await request<{ apis: WebAPI[] }>('/api/v1/web-apis'))?.apis ?? [],
   previewWebAPI: (input: { openapi?: string; openapi_url?: string; local_network?: boolean }) =>
     request<WebAPISpec>('/api/v1/web-apis/preview', { method: 'POST', body: JSON.stringify(input) }),

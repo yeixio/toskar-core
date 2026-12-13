@@ -70,6 +70,11 @@ type API struct {
 	Source       string      `json:"source"` // openapi or request
 	CreatedBy    string      `json:"created_by,omitempty"`
 	CreatedAt    time.Time   `json:"created_at"`
+	// Version counts the changes since it was added; UpdatedBy and
+	// UpdatedAt are the last one's (#1593).
+	Version   int        `json:"version"`
+	UpdatedBy string     `json:"updated_by,omitempty"`
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
 // MaxOperations is the most tools one API makes.
@@ -329,7 +334,7 @@ func (s *Store) Add(ctx context.Context, in Input) (API, error) {
 			return API{}, contracts.NewError("WEB_TOOL_INVALID", map[string]any{"reason": err.Error()}, err)
 		}
 	}
-	a.ID, a.CreatedBy, a.CreatedAt = uuid.NewString()[:8], auth.PersonID(ctx), s.now().UTC()
+	a.ID, a.CreatedBy, a.CreatedAt, a.Version = uuid.NewString()[:8], auth.PersonID(ctx), s.now().UTC(), 1
 	if key := strings.TrimSpace(in.Key); key != "" {
 		if a.AuthHeader == "" && a.AuthQuery == "" {
 			a.AuthHeader = "Authorization"
@@ -461,6 +466,8 @@ func (s *Store) Update(ctx context.Context, id string, p Patch) (API, error) {
 		}
 		a.HasKey = true
 	}
+	now := s.now().UTC()
+	a.Version, a.UpdatedBy, a.UpdatedAt = max(a.Version, 1)+1, auth.PersonID(ctx), &now
 	raw, _ := json.Marshal(a)
 	if _, err := s.db.ExecContext(ctx, `UPDATE web_apis SET def_json = ? WHERE id = ?`, string(raw), a.ID); err != nil {
 		return API{}, err
