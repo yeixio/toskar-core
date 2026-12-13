@@ -7343,6 +7343,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/knowledge/sources/{id}/meanings/versions:
+    get:
+      summary: "What a word in a data source meant before, newest first"
+      operationId: listDataMeaningVersions
+      tags: [Knowledge]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: term
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Earlier meanings; saving one again brings it back
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataMeaningVersion"
+        "400":
+          description: No word given
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/knowledge/sources/{id}/meanings/{mid}:
     delete:
       summary: Forget a saved meaning
@@ -13670,6 +13707,16 @@ components:
         term: {type: string}
         meaning: {type: string}
         created_at: {type: string, format: date-time}
+    DataMeaningVersion:
+      type: object
+      description: What a word meant before it was changed or forgotten.
+      required: [id, term, meaning, changed_at]
+      properties:
+        id: {type: string}
+        term: {type: string}
+        meaning: {type: string}
+        forgotten: {type: boolean, description: "The word was forgotten, not changed"}
+        changed_at: {type: string, format: date-time}
     DataMeaningInput:
       type: object
       required: [term, meaning]

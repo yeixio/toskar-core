@@ -166,6 +166,13 @@
     "add": "言葉を追加",
     "forget": "忘れる",
     "editLabel": "{{term}} の意味を編集",
-    "forgetLabel": "{{term}} の意味を忘れる"
+    "forgetLabel": "{{term}} の意味を忘れる",
+    "earlier": "以前の意味",
+    "earlierLabel": "{{term}} の以前の意味",
+    "noEarlier": "以前の意味はありません。",
+    "use": "これを使う",
+    "useLabel": "{{term}} のこの意味をもう一度使う",
+    "forgottenAt": "{{when}} に削除",
+    "changedAt": "{{when}} に変更"
   }
 }

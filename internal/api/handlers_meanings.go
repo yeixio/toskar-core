@@ -15,6 +15,7 @@ type MeaningsService interface {
 	Meanings(ctx context.Context, sourceID string) ([]mimir.Meaning, error)
 	Remember(ctx context.Context, sourceID, term, meaning string) (mimir.Meaning, error)
 	Forget(ctx context.Context, sourceID, id string) error
+	MeaningVersions(ctx context.Context, sourceID, term string) ([]mimir.MeaningVersion, error)
 }
 
 type meaningInput struct {
@@ -25,6 +26,7 @@ type meaningInput struct {
 func (s *Server) meaningsRoutes(api *mux.Router) {
 	api.HandleFunc("/knowledge/sources/{id}/meanings", s.handleListMeanings).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/knowledge/sources/{id}/meanings", s.handlePutMeaning).Methods(http.MethodPut)
+	api.HandleFunc("/knowledge/sources/{id}/meanings/versions", s.handleMeaningVersions).Methods(http.MethodGet)
 	api.HandleFunc("/knowledge/sources/{id}/meanings/{mid}", s.handleDeleteMeaning).Methods(http.MethodDelete, http.MethodOptions)
 }
 
@@ -91,4 +93,24 @@ func (s *Server) handleDeleteMeaning(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleMeaningVersions lists what a word meant before, newest first
+// (#1587). Saving one of them again brings it back.
+func (s *Server) handleMeaningVersions(w http.ResponseWriter, r *http.Request) {
+	m, id, ok := s.meanings(w, r)
+	if !ok {
+		return
+	}
+	term := r.URL.Query().Get("term")
+	if term == "" {
+		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "give the word", nil)
+		return
+	}
+	items, err := m.MeaningVersions(r.Context(), id, term)
+	if err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, items)
 }

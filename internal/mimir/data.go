@@ -54,6 +54,19 @@ type Meaning struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// MeaningVersion is what a word meant before it was changed or forgotten
+// (#1587).
+type MeaningVersion struct {
+	ID        string    `json:"id"`
+	Term      string    `json:"term"`
+	Meaning   string    `json:"meaning"`
+	Forgotten bool      `json:"forgotten,omitempty"`
+	ChangedAt time.Time `json:"changed_at"`
+}
+
+// maxMeaningVersions is how many earlier meanings a word keeps.
+const maxMeaningVersions = 20
+
 // DataConn is an open, read-only connection to one source's data.
 type DataConn struct {
 	Dialect string
@@ -396,6 +409,10 @@ func (s *Store) Remember(ctx context.Context, sourceID, term, meaning string) (M
 	if _, err := s.Get(ctx, sourceID); err != nil {
 		return Meaning{}, err
 	}
+	// What it meant before is kept as a version (#1587).
+	if err := s.keepMeaningVersion(ctx, sourceID, term, meaning, false); err != nil {
+		return Meaning{}, err
+	}
 	id := uuid.NewString()
 	_, err := s.db.ExecContext(ctx, `INSERT INTO data_meanings (id, source_id, term, meaning, person_id) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT (source_id, term) DO UPDATE SET meaning = excluded.meaning, person_id = excluded.person_id, created_at = datetime('now')`,
@@ -411,8 +428,62 @@ func (s *Store) Remember(ctx context.Context, sourceID, term, meaning string) (M
 	return m, nil
 }
 
-// Forget removes a meaning.
+// Forget removes a meaning. What it meant is kept as a version, so saving
+// the word again shows it.
 func (s *Store) Forget(ctx context.Context, sourceID, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM data_meanings WHERE source_id = ? AND id = ?`, sourceID, id)
+	var term string
+	err := s.db.QueryRowContext(ctx, `SELECT term FROM data_meanings WHERE source_id = ? AND id = ?`, sourceID, id).Scan(&term)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if err := s.keepMeaningVersion(ctx, sourceID, term, "", true); err != nil {
+		return err
+	}
+	_, err = s.db.ExecContext(ctx, `DELETE FROM data_meanings WHERE source_id = ? AND id = ?`, sourceID, id)
 	return err
+}
+
+// keepMeaningVersion keeps what term means now as a version, unless it
+// isn't saved or already means next. Only the newest versions are kept.
+func (s *Store) keepMeaningVersion(ctx context.Context, sourceID, term, next string, forgotten bool) error {
+	var was, person string
+	err := s.db.QueryRowContext(ctx, `SELECT meaning, person_id FROM data_meanings WHERE source_id = ? AND term = ?`, sourceID, term).Scan(&was, &person)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && !forgotten && was == next) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := s.db.ExecContext(ctx, `INSERT INTO data_meaning_versions (id, source_id, term, meaning, person_id, forgotten) VALUES (?, ?, ?, ?, ?, ?)`,
+		uuid.NewString(), sourceID, term, was, person, forgotten); err != nil {
+		return err
+	}
+	_, err = s.db.ExecContext(ctx, `DELETE FROM data_meaning_versions WHERE source_id = ? AND term = ? AND id NOT IN
+		(SELECT id FROM data_meaning_versions WHERE source_id = ? AND term = ? ORDER BY changed_at DESC, rowid DESC LIMIT ?)`,
+		sourceID, term, sourceID, term, maxMeaningVersions)
+	return err
+}
+
+// MeaningVersions are what a word meant before, newest first.
+func (s *Store) MeaningVersions(ctx context.Context, sourceID, term string) ([]MeaningVersion, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, term, meaning, forgotten, changed_at FROM data_meaning_versions
+		WHERE source_id = ? AND term = ? ORDER BY changed_at DESC, rowid DESC`, sourceID, strings.TrimSpace(term))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []MeaningVersion{}
+	for rows.Next() {
+		var v MeaningVersion
+		var at string
+		if err := rows.Scan(&v.ID, &v.Term, &v.Meaning, &v.Forgotten, &at); err != nil {
+			return nil, err
+		}
+		v.ChangedAt, _ = time.Parse("2006-01-02 15:04:05", at)
+		out = append(out, v)
+	}
+	return out, rows.Err()
 }

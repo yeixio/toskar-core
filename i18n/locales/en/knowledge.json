@@ -170,6 +170,13 @@
     "add": "Add a word",
     "forget": "Forget",
     "editLabel": "Edit what {{term}} means",
-    "forgetLabel": "Forget what {{term}} means"
+    "forgetLabel": "Forget what {{term}} means",
+    "earlier": "Earlier",
+    "earlierLabel": "Earlier meanings of {{term}}",
+    "noEarlier": "No earlier meanings.",
+    "use": "Use this",
+    "useLabel": "Use this meaning of {{term}} again",
+    "forgottenAt": "forgotten {{when}}",
+    "changedAt": "changed {{when}}"
   }
 }

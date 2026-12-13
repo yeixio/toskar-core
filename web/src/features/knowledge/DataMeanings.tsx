@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/lib/api";
 import type { DataMeaning, KnowledgeSource } from "@/types/api";
+import { formatDateTime } from "@/i18n/format";
 import { ShownError, shownError } from "@/components/ui/ShownError";
 
 /** What words mean in a data source: Toskar saves these when someone
@@ -17,6 +18,7 @@ export function DataMeanings({ source }: { source: KnowledgeSource }) {
     queryFn: () => api.dataMeanings(source.id),
   });
   const changed = () => void queryClient.invalidateQueries({ queryKey: key });
+  const [earlier, setEarlier] = useState<string | null>(null);
   const [editing, setEditing] = useState<{
     id?: string;
     term: string;
@@ -28,6 +30,7 @@ export function DataMeanings({ source }: { source: KnowledgeSource }) {
     onSuccess: () => {
       setEditing(null);
       changed();
+      void queryClient.invalidateQueries({ queryKey: [...key, "versions"] });
     },
   });
   const forget = useMutation({
@@ -99,32 +102,52 @@ export function DataMeanings({ source }: { source: KnowledgeSource }) {
           editing?.id === m.id ? (
             <li key={m.id}>{form}</li>
           ) : (
-            <li key={m.id} className="flex flex-wrap items-start gap-2 text-sm">
-              <div className="min-w-0 flex-1">
-                <span className="font-semibold text-ink">{m.term}</span>
-                <span className="text-ink-muted">: {m.meaning}</span>
+            <li key={m.id} className="space-y-1.5 text-sm">
+              <div className="flex flex-wrap items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold text-ink">{m.term}</span>
+                  <span className="text-ink-muted">: {m.meaning}</span>
+                </div>
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    aria-label={t("words.editLabel", { term: m.term })}
+                    onClick={() =>
+                      setEditing({ id: m.id, term: m.term, meaning: m.meaning })
+                    }
+                  >
+                    {t("row.edit")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    disabled={forget.isPending}
+                    aria-label={t("words.forgetLabel", { term: m.term })}
+                    onClick={() => forget.mutate(m)}
+                  >
+                    {t("words.forget")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    aria-expanded={earlier === m.id}
+                    aria-label={t("words.earlierLabel", { term: m.term })}
+                    onClick={() => setEarlier(earlier === m.id ? null : m.id)}
+                  >
+                    {t("words.earlier")}
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 gap-1.5">
-                <button
-                  type="button"
-                  className="btn-secondary btn-sm"
-                  aria-label={t("words.editLabel", { term: m.term })}
-                  onClick={() =>
-                    setEditing({ id: m.id, term: m.term, meaning: m.meaning })
-                  }
-                >
-                  {t("row.edit")}
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary btn-sm"
-                  disabled={forget.isPending}
-                  aria-label={t("words.forgetLabel", { term: m.term })}
-                  onClick={() => forget.mutate(m)}
-                >
-                  {t("words.forget")}
-                </button>
-              </div>
+              {earlier === m.id && (
+                <EarlierMeanings
+                  sourceId={source.id}
+                  term={m.term}
+                  current={m.meaning}
+                  saving={save.isPending}
+                  onUse={(meaning) => save.mutate({ term: m.term, meaning })}
+                />
+              )}
             </li>
           ),
         )}
@@ -146,5 +169,70 @@ export function DataMeanings({ source }: { source: KnowledgeSource }) {
         />
       )}
     </section>
+  );
+}
+
+/** What a word meant before, newest first, each one usable again (#1587). */
+function EarlierMeanings({
+  sourceId,
+  term,
+  current,
+  saving,
+  onUse,
+}: {
+  sourceId: string;
+  term: string;
+  current: string;
+  saving: boolean;
+  onUse: (meaning: string) => void;
+}) {
+  const { t } = useTranslation("knowledge");
+  const versions = useQuery({
+    queryKey: ["knowledge", sourceId, "meanings", "versions", term],
+    queryFn: () => api.dataMeaningVersions(sourceId, term),
+  });
+  const list = versions.data ?? [];
+  return (
+    <div
+      className="ms-3 border-s border-line ps-3"
+      aria-label={t("words.earlierLabel", { term })}
+      role="group"
+    >
+      {versions.isSuccess && list.length === 0 && (
+        <p className="text-xs text-ink-faint">{t("words.noEarlier")}</p>
+      )}
+      <ul className="space-y-1">
+        {list.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-start gap-2 text-xs">
+            <div className="min-w-0 flex-1">
+              <span className="text-ink">{v.meaning}</span>
+              <span className="text-ink-faint">
+                {" · "}
+                {t(v.forgotten ? "words.forgottenAt" : "words.changedAt", {
+                  when: formatDateTime(v.changed_at),
+                })}
+              </span>
+            </div>
+            {v.meaning !== current && (
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                disabled={saving}
+                aria-label={t("words.useLabel", { term })}
+                onClick={() => onUse(v.meaning)}
+              >
+                {t("words.use")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {versions.error && (
+        <ShownError
+          {...shownError(versions.error)}
+          className="text-xs text-danger"
+        />
+      )}
+    </div>
   );
 }
