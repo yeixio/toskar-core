@@ -498,7 +498,10 @@
     },
     "readAloud": "読み上げ",
     "stopReading": "読み上げを停止",
-    "ranOnComputer": "{{computer}} の {{model}}"
+    "ranOnComputer": "{{computer}} の {{model}}",
+    "inMessages": "メッセージ内",
+    "shareChat": "チャットを共有",
+    "exportYou": "あなた"
   },
   "effort": {
     "title": "処理の深さ",

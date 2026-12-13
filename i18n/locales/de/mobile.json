@@ -503,7 +503,10 @@
     },
     "readAloud": "Vorlesen",
     "stopReading": "Vorlesen beenden",
-    "ranOnComputer": "{{model}} auf {{computer}}"
+    "ranOnComputer": "{{model}} auf {{computer}}",
+    "inMessages": "In Nachrichten",
+    "shareChat": "Chat teilen",
+    "exportYou": "Du"
   },
   "effort": {
     "title": "Aufwand",
