@@ -140,7 +140,7 @@ func (s *chatSession) ensureCodeModel() error {
 			pick = &list[i]
 		}
 	}
-	installed := slices.ContainsFunc(list, func(m contracts.Model) bool { return m.Installed && contracts.SupportRoleOf(m) == "" })
+	installed := slices.ContainsFunc(list, func(m contracts.Model) bool { return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:") })
 	if pick == nil {
 		if !installed {
 			return s.ensureModel()
@@ -181,4 +181,15 @@ func (s *chatSession) ensureCodeModel() error {
 	case <-s.io.interrupts:
 		return &exitError{code: 130, msg: "Stopped waiting. The download goes on in Toskar: toskarctl models list shows when it's there."}
 	}
+}
+
+// hasChatModel reports a model installed here that can answer a chat. An
+// external server's models (ext:) don't count: a profile's Auto picks from
+// the installed ones.
+func hasChatModel(api chatAPI) bool {
+	list, err := api.models()
+	if err != nil {
+		return false
+	}
+	return slices.ContainsFunc(list, func(m contracts.Model) bool { return m.Installed && contracts.SupportRoleOf(m) == "" && !strings.HasPrefix(m.ID, "ext:") })
 }
