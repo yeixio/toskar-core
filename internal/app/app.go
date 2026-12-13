@@ -283,7 +283,9 @@ type App struct {
 	// answer from them (#836). chatPlaces is where each chat's last turn
 	// ran, whose prompt cache has it.
 	workTokens map[string]int
-	speeds     scheduler.Speeds
+	// learning holds the chats waiting for an idle learning pass (#1589).
+	learning learnQueue
+	speeds   scheduler.Speeds
 	// spread is the Spread requests on each computer and model (#1135);
 	// spreadFind and spreadOpen stand in for finding and readying their
 	// targets in tests.

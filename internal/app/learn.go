@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"sync"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/auth"
@@ -9,8 +10,8 @@ import (
 	"github.com/yeixio/toskar-core/internal/muninn"
 )
 
-// Memory that learns from conversations (#1371). After a reply, the model
-// that answered reads the person's last few messages and proposes small
+// Memory that learns from conversations (#1371). After a reply, once the
+// computer is idle (#1589), the model that answered reads the person's last few messages and proposes small
 // changes to their memory; muninn checks each before keeping it.
 
 // settingMemoryLearn is "Learn from conversations", per person, on unless
@@ -43,8 +44,33 @@ func (a *App) SetLearning(ctx context.Context, on bool) error {
 	return a.Settings.SetBool(ctx, learnKey(ctx), on)
 }
 
-// learnLater runs a learning pass in the background after a reply, with
-// the model that just answered. The reply is never delayed by it.
+// learnIdleFor is how long no chat must be answering before a learning
+// pass runs, and learnGiveUp how long a pass waits for that (#1589).
+var (
+	learnIdleFor = 15 * time.Second
+	learnGiveUp  = 30 * time.Minute
+	learnPoll    = 5 * time.Second
+)
+
+// learnJob is one conversation waiting for a learning pass.
+type learnJob struct {
+	turn               context.Context
+	modelID, projectID string
+	queued             time.Time
+}
+
+// learnQueue holds the conversations that wait for the computer to be idle,
+// one pass each however many replies came in meanwhile.
+type learnQueue struct {
+	mu      sync.Mutex
+	jobs    map[string]learnJob
+	order   []string
+	running bool
+}
+
+// learnLater queues a learning pass for after a reply, with the model that
+// just answered. It runs once no chat is answering (#1589), so it never
+// slows a reply or competes with one for the GPU.
 func (a *App) learnLater(turn context.Context, conversationID, modelID, projectID, message string) {
 	if a.Muninn == nil || a.stubInference || !usableForCompact(modelID) || !muninn.MayTeach(message) {
 		return
@@ -52,13 +78,74 @@ func (a *App) learnLater(turn context.Context, conversationID, modelID, projectI
 	if !mayReadOwnData(turn) || !a.memoryOn(turn, conversationID) || !a.LearningOn(turn) {
 		return
 	}
-	go func() {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(turn), 3*time.Minute)
-		defer cancel()
-		if err := a.learn(ctx, conversationID, modelID, projectID); err != nil {
-			a.Logger.Warn("learn from conversation", "conversation_id", conversationID, "error", err)
+	q := &a.learning
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.jobs == nil {
+		q.jobs = map[string]learnJob{}
+	}
+	if _, waiting := q.jobs[conversationID]; !waiting {
+		q.order = append(q.order, conversationID)
+	}
+	q.jobs[conversationID] = learnJob{turn: context.WithoutCancel(turn), modelID: modelID, projectID: projectID, queued: time.Now()}
+	if !q.running {
+		q.running = true
+		go a.learnWhenIdle()
+	}
+}
+
+// next is the conversation that has waited longest, or false when none.
+func (q *learnQueue) next() (string, learnJob, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if len(q.order) == 0 {
+		q.running = false
+		return "", learnJob{}, false
+	}
+	id := q.order[0]
+	q.order = q.order[1:]
+	job := q.jobs[id]
+	delete(q.jobs, id)
+	return id, job, true
+}
+
+// busy reports whether any chat turn is answering.
+func (a *App) busy() bool {
+	a.workMu.Lock()
+	defer a.workMu.Unlock()
+	for _, n := range a.workTokens {
+		if n > 0 {
+			return true
 		}
-	}()
+	}
+	return false
+}
+
+// learnWhenIdle runs the queued passes one at a time, each once nothing
+// has been answering for learnIdleFor. A pass that waited past learnGiveUp
+// is dropped: the next reply in that chat queues it again.
+func (a *App) learnWhenIdle() {
+	for {
+		id, job, ok := a.learning.next()
+		if !ok {
+			return
+		}
+		quietSince := time.Now()
+		for time.Since(quietSince) < learnIdleFor && time.Since(job.queued) < learnGiveUp {
+			if a.busy() {
+				quietSince = time.Now()
+			}
+			time.Sleep(min(learnPoll, learnIdleFor))
+		}
+		if time.Since(job.queued) >= learnGiveUp {
+			continue
+		}
+		ctx, cancel := context.WithTimeout(job.turn, 3*time.Minute)
+		if err := a.learn(ctx, id, job.modelID, job.projectID); err != nil {
+			a.Logger.Warn("learn from conversation", "conversation_id", id, "error", err)
+		}
+		cancel()
+	}
 }
 
 func (a *App) learn(ctx context.Context, conversationID, modelID, projectID string) error {
