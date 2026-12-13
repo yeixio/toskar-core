@@ -64,6 +64,14 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		now, _ := connectors.ReolinkCLIInstalled()
 		a.noteDependency(ctx, "reolink-cli", true, now != was, nil)
 	}
+	if a.pythonInstalledHere() && a.dependencyUpdatesOn(ctx, "python") && a.depState.begin("python") {
+		did, err := a.updatePython(ctx)
+		a.depState.end("python")
+		if err != nil && ctx.Err() == nil && a.Logger != nil {
+			a.Logger.Warn("python packages not updated", "error", err)
+		}
+		a.noteDependency(ctx, "python", true, did, err)
+	}
 	if a.imagesUpdatable() && a.dependencyUpdatesOn(ctx, "sdcpp") && a.depState.begin("sdcpp") {
 		did, err := a.updateImages(ctx)
 		a.depState.end("sdcpp")

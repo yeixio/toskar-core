@@ -121,6 +121,10 @@ type Manager struct {
 	HTTP        *http.Client
 
 	mu sync.Mutex
+	// upgrades are newer requirements an update put in place for an
+	// environment, by name (#1574).
+	upgradeMu sync.Mutex
+	upgrades  map[string][]string
 }
 
 // New returns a manager rooted at dir (normally <runtimes>/python). It uses
@@ -217,7 +221,7 @@ func (m *Manager) Status(spec Spec) Status {
 			return st
 		}
 	}
-	return envStatus(spec, m.envDir(spec.Name))
+	return envStatus(m.resolve(spec), m.envDir(m.resolve(spec).Name))
 }
 
 func envStatus(spec Spec, dir string) Status {
@@ -256,6 +260,7 @@ func (m *Manager) Ensure(ctx context.Context, spec Spec, progress Progress) (str
 	if st := m.Status(spec); st.Installed {
 		return st.Python, nil
 	}
+	spec = m.resolve(spec)
 	if m.Sandboxed {
 		return "", ErrSandboxed
 	}
@@ -301,6 +306,11 @@ func (m *Manager) Ensure(ctx context.Context, spec Spec, progress Progress) (str
 func (m *Manager) Remove(name string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if up := m.resolve(Spec{Name: name}); up.Name != name {
+		if err := os.RemoveAll(m.envDir(up.Name)); err != nil {
+			return err
+		}
+	}
 	return os.RemoveAll(m.envDir(name))
 }
 
