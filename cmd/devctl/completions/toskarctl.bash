@@ -6,7 +6,7 @@ _toskarctl() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "version about paths ask chat projects connect models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
+    COMPREPLY=($(compgen -W "version about paths ask chat code projects connect models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
     return
   fi
 
@@ -28,6 +28,15 @@ _toskarctl() {
         COMPREPLY=($(compgen -W "--resume --model --profile --file --project --swarm" -- "$cur"))
       elif [[ "$prev" == --file ]]; then
         COMPREPLY=($(compgen -f -- "$cur"))
+      elif [[ "$prev" == --swarm ]]; then
+        COMPREPLY=($(compgen -W "split race" -- "$cur"))
+      fi
+      ;;
+    code)
+      if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--with --model --resume --project --swarm" -- "$cur"))
+      elif [[ "$prev" == --with ]]; then
+        COMPREPLY=($(compgen -W "claude-code codex opencode" -- "$cur"))
       elif [[ "$prev" == --swarm ]]; then
         COMPREPLY=($(compgen -W "split race" -- "$cur"))
       fi

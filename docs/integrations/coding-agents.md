@@ -4,6 +4,8 @@
 
 **Tested with** Toskar built from main ahead of 1.13.0, Claude Code 2.1.310, Codex CLI 0.138.0, and Qwen 3.5 9B (Q4_K_M), on macOS 27.2 with an Apple M5 Pro and 24 GB of memory. With Qwen 3.5, use Toskar 1.13.0 or later: 1.12.3 and earlier fail with "System message must be at the beginning" (see [If it doesn't work](#if-it-doesnt-work)).
 
+`toskarctl code --with claude-code` (or `codex`) does the setup below and starts the agent in one step ([Command line](../cli.md#code-in-this-folder)).
+
 ## What you need
 
 - Toskar running, with a chat model that calls tools. Qwen 3.5 9B, Toskar's recommendation for most computers with 16 GB or more, is the one tested here.

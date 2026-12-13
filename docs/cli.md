@@ -147,6 +147,19 @@ make 2>&1 | toskarctl chat "Why did this fail?"
 
 With no one at the terminal to answer, a tool that asks first isn't run. Run traces mark these chats with the client `terminal` ([api.md](api.md)).
 
+### Code in this folder
+
+`toskarctl code` is a coding session in the folder you're in (#1367): a chat as the built-in Programming profile, on the installed model measured to finish coding tasks (tagged `tasks` in the catalog). With none installed, it offers the smallest one that fits this computer, and goes on with the model Toskar picks if you say no or none fits. Everything else is `toskarctl chat`: it reads the folder freely, asks before it changes a file or runs a command, follows `AGENTS.md`, `TOSKAR.md` or `CLAUDE.md`, and takes `--model`, `--resume`, `--project`, `--swarm`, and the `/` commands.
+
+```bash
+toskarctl code "Why does the parser test fail?"
+toskarctl code --with claude-code
+```
+
+`--with claude-code`, `codex` or `opencode` runs that agent instead: it writes the agent's Toskar settings, as `toskarctl connect <agent> --write` does, then starts `claude`, `codex` or `opencode` in this folder. `--model` picks the model it uses.
+
+What to expect: a 9B model reads and explains code, fixes small bugs, and writes tests well. For changes across many files, use a bigger model on a connected computer, or a swarm.
+
 ### Connect a coding agent
 
 `toskarctl connect <agent>` prints the settings a coding agent needs to use a model on Toskar directly, with the agent's own tools (#959, #843). `--write` writes them instead. It writes only the agent's Toskar settings and keeps everything else in the file.

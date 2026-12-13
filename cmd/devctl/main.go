@@ -59,28 +59,12 @@ func main() {
 		piped := info != nil && info.Mode()&os.ModeCharDevice == 0
 		exit(askCommand(os.Args[2:], askIO{stdin: os.Stdin, stdinPiped: piped, out: os.Stdout}, newAskClient))
 	case "chat":
-		// Ctrl-C stops the work, not the chat. At the prompt it leaves.
-		interrupts := make(chan os.Signal, 1)
-		signal.Notify(interrupts, os.Interrupt)
-		streams := chatIO{
-			interrupts: interrupts,
-			in:         os.Stdin, inTerminal: term.IsTerminal(int(os.Stdin.Fd())),
-			out: os.Stdout, outTerminal: term.IsTerminal(int(os.Stdout.Fd())),
-			errOut: os.Stderr,
-			size: func() (int, int) {
-				cols, rows, err := term.GetSize(int(os.Stdout.Fd()))
-				if err != nil {
-					return 0, 0
-				}
-				return cols, rows
-			},
-		}
-		exit(chatCommand(os.Args[2:], streams, func() (chatAPI, error) {
-			if err := startCore(newDaemon(), streams, thisComputer(), time.Minute); err != nil {
-				return nil, err
-			}
-			return newDaemonChat()
-		}))
+		exit(runChatCLI(os.Args[2:]))
+	case "code":
+		dir, _ := os.Getwd()
+		home, _ := os.UserHomeDir()
+		exit(codeCommand(os.Args[2:], func(args []string) error { return connectCommand(args, newDaemon(), os.Stderr, dir, home) },
+			codeIO{in: os.Stdin, out: os.Stdout, err: os.Stderr, dir: dir}, runChatCLI))
 	case "projects":
 		exit(projectsCommand(os.Args[2:], newDaemon(), os.Stdout))
 	case "connect":
@@ -112,4 +96,30 @@ func exit(err error) {
 		os.Exit(e.code)
 	}
 	os.Exit(1)
+}
+
+// runChatCLI is toskarctl chat on this terminal.
+func runChatCLI(args []string) error {
+	// Ctrl-C stops the work, not the chat. At the prompt it leaves.
+	interrupts := make(chan os.Signal, 1)
+	signal.Notify(interrupts, os.Interrupt)
+	streams := chatIO{
+		interrupts: interrupts,
+		in:         os.Stdin, inTerminal: term.IsTerminal(int(os.Stdin.Fd())),
+		out: os.Stdout, outTerminal: term.IsTerminal(int(os.Stdout.Fd())),
+		errOut: os.Stderr,
+		size: func() (int, int) {
+			cols, rows, err := term.GetSize(int(os.Stdout.Fd()))
+			if err != nil {
+				return 0, 0
+			}
+			return cols, rows
+		},
+	}
+	return (chatCommand(args, streams, func() (chatAPI, error) {
+		if err := startCore(newDaemon(), streams, thisComputer(), time.Minute); err != nil {
+			return nil, err
+		}
+		return newDaemonChat()
+	}))
 }
