@@ -300,5 +300,37 @@
       "width": "Breite",
       "height": "Höhe"
     }
+  },
+  "webApis": {
+    "title": "Web-APIs",
+    "description": "Mach eine Web-API ohne Code zu Werkzeugen: Füge ihre OpenAPI-Beschreibung ein und wähle die Operationen, oder beschreibe eine Anfrage. Lesende Aufrufe laufen von selbst; alles, was Daten ändert, fragt zuerst. Der Schlüssel wird getrennt aufbewahrt und nie wieder angezeigt.",
+    "add": "Web-API hinzufügen",
+    "toolCount_one": "{{count}} Werkzeug",
+    "toolCount_other": "{{count}} Werkzeuge",
+    "keyKept": "Schlüssel gespeichert",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} entfernen",
+    "formTitle": "Web-API hinzufügen",
+    "mode": {
+      "openapi": "OpenAPI-Beschreibung",
+      "request": "Eine Anfrage"
+    },
+    "openapi": "OpenAPI-Beschreibung (JSON oder YAML)",
+    "openapiPlaceholder": "Füge openapi.json oder openapi.yaml der API ein",
+    "read": "Einlesen",
+    "pick_one": "Wähle die Operationen ({{count}} gefunden)",
+    "pick_other": "Wähle die Operationen ({{count}} gefunden)",
+    "asksFirst": "fragt zuerst",
+    "method": "Methode",
+    "address": "Adresse, mit {Platzhaltern} für das, was sich ändert",
+    "summary": "Was sie tut, für das Modell",
+    "summaryPlaceholder": "Eine Bestellung nach Nummer nachschlagen",
+    "name": "Name",
+    "header": "Header für den Schlüssel",
+    "key": "Schlüssel",
+    "local": "Sie ist im lokalen Netzwerk",
+    "localHint": "Aufrufe an eine Adresse in diesem Netzwerk erlauben, etwa einen Firmenserver.",
+    "save": "Hinzufügen",
+    "cancel": "Abbrechen"
   }
 }

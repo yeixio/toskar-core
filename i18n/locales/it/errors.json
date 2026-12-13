@@ -320,5 +320,7 @@
   "TOO_LARGE": "{{detail}}",
   "DEPENDENCY_UNKNOWN": "Non esiste una dipendenza chiamata {{id}}.",
   "DEPENDENCY_NOT_UPDATABLE": "Questo programma si aggiorna con Toskar, quindi non si può aggiornare da solo.",
-  "IMPORT_UNKNOWN_FORMAT": "Questo non è un export di chat di ChatGPT, Claude o Open WebUI. Scegli lo .zip che ti ha inviato ChatGPT o Claude, o il .json esportato da Open WebUI."
+  "IMPORT_UNKNOWN_FORMAT": "Questo non è un export di chat di ChatGPT, Claude o Open WebUI. Scegli lo .zip che ti ha inviato ChatGPT o Claude, o il .json esportato da Open WebUI.",
+  "WEB_TOOL_INVALID": "{{reason}}",
+  "WEB_TOOL_NOT_FOUND": "Questa API web non esiste. Forse è stata rimossa."
 }

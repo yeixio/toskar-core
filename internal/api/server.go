@@ -47,6 +47,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/turnopts"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/internal/voice"
+	"github.com/yeixio/toskar-core/internal/webtools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -350,6 +351,7 @@ type Server struct {
 	swarms      SwarmService
 	memory      *muninn.Store
 	learning    Learning
+	webTools    *webtools.Store
 	artifacts   *artifacts.Store
 	speech      *speech.Engine
 	speechStore *artifacts.Store
@@ -538,6 +540,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/remote-access/subscription/move", s.handleSubscriptionMove).Methods(http.MethodPost)
 	s.notificationRoutes(api)
 	s.connectorRoutes(api)
+	s.webToolRoutes(api)
 	s.mcpRoutes(api)
 	s.personalRoutes(api)
 	s.privacyRoutes(api)

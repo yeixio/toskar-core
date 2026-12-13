@@ -300,5 +300,37 @@
       "width": "width",
       "height": "height"
     }
+  },
+  "webApis": {
+    "title": "Web APIs",
+    "description": "Turn a web API into tools with no code: paste its OpenAPI description and pick the operations, or describe one request. Reading calls run on their own; anything that changes data asks first. The key is kept apart and never shown again.",
+    "add": "Add a web API",
+    "toolCount_one": "{{count}} tool",
+    "toolCount_other": "{{count}} tools",
+    "keyKept": "Key kept",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "formTitle": "Add a web API",
+    "mode": {
+      "openapi": "OpenAPI description",
+      "request": "One request"
+    },
+    "openapi": "OpenAPI description (JSON or YAML)",
+    "openapiPlaceholder": "Paste the API's openapi.json or openapi.yaml",
+    "read": "Read it",
+    "pick_one": "Pick the operations to use ({{count}} found)",
+    "pick_other": "Pick the operations to use ({{count}} found)",
+    "asksFirst": "asks first",
+    "method": "Method",
+    "address": "Address, with {placeholders} for what changes",
+    "summary": "What it does, for the model",
+    "summaryPlaceholder": "Look up an order by its number",
+    "name": "Name",
+    "header": "Key header",
+    "key": "Key",
+    "local": "It's on the local network",
+    "localHint": "Allow calls to an address on this network, such as a company server.",
+    "save": "Add",
+    "cancel": "Cancel"
   }
 }

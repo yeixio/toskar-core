@@ -86,6 +86,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/updates"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/internal/webfixtures"
+	"github.com/yeixio/toskar-core/internal/webtools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -227,6 +228,8 @@ type App struct {
 	StubReply func(modelID string, messages []pluginapi.ChatMessage) string
 	// MCP runs the MCP tool sources the person added.
 	MCP *mcp.Manager
+	// WebTools are web APIs turned into tools (#1139).
+	WebTools *webtools.Store
 	// Artifacts holds chat attachments and files the assistant produced.
 	Artifacts  *artifacts.Store
 	summarizer *muninn.Summarizer
@@ -556,6 +559,15 @@ func New(opts Options) (*App, error) {
 	}
 	if err := a.MCP.Load(context.Background()); err != nil {
 		logger.Warn("load tool sources", "error", err)
+	}
+	// Web APIs an Admin turned into tools (#1139); each call is listed in
+	// What left this computer.
+	a.WebTools = webtools.NewStore(db.SQL, secrets, toolReg)
+	a.WebTools.Reached = func(ctx context.Context, to, detail string) {
+		a.Egress.Add(context.WithoutCancel(ctx), egress.Connector, to, detail)
+	}
+	if err := a.WebTools.Load(context.Background()); err != nil {
+		logger.Warn("load web API tools", "error", err)
 	}
 	// After connected tools are in the catalog, so turning one off sticks.
 	a.loadDisabledTools(context.Background())
@@ -979,6 +991,7 @@ func New(opts Options) (*App, error) {
 	a.Push = push.NewStore(db.SQL)
 	a.API.BindNotifications(a.Notifications)
 	a.API.BindConnectors(a.Connectors)
+	a.API.BindWebTools(a.WebTools)
 	a.API.BindMCP(a.MCP, mcp.NewServer(a.mcpBackend()), ctlPath)
 	a.API.BindPersonal(a)
 	a.API.BindPrivacy(a)
