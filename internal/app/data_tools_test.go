@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"github.com/yeixio/toskar-core/internal/turnopts"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -40,6 +41,13 @@ func TestDataToolsAnswerFromASpreadsheet(t *testing.T) {
 	}
 	if rows := got["rows"].([][]string); len(rows) != 2 || rows[0][0] != "Acme" || rows[0][1] != "17" {
 		t.Fatalf("rows %v", got["rows"])
+	}
+	if !strings.Contains(got["status"].(string), "sql code block") {
+		t.Errorf("a written answer shows the query: %v", got["status"])
+	}
+	spoken, _ := q.Execute(turnopts.WithSpoken(admin), map[string]any{"source": "sales", "sql": "SELECT COUNT(*) FROM sales"})
+	if st := spoken["status"].(string); !strings.Contains(st, "spoken") || strings.Contains(st, "code block") {
+		t.Errorf("a spoken answer doesn't read the query out: %v", st)
 	}
 	if bad, _ := q.Execute(admin, map[string]any{"sql": "DELETE FROM sales"}); bad["error"] == nil {
 		t.Fatalf("a DELETE ran: %v", bad)
