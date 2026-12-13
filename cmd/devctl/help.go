@@ -294,7 +294,6 @@ var helpGroups = []helpGroup{
 			about:    "Brings your chats in from an export you downloaded from ChatGPT, Claude, or Open WebUI (the .zip or .json file). They go into your own chats, marked Imported in History. --preview lists what's in the export and saves nothing. Remove imported chats in Settings › History.",
 			usage:    []string{"toskarctl import <file> [--preview] [--project id|name] [--output json]"},
 			flags:    []helpFlag{{"--preview", "list what's in it and save nothing"}, {"--project id|name", "put the chats in this project"}, {"--output json", outputFlagAbout}},
-			examples: []string{"toskarctl import ~/Downloads/chatgpt-export.zip --preview"},
 		},
 		{
 			name: "backup", summary: "Show the backups, or make one now",
