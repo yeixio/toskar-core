@@ -76,9 +76,8 @@ var helpGroups = []helpGroup{
 				{name: "search", summary: "Find words in what was said", about: "Finds chats whose messages hold the words, with the line that does.", usage: []string{"toskarctl chats search <words> [--output json]"}, examples: []string{"toskarctl chats search tide tables"}},
 				{
 					name: "export", summary: "Write a chat out as Markdown or JSON", about: "Writes a chat out as Markdown, or as JSON with every message as stored, to standard output or a file.",
-					usage:    []string{"toskarctl chats export <id|title> [flags]"},
-					flags:    []helpFlag{{"--format markdown|json", "Markdown (default) or JSON"}, {"--out file", "write to this file"}},
-					examples: []string{`toskarctl chats export "Trip to Juneau" --out trip.md`},
+					usage: []string{"toskarctl chats export <id|title> [flags]"},
+					flags: []helpFlag{{"--format markdown|json", "Markdown (default) or JSON"}, {"--out file", "write to this file"}},
 				},
 			},
 			examples: []string{"toskarctl chats"},
