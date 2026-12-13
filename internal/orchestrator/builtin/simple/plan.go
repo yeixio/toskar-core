@@ -40,6 +40,22 @@ const researchGuidance = "This is deep research: Toskar split the request into q
 // researchNoWebGuidance is added when the web isn't allowed.
 const researchNoWebGuidance = " Web search is off for this profile, so the research used only the person's files and knowledge: say so in one line at the start."
 
+// researchKnowledgeGuidance is research the person kept to their own
+// files and knowledge (#1583).
+const researchKnowledgeGuidance = " The person chose to research only their own files and knowledge, not the web: say so in one line at the start."
+
+// researchInstructions is what the report is written with: the web left
+// out by the person's choice or by the profile changes what it says.
+func researchInstructions(sources huginn.ResearchSources, web bool) string {
+	switch {
+	case sources == huginn.ResearchKnowledge:
+		return researchGuidance + researchKnowledgeGuidance
+	case web:
+		return researchGuidance
+	}
+	return researchGuidance + researchNoWebGuidance
+}
+
 // researchPlanPrompt asks the planner for research questions.
 func researchPlanPrompt(prompt string) string {
 	return "Split this into the questions a researcher would answer to cover it well, each one searchable on its own, and set needs_web to true.\n\n" + prompt

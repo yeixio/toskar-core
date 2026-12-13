@@ -161,3 +161,37 @@ func EffortFrom(ctx context.Context) Effort {
 	}
 	return EffortAuto
 }
+
+// ResearchSources is where deep research looks (#1583): the web, the
+// connected knowledge, or both ("").
+type ResearchSources string
+
+const (
+	ResearchBoth      ResearchSources = ""
+	ResearchWeb       ResearchSources = "web"
+	ResearchKnowledge ResearchSources = "knowledge"
+)
+
+// ParseResearchSources reads a request's research_sources; anything else
+// is both.
+func ParseResearchSources(s string) ResearchSources {
+	switch ResearchSources(s) {
+	case ResearchWeb, ResearchKnowledge:
+		return ResearchSources(s)
+	}
+	return ResearchBoth
+}
+
+type researchSourcesKey struct{}
+
+// WithResearchSources carries where the message's research looks.
+func WithResearchSources(ctx context.Context, s ResearchSources) context.Context {
+	return context.WithValue(ctx, researchSourcesKey{}, s)
+}
+
+// ResearchSourcesFrom is where the message's research looks: both unless
+// it was chosen.
+func ResearchSourcesFrom(ctx context.Context) ResearchSources {
+	s, _ := ctx.Value(researchSourcesKey{}).(ResearchSources)
+	return s
+}
