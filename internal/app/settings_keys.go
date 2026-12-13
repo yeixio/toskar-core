@@ -30,6 +30,7 @@ var settingsPatchKeys = map[string]bool{
 	"main_chat_model":            true,
 	"main_model_ready":           true,
 	"memory_enabled":             true,
+	"memory_learn_default":       true,
 	"model_lifecycle":            true,
 	"model_storage_limit_gb":     true,
 	"node_name":                  true,

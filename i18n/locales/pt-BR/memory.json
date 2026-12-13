@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Aprender com as conversas",
-    "hint": "O Toskar guarda fatos duradouros que você menciona nos chats, mantém só o que suas próprias palavras confirmam e nunca muda uma memória que você salvou."
+    "hint": "O Toskar guarda fatos duradouros que você menciona nos chats, mantém só o que suas próprias palavras confirmam e nunca muda uma memória que você salvou.",
+    "default": "Ligado para todos no início",
+    "defaultHint": "O aprendizado começa ligado para quem não escolheu; cada pessoa ainda pode ligar ou desligar."
   },
   "learned": {
     "title": "Aprendido sozinho",

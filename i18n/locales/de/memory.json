@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Aus Gesprächen lernen",
-    "hint": "Toskar merkt sich dauerhafte Fakten, die du in Chats nennst, behält nur, was deine eigenen Worte belegen, und ändert nie eine Erinnerung, die du selbst gespeichert hast."
+    "hint": "Toskar merkt sich dauerhafte Fakten, die du in Chats nennst, behält nur, was deine eigenen Worte belegen, und ändert nie eine Erinnerung, die du selbst gespeichert hast.",
+    "default": "Anfangs für alle an",
+    "defaultHint": "Lernen ist für alle an, die noch nicht gewählt haben; jede Person kann es weiter selbst aus- oder einschalten."
   },
   "learned": {
     "title": "Selbst gelernt",

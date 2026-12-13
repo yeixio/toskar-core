@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Learn from conversations",
-    "hint": "Toskar picks up lasting facts you mention in chats, keeps only what your own words back, and never changes a memory you saved yourself."
+    "hint": "Toskar picks up lasting facts you mention in chats, keeps only what your own words back, and never changes a memory you saved yourself.",
+    "default": "On for everyone at first",
+    "defaultHint": "Learning starts on for people who haven't chosen; each person can still turn it off or on."
   },
   "learned": {
     "title": "Learned on its own",

@@ -183,4 +183,16 @@ describe('MemoryPage, learning', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Learn from conversations' }))
     await waitFor(() => expect(api.setMemoryLearning).toHaveBeenCalledWith(false))
   })
+
+  it("lets an Admin set whether learning starts on for everyone (#1589)", async () => {
+    vi.mocked(api.listMemory).mockResolvedValue({ memories: [], categories: ['identity'] })
+    vi.mocked(api.getSettings).mockResolvedValue({ memory_enabled: true, memory_learn_default: true } as SettingsView)
+    vi.mocked(api.getMemoryLearning).mockResolvedValue({ enabled: true, changes: [] })
+    vi.mocked(api.updateSettings).mockResolvedValue({ memory_enabled: true, memory_learn_default: false } as SettingsView)
+    wrap(<MemoryPage />)
+    const everyone = await screen.findByRole('switch', { name: 'On for everyone at first' })
+    expect(everyone).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(everyone)
+    await waitFor(() => expect(api.updateSettings).toHaveBeenCalledWith({ memory_learn_default: false }))
+  })
 })

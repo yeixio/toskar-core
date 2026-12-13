@@ -328,6 +328,8 @@ export function ChatPage() {
   const isSending = sendingHere || watching
   const [commandOutput, setCommandOutput] = useState('')
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  // What Toskar learned from a chat after a reply, to review (#1589).
+  const [learned, setLearned] = useState<{ conversationId: string; count: number } | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   // The stable code of the error in sendError, kept with its text so a later error never takes it.
   const [sendErrorCode, setSendErrorCode] = useState<{ text: string; code: string } | null>(null)
@@ -1057,6 +1059,13 @@ export function ChatPage() {
           const conversationId = event.payload?.conversation_id as string | undefined
           if (conversationId && (conversationId === selectedId || conversationId === streamingConvRef.current)) {
             setStatusMessage(t('compact.compacting'))
+          }
+        }
+        if (event.type === 'memory.learned') {
+          const conversationId = event.payload?.conversation_id as string | undefined
+          const count = Number(event.payload?.count ?? 0)
+          if (conversationId && count > 0) {
+            setLearned((prev) => ({ conversationId, count: (prev?.conversationId === conversationId ? prev.count : 0) + count }))
           }
         }
         if (event.type === 'chat.summarized') {
@@ -2585,6 +2594,16 @@ export function ChatPage() {
                   showRawArgs={advancedMode}
                   onDecide={decideAgentTool}
                 />
+
+                {learned && learned.conversationId === selectedId && !isSending ? (
+                  <p className="chat-aside text-xs text-ink-muted" role="status">
+                    {t('memory.learned', { count: learned.count })}
+                    {' · '}
+                    <Link to="/settings/memory" className="text-primary underline-offset-2 hover:underline">
+                      {t('memory.learnedReview')}
+                    </Link>
+                  </p>
+                ) : null}
 
                 {toolFailure && !isSending && !statusMessage && (
                   <p className="chat-aside text-sm text-ink-muted">

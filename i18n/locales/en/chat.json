@@ -102,7 +102,10 @@
     "off": "Memory off",
     "onHint": "This chat uses what you asked Toskar to remember. Click to keep memory out of this chat.",
     "offHint": "Memory is off for this chat. Saved memories are not used here and are not deleted.",
-    "disabledHint": "Memory is off for all chats. Turn it on in Settings › Memory."
+    "disabledHint": "Memory is off for all chats. Turn it on in Settings › Memory.",
+    "learned_one": "Toskar learned {{count}} thing from this chat.",
+    "learned_other": "Toskar learned {{count}} things from this chat.",
+    "learnedReview": "Review"
   },
   "folder": {
     "on": "Folder: {{name}}",

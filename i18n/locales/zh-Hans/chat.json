@@ -102,7 +102,9 @@
     "off": "记忆已关闭",
     "onHint": "这个聊天会使用你让 Toskar 记住的内容。点击可在此聊天中不使用记忆。",
     "offHint": "此聊天的记忆已关闭。已保存的记忆不会在这里使用，也不会被删除。",
-    "disabledHint": "所有聊天的记忆都已关闭。请在“设置 › 记忆”中开启。"
+    "disabledHint": "所有聊天的记忆都已关闭。请在“设置 › 记忆”中开启。",
+    "learned_other": "Toskar 从这次聊天中学到了 {{count}} 件事。",
+    "learnedReview": "查看"
   },
   "folder": {
     "on": "文件夹:{{name}}",

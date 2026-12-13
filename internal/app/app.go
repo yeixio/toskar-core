@@ -1743,6 +1743,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	saveChat, _ := a.Settings.GetBool(ctx, "save_chat_history", true)
 	compactAt, _ := a.Settings.GetString(ctx, "compact_at", "normal")
 	memoryEnabled, _ := a.Settings.GetBool(ctx, "memory_enabled", true)
+	learnDefault, _ := a.Settings.GetBool(ctx, settingMemoryLearnDefault, true)
 	saveTask, _ := a.Settings.GetBool(ctx, "save_task_history", true)
 	notifyTask := a.personalString(ctx, "notify_task_finish", "true") != "false"
 	notifyPeer, _ := a.Settings.GetBool(ctx, "notify_peer_offline", true)
@@ -1820,6 +1821,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		ModelStorageLimitGB:     storageLimit,
 		SaveChatHistory:         saveChat,
 		MemoryEnabled:           memoryEnabled,
+		MemoryLearnDefault:      learnDefault,
 		CompactAt:               compactAt,
 		SaveTaskHistory:         saveTask,
 		NotifyTaskFinish:        notifyTask,
@@ -1876,6 +1878,11 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 	}
 	if v, ok := patch["huggingface_token"].(string); ok {
 		if err := a.setHuggingFaceToken(v); err != nil {
+			return err
+		}
+	}
+	if v, ok := patch["memory_learn_default"].(bool); ok {
+		if err := a.Settings.SetBool(ctx, settingMemoryLearnDefault, v); err != nil {
 			return err
 		}
 	}

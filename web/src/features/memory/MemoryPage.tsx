@@ -88,7 +88,7 @@ export function MemoryPage() {
               {showIntro ? t('page.hideHowItWorks') : t('page.howItWorks')}
             </button>
           ) : null}
-          <LearnToggle />
+          <LearnToggle admin={admin} />
           {admin ? (
             <div className="flex items-center gap-2.5" title={t('page.useInChatsHint')}>
               <Toggle checked={on} disabled={toggleAll.isPending || !settings.data} label={t('page.useInChats')} onChange={() => toggleAll.mutate(!on)} />
@@ -453,22 +453,44 @@ function MemoryRow({ memory, categories, onChanged }: { memory: MemoryItem; cate
 }
 
 // "Learn from conversations" is each person's own switch (#1371).
-function LearnToggle() {
+function LearnToggle({ admin }: { admin: boolean }) {
   const { t } = useTranslation('memory')
   const queryClient = useQueryClient()
   const learning = useQuery({ queryKey: ['memory', 'learning'], queryFn: () => api.getMemoryLearning(), retry: false })
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api.getSettings(), enabled: admin })
   const set = useMutation({
     mutationFn: (on: boolean) => api.setMemoryLearning(on),
     onSuccess: (data) => queryClient.setQueryData(['memory', 'learning'], data),
   })
+  // An Admin's default for people who haven't chosen (#1589).
+  const setDefault = useMutation({
+    mutationFn: (on: boolean) => api.updateSettings({ memory_learn_default: on }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['settings'] }),
+  })
   if (!learning.data) return null
   const on = learning.data.enabled === true
+  const everyone = settings.data?.memory_learn_default !== false
   return (
-    <div className="flex items-center gap-2.5" title={t('learn.hint')}>
-      <Toggle checked={on} disabled={set.isPending} label={t('learn.toggle')} onChange={() => set.mutate(!on)} />
-      <span className="text-sm font-medium text-ink" aria-hidden>
-        {t('learn.toggle')}
-      </span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex items-center gap-2.5" title={t('learn.hint')}>
+        <Toggle checked={on} disabled={set.isPending} label={t('learn.toggle')} onChange={() => set.mutate(!on)} />
+        <span className="text-sm font-medium text-ink" aria-hidden>
+          {t('learn.toggle')}
+        </span>
+      </div>
+      {admin && settings.data ? (
+        <div className="flex items-center gap-2.5" title={t('learn.defaultHint')}>
+          <Toggle
+            checked={everyone}
+            disabled={setDefault.isPending}
+            label={t('learn.default')}
+            onChange={() => setDefault.mutate(!everyone)}
+          />
+          <span className="text-sm text-ink-muted" aria-hidden>
+            {t('learn.default')}
+          </span>
+        </div>
+      ) : null}
     </div>
   )
 }
