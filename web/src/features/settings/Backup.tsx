@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { formatDateTime } from "@/i18n/format";
 import { formatBytes } from "@/lib/format";
 import { ShownError, shownError } from "@/components/ui/ShownError";
+import { FolderPicker } from "@/components/FolderPicker";
 import type { BackupSchedule } from "@/types/api";
 import { RestoreBackup } from "./RestoreBackup";
 
@@ -28,6 +29,7 @@ export function Backup() {
   const [keep, setKeep] = useState(7);
   const [passphrase, setPassphrase] = useState("");
   const [saved, setSaved] = useState(false);
+  const [picking, setPicking] = useState(false);
   const data = status.data;
 
   useEffect(() => {
@@ -78,16 +80,36 @@ export function Backup() {
         <span className="mt-0.5 block text-xs text-ink-muted">
           {t("backup.folderHint")}
         </span>
-        <input
-          className="field mt-1 w-full"
-          value={folder}
-          placeholder={data.default_folder}
-          onChange={(e) => {
-            setFolder(e.target.value);
+        <span className="mt-1 flex gap-2">
+          <input
+            className="field w-full"
+            value={folder}
+            placeholder={data.default_folder}
+            onChange={(e) => {
+              setFolder(e.target.value);
+              setSaved(false);
+            }}
+          />
+          <button
+            type="button"
+            className="btn-secondary btn-sm shrink-0"
+            onClick={() => setPicking(true)}
+          >
+            {t("backup.choose")}
+          </button>
+        </span>
+      </label>
+      {picking && (
+        <FolderPicker
+          start={folder || data.folder}
+          onClose={() => setPicking(false)}
+          onChoose={(path) => {
+            setFolder(path === data.default_folder ? "" : path);
             setSaved(false);
+            setPicking(false);
           }}
         />
-      </label>
+      )}
       <div className="flex flex-wrap gap-4">
         <label className="block text-sm">
           <span className="font-medium text-ink">{t("backup.schedule")}</span>

@@ -166,5 +166,15 @@
     "available": "Start your free 14-day trial of Toskar Pro. Everything is open for 14 days; after that, what's set up keeps working, and installing models, creating automations, and adding people need the one-time Unlock.",
     "startTrial": "Start free trial",
     "unlockPrice": "Unlock: {{price}}, one time."
+  },
+  "folderPicker": {
+    "title": "Choose a folder",
+    "up": "Up",
+    "home": "Home folder",
+    "folders": "Folders",
+    "empty": "No folders here.",
+    "more": "Only the first 500 folders are shown.",
+    "cancel": "Cancel",
+    "use": "Use this folder"
   }
 }

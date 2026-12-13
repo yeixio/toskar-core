@@ -146,6 +146,7 @@ import type {
   MemorySuggestions,
   ChatMatch,
   ChatShare,
+  FolderList,
   SharedChat,
   BackupStatus,
   BackupInput,
@@ -1294,6 +1295,7 @@ export const api = {
       keepalive: opts?.keepalive,
     }),
 
+  listFolders: (path: string) => request<FolderList>(`/api/v1/folders${path ? `?path=${encodeURIComponent(path)}` : ''}`),
   getChatShare: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`),
   shareChat: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`, { method: 'POST' }),
   stopSharingChat: (id: string) => request<null>(`/api/v1/conversations/${id}/share`, { method: 'DELETE' }),
