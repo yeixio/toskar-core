@@ -395,7 +395,10 @@
       "updated": "{{when}} 已更新",
       "updating": "正在更新…",
       "updateNow": "立即更新",
-      "failed": "無法更新：{{problem}}"
+      "failed": "無法更新：{{problem}}",
+      "updatesOff": "保持此版本",
+      "keepVersion": "保留此版本",
+      "updateAutomatically": "自動更新"
     }
   },
   "reset": {

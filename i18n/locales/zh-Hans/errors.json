@@ -322,5 +322,6 @@
   "DEPENDENCY_NOT_UPDATABLE": "此程序随 Toskar 一起更新，无法单独更新。",
   "IMPORT_UNKNOWN_FORMAT": "这不是 ChatGPT、Claude 或 Open WebUI 的聊天导出。请选择 ChatGPT 或 Claude 发给你的 .zip，或 Open WebUI 导出的 .json。",
   "WEB_TOOL_INVALID": "{{reason}}",
-  "WEB_TOOL_NOT_FOUND": "没有这个 Web API，它可能已被移除。"
+  "WEB_TOOL_NOT_FOUND": "没有这个 Web API，它可能已被移除。",
+  "DEPENDENCY_UPDATES_INVALID": "请为此程序的更新选择“自动”或“关闭”。"
 }

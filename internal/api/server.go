@@ -192,10 +192,13 @@ type Dependencies struct {
 	// (#1564); UpdateDependency starts Update now for one. Admins only.
 	Dependencies     func(ctx context.Context) contracts.Dependencies
 	UpdateDependency func(ctx context.Context, id string) (contracts.Dependency, error)
-	SpeechVoices     func(ctx context.Context) (speech.VoiceSettings, error)
-	SetSpeechVoice   func(ctx context.Context, language, voice string) error
-	InstallKitten    func(ctx context.Context) error
-	RemoveKitten     func(ctx context.Context) error
+	// SetDependencyUpdates turns automatic updates on or off for one
+	// (#1574): updates is automatic or off.
+	SetDependencyUpdates func(ctx context.Context, id, updates string) (contracts.Dependency, error)
+	SpeechVoices         func(ctx context.Context) (speech.VoiceSettings, error)
+	SetSpeechVoice       func(ctx context.Context, language, voice string) error
+	InstallKitten        func(ctx context.Context) error
+	RemoveKitten         func(ctx context.Context) error
 	// VoicePersonas are the voices Admins make for people to pick (#1319).
 	VoicePersonas speech.Personas
 	// Transcribe turns an attached recording into text with speech.transcribe,

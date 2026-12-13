@@ -403,7 +403,10 @@
       "updated": "Updated {{when}}",
       "updating": "Updating…",
       "updateNow": "Update now",
-      "failed": "Couldn't update: {{problem}}"
+      "failed": "Couldn't update: {{problem}}",
+      "updatesOff": "Kept at this version",
+      "keepVersion": "Keep this version",
+      "updateAutomatically": "Update automatically"
     }
   },
   "reset": {

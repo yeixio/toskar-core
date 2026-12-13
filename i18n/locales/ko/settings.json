@@ -395,7 +395,10 @@
       "updated": "{{when}}에 업데이트함",
       "updating": "업데이트 중…",
       "updateNow": "지금 업데이트",
-      "failed": "업데이트하지 못했습니다: {{problem}}"
+      "failed": "업데이트하지 못했습니다: {{problem}}",
+      "updatesOff": "이 버전으로 유지됨",
+      "keepVersion": "이 버전 유지",
+      "updateAutomatically": "자동으로 업데이트"
     }
   },
   "reset": {

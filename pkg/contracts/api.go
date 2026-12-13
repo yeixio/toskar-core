@@ -1818,8 +1818,9 @@ type Dependency struct {
 	// Wanted is the version this Toskar installs, when it's pinned.
 	Wanted string `json:"wanted,omitempty"`
 	// Updates is how it's kept current: automatic (checked as Toskar
-	// starts and weekly), with_toskar (pinned, so a Toskar update brings a
-	// newer one, since it can change answers or voices), or bundled (it
+	// starts and weekly), off (an automatic one turned off for itself,
+	// #1574, contract 1.149), with_toskar (pinned, so a Toskar update brings
+	// a newer one, since it can change answers or voices), or bundled (it
 	// ships inside the app).
 	Updates string `json:"updates"`
 	// State is current, update_ready, updating, not_installed, or failed.
@@ -1830,6 +1831,12 @@ type Dependency struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 	// Problem is why the last check or update failed, or what's pending.
 	Problem string `json:"problem,omitempty"`
+}
+
+// DependencyPatch is PATCH /api/v1/dependencies/{id} (#1574, contract
+// 1.149): updates is automatic or off.
+type DependencyPatch struct {
+	Updates string `json:"updates"`
 }
 
 // Dependencies is GET /api/v1/dependencies (#1564, contract 1.144).

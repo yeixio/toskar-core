@@ -322,5 +322,6 @@
   "DEPENDENCY_NOT_UPDATABLE": "This program is updated with Toskar, so it can't be updated on its own.",
   "IMPORT_UNKNOWN_FORMAT": "This isn't a ChatGPT, Claude, or Open WebUI chat export. Choose the .zip ChatGPT or Claude emailed you, or Open WebUI's exported .json.",
   "WEB_TOOL_INVALID": "{{reason}}",
-  "WEB_TOOL_NOT_FOUND": "There's no such web API. It may have been removed."
+  "WEB_TOOL_NOT_FOUND": "There's no such web API. It may have been removed.",
+  "DEPENDENCY_UPDATES_INVALID": "Choose automatic or off for this program's updates."
 }

@@ -418,7 +418,10 @@
       "updated": "Actualizado {{when}}",
       "updating": "Actualizando…",
       "updateNow": "Actualizar ahora",
-      "failed": "No se pudo actualizar: {{problem}}"
+      "failed": "No se pudo actualizar: {{problem}}",
+      "updatesOff": "Se mantiene en esta versión",
+      "keepVersion": "Mantener esta versión",
+      "updateAutomatically": "Actualizar automáticamente"
     }
   },
   "reset": {
