@@ -161,5 +161,19 @@
   },
   "languages": {
     "crossNote": "Cette source est en {{source}}. Les questions en {{yours}} la trouvent par le sens une fois qu'un modèle d'embedding multilingue, comme BGE-M3, est installé depuis la page Modèles ; d'ici là, par les mots qu'elles ont en commun."
+  },
+  "words": {
+    "button": "Mots connus",
+    "title": "Ce que les mots veulent dire dans {{name}}",
+    "hint": "Quand vous expliquez une colonne ou un code dans le chat, Toskar l’enregistre ici et s’en sert dans chaque réponse sur ces données. Vous pouvez corriger ou oublier chacun.",
+    "none": "Rien d’enregistré pour l’instant.",
+    "term": "Mot ou code",
+    "termPlaceholder": "client actif",
+    "meaning": "Ce qu’il veut dire",
+    "meaningPlaceholder": "le statut vaut 3 ou 4",
+    "add": "Ajouter un mot",
+    "forget": "Oublier",
+    "editLabel": "Modifier le sens de {{term}}",
+    "forgetLabel": "Oublier le sens de {{term}}"
   }
 }

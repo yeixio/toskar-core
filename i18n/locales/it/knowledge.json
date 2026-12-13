@@ -161,5 +161,19 @@
   },
   "languages": {
     "crossNote": "Questa fonte è in {{source}}. Le domande in {{yours}} la trovano per significato quando installi un modello di embedding multilingue, come BGE-M3, dalla pagina Modelli; fino ad allora, per parole in comune."
+  },
+  "words": {
+    "button": "Parole che conosce",
+    "title": "Cosa significano le parole in {{name}}",
+    "hint": "Quando spieghi una colonna o un codice in chat, Toskar lo salva qui e lo usa in ogni risposta su questi dati. Puoi correggerle o dimenticarle.",
+    "none": "Ancora niente di salvato.",
+    "term": "Parola o codice",
+    "termPlaceholder": "cliente attivo",
+    "meaning": "Cosa significa",
+    "meaningPlaceholder": "lo stato è 3 o 4",
+    "add": "Aggiungi una parola",
+    "forget": "Dimentica",
+    "editLabel": "Modifica il significato di {{term}}",
+    "forgetLabel": "Dimentica il significato di {{term}}"
   }
 }

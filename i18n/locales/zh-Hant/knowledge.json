@@ -153,5 +153,19 @@
   },
   "languages": {
     "crossNote": "此來源為{{source}}。從「模型」頁面安裝 BGE-M3 等多語言嵌入模型後，用{{yours}}提問也能依含義找到它；在此之前依相符的字詞查找。"
+  },
+  "words": {
+    "button": "已知詞語",
+    "title": "{{name}} 中詞語的意思",
+    "hint": "在聊天中解釋某一欄或代碼後，Toskar 會儲存在這裡，並在之後關於這些資料的每個回答中使用。你可以隨時更正或忘記。",
+    "none": "尚未儲存任何內容。",
+    "term": "詞語或代碼",
+    "termPlaceholder": "活躍客戶",
+    "meaning": "意思",
+    "meaningPlaceholder": "狀態為 3 或 4",
+    "add": "新增詞語",
+    "forget": "忘記",
+    "editLabel": "編輯 {{term}} 的意思",
+    "forgetLabel": "忘記 {{term}} 的意思"
   }
 }

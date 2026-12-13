@@ -521,6 +521,7 @@ func (s *Server) routes() {
 	s.compactRoutes(api)
 	api.HandleFunc("/events", s.handleSSE).Methods(http.MethodGet, http.MethodOptions)
 	s.knowledgeRoutes(api)
+	s.meaningsRoutes(api)
 	s.projectRoutes(api)
 	s.swarmRoutes(api)
 	s.memoryRoutes(api)

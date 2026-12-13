@@ -37,3 +37,12 @@ export function refreshNote(source: KnowledgeSource): string | null {
         : i18n.t('knowledge:refresh.minutes', { count: minutes })
   return i18n.t('knowledge:refresh.note', { every })
 }
+
+/** Whether Toskar answers questions over this source's rows: a connected
+ * database, or a CSV, TSV or Excel file (mimir.Queryable). */
+export function queryable(source: KnowledgeSource): boolean {
+  if (source.kind === 'database') return !!source.remote
+  if (source.kind !== 'path' && source.kind !== 'text') return false
+  const name = `${source.filename ?? ''} ${source.path ?? ''}`.toLowerCase()
+  return ['.csv', '.tsv', '.xlsx'].some((ext) => name.includes(ext))
+}

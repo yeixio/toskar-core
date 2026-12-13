@@ -7005,6 +7005,92 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/knowledge/sources/{id}/meanings:
+    get:
+      summary: "What words mean in a data source, as Toskar saved them"
+      operationId: listDataMeanings
+      tags: [Knowledge]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved meanings, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataMeaning"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: "Save what a word means in a data source, replacing what it meant"
+      operationId: putDataMeaning
+      tags: [Knowledge]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DataMeaningInput"
+      responses:
+        "200":
+          description: The saved meaning
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataMeaning"
+        "400":
+          description: No word or meaning, or too long
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/knowledge/sources/{id}/meanings/{mid}:
+    delete:
+      summary: Forget a saved meaning
+      operationId: deleteDataMeaning
+      tags: [Knowledge]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: mid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Forgotten
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/knowledge/sources/{id}/refresh:
     post:
       summary: "Reindex a source; a failure is recorded on the source"
@@ -13116,6 +13202,22 @@ components:
           type: array
           items: {$ref: '#/components/schemas/Notification'}
         unread: {type: integer}
+    DataMeaning:
+      type: object
+      description: What a word, column or code means in a data source.
+      required: [id, source_id, term, meaning, created_at]
+      properties:
+        id: {type: string}
+        source_id: {type: string}
+        term: {type: string}
+        meaning: {type: string}
+        created_at: {type: string, format: date-time}
+    DataMeaningInput:
+      type: object
+      required: [term, meaning]
+      properties:
+        term: {type: string, maxLength: 100}
+        meaning: {type: string, maxLength: 1000}
     SourceText:
       type: object
       description: A source's text, as Toskar reads it.

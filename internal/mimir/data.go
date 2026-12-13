@@ -403,7 +403,12 @@ func (s *Store) Remember(ctx context.Context, sourceID, term, meaning string) (M
 	if err != nil {
 		return Meaning{}, err
 	}
-	return Meaning{ID: id, SourceID: sourceID, Term: term, Meaning: meaning, CreatedAt: time.Now().UTC()}, nil
+	// A word saved before keeps its id, so read back what was stored.
+	m := Meaning{SourceID: sourceID, Term: term, Meaning: meaning, CreatedAt: time.Now().UTC()}
+	if err := s.db.QueryRowContext(ctx, `SELECT id FROM data_meanings WHERE source_id = ? AND term = ?`, sourceID, term).Scan(&m.ID); err != nil {
+		return Meaning{}, err
+	}
+	return m, nil
 }
 
 // Forget removes a meaning.
