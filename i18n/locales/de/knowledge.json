@@ -170,6 +170,13 @@
     "add": "Begriff hinzufügen",
     "forget": "Vergessen",
     "editLabel": "Bedeutung von {{term}} bearbeiten",
-    "forgetLabel": "Bedeutung von {{term}} vergessen"
+    "forgetLabel": "Bedeutung von {{term}} vergessen",
+    "earlier": "Frühere",
+    "earlierLabel": "Frühere Bedeutungen von {{term}}",
+    "noEarlier": "Keine früheren Bedeutungen.",
+    "use": "Verwenden",
+    "useLabel": "Diese Bedeutung von {{term}} wieder verwenden",
+    "forgottenAt": "vergessen {{when}}",
+    "changedAt": "geändert {{when}}"
   }
 }

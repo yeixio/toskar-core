@@ -166,6 +166,13 @@
     "add": "添加词语",
     "forget": "忘记",
     "editLabel": "编辑 {{term}} 的含义",
-    "forgetLabel": "忘记 {{term}} 的含义"
+    "forgetLabel": "忘记 {{term}} 的含义",
+    "earlier": "以前的含义",
+    "earlierLabel": "{{term}} 以前的含义",
+    "noEarlier": "没有以前的含义。",
+    "use": "使用这个",
+    "useLabel": "再次使用 {{term}} 的这个含义",
+    "forgottenAt": "{{when}} 已忘记",
+    "changedAt": "{{when}} 已更改"
   }
 }

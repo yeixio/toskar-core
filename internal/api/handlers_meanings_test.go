@@ -61,6 +61,16 @@ func TestDataMeaningsThroughAPI(t *testing.T) {
 	if rec = do(http.MethodGet, base, ""); strings.TrimSpace(rec.Body.String()) != "[]" {
 		t.Fatalf("after forget: %s", rec.Body)
 	}
+	// What it meant before is kept, so it can be brought back (#1587).
+	rec = do(http.MethodGet, base+"/versions?term=active", "")
+	var versions []mimir.MeaningVersion
+	_ = json.Unmarshal(rec.Body.Bytes(), &versions)
+	if rec.Code != http.StatusOK || len(versions) != 2 || !versions[0].Forgotten || versions[1].Meaning != "status = 3" {
+		t.Fatalf("versions: %d %s", rec.Code, rec.Body)
+	}
+	if rec = do(http.MethodGet, base+"/versions", ""); rec.Code != http.StatusBadRequest {
+		t.Fatalf("versions without a word: %d", rec.Code)
+	}
 	if rec = do(http.MethodGet, "/api/v1/knowledge/sources/nope/meanings", ""); rec.Code != http.StatusNotFound {
 		t.Fatalf("unknown source: %d", rec.Code)
 	}

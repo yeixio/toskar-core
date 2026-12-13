@@ -1486,7 +1486,8 @@
         "Open Knowledge and choose the kind of source in Connect knowledge, or choose an example under What people connect.",
         "Choose the file, folder, or database, paste the content, or enter the URL.",
         "Under Use it in chats with, keep the profiles whose chats should look in it. The profile chats start with is checked already. Then Connect.",
-        "Use Try a question to check what it finds. To add a source to a profile later, use Use with on the Knowledge page or open Profiles; to add it to a specialized AI, use the Train page."
+        "Use Try a question to check what it finds. To add a source to a profile later, use Use with on the Knowledge page or open Profiles; to add it to a specialized AI, use the Train page.",
+        "To correct what a word means in a database or spreadsheet source, open Words it knows on it. Earlier shows what a word meant before it was changed or forgotten, and Use this brings that meaning back."
       ],
       "kind": "task",
       "summary": "Give Toskar your own files and data, such as price lists, policies, notes, a database, or a web API, so its answers use them and show where they came from.",

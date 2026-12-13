@@ -166,6 +166,13 @@
     "add": "단어 추가",
     "forget": "잊기",
     "editLabel": "{{term}}의 뜻 편집",
-    "forgetLabel": "{{term}}의 뜻 잊기"
+    "forgetLabel": "{{term}}의 뜻 잊기",
+    "earlier": "이전 뜻",
+    "earlierLabel": "{{term}}의 이전 뜻",
+    "noEarlier": "이전 뜻이 없습니다.",
+    "use": "이 뜻 사용",
+    "useLabel": "{{term}}의 이 뜻을 다시 사용",
+    "forgottenAt": "{{when}}에 잊음",
+    "changedAt": "{{when}}에 변경"
   }
 }
