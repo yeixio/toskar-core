@@ -6,7 +6,7 @@ _toskarctl() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=($(compgen -W "version about paths ask chat code projects connect models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
+    COMPREPLY=($(compgen -W "version about paths ask chat code projects connect tools models automations mcp join join-token network leave people backup restore completion help" -- "$cur"))
     return
   fi
 
@@ -60,6 +60,15 @@ _toskarctl() {
     projects)
       if [[ ${COMP_CWORD} -eq 2 && "$cur" != -* ]]; then
         COMPREPLY=($(compgen -W "list" -- "$cur"))
+      elif [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "--output" -- "$cur"))
+      fi
+      ;;
+    tools)
+      if [[ ${COMP_CWORD} -eq 2 && "$cur" != -* ]]; then
+        COMPREPLY=($(compgen -W "list show add test remove" -- "$cur"))
+      elif [[ "$cur" == -* && "${COMP_WORDS[2]}" == add ]]; then
+        COMPREPLY=($(compgen -W "--name --env --header" -- "$cur"))
       elif [[ "$cur" == -* ]]; then
         COMPREPLY=($(compgen -W "--output" -- "$cur"))
       fi
