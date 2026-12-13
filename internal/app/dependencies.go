@@ -39,7 +39,7 @@ const settingDependencyTimes = "dependency_times"
 func settingDependencyUpdatesFor(id string) string { return settingDependencyUpdates + ":" + id }
 
 // automaticDependencies are the ones Toskar updates by itself.
-var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true, "kitten": true}
+var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true, "kitten": true, "sdcpp": true}
 
 type dependencyTimes struct {
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
@@ -294,10 +294,13 @@ func (a *App) llamaDependency(ctx context.Context) contracts.Dependency {
 	return d
 }
 
+// imagesDependency is stable-diffusion.cpp. Since #1574 it updates by
+// itself between Toskar releases, through a test picture first.
 func (a *App) imagesDependency() contracts.Dependency {
-	d := contracts.Dependency{ID: "sdcpp", Name: "stable-diffusion.cpp", Updates: "with_toskar", Wanted: imagegen.Release, State: "not_installed"}
+	d := contracts.Dependency{ID: "sdcpp", Name: "stable-diffusion.cpp", Updates: "automatic", Wanted: imagegen.ActiveRelease(), State: "not_installed"}
 	if a.Images != nil && a.Images.InstalledBuild() != "" {
-		d.Installed, d.Version, d.State = true, imagegen.Release, "current"
+		d.Installed, d.Version, d.State = true, imagegen.ActiveRelease(), "current"
+		d.CanUpdate = a.imagesUpdatable()
 	}
 	return d
 }
@@ -370,7 +373,10 @@ func (a *App) UpdateDependency(ctx context.Context, id string) (contracts.Depend
 		}
 		run = a.updateKitten
 	case "sdcpp":
-		return contracts.Dependency{}, ErrDependencyPinned
+		if !a.imagesUpdatable() {
+			return contracts.Dependency{}, ErrDependencyPinned
+		}
+		run = a.updateImages
 	default:
 		return contracts.Dependency{}, ErrDependencyUnknown
 	}

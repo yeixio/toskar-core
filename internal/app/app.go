@@ -313,6 +313,8 @@ type App struct {
 	// videoEngine makes them, and knows how long a clip takes here, for
 	// estimating a longer video before it starts (#790).
 	videoEngine *imagegen.Engine
+	// imageEngine makes pictures; a newer stable-diffusion.cpp renders one with it before it is kept (#1574).
+	imageEngine *imagegen.Engine
 	// media is the picture or clip being made here, which holds memory
 	// and model starts until it ends (#541).
 	media mediaHold
@@ -1208,6 +1210,8 @@ func New(opts Options) (*App, error) {
 		a.Images.Updated = func(archive string) { a.imagesUpdated(context.Background(), archive) }
 	}
 	images := &imagegen.Engine{Setup: a.Images, WorkDir: filepath.Join(cfg.DataDir, "image-jobs"), Room: a.mediaRoom, Logger: logger}
+	a.imageEngine = images
+	a.loadImagesRelease(context.Background())
 	a.registerPortable(&imagegen.GenerateTool{Engine: images, Store: a.Artifacts})
 	a.registerPortable(&imagegen.EditTool{Engine: images, Store: a.Artifacts})
 	a.registerPlaces(cfg)

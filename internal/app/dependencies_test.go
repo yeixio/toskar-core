@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/yeixio/toskar-core/internal/imagegen"
 	"github.com/yeixio/toskar-core/internal/speech"
 	"github.com/yeixio/toskar-core/internal/store"
 	"github.com/yeixio/toskar-core/internal/store/repositories"
@@ -106,7 +107,7 @@ func TestDependencyUpdatesForOneAndSavedTimes(t *testing.T) {
 	if byID["llamacpp"].Updates != "off" || byID["reolink-cli"].Updates != "automatic" {
 		t.Errorf("updates: llama.cpp %q, reolink-cli %q", byID["llamacpp"].Updates, byID["reolink-cli"].Updates)
 	}
-	for id, code := range map[string]string{"sdcpp": "DEPENDENCY_NOT_UPDATABLE", "nope": "DEPENDENCY_UNKNOWN"} {
+	for id, code := range map[string]string{"nope": "DEPENDENCY_UNKNOWN"} {
 		if _, err := a.SetDependencyUpdates(ctx, id, "off"); func() string { c, _ := contracts.ErrorCode(err); return c }() != code {
 			t.Errorf("%s: %v, want %s", id, err, code)
 		}
@@ -181,5 +182,32 @@ func TestKittenVersionKeptAcrossRestarts(t *testing.T) {
 	a.loadKittenVersion(ctx)
 	if speech.KittenVersion() != "99.0.0" {
 		t.Fatalf("the updated version comes back: %s", speech.KittenVersion())
+	}
+}
+
+func TestImagesReleaseKeptAcrossRestarts(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	t.Cleanup(func() { imagegen.SetRelease("", nil) })
+	ctx := context.Background()
+	a := &App{Settings: repositories.NewSettingsRepo(db.SQL)}
+	_ = a.Settings.Set(ctx, settingImagesRelease, `{"name":"master-1-aaaaaaa","archives":[{"Name":"a.zip","Build":"cpu"}]}`)
+	a.loadImagesRelease(ctx)
+	if imagegen.ActiveRelease() != imagegen.Release {
+		t.Fatalf("an older saved release than this Toskar's is ignored: %s", imagegen.ActiveRelease())
+	}
+	_ = a.Settings.Set(ctx, settingImagesRelease, `{"name":"master-99999-aaaaaaa","archives":[{"Name":"a.zip","Build":"cpu"}]}`)
+	a.loadImagesRelease(ctx)
+	if imagegen.ActiveRelease() != "master-99999-aaaaaaa" {
+		t.Fatalf("the updated release comes back: %s", imagegen.ActiveRelease())
+	}
+	if d := a.imagesDependency(); d.Updates != "automatic" || d.Wanted != "master-99999-aaaaaaa" || d.CanUpdate {
+		t.Fatalf("dependency: %+v", d)
+	}
+	if did, err := a.updateImages(ctx); did || err != nil {
+		t.Fatalf("pictures aren't set up: %v %v", did, err)
 	}
 }

@@ -64,6 +64,14 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		now, _ := connectors.ReolinkCLIInstalled()
 		a.noteDependency(ctx, "reolink-cli", true, now != was, nil)
 	}
+	if a.imagesUpdatable() && a.dependencyUpdatesOn(ctx, "sdcpp") && a.depState.begin("sdcpp") {
+		did, err := a.updateImages(ctx)
+		a.depState.end("sdcpp")
+		if err != nil && ctx.Err() == nil && a.Logger != nil {
+			a.Logger.Warn("stable-diffusion.cpp not updated", "error", err)
+		}
+		a.noteDependency(ctx, "sdcpp", true, did, err)
+	}
 	if a.kittenUpdatable() && a.dependencyUpdatesOn(ctx, "kitten") && a.depState.begin("kitten") {
 		did, err := a.updateKitten(ctx)
 		a.depState.end("kitten")
