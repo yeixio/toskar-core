@@ -917,5 +917,8 @@
     "label": "圖表",
     "showTable": "以表格顯示",
     "showChart": "以圖表顯示"
+  },
+  "choices": {
+    "label": "選擇一個回答"
   }
 }

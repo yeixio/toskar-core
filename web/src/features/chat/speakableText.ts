@@ -1,9 +1,11 @@
+import { speakChoices } from './choiceSpec'
+
 /** The most the computer reads aloud at once (the daemon's limit). */
 const MAX_SPEECH = 5000
 
 /** An answer as it should be spoken: without code, links' addresses, or formatting marks. */
 export function speakableText(markdown: string): string {
-  let text = markdown
+  let text = speakChoices(markdown)
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')

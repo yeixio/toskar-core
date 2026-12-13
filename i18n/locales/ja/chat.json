@@ -917,5 +917,8 @@
     "label": "グラフ",
     "showTable": "表で表示",
     "showChart": "グラフで表示"
+  },
+  "choices": {
+    "label": "答えを選んでください"
   }
 }

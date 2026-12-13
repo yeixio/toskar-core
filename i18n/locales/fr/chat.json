@@ -1012,5 +1012,8 @@
     "label": "Graphique",
     "showTable": "Afficher en tableau",
     "showChart": "Afficher en graphique"
+  },
+  "choices": {
+    "label": "Choisissez une réponse"
   }
 }
