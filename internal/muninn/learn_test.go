@@ -106,3 +106,43 @@ func TestMayTeach(t *testing.T) {
 		}
 	}
 }
+
+func TestRecallCheckKeepsWhatPastQuestionsNeed(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	said := []string{"My team ships the billing service and the invoices app."}
+	first, _ := s.Learn(ctx, "", "c1", said, []Proposal{{Action: "add", Content: "The user's team ships the billing service and the invoices app.", Because: "My team ships the billing service and the invoices app"}})
+	if first[0].Status != StatusKept {
+		t.Fatalf("kept: %+v", first)
+	}
+	past := []string{"Why did the invoices app fail last night?", "Draft release notes for billing"}
+	// An edit that drops the invoices app would answer the first question worse.
+	narrower, _ := s.LearnChecked(ctx, "", "c2", []string{"My team ships the billing service."}, past,
+		[]Proposal{{Action: "edit", ID: first[0].MemoryID, Content: "The user's team ships the billing service.", Because: "My team ships the billing service"}})
+	if narrower[0].Status != StatusRejected || narrower[0].Reason != "past questions would be answered worse" {
+		t.Fatalf("an edit that forgets what past questions needed is left out: %+v", narrower)
+	}
+	// Saying what changed lets it go.
+	moved, _ := s.LearnChecked(ctx, "", "c3", []string{"The invoices app moved to another team; my team ships the billing service."}, past,
+		[]Proposal{{Action: "edit", ID: first[0].MemoryID, Content: "The user's team ships the billing service.", Because: "The invoices app moved to another team"}})
+	if moved[0].Status != StatusKept {
+		t.Fatalf("a change the person named is kept: %+v", moved)
+	}
+	// A new memory that answers no past question does no harm.
+	added, _ := s.LearnChecked(ctx, "", "c4", []string{"I prefer short answers with bullet points."}, past,
+		[]Proposal{{Action: "add", Content: "The user prefers short answers with bullet points.", Because: "I prefer short answers with bullet points"}})
+	if added[0].Status != StatusKept {
+		t.Fatalf("an unrelated add is kept: %+v", added)
+	}
+}
+
+func TestRecallScoreCountsWhatTheTopMemoriesHold(t *testing.T) {
+	q := []map[string]bool{stems("billing invoices outage")}
+	one := []Memory{{Content: "billing"}, {Content: "invoices"}}
+	if got := recallScore(q, one, nil); got < 0.66 || got > 0.67 {
+		t.Fatalf("two of three words: %v", got)
+	}
+	if got := recallScore(q, one, stems("outage")); got != 1 {
+		t.Fatalf("skipped words don't count: %v", got)
+	}
+}

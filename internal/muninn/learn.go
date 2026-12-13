@@ -197,13 +197,20 @@ func overlap(a, b string) float64 {
 // applies the ones that pass, and logs every one. projectID is where a new
 // memory goes, as in AddIn.
 func (s *Store) Learn(ctx context.Context, projectID, conversationID string, said []string, proposals []Proposal) ([]Change, error) {
+	return s.LearnChecked(ctx, projectID, conversationID, said, nil, proposals)
+}
+
+// LearnChecked is Learn with the recall check: past are the person's recent
+// questions from other chats, and a change that makes memory answer them
+// worse is rejected (#1589).
+func (s *Store) LearnChecked(ctx context.Context, projectID, conversationID string, said, past []string, proposals []Proposal) ([]Change, error) {
 	heard := strings.Join(said, "\n")
 	var out []Change
 	for i, p := range proposals {
 		if i >= MaxProposals {
 			break
 		}
-		c := s.check(ctx, projectID, heard, p)
+		c := s.check(ctx, projectID, heard, past, p)
 		c.ID, c.ConversationID, c.ProjectID, c.CreatedAt = uuid.NewString(), conversationID, projectID, s.now().UTC()
 		if c.Status == StatusKept {
 			if err := s.apply(ctx, &c); err != nil {
@@ -219,7 +226,7 @@ func (s *Store) Learn(ctx context.Context, projectID, conversationID string, sai
 }
 
 // check decides one proposal. It doesn't change anything.
-func (s *Store) check(ctx context.Context, projectID, heard string, p Proposal) Change {
+func (s *Store) check(ctx context.Context, projectID, heard string, past []string, p Proposal) Change {
 	c := Change{Action: strings.ToLower(strings.TrimSpace(p.Action)), MemoryID: p.ID, Evidence: strings.TrimSpace(p.Because), Status: StatusRejected}
 	reject := func(reason string) Change { c.Reason = reason; return c }
 	if c.Action != ActionAdd && c.Action != ActionEdit && c.Action != ActionRetire {
@@ -281,6 +288,13 @@ func (s *Store) check(ctx context.Context, projectID, heard string, p Proposal) 
 		if best >= 0 && bestScore >= 0.5 {
 			target = &all[best]
 			c.Action, c.MemoryID = ActionEdit, target.ID
+		} else if same := s.sameInMeaning(ctx, c.After, projectID, all); same != nil {
+			// The same memory in other words, or in another language.
+			if same.SourceType != SourceLearned {
+				return reject("means the same as a memory the person saved, so it is left to them")
+			}
+			target = same
+			c.Action, c.MemoryID = ActionEdit, same.ID
 		}
 	}
 	if target != nil {
@@ -291,6 +305,9 @@ func (s *Store) check(ctx context.Context, projectID, heard string, p Proposal) 
 		if c.Category == "" {
 			c.Category = target.Category
 		}
+	}
+	if !recallHolds(c, all, projectID, past) {
+		return reject("past questions would be answered worse")
 	}
 	c.Status = StatusKept
 	return c
