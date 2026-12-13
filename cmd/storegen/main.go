@@ -53,7 +53,11 @@ func main() {
 		if err != nil {
 			break
 		}
-		store.Categories[id], err = categoryListing(ctx, hf, searches)
+		list := hf.Listing
+		if id == "embeddings" {
+			list = hf.EmbeddingListing
+		}
+		store.Categories[id], err = categoryListing(ctx, list, searches)
 	}
 	if err == nil {
 		store.New, err = hf.Releases(ctx, hfclient.ReleaseAuthors, time.Now().Add(-newFor), shelf)
@@ -93,15 +97,18 @@ var categorySearches = map[string][]string{
 	"tools":        {"tool", "function", "hermes"},
 	"long_context": {"128k", "256k", "1m"},
 	"languages":    {"multilingual", "translate", "aya"},
+	// Embedding models are their own Hugging Face task: the most liked of
+	// it, then the usual families.
+	"embeddings": {"", "embed", "bge"},
 }
 
 // categoryListing merges a category's searches, most liked first, each
 // model once.
-func categoryListing(ctx context.Context, hf *hfclient.Client, searches []string) ([]contracts.StoreModel, error) {
+func categoryListing(ctx context.Context, listing func(ctx context.Context, sort, search string, limit int) ([]contracts.StoreModel, error), searches []string) ([]contracts.StoreModel, error) {
 	var out []contracts.StoreModel
 	seen := map[string]bool{}
 	for _, q := range searches {
-		list, err := hf.Listing(ctx, "likes", q, shelf)
+		list, err := listing(ctx, "likes", q, shelf)
 		if err != nil {
 			return nil, err
 		}

@@ -481,6 +481,10 @@
       "languages": {
         "title": "多语言",
         "hint": "面向英语以外语言和翻译的模型。"
+      },
+      "embeddings": {
+        "title": "搜索你的文档",
+        "hint": "知识和记忆用来按含义查找内容的嵌入模型。体积小，可与主模型一起运行。"
       }
     },
     "purpose": {
@@ -527,7 +531,8 @@
       "reasoning": "推理",
       "tools": "工具调用",
       "long_context": "长文档",
-      "languages": "语言"
+      "languages": "语言",
+      "embeddings": "用于搜索的嵌入模型"
     }
   },
   "results": {

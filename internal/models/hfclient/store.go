@@ -45,7 +45,21 @@ type storeRepo struct {
 // Listing is GGUF models Toskar can run, by a Hugging Face sort: trendingScore,
 // likes, or createdAt. search narrows it.
 func (c *Client) Listing(ctx context.Context, sort, search string, limit int) ([]contracts.StoreModel, error) {
-	key := sort + "|" + strings.ToLower(search) + "|" + fmt.Sprint(limit)
+	return c.listing(ctx, storePipelines, "", sort, search, limit)
+}
+
+// EmbeddingListing is Listing of embedding models, the ones Knowledge and
+// memory search use, each tagged "embedding" (#1580).
+func (c *Client) EmbeddingListing(ctx context.Context, sort, search string, limit int) ([]contracts.StoreModel, error) {
+	return c.listing(ctx, embeddingPipelines, "embedding", sort, search, limit)
+}
+
+// embeddingPipelines are the Hugging Face tasks an embedding model is
+// listed under.
+var embeddingPipelines = []string{"feature-extraction", "sentence-similarity"}
+
+func (c *Client) listing(ctx context.Context, pipelines []string, tag, sort, search string, limit int) ([]contracts.StoreModel, error) {
+	key := strings.Join(pipelines, ",") + "|" + sort + "|" + strings.ToLower(search) + "|" + fmt.Sprint(limit)
 	if c.StoreCache == nil {
 		c.StoreCache = cache.New[[]contracts.StoreModel](StoreCachePolicy)
 	}
@@ -57,7 +71,7 @@ func (c *Client) Listing(ctx context.Context, sort, search string, limit int) ([
 	// every shelf. Both lists are read and merged by the same sort.
 	var raw []storeRepo
 	seen := map[string]bool{}
-	for _, pipeline := range storePipelines {
+	for _, pipeline := range pipelines {
 		list, err := c.listRepos(ctx, pipeline, sort, search, limit*4)
 		if err != nil {
 			return nil, err
@@ -73,6 +87,9 @@ func (c *Client) Listing(ctx context.Context, sort, search string, limit int) ([
 	var out []contracts.StoreModel
 	for _, r := range raw {
 		if m, ok := storeModel(r); ok {
+			if tag != "" {
+				m.Tags = []string{tag}
+			}
 			out = append(out, m)
 		}
 		if len(out) == limit {
@@ -266,7 +283,7 @@ type DailyStore struct {
 	Code        []contracts.StoreModel `json:"code"`
 	New         []contracts.StoreModel `json:"new"`
 	// Categories are the most liked models for what each is good at, by
-	// category id: reasoning, tools, long_context, languages (#1580).
+	// category id: reasoning, tools, long_context, languages, embeddings (#1580).
 	Categories map[string][]contracts.StoreModel `json:"categories,omitempty"`
 }
 

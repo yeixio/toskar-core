@@ -73,6 +73,9 @@ var StoreCategories = []StoreCategory{
 	{ID: "tools", Tag: "tools", Names: regexp.MustCompile(`(?i)tool|function|agent|hermes|xlam|toolace`)},
 	{ID: "long_context", Tag: "long_context", Names: regexp.MustCompile(`(?i)\b(128k|200k|256k|512k|1m|long)\b|[-_](128k|256k|1m)`)},
 	{ID: "languages", Tag: "multilingual", Names: regexp.MustCompile(`(?i)multilingual|translat|\baya\b|seallm|sailor|euro|swallow|llama-3-elyza|jais|sea-lion`)},
+	// Embedding models don't chat: Knowledge and memory search use them,
+	// and they stay off every other shelf.
+	{ID: "embeddings", Tag: "embedding", Names: regexp.MustCompile(`(?i)embed`)},
 }
 
 // StoreShelves arranges the store's front page: Hugging Face's rankings for
@@ -130,6 +133,8 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 	for _, c := range StoreCategories {
 		everything = append(everything, categories[c.ID]...)
 	}
+	// Only the embeddings shelf lists embedding models.
+	everything = filterStore(everything, func(m contracts.StoreModel) bool { return !slices.Contains(m.Tags, "embedding") })
 
 	testedList := testedModels(catalog, installed, hw, opts)
 	// Measured to finish tasks first, then Hugging Face's ranking, then the
@@ -267,7 +272,7 @@ func wholeModel(m contracts.StoreModel) bool {
 	if m.SizeBytes == 0 {
 		return true
 	}
-	if m.SizeBytes < leastModelBytes {
+	if m.SizeBytes < leastModelBytes && !slices.Contains(m.Tags, "embedding") {
 		return false
 	}
 	params := m.Parameters

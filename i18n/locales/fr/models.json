@@ -497,6 +497,10 @@
       "languages": {
         "title": "Plusieurs langues",
         "hint": "Des modèles conçus pour d’autres langues que l’anglais, et pour traduire."
+      },
+      "embeddings": {
+        "title": "Chercher dans vos documents",
+        "hint": "Modèles d'embeddings que Connaissances et Mémoire utilisent pour trouver des choses par leur sens. Petits, ils tournent à côté de votre modèle principal."
       }
     },
     "purpose": {
@@ -543,7 +547,8 @@
       "reasoning": "Raisonnement",
       "tools": "Outils",
       "long_context": "Longs documents",
-      "languages": "Langues"
+      "languages": "Langues",
+      "embeddings": "Embeddings pour la recherche"
     }
   },
   "results": {

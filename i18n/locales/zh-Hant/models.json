@@ -481,6 +481,10 @@
       "languages": {
         "title": "多語言",
         "hint": "針對英語以外語言和翻譯的模型。"
+      },
+      "embeddings": {
+        "title": "搜尋你的文件",
+        "hint": "知識和記憶用來依含義尋找內容的嵌入模型。體積小，可與主模型一起執行。"
       }
     },
     "purpose": {
@@ -527,7 +531,8 @@
       "reasoning": "推理",
       "tools": "工具使用",
       "long_context": "長文件",
-      "languages": "語言"
+      "languages": "語言",
+      "embeddings": "用於搜尋的嵌入模型"
     }
   },
   "results": {

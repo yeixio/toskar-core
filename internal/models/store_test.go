@@ -242,3 +242,28 @@ func TestStoreCategoryShelves(t *testing.T) {
 		}
 	}
 }
+
+func TestStoreEmbeddingsShelf(t *testing.T) {
+	hw := contracts.HardwareInventory{Memory: contracts.MemoryInfo{TotalBytes: 16_000_000_000, AvailableBytes: 12_000_000_000}}
+	now := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	listings := StoreListings{
+		Trending: []contracts.StoreModel{storeItem("org/Chat-7B", 2_000_000_000, 300, 100*24*time.Hour, "general")},
+		Categories: map[string][]contracts.StoreModel{
+			"embeddings": {storeItem("org/nomic-embed-text-v2", 140_000_000, 80, 100*24*time.Hour, "embedding")},
+		},
+	}
+	shelves := StoreShelves(listings, nil, nil, "", hw, FitOptions{}, now)
+	if got := shelfOf(shelves, "embeddings"); len(got) != 1 || got[0] != "org/nomic-embed-text-v2" {
+		t.Errorf("embeddings %v", got)
+	}
+	for _, s := range shelves {
+		if s.ID == "embeddings" {
+			continue
+		}
+		for _, m := range s.Models {
+			if m.ID == "org/nomic-embed-text-v2" {
+				t.Errorf("embedding model on the %s shelf", s.ID)
+			}
+		}
+	}
+}

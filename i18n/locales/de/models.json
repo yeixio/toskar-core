@@ -489,6 +489,10 @@
       "languages": {
         "title": "Viele Sprachen",
         "hint": "Modelle für Sprachen außer Englisch und für Übersetzungen."
+      },
+      "embeddings": {
+        "title": "Dokumente durchsuchen",
+        "hint": "Embedding-Modelle, mit denen Wissen und Erinnerungen Dinge nach Bedeutung finden. Klein, und sie laufen neben deinem Hauptmodell."
       }
     },
     "purpose": {
@@ -535,7 +539,8 @@
       "reasoning": "Nachdenken",
       "tools": "Werkzeuge",
       "long_context": "Lange Dokumente",
-      "languages": "Sprachen"
+      "languages": "Sprachen",
+      "embeddings": "Embeddings für die Suche"
     }
   },
   "results": {

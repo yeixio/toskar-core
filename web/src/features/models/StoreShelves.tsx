@@ -11,7 +11,7 @@ import { ImageSetupCard, VideoSetupCard } from '@/features/tools/ImageSetup'
 import { allowsBusiness, fitLabelText, fitTone } from './modelPresentation'
 
 /** Categories to browse by (#593): what a model does. Picture and clip models are set up here too. */
-const CATEGORIES = ['all', 'chat_coding', 'vision', 'reasoning', 'tools', 'long_context', 'languages', 'creative'] as const
+const CATEGORIES = ['all', 'chat_coding', 'vision', 'reasoning', 'tools', 'long_context', 'languages', 'embeddings', 'creative'] as const
 type Category = (typeof CATEGORIES)[number]
 
 /** The tag the store puts on a category's models (#1580). */
@@ -21,11 +21,14 @@ const CATEGORY_TAGS: Partial<Record<Category, string>> = {
   tools: 'tools',
   long_context: 'long_context',
   languages: 'multilingual',
+  embeddings: 'embedding',
 }
 
-/** Whether a store listing is in a category: every listing chats, and the others go by the tag the store gave it. */
+/** Whether a store listing is in a category: every listing but an embedding model chats, and the others go by the tag the store gave it. */
 function inCategory(m: StoreModel, category: Category): boolean {
-  if (category === 'all' || category === 'chat_coding') return true
+  if (category === 'all') return true
+  // Embedding models don't chat.
+  if (category === 'chat_coding') return !(m.tags ?? []).includes('embedding')
   const tag = CATEGORY_TAGS[category]
   return tag ? (m.tags ?? []).includes(tag) : false
 }
@@ -43,6 +46,7 @@ const SHELF_ORDER = [
   'tools',
   'long_context',
   'languages',
+  'embeddings',
   'uncensored',
   'small',
   'tested',
