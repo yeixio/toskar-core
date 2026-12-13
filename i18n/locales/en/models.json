@@ -473,6 +473,22 @@
       "search": {
         "title": "From Hugging Face",
         "hint": "Uploads that match your search, each once."
+      },
+      "reasoning": {
+        "title": "Thinks things through",
+        "hint": "Models that reason step by step before they answer: math, logic, planning."
+      },
+      "tools": {
+        "title": "Uses tools well",
+        "hint": "Models trained to call tools and functions, for agents and automations."
+      },
+      "long_context": {
+        "title": "Reads long documents",
+        "hint": "Models that take very long inputs, such as whole books or codebases."
+      },
+      "languages": {
+        "title": "Many languages",
+        "hint": "Models made for languages beyond English, and for translation."
       }
     },
     "purpose": {
@@ -515,7 +531,11 @@
       "chat_coding": "Chat and coding",
       "vision": "Sees pictures",
       "creative": "Pictures and clips",
-      "hint": "Picture and clip models make and change images and short videos on this computer."
+      "hint": "Picture and clip models make and change images and short videos on this computer.",
+      "reasoning": "Reasoning",
+      "tools": "Tool use",
+      "long_context": "Long documents",
+      "languages": "Languages"
     }
   },
   "results": {

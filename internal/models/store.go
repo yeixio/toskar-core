@@ -53,6 +53,26 @@ type StoreListings struct {
 	// New are known makers' and quantizers' recent uploads, most noticed
 	// first, from the daily store (#1529).
 	New []contracts.StoreModel
+	// Categories are the daily store's top models for what a model is
+	// good at, by StoreCategories id (#1580).
+	Categories map[string][]contracts.StoreModel
+}
+
+// StoreCategory is a shelf of models good at one thing (#1580). Its models
+// carry Tag, so the store page can browse by it.
+type StoreCategory struct {
+	ID, Tag string
+	// Names are what Hugging Face's names say for it, for models the
+	// daily store didn't list in it.
+	Names *regexp.Regexp
+}
+
+// StoreCategories are the store's category shelves, in the order they show.
+var StoreCategories = []StoreCategory{
+	{ID: "reasoning", Tag: "reasoning", Names: regexp.MustCompile(`(?i)reason|thinking|\bqwq\b|[-_]r1\b|magistral|phi-4-mini-flash`)},
+	{ID: "tools", Tag: "tools", Names: regexp.MustCompile(`(?i)tool|function|agent|hermes|xlam|toolace`)},
+	{ID: "long_context", Tag: "long_context", Names: regexp.MustCompile(`(?i)\b(128k|200k|256k|512k|1m|long)\b|[-_](128k|256k|1m)`)},
+	{ID: "languages", Tag: "multilingual", Names: regexp.MustCompile(`(?i)multilingual|translat|\baya\b|seallm|sailor|euro|swallow|llama-3-elyza|jais|sea-lion`)},
 }
 
 // StoreShelves arranges the store's front page: Hugging Face's rankings for
@@ -82,6 +102,7 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 				continue
 			}
 			m.Installed = installed[m.ID] || installed[m.CatalogID]
+			m.Tags = categoryTags(m)
 			storeLicense(&m, byID[m.CatalogID])
 			// No size means no saying it fits, and usually a model in parts
 			// that install from a link can't fetch.
@@ -95,7 +116,20 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 		return out
 	}
 	trending, liked, code, releases := prepare(listings.Trending), prepare(listings.Liked), prepare(listings.Code), prepare(listings.New)
+	categories := map[string][]contracts.StoreModel{}
+	for _, c := range StoreCategories {
+		listed := slices.Clone(listings.Categories[c.ID])
+		for i := range listed {
+			if !slices.Contains(listed[i].Tags, c.Tag) {
+				listed[i].Tags = append(slices.Clone(listed[i].Tags), c.Tag)
+			}
+		}
+		categories[c.ID] = prepare(listed)
+	}
 	everything := slices.Concat(trending, liked, code, releases)
+	for _, c := range StoreCategories {
+		everything = append(everything, categories[c.ID]...)
+	}
 
 	testedList := testedModels(catalog, installed, hw, opts)
 	// Measured to finish tasks first, then Hugging Face's ranking, then the
@@ -128,6 +162,17 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 	slices.SortStableFunc(sees, byLikes)
 	unsafe := filterStore(everything, func(m contracts.StoreModel) bool { return slices.Contains(m.Tags, "uncensored") })
 	slices.SortStableFunc(unsafe, byLikes)
+	// Each category: the daily store's top picks for it, then any other
+	// model whose name says it, most liked first (#1580).
+	categoryShelves := make([]contracts.StoreShelf, 0, len(StoreCategories))
+	for _, c := range StoreCategories {
+		named := filterStore(everything, func(m contracts.StoreModel) bool {
+			return slices.Contains(m.Tags, c.Tag) && !slices.Contains(m.Tags, "uncensored")
+		})
+		slices.SortStableFunc(named, byLikes)
+		listed := filterStore(categories[c.ID], func(m contracts.StoreModel) bool { return !slices.Contains(m.Tags, "uncensored") })
+		categoryShelves = append(categoryShelves, contracts.StoreShelf{ID: c.ID, Models: slices.Concat(listed, named)})
+	}
 	small := filterStore(everything, func(m contracts.StoreModel) bool { return m.SizeBytes > 0 && m.SizeBytes <= smallSize })
 	slices.SortStableFunc(small, byLikes)
 
@@ -144,10 +189,13 @@ func StoreShelves(listings StoreListings, catalog []CatalogEntry, installed map[
 		{ID: "everyday", Models: everyday},
 		{ID: "code", Models: slices.Concat(finishes, rankedCode, testedCode)},
 		{ID: "sees", Models: sees},
-		{ID: "uncensored", Models: unsafe},
-		{ID: "small", Models: small},
-		{ID: "tested", Models: testedList},
 	}
+	shelves = append(shelves, categoryShelves...)
+	shelves = append(shelves,
+		contracts.StoreShelf{ID: "uncensored", Models: unsafe},
+		contracts.StoreShelf{ID: "small", Models: small},
+		contracts.StoreShelf{ID: "tested", Models: testedList},
+	)
 	out := shelves[:0]
 	for _, s := range shelves {
 		s.Models = firstOfEach(s.Models)
@@ -180,6 +228,18 @@ func storePicks(tested, trending []contracts.StoreModel, bestOverall string) []c
 		}
 	}
 	return picks
+}
+
+// categoryTags are a model's tags with each category its name says added.
+func categoryTags(m contracts.StoreModel) []string {
+	tags := m.Tags
+	name := m.RepoID + " " + m.DisplayName
+	for _, c := range StoreCategories {
+		if !slices.Contains(tags, c.Tag) && c.Names.MatchString(name) {
+			tags = append(slices.Clone(tags), c.Tag)
+		}
+	}
+	return tags
 }
 
 func byLikes(a, b contracts.StoreModel) int { return b.Likes - a.Likes }

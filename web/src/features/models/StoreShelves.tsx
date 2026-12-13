@@ -11,18 +11,42 @@ import { ImageSetupCard, VideoSetupCard } from '@/features/tools/ImageSetup'
 import { allowsBusiness, fitLabelText, fitTone } from './modelPresentation'
 
 /** Categories to browse by (#593): what a model does. Picture and clip models are set up here too. */
-const CATEGORIES = ['all', 'chat_coding', 'vision', 'creative'] as const
+const CATEGORIES = ['all', 'chat_coding', 'vision', 'reasoning', 'tools', 'long_context', 'languages', 'creative'] as const
 type Category = (typeof CATEGORIES)[number]
 
-/** Whether a store listing is in a category: every listing chats, and one that reads pictures sees them too. */
+/** The tag the store puts on a category's models (#1580). */
+const CATEGORY_TAGS: Partial<Record<Category, string>> = {
+  vision: 'vision',
+  reasoning: 'reasoning',
+  tools: 'tools',
+  long_context: 'long_context',
+  languages: 'multilingual',
+}
+
+/** Whether a store listing is in a category: every listing chats, and the others go by the tag the store gave it. */
 function inCategory(m: StoreModel, category: Category): boolean {
   if (category === 'all' || category === 'chat_coding') return true
-  if (category === 'vision') return (m.tags ?? []).includes('vision')
-  return false
+  const tag = CATEGORY_TAGS[category]
+  return tag ? (m.tags ?? []).includes(tag) : false
 }
 
 /** Shelves in the order they're shown; one this build doesn't know is left out. */
-const SHELF_ORDER = ['picks', 'popular', 'top_rated', 'new', 'everyday', 'code', 'sees', 'uncensored', 'small', 'tested']
+const SHELF_ORDER = [
+  'picks',
+  'popular',
+  'top_rated',
+  'new',
+  'everyday',
+  'code',
+  'sees',
+  'reasoning',
+  'tools',
+  'long_context',
+  'languages',
+  'uncensored',
+  'small',
+  'tested',
+]
 
 function compact(value: number): string {
   return formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })

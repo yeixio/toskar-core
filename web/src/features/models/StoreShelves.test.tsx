@@ -179,4 +179,20 @@ describe('StoreShelves', () => {
     expect(screen.getByText('Clip setup')).toBeInTheDocument()
     expect(screen.queryByText('Sees 4B')).not.toBeInTheDocument()
   })
+
+  it('shows category shelves and browses by them (#1580)', async () => {
+    const thinker = { ...fromHF, id: 'think-q4', display_name: 'Think 8B', tags: ['reasoning'] }
+    vi.mocked(api.getModelStore).mockResolvedValue({
+      live: true,
+      shelves: [
+        { id: 'popular', models: [fromHF, thinker] },
+        { id: 'reasoning', models: [thinker] },
+      ],
+    } as unknown as ModelStore)
+    show()
+    expect(await screen.findByRole('heading', { name: 'Thinks things through' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Reasoning' }))
+    expect(screen.queryByText('Cool 7B')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Think 8B').length).toBeGreaterThan(0)
+  })
 })

@@ -265,6 +265,9 @@ type DailyStore struct {
 	Liked       []contracts.StoreModel `json:"liked"`
 	Code        []contracts.StoreModel `json:"code"`
 	New         []contracts.StoreModel `json:"new"`
+	// Categories are the most liked models for what each is good at, by
+	// category id: reasoning, tools, long_context, languages (#1580).
+	Categories map[string][]contracts.StoreModel `json:"categories,omitempty"`
 }
 
 // DefaultDailyStoreURL is where the daily job publishes it.

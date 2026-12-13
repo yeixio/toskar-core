@@ -481,6 +481,22 @@
       "search": {
         "title": "Do Hugging Face",
         "hint": "Envios que correspondem à sua busca, cada um uma vez."
+      },
+      "reasoning": {
+        "title": "Pensa antes de responder",
+        "hint": "Modelos que raciocinam passo a passo antes de responder: matemática, lógica, planejamento."
+      },
+      "tools": {
+        "title": "Usa bem ferramentas",
+        "hint": "Modelos treinados para chamar ferramentas e funções, para agentes e automações."
+      },
+      "long_context": {
+        "title": "Lê documentos longos",
+        "hint": "Modelos que aceitam entradas muito longas, como livros ou bases de código inteiras."
+      },
+      "languages": {
+        "title": "Vários idiomas",
+        "hint": "Modelos feitos para idiomas além do inglês e para tradução."
       }
     },
     "purpose": {
@@ -523,7 +539,11 @@
       "chat_coding": "Chat e programação",
       "vision": "Vê imagens",
       "creative": "Imagens e clipes",
-      "hint": "Os modelos de imagens e clipes criam e editam imagens e vídeos curtos neste computador."
+      "hint": "Os modelos de imagens e clipes criam e editam imagens e vídeos curtos neste computador.",
+      "reasoning": "Raciocínio",
+      "tools": "Ferramentas",
+      "long_context": "Documentos longos",
+      "languages": "Idiomas"
     }
   },
   "results": {
