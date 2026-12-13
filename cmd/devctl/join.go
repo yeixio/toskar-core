@@ -101,20 +101,24 @@ func (e *apiError) Error() string { return e.Message }
 // request is daemonClient.call keeping the error code, and saying plainly
 // when the daemon isn't running.
 func (c daemonClient) request(method, path string, body, dest any) error {
-	var payload io.Reader
-	if body != nil {
-		raw, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		payload = bytes.NewReader(raw)
+	if body == nil {
+		return c.send(method, path, nil, "", dest)
 	}
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return err
+	}
+	return c.send(method, path, bytes.NewReader(raw), "application/json", dest)
+}
+
+// send is request with the body as it is, such as a file to upload.
+func (c daemonClient) send(method, path string, payload io.Reader, contentType string, dest any) error {
 	req, err := http.NewRequest(method, c.base+"/api/v1"+path, payload)
 	if err != nil {
 		return err
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	if c.key != "" {
 		req.Header.Set("Authorization", "Bearer "+c.key)

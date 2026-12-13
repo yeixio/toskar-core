@@ -389,7 +389,9 @@
     "inMessages": "In messages",
     "exportMarkdown": "Export as Markdown",
     "exportJSON": "Export as JSON",
-    "exportYou": "You"
+    "exportYou": "You",
+    "imported": "Imported",
+    "importedFrom": "Imported from {{source}}"
   },
   "errors": {
     "tryAgain": "Try again",

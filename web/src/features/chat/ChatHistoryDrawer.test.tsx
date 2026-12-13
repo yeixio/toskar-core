@@ -12,12 +12,12 @@ const chats: Conversation[] = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map((title,
   updated_at: now,
 }))
 
-function drawer(onDeleteMany = vi.fn(), onSelect = vi.fn()) {
+function drawer(onDeleteMany = vi.fn(), onSelect = vi.fn(), conversations = chats) {
   render(
     <ChatHistoryDrawer
       open
       mode="pinned"
-      conversations={chats}
+      conversations={conversations}
       pinnedIds={[]}
       selectedId="c1"
       onClose={vi.fn()}
@@ -163,5 +163,13 @@ describe('ChatHistoryDrawer projects (#1136)', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tile' } })
     expect(screen.queryByText('Projects')).toBeNull()
     expect(screen.getByTitle('Tile colors')).toBeInTheDocument()
+  })
+})
+
+describe('ChatHistoryDrawer imported chats (#1578)', () => {
+  it('marks a chat brought in from another assistant', () => {
+    drawer(vi.fn(), vi.fn(), [{ ...chats[0], imported_from: 'chatgpt' }, chats[1]])
+    expect(screen.getAllByText('Imported')).toHaveLength(1)
+    expect(screen.getByTitle('Imported from ChatGPT')).toBeInTheDocument()
   })
 })

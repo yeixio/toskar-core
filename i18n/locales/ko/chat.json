@@ -376,7 +376,9 @@
     "inMessages": "메시지에서",
     "exportMarkdown": "Markdown으로 내보내기",
     "exportJSON": "JSON으로 내보내기",
-    "exportYou": "나"
+    "exportYou": "나",
+    "imported": "가져옴",
+    "importedFrom": "{{source}}에서 가져옴"
   },
   "errors": {
     "tryAgain": "다시 시도",

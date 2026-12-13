@@ -402,7 +402,9 @@
     "inMessages": "Nei messaggi",
     "exportMarkdown": "Esporta come Markdown",
     "exportJSON": "Esporta come JSON",
-    "exportYou": "Tu"
+    "exportYou": "Tu",
+    "imported": "Importata",
+    "importedFrom": "Importata da {{source}}"
   },
   "errors": {
     "tryAgain": "Riprova",
