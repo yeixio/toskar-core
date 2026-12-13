@@ -139,7 +139,8 @@
       "automations": "Automazioni",
       "changing_tools": "Strumenti che modificano",
       "choose_model": "Scegliere il modello",
-      "remote_access": "Fuori casa"
+      "remote_access": "Fuori casa",
+      "share_chats": "Condividere chat"
     },
     "hints": {
       "files": "Allegare documenti, fogli di calcolo, PDF e codice",
@@ -153,7 +154,8 @@
       "automations": "Creare automazioni",
       "changing_tools": "Comandi, scrittura di file e azioni MCP e plugin",
       "choose_model": "Scegliere il modello a mano; altrimenti Auto",
-      "remote_access": "Usare i dispositivi associati fuori casa"
+      "remote_access": "Usare i dispositivi associati fuori casa",
+      "share_chats": "Condividere una chat come pagina di sola lettura sulla rete di casa"
     }
   }
 }

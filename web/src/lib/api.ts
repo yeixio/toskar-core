@@ -144,6 +144,8 @@ import type {
   MemoryChange,
   MemorySuggestions,
   ChatMatch,
+  ChatShare,
+  SharedChat,
   BackupStatus,
   BackupInput,
   RestoreInput,
@@ -1291,6 +1293,10 @@ export const api = {
       keepalive: opts?.keepalive,
     }),
 
+  getChatShare: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`),
+  shareChat: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`, { method: 'POST' }),
+  stopSharingChat: (id: string) => request<null>(`/api/v1/conversations/${id}/share`, { method: 'DELETE' }),
+  getSharedChat: (token: string) => request<SharedChat>(`/api/v1/shared/${encodeURIComponent(token)}`),
   searchConversations: (q: string) => request<ChatMatch[]>(`/api/v1/conversations/search?q=${encodeURIComponent(q)}`),
 
   getMessages: (conversationId: string) =>

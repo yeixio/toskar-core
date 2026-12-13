@@ -1528,6 +1528,7 @@ export type Capability =
   | 'changing_tools'
   | 'choose_model'
   | 'remote_access'
+  | 'share_chats'
 
 /** Capability to allowed; a missing one is allowed. */
 export type Capabilities = Partial<Record<Capability, boolean>>
@@ -2772,7 +2773,7 @@ export interface PersonalStyle {
   location?: string
 }
 
-export type EgressKind = 'web_search' | 'web_page' | 'places' | 'paired_computer' | 'external_server' | 'connector' | 'notification' | 'community_ratings' | 'update_check' | 'news' | 'problem_report' | 'link_check' | 'comfyui' | 'download' | 'models' | 'quality_results' | 'relay' | 'terminal'
+export type EgressKind = 'web_search' | 'web_page' | 'places' | 'paired_computer' | 'external_server' | 'connector' | 'notification' | 'community_ratings' | 'update_check' | 'news' | 'problem_report' | 'link_check' | 'comfyui' | 'download' | 'models' | 'quality_results' | 'relay' | 'terminal' | 'shared_chat'
 
 /** The OpenAI-compatible server whose models can be chosen for a chat (#111). */
 /** A node field a ComfyUI workflow takes from the chat (#958). */
@@ -3549,6 +3550,23 @@ export interface BackupInput {
   schedule: BackupSchedule
   keep: number
   passphrase?: string
+}
+
+/** A chat's read-only page on the network (#1585, contract 1.153); no token when it isn't shared. */
+export interface ChatShare {
+  token?: string
+  path?: string
+  created_at?: string
+  /** The link others on the network open. */
+  url?: string
+  /** False while this computer answers only itself. */
+  reachable: boolean
+}
+
+/** What a share link shows (#1585). */
+export interface SharedChat {
+  title: string
+  messages: { role: 'user' | 'assistant'; content: string; created_at: string }[]
 }
 
 export interface ChatMatch {

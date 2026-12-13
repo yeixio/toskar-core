@@ -138,7 +138,8 @@
       "automations": "자동화",
       "changing_tools": "무언가를 바꾸는 도구",
       "choose_model": "모델 선택",
-      "remote_access": "외부에서"
+      "remote_access": "외부에서",
+      "share_chats": "채팅 공유"
     },
     "hints": {
       "files": "문서, 스프레드시트, PDF, 코드 첨부",
@@ -152,7 +153,8 @@
       "automations": "자동화 만들기",
       "changing_tools": "명령, 파일 쓰기, MCP와 플러그인 작업",
       "choose_model": "모델 직접 선택 (아니면 Auto)",
-      "remote_access": "외부에서 페어링한 기기 사용"
+      "remote_access": "외부에서 페어링한 기기 사용",
+      "share_chats": "채팅을 홈 네트워크에서 읽기 전용 페이지로 공유"
     }
   }
 }

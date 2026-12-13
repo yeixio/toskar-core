@@ -56,6 +56,7 @@ import { AutomationDraftCard, AutomationRunNote } from './AutomationDraftCard'
 import { ChatErrorCard } from './ChatErrorCard'
 import { ChatMarkdown } from './ChatMarkdown'
 import { ContextUsageButton } from './ContextUsageButton'
+import { ShareChatDialog } from './ShareChatDialog'
 import { SummaryDialog } from './SummaryDialog'
 import { contextWindow, parseContextUsage, type ContextUsage } from './contextUsage'
 import { displayChatText } from './displayChatText'
@@ -355,6 +356,7 @@ export function ChatPage() {
   // moved into one, and New project from the history.
   const [draftProjectId, setDraftProjectId] = useState<string | null>(null)
   const [movingChat, setMovingChat] = useState<Conversation | null>(null)
+  const [sharingChat, setSharingChat] = useState<Conversation | null>(null)
   const [newProjectOpen, setNewProjectOpen] = useState(false)
   // A confirmed delete waits UNDO_MS for Undo before it's sent; its chats
   // are hidden meanwhile. reopen is the chat that was open, for Undo.
@@ -1927,6 +1929,7 @@ export function ChatPage() {
       onOpenProject={(id) => navigate(`/projects/${encodeURIComponent(id)}`)}
       onNewProject={() => setNewProjectOpen(true)}
       onMoveToProject={setMovingChat}
+      onShare={allows('share_chats') ? setSharingChat : undefined}
       onToggleDrawerPinned={() => {
         const next = !chatHistoryPinned
         setChatHistoryPinned(next)
@@ -2895,6 +2898,7 @@ export function ChatPage() {
       )}
 
       {movingChat ? <MoveToProjectDialog conversation={movingChat} onClose={() => setMovingChat(null)} /> : null}
+      {sharingChat ? <ShareChatDialog conversation={sharingChat} onClose={() => setSharingChat(null)} /> : null}
       {newProjectOpen ? (
         <NewProjectDialog
           onClose={() => setNewProjectOpen(false)}

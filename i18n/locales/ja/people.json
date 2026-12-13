@@ -138,7 +138,8 @@
       "automations": "オートメーション",
       "changing_tools": "変更を加えるツール",
       "choose_model": "モデルの選択",
-      "remote_access": "外出先"
+      "remote_access": "外出先",
+      "share_chats": "チャットの共有"
     },
     "hints": {
       "files": "文書、表計算、PDF、コードを添付",
@@ -152,7 +153,8 @@
       "automations": "オートメーションを作成",
       "changing_tools": "コマンド、ファイル書き込み、MCP やプラグインの操作",
       "choose_model": "モデルを手動で選ぶ（それ以外は Auto）",
-      "remote_access": "外出先でペアリングしたデバイスを使う"
+      "remote_access": "外出先でペアリングしたデバイスを使う",
+      "share_chats": "チャットを閲覧専用ページとしてホームネットワークで共有"
     }
   }
 }

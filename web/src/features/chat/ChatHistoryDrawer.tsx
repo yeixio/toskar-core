@@ -118,6 +118,8 @@ type ChatHistoryDrawerProps = {
   onOpenProject?: (id: string) => void
   onNewProject?: () => void
   onMoveToProject?: (conversation: Conversation) => void
+  /** Share the chat as a page on the network (#1585); left out when sharing is off for the person. */
+  onShare?: (conversation: Conversation) => void
 }
 
 export function ChatHistoryDrawer({
@@ -150,6 +152,7 @@ export function ChatHistoryDrawer({
   onOpenProject,
   onNewProject,
   onMoveToProject,
+  onShare,
 }: ChatHistoryDrawerProps) {
   const { t } = useTranslation('chat')
   const [search, setSearch] = useState('')
@@ -669,6 +672,20 @@ export function ChatHistoryDrawer({
                               >
                                 {t('history.exportPDF')}
                               </button>
+                              {onShare ? (
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="block w-full rounded-lg px-3 py-1.5 text-start text-sm text-ink hover:bg-raised"
+                                  onClick={(e) => {
+                                    setMenuOpenId(null)
+                                    e.stopPropagation()
+                                    onShare(conversation)
+                                  }}
+                                >
+                                  {t('share.menu')}
+                                </button>
+                              ) : null}
                               {onMoveToProject ? (
                                 <button
                                   type="button"

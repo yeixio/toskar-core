@@ -319,7 +319,8 @@
       "models": "モデル検索",
       "quality_results": "品質の結果",
       "relay": "リレー",
-      "terminal": "ターミナル"
+      "terminal": "ターミナル",
+      "shared_chat": "共有チャット"
     },
     "kindsLower": {
       "web_search": "Web検索",
@@ -339,7 +340,8 @@
       "models": "モデル検索",
       "quality_results": "品質の結果",
       "relay": "リレー",
-      "terminal": "ターミナル"
+      "terminal": "ターミナル",
+      "shared_chat": "共有チャット"
     },
     "sources": {
       "chat": "チャット",

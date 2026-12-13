@@ -140,7 +140,9 @@ type Dependencies struct {
 	// SearchConversations finds the caller's chats by what was said in
 	// them (#1365).
 	SearchConversations func(ctx context.Context, query string, limit int) ([]contracts.ChatMatch, error)
-	CreateConversation  func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error)
+	// ChatShares shares chats as read-only pages on the network (#1585).
+	ChatShares         *ChatSharer
+	CreateConversation func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error)
 	// SetConversationProject sets the folder a chat works in (#1017).
 	SetConversationProject func(ctx context.Context, id, project string) error
 	// SetConversationProjectID puts a chat in a project, or "" takes it out
@@ -527,6 +529,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/conversations/{id}", s.handleUpdateConversation).Methods(http.MethodPatch)
 	api.HandleFunc("/conversations/{id}", s.handleDeleteConversation).Methods(http.MethodDelete)
 	s.compactRoutes(api)
+	s.chatShareRoutes(api)
 	api.HandleFunc("/events", s.handleSSE).Methods(http.MethodGet, http.MethodOptions)
 	s.knowledgeRoutes(api)
 	s.meaningsRoutes(api)
@@ -858,6 +861,8 @@ var publicRoutes = map[string]bool{
 	http.MethodGet + " /api/v1/oidc/callback":         true,
 	http.MethodGet + " /api/v1/portals/{slug}/page":   true,
 	http.MethodPost + " /api/v1/portals/{slug}/enter": true,
+	// A shared chat's link is its proof (#1585).
+	http.MethodGet + " /api/v1/shared/{token}": true,
 }
 
 // unsafeMethod changes something, so a session's request must come from

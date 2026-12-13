@@ -1012,5 +1012,21 @@
     "label": "Gráfico",
     "showTable": "Ver como tabela",
     "showChart": "Ver como gráfico"
+  },
+  "share": {
+    "menu": "Compartilhar na sua rede",
+    "title": "Compartilhar “{{title}}”",
+    "hint": "Qualquer pessoa na sua rede doméstica com este link pode ler este chat. Ela não pode responder nem ver seus outros chats. Cada vez que outro computador o abre, isso aparece no que saiu deste computador.",
+    "link": "Link para o chat",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "notReachable": "Este computador agora só responde a si mesmo, então o link não abre em nenhum outro lugar. Ative primeiro o acesso à rede nas Configurações.",
+    "start": "Compartilhar",
+    "stop": "Parar de compartilhar",
+    "close": "Fechar",
+    "loading": "Carregando o chat…",
+    "gone": "Este chat não está mais compartilhado.",
+    "failed": "Não foi possível carregar o chat.",
+    "readOnly": "Compartilhado do Toskar. Somente leitura."
   }
 }

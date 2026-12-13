@@ -987,7 +987,8 @@
       "models": "Modellsuche",
       "quality_results": "Qualitätsergebnisse",
       "relay": "Relay",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "shared_chat": "Geteilter Chat"
     },
     "kindsLower": {
       "web_search": "Websuche",
@@ -1006,7 +1007,8 @@
       "models": "Modellsuche",
       "quality_results": "Qualitätsergebnisse",
       "relay": "Relay",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "shared_chat": "Geteilter Chat"
     },
     "sources": {
       "chat": "Chat",

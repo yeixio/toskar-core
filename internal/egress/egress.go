@@ -57,6 +57,9 @@ const (
 	// as curl, git clone, or npm install, with the hosts in it (#1426). The
 	// shell runs it, so what it sends can't be seen.
 	Terminal = "terminal"
+	// SharedChat is a shared chat's page opened by another computer on the
+	// network (#1585); the destination is its address.
+	SharedChat = "shared_chat"
 )
 
 // Sources of a run.

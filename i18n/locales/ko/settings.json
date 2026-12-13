@@ -319,7 +319,8 @@
       "models": "모델 검색",
       "quality_results": "품질 결과",
       "relay": "릴레이",
-      "terminal": "터미널"
+      "terminal": "터미널",
+      "shared_chat": "공유 채팅"
     },
     "kindsLower": {
       "web_search": "웹 검색",
@@ -339,7 +340,8 @@
       "models": "모델 검색",
       "quality_results": "품질 결과",
       "relay": "릴레이",
-      "terminal": "터미널"
+      "terminal": "터미널",
+      "shared_chat": "공유 채팅"
     },
     "sources": {
       "chat": "채팅",

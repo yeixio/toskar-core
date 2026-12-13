@@ -319,7 +319,8 @@
       "models": "模型搜索",
       "quality_results": "质量结果",
       "relay": "中继",
-      "terminal": "终端"
+      "terminal": "终端",
+      "shared_chat": "共享聊天"
     },
     "kindsLower": {
       "web_search": "网络搜索",
@@ -339,7 +340,8 @@
       "models": "模型搜索",
       "quality_results": "质量结果",
       "relay": "中继",
-      "terminal": "终端"
+      "terminal": "终端",
+      "shared_chat": "共享聊天"
     },
     "sources": {
       "chat": "聊天",
