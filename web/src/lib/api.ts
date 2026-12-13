@@ -141,6 +141,7 @@ import type {
   ChatImportPreview,
   ChatImportResult,
   ChatImports,
+  MemoryChange,
   MemorySuggestions,
   ChatMatch,
   BackupStatus,
@@ -1420,6 +1421,9 @@ export const api = {
   setMemoryLearning: (enabled: boolean) =>
     request<MemoryLearning>('/api/v1/memory/learning', { method: 'PUT', body: JSON.stringify({ enabled }) }),
   undoMemoryChange: (id: string) => request<null>(`/api/v1/memory/changes/${id}/undo`, { method: 'POST' }),
+  /** A suggested change to a memory the person saved (#1589). */
+  acceptMemoryChange: (id: string) => request<MemoryChange>(`/api/v1/memory/changes/${id}/accept`, { method: 'POST' }),
+  dismissMemoryChange: (id: string) => request<null>(`/api/v1/memory/changes/${id}/dismiss`, { method: 'POST' }),
   restoreMemory: (before: string) =>
     request<{ undone: number }>('/api/v1/memory/restore', { method: 'POST', body: JSON.stringify({ before }) }),
 

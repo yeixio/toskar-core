@@ -101,6 +101,12 @@
     "because": "来自“{{words}}”",
     "openChat": "打开聊天",
     "undo": "撤销",
-    "undone": "已撤销"
+    "undone": "已撤销",
+    "suggested": {
+      "title": "对你保存的记忆的修改建议",
+      "hint": "Toskar 从不自行修改你保存的记忆。以下是它根据你说的话想做的修改。",
+      "accept": "接受",
+      "dismiss": "忽略"
+    }
   }
 }

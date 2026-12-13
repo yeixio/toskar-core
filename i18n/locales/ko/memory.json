@@ -101,6 +101,12 @@
     "because": "“{{words}}”에서",
     "openChat": "채팅 열기",
     "undo": "되돌리기",
-    "undone": "되돌림"
+    "undone": "되돌림",
+    "suggested": {
+      "title": "저장한 메모리에 대한 변경 제안",
+      "hint": "Toskar는 회원님이 저장한 메모리를 스스로 바꾸지 않습니다. 회원님의 말을 바탕으로 바꾸려는 내용입니다.",
+      "accept": "수락",
+      "dismiss": "무시"
+    }
   }
 }

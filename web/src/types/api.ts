@@ -1424,7 +1424,8 @@ export interface MemoryChange {
   project_id?: string
   conversation_id?: string
   evidence?: string
-  status: 'kept' | 'rejected' | 'undone'
+  /** suggested: a change to a memory the person saved, made only if they accept it (#1589). */
+  status: 'kept' | 'rejected' | 'undone' | 'suggested' | 'dismissed'
   reason?: string
   created_at: string
 }

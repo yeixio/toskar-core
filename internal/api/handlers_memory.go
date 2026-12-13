@@ -30,6 +30,8 @@ func (s *Server) memoryRoutes(api *mux.Router) {
 	api.HandleFunc("/memory/learning", s.memoryHandler(s.handlePutLearning)).Methods(http.MethodPut)
 	api.HandleFunc("/memory/restore", s.memoryHandler(s.handleRestoreMemory)).Methods(http.MethodPost)
 	api.HandleFunc("/memory/changes/{id}/undo", s.memoryHandler(s.handleUndoMemoryChange)).Methods(http.MethodPost)
+	api.HandleFunc("/memory/changes/{id}/accept", s.memoryHandler(s.handleAcceptMemoryChange)).Methods(http.MethodPost)
+	api.HandleFunc("/memory/changes/{id}/dismiss", s.memoryHandler(s.handleDismissMemoryChange)).Methods(http.MethodPost)
 	api.HandleFunc("/memory/{id}", s.memoryHandler(s.handlePatchMemory)).Methods(http.MethodPatch)
 	api.HandleFunc("/memory/{id}", s.memoryHandler(s.handleDeleteMemory)).Methods(http.MethodDelete)
 }
@@ -149,6 +151,35 @@ func (s *Server) handlePutLearning(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUndoMemoryChange(w http.ResponseWriter, r *http.Request) {
 	err := s.memory.Undo(r.Context(), mux.Vars(r)["id"])
 	if errors.Is(err, muninn.ErrNotUndoable) {
+		writeErrFrom(w, http.StatusBadRequest, "BAD_REQUEST", err)
+		return
+	}
+	if err != nil {
+		writeMemoryErr(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleAcceptMemoryChange makes a suggested change to a memory the
+// person saved (#1589).
+func (s *Server) handleAcceptMemoryChange(w http.ResponseWriter, r *http.Request) {
+	c, err := s.memory.Accept(r.Context(), mux.Vars(r)["id"])
+	if errors.Is(err, muninn.ErrNotSuggested) {
+		writeErrFrom(w, http.StatusBadRequest, "BAD_REQUEST", err)
+		return
+	}
+	if err != nil {
+		writeMemoryErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, c)
+}
+
+// handleDismissMemoryChange turns a suggested change down.
+func (s *Server) handleDismissMemoryChange(w http.ResponseWriter, r *http.Request) {
+	err := s.memory.Dismiss(r.Context(), mux.Vars(r)["id"])
+	if errors.Is(err, muninn.ErrNotSuggested) {
 		writeErrFrom(w, http.StatusBadRequest, "BAD_REQUEST", err)
 		return
 	}

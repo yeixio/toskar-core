@@ -101,6 +101,12 @@
     "because": "來自「{{words}}」",
     "openChat": "開啟聊天",
     "undo": "復原",
-    "undone": "已復原"
+    "undone": "已復原",
+    "suggested": {
+      "title": "對你儲存的記憶的修改建議",
+      "hint": "Toskar 從不自行修改你儲存的記憶。以下是它根據你說的話想做的修改。",
+      "accept": "接受",
+      "dismiss": "略過"
+    }
   }
 }

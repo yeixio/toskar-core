@@ -105,6 +105,12 @@
     "because": "Da «{{words}}»",
     "openChat": "Apri la chat",
     "undo": "Annulla",
-    "undone": "Annullato"
+    "undone": "Annullato",
+    "suggested": {
+      "title": "Modifiche suggerite ai ricordi che hai salvato",
+      "hint": "Toskar non modifica mai da solo un ricordo che hai salvato. Ecco cosa cambierebbe, in base a quello che hai detto.",
+      "accept": "Accetta",
+      "dismiss": "Ignora"
+    }
   }
 }

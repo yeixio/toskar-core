@@ -2,6 +2,7 @@ package muninn
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 )
@@ -87,12 +88,41 @@ func TestLearnNeverChangesWhatThePersonSaved(t *testing.T) {
 		{Action: "add", Content: "I work on the data team.", Because: "I moved to the data team"},
 	} {
 		got, _ := s.Learn(ctx, "", "c1", said, []Proposal{p})
-		if got[0].Status != StatusRejected {
-			t.Errorf("%s changed an explicit memory: %+v", p.Action, got[0])
+		// It's only suggested (#1589).
+		if got[0].Status != StatusSuggested || got[0].MemoryID != mine.ID || got[0].Before != mine.Content {
+			t.Errorf("%s of an explicit memory: %+v", p.Action, got[0])
 		}
 	}
 	if m, _ := s.Get(ctx, mine.ID); m.Content != "I work on the platform team." {
 		t.Fatalf("explicit memory changed: %+v", m)
+	}
+	changes, _ := s.Changes(ctx, 10, false)
+	var edit, retire Change
+	for _, c := range changes {
+		switch c.Action + ":" + c.After {
+		case "edit:The user works on the data team.":
+			edit = c
+		case "retire:":
+			retire = c
+		}
+	}
+	if err := s.Dismiss(ctx, retire.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Dismiss(ctx, retire.ID); !errors.Is(err, ErrNotSuggested) {
+		t.Errorf("dismissed twice: %v", err)
+	}
+	if _, err := s.Accept(ctx, edit.ID); err != nil {
+		t.Fatal(err)
+	}
+	if m, _ := s.Get(ctx, mine.ID); m.Content != "The user works on the data team." || m.SourceType != SourceExplicit {
+		t.Fatalf("accepted edit: %+v", m)
+	}
+	if err := s.Undo(ctx, edit.ID); err != nil {
+		t.Fatal(err)
+	}
+	if m, _ := s.Get(ctx, mine.ID); m.Content != "I work on the platform team." {
+		t.Fatalf("undone: %+v", m)
 	}
 	if got, _ := s.Learn(ctx, "", "c1", []string{"my api key is sk-abcdefghijk"}, []Proposal{{Action: "add", Content: "The user's api key is sk-abcdefghijk", Because: "my api key is sk-abcdefghijk"}}); got[0].Status != StatusRejected {
 		t.Fatal("a secret is never learned")

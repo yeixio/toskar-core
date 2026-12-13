@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.151"
+  version: "1.152"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -6556,6 +6556,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/memory/changes/{id}/accept:
+    post:
+      summary: Accept a suggested change to a memory you saved
+      description: Learning never changes a memory the person saved on its own; it suggests the change (#1589, contract 1.152). Accepting makes it, and it can then be undone like a learned change.
+      operationId: acceptMemoryChange
+      tags: [Memory]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Made
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryChange"
+        "400":
+          description: Not a suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/memory/changes/{id}/dismiss:
+    post:
+      summary: Turn a suggested change down
+      operationId: dismissMemoryChange
+      tags: [Memory]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "204":
+          description: Dismissed
+        "400":
+          description: Not a suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/memory/restore:
     post:
       summary: Undo every learned change kept after a time
@@ -10708,7 +10757,7 @@ components:
         project_id: {type: string}
         conversation_id: {type: string}
         evidence: {type: string}
-        status: {type: string, enum: [kept, rejected, undone]}
+        status: {type: string, enum: [kept, rejected, undone, suggested, dismissed], description: "suggested is a change to a memory the person saved, made only if they accept it (#1589, contract 1.152); dismissed is one they turned down"}
         reason: {type: string}
         created_at: {type: string, format: date-time}
     Memory:

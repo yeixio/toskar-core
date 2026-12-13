@@ -12,7 +12,7 @@ vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
   return {
     ...actual,
-    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn(), getMemoryLearning: vi.fn(), setMemoryLearning: vi.fn(), undoMemoryChange: vi.fn(), restoreMemory: vi.fn() },
+    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn(), getMemoryLearning: vi.fn(), setMemoryLearning: vi.fn(), undoMemoryChange: vi.fn(), restoreMemory: vi.fn(), acceptMemoryChange: vi.fn(), dismissMemoryChange: vi.fn() },
   }
 })
 
@@ -182,6 +182,27 @@ describe('MemoryPage, learning', () => {
     await waitFor(() => expect(api.undoMemoryChange).toHaveBeenCalledWith('c1'))
     fireEvent.click(screen.getByRole('switch', { name: 'Learn from conversations' }))
     await waitFor(() => expect(api.setMemoryLearning).toHaveBeenCalledWith(false))
+  })
+
+  it('suggests changes to a memory the person saved, and makes one only when accepted (#1589)', async () => {
+    const now = new Date().toISOString()
+    vi.mocked(api.listMemory).mockResolvedValue({ memories: [mem('1', 'I work on the platform team.', 'identity')], categories: ['identity'] })
+    vi.mocked(api.getSettings).mockResolvedValue({ memory_enabled: true } as SettingsView)
+    vi.mocked(api.getMemoryLearning).mockResolvedValue({
+      enabled: true,
+      changes: [
+        { id: 's1', memory_id: '1', action: 'edit', before: 'I work on the platform team.', after: 'I work on the data team.', evidence: 'I moved to the data team', status: 'suggested', created_at: now },
+        { id: 's2', memory_id: '1', action: 'retire', before: 'I work on the platform team.', evidence: 'I moved', status: 'dismissed', created_at: now },
+      ],
+    })
+    vi.mocked(api.acceptMemoryChange).mockResolvedValue({ id: 's1', action: 'edit', status: 'kept', created_at: now })
+    wrap(<MemoryPage />)
+    expect(await screen.findByText('Suggested changes to memories you saved')).toBeInTheDocument()
+    expect(screen.getByText('I work on the data team.')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Accept' })).toHaveLength(1)
+    expect(api.acceptMemoryChange).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    await waitFor(() => expect(api.acceptMemoryChange).toHaveBeenCalledWith('s1'))
   })
 
   it("lets an Admin set whether learning starts on for everyone (#1589)", async () => {
