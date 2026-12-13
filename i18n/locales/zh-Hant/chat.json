@@ -378,7 +378,9 @@
     "exportJSON": "匯出為 JSON",
     "exportYou": "你",
     "imported": "已匯入",
-    "importedFrom": "從 {{source}} 匯入"
+    "importedFrom": "從 {{source}} 匯入",
+    "exportPDF": "列印或儲存為 PDF",
+    "exportSources": "來源"
   },
   "errors": {
     "tryAgain": "再試一次",

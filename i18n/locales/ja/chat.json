@@ -378,7 +378,9 @@
     "exportJSON": "JSON で書き出す",
     "exportYou": "あなた",
     "imported": "インポート",
-    "importedFrom": "{{source}} からインポート"
+    "importedFrom": "{{source}} からインポート",
+    "exportPDF": "印刷または PDF として保存",
+    "exportSources": "出典"
   },
   "errors": {
     "tryAgain": "再試行",
