@@ -315,7 +315,6 @@
     "openapiPlaceholder": "貼上 API 的 openapi.json 或 openapi.yaml",
     "read": "讀取",
     "pick_other": "選擇要使用的操作（找到 {{count}} 個）",
-    "asksFirst": "先詢問",
     "method": "方法",
     "address": "位址（會變的部分用 {預留位置}）",
     "summary": "它做什麼（給模型看）",
@@ -326,6 +325,22 @@
     "local": "在本機網路上",
     "localHint": "允許呼叫此網路上的位址，例如公司伺服器。",
     "save": "新增",
-    "cancel": "取消"
+    "cancel": "取消",
+    "edit": "編輯",
+    "editLabel": "編輯 {{name}}",
+    "openapiURL": "或描述檔的位址",
+    "baseURL": "基礎位址",
+    "keyPlace": "金鑰放在哪裡",
+    "inHeader": "標頭",
+    "inQuery": "查詢參數",
+    "queryName": "查詢參數名稱",
+    "keyKeptHint": "已儲存。輸入新金鑰即可取代",
+    "dropKey": "移除金鑰",
+    "riskLabel": "{{op}} 做什麼",
+    "risk": {
+      "read": "只讀取",
+      "write": "會變更，先詢問"
+    },
+    "saveEdit": "儲存"
   }
 }

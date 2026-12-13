@@ -315,7 +315,6 @@
     "openapiPlaceholder": "API の openapi.json か openapi.yaml を貼り付け",
     "read": "読み込む",
     "pick_other": "使う操作を選ぶ（{{count}} 件）",
-    "asksFirst": "先に確認",
     "method": "メソッド",
     "address": "アドレス（変わる部分は {プレースホルダー}）",
     "summary": "何をするか（モデル向け）",
@@ -326,6 +325,22 @@
     "local": "ローカルネットワーク上にある",
     "localHint": "会社のサーバーなど、このネットワーク上のアドレスへの呼び出しを許可します。",
     "save": "追加",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "edit": "編集",
+    "editLabel": "{{name}} を編集",
+    "openapiURL": "または説明のアドレス",
+    "baseURL": "ベースアドレス",
+    "keyPlace": "キーの送り先",
+    "inHeader": "ヘッダー",
+    "inQuery": "クエリパラメータ",
+    "queryName": "クエリパラメータ名",
+    "keyKeptHint": "保存済み。置き換えるには新しいキーを入力",
+    "dropKey": "キーを削除",
+    "riskLabel": "{{op}} の動作",
+    "risk": {
+      "read": "読み取りのみ",
+      "write": "変更あり、先に確認"
+    },
+    "saveEdit": "保存"
   }
 }

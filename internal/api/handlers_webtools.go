@@ -17,6 +17,7 @@ func (s *Server) webToolRoutes(api *mux.Router) {
 	api.HandleFunc("/web-apis", s.webToolHandler(s.handleListWebAPIs)).Methods(http.MethodGet)
 	api.HandleFunc("/web-apis", s.webToolHandler(s.handleAddWebAPI)).Methods(http.MethodPost)
 	api.HandleFunc("/web-apis/preview", s.webToolHandler(s.handlePreviewWebAPI)).Methods(http.MethodPost)
+	api.HandleFunc("/web-apis/{id}", s.webToolHandler(s.handleUpdateWebAPI)).Methods(http.MethodPatch)
 	api.HandleFunc("/web-apis/{id}", s.webToolHandler(s.handleDeleteWebAPI)).Methods(http.MethodDelete)
 }
 
@@ -63,10 +64,21 @@ func (s *Server) handleAddWebAPI(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handlePreviewWebAPI(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		OpenAPI string `json:"openapi"`
+		// OpenAPIURL is where to read it instead (#1593).
+		OpenAPIURL   string `json:"openapi_url"`
+		LocalNetwork bool   `json:"local_network"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20)).Decode(&in); err != nil {
 		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid description", nil)
 		return
+	}
+	if in.OpenAPI == "" && in.OpenAPIURL != "" {
+		text, err := s.webTools.Fetch(r.Context(), in.OpenAPIURL, in.LocalNetwork)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, "WEB_TOOL_INVALID", err.Error(), map[string]any{"reason": err.Error()})
+			return
+		}
+		in.OpenAPI = text
 	}
 	spec, err := webtools.ParseOpenAPI([]byte(in.OpenAPI))
 	if err != nil {
@@ -74,6 +86,24 @@ func (s *Server) handlePreviewWebAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, spec)
+}
+
+func (s *Server) handleUpdateWebAPI(w http.ResponseWriter, r *http.Request) {
+	var in webtools.Patch
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&in); err != nil {
+		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid change", nil)
+		return
+	}
+	a, err := s.webTools.Update(r.Context(), mux.Vars(r)["id"], in)
+	if errors.Is(err, webtools.ErrNotFound) {
+		writeErrFrom(w, http.StatusNotFound, "WEB_TOOL_NOT_FOUND", err)
+		return
+	}
+	if err != nil {
+		writeErrFrom(w, http.StatusBadRequest, "WEB_TOOL_INVALID", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, a)
 }
 
 func (s *Server) handleDeleteWebAPI(w http.ResponseWriter, r *http.Request) {

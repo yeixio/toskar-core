@@ -46,6 +46,10 @@ type Operation struct {
 	Summary     string  `json:"summary"`
 	Description string  `json:"description,omitempty"`
 	Params      []Param `json:"params,omitempty"`
+	// Risk overrides what the method says, read or write: an Admin marks a
+	// POST that only searches as read, or a GET that changes things as
+	// write (#1593).
+	Risk string `json:"risk,omitempty"`
 }
 
 // API is a web API and its operations.
@@ -56,7 +60,9 @@ type API struct {
 	// AuthHeader is the header the key goes in, such as Authorization or
 	// X-API-Key. Its value is a secret.
 	AuthHeader string `json:"auth_header,omitempty"`
-	HasKey     bool   `json:"has_key"`
+	// AuthQuery, when set, is the query parameter the key goes in instead.
+	AuthQuery string `json:"auth_query,omitempty"`
+	HasKey    bool   `json:"has_key"`
 	// LocalNetwork allows an address on the local network, such as a
 	// company's own server. The Admin who adds the API says so.
 	LocalNetwork bool        `json:"local_network,omitempty"`
@@ -163,6 +169,8 @@ type Input struct {
 	Name string `json:"name"`
 	// OpenAPI is the description's text, JSON or YAML.
 	OpenAPI string `json:"openapi,omitempty"`
+	// OpenAPIURL is where to read the description, when OpenAPI is empty.
+	OpenAPIURL string `json:"openapi_url,omitempty"`
 	// Operations picks which of the description's operations become
 	// tools, by id; empty takes them all, up to MaxOperations.
 	Operations []string `json:"operations,omitempty"`
@@ -171,15 +179,18 @@ type Input struct {
 	// Request is a single request, without a description.
 	Request      *Operation `json:"request,omitempty"`
 	AuthHeader   string     `json:"auth_header,omitempty"`
+	AuthQuery    string     `json:"auth_query,omitempty"`
 	Key          string     `json:"key,omitempty"`
 	LocalNetwork bool       `json:"local_network,omitempty"`
+	// Risks marks operations read or write, by id.
+	Risks map[string]string `json:"risks,omitempty"`
 }
 
 var placeholderRe = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 
 // Build makes the API an Input describes, without saving it.
 func Build(in Input) (API, error) {
-	a := API{Name: strings.TrimSpace(in.Name), AuthHeader: strings.TrimSpace(in.AuthHeader), LocalNetwork: in.LocalNetwork}
+	a := API{Name: strings.TrimSpace(in.Name), AuthHeader: strings.TrimSpace(in.AuthHeader), AuthQuery: strings.TrimSpace(in.AuthQuery), LocalNetwork: in.LocalNetwork}
 	switch {
 	case strings.TrimSpace(in.OpenAPI) != "":
 		spec, err := ParseOpenAPI([]byte(in.OpenAPI))
@@ -199,8 +210,19 @@ func Build(in Input) (API, error) {
 				a.Operations = append(a.Operations, op)
 			}
 		}
-		if a.AuthHeader == "" {
-			a.AuthHeader = spec.AuthHeader
+		if a.AuthHeader == "" && a.AuthQuery == "" {
+			a.AuthHeader, a.AuthQuery = spec.AuthHeader, spec.AuthQuery
+		}
+		// A server given as a path is on the description's own host.
+		if strings.HasPrefix(a.BaseURL, "/") && in.OpenAPIURL != "" {
+			if u, err := url.Parse(in.OpenAPIURL); err == nil && u.Host != "" {
+				a.BaseURL = u.Scheme + "://" + u.Host + a.BaseURL
+			}
+		}
+		if a.BaseURL == "" && in.OpenAPIURL != "" {
+			if u, err := url.Parse(in.OpenAPIURL); err == nil && u.Host != "" {
+				a.BaseURL = u.Scheme + "://" + u.Host
+			}
 		}
 	case in.Request != nil:
 		op := *in.Request
@@ -259,11 +281,40 @@ func Build(in Input) (API, error) {
 			op.Summary = op.Method + " " + op.Path
 		}
 	}
+	if err := applyRisks(a.Operations, in.Risks); err != nil {
+		return API{}, err
+	}
 	return a, nil
+}
+
+// applyRisks marks operations read or write by id.
+func applyRisks(ops []Operation, risks map[string]string) error {
+	for id, risk := range risks {
+		if risk != "" && risk != tools.RiskRead && risk != tools.RiskWrite {
+			return fmt.Errorf("an operation is read or write, not %q", risk)
+		}
+		found := false
+		for i := range ops {
+			if ops[i].ID == id {
+				ops[i].Risk, found = risk, true
+			}
+		}
+		if !found {
+			return fmt.Errorf("there's no operation %s", id)
+		}
+	}
+	return nil
 }
 
 // Add saves an API and registers its tools.
 func (s *Store) Add(ctx context.Context, in Input) (API, error) {
+	if strings.TrimSpace(in.OpenAPI) == "" && strings.TrimSpace(in.OpenAPIURL) != "" {
+		text, err := s.Fetch(ctx, in.OpenAPIURL, in.LocalNetwork)
+		if err != nil {
+			return API{}, contracts.NewError("WEB_TOOL_INVALID", map[string]any{"reason": err.Error()}, err)
+		}
+		in.OpenAPI = text
+	}
 	a, err := Build(in)
 	if err != nil {
 		return API{}, contracts.NewError("WEB_TOOL_INVALID", map[string]any{"reason": err.Error()}, err)
@@ -280,7 +331,7 @@ func (s *Store) Add(ctx context.Context, in Input) (API, error) {
 	}
 	a.ID, a.CreatedBy, a.CreatedAt = uuid.NewString()[:8], auth.PersonID(ctx), s.now().UTC()
 	if key := strings.TrimSpace(in.Key); key != "" {
-		if a.AuthHeader == "" {
+		if a.AuthHeader == "" && a.AuthQuery == "" {
 			a.AuthHeader = "Authorization"
 		}
 		if err := s.secrets.Write(secretName(a.ID), key); err != nil {
@@ -296,6 +347,129 @@ func (s *Store) Add(ctx context.Context, in Input) (API, error) {
 	return a, nil
 }
 
+// maxDescription is the largest description read from an address.
+const maxDescription = 4 << 20
+
+// Fetch reads an OpenAPI description from its address, such as
+// https://<host>/openapi.json (#1593). local allows the local network.
+func (s *Store) Fetch(ctx context.Context, address string, local bool) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(address))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", errors.New("the description's address needs to start with https://")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Accept", "application/json, application/yaml, text/yaml;q=0.9, */*;q=0.5")
+	req.Header.Set("User-Agent", "Toskar")
+	client := s.Client
+	if local {
+		client = s.Local
+	}
+	if s.Reached != nil {
+		s.Reached(ctx, u.Hostname(), "read an API description")
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		if errors.Is(err, netguard.ErrPrivate) {
+			return "", fmt.Errorf("%s is on the local network; allow the local network to read it", u.Hostname())
+		}
+		return "", fmt.Errorf("couldn't read the description: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		return "", fmt.Errorf("the description's address answered %d", resp.StatusCode)
+	}
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxDescription+1))
+	if err != nil {
+		return "", err
+	}
+	if len(raw) > maxDescription {
+		return "", errors.New("the description is over 4 MB")
+	}
+	return string(raw), nil
+}
+
+// Patch changes an added API (#1593). Empty fields stay as they are; Key
+// "-" removes the key.
+type Patch struct {
+	Name         *string           `json:"name,omitempty"`
+	BaseURL      *string           `json:"base_url,omitempty"`
+	AuthHeader   *string           `json:"auth_header,omitempty"`
+	AuthQuery    *string           `json:"auth_query,omitempty"`
+	Key          string            `json:"key,omitempty"`
+	LocalNetwork *bool             `json:"local_network,omitempty"`
+	Risks        map[string]string `json:"risks,omitempty"`
+}
+
+// Update changes an added API and registers its tools again.
+func (s *Store) Update(ctx context.Context, id string, p Patch) (API, error) {
+	a, err := s.Get(ctx, id)
+	if err != nil {
+		return API{}, err
+	}
+	invalid := func(err error) (API, error) {
+		return API{}, contracts.NewError("WEB_TOOL_INVALID", map[string]any{"reason": err.Error()}, err)
+	}
+	if p.Name != nil {
+		name := strings.TrimSpace(*p.Name)
+		if name == "" || slug(name) == "" {
+			return invalid(errors.New("give the API a name"))
+		}
+		existing, err := s.List(ctx)
+		if err != nil {
+			return API{}, err
+		}
+		for _, e := range existing {
+			if e.ID != a.ID && slug(e.Name) == slug(name) {
+				return invalid(fmt.Errorf("an API called %s is already added", e.Name))
+			}
+		}
+		a.Name = name
+	}
+	if p.BaseURL != nil {
+		base := strings.TrimRight(strings.TrimSpace(*p.BaseURL), "/")
+		if u, err := url.Parse(base); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return invalid(errors.New("the API needs an address that starts with https://"))
+		}
+		a.BaseURL = base
+	}
+	if p.AuthHeader != nil {
+		a.AuthHeader = strings.TrimSpace(*p.AuthHeader)
+	}
+	if p.AuthQuery != nil {
+		a.AuthQuery = strings.TrimSpace(*p.AuthQuery)
+	}
+	if p.LocalNetwork != nil {
+		a.LocalNetwork = *p.LocalNetwork
+	}
+	if err := applyRisks(a.Operations, p.Risks); err != nil {
+		return invalid(err)
+	}
+	switch key := strings.TrimSpace(p.Key); key {
+	case "":
+	case "-":
+		_ = s.secrets.Delete(secretName(a.ID))
+		a.HasKey = false
+	default:
+		if a.AuthHeader == "" && a.AuthQuery == "" {
+			a.AuthHeader = "Authorization"
+		}
+		if err := s.secrets.Write(secretName(a.ID), key); err != nil {
+			return API{}, err
+		}
+		a.HasKey = true
+	}
+	raw, _ := json.Marshal(a)
+	if _, err := s.db.ExecContext(ctx, `UPDATE web_apis SET def_json = ? WHERE id = ?`, string(raw), a.ID); err != nil {
+		return API{}, err
+	}
+	s.unregister(a.ID)
+	s.register(a)
+	return a, nil
+}
+
 // Delete removes an API, its key, and its tools.
 func (s *Store) Delete(ctx context.Context, id string) error {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM web_apis WHERE id = ?`, id)
@@ -306,14 +480,19 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 		return ErrNotFound
 	}
 	_ = s.secrets.Delete(secretName(id))
+	s.unregister(id)
+	tools.SetConnected(source(id), nil)
+	return nil
+}
+
+// unregister removes an API's tools from the registry.
+func (s *Store) unregister(id string) {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	for _, t := range s.ids[id] {
 		s.registry.Unregister(t)
 	}
 	delete(s.ids, id)
-	s.mu.Unlock()
-	tools.SetConnected(source(id), nil)
-	return nil
 }
 
 func source(id string) string { return "webapi:" + id }
@@ -373,7 +552,7 @@ func Definitions(a API) []tools.Definition {
 		}
 		def := tools.Definition{ID: ToolID(a, op), Name: a.Name + ": " + truncate(op.Summary, 60), Description: desc, Summary: truncate(op.Summary, 120),
 			Capability: source(a.ID), Source: source(a.ID), Schema: string(raw), Risk: tools.RiskRead, DefaultPolicy: tools.PolicyAllow, Cues: cues}
-		if !Reads(op) {
+		if risk := op.Risk; risk == tools.RiskWrite || (risk == "" && !Reads(op)) {
 			def.Risk, def.DefaultPolicy = tools.RiskWrite, tools.PolicyAsk
 		}
 		defs = append(defs, def)
@@ -478,8 +657,14 @@ func (s *Store) Call(ctx context.Context, a API, op Operation, args map[string]a
 	if a.HasKey {
 		key, err = s.secrets.Read(secretName(a.ID))
 		if err != nil {
-			return nil, fmt.Errorf("%s's key is missing: add the API again in Tools", a.Name)
+			return nil, fmt.Errorf("%s's key is missing: add it again in Tools", a.Name)
 		}
+	}
+	if key != "" && a.AuthQuery != "" {
+		qs := req.URL.Query()
+		qs.Set(a.AuthQuery, key)
+		req.URL.RawQuery = qs.Encode()
+	} else if key != "" {
 		v := key
 		if strings.EqualFold(a.AuthHeader, "Authorization") && !strings.Contains(key, " ") {
 			v = "Bearer " + key

@@ -11,9 +11,12 @@ import (
 
 // Spec is what Toskar reads from an OpenAPI description.
 type Spec struct {
-	Title      string      `json:"title"`
-	BaseURL    string      `json:"base_url"`
-	AuthHeader string      `json:"auth_header,omitempty"`
+	Title      string `json:"title"`
+	BaseURL    string `json:"base_url"`
+	AuthHeader string `json:"auth_header,omitempty"`
+	// AuthQuery is the query parameter the key goes in, for an API that
+	// takes it in the address (#1593).
+	AuthQuery  string      `json:"auth_query,omitempty"`
 	Operations []Operation `json:"operations"`
 }
 
@@ -91,6 +94,8 @@ func ParseOpenAPI(raw []byte) (Spec, error) {
 		switch {
 		case sch.Type == "apiKey" && sch.In == "header" && sch.Name != "":
 			s.AuthHeader = sch.Name
+		case sch.Type == "apiKey" && sch.In == "query" && sch.Name != "":
+			s.AuthQuery = sch.Name
 		case sch.Type == "http" || sch.Type == "oauth2":
 			if s.AuthHeader == "" {
 				s.AuthHeader = "Authorization"

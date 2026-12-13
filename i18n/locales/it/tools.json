@@ -325,7 +325,6 @@
     "pick_one": "Scegli le operazioni ({{count}} trovate)",
     "pick_other": "Scegli le operazioni ({{count}} trovate)",
     "pick_many": "Scegli le operazioni ({{count}} trovate)",
-    "asksFirst": "chiede prima",
     "method": "Metodo",
     "address": "Indirizzo, con {segnaposto} per ciò che cambia",
     "summary": "Cosa fa, per il modello",
@@ -336,6 +335,22 @@
     "local": "È sulla rete locale",
     "localHint": "Consenti chiamate a un indirizzo di questa rete, come un server aziendale.",
     "save": "Aggiungi",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "edit": "Modifica",
+    "editLabel": "Modifica {{name}}",
+    "openapiURL": "Oppure l’indirizzo della descrizione",
+    "baseURL": "Indirizzo di base",
+    "keyPlace": "Dove va la chiave",
+    "inHeader": "Intestazione",
+    "inQuery": "Parametro di query",
+    "queryName": "Nome del parametro",
+    "keyKeptHint": "Salvata. Scrivi una nuova chiave per sostituirla",
+    "dropKey": "Rimuovi la chiave",
+    "riskLabel": "Cosa fa {{op}}",
+    "risk": {
+      "read": "Legge soltanto",
+      "write": "Cambia qualcosa, chiede prima"
+    },
+    "saveEdit": "Salva"
   }
 }

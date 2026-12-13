@@ -1317,6 +1317,8 @@ export interface WebAPIOperation {
   summary: string
   description?: string
   params?: WebAPIParam[]
+  /** Overrides what the method says (#1593). */
+  risk?: 'read' | 'write'
 }
 
 export interface WebAPI {
@@ -1324,6 +1326,8 @@ export interface WebAPI {
   name: string
   base_url: string
   auth_header?: string
+  /** The query parameter the key goes in, instead of a header. */
+  auth_query?: string
   has_key: boolean
   local_network?: boolean
   operations: WebAPIOperation[]
@@ -1335,6 +1339,7 @@ export interface WebAPISpec {
   title: string
   base_url: string
   auth_header?: string
+  auth_query?: string
   operations: WebAPIOperation[]
 }
 
@@ -1345,8 +1350,24 @@ export interface WebAPIInput {
   base_url?: string
   request?: Partial<WebAPIOperation>
   auth_header?: string
+  auth_query?: string
   key?: string
   local_network?: boolean
+  /** Where to read the description, when openapi is empty (#1593). */
+  openapi_url?: string
+  /** Operations marked read or write, by id. */
+  risks?: Record<string, 'read' | 'write'>
+}
+
+/** A change to an added web API; key "-" removes the key (#1593). */
+export interface WebAPIPatch {
+  name?: string
+  base_url?: string
+  auth_header?: string
+  auth_query?: string
+  key?: string
+  local_network?: boolean
+  risks?: Record<string, 'read' | 'write'>
 }
 
 /** A change Toskar made to memory on its own (#1371). */

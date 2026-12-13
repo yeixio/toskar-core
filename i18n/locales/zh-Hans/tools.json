@@ -315,7 +315,6 @@
     "openapiPlaceholder": "粘贴 API 的 openapi.json 或 openapi.yaml",
     "read": "读取",
     "pick_other": "选择要使用的操作（找到 {{count}} 个）",
-    "asksFirst": "先询问",
     "method": "方法",
     "address": "地址（会变的部分用 {占位符}）",
     "summary": "它做什么（给模型看）",
@@ -326,6 +325,22 @@
     "local": "在本地网络上",
     "localHint": "允许调用此网络上的地址，例如公司服务器。",
     "save": "添加",
-    "cancel": "取消"
+    "cancel": "取消",
+    "edit": "编辑",
+    "editLabel": "编辑 {{name}}",
+    "openapiURL": "或描述文件的地址",
+    "baseURL": "基础地址",
+    "keyPlace": "密钥放在哪里",
+    "inHeader": "请求头",
+    "inQuery": "查询参数",
+    "queryName": "查询参数名",
+    "keyKeptHint": "已保存。输入新密钥即可替换",
+    "dropKey": "删除密钥",
+    "riskLabel": "{{op}} 做什么",
+    "risk": {
+      "read": "只读取",
+      "write": "会更改，先询问"
+    },
+    "saveEdit": "保存"
   }
 }

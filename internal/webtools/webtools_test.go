@@ -169,3 +169,72 @@ func TestSingleRequestAndLocalNetwork(t *testing.T) {
 }
 
 func mustJSON(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+// A description read from its address, a key in the query string, an
+// operation marked read, and an edit that renames the API and its tools
+// (#1593).
+func TestFetchedDescriptionQueryKeyRisksAndEdit(t *testing.T) {
+	var got []string
+	spec := `openapi: 3.0.0
+info: {title: Search}
+servers: [{url: /v2}]
+components:
+  securitySchemes:
+    key: {type: apiKey, in: query, name: api_key}
+paths:
+  /search:
+    post:
+      operationId: search
+      summary: Search the catalog
+      requestBody: {content: {application/json: {schema: {type: object, properties: {q: {type: string}}}}}}
+`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/openapi.yaml" {
+			_, _ = w.Write([]byte(spec))
+			return
+		}
+		got = append(got, r.Method+" "+r.URL.RequestURI())
+		_, _ = w.Write([]byte(`{"error":"bad key k-123"}`))
+	}))
+	defer srv.Close()
+	s, reg, _ := newStore(t)
+	ctx := context.Background()
+	a, err := s.Add(ctx, Input{OpenAPIURL: srv.URL + "/openapi.yaml", Key: "k-123", LocalNetwork: true, Risks: map[string]string{"search": "read"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.BaseURL != srv.URL+"/v2" || a.AuthQuery != "api_key" || a.AuthHeader != "" {
+		t.Fatalf("%+v", a)
+	}
+	if d := Definitions(a)[0]; d.Risk != tools.RiskRead || d.DefaultPolicy != tools.PolicyAllow {
+		t.Fatalf("a POST marked read: %+v", d)
+	}
+	out, err := reg.m["api.search.search"].Execute(ctx, map[string]any{"q": "boots"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0] != "POST /v2/search?api_key=k-123" {
+		t.Fatalf("requests %q", got)
+	}
+	if strings.Contains(mustJSON(out), "k-123") {
+		t.Fatalf("the key reached the model: %v", out)
+	}
+	if _, err := s.Add(ctx, Input{OpenAPIURL: srv.URL + "/openapi.yaml", Name: "Other", Risks: map[string]string{"nope": "read"}, LocalNetwork: true}); err == nil {
+		t.Fatal("a risk for an unknown operation was taken")
+	}
+
+	name, write := "Catalog", map[string]string{"search": "write"}
+	a, err = s.Update(ctx, a.ID, Patch{Name: &name, Risks: write, Key: "-"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.HasKey || reg.m["api.search.search"] != nil || reg.m["api.catalog.search"] == nil {
+		t.Fatalf("after the edit: %+v %v", a, reg.m)
+	}
+	if d := Definitions(a)[0]; d.Risk != tools.RiskWrite {
+		t.Fatalf("marked write: %+v", d)
+	}
+	if again, _ := s.Get(ctx, a.ID); again.Name != "Catalog" {
+		t.Fatalf("the edit wasn't saved: %+v", again)
+	}
+}

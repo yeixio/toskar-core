@@ -320,7 +320,6 @@
     "read": "Einlesen",
     "pick_one": "Wähle die Operationen ({{count}} gefunden)",
     "pick_other": "Wähle die Operationen ({{count}} gefunden)",
-    "asksFirst": "fragt zuerst",
     "method": "Methode",
     "address": "Adresse, mit {Platzhaltern} für das, was sich ändert",
     "summary": "Was sie tut, für das Modell",
@@ -331,6 +330,22 @@
     "local": "Sie ist im lokalen Netzwerk",
     "localHint": "Aufrufe an eine Adresse in diesem Netzwerk erlauben, etwa einen Firmenserver.",
     "save": "Hinzufügen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "editLabel": "{{name}} bearbeiten",
+    "openapiURL": "Oder die Adresse der Beschreibung",
+    "baseURL": "Basisadresse",
+    "keyPlace": "Wohin der Schlüssel kommt",
+    "inHeader": "Header",
+    "inQuery": "Query-Parameter",
+    "queryName": "Name des Query-Parameters",
+    "keyKeptHint": "Gespeichert. Neuen Schlüssel eingeben, um ihn zu ersetzen",
+    "dropKey": "Schlüssel entfernen",
+    "riskLabel": "Was {{op}} tut",
+    "risk": {
+      "read": "Liest nur",
+      "write": "Ändert etwas, fragt zuerst"
+    },
+    "saveEdit": "Speichern"
   }
 }
