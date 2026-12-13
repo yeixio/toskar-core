@@ -171,6 +171,10 @@ func PolicyForProfile(profile contracts.AIProfile, toolID string) string {
 // Connected tools come from services the user connected (spec §32) and
 // from MCP tool sources. They change while the daemon runs, so they live
 // beside the built-in catalog.
+// SourceClientPrefix starts the source of an app's own tools, sent with one
+// chat request (#1593): only that turn gets them.
+const SourceClientPrefix = "client:"
+
 var (
 	connectedMu sync.RWMutex
 	connected   = map[string][]Definition{}
@@ -215,6 +219,10 @@ func WithConnected(profile contracts.AIProfile) contracts.AIProfile {
 	}
 	add := make([]contracts.ToolPolicy, 0, len(defs))
 	for _, def := range defs {
+		// An app's own tools are its chat's alone (#1593).
+		if strings.HasPrefix(def.Source, SourceClientPrefix) {
+			continue
+		}
 		add = append(add, contracts.ToolPolicy{ToolID: def.ID, Policy: def.DefaultPolicy})
 	}
 	profile.Tools = MergeMissingTools(profile.Tools, add)

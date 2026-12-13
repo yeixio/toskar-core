@@ -1350,6 +1350,35 @@ type ChatToken struct {
 	Content string `json:"content"`
 }
 
+// ClientTool is a function of the app asking, offered to the model for this
+// turn only (#1593, contract 1.147). The app runs it: a streamed chat sends
+// a tool_call event (ClientToolCall) when the model calls it, and the turn
+// waits for POST /chat/tool-results (ClientToolResult).
+type ClientTool struct {
+	// Name is letters, digits, and _, starting with a letter; at most 64.
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Parameters is the JSON Schema of its arguments, an object.
+	Parameters map[string]any `json:"parameters,omitempty"`
+	// ReadOnly says it only reads; one that doesn't is counted as a change.
+	ReadOnly bool `json:"read_only,omitempty"`
+}
+
+// ClientToolCall is a tool_call event: run Name with Arguments, then send
+// the result with CallID.
+type ClientToolCall struct {
+	CallID    string         `json:"call_id"`
+	Name      string         `json:"name"`
+	Arguments map[string]any `json:"arguments"`
+}
+
+// ClientToolResult answers a tool_call: Result, or Error when it failed.
+type ClientToolResult struct {
+	CallID string `json:"call_id"`
+	Result any    `json:"result,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
 // ChatDone is the done event: the answer is finished and saved.
 type ChatDone struct {
 	Metrics *GenerationMetrics `json:"metrics,omitempty"`

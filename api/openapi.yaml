@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.146"
+  version: "1.147"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -5062,6 +5062,11 @@ paths:
                 make_room:
                   type: boolean
                   description: "Stop the models kept running on this computer when this answer's model doesn't fit beside them (contract 1.98, #966). They load again once that model is unloaded. Needs the admin role. Offered after a model_health failure that names kept_running_model_id."
+                client_tools:
+                  type: array
+                  maxItems: 32
+                  items: {$ref: "#/components/schemas/ClientTool"}
+                  description: "The app's own functions, offered to the model as app.<name> for this turn only (contract 1.147, #1593). Needs stream. When the model calls one, the stream sends a tool_call event and the turn waits, up to 5 minutes, for POST /api/v1/chat/tool-results."
               required: [message]
       responses:
         "200":
@@ -5079,8 +5084,34 @@ paths:
                 done: {$ref: "#/components/schemas/ChatDone"}
                 error_code: {$ref: "#/components/schemas/ErrorBody"}
                 error: {type: string, description: "The error's message, as plain text, after error_code; for clients from before error codes"}
+                tool_call: {$ref: "#/components/schemas/ClientToolCall", description: "With client_tools: run this function, then send its result to POST /api/v1/chat/tool-results."}
         "400":
           description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/chat/tool-results:
+    post:
+      summary: Send the result of one of the app's own tools
+      description: Answers a tool_call event from a streamed chat sent with client_tools (contract 1.147, #1593). The turn goes on with the result, or with the error when the function failed. Only the person whose chat it is can answer.
+      operationId: sendClientToolResult
+      tags: [Chat]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientToolResult"
+      responses:
+        "200":
+          description: The turn has the result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientToolAnswered"
+        "404":
+          description: No turn is waiting for that call
           content:
             application/json:
               schema:
@@ -11365,6 +11396,37 @@ components:
         details:
           type: object
           additionalProperties: {}
+    ClientTool:
+      type: object
+      description: A function of the app asking, offered to the model for one turn (contract 1.147, #1593).
+      required: [name, description]
+      properties:
+        name: {type: string, pattern: "^[A-Za-z][A-Za-z0-9_]{0,63}$"}
+        description: {type: string, description: "What the model reads to decide when to use it"}
+        parameters: {type: object, additionalProperties: true, description: "The JSON Schema of its arguments, of type object"}
+        read_only: {type: boolean, description: "It only reads; otherwise its call counts as a change"}
+    ClientToolCall:
+      type: object
+      description: A tool_call event, asking the app to run one of its client_tools.
+      required: [call_id, name, arguments]
+      properties:
+        call_id: {type: string}
+        name: {type: string}
+        arguments: {type: object, additionalProperties: true}
+    ClientToolResult:
+      type: object
+      description: The result of a tool_call, or the error when it failed.
+      required: [call_id]
+      properties:
+        call_id: {type: string}
+        result: {description: "Any JSON: an object as it is, text, or another value"}
+        error: {type: string}
+    ClientToolAnswered:
+      type: object
+      description: Says the turn has the result.
+      required: [received]
+      properties:
+        received: {type: boolean}
     ChatStopped:
       type: object
       description: Says whether a turn was running to stop.

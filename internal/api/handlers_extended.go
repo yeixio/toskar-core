@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yeixio/toskar-core/internal/clienttools"
 	"github.com/yeixio/toskar-core/internal/portals"
 	"github.com/yeixio/toskar-core/internal/projects"
 	"github.com/yeixio/toskar-core/internal/swarm"
@@ -445,6 +446,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		// this answer's model doesn't fit beside them (#966, contract
 		// 1.98). Admins only, as only they choose what's kept running.
 		MakeRoom bool `json:"make_room"`
+		// ClientTools are the app's own functions for this turn, which it
+		// runs when a tool_call event asks (#1593, contract 1.147). They
+		// need stream.
+		ClientTools []contracts.ClientTool `json:"client_tools"`
 		pluginapi.Sampling
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -549,6 +554,14 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ctx = turnopts.WithMakeRoom(ctx)
+	}
+	if len(body.ClientTools) > 0 {
+		if !s.checkClientTools(w, r, body.ClientTools, body.Stream) {
+			return
+		}
+		turn := s.clientTools.Start(auth.PersonID(r.Context()), body.ClientTools)
+		defer turn.End()
+		ctx = clienttools.With(ctx, turn)
 	}
 	ctx = turnopts.WithBranch(ctx, turnopts.Branch{ParentID: body.ParentID, RetryOf: body.RetryOf, EditOf: body.EditOf})
 	if body.Live && body.Stream {

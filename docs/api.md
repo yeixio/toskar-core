@@ -199,6 +199,7 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | --- | --- | --- |
 | POST | `/chat` | Send a message through a profile. Takes `conversation_id`, `message`, `profile_id`, `model_id` (`auto` for Auto), `effort`, `attachments` (artifact ids), `execution` (where it runs), `time_zone` (the person's IANA time zone, such as `America/Juneau`; the app sends the browser's), `client` (the app asking: `phone`, `tablet`, `watch`, `car` (the phone app in CarPlay, contract 1.65), `tv`, `desktop`, or `web`; its run is traced with it, contract 1.30), `project_id` (one of the caller's [projects](#projects): a chat not yet in a project joins it, and without `conversation_id` the turn uses it without saving a chat; contract 1.87), `swarm` (`split` or `race`: run the turn as a [swarm](#swarms); Members and up, contract 1.88), `make_room` (stop the models kept running on this computer if this answer's model doesn't fit beside them; Admins only, contract 1.98, #966), and `stream`. Every turn is told the current date and time in that zone, or this computer's when it is empty or unknown; an automation's run uses its schedule's zone. Progress arrives on `/events`. |
 | POST | `/chat/stop` | Stop a conversation's running turn: `{"conversation_id": "..."}` returns `{"stopped": true}` when one was running. Another person's chat reads as not running |
+| POST | `/chat/tool-results` | Answer a `tool_call` from a chat sent with `client_tools`: `{"call_id": "...", "result": ...}`, or `"error"` when the function failed (#1593) |
 | GET, POST | `/conversations` | List or create chats. A swarm's agents' chats are left out unless `?swarm_id=` names the swarm, which lists its coordinator's chat and its agents' (contract 1.88); a chat has `swarm_id` and `swarm_role` (`agent:N` for an agent's). `?project_id=` lists one project's chats, and a new chat takes `project_id` to start in one of the caller's projects (contract 1.87, `404 PROJECT_NOT_FOUND` for another person's) |
 | PATCH, DELETE | `/conversations/{id}` | Change a chat's `title`, `profile_id`, `model_id`, `memory_off`, `compact_off` (keep it verbatim: auto-compact never summarizes it, #342), `project` (the full path of a folder on this computer for it to work in, or empty for none; Admins, #1017, contract 1.85), or `project_id` (move it into one of the caller's projects, or empty to take it out; contract 1.87), or delete it with its files |
 | POST | `/conversations/delete` | Delete several chats at once, with their messages and files (#452, contract 1.25): `{"ids": [...]}`, 1 to 1,000. Answers `{"deleted": [...], "skipped": [{"id", "reason"}]}`; a chat that isn't the caller's, or doesn't exist, is skipped as `not_found`. Allowed wherever a single delete is: people, paired devices, and portal guests, each for their own chats. `INVALID_CONVERSATION_IDS` for none or too many |
@@ -537,6 +538,18 @@ When a question needs current information and the profile allows `internet.searc
 Each turn is offered only the tools it needs (spec §16). Huginn picks tool groups from the kind of request and cues in the message: web search for questions, files for a file name or folder, shell for "run" or "install", Git for "commit" or "branch". It then limits them to what the profile allows. A call to a tool that was not offered is refused, and the model is told which tools it has, so it cannot widen its own tools. The profile's Allow, Ask, and Deny still decide what runs. Tool ids have capability aliases, and `web.search`, `web.open`, `files.read`, `files.write`, `files.search`, and `shell.run` reach the built-in tools. A short answer that only writes out a call, such as `files.search {"query": "x"}`, is taken as the call when the tool was offered. Each call has a time limit (web 45 s, files 30 s, Git 90 s, shell 2 min), and `tool.failed` carries a `kind`: `timeout`, `cancelled`, `denied`, `not_offered`, `invalid`, or `failed`.
 
 See [Tools](tools.md) for policies and the tool loop.
+
+### Your app's own tools
+
+A streamed chat can offer the model functions of the app asking, for that turn only (#1593, contract 1.147). Send them as `client_tools`, each a `name` (letters, digits and `_`), a `description` the model reads to decide when to use it, `parameters` as a JSON Schema object, and `read_only` when it only reads:
+
+```json
+{"message": "What's in order 42?", "stream": true,
+ "client_tools": [{"name": "get_order", "description": "An order's items and status, by its number.", "read_only": true,
+   "parameters": {"type": "object", "properties": {"number": {"type": "integer"}}, "required": ["number"]}}]}
+```
+
+The model sees each as `app.<name>`, beside the profile's own tools, and it is offered whatever the message says. When the model calls one, the stream sends a `tool_call` event, `{"call_id": "call_…", "name": "get_order", "arguments": {"number": 42}}`. The turn waits up to 5 minutes for `POST /chat/tool-results` with that `call_id` and a `result` (any JSON) or an `error`, then goes on. Only the person whose chat it is can answer. The tools run without asking, since the app runs them, and nothing else sees them: not other chats, and not the Tools page. Without `stream` the request is refused, since the app couldn't hear the call. A portal's chat doesn't take them.
 
 ## Knowledge
 

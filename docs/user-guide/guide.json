@@ -4335,7 +4335,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The SDKs talk to Toskar's own API, with streaming, typed errors, and retries. On this computer they need no setup. Elsewhere, set `TOSKAR_URL` and `TOSKAR_API_KEY`."
+          "text": "The SDKs talk to Toskar's own API, with streaming, typed errors, and retries. On this computer they need no setup. Elsewhere, set `TOSKAR_URL` and `TOSKAR_API_KEY`. Your app can also offer the model its own functions for a chat: send them as client_tools, and Toskar asks your app to run one when the model needs it, then answers with the result."
         },
         {
           "type": "table",

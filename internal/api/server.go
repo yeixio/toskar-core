@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yeixio/toskar-core/internal/clienttools"
 	"github.com/yeixio/toskar-core/internal/offline"
 	"io"
 	"io/fs"
@@ -352,6 +353,7 @@ type Server struct {
 	memory      *muninn.Store
 	learning    Learning
 	webTools    *webtools.Store
+	clientTools *clienttools.Hub
 	artifacts   *artifacts.Store
 	speech      *speech.Engine
 	speechStore *artifacts.Store
@@ -451,6 +453,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/profiles/{id}/topic-attempts/{aid}/on-topic", s.handleMarkOnTopic).Methods(http.MethodPost)
 	api.HandleFunc("/chat", s.handleChat).Methods(http.MethodPost)
 	api.HandleFunc("/chat/stop", s.handleStopChat).Methods(http.MethodPost)
+	api.HandleFunc("/chat/tool-results", s.handleClientToolResult).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/messages", s.handleConversationMessages).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/turn", s.handleChatTurn).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/messages/{mid}/shown", s.handleShowVersion).Methods(http.MethodPut)
