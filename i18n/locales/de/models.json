@@ -473,6 +473,22 @@
       "search": {
         "title": "Von Hugging Face",
         "hint": "Uploads, die zu deiner Suche passen, jeder einmal."
+      },
+      "reasoning": {
+        "title": "Denkt Dinge durch",
+        "hint": "Modelle, die Schritt für Schritt nachdenken, bevor sie antworten: Mathe, Logik, Planung."
+      },
+      "tools": {
+        "title": "Nutzt Werkzeuge gut",
+        "hint": "Modelle, die darauf trainiert sind, Werkzeuge und Funktionen aufzurufen, für Agenten und Automationen."
+      },
+      "long_context": {
+        "title": "Liest lange Dokumente",
+        "hint": "Modelle, die sehr lange Eingaben verarbeiten, etwa ganze Bücher oder Codebasen."
+      },
+      "languages": {
+        "title": "Viele Sprachen",
+        "hint": "Modelle für Sprachen außer Englisch und für Übersetzungen."
       }
     },
     "purpose": {
@@ -515,7 +531,11 @@
       "chat_coding": "Chat und Programmieren",
       "vision": "Sieht Bilder",
       "creative": "Bilder und Clips",
-      "hint": "Bild- und Clip-Modelle erstellen und bearbeiten Bilder und kurze Videos auf diesem Computer."
+      "hint": "Bild- und Clip-Modelle erstellen und bearbeiten Bilder und kurze Videos auf diesem Computer.",
+      "reasoning": "Nachdenken",
+      "tools": "Werkzeuge",
+      "long_context": "Lange Dokumente",
+      "languages": "Sprachen"
     }
   },
   "results": {

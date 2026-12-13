@@ -12,8 +12,10 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/models/hfclient"
@@ -44,6 +46,15 @@ func main() {
 	listing(&store.Trending, "trendingScore", "")
 	listing(&store.Liked, "likes", "")
 	listing(&store.Code, "likes", "code")
+	// Category shelves (#1580): what Hugging Face's names say, most liked
+	// first, a shelf's worth each.
+	store.Categories = map[string][]contracts.StoreModel{}
+	for id, searches := range categorySearches {
+		if err != nil {
+			break
+		}
+		store.Categories[id], err = categoryListing(ctx, hf, searches)
+	}
 	if err == nil {
 		store.New, err = hf.Releases(ctx, hfclient.ReleaseAuthors, time.Now().Add(-newFor), shelf)
 	}
@@ -69,5 +80,41 @@ func main() {
 		fmt.Fprintln(os.Stderr, "storegen:", err)
 		os.Exit(1)
 	}
-	fmt.Printf("storegen: %d trending, %d liked, %d code, %d new\n", len(store.Trending), len(store.Liked), len(store.Code), len(store.New))
+	fmt.Printf("storegen: %d trending, %d liked, %d code, %d new", len(store.Trending), len(store.Liked), len(store.Code), len(store.New))
+	for _, id := range slices.Sorted(maps.Keys(store.Categories)) {
+		fmt.Printf(", %d %s", len(store.Categories[id]), id)
+	}
+	fmt.Println()
+}
+
+// categorySearches are the Hugging Face searches each category reads.
+var categorySearches = map[string][]string{
+	"reasoning":    {"reasoning", "thinking", "qwq"},
+	"tools":        {"tool", "function", "hermes"},
+	"long_context": {"128k", "256k", "1m"},
+	"languages":    {"multilingual", "translate", "aya"},
+}
+
+// categoryListing merges a category's searches, most liked first, each
+// model once.
+func categoryListing(ctx context.Context, hf *hfclient.Client, searches []string) ([]contracts.StoreModel, error) {
+	var out []contracts.StoreModel
+	seen := map[string]bool{}
+	for _, q := range searches {
+		list, err := hf.Listing(ctx, "likes", q, shelf)
+		if err != nil {
+			return nil, err
+		}
+		for _, m := range list {
+			if !seen[m.ID] {
+				seen[m.ID] = true
+				out = append(out, m)
+			}
+		}
+	}
+	slices.SortStableFunc(out, func(a, b contracts.StoreModel) int { return b.Likes - a.Likes })
+	if len(out) > shelf {
+		out = out[:shelf]
+	}
+	return out, nil
 }

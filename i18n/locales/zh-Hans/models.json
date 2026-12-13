@@ -465,6 +465,22 @@
       "search": {
         "title": "来自 Hugging Face",
         "hint": "与搜索匹配的上传，每个只列一次。"
+      },
+      "reasoning": {
+        "title": "深入思考",
+        "hint": "回答前逐步推理的模型：数学、逻辑、规划。"
+      },
+      "tools": {
+        "title": "善用工具",
+        "hint": "经过训练会调用工具和函数的模型，适合智能体和自动化。"
+      },
+      "long_context": {
+        "title": "阅读长文档",
+        "hint": "能处理很长输入的模型，例如整本书或整个代码库。"
+      },
+      "languages": {
+        "title": "多语言",
+        "hint": "面向英语以外语言和翻译的模型。"
       }
     },
     "purpose": {
@@ -507,7 +523,11 @@
       "chat_coding": "聊天与编程",
       "vision": "看懂图片",
       "creative": "图片与短片",
-      "hint": "图片与短片模型在这台电脑上生成和修改图片及短视频。"
+      "hint": "图片与短片模型在这台电脑上生成和修改图片及短视频。",
+      "reasoning": "推理",
+      "tools": "工具调用",
+      "long_context": "长文档",
+      "languages": "语言"
     }
   },
   "results": {

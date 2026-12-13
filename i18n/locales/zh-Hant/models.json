@@ -465,6 +465,22 @@
       "search": {
         "title": "來自 Hugging Face",
         "hint": "與搜尋相符的上傳，每個只列一次。"
+      },
+      "reasoning": {
+        "title": "深入思考",
+        "hint": "回答前逐步推理的模型：數學、邏輯、規劃。"
+      },
+      "tools": {
+        "title": "善用工具",
+        "hint": "經過訓練會呼叫工具和函式的模型，適合代理和自動化。"
+      },
+      "long_context": {
+        "title": "閱讀長文件",
+        "hint": "能處理很長輸入的模型，例如整本書或整個程式碼庫。"
+      },
+      "languages": {
+        "title": "多語言",
+        "hint": "針對英語以外語言和翻譯的模型。"
       }
     },
     "purpose": {
@@ -507,7 +523,11 @@
       "chat_coding": "聊天與程式設計",
       "vision": "看懂圖片",
       "creative": "圖片與短片",
-      "hint": "圖片與短片模型在這台電腦上產生和修改圖片及短影片。"
+      "hint": "圖片與短片模型在這台電腦上產生和修改圖片及短影片。",
+      "reasoning": "推理",
+      "tools": "工具使用",
+      "long_context": "長文件",
+      "languages": "語言"
     }
   },
   "results": {

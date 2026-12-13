@@ -198,3 +198,47 @@ func TestStoreNewLeadsWithReleases(t *testing.T) {
 		t.Errorf("new shelf %v", got)
 	}
 }
+
+// Category shelves lead with the daily store's top picks for each, then
+// other models whose names say it, and tag them so the page can browse by
+// them (#1580).
+func TestStoreCategoryShelves(t *testing.T) {
+	hw := contracts.HardwareInventory{Memory: contracts.MemoryInfo{TotalBytes: 16_000_000_000, AvailableBytes: 12_000_000_000}}
+	now := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	daily := map[string][]contracts.StoreModel{
+		"tools": {storeItem("org/Plain-Helper", 2_000_000_000, 50, 100*24*time.Hour, "general")},
+	}
+	listings := StoreListings{
+		Trending: []contracts.StoreModel{
+			storeItem("org/Thinking-7B", 2_000_000_000, 300, 100*24*time.Hour, "general"),
+			storeItem("org/Hermes-Tool-8B", 2_000_000_000, 900, 100*24*time.Hour, "general"),
+			storeItem("org/Qwen-7B-Instruct-1M", 2_000_000_000, 200, 100*24*time.Hour, "general"),
+			storeItem("org/Reasoning-Abliterated", 2_000_000_000, 999, 100*24*time.Hour, "general", "uncensored"),
+		},
+		Categories: daily,
+	}
+	shelves := StoreShelves(listings, nil, nil, "", hw, FitOptions{}, now)
+	if got := shelfOf(shelves, "reasoning"); len(got) != 1 || got[0] != "org/Thinking-7B" {
+		t.Errorf("reasoning %v", got)
+	}
+	if got := shelfOf(shelves, "tools"); len(got) != 2 || got[0] != "org/Plain-Helper" || got[1] != "org/Hermes-Tool-8B" {
+		t.Errorf("tools %v", got)
+	}
+	if got := shelfOf(shelves, "long_context"); len(got) != 1 || got[0] != "org/Qwen-7B-Instruct-1M" {
+		t.Errorf("long context %v", got)
+	}
+	if shelfOf(shelves, "languages") != nil {
+		t.Error("an empty category got a shelf")
+	}
+	// The daily store's list isn't changed by tagging.
+	if len(daily["tools"][0].Tags) != 1 {
+		t.Errorf("daily store tags changed: %v", daily["tools"][0].Tags)
+	}
+	for _, s := range shelves {
+		for _, m := range s.Models {
+			if m.ID == "org/Plain-Helper" && !strings.Contains(strings.Join(m.Tags, " "), "tools") {
+				t.Errorf("listed model not tagged: %v", m.Tags)
+			}
+		}
+	}
+}

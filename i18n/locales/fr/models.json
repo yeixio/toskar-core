@@ -481,6 +481,22 @@
       "search": {
         "title": "Depuis Hugging Face",
         "hint": "Les mises en ligne qui correspondent à votre recherche, chacune une fois."
+      },
+      "reasoning": {
+        "title": "Réfléchit avant de répondre",
+        "hint": "Des modèles qui raisonnent étape par étape avant de répondre : maths, logique, planification."
+      },
+      "tools": {
+        "title": "Sait utiliser des outils",
+        "hint": "Des modèles entraînés à appeler des outils et des fonctions, pour les agents et les automatisations."
+      },
+      "long_context": {
+        "title": "Lit de longs documents",
+        "hint": "Des modèles qui acceptent de très longues entrées, comme des livres ou des bases de code entières."
+      },
+      "languages": {
+        "title": "Plusieurs langues",
+        "hint": "Des modèles conçus pour d’autres langues que l’anglais, et pour traduire."
       }
     },
     "purpose": {
@@ -523,7 +539,11 @@
       "chat_coding": "Discussion et code",
       "vision": "Voit les images",
       "creative": "Images et clips",
-      "hint": "Les modèles d'images et de clips créent et modifient des images et de courtes vidéos sur cet ordinateur."
+      "hint": "Les modèles d'images et de clips créent et modifient des images et de courtes vidéos sur cet ordinateur.",
+      "reasoning": "Raisonnement",
+      "tools": "Outils",
+      "long_context": "Longs documents",
+      "languages": "Langues"
     }
   },
   "results": {

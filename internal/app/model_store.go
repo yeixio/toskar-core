@@ -59,6 +59,7 @@ func (a *App) modelStore(ctx context.Context) (contracts.ModelStore, error) {
 	wg.Wait()
 	if dailyRead {
 		listings.New = daily.New
+		listings.Categories = daily.Categories
 		for _, l := range []struct {
 			into *[]contracts.StoreModel
 			kept []contracts.StoreModel
