@@ -109,6 +109,7 @@ func (o *Orchestrator) Run(
 		ctx = withLookups(ctx)
 
 		instructions := "Format answers in Markdown with short paragraphs and lists. Do not wrap the whole answer in a code fence. " +
+			"When you ask which of a few options the user means, put each option on its own line in a ```choices block after the question; the chat shows them as buttons. " +
 			"Link only to addresses from the reference material, tool results, or the conversation; otherwise name the site instead of guessing a page's address, since remembered addresses are often wrong.\n" +
 			groundingGuidance
 		if client := runlog.OriginFrom(ctx).Client; turnopts.SpokenFrom(ctx) || client == "watch" || client == "car" {

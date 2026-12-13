@@ -964,5 +964,8 @@
     "label": "Chart",
     "showTable": "Show as a table",
     "showChart": "Show as a chart"
+  },
+  "choices": {
+    "label": "Choose an answer"
   }
 }

@@ -917,5 +917,8 @@
     "label": "차트",
     "showTable": "표로 보기",
     "showChart": "차트로 보기"
+  },
+  "choices": {
+    "label": "답을 선택하세요"
   }
 }
