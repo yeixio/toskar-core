@@ -346,6 +346,16 @@
       "read": "Liest nur",
       "write": "Ändert etwas, fragt zuerst"
     },
-    "saveEdit": "Speichern"
+    "saveEdit": "Speichern",
+    "version": "Version {{version}}, geändert am {{date}}"
+  },
+  "access": {
+    "title": "Wer {{name}} nutzen darf",
+    "everyone": "Alle",
+    "admins": "Nur Admins",
+    "chosen": "Admins und die gewählten Personen und Profile",
+    "inProfile": "Alle, die mit {{profile}} chatten",
+    "save": "Speichern, wer es nutzen darf",
+    "hint": "In den Chats von Personen ohne Zugriff erscheinen diese Werkzeuge nicht."
   }
 }

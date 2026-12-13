@@ -351,6 +351,16 @@
       "read": "Solo lee",
       "write": "Cambia cosas, pregunta antes"
     },
-    "saveEdit": "Guardar"
+    "saveEdit": "Guardar",
+    "version": "Versión {{version}}, cambiada el {{date}}"
+  },
+  "access": {
+    "title": "Quién puede usar {{name}}",
+    "everyone": "Todos",
+    "admins": "Solo administradores",
+    "chosen": "Administradores y las personas y perfiles elegidos",
+    "inProfile": "Cualquiera que chatee con {{profile}}",
+    "save": "Guardar quién puede usarlo",
+    "hint": "Los chats de quienes no tienen estas herramientas no las ven."
   }
 }

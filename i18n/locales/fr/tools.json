@@ -351,6 +351,16 @@
       "read": "Lit seulement",
       "write": "Modifie des choses, demande d’abord"
     },
-    "saveEdit": "Enregistrer"
+    "saveEdit": "Enregistrer",
+    "version": "Version {{version}}, modifiée le {{date}}"
+  },
+  "access": {
+    "title": "Qui peut utiliser {{name}}",
+    "everyone": "Tout le monde",
+    "admins": "Admins seulement",
+    "chosen": "Les admins et les personnes et profils choisis",
+    "inProfile": "Toute personne qui discute avec {{profile}}",
+    "save": "Enregistrer qui peut l’utiliser",
+    "hint": "Les chats des personnes qui n’ont pas ces outils ne les voient pas."
   }
 }

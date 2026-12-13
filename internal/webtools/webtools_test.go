@@ -234,7 +234,7 @@ paths:
 	if d := Definitions(a)[0]; d.Risk != tools.RiskWrite {
 		t.Fatalf("marked write: %+v", d)
 	}
-	if again, _ := s.Get(ctx, a.ID); again.Name != "Catalog" {
+	if again, _ := s.Get(ctx, a.ID); again.Name != "Catalog" || again.Version != 2 || again.UpdatedBy == "" {
 		t.Fatalf("the edit wasn't saved: %+v", again)
 	}
 }

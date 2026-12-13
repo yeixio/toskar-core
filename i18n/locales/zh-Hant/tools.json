@@ -341,6 +341,16 @@
       "read": "只讀取",
       "write": "會變更，先詢問"
     },
-    "saveEdit": "儲存"
+    "saveEdit": "儲存",
+    "version": "版本 {{version}}，於 {{date}} 變更"
+  },
+  "access": {
+    "title": "誰可以使用 {{name}}",
+    "everyone": "所有人",
+    "admins": "僅管理員",
+    "chosen": "管理員及所選的人員和設定檔",
+    "inProfile": "與 {{profile}} 聊天的任何人",
+    "save": "儲存可使用的人",
+    "hint": "沒有這些工具的人的聊天中不會看到它們。"
   }
 }

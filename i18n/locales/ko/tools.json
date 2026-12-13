@@ -341,6 +341,16 @@
       "read": "읽기만",
       "write": "변경함, 먼저 확인"
     },
-    "saveEdit": "저장"
+    "saveEdit": "저장",
+    "version": "버전 {{version}}, {{date}}에 변경"
+  },
+  "access": {
+    "title": "{{name}}을(를) 쓸 수 있는 사람",
+    "everyone": "모두",
+    "admins": "관리자만",
+    "chosen": "관리자와 선택한 사람·프로필",
+    "inProfile": "{{profile}}과(와) 채팅하는 모든 사람",
+    "save": "쓸 수 있는 사람 저장",
+    "hint": "이 도구를 받지 않은 사람의 채팅에는 보이지 않습니다."
   }
 }

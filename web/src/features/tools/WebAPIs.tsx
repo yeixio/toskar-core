@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
+import { formatDateTime } from '@/i18n/format'
 import type { WebAPI, WebAPIOperation, WebAPISpec } from '@/types/api'
 import { ShownError, shownError } from '@/components/ui/ShownError'
+import { ToolAccessPicker } from './ToolAccessPicker'
 
 const KEY = ['web-apis']
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
@@ -444,6 +446,10 @@ function EditWebAPI({ api: a, onDone }: { api: WebAPI; onDone: () => void }) {
           </li>
         ))}
       </ul>
+      <ToolAccessPicker source={`webapi:${a.id}`} name={a.name} />
+      {a.version && a.version > 1 && a.updated_at ? (
+        <p className="text-xs text-ink-faint">{t('webApis.version', { version: a.version, date: formatDateTime(a.updated_at) })}</p>
+      ) : null}
       {save.error && <ShownError {...shownError(save.error)} className="text-sm text-danger" />}
       <div className="flex gap-2">
         <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={save.isPending || !name.trim()}>

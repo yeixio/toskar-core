@@ -118,7 +118,7 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 			modelID = m.ID
 		}
 	}
-	profile = tools.WithConnected(withChatModel(profile, modelID))
+	profile = e.app.withToolAccess(ctx, tools.WithConnected(withChatModel(profile, modelID)))
 	// A Settings deny holds here too; ask still runs a tool the person
 	// granted the automation (#1206).
 	profile = e.app.withComputerToolRules(ctx, profile)

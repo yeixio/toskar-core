@@ -1333,6 +1333,20 @@ export interface WebAPI {
   operations: WebAPIOperation[]
   source: 'openapi' | 'request'
   created_at: string
+  created_by?: string
+  /** Changes since it was added, from 1 (#1593). */
+  version?: number
+  updated_by?: string
+  updated_at?: string
+}
+
+/** Who gets a connected source's tools (#1593); a source with no rule is everyone's. */
+export interface ToolAccess {
+  who: 'everyone' | 'admins' | 'chosen'
+  people?: string[]
+  profiles?: string[]
+  changed_by?: string
+  changed_at?: string
 }
 
 export interface WebAPISpec {

@@ -12,6 +12,7 @@ import { formatDate } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { ToolAccessPicker } from './ToolAccessPicker'
 
 /**
  * Tool sources: MCP servers the person added. Each card says in plain words
@@ -176,6 +177,7 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
   const [keywords, setKeywords] = useState(source.keywords.join(', '))
   return (
     <div className="space-y-4 border-t border-line/50 pt-3">
+      <ToolAccessPicker source={`mcp:${source.id}`} name={source.name} />
       {source.tools.length > 0 && (
         <div className="space-y-1.5">
           <p className="label-caps">{t('sources.tools')}</p>

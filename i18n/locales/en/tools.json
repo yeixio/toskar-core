@@ -346,6 +346,16 @@
       "read": "Only reads",
       "write": "Changes things, asks first"
     },
-    "saveEdit": "Save"
+    "saveEdit": "Save",
+    "version": "Version {{version}}, changed {{date}}"
+  },
+  "access": {
+    "title": "Who can use {{name}}",
+    "everyone": "Everyone",
+    "admins": "Admins only",
+    "chosen": "Admins and the people and profiles chosen",
+    "inProfile": "Anyone chatting with {{profile}}",
+    "save": "Save who can use it",
+    "hint": "Chats of people who don't get these tools don't see them."
   }
 }
