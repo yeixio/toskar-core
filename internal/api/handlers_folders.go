@@ -62,7 +62,9 @@ func (s *Server) handleListFolders(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Folders = append(out.Folders, contracts.Folder{Name: name, Path: full})
 	}
-	sort.Slice(out.Folders, func(i, j int) bool { return strings.ToLower(out.Folders[i].Name) < strings.ToLower(out.Folders[j].Name) })
+	sort.Slice(out.Folders, func(i, j int) bool {
+		return strings.ToLower(out.Folders[i].Name) < strings.ToLower(out.Folders[j].Name)
+	})
 	if len(out.Folders) > maxFolders {
 		out.Folders, out.More = out.Folders[:maxFolders], true
 	}
