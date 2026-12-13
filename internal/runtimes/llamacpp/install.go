@@ -48,8 +48,11 @@ type Runtime struct {
 	vulkanOnce sync.Once
 	// Updated, when set, is told of each llama.cpp release UpdateRelease
 	// installed by itself, from the one it replaced.
-	Updated  func(ctx context.Context, from, to string)
-	vulkanOK bool
+	Updated func(ctx context.Context, from, to string)
+	// RolledBack, when set, is told when a model that started before
+	// didn't load on a new release, so the one before came back (#1574).
+	RolledBack func(ctx context.Context, from, to string)
+	vulkanOK   bool
 }
 
 // New creates a llama.cpp runtime adapter.
@@ -134,7 +137,7 @@ func (r *Runtime) UpgradeBuild(ctx context.Context) (bool, error) {
 	if !r.UpgradeAvailable(ctx) {
 		return false, nil
 	}
-	return r.install(ctx, true)
+	return r.install(ctx, true, false)
 }
 
 func (r *Runtime) ID() string          { return runtimeID }
@@ -222,13 +225,14 @@ func (r *Runtime) Detect(ctx context.Context) (pluginapi.RuntimeDetection, error
 }
 
 func (r *Runtime) Install(ctx context.Context, opts pluginapi.InstallOptions) error {
-	_, err := r.install(ctx, false)
+	_, err := r.install(ctx, false, false)
 	return err
 }
 
 // install downloads the build chosen for this computer and swaps it in. With
-// idleOnly it gives up, reporting false, when a model is running.
-func (r *Runtime) install(ctx context.Context, idleOnly bool) (bool, error) {
+// idleOnly it gives up, reporting false, when a model is running. With keep
+// it first keeps the installed build, to roll back to (#1574).
+func (r *Runtime) install(ctx context.Context, idleOnly, keep bool) (bool, error) {
 	asset, err := r.chooseAsset(ctx)
 	if err != nil {
 		return false, fmt.Errorf("find llama.cpp release: %w", err)
@@ -300,6 +304,11 @@ func (r *Runtime) install(ctx context.Context, idleOnly bool) (bool, error) {
 	if idleOnly {
 		if running, err := r.ListRunning(ctx); err != nil || len(running) > 0 {
 			return false, err
+		}
+	}
+	if keep {
+		if err := r.keepPrevious(); err != nil {
+			return false, fmt.Errorf("keep the installed llama.cpp to go back to: %w", err)
 		}
 	}
 	if err := removeBackendLibs(destDir); err != nil {
