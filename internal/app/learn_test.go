@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/yeixio/toskar-core/internal/auth"
@@ -34,5 +35,38 @@ func TestLearningFollowsTheAdminsDefault(t *testing.T) {
 	}
 	if !a.LearningOn(kim) {
 		t.Error("kim turned it on, whatever the default")
+	}
+}
+
+// Chats waiting for an idle pass are run once each, oldest first, and a
+// turn that's answering keeps the computer busy (#1589).
+func TestLearnQueueAndBusy(t *testing.T) {
+	var q learnQueue
+	q.jobs = map[string]learnJob{}
+	for _, id := range []string{"c1", "c2", "c1"} {
+		if _, waiting := q.jobs[id]; !waiting {
+			q.order = append(q.order, id)
+		}
+		q.jobs[id] = learnJob{modelID: "m-" + id}
+	}
+	var got []string
+	for {
+		id, job, ok := q.next()
+		if !ok {
+			break
+		}
+		got = append(got, id+"/"+job.modelID)
+	}
+	if strings.Join(got, ",") != "c1/m-c1,c2/m-c2" || q.running {
+		t.Errorf("ran %v, running %v", got, q.running)
+	}
+
+	a := &App{workTokens: map[string]int{}}
+	if a.busy() {
+		t.Error("nothing is answering")
+	}
+	a.workTokens["local"] = 120
+	if !a.busy() {
+		t.Error("a turn is answering")
 	}
 }
