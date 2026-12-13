@@ -342,7 +342,27 @@
       "write": "変更あり、先に確認"
     },
     "saveEdit": "保存",
-    "version": "バージョン {{version}}、{{date}} に変更"
+    "version": "バージョン {{version}}、{{date}} に変更",
+    "oauth": {
+      "auth": "サインイン",
+      "key": "キー",
+      "clientCredentials": "OAuth: アプリ自身のトークン(クライアント資格情報)",
+      "authorizationCode": "OAuth: ブラウザでサインイン",
+      "tokenURL": "トークンのアドレス",
+      "authURL": "サインインのアドレス",
+      "clientID": "クライアント ID",
+      "clientSecret": "クライアント シークレット",
+      "scopes": "スコープ",
+      "redirectHint": "API の提供元のアプリに、この戻り先アドレスを登録してください:",
+      "signIn": "サインイン",
+      "signInAgain": "もう一度サインイン",
+      "signInLabel": "{{name}} にサインイン",
+      "connected": "サインイン済み",
+      "notConnected": "まだサインインしていません",
+      "signedIn": "{{name}} にサインインしました。ツールから呼び出せるようになりました。",
+      "signInFailed": "サインインできませんでした: {{reason}}",
+      "dismiss": "閉じる"
+    }
   },
   "access": {
     "title": "{{name}} を使える人",

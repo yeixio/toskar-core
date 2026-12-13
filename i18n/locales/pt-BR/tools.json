@@ -352,7 +352,27 @@
       "write": "Muda coisas, pergunta antes"
     },
     "saveEdit": "Salvar",
-    "version": "Versão {{version}}, alterada em {{date}}"
+    "version": "Versão {{version}}, alterada em {{date}}",
+    "oauth": {
+      "auth": "Login",
+      "key": "Uma chave",
+      "clientCredentials": "OAuth: token próprio do app (client credentials)",
+      "authorizationCode": "OAuth: entrar no navegador",
+      "tokenURL": "Endereço do token",
+      "authURL": "Endereço de login",
+      "clientID": "ID do cliente",
+      "clientSecret": "Segredo do cliente",
+      "scopes": "Escopos",
+      "redirectHint": "Registre este endereço de retorno no app do provedor da API:",
+      "signIn": "Entrar",
+      "signInAgain": "Entrar de novo",
+      "signInLabel": "Entrar em {{name}}",
+      "connected": "conectado",
+      "notConnected": "ainda não conectado",
+      "signedIn": "Conectado a {{name}}. As ferramentas já podem chamá-lo.",
+      "signInFailed": "Não foi possível entrar: {{reason}}",
+      "dismiss": "Fechar"
+    }
   },
   "access": {
     "title": "Quem pode usar {{name}}",

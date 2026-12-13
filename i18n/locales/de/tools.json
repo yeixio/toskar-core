@@ -347,7 +347,27 @@
       "write": "Ändert etwas, fragt zuerst"
     },
     "saveEdit": "Speichern",
-    "version": "Version {{version}}, geändert am {{date}}"
+    "version": "Version {{version}}, geändert am {{date}}",
+    "oauth": {
+      "auth": "Anmeldung",
+      "key": "Ein Schlüssel",
+      "clientCredentials": "OAuth: eigenes Token der App (Client Credentials)",
+      "authorizationCode": "OAuth: im Browser anmelden",
+      "tokenURL": "Token-Adresse",
+      "authURL": "Anmeldeadresse",
+      "clientID": "Client-ID",
+      "clientSecret": "Client-Geheimnis",
+      "scopes": "Bereiche (Scopes)",
+      "redirectHint": "Diese Rückkehradresse bei der App des API-Anbieters eintragen:",
+      "signIn": "Anmelden",
+      "signInAgain": "Erneut anmelden",
+      "signInLabel": "Bei {{name}} anmelden",
+      "connected": "angemeldet",
+      "notConnected": "noch nicht angemeldet",
+      "signedIn": "Bei {{name}} angemeldet. Seine Werkzeuge können es jetzt aufrufen.",
+      "signInFailed": "Die Anmeldung hat nicht geklappt: {{reason}}",
+      "dismiss": "Schließen"
+    }
   },
   "access": {
     "title": "Wer {{name}} nutzen darf",

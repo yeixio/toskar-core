@@ -1732,6 +1732,7 @@ export const api = {
   updateWebAPI: (id: string, patch: WebAPIPatch) => request<WebAPI>(`/api/v1/web-apis/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   addWebAPI: (input: WebAPIInput) => request<WebAPI>('/api/v1/web-apis', { method: 'POST', body: JSON.stringify(input) }),
   deleteWebAPI: (id: string) => request<null>(`/api/v1/web-apis/${id}`, { method: 'DELETE' }),
+  startWebAPISignIn: (id: string) => request<{ url: string; redirect_uri: string }>(`/api/v1/web-apis/${id}/oauth/start`, { method: 'POST' }),
 
   listConnectors: async () => (await request<Connector[]>('/api/v1/connectors')) ?? [],
   listDevices: async (kind?: Device['kind']) =>

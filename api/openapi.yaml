@@ -6318,6 +6318,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/web-apis/oauth/callback:
+    get:
+      summary: "Where the provider sends the Admin's browser back after signing in to a web API (#1593); Admin. Redirects to Tools."
+      operationId: webAPISignInCallback
+      tags: [Tools]
+      parameters:
+        - {name: state, in: query, schema: {type: string}}
+        - {name: code, in: query, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+      responses:
+        "303":
+          description: Back to Tools, with signed_in or sign_in_error
+  /api/v1/web-apis/{id}/oauth/start:
+    post:
+      summary: "Start signing in to a web API that uses OAuth's authorization code grant (#1593); Admin"
+      operationId: startWebAPISignIn
+      tags: [Tools]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Where to send the browser
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAPISignIn"
+        "400":
+          description: The API doesn't sign in in the browser
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/web-apis/{id}:
     patch:
       summary: Change an added web API (name, address, key, which operations only read)
@@ -10524,6 +10566,39 @@ components:
         version: {type: integer, description: "Changes since it was added, starting at 1"}
         updated_by: {type: string}
         updated_at: {type: string, format: date-time}
+        oauth:
+          $ref: "#/components/schemas/WebAPIOAuth"
+    WebAPIOAuth:
+      type: object
+      description: "OAuth 2.0 for a web API's calls (#1593). The client secret and tokens are never returned."
+      required: [grant, token_url, client_id, connected]
+      properties:
+        grant: {type: string, enum: [client_credentials, authorization_code]}
+        auth_url: {type: string, description: "The provider's sign-in address, for authorization_code"}
+        token_url: {type: string}
+        client_id: {type: string}
+        scopes:
+          type: array
+          items: {type: string}
+        connected: {type: boolean, description: "A token was had: at once for client_credentials, after signing in for authorization_code"}
+        connected_by: {type: string}
+        connected_at: {type: string, format: date-time}
+    WebAPIOAuthInput:
+      type: object
+      required: [grant, token_url, client_id]
+      properties:
+        grant: {type: string, enum: [client_credentials, authorization_code]}
+        auth_url: {type: string}
+        token_url: {type: string}
+        client_id: {type: string}
+        client_secret: {type: string, description: "Stored in the secrets directory; never shown again. Left out on a change, the one kept stays."}
+        scopes: {type: string, description: "Separated by spaces or commas"}
+    WebAPISignIn:
+      type: object
+      required: [url, redirect_uri]
+      properties:
+        url: {type: string, description: "Where to send the Admin's browser to sign in"}
+        redirect_uri: {type: string, description: "The address the provider sends the browser back to; register it with the app"}
     WebAPISpec:
       type: object
       required: [title, base_url, operations]
@@ -10557,6 +10632,8 @@ components:
           type: object
           additionalProperties: {type: string, enum: [read, write]}
           description: "Operations marked read or write, by id"
+        oauth:
+          $ref: "#/components/schemas/WebAPIOAuthInput"
     WebAPIPatch:
       type: object
       description: "Fields left out stay as they are. key \"-\" removes the key."
@@ -10570,6 +10647,9 @@ components:
         risks:
           type: object
           additionalProperties: {type: string, enum: [read, write]}
+        oauth:
+          $ref: "#/components/schemas/WebAPIOAuthInput"
+        no_oauth: {type: boolean, description: "Stop using OAuth and drop its secrets"}
     MemoryLearning:
       type: object
       required: [enabled, changes]

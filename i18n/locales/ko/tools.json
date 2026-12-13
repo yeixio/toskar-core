@@ -342,7 +342,27 @@
       "write": "변경함, 먼저 확인"
     },
     "saveEdit": "저장",
-    "version": "버전 {{version}}, {{date}}에 변경"
+    "version": "버전 {{version}}, {{date}}에 변경",
+    "oauth": {
+      "auth": "로그인",
+      "key": "키",
+      "clientCredentials": "OAuth: 앱 자체 토큰(클라이언트 자격 증명)",
+      "authorizationCode": "OAuth: 브라우저에서 로그인",
+      "tokenURL": "토큰 주소",
+      "authURL": "로그인 주소",
+      "clientID": "클라이언트 ID",
+      "clientSecret": "클라이언트 시크릿",
+      "scopes": "범위(scopes)",
+      "redirectHint": "API 제공업체의 앱에 이 반환 주소를 등록하세요:",
+      "signIn": "로그인",
+      "signInAgain": "다시 로그인",
+      "signInLabel": "{{name}}에 로그인",
+      "connected": "로그인됨",
+      "notConnected": "아직 로그인하지 않음",
+      "signedIn": "{{name}}에 로그인했습니다. 이제 도구에서 호출할 수 있습니다.",
+      "signInFailed": "로그인하지 못했습니다: {{reason}}",
+      "dismiss": "닫기"
+    }
   },
   "access": {
     "title": "{{name}}을(를) 쓸 수 있는 사람",

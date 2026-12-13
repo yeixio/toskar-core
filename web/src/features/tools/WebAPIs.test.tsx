@@ -1,12 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
 import { WebAPIs } from './WebAPIs'
 
 vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
-  return { ...actual, api: { ...actual.api, listWebAPIs: vi.fn(), previewWebAPI: vi.fn(), addWebAPI: vi.fn(), deleteWebAPI: vi.fn(), updateWebAPI: vi.fn() } }
+  return {
+    ...actual,
+    api: {
+      ...actual.api,
+      listWebAPIs: vi.fn(),
+      previewWebAPI: vi.fn(),
+      addWebAPI: vi.fn(),
+      deleteWebAPI: vi.fn(),
+      updateWebAPI: vi.fn(),
+      startWebAPISignIn: vi.fn(),
+    },
+  }
 })
 
 describe('WebAPIs', () => {
@@ -24,7 +36,9 @@ describe('WebAPIs', () => {
     vi.mocked(api.addWebAPI).mockResolvedValue(null as never)
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <WebAPIs />
+        <MemoryRouter>
+          <WebAPIs />
+        </MemoryRouter>
       </QueryClientProvider>,
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Add a web API' }))
@@ -50,7 +64,9 @@ describe('WebAPIs', () => {
   const show = () =>
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <WebAPIs />
+        <MemoryRouter>
+          <WebAPIs />
+        </MemoryRouter>
       </QueryClientProvider>,
     )
 
@@ -112,5 +128,57 @@ describe('WebAPIs', () => {
         risks: { list: 'read' },
       }),
     )
+  })
+
+  it('adds an API that signs in with OAuth, and starts the sign-in (#1593)', async () => {
+    vi.mocked(api.listWebAPIs).mockResolvedValue([
+      {
+        id: 'a1',
+        name: 'CRM',
+        base_url: 'https://crm.example',
+        has_key: false,
+        operations: [],
+        source: 'request',
+        created_at: '2026-12-13T00:00:00Z',
+        oauth: { grant: 'authorization_code', token_url: 'https://crm.example/token', auth_url: 'https://crm.example/auth', client_id: 'c', connected: false },
+      },
+    ])
+    vi.mocked(api.addWebAPI).mockResolvedValue(null as never)
+    vi.mocked(api.startWebAPISignIn).mockResolvedValue({ url: 'https://crm.example/auth?state=s', redirect_uri: 'x' })
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign, origin: 'https://toskar.local' })
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={['/tools?sign_in_error=access_denied']}>
+          <WebAPIs />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(await screen.findByText(/not signed in yet/)).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent("Signing in didn't work: access_denied")
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to CRM' }))
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://crm.example/auth?state=s'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add a web API' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'One request' }))
+    fireEvent.change(screen.getByLabelText(/^Address/), { target: { value: 'https://erp.example/me' } })
+    fireEvent.change(screen.getByLabelText(/What it does/), { target: { value: 'Who am I' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'ERP' } })
+    fireEvent.change(screen.getByLabelText('Sign-in'), { target: { value: 'client_credentials' } })
+    expect(screen.queryByLabelText('Key')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Token address'), { target: { value: 'https://erp.example/token' } })
+    fireEvent.change(screen.getByLabelText('Client ID'), { target: { value: 'toskar' } })
+    fireEvent.change(screen.getByLabelText('Client secret'), { target: { value: 's3cret' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    await waitFor(() =>
+      expect(api.addWebAPI).toHaveBeenCalledWith({
+        name: 'ERP',
+        request: { method: 'GET', path: 'https://erp.example/me', summary: 'Who am I' },
+        oauth: { grant: 'client_credentials', token_url: 'https://erp.example/token', client_id: 'toskar', client_secret: 's3cret' },
+        local_network: false,
+      }),
+    )
+    vi.unstubAllGlobals()
   })
 })
