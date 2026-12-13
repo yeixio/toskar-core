@@ -81,8 +81,9 @@ func TestCompletionsOfferEveryCommand(t *testing.T) {
 // Each help has the same shape: what it does, usage, and how to read more.
 func TestHelpShape(t *testing.T) {
 	// These change the network or need something from another computer, so
-	// they can't show an example that runs anywhere.
-	noExamples := []string{"join", "leave", "restore"}
+	// they can't show an example that runs anywhere; import needs an export
+	// file from another assistant.
+	noExamples := []string{"join", "leave", "restore", "import"}
 	check := func(path string, e helpEntry) {
 		t.Helper()
 		if e.summary == "" || e.about == "" || len(e.usage) == 0 {
@@ -120,7 +121,7 @@ func TestHelpNamesEveryFlag(t *testing.T) {
 	for name, usage := range map[string]string{
 		"ask": askUsage, "chat": chatUsage, "connect": connectUsage, "models": modelsUsage, "automations": automationsUsage,
 		"join": joinUsage, "join-token": joinTokenUsage, "network": networkUsage, "leave": leaveUsage, "people": peopleUsage,
-		"projects": projectsUsage, "tools": toolsUsage,
+		"projects": projectsUsage, "tools": toolsUsage, "import": importUsage,
 	} {
 		entry, ok := findEntry(helpEntries(), name)
 		if !ok {

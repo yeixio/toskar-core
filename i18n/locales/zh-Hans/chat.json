@@ -376,7 +376,9 @@
     "inMessages": "消息中",
     "exportMarkdown": "导出为 Markdown",
     "exportJSON": "导出为 JSON",
-    "exportYou": "你"
+    "exportYou": "你",
+    "imported": "已导入",
+    "importedFrom": "从 {{source}} 导入"
   },
   "errors": {
     "tryAgain": "重试",
