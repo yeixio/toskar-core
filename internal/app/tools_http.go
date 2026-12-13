@@ -76,6 +76,10 @@ func (a *App) listToolViews(ctx context.Context) (any, error) {
 	}
 	out := make([]toolView, 0)
 	for _, def := range tools.Catalog() {
+		// An app's own tools are its chat's, not Toskar's (#1593).
+		if strings.HasPrefix(def.Source, tools.SourceClientPrefix) {
+			continue
+		}
 		_, off := disabled[def.ID]
 		view := toolView{Descriptor: tools.Describe(def), Enabled: !off, Health: a.toolHealth(def.ID, disabled)}
 		for _, profile := range profiles {

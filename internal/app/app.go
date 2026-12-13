@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yeixio/toskar-core/internal/clienttools"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -992,6 +993,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindNotifications(a.Notifications)
 	a.API.BindConnectors(a.Connectors)
 	a.API.BindWebTools(a.WebTools)
+	a.API.BindClientTools(clienttools.NewHub(a.Tools))
 	a.API.BindMCP(a.MCP, mcp.NewServer(a.mcpBackend()), ctlPath)
 	a.API.BindPersonal(a)
 	a.API.BindPrivacy(a)

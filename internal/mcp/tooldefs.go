@@ -242,3 +242,7 @@ func typeOf(raw json.RawMessage) string {
 	}
 	return t
 }
+
+// CompactSchema is a JSON Schema as the catalog shows a tool's arguments:
+// {"query":"string","limit?":"integer"}.
+func CompactSchema(raw json.RawMessage) string { return compactSchema(raw) }

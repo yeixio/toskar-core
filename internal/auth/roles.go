@@ -62,6 +62,7 @@ var visitorRoutes = map[string]bool{
 	"POST /api/v1/chat":                       true,
 	"POST /api/v1/models/warm":                true,
 	"POST /api/v1/chat/stop":                  true,
+	"POST /api/v1/chat/tool-results":          true,
 	"POST /api/v1/tools/decide":               true,
 	"GET /api/v1/conversations":               true,
 	"POST /api/v1/conversations":              true,

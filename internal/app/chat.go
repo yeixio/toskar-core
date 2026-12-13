@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/yeixio/toskar-core/internal/clienttools"
 	"net/http"
 	"slices"
 	"strings"
@@ -309,6 +310,10 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	if opts != nil {
 		// An API key or request can narrow the tools, never widen them (§62).
 		profile = narrowTools(profile, opts)
+	}
+	// The app's own tools for this turn, which it runs itself (#1593).
+	for _, id := range clienttools.From(ctx).IDs() {
+		profile.Tools = append(profile.Tools, contracts.ToolPolicy{ToolID: id, Policy: tools.PolicyAllow})
 	}
 	profile = withCapabilities(profile, caps)
 	profile = a.withComputerToolRules(ctx, profile)
@@ -1072,7 +1077,11 @@ func (a *App) HandleHTTPChat(w http.ResponseWriter, r *http.Request, conversatio
 		}
 		return json.NewEncoder(w).Encode(out)
 	}
-	return writeChatStream(w, ch)
+	var calls <-chan contracts.ClientToolCall
+	if t := clienttools.From(r.Context()); t != nil {
+		calls = t.Calls()
+	}
+	return writeChatStreamCalls(w, ch, calls)
 }
 
 // writeChatStream sends a chat's chunks as server-sent events: token, done,
@@ -1081,6 +1090,13 @@ func (a *App) HandleHTTPChat(w http.ResponseWriter, r *http.Request, conversatio
 // chat on done finds it there (#707: an offer for a better model is worked
 // out after the model finishes, before the answer is saved).
 func writeChatStream(w http.ResponseWriter, ch <-chan pluginapi.ChatChunk) error {
+	return writeChatStreamCalls(w, ch, nil)
+}
+
+// writeChatStreamCalls is writeChatStream that also sends a tool_call event
+// for each call of the app's own tools (#1593); the turn waits for its
+// result.
+func writeChatStreamCalls(w http.ResponseWriter, ch <-chan pluginapi.ChatChunk, calls <-chan contracts.ClientToolCall) error {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		return fmt.Errorf("streaming unsupported")
@@ -1089,7 +1105,21 @@ func writeChatStream(w http.ResponseWriter, ch <-chan pluginapi.ChatChunk) error
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(http.StatusOK)
 	var done contracts.ChatDone
-	for chunk := range ch {
+stream:
+	for {
+		var chunk pluginapi.ChatChunk
+		select {
+		case call := <-calls:
+			data, _ := json.Marshal(call)
+			fmt.Fprintf(w, "event: tool_call\ndata: %s\n\n", data)
+			flusher.Flush()
+			continue
+		case c, open := <-ch:
+			if !open {
+				break stream
+			}
+			chunk = c
+		}
 		if chunk.Error != "" {
 			// error_code comes first, so a client that knows it shows the
 			// error in the App language; older clients ignore it and show

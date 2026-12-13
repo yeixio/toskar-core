@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/yeixio/toskar-core/internal/clienttools"
 	"slices"
 	"strings"
 	"time"
@@ -184,6 +185,13 @@ func (o *Orchestrator) Run(
 			budget = budget.TaskBudget(profile.Orchestration.MaxToolCalls)
 			ctx = turnopts.WithLongCommands(ctx)
 			offered = huginn.TaskTools(kind, task.Prompt, enabledIDs(profile))
+		}
+		// The app's own tools for this turn are offered whatever the message
+		// says: it sent them for this request (#1593).
+		for _, id := range clienttools.From(ctx).IDs() {
+			if slices.Contains(enabledIDs(profile), id) && !slices.Contains(offered, id) {
+				offered = append(offered, id)
+			}
 		}
 		// An attached audio file is transcribed, and an attached image can
 		// be edited, when the profile allows it, whatever the message says
