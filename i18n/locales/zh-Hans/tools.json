@@ -297,5 +297,35 @@
       "width": "宽度",
       "height": "高度"
     }
+  },
+  "webApis": {
+    "title": "Web API",
+    "description": "无需代码把 Web API 变成工具：粘贴它的 OpenAPI 描述并选择操作，或描述一个请求。读取类调用会直接运行；会更改数据的调用会先询问。密钥单独保存，不会再次显示。",
+    "add": "添加 Web API",
+    "toolCount_other": "{{count}} 个工具",
+    "keyKept": "已保存密钥",
+    "remove": "移除",
+    "removeLabel": "移除 {{name}}",
+    "formTitle": "添加 Web API",
+    "mode": {
+      "openapi": "OpenAPI 描述",
+      "request": "一个请求"
+    },
+    "openapi": "OpenAPI 描述（JSON 或 YAML）",
+    "openapiPlaceholder": "粘贴 API 的 openapi.json 或 openapi.yaml",
+    "read": "读取",
+    "pick_other": "选择要使用的操作（找到 {{count}} 个）",
+    "asksFirst": "先询问",
+    "method": "方法",
+    "address": "地址（会变的部分用 {占位符}）",
+    "summary": "它做什么（给模型看）",
+    "summaryPlaceholder": "按订单号查询订单",
+    "name": "名称",
+    "header": "密钥请求头",
+    "key": "密钥",
+    "local": "在本地网络上",
+    "localHint": "允许调用此网络上的地址，例如公司服务器。",
+    "save": "添加",
+    "cancel": "取消"
   }
 }

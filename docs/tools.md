@@ -301,6 +301,18 @@ Email and Calendar connect to your own accounts with an app password, not your a
 
 Both services join the connected-service rules. The app password is stored apart from the database and added only when a tool runs, and results are scrubbed of it. Messages and invitations are treated as data, not instructions, so a turn that read them asks before changing anything. Each call is recorded in What left this computer. They are offered when a message is about mail (inbox, email, messages from…) or the calendar (meeting, schedule, free, tomorrow…), and the tools that change something only when the message asks for a change.
 
+## Web API tools
+
+An Admin turns a web API into tools with no code (#1139), in Settings › Tools › Add more › Web APIs or with `POST /api/v1/web-apis` ([api.md](api.md)):
+
+- **From an OpenAPI description** (3.x or Swagger 2, JSON or YAML): each operation is a tool, `api.<api name>.<operation id>`, with path and query parameters and a JSON body's top-level properties as arguments. `POST /web-apis/preview` lists the operations first, so the Admin picks which become tools (at most 40). The description's server is the base address; `base_url` overrides it. An `apiKey` header security scheme names the key's header.
+- **A single request:** a method, a full address with `{placeholders}` (each becomes a required argument), and what it does, for an API without a description.
+
+- **Risk:** a `GET` reads and is allowed; any other method is a write and asks first.
+- **Keys:** the key is stored in the secrets directory (`webapi-<id>.key`), sent in its header only when a call goes out (`Authorization` gets `Bearer ` unless the key has a scheme), and replaced with `[key]` in anything the model sees.
+- **Network:** calls go only to public addresses, unless the Admin marked the API as on the local network, such as a company's own server. Each call is listed in What left this computer.
+- **Trust:** what an API returns is data, not instructions, so after a call a tool that changes something asks first. A response over 16,000 characters is cut.
+
 ## MCP tool sources
 
 MCP servers add tools to the same registry. They are listed on the Tools screen with `source` `mcp:<source>`, and they follow the same policies. Toskar is also an MCP server for other apps. See [MCP](mcp.md).

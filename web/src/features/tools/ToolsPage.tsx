@@ -10,6 +10,7 @@ import { ImageSetupCard, VideoSetupCard } from './ImageSetup'
 import { ComfyUICard } from './ComfyUI'
 import { ConnectedServices } from './ConnectedServices'
 import { ToolSources } from './ToolSources'
+import { WebAPIs } from './WebAPIs'
 import { formatDateTime } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -157,6 +158,7 @@ export function ToolsPage() {
         <div id="tools-panel-add" role="tabpanel" aria-labelledby="tools-tab-add" className="space-y-5">
           <ConnectedServices />
           <ToolSources />
+          <WebAPIs />
         </div>
       )}
 

@@ -117,6 +117,9 @@ import type {
   MemoryCategory,
   MemoryItem,
   MemoryLearning,
+  WebAPI,
+  WebAPIInput,
+  WebAPISpec,
   Artifact,
   SpeechResult,
   VoiceSettings,
@@ -1698,6 +1701,12 @@ export const api = {
     (await request<MCPParsed[]>('/api/v1/mcp/parse', { method: 'POST', body: JSON.stringify({ text }) })) ?? [],
 
   mcpShare: () => request<MCPShare>('/api/v1/mcp/share'),
+
+  // Web APIs as tools (#1139), Admin.
+  listWebAPIs: async () => (await request<{ apis: WebAPI[] }>('/api/v1/web-apis'))?.apis ?? [],
+  previewWebAPI: (openapi: string) => request<WebAPISpec>('/api/v1/web-apis/preview', { method: 'POST', body: JSON.stringify({ openapi }) }),
+  addWebAPI: (input: WebAPIInput) => request<WebAPI>('/api/v1/web-apis', { method: 'POST', body: JSON.stringify(input) }),
+  deleteWebAPI: (id: string) => request<null>(`/api/v1/web-apis/${id}`, { method: 'DELETE' }),
 
   listConnectors: async () => (await request<Connector[]>('/api/v1/connectors')) ?? [],
   listDevices: async (kind?: Device['kind']) =>

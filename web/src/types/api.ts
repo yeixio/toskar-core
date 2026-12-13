@@ -1299,6 +1299,54 @@ export interface UpdateConversationRequest {
 
 export type MemoryCategory = 'identity' | 'preferences' | 'projects' | 'technical' | 'interests' | 'people' | 'other'
 
+/** A web API turned into tools (#1139). */
+export interface WebAPIParam {
+  name: string
+  in: 'path' | 'query' | 'body'
+  type?: string
+  description?: string
+  required?: boolean
+}
+
+export interface WebAPIOperation {
+  id: string
+  method: string
+  path: string
+  summary: string
+  description?: string
+  params?: WebAPIParam[]
+}
+
+export interface WebAPI {
+  id: string
+  name: string
+  base_url: string
+  auth_header?: string
+  has_key: boolean
+  local_network?: boolean
+  operations: WebAPIOperation[]
+  source: 'openapi' | 'request'
+  created_at: string
+}
+
+export interface WebAPISpec {
+  title: string
+  base_url: string
+  auth_header?: string
+  operations: WebAPIOperation[]
+}
+
+export interface WebAPIInput {
+  name?: string
+  openapi?: string
+  operations?: string[]
+  base_url?: string
+  request?: Partial<WebAPIOperation>
+  auth_header?: string
+  key?: string
+  local_network?: boolean
+}
+
 /** A change Toskar made to memory on its own (#1371). */
 export interface MemoryChange {
   id: string

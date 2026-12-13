@@ -6102,6 +6102,89 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/web-apis:
+    get:
+      summary: "Web APIs turned into tools, with their operations (#1139); Admin"
+      operationId: listWebAPIs
+      tags: [Tools]
+      responses:
+        "200":
+          description: The web APIs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAPIList"
+    post:
+      summary: "Add a web API as tools: an OpenAPI description, or a single request; Admin"
+      operationId: addWebAPI
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebAPIInput"
+      responses:
+        "201":
+          description: Added; its tools are in the catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAPI"
+        "400":
+          description: Invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/web-apis/preview:
+    post:
+      summary: Read an OpenAPI description and list the operations it would make into tools
+      operationId: previewWebAPI
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                openapi:
+                  type: string
+              required: [openapi]
+      responses:
+        "200":
+          description: What the description holds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebAPISpec"
+        "400":
+          description: Not a description Toskar can read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/web-apis/{id}:
+    delete:
+      summary: Remove a web API, its key, and its tools
+      operationId: deleteWebAPI
+      tags: [Tools]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/memory:
     get:
       summary: Memories and the categories they can have
@@ -10025,6 +10108,80 @@ components:
         agents: {type: integer, minimum: 2, maximum: 8, description: The most agents. Empty is the profile's max_workers, or 4.}
         tokens: {type: integer, minimum: 10000, maximum: 4000000, description: The most the whole swarm may use. Empty is 400000.}
         minutes: {type: integer, minimum: 1, maximum: 240, description: The most a swarm may run. Empty is 5 for a question and 30 for a task.}
+    WebAPIList:
+      type: object
+      required: [apis]
+      properties:
+        apis:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebAPI"
+    WebAPIParam:
+      type: object
+      required: [name, in]
+      properties:
+        name: {type: string}
+        in: {type: string, enum: [path, query, body]}
+        type: {type: string}
+        description: {type: string}
+        required: {type: boolean}
+    WebAPIOperation:
+      type: object
+      required: [id, method, path, summary]
+      properties:
+        id: {type: string}
+        method: {type: string}
+        path: {type: string, description: "The path after the base address, with {placeholders}"}
+        summary: {type: string}
+        description: {type: string}
+        params:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebAPIParam"
+    WebAPI:
+      type: object
+      description: "A web API whose operations are tools (#1139). A GET reads; any other method asks first. The key is never returned."
+      required: [id, name, base_url, has_key, operations, source, created_at]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        base_url: {type: string}
+        auth_header: {type: string}
+        has_key: {type: boolean}
+        local_network: {type: boolean, description: "Calls may go to an address on the local network"}
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebAPIOperation"
+        source: {type: string, enum: [openapi, request]}
+        created_by: {type: string}
+        created_at: {type: string, format: date-time}
+    WebAPISpec:
+      type: object
+      required: [title, base_url, operations]
+      properties:
+        title: {type: string}
+        base_url: {type: string}
+        auth_header: {type: string}
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebAPIOperation"
+    WebAPIInput:
+      type: object
+      properties:
+        name: {type: string}
+        openapi: {type: string, description: "The OpenAPI 3 or Swagger 2 description, JSON or YAML"}
+        operations:
+          type: array
+          items: {type: string}
+          description: "Operation ids to keep; empty keeps them all (at most 40)"
+        base_url: {type: string}
+        request:
+          $ref: "#/components/schemas/WebAPIOperation"
+        auth_header: {type: string}
+        key: {type: string, description: "Stored in the secrets directory; never shown again"}
+        local_network: {type: boolean}
     MemoryLearning:
       type: object
       required: [enabled, changes]

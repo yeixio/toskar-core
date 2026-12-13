@@ -365,9 +365,6 @@ func chatCommand(args []string, streams chatIO, newAPI func() (chatAPI, error)) 
 	if err := checkModelInstalled(client, *model); err != nil {
 		return err
 	}
-	if *code && *profile == "" {
-		*profile = codeProfile
-	}
 	s := &chatSession{api: client, io: streams, lines: bufio.NewScanner(streams.in), model: *model, profile: *profile, code: *code, asks: make(chan toolAsk, 4), decided: make(chan string, 8), status: make(chan string, 8),
 		swarmMode: swarmMode, swarmChanged: make(chan struct{}, 1)}
 	if *project != "" {
@@ -397,6 +394,11 @@ func chatCommand(args []string, streams chatIO, newAPI func() (chatAPI, error)) 
 		if err := s.ensureModel(); err != nil {
 			return err
 		}
+	}
+	// The Programming profile answers once there's a model to answer with:
+	// with none, Toskar's own reply says how to get one, as in chat.
+	if *code && s.profile == "" && (s.model != "" || hasChatModel(client)) {
+		s.profile = codeProfile
 	}
 
 	switch {

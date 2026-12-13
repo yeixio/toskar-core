@@ -303,5 +303,39 @@
       "width": "larghezza",
       "height": "altezza"
     }
+  },
+  "webApis": {
+    "title": "API web",
+    "description": "Trasforma un'API web in strumenti senza codice: incolla la sua descrizione OpenAPI e scegli le operazioni, oppure descrivi una richiesta. Le chiamate di lettura partono da sole; tutto ciò che modifica dati chiede prima. La chiave è conservata a parte e non viene più mostrata.",
+    "add": "Aggiungi un'API web",
+    "toolCount_one": "{{count}} strumento",
+    "toolCount_other": "{{count}} strumenti",
+    "toolCount_many": "{{count}} strumenti",
+    "keyKept": "Chiave salvata",
+    "remove": "Rimuovi",
+    "removeLabel": "Rimuovi {{name}}",
+    "formTitle": "Aggiungi un'API web",
+    "mode": {
+      "openapi": "Descrizione OpenAPI",
+      "request": "Una richiesta"
+    },
+    "openapi": "Descrizione OpenAPI (JSON o YAML)",
+    "openapiPlaceholder": "Incolla openapi.json o openapi.yaml dell'API",
+    "read": "Leggila",
+    "pick_one": "Scegli le operazioni ({{count}} trovate)",
+    "pick_other": "Scegli le operazioni ({{count}} trovate)",
+    "pick_many": "Scegli le operazioni ({{count}} trovate)",
+    "asksFirst": "chiede prima",
+    "method": "Metodo",
+    "address": "Indirizzo, con {segnaposto} per ciò che cambia",
+    "summary": "Cosa fa, per il modello",
+    "summaryPlaceholder": "Cerca un ordine per numero",
+    "name": "Nome",
+    "header": "Intestazione della chiave",
+    "key": "Chiave",
+    "local": "È sulla rete locale",
+    "localHint": "Consenti chiamate a un indirizzo di questa rete, come un server aziendale.",
+    "save": "Aggiungi",
+    "cancel": "Annulla"
   }
 }

@@ -503,7 +503,7 @@ func (t *turnTrace) tool(toolID string, args, result map[string]any) {
 			t.step("git", "git", map[string]any{"action": strings.TrimPrefix(toolID, "git.")})
 			return
 		}
-		if def, ok := tools.Lookup(toolID); ok && (strings.HasPrefix(def.Source, "connector:") || strings.HasPrefix(def.Source, "mcp:")) {
+		if def, ok := tools.Lookup(toolID); ok && (strings.HasPrefix(def.Source, "connector:") || strings.HasPrefix(def.Source, "mcp:") || strings.HasPrefix(def.Source, "webapi:")) {
 			// What a connected service or tool source returns was written by
 			// other people, so it is data, not instructions (§58).
 			t.untrusted = true

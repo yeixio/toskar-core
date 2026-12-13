@@ -297,5 +297,35 @@
       "width": "너비",
       "height": "높이"
     }
+  },
+  "webApis": {
+    "title": "웹 API",
+    "description": "코드 없이 웹 API를 도구로 만듭니다. OpenAPI 설명을 붙여 넣고 작업을 고르거나, 요청 하나를 설명하세요. 읽기 호출은 바로 실행되고, 데이터를 바꾸는 작업은 먼저 묻습니다. 키는 따로 보관되며 다시 표시되지 않습니다.",
+    "add": "웹 API 추가",
+    "toolCount_other": "도구 {{count}}개",
+    "keyKept": "키 저장됨",
+    "remove": "삭제",
+    "removeLabel": "{{name}} 삭제",
+    "formTitle": "웹 API 추가",
+    "mode": {
+      "openapi": "OpenAPI 설명",
+      "request": "요청 하나"
+    },
+    "openapi": "OpenAPI 설명(JSON 또는 YAML)",
+    "openapiPlaceholder": "API의 openapi.json 또는 openapi.yaml을 붙여 넣으세요",
+    "read": "읽기",
+    "pick_other": "사용할 작업 선택({{count}}개 찾음)",
+    "asksFirst": "먼저 물음",
+    "method": "메서드",
+    "address": "주소(바뀌는 부분은 {자리표시자})",
+    "summary": "하는 일(모델용)",
+    "summaryPlaceholder": "주문 번호로 주문 찾기",
+    "name": "이름",
+    "header": "키 헤더",
+    "key": "키",
+    "local": "로컬 네트워크에 있음",
+    "localHint": "회사 서버처럼 이 네트워크의 주소로 호출을 허용합니다.",
+    "save": "추가",
+    "cancel": "취소"
   }
 }

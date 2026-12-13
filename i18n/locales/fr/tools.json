@@ -303,5 +303,39 @@
       "width": "largeur",
       "height": "hauteur"
     }
+  },
+  "webApis": {
+    "title": "API web",
+    "description": "Transformez une API web en outils sans code : collez sa description OpenAPI et choisissez les opérations, ou décrivez une requête. Les appels en lecture se font seuls ; tout ce qui modifie des données demande d'abord. La clé est gardée à part et n'est plus jamais affichée.",
+    "add": "Ajouter une API web",
+    "toolCount_one": "{{count}} outil",
+    "toolCount_other": "{{count}} outils",
+    "toolCount_many": "{{count}} outils",
+    "keyKept": "Clé enregistrée",
+    "remove": "Retirer",
+    "removeLabel": "Retirer {{name}}",
+    "formTitle": "Ajouter une API web",
+    "mode": {
+      "openapi": "Description OpenAPI",
+      "request": "Une requête"
+    },
+    "openapi": "Description OpenAPI (JSON ou YAML)",
+    "openapiPlaceholder": "Collez le openapi.json ou openapi.yaml de l'API",
+    "read": "La lire",
+    "pick_one": "Choisissez les opérations ({{count}} trouvées)",
+    "pick_other": "Choisissez les opérations ({{count}} trouvées)",
+    "pick_many": "Choisissez les opérations ({{count}} trouvées)",
+    "asksFirst": "demande d'abord",
+    "method": "Méthode",
+    "address": "Adresse, avec des {repères} pour ce qui change",
+    "summary": "Ce qu'elle fait, pour le modèle",
+    "summaryPlaceholder": "Retrouver une commande par son numéro",
+    "name": "Nom",
+    "header": "En-tête de la clé",
+    "key": "Clé",
+    "local": "Elle est sur le réseau local",
+    "localHint": "Autoriser les appels vers une adresse de ce réseau, comme un serveur d'entreprise.",
+    "save": "Ajouter",
+    "cancel": "Annuler"
   }
 }

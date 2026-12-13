@@ -303,5 +303,39 @@
       "width": "largura",
       "height": "altura"
     }
+  },
+  "webApis": {
+    "title": "APIs web",
+    "description": "Transforme uma API web em ferramentas sem código: cole a descrição OpenAPI e escolha as operações, ou descreva uma requisição. Chamadas de leitura rodam sozinhas; tudo o que muda dados pergunta antes. A chave fica guardada à parte e nunca é mostrada de novo.",
+    "add": "Adicionar uma API web",
+    "toolCount_one": "{{count}} ferramenta",
+    "toolCount_other": "{{count}} ferramentas",
+    "toolCount_many": "{{count}} ferramentas",
+    "keyKept": "Chave guardada",
+    "remove": "Remover",
+    "removeLabel": "Remover {{name}}",
+    "formTitle": "Adicionar uma API web",
+    "mode": {
+      "openapi": "Descrição OpenAPI",
+      "request": "Uma requisição"
+    },
+    "openapi": "Descrição OpenAPI (JSON ou YAML)",
+    "openapiPlaceholder": "Cole o openapi.json ou openapi.yaml da API",
+    "read": "Ler",
+    "pick_one": "Escolha as operações ({{count}} encontradas)",
+    "pick_other": "Escolha as operações ({{count}} encontradas)",
+    "pick_many": "Escolha as operações ({{count}} encontradas)",
+    "asksFirst": "pergunta antes",
+    "method": "Método",
+    "address": "Endereço, com {marcadores} para o que muda",
+    "summary": "O que faz, para o modelo",
+    "summaryPlaceholder": "Procurar um pedido pelo número",
+    "name": "Nome",
+    "header": "Cabeçalho da chave",
+    "key": "Chave",
+    "local": "Está na rede local",
+    "localHint": "Permite chamadas para um endereço desta rede, como um servidor da empresa.",
+    "save": "Adicionar",
+    "cancel": "Cancelar"
   }
 }

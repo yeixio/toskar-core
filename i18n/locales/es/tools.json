@@ -303,5 +303,39 @@
       "width": "ancho",
       "height": "alto"
     }
+  },
+  "webApis": {
+    "title": "API web",
+    "description": "Convierte una API web en herramientas sin código: pega su descripción OpenAPI y elige las operaciones, o describe una petición. Las llamadas de lectura se hacen solas; todo lo que cambia datos pregunta antes. La clave se guarda aparte y no se vuelve a mostrar.",
+    "add": "Añadir una API web",
+    "toolCount_one": "{{count}} herramienta",
+    "toolCount_other": "{{count}} herramientas",
+    "toolCount_many": "{{count}} herramientas",
+    "keyKept": "Clave guardada",
+    "remove": "Quitar",
+    "removeLabel": "Quitar {{name}}",
+    "formTitle": "Añadir una API web",
+    "mode": {
+      "openapi": "Descripción OpenAPI",
+      "request": "Una petición"
+    },
+    "openapi": "Descripción OpenAPI (JSON o YAML)",
+    "openapiPlaceholder": "Pega el openapi.json u openapi.yaml de la API",
+    "read": "Leerla",
+    "pick_one": "Elige las operaciones ({{count}} encontradas)",
+    "pick_other": "Elige las operaciones ({{count}} encontradas)",
+    "pick_many": "Elige las operaciones ({{count}} encontradas)",
+    "asksFirst": "pregunta antes",
+    "method": "Método",
+    "address": "Dirección, con {marcadores} para lo que cambia",
+    "summary": "Qué hace, para el modelo",
+    "summaryPlaceholder": "Buscar un pedido por su número",
+    "name": "Nombre",
+    "header": "Cabecera de la clave",
+    "key": "Clave",
+    "local": "Está en la red local",
+    "localHint": "Permite llamadas a una dirección de esta red, como un servidor de la empresa.",
+    "save": "Añadir",
+    "cancel": "Cancelar"
   }
 }

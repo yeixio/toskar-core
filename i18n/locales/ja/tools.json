@@ -297,5 +297,35 @@
       "width": "幅",
       "height": "高さ"
     }
+  },
+  "webApis": {
+    "title": "Web API",
+    "description": "コードなしで Web API をツールにします。OpenAPI の説明を貼り付けて操作を選ぶか、1 つのリクエストを記述します。読み取りはそのまま実行し、データを変えるものは先に確認します。キーは別に保管し、二度と表示しません。",
+    "add": "Web API を追加",
+    "toolCount_other": "{{count}} 個のツール",
+    "keyKept": "キー保存済み",
+    "remove": "削除",
+    "removeLabel": "{{name}} を削除",
+    "formTitle": "Web API を追加",
+    "mode": {
+      "openapi": "OpenAPI の説明",
+      "request": "1 つのリクエスト"
+    },
+    "openapi": "OpenAPI の説明（JSON または YAML）",
+    "openapiPlaceholder": "API の openapi.json か openapi.yaml を貼り付け",
+    "read": "読み込む",
+    "pick_other": "使う操作を選ぶ（{{count}} 件）",
+    "asksFirst": "先に確認",
+    "method": "メソッド",
+    "address": "アドレス（変わる部分は {プレースホルダー}）",
+    "summary": "何をするか（モデル向け）",
+    "summaryPlaceholder": "注文番号で注文を調べる",
+    "name": "名前",
+    "header": "キーのヘッダー",
+    "key": "キー",
+    "local": "ローカルネットワーク上にある",
+    "localHint": "会社のサーバーなど、このネットワーク上のアドレスへの呼び出しを許可します。",
+    "save": "追加",
+    "cancel": "キャンセル"
   }
 }

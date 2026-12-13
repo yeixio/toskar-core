@@ -297,5 +297,35 @@
       "width": "寬度",
       "height": "高度"
     }
+  },
+  "webApis": {
+    "title": "Web API",
+    "description": "不需程式碼就把 Web API 變成工具：貼上它的 OpenAPI 描述並選擇操作，或描述一個請求。讀取類呼叫會直接執行；會變更資料的呼叫會先詢問。金鑰另外保存，不會再次顯示。",
+    "add": "新增 Web API",
+    "toolCount_other": "{{count}} 個工具",
+    "keyKept": "已保存金鑰",
+    "remove": "移除",
+    "removeLabel": "移除 {{name}}",
+    "formTitle": "新增 Web API",
+    "mode": {
+      "openapi": "OpenAPI 描述",
+      "request": "一個請求"
+    },
+    "openapi": "OpenAPI 描述（JSON 或 YAML）",
+    "openapiPlaceholder": "貼上 API 的 openapi.json 或 openapi.yaml",
+    "read": "讀取",
+    "pick_other": "選擇要使用的操作（找到 {{count}} 個）",
+    "asksFirst": "先詢問",
+    "method": "方法",
+    "address": "位址（會變的部分用 {預留位置}）",
+    "summary": "它做什麼（給模型看）",
+    "summaryPlaceholder": "依訂單編號查詢訂單",
+    "name": "名稱",
+    "header": "金鑰標頭",
+    "key": "金鑰",
+    "local": "在本機網路上",
+    "localHint": "允許呼叫此網路上的位址，例如公司伺服器。",
+    "save": "新增",
+    "cancel": "取消"
   }
 }
