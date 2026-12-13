@@ -153,5 +153,19 @@
   },
   "languages": {
     "crossNote": "此来源为{{source}}。从“模型”页面安装 BGE-M3 等多语言嵌入模型后，用{{yours}}提问也能按含义找到它；在此之前按匹配的词语查找。"
+  },
+  "words": {
+    "button": "已知词语",
+    "title": "{{name}} 中词语的含义",
+    "hint": "在聊天中解释某一列或代码后，Toskar 会保存在这里，并在之后关于这些数据的每个回答中使用。你可以随时更正或忘记。",
+    "none": "还没有保存任何内容。",
+    "term": "词语或代码",
+    "termPlaceholder": "活跃客户",
+    "meaning": "含义",
+    "meaningPlaceholder": "状态为 3 或 4",
+    "add": "添加词语",
+    "forget": "忘记",
+    "editLabel": "编辑 {{term}} 的含义",
+    "forgetLabel": "忘记 {{term}} 的含义"
   }
 }

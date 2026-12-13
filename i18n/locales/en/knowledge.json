@@ -157,5 +157,19 @@
   },
   "languages": {
     "crossNote": "This source is in {{source}}. Questions in {{yours}} find it by meaning once a multilingual embedding model, such as BGE-M3, is installed from the Models page; until then, by matching words."
+  },
+  "words": {
+    "button": "Words it knows",
+    "title": "What words mean in {{name}}",
+    "hint": "When you explain a column or a code in chat, Toskar saves it here and uses it in every answer about this data. Correct or forget any of them.",
+    "none": "Nothing saved yet.",
+    "term": "Word or code",
+    "termPlaceholder": "active customer",
+    "meaning": "What it means",
+    "meaningPlaceholder": "status is 3 or 4",
+    "add": "Add a word",
+    "forget": "Forget",
+    "editLabel": "Edit what {{term}} means",
+    "forgetLabel": "Forget what {{term}} means"
   }
 }

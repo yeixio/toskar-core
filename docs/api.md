@@ -300,6 +300,9 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | GET, PATCH, DELETE | `/knowledge/sources/{id}` | Read, change (`name`, `text`, `local_only`, `remote`), or remove a source |
 | POST | `/knowledge/sources/{id}/refresh` | Reindex now |
 | GET | `/knowledge/sources/{id}/content` | The copy kept for a pasted or uploaded source |
+| GET | `/knowledge/sources/{id}/meanings` | What words mean in a database or spreadsheet source, as chat saved them |
+| PUT | `/knowledge/sources/{id}/meanings` | Save `{term, meaning}`, replacing what the word meant (Admin) |
+| DELETE | `/knowledge/sources/{id}/meanings/{mid}` | Forget a saved meaning (Admin) |
 | POST | `/knowledge/search` | Passages that match a question |
 
 Uploads send `text`, or `content_base64` for binary files such as `.xlsx` and `.pdf`. The same field works for `/training/classify` and `/training/ais/{id}/materials`.

@@ -157,5 +157,19 @@
   },
   "languages": {
     "crossNote": "Diese Quelle ist auf {{source}}. Fragen auf {{yours}} finden sie nach Bedeutung, sobald ein mehrsprachiges Einbettungsmodell wie BGE-M3 unter „Modelle“ installiert ist; bis dahin über passende Wörter."
+  },
+  "words": {
+    "button": "Bekannte Begriffe",
+    "title": "Was Begriffe in {{name}} bedeuten",
+    "hint": "Wenn du im Chat eine Spalte oder einen Code erklärst, speichert Toskar das hier und nutzt es in jeder Antwort zu diesen Daten. Du kannst jeden Eintrag korrigieren oder vergessen.",
+    "none": "Noch nichts gespeichert.",
+    "term": "Begriff oder Code",
+    "termPlaceholder": "aktiver Kunde",
+    "meaning": "Bedeutung",
+    "meaningPlaceholder": "Status ist 3 oder 4",
+    "add": "Begriff hinzufügen",
+    "forget": "Vergessen",
+    "editLabel": "Bedeutung von {{term}} bearbeiten",
+    "forgetLabel": "Bedeutung von {{term}} vergessen"
   }
 }

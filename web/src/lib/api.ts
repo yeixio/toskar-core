@@ -102,6 +102,7 @@ import type {
   KnowledgeKind,
   KnowledgeRemoteInput,
   KnowledgeSource,
+  DataMeaning,
   MaterialUse,
   SpecializedAI,
   SpecializedAIPatch,
@@ -1780,6 +1781,16 @@ export const api = {
     request<KnowledgeSource>(`/api/v1/knowledge/sources/${id}/refresh`, { method: 'POST' }),
 
   deleteKnowledge: (id: string) => request<null>(`/api/v1/knowledge/sources/${id}`, { method: 'DELETE' }),
+
+  /** What words mean in a data source, as Toskar saved them (#1587). */
+  dataMeanings: (id: string) => request<DataMeaning[]>(`/api/v1/knowledge/sources/${id}/meanings`),
+
+  /** Saves what a word means, replacing what it meant. */
+  putDataMeaning: (id: string, body: { term: string; meaning: string }) =>
+    request<DataMeaning>(`/api/v1/knowledge/sources/${id}/meanings`, { method: 'PUT', body: JSON.stringify(body) }),
+
+  deleteDataMeaning: (id: string, meaningID: string) =>
+    request<null>(`/api/v1/knowledge/sources/${id}/meanings/${meaningID}`, { method: 'DELETE' }),
 
   searchKnowledge: (query: string, sourceIds?: string[]) =>
     request<KnowledgeHit[]>('/api/v1/knowledge/search', {

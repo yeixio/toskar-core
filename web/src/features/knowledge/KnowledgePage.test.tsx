@@ -18,6 +18,9 @@ vi.mock('@/lib/api', async () => {
       getModels: vi.fn(),
       updateProfile: vi.fn(),
       createKnowledge: vi.fn(),
+      dataMeanings: vi.fn(),
+      putDataMeaning: vi.fn(),
+      deleteDataMeaning: vi.fn(),
     },
   }
 })
@@ -108,5 +111,26 @@ describe('KnowledgePage QA regressions', () => {
     const form = (path as HTMLInputElement).form
     if (form) fireEvent.submit(form)
     await waitFor(() => expect(api.createKnowledge).toHaveBeenCalled())
+  })
+
+  it('shows, corrects and forgets the words a spreadsheet source knows', async () => {
+    const orders = { ...source('ks-orders', 'orders.csv'), path: '~/orders.csv' }
+    vi.mocked(api.listKnowledge).mockResolvedValue([orders, source('ks-used', 'Price list')])
+    const active = { id: 'm1', source_id: 'ks-orders', term: 'active', meaning: 'status = 3', created_at: '2026-12-13T00:00:00Z' }
+    vi.mocked(api.dataMeanings).mockResolvedValue([active])
+    vi.mocked(api.putDataMeaning).mockResolvedValue({ ...active, meaning: 'status IN (3, 4)' })
+    vi.mocked(api.deleteDataMeaning).mockResolvedValue(null)
+    renderPage()
+    // Only the spreadsheet offers its words.
+    const buttons = await screen.findAllByRole('button', { name: 'Words it knows' })
+    expect(buttons).toHaveLength(1)
+    fireEvent.click(buttons[0])
+    expect(await screen.findByText('active')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit what active means' }))
+    fireEvent.change(screen.getByLabelText('What it means'), { target: { value: 'status IN (3, 4)' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.putDataMeaning).toHaveBeenCalledWith('ks-orders', { term: 'active', meaning: 'status IN (3, 4)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Forget what active means' }))
+    await waitFor(() => expect(api.deleteDataMeaning).toHaveBeenCalledWith('ks-orders', 'm1'))
   })
 })

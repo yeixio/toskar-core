@@ -2204,6 +2204,15 @@ export interface KnowledgeRemoteInput {
 
 export type KnowledgeKind = 'path' | 'text' | 'database' | 'api'
 
+/** What a word, column or code means in a data source (#1587). */
+export interface DataMeaning {
+  id: string
+  source_id: string
+  term: string
+  meaning: string
+  created_at: string
+}
+
 export interface KnowledgeSource {
   id: string
   name: string

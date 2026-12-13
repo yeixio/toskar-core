@@ -139,10 +139,11 @@ var memberRoutes = map[string]bool{
 	"POST /api/v1/notifications/read":         true,
 	"POST /api/v1/notifications/{id}/dismiss": true,
 
-	"GET /api/v1/knowledge/sources":              true,
-	"GET /api/v1/knowledge/sources/{id}":         true,
-	"GET /api/v1/knowledge/sources/{id}/content": true,
-	"POST /api/v1/knowledge/search":              true,
+	"GET /api/v1/knowledge/sources":               true,
+	"GET /api/v1/knowledge/sources/{id}":          true,
+	"GET /api/v1/knowledge/sources/{id}/content":  true,
+	"GET /api/v1/knowledge/sources/{id}/meanings": true,
+	"POST /api/v1/knowledge/search":               true,
 
 	// Swarms (#1135): Members and up start them, and use their own.
 	"GET /api/v1/swarms":            true,

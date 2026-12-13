@@ -7,8 +7,9 @@ import { isBinaryUpload, readUpload, UPLOAD_ACCEPT } from '@/lib/upload'
 import type { AIProfile, KnowledgeSource } from '@/types/api'
 import { RealmKicker } from '@/components/ui/Realm'
 import { crossLanguageNote, meaningNote, sourceLanguages } from './semantic'
-import { refreshNote, sourceBadge, sourceWhere } from './remote'
+import { queryable, refreshNote, sourceBadge, sourceWhere } from './remote'
 import { RemoteSourceForm } from './RemoteSourceForm'
+import { DataMeanings } from './DataMeanings'
 import { formatDateTime } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -191,6 +192,7 @@ function SourceRow({
   const languages = sourceLanguages(source)
   const crossNote = crossLanguageNote(source, i18n.language, models.data ?? [])
   const [draft, setDraft] = useState<string | null>(null)
+  const [showWords, setShowWords] = useState(false)
   const open = useMutation({
     mutationFn: () => api.knowledgeContent(source.id),
     onSuccess: (res) => setDraft(res?.text ?? ''),
@@ -245,10 +247,15 @@ function SourceRow({
             </div>
           ) : null}
         </div>
-        <div className="flex shrink-0 gap-1.5">
+        <div className="flex shrink-0 flex-wrap gap-1.5">
           {source.kind === 'text' && draft == null && !isBinaryUpload(source.filename ?? '') && (
             <button type="button" className="btn-secondary btn-sm" disabled={open.isPending} onClick={() => open.mutate()}>
               {t('row.edit')}
+            </button>
+          )}
+          {queryable(source) && (
+            <button type="button" className="btn-secondary btn-sm" aria-expanded={showWords} onClick={() => setShowWords((v) => !v)}>
+              {t('words.button')}
             </button>
           )}
           <button type="button" className="btn-secondary btn-sm" disabled={reindex.isPending} onClick={() => reindex.mutate()}>
@@ -290,6 +297,7 @@ function SourceRow({
           </div>
         </div>
       )}
+      {showWords && queryable(source) && <DataMeanings source={source} />}
       {(reindex.error || remove.error || open.error || save.error) && (
         <ShownError {...shownError(reindex.error ?? remove.error ?? open.error ?? save.error)} className="mt-2 text-xs text-danger" />
       )}
