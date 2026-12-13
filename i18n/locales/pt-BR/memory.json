@@ -105,6 +105,12 @@
     "because": "De “{{words}}”",
     "openChat": "Abrir o chat",
     "undo": "Desfazer",
-    "undone": "Desfeito"
+    "undone": "Desfeito",
+    "suggested": {
+      "title": "Mudanças sugeridas em memórias que você salvou",
+      "hint": "O Toskar nunca muda sozinho uma memória que você salvou. Veja o que ele mudaria, com base no que você disse.",
+      "accept": "Aceitar",
+      "dismiss": "Dispensar"
+    }
   }
 }

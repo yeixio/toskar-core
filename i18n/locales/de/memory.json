@@ -103,6 +103,12 @@
     "because": "Aus „{{words}}“",
     "openChat": "Chat öffnen",
     "undo": "Rückgängig",
-    "undone": "Rückgängig gemacht"
+    "undone": "Rückgängig gemacht",
+    "suggested": {
+      "title": "Vorgeschlagene Änderungen an deinen gespeicherten Erinnerungen",
+      "hint": "Toskar ändert nie von selbst eine Erinnerung, die du gespeichert hast. Hier steht, was es nach deinen Worten ändern würde.",
+      "accept": "Übernehmen",
+      "dismiss": "Verwerfen"
+    }
   }
 }

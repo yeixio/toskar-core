@@ -103,6 +103,12 @@
     "because": "From “{{words}}”",
     "openChat": "Open the chat",
     "undo": "Undo",
-    "undone": "Undone"
+    "undone": "Undone",
+    "suggested": {
+      "title": "Suggested changes to memories you saved",
+      "hint": "Toskar never changes a memory you saved on its own. Here's what it would change, from what you said.",
+      "accept": "Accept",
+      "dismiss": "Dismiss"
+    }
   }
 }

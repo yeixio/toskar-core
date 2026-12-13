@@ -105,6 +105,12 @@
     "because": "De «{{words}}»",
     "openChat": "Abrir el chat",
     "undo": "Deshacer",
-    "undone": "Deshecho"
+    "undone": "Deshecho",
+    "suggested": {
+      "title": "Cambios sugeridos a recuerdos que guardaste",
+      "hint": "Toskar nunca cambia por su cuenta un recuerdo que guardaste. Esto es lo que cambiaría, según lo que dijiste.",
+      "accept": "Aceptar",
+      "dismiss": "Descartar"
+    }
   }
 }

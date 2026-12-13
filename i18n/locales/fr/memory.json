@@ -105,6 +105,12 @@
     "because": "D'après « {{words}} »",
     "openChat": "Ouvrir le chat",
     "undo": "Annuler",
-    "undone": "Annulé"
+    "undone": "Annulé",
+    "suggested": {
+      "title": "Modifications proposées à vos souvenirs enregistrés",
+      "hint": "Toskar ne modifie jamais de lui-même un souvenir que vous avez enregistré. Voici ce qu'il changerait, d'après ce que vous avez dit.",
+      "accept": "Accepter",
+      "dismiss": "Ignorer"
+    }
   }
 }

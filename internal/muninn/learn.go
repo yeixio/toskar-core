@@ -33,6 +33,11 @@ const (
 	StatusKept     = "kept"
 	StatusRejected = "rejected"
 	StatusUndone   = "undone"
+	// StatusSuggested is a change to a memory the person saved: shown to
+	// them, applied only if they accept it (#1589).
+	StatusSuggested = "suggested"
+	// StatusDismissed is a suggestion the person turned down.
+	StatusDismissed = "dismissed"
 )
 
 // MaxProposals is the most changes one conversation turn may make.
@@ -274,6 +279,25 @@ func (s *Store) check(ctx context.Context, projectID, heard string, past []strin
 			c.Category = InferCategory(content)
 		}
 	}
+	// A change to a memory the person saved is never made on its own: it is
+	// suggested, when it holds up as well as a learned one would (#1589).
+	suggest := func(t Memory) Change {
+		if c.Action == ActionAdd {
+			c.Action = ActionEdit
+		}
+		c.MemoryID, c.Before = t.ID, t.Content
+		if c.Category == "" {
+			c.Category = t.Category
+		}
+		if c.Action == ActionEdit && normalize(c.After) == normalize(t.Content) {
+			return reject("already remembered")
+		}
+		if !recallHolds(c, all, projectID, past) {
+			return reject("past questions would be answered worse")
+		}
+		c.Status, c.Reason = StatusSuggested, "the person saved this memory, so the change is only suggested"
+		return c
+	}
 	var target *Memory
 	if c.Action != ActionAdd {
 		for i := range all {
@@ -300,7 +324,7 @@ func (s *Store) check(ctx context.Context, projectID, heard string, past []strin
 			// Close to one the person saved: it may contradict it, and
 			// theirs is never changed on its own.
 			if m.SourceType != SourceLearned && sc >= 0.3 {
-				return reject("close to a memory the person saved, so it is left to them")
+				return suggest(m)
 			}
 			if sc > bestScore {
 				best, bestScore = i, sc
@@ -312,7 +336,7 @@ func (s *Store) check(ctx context.Context, projectID, heard string, past []strin
 		} else if same := s.sameInMeaning(ctx, c.After, projectID, all); same != nil {
 			// The same memory in other words, or in another language.
 			if same.SourceType != SourceLearned {
-				return reject("means the same as a memory the person saved, so it is left to them")
+				return suggest(*same)
 			}
 			target = same
 			c.Action, c.MemoryID = ActionEdit, same.ID
@@ -320,7 +344,7 @@ func (s *Store) check(ctx context.Context, projectID, heard string, past []strin
 	}
 	if target != nil {
 		if target.SourceType != SourceLearned {
-			return reject("the person saved this memory themselves, so it isn't changed on its own")
+			return suggest(*target)
 		}
 		c.Before = target.Content
 		if c.Category == "" {
@@ -433,6 +457,41 @@ func (s *Store) Undo(ctx context.Context, id string) error {
 		}
 	}
 	_, err = s.db.ExecContext(ctx, `UPDATE memory_changes SET status = ? WHERE id = ? AND person_id = ?`, StatusUndone, id, auth.PersonID(ctx))
+	return err
+}
+
+// ErrNotSuggested is an accept or dismiss of a change that isn't waiting
+// for the person.
+var ErrNotSuggested = errors.New("this change isn't a suggestion waiting for you")
+
+// Accept makes a suggested change to a memory the person saved. It is then
+// kept, and can be undone like a learned one.
+func (s *Store) Accept(ctx context.Context, id string) (Change, error) {
+	c, err := s.change(ctx, id)
+	if err != nil {
+		return Change{}, err
+	}
+	if c.Status != StatusSuggested {
+		return Change{}, ErrNotSuggested
+	}
+	if err := s.apply(ctx, &c); err != nil {
+		return Change{}, err
+	}
+	c.Status = StatusKept
+	_, err = s.db.ExecContext(ctx, `UPDATE memory_changes SET status = ? WHERE id = ? AND person_id = ?`, StatusKept, id, auth.PersonID(ctx))
+	return c, err
+}
+
+// Dismiss turns a suggested change down.
+func (s *Store) Dismiss(ctx context.Context, id string) error {
+	c, err := s.change(ctx, id)
+	if err != nil {
+		return err
+	}
+	if c.Status != StatusSuggested {
+		return ErrNotSuggested
+	}
+	_, err = s.db.ExecContext(ctx, `UPDATE memory_changes SET status = ? WHERE id = ? AND person_id = ?`, StatusDismissed, id, auth.PersonID(ctx))
 	return err
 }
 

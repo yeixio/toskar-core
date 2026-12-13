@@ -123,6 +123,14 @@ var memberRoutes = map[string]bool{
 	"POST /api/v1/memory":        true,
 	"PATCH /api/v1/memory/{id}":  true,
 	"DELETE /api/v1/memory/{id}": true,
+	// Each person's own learning: the switch, undo, and suggestions for
+	// the memories they saved (#1589).
+	"GET /api/v1/memory/learning":              true,
+	"PUT /api/v1/memory/learning":              true,
+	"POST /api/v1/memory/restore":              true,
+	"POST /api/v1/memory/changes/{id}/undo":    true,
+	"POST /api/v1/memory/changes/{id}/accept":  true,
+	"POST /api/v1/memory/changes/{id}/dismiss": true,
 
 	"GET /api/v1/automations":                          true,
 	"POST /api/v1/automations":                         true,

@@ -510,6 +510,8 @@ function LearnedChanges({ onChanged }: { onChanged: () => void }) {
     onChanged()
   }
   const undo = useMutation({ mutationFn: (id: string) => api.undoMemoryChange(id), onSuccess: done })
+  const accept = useMutation({ mutationFn: (id: string) => api.acceptMemoryChange(id), onSuccess: done })
+  const dismiss = useMutation({ mutationFn: (id: string) => api.dismissMemoryChange(id), onSuccess: done })
   const restore = useMutation({
     mutationFn: () => api.restoreMemory(new Date(Date.now() - DAY_MS).toISOString()),
     onSuccess: (r) => {
@@ -517,8 +519,11 @@ function LearnedChanges({ onChanged }: { onChanged: () => void }) {
       done()
     },
   })
-  const changes = learning.data?.changes ?? []
-  if (changes.length === 0) return null
+  const all = learning.data?.changes ?? []
+  // Changes to memories the person saved wait for them (#1589).
+  const suggested = all.filter((c) => c.status === 'suggested')
+  const changes = all.filter((c) => c.status !== 'suggested' && c.status !== 'dismissed')
+  if (changes.length === 0 && suggested.length === 0) return null
   const recent = changes.some((c) => c.status === 'kept' && Date.now() - new Date(c.created_at).getTime() < DAY_MS)
   const shown = showAll ? changes : changes.slice(0, 5)
   return (
@@ -541,6 +546,24 @@ function LearnedChanges({ onChanged }: { onChanged: () => void }) {
           {t('learned.restored', { count: restored })}
         </p>
       ) : null}
+      {suggested.length > 0 ? (
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-ink">{t('learned.suggested.title')}</p>
+          <p className="text-xs text-ink-faint">{t('learned.suggested.hint')}</p>
+          <ul className="space-y-2">
+            {suggested.map((c) => (
+              <LearnedRow
+                key={c.id}
+                change={c}
+                pending={accept.isPending || dismiss.isPending}
+                onUndo={() => undefined}
+                onAccept={() => accept.mutate(c.id)}
+                onDismiss={() => dismiss.mutate(c.id)}
+              />
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <ul className="space-y-2">
         {shown.map((c) => (
           <LearnedRow key={c.id} change={c} pending={undo.isPending} onUndo={() => undo.mutate(c.id)} />
@@ -551,12 +574,26 @@ function LearnedChanges({ onChanged }: { onChanged: () => void }) {
           {showAll ? t('learned.fewer') : t('learned.all', { count: changes.length })}
         </button>
       ) : null}
-      {(undo.error || restore.error) && <ShownError {...shownError(undo.error ?? restore.error)} className="text-sm text-danger" />}
+      {(undo.error || restore.error || accept.error || dismiss.error) && (
+        <ShownError {...shownError(undo.error ?? restore.error ?? accept.error ?? dismiss.error)} className="text-sm text-danger" />
+      )}
     </section>
   )
 }
 
-function LearnedRow({ change, pending, onUndo }: { change: MemoryChange; pending: boolean; onUndo: () => void }) {
+function LearnedRow({
+  change,
+  pending,
+  onUndo,
+  onAccept,
+  onDismiss,
+}: {
+  change: MemoryChange
+  pending: boolean
+  onUndo: () => void
+  onAccept?: () => void
+  onDismiss?: () => void
+}) {
   const { t } = useTranslation('memory')
   const text = change.action === 'retire' ? change.before : change.after
   return (
@@ -581,7 +618,16 @@ function LearnedRow({ change, pending, onUndo }: { change: MemoryChange; pending
           ) : null}
         </p>
       </div>
-      {change.status === 'kept' ? (
+      {change.status === 'suggested' ? (
+        <div className="flex shrink-0 gap-2">
+          <button type="button" className="btn-primary btn-sm" disabled={pending} onClick={onAccept}>
+            {t('learned.suggested.accept')}
+          </button>
+          <button type="button" className="btn-secondary btn-sm" disabled={pending} onClick={onDismiss}>
+            {t('learned.suggested.dismiss')}
+          </button>
+        </div>
+      ) : change.status === 'kept' ? (
         <button type="button" className="btn-secondary btn-sm shrink-0" disabled={pending} onClick={onUndo}>
           {t('learned.undo')}
         </button>
