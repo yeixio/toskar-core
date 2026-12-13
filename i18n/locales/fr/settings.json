@@ -738,7 +738,8 @@
     "saved": "Enregistré.",
     "failed": "La sauvegarde du {{date}} a échoué : {{error}}",
     "last": "Dernière sauvegarde : {{date}}, {{size}}. Sauvegardes dans le dossier : {{total}}.",
-    "none": "Aucune sauvegarde pour l'instant."
+    "none": "Aucune sauvegarde pour l'instant.",
+    "sameDisk": "Ce dossier est sur le même disque que les données de Toskar : si le disque lâche, les sauvegardes partent avec. Choisissez un dossier sur un autre disque, une clé USB ou un partage réseau."
   },
   "restore": {
     "title": "Restaurer une sauvegarde",

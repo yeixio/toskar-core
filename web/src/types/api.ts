@@ -3509,6 +3509,8 @@ export interface BackupStatus {
   last_error_at?: string
   next_at?: string
   backups: BackupFile[]
+  /** The folder is on the disk Toskar's data is on, so a failed disk loses both (#1581). */
+  same_disk?: boolean
 }
 
 export interface BackupInput {

@@ -738,7 +738,8 @@
     "saved": "Salvato.",
     "failed": "Il backup del {{date}} non è riuscito: {{error}}",
     "last": "Ultimo backup: {{date}}, {{size}}. Backup nella cartella: {{total}}.",
-    "none": "Ancora nessun backup."
+    "none": "Ancora nessun backup.",
+    "sameDisk": "Questa cartella è sullo stesso disco dei dati di Toskar: se il disco si guasta, i backup vanno persi con esso. Scegli una cartella su un altro disco, un disco USB o una cartella di rete."
   },
   "restore": {
     "title": "Ripristina un backup",

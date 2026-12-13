@@ -61,6 +61,10 @@ func TestBackupSettingsAndAScheduledBackup(t *testing.T) {
 	if st.LastSuccessAt == nil || len(st.Backups) != 1 || st.LastError != "" {
 		t.Fatalf("after a due backup: %+v", st)
 	}
+	// Both temporary folders are on one disk: say a failed disk loses both (#1581).
+	if !st.SameDisk {
+		t.Errorf("a folder on the data folder's disk: %+v", st)
+	}
 	m, err := backup.Check(st.Backups[0].Path, "correct horse")
 	if err != nil || m.Files == 0 {
 		t.Fatalf("the backup doesn't open: %+v %v", m, err)

@@ -722,7 +722,8 @@
     "saved": "Gespeichert.",
     "failed": "Die Sicherung am {{date}} ist fehlgeschlagen: {{error}}",
     "last": "Letzte Sicherung: {{date}}, {{size}}. Sicherungen im Ordner: {{total}}.",
-    "none": "Noch keine Sicherungen."
+    "none": "Noch keine Sicherungen.",
+    "sameDisk": "Dieser Ordner liegt auf derselben Festplatte wie Toskars Daten. Fällt die Festplatte aus, sind auch die Backups weg. Wähle einen Ordner auf einem anderen Laufwerk, einem USB-Datenträger oder einer Netzwerkfreigabe."
   },
   "restore": {
     "title": "Backup wiederherstellen",
