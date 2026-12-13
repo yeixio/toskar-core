@@ -178,7 +178,7 @@ func (a *App) loadDependencyTimes(ctx context.Context) {
 func (a *App) noteDependency(ctx context.Context, id string, checked, updated bool, err error) {
 	a.loadDependencyTimes(ctx)
 	a.depState.note(id, checked, updated, err)
-	if a.Settings == nil || !(checked || updated) {
+	if a.Settings == nil || (!checked && !updated) {
 		return
 	}
 	if raw, err := json.Marshal(a.depState.times()); err == nil {
