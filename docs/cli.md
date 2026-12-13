@@ -156,6 +156,8 @@ toskarctl code "Why does the parser test fail?"
 toskarctl code --with claude-code
 ```
 
+`toskar code` does the same, for people who type the app's name: the `toskar` program hands `code` to the `toskarctl` installed next to it.
+
 `--with claude-code`, `codex` or `opencode` runs that agent instead: it writes the agent's Toskar settings, as `toskarctl connect <agent> --write` does, then starts `claude`, `codex` or `opencode` in this folder. `--model` picks the model it uses.
 
 What to expect: a 9B model reads and explains code, fixes small bugs, and writes tests well. For changes across many files, use a bigger model on a connected computer, or a swarm.
