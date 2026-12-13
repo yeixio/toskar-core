@@ -259,7 +259,10 @@
         "saving": "正在保存…",
         "saved_one": "已记住 {{count}} 项。你可以在记忆页面中修改。",
         "saved_other": "已记住 {{count}} 项。你可以在记忆页面中修改。"
-      }
+      },
+      "projectsFound": "此导出中的项目：{{names}}。",
+      "makeProjects": "也在 Toskar 中创建为项目",
+      "madeProjects_other": "已创建 {{count}} 个项目。"
     },
     "exportAll": {
       "title": "导出所有聊天",

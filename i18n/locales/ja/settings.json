@@ -259,7 +259,10 @@
         "saving": "保存しています…",
         "saved_one": "{{count}} 件を覚えました。メモリーページで変更できます。",
         "saved_other": "{{count}} 件を覚えました。メモリーページで変更できます。"
-      }
+      },
+      "projectsFound": "このエクスポートのプロジェクト: {{names}}。",
+      "makeProjects": "Toskar のプロジェクトとしても作る",
+      "madeProjects_other": "{{count}} 件のプロジェクトを作りました。"
     },
     "exportAll": {
       "title": "すべてのチャットを書き出す",

@@ -2,10 +2,13 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"slices"
+	"strings"
 
 	"github.com/yeixio/toskar-core/internal/chatimport"
+	"github.com/yeixio/toskar-core/internal/projects"
 	"github.com/yeixio/toskar-core/internal/store/repositories"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -28,22 +31,59 @@ func (a *App) previewChatImport(_ context.Context, r io.ReaderAt, size int64) (c
 		return contracts.ChatImportPreview{}, err
 	}
 	out := contracts.ChatImportPreview{Source: ex.Source, Chats: []contracts.ChatImportItem{}}
+	names, order := exportProjects(ex)
+	counts := map[string]int{}
 	for i, c := range ex.Chats {
-		out.Chats = append(out.Chats, contracts.ChatImportItem{Index: i, Title: c.Title, Messages: len(c.Messages), CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt})
+		out.Chats = append(out.Chats, contracts.ChatImportItem{Index: i, Title: c.Title, Messages: len(c.Messages), CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt, Project: names[c.Group]})
 		out.Messages += len(c.Messages)
+		if c.Group != "" {
+			counts[names[c.Group]]++
+		}
+	}
+	for _, name := range order {
+		out.Projects = append(out.Projects, contracts.ChatImportProject{Name: name, Chats: counts[name]})
 	}
 	return out, nil
 }
 
+// exportProjects names an export's projects: Claude's by their own names,
+// and ChatGPT's, which its export leaves unnamed, as ChatGPT project 1, 2…
+// newest first. names maps a chat's Group to its project's name.
+func exportProjects(ex chatimport.Export) (names map[string]string, order []string) {
+	names = map[string]string{}
+	for _, p := range ex.Projects {
+		order = append(order, p.Name)
+	}
+	for _, c := range ex.Chats {
+		if c.Group == "" || names[c.Group] != "" {
+			continue
+		}
+		names[c.Group] = fmt.Sprintf("ChatGPT project %d", len(names)+1)
+		order = append(order, names[c.Group])
+	}
+	return names, order
+}
+
 // importChats saves an export's chats for the request's person: those at
 // indices (as the preview numbered them), or all of them when indices is
-// empty, in projectID when one is given.
-func (a *App) importChats(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error) {
+// empty, in projectID when one is given. With makeProjects, the export's
+// projects become the person's projects (#1578), one with the same name
+// reused, and chats the export puts in a project go in it unless projectID
+// names another.
+func (a *App) importChats(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string, makeProjects bool) (contracts.ChatImportResult, error) {
 	ex, err := readChatExport(r, size)
 	if err != nil {
 		return contracts.ChatImportResult{}, err
 	}
 	out := contracts.ChatImportResult{Source: ex.Source}
+	groupProject := map[string]string{}
+	if makeProjects && a.Projects != nil {
+		made, err := a.importProjects(ctx, ex, indices)
+		if err != nil {
+			return out, err
+		}
+		groupProject, out.Projects = made.groups, made.created
+	}
 	for i, c := range ex.Chats {
 		if len(indices) > 0 && !slices.Contains(indices, i) {
 			continue
@@ -52,7 +92,11 @@ func (a *App) importChats(ctx context.Context, r io.ReaderAt, size int64, indice
 		for _, m := range c.Messages {
 			msgs = append(msgs, repositories.ImportedMessage{Role: m.Role, Content: m.Content, CreatedAt: m.CreatedAt})
 		}
-		if _, err := a.Conversations.ImportChat(ctx, ex.Source, c.Title, projectID, c.CreatedAt, c.UpdatedAt, msgs); err != nil {
+		into := projectID
+		if into == "" {
+			into = groupProject[c.Group]
+		}
+		if _, err := a.Conversations.ImportChat(ctx, ex.Source, c.Title, into, c.CreatedAt, c.UpdatedAt, msgs); err != nil {
 			return out, err
 		}
 		out.Imported++
@@ -60,6 +104,63 @@ func (a *App) importChats(ctx context.Context, r io.ReaderAt, size int64, indice
 	}
 	if a.Logger != nil {
 		a.Logger.Info("chats imported", "source", ex.Source, "chats", out.Imported, "messages", out.Messages)
+	}
+	return out, nil
+}
+
+type madeProjects struct {
+	groups  map[string]string
+	created int
+}
+
+// importProjects makes the export's projects the person's: Claude's with
+// their instructions, and ChatGPT's for the chats being imported. A
+// project the person already has by that name is used as it is.
+func (a *App) importProjects(ctx context.Context, ex chatimport.Export, indices []int) (madeProjects, error) {
+	out := madeProjects{groups: map[string]string{}}
+	have, err := a.Projects.List(ctx)
+	if err != nil {
+		return out, err
+	}
+	byName := map[string]string{}
+	for _, p := range have {
+		byName[strings.ToLower(p.Name)] = p.ID
+	}
+	ensure := func(name, instructions string) (string, error) {
+		if id := byName[strings.ToLower(name)]; id != "" {
+			return id, nil
+		}
+		f := projects.Fields{Name: &name}
+		if instructions != "" {
+			f.Instructions = &instructions
+		}
+		p, err := a.Projects.Create(ctx, f)
+		if err != nil {
+			return "", err
+		}
+		byName[strings.ToLower(name)] = p.ID
+		out.created++
+		return p.ID, nil
+	}
+	for _, p := range ex.Projects {
+		instructions := p.Instructions
+		if p.Description != "" {
+			instructions = strings.TrimSpace(p.Description + "\n\n" + instructions)
+		}
+		if _, err := ensure(p.Name, instructions); err != nil {
+			return out, err
+		}
+	}
+	names, _ := exportProjects(ex)
+	for i, c := range ex.Chats {
+		if c.Group == "" || (len(indices) > 0 && !slices.Contains(indices, i)) || out.groups[c.Group] != "" {
+			continue
+		}
+		id, err := ensure(names[c.Group], "")
+		if err != nil {
+			return out, err
+		}
+		out.groups[c.Group] = id
 	}
 	return out, nil
 }

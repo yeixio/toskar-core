@@ -1902,13 +1902,26 @@ type ChatImportPreview struct {
 	// Chats are newest first; Index is what POST takes back in "chats".
 	Chats    []ChatImportItem `json:"chats"`
 	Messages int              `json:"messages"`
+	// Projects are the export's projects (#1578, contract 1.155): Claude's
+	// by name, with no chats (its export doesn't say which chats were in
+	// them), and ChatGPT's unnamed ones with their chats. POST with
+	// projects=true makes them Toskar projects.
+	Projects []ChatImportProject `json:"projects,omitempty"`
+}
+
+// ChatImportProject is one project of an export.
+type ChatImportProject struct {
+	Name  string `json:"name"`
+	Chats int    `json:"chats"`
 }
 
 // ChatImportItem is one chat of an export.
 type ChatImportItem struct {
-	Index     int       `json:"index"`
-	Title     string    `json:"title"`
-	Messages  int       `json:"messages"`
+	Index    int    `json:"index"`
+	Title    string `json:"title"`
+	Messages int    `json:"messages"`
+	// Project is the name of the export's project the chat was in, if any.
+	Project   string    `json:"project,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -1918,6 +1931,8 @@ type ChatImportResult struct {
 	Source   string `json:"source"`
 	Imported int    `json:"imported"`
 	Messages int    `json:"messages"`
+	// Projects is how many projects the import made (#1578).
+	Projects int `json:"projects,omitempty"`
 }
 
 // ChatMatch is a chat whose messages hold the words searched for (#1365),

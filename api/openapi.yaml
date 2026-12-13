@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.154"
+  version: "1.155"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2962,6 +2962,7 @@ paths:
         - {name: preview, in: query, schema: {type: boolean}}
         - {name: chats, in: query, schema: {type: string}, description: Comma-separated indices from the preview}
         - {name: project_id, in: query, schema: {type: string}}
+        - {name: projects, in: query, schema: {type: boolean}, description: "Make the export's projects the caller's, reusing one with the same name; chats the export puts in a project go in it unless project_id names another (#1578, contract 1.155)"}
       requestBody:
         required: true
         content:
@@ -13390,6 +13391,16 @@ components:
               messages: {type: integer}
               created_at: {type: string, format: date-time}
               updated_at: {type: string, format: date-time}
+              project: {type: string, description: "The export's project the chat was in"}
+        projects:
+          type: array
+          description: "The export's projects: Claude's by name (its export doesn't say which chats were in them), ChatGPT's unnamed ones as ChatGPT project 1, 2… with their chats"
+          items:
+            type: object
+            required: [name, chats]
+            properties:
+              name: {type: string}
+              chats: {type: integer}
     ChatImportResult:
       type: object
       required: [source, imported, messages]
@@ -13397,6 +13408,7 @@ components:
         source: {type: string}
         imported: {type: integer}
         messages: {type: integer}
+        projects: {type: integer, description: How many projects the import made}
     ChatMatch:
       type: object
       required: [conversation_id, title, message_id, role, snippet, created_at]

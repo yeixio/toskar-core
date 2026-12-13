@@ -266,7 +266,11 @@
         "saving": "Saving…",
         "saved_one": "Remembered {{count}} thing. You can change it on the Memory page.",
         "saved_other": "Remembered {{count}} things. You can change them on the Memory page."
-      }
+      },
+      "projectsFound": "Projects in this export: {{names}}.",
+      "makeProjects": "Make them projects in Toskar too",
+      "madeProjects_one": "Made {{count}} project.",
+      "madeProjects_other": "Made {{count}} projects."
     },
     "exportAll": {
       "title": "Export all chats",

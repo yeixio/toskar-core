@@ -873,9 +873,10 @@ export const api = {
   /** Another assistant's chat export, read on the Toskar computer (#1359). */
   previewChatImport: (file: Blob) =>
     request<ChatImportPreview>('/api/v1/imports/chats?preview=true', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
-  importChats: (file: Blob, chats: number[], projectId?: string) => {
+  importChats: (file: Blob, chats: number[], projectId?: string, withProjects?: boolean) => {
     const q = new URLSearchParams({ chats: chats.join(',') })
     if (projectId) q.set('project_id', projectId)
+    if (withProjects) q.set('projects', 'true')
     return request<ChatImportResult>(`/api/v1/imports/chats?${q}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } })
   },
   getChatImports: () => request<ChatImports>('/api/v1/imports/chats'),

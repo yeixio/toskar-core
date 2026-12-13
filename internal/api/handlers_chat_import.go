@@ -41,7 +41,8 @@ func (s *Server) handleChatImports(w http.ResponseWriter, r *http.Request) {
 // handleImportChats takes the export file as the body. With preview=true it
 // says what's in it and saves nothing; otherwise it saves the chats named
 // in chats (indices from the preview, comma-separated; all when empty) in
-// project_id.
+// project_id; with projects=true the export's projects become the
+// caller's (#1578).
 func (s *Server) handleImportChats(w http.ResponseWriter, r *http.Request) {
 	if s.deps.ImportChats == nil || s.deps.PreviewChatImport == nil {
 		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Importing chats isn't available.", nil)
@@ -83,7 +84,7 @@ func (s *Server) handleImportChats(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, got)
 		return
 	}
-	got, err := s.deps.ImportChats(r.Context(), f, size, indices, q.Get("project_id"))
+	got, err := s.deps.ImportChats(r.Context(), f, size, indices, q.Get("project_id"), q.Get("projects") == "true")
 	if err != nil {
 		writeImportErr(w, err)
 		return
