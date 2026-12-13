@@ -170,6 +170,9 @@ export function Backup() {
           className="text-xs text-danger"
         />
       ) : null}
+      {data.same_disk ? (
+        <p className="text-xs text-warning">{t("backup.sameDisk")}</p>
+      ) : null}
       {data.last_error ? (
         <p className="text-xs text-danger">
           {t("backup.failed", {

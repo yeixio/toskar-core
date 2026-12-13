@@ -88,6 +88,7 @@ func (a *App) Backup(ctx context.Context) (api.BackupStatus, error) {
 		Backups:       []api.BackupFile{},
 	}
 	out.LastError, _ = a.Settings.GetString(ctx, settingBackupLastError, "")
+	out.SameDisk, _ = backup.SameDisk(out.Folder, a.Config.Get().DataDir)
 	backupRun.Lock()
 	out.Running = backupRun.running
 	backupRun.Unlock()

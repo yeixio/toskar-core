@@ -9659,6 +9659,7 @@ components:
         last_error: {type: string}
         last_error_at: {type: string, format: date-time}
         next_at: {type: string, format: date-time}
+        same_disk: {type: boolean, description: 'True when the folder is on the disk Toskar''s data is on, so a failed disk loses both (#1581).'}
         backups:
           type: array
           items:

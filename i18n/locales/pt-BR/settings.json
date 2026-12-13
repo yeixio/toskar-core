@@ -738,7 +738,8 @@
     "saved": "Salvo.",
     "failed": "O backup de {{date}} falhou: {{error}}",
     "last": "Último backup: {{date}}, {{size}}. Backups na pasta: {{total}}.",
-    "none": "Nenhum backup ainda."
+    "none": "Nenhum backup ainda.",
+    "sameDisk": "Esta pasta está no mesmo disco que os dados do Toskar: se o disco falhar, os backups vão junto. Escolha uma pasta em outra unidade, um disco USB ou um compartilhamento de rede."
   },
   "restore": {
     "title": "Restaurar um backup",

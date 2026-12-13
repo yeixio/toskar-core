@@ -38,6 +38,9 @@ type BackupStatus struct {
 	LastErrorAt   *time.Time   `json:"last_error_at,omitempty"`
 	NextAt        *time.Time   `json:"next_at,omitempty"`
 	Backups       []BackupFile `json:"backups"`
+	// SameDisk is true when the folder is on the disk Toskar's data is on,
+	// so a failed disk loses both (#1581).
+	SameDisk bool `json:"same_disk,omitempty"`
 }
 
 // BackupFile is one backup in the folder.

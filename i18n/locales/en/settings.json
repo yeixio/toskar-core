@@ -722,7 +722,8 @@
     "saved": "Saved.",
     "failed": "The backup on {{date}} failed: {{error}}",
     "last": "Last backup: {{date}}, {{size}}. Backups in the folder: {{total}}.",
-    "none": "No backups yet."
+    "none": "No backups yet.",
+    "sameDisk": "This folder is on the same disk as Toskar's data, so if the disk fails, the backups go with it. Choose a folder on another drive, a USB disk, or a network share."
   },
   "restore": {
     "title": "Restore a backup",
