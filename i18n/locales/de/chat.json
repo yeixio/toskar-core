@@ -102,7 +102,10 @@
     "off": "Gedächtnis aus",
     "onHint": "Dieser Chat nutzt, was sich Toskar für dich merken sollte. Klicke, um das Gedächtnis aus diesem Chat herauszuhalten.",
     "offHint": "Das Gedächtnis ist für diesen Chat aus. Gespeicherte Erinnerungen werden hier nicht genutzt und nicht gelöscht.",
-    "disabledHint": "Das Gedächtnis ist für alle Chats aus. Schalte es unter Einstellungen › Gedächtnis ein."
+    "disabledHint": "Das Gedächtnis ist für alle Chats aus. Schalte es unter Einstellungen › Gedächtnis ein.",
+    "learned_one": "Toskar hat aus diesem Chat {{count}} Sache gelernt.",
+    "learned_other": "Toskar hat aus diesem Chat {{count}} Dinge gelernt.",
+    "learnedReview": "Ansehen"
   },
   "folder": {
     "on": "Ordner: {{name}}",

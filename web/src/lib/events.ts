@@ -71,6 +71,8 @@ export const KNOWN_EVENT_TYPES = [
   'training.deployed',
   'knowledge.retrieved',
   'memory.saved',
+  // Memories learned from a chat, after its reply (#1371).
+  'memory.learned',
   'memory.deleted',
   'chat.summarized',
   'notification.created',

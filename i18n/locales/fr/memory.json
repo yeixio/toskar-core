@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Apprendre des conversations",
-    "hint": "Toskar retient les faits durables que vous mentionnez dans les chats, ne garde que ce que vos propres mots confirment et ne modifie jamais un souvenir que vous avez enregistré vous-même."
+    "hint": "Toskar retient les faits durables que vous mentionnez dans les chats, ne garde que ce que vos propres mots confirment et ne modifie jamais un souvenir que vous avez enregistré vous-même.",
+    "default": "Activé pour tous au départ",
+    "defaultHint": "L'apprentissage est activé pour ceux qui n'ont pas choisi ; chacun peut toujours l'activer ou le désactiver."
   },
   "learned": {
     "title": "Appris seul",

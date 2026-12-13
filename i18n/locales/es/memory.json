@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Aprender de las conversaciones",
-    "hint": "Toskar recoge datos duraderos que mencionas en los chats, solo guarda lo que respaldan tus propias palabras y nunca cambia un recuerdo que guardaste tú."
+    "hint": "Toskar recoge datos duraderos que mencionas en los chats, solo guarda lo que respaldan tus propias palabras y nunca cambia un recuerdo que guardaste tú.",
+    "default": "Activado para todos al principio",
+    "defaultHint": "El aprendizaje empieza activado para quien no haya elegido; cada persona puede seguir activándolo o desactivándolo."
   },
   "learned": {
     "title": "Aprendido por su cuenta",

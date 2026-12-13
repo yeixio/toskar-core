@@ -102,7 +102,9 @@
     "off": "記憶已關閉",
     "onHint": "這個聊天會使用你請 Toskar 記住的內容。按一下即可讓這個聊天不使用記憶。",
     "offHint": "這個聊天的記憶已關閉。已儲存的記憶不會在這裡使用，也不會被刪除。",
-    "disabledHint": "所有聊天的記憶都已關閉。請在「設定 › 記憶」中開啟。"
+    "disabledHint": "所有聊天的記憶都已關閉。請在「設定 › 記憶」中開啟。",
+    "learned_other": "Toskar 從這次聊天中學到了 {{count}} 件事。",
+    "learnedReview": "查看"
   },
   "folder": {
     "on": "資料夾:{{name}}",

@@ -17,6 +17,10 @@ import (
 // they turn it off.
 const settingMemoryLearn = "memory_learn"
 
+// settingMemoryLearnDefault is the Admin's default for people who haven't
+// chosen (#1589): on unless turned off.
+const settingMemoryLearnDefault = "memory_learn_default"
+
 // learnMessages is how many of the person's latest messages one run reads.
 const learnMessages = 4
 
@@ -29,7 +33,8 @@ func (a *App) LearningOn(ctx context.Context) bool {
 	if a.Settings == nil {
 		return false
 	}
-	on, _ := a.Settings.GetBool(ctx, learnKey(ctx), true)
+	def, _ := a.Settings.GetBool(ctx, settingMemoryLearnDefault, true)
+	on, _ := a.Settings.GetBool(ctx, learnKey(ctx), def)
 	return on
 }
 

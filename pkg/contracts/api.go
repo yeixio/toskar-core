@@ -1675,6 +1675,9 @@ type SettingsView struct {
 	SaveChatHistory     bool `json:"save_chat_history"`
 	// MemoryEnabled turns persistent memory on for chats by default.
 	MemoryEnabled bool `json:"memory_enabled"`
+	// MemoryLearnDefault is whether Learn from conversations starts on for
+	// someone who hasn't chosen (#1589, contract 1.148).
+	MemoryLearnDefault bool `json:"memory_learn_default"`
 	// CompactAt is when auto-compact starts sending a long chat's older
 	// messages as a summary: early (40% of the model's window), normal
 	// (50%), or late (70%) (contract 1.35, #342).

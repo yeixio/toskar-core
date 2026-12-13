@@ -102,7 +102,11 @@
     "off": "Mémoire désactivée",
     "onHint": "Cette discussion utilise ce que vous avez demandé à Toskar de retenir. Cliquez pour exclure la mémoire de cette discussion.",
     "offHint": "La mémoire est désactivée pour cette discussion. Les souvenirs enregistrés ne sont pas utilisés ici et ne sont pas supprimés.",
-    "disabledHint": "La mémoire est désactivée pour toutes les discussions. Activez-la dans Paramètres › Mémoire."
+    "disabledHint": "La mémoire est désactivée pour toutes les discussions. Activez-la dans Paramètres › Mémoire.",
+    "learned_one": "Toskar a appris {{count}} chose de cette discussion.",
+    "learned_many": "Toskar a appris {{count}} choses de cette discussion.",
+    "learned_other": "Toskar a appris {{count}} choses de cette discussion.",
+    "learnedReview": "Vérifier"
   },
   "folder": {
     "on": "Dossier : {{name}}",

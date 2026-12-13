@@ -1219,6 +1219,8 @@ export interface SettingsView {
   /** The language answers are written in with assistant_language_mode language, such as de. */
   assistant_language?: string
   memory_enabled?: boolean
+  /** Whether Learn from conversations starts on for someone who hasn't chosen (#1589, contract 1.148). */
+  memory_learn_default?: boolean
   compact_at?: CompactAt
 }
 
@@ -1647,6 +1649,7 @@ export interface SettingsPatch {
   assistant_language_mode?: AssistantLanguageMode
   assistant_language?: string
   memory_enabled?: boolean
+  memory_learn_default?: boolean
   compact_at?: CompactAt
   node_name?: string
   lan_api_enabled?: boolean

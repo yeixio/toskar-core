@@ -81,7 +81,9 @@
   },
   "learn": {
     "toggle": "Impara dalle conversazioni",
-    "hint": "Toskar coglie i fatti duraturi che menzioni nelle chat, tiene solo ciò che le tue parole confermano e non cambia mai un ricordo che hai salvato tu."
+    "hint": "Toskar coglie i fatti duraturi che menzioni nelle chat, tiene solo ciò che le tue parole confermano e non cambia mai un ricordo che hai salvato tu.",
+    "default": "Attivo per tutti all'inizio",
+    "defaultHint": "L'apprendimento parte attivo per chi non ha scelto; ognuno può comunque attivarlo o disattivarlo."
   },
   "learned": {
     "title": "Imparato da solo",

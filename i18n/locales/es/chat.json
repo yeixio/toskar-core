@@ -102,7 +102,11 @@
     "off": "Memoria desactivada",
     "onHint": "Este chat usa lo que le pediste a Toskar que recuerde. Haz clic para que este chat no use la memoria.",
     "offHint": "La memoria está desactivada en este chat. Los recuerdos guardados no se usan aquí y no se eliminan.",
-    "disabledHint": "La memoria está desactivada en todos los chats. Actívala en Configuración › Memoria."
+    "disabledHint": "La memoria está desactivada en todos los chats. Actívala en Configuración › Memoria.",
+    "learned_one": "Toskar aprendió {{count}} cosa de este chat.",
+    "learned_many": "Toskar aprendió {{count}} cosas de este chat.",
+    "learned_other": "Toskar aprendió {{count}} cosas de este chat.",
+    "learnedReview": "Revisar"
   },
   "folder": {
     "on": "Carpeta: {{name}}",
