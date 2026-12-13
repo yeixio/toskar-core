@@ -39,7 +39,7 @@ const settingDependencyTimes = "dependency_times"
 func settingDependencyUpdatesFor(id string) string { return settingDependencyUpdates + ":" + id }
 
 // automaticDependencies are the ones Toskar updates by itself.
-var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true, "kitten": true, "sdcpp": true}
+var automaticDependencies = map[string]bool{"llamacpp": true, "reolink-cli": true, "kitten": true, "sdcpp": true, "python": true}
 
 type dependencyTimes struct {
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
@@ -259,7 +259,7 @@ func (a *App) Dependencies(ctx context.Context) contracts.Dependencies {
 		Dependencies:     []contracts.Dependency{},
 	}
 	a.loadDependencyTimes(ctx)
-	for _, d := range []contracts.Dependency{a.llamaDependency(ctx), a.imagesDependency(), a.kittenDependency(), reolinkDependency()} {
+	for _, d := range []contracts.Dependency{a.llamaDependency(ctx), a.imagesDependency(), a.kittenDependency(), a.pythonDependency(), reolinkDependency()} {
 		if d.Updates == "automatic" && a.Settings != nil {
 			if on, err := a.Settings.GetBool(ctx, settingDependencyUpdatesFor(d.ID), true); err == nil && !on {
 				d.Updates = "off"
@@ -328,6 +328,17 @@ func (a *App) kittenDependency() contracts.Dependency {
 	return d
 }
 
+// pythonDependency is the Python packages behind listening, voices, code
+// runs and Mac training. Since #1574 they move to newer releases between
+// Toskar releases, once they import.
+func (a *App) pythonDependency() contracts.Dependency {
+	d := contracts.Dependency{ID: "python", Name: "Python packages", Updates: "automatic", State: "not_installed"}
+	if a.pythonInstalledHere() {
+		d.Installed, d.State, d.CanUpdate = true, "current", true
+	}
+	return d
+}
+
 func reolinkDependency() contracts.Dependency {
 	d := contracts.Dependency{ID: "reolink-cli", Name: "reolink-cli", Updates: "automatic", Wanted: connectors.ReolinkCLIVersion, State: "not_installed"}
 	v, canInstall := connectors.ReolinkCLIInstalled()
@@ -372,6 +383,11 @@ func (a *App) UpdateDependency(ctx context.Context, id string) (contracts.Depend
 			return contracts.Dependency{}, ErrDependencyPinned
 		}
 		run = a.updateKitten
+	case "python":
+		if !a.pythonInstalledHere() {
+			return contracts.Dependency{}, ErrDependencyPinned
+		}
+		run = a.updatePython
 	case "sdcpp":
 		if !a.imagesUpdatable() {
 			return contracts.Dependency{}, ErrDependencyPinned

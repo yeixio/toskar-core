@@ -5,7 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/yeixio/toskar-core/internal/imagegen"
@@ -21,7 +23,7 @@ func TestDependenciesListsEachProgram(t *testing.T) {
 	if !got.AutomaticUpdates {
 		t.Error("automatic updates are on by default")
 	}
-	want := []string{"llamacpp", "sdcpp", "kitten", "reolink-cli"}
+	want := []string{"llamacpp", "sdcpp", "kitten", "python", "reolink-cli"}
 	if len(got.Dependencies) != len(want) {
 		t.Fatalf("got %d dependencies, want %d", len(got.Dependencies), len(want))
 	}
@@ -209,5 +211,40 @@ func TestImagesReleaseKeptAcrossRestarts(t *testing.T) {
 	}
 	if did, err := a.updateImages(ctx); did || err != nil {
 		t.Fatalf("pictures aren't set up: %v %v", did, err)
+	}
+}
+
+func TestNewerRequirements(t *testing.T) {
+	latest := func(_ context.Context, name string) (string, error) {
+		return map[string]string{"numpy": "2.2.0", "pandas": "2.2.3", "av": "17.0.0"}[name], nil
+	}
+	got, moved, err := newerRequirements(context.Background(), []string{"numpy==2.1.3", "pandas==2.2.3", "av==18.0.0", "x @ https://e/x.whl"}, latest)
+	if err != nil || !moved {
+		t.Fatalf("moved %v %v", moved, err)
+	}
+	if want := []string{"numpy==2.2.0", "pandas==2.2.3", "av==18.0.0", "x @ https://e/x.whl"}; strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("got %v", got)
+	}
+	if !aheadOf(got, []string{"numpy==2.1.3", "pandas==2.2.3", "av==18.0.0", "x @ https://e/x.whl"}) {
+		t.Error("an upgrade is ahead of its pins")
+	}
+	if aheadOf(got, []string{"numpy==2.3.0", "pandas==2.2.3", "av==18.0.0", "x @ https://e/x.whl"}) {
+		t.Error("a Toskar that pins newer has caught up")
+	}
+	if importName("piper-tts") != "piper" || importName("faster-whisper") != "faster_whisper" {
+		t.Error("import names")
+	}
+}
+
+func TestImportCheck(t *testing.T) {
+	py, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 is not installed")
+	}
+	if err := importCheck([]string{"json==1.0"})(context.Background(), py); err != nil {
+		t.Fatalf("json imports: %v", err)
+	}
+	if err := importCheck([]string{"no-such-package-here==1.0"})(context.Background(), py); err == nil || !strings.Contains(err.Error(), "No module named") {
+		t.Fatalf("a missing package fails: %v", err)
 	}
 }

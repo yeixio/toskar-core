@@ -1139,6 +1139,8 @@ func New(opts Options) (*App, error) {
 	openaiHandler.Pictures = a.Artifacts
 	a.python = pyenv.New(filepath.Join(cfg.RuntimesDir, "python"))
 	a.python.Installed = func(spec pyenv.Spec) { a.pythonInstalled(context.Background(), spec) }
+	// Newer packages an update put in place stay in use (#1574).
+	a.loadPythonUpgrades(context.Background())
 	a.Mimir.SetRecognizer(&ocr.Recognizer{Python: a.python, WorkDir: filepath.Join(cfg.DataDir, "knowledge", "ocr-jobs")})
 	// Code runs only inside the operating system's sandbox (Gungnir §20).
 	a.Tools.Register(&codeexec.Tool{Python: a.python, Sandbox: codeexec.Detect(), Store: a.Artifacts,
