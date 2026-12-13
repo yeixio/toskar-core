@@ -89,5 +89,6 @@
     "description": "Sua configuração recomendada está instalada. Comece a conversar com sua IA local.",
     "start": "Começar a conversar"
   },
-  "setupLater": "Configurar depois"
+  "setupLater": "Configurar depois",
+  "restoreFromBackup": "Vindo de outro computador? Restaure um backup"
 }

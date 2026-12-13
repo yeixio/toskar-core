@@ -722,7 +722,21 @@
     "saved": "Gespeichert.",
     "failed": "Die Sicherung am {{date}} ist fehlgeschlagen: {{error}}",
     "last": "Letzte Sicherung: {{date}}, {{size}}. Sicherungen im Ordner: {{total}}.",
-    "none": "Noch keine Sicherungen.",
-    "restore": "Zum Wiederherstellen Toskar beenden und toskarctl restore mit der Sicherungsdatei ausführen, auf diesem oder einem neuen Computer."
+    "none": "Noch keine Sicherungen."
+  },
+  "restore": {
+    "title": "Backup wiederherstellen",
+    "hint": "Stellt Chats, Projekte, Erinnerungen, Personen, Einstellungen und Geheimnisse aus einem Backup wieder her. Modelle werden bei Bedarf neu geladen.",
+    "waiting": "Ein Backup vom {{date}} ist bereit. Es ersetzt die Daten dieses Computers, wenn Toskar neu startet.",
+    "cancel": "Nicht wiederherstellen",
+    "which": "Backup",
+    "orFile": "Oder eine Backup-Datei aus diesem Browser",
+    "file": "Backup-Datei",
+    "passphrase": "Seine Passphrase",
+    "replaces": "Was ersetzt wird, bleibt in einem pre-restore-Ordner im Datenordner von Toskar.",
+    "confirm": "Dieses Backup wiederherstellen? Toskar prüft es und startet dann mit den Chats, Personen und Einstellungen aus dem Backup anstelle der Daten dieses Computers neu.",
+    "restore": "Wiederherstellen und neu starten",
+    "checking": "Backup wird geprüft…",
+    "restarting": "Toskar startet mit dem wiederhergestellten Backup neu. Diese Seite lädt neu, sobald es wieder da ist."
   }
 }

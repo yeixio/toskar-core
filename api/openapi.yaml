@@ -4114,7 +4114,7 @@ paths:
   /api/v1/backup/run:
     post:
       summary: Start a backup now (Admin)
-      description: Returns at once with running true; GET /backup shows when it is done. Restoring is toskarctl restore while Toskar is stopped.
+      description: Returns at once with running true; GET /backup shows when it is done. To restore, POST /backup/restore, or toskarctl restore while Toskar is stopped.
       operationId: runBackup
       tags: [Settings]
       responses:
@@ -4126,6 +4126,81 @@ paths:
                 $ref: "#/components/schemas/BackupStatus"
         "400":
           description: No passphrase is set
+        "403":
+          description: Needs the admin role
+  /api/v1/backup/restore:
+    get:
+      summary: The backup waiting to be restored at Toskar's next start (Admin)
+      operationId: getRestoreStatus
+      tags: [Settings]
+      responses:
+        "200":
+          description: Staged or not
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestoreStatus"
+        "403":
+          description: Needs the admin role
+    post:
+      summary: Restore a backup (Admin)
+      description: Unpacks and checks the backup while Toskar runs. It takes the place of this computer's data at the next start, which is right away with restart_now. What it replaces is kept in a pre-restore folder in the data folder.
+      operationId: restoreBackup
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestoreInput"
+      responses:
+        "200":
+          description: Staged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestoreStatus"
+        "400":
+          description: No such file, a wrong passphrase, or a damaged backup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
+    delete:
+      summary: Cancel the backup waiting to be restored (Admin)
+      operationId: cancelRestore
+      tags: [Settings]
+      responses:
+        "200":
+          description: Nothing staged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestoreStatus"
+        "403":
+          description: Needs the admin role
+  /api/v1/backup/upload:
+    post:
+      summary: Send a backup file to restore (Admin)
+      description: The body is the .toskarbackup file itself. Returns the path to give POST /backup/restore; the copy is removed once it's restored.
+      operationId: uploadBackup
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "201":
+          description: Kept
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadedBackup"
         "403":
           description: Needs the admin role
   /api/v1/comfyui:
@@ -9468,6 +9543,28 @@ components:
           type: string
           maxLength: 120
           description: Where the person is, such as a town. Used only for questions about nearby places, weather, and directions, and as the start of the places tools when no place is named.
+    UploadedBackup:
+      type: object
+      description: Where an uploaded backup was kept, for POST /backup/restore.
+      required: [path]
+      properties:
+        path: {type: string}
+    RestoreInput:
+      type: object
+      required: [path, passphrase]
+      properties:
+        path: {type: string, description: "A backup file on this computer"}
+        passphrase: {type: string}
+        restart_now: {type: boolean, description: "Start Toskar again as soon as the backup is ready"}
+    RestoreStatus:
+      type: object
+      required: [staged]
+      properties:
+        staged: {type: boolean}
+        created_at: {type: string, format: date-time}
+        version: {type: string}
+        files: {type: integer}
+        restarting: {type: boolean}
     BackupStatus:
       type: object
       required: [folder, default_folder, schedule, keep, has_passphrase, running, backups]

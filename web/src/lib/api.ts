@@ -142,6 +142,8 @@ import type {
   ChatMatch,
   BackupStatus,
   BackupInput,
+  RestoreInput,
+  RestoreStatus,
   ProLicense,
   APITLS,
   Principal,
@@ -873,6 +875,18 @@ export const api = {
   getBackup: () => request<BackupStatus>('/api/v1/backup'),
   setBackup: (input: BackupInput) => request<BackupStatus>('/api/v1/backup', { method: 'PUT', body: JSON.stringify(input) }),
   runBackup: () => request<BackupStatus>('/api/v1/backup/run', { method: 'POST' }),
+  /** The backup waiting to be restored at the next start (#1581). */
+  getRestoreStatus: () => request<RestoreStatus>('/api/v1/backup/restore'),
+  restoreBackup: (input: RestoreInput) =>
+    request<RestoreStatus>('/api/v1/backup/restore', { method: 'POST', body: JSON.stringify(input) }),
+  cancelRestore: () => request<RestoreStatus>('/api/v1/backup/restore', { method: 'DELETE' }),
+  /** Sends a backup file from this browser; restore it by the path it returns. */
+  uploadBackup: (file: Blob) =>
+    request<{ path: string }>('/api/v1/backup/upload', {
+      method: 'POST',
+      body: file,
+      headers: { 'Content-Type': 'application/octet-stream' },
+    }),
   removeImportedChats: () => request<ChatImports>('/api/v1/imports/chats', { method: 'DELETE' }),
   getDependencies: () => request<Dependencies>('/api/v1/dependencies'),
   updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),

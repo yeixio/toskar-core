@@ -722,7 +722,21 @@
     "saved": "Saved.",
     "failed": "The backup on {{date}} failed: {{error}}",
     "last": "Last backup: {{date}}, {{size}}. Backups in the folder: {{total}}.",
-    "none": "No backups yet.",
-    "restore": "To restore, stop Toskar and run toskarctl restore with the backup file, on this computer or a new one."
+    "none": "No backups yet."
+  },
+  "restore": {
+    "title": "Restore a backup",
+    "hint": "Puts back the chats, projects, memories, people, settings and secrets from a backup. Models download again as needed.",
+    "waiting": "A backup from {{date}} is ready. It replaces this computer's data when Toskar starts again.",
+    "cancel": "Don't restore",
+    "which": "Backup",
+    "orFile": "Or a backup file from this browser",
+    "file": "Backup file",
+    "passphrase": "Its passphrase",
+    "replaces": "What it replaces is kept in a pre-restore folder in Toskar's data folder.",
+    "confirm": "Restore this backup? Toskar checks it, then starts again with the backup's chats, people and settings in place of this computer's.",
+    "restore": "Restore and start again",
+    "checking": "Checking the backup…",
+    "restarting": "Toskar is starting again with the restored backup. This page reloads when it's back."
   }
 }

@@ -738,7 +738,21 @@
     "saved": "Salvato.",
     "failed": "Il backup del {{date}} non è riuscito: {{error}}",
     "last": "Ultimo backup: {{date}}, {{size}}. Backup nella cartella: {{total}}.",
-    "none": "Ancora nessun backup.",
-    "restore": "Per ripristinare, chiudi Toskar ed esegui toskarctl restore con il file di backup, su questo computer o su uno nuovo."
+    "none": "Ancora nessun backup."
+  },
+  "restore": {
+    "title": "Ripristina un backup",
+    "hint": "Rimette chat, progetti, ricordi, persone, impostazioni e segreti da un backup. I modelli si riscaricano quando servono.",
+    "waiting": "Un backup del {{date}} è pronto. Sostituisce i dati di questo computer al prossimo avvio di Toskar.",
+    "cancel": "Non ripristinare",
+    "which": "Backup",
+    "orFile": "Oppure un file di backup da questo browser",
+    "file": "File di backup",
+    "passphrase": "La sua passphrase",
+    "replaces": "Ciò che viene sostituito resta in una cartella pre-restore nella cartella dati di Toskar.",
+    "confirm": "Ripristinare questo backup? Toskar lo controlla e poi si riavvia con chat, persone e impostazioni del backup al posto di quelli di questo computer.",
+    "restore": "Ripristina e riavvia",
+    "checking": "Controllo del backup…",
+    "restarting": "Toskar si sta riavviando con il backup ripristinato. Questa pagina si ricarica quando è di nuovo attivo."
   }
 }

@@ -738,7 +738,21 @@
     "saved": "Guardado.",
     "failed": "La copia del {{date}} falló: {{error}}",
     "last": "Última copia: {{date}}, {{size}}. Copias en la carpeta: {{total}}.",
-    "none": "Aún no hay copias.",
-    "restore": "Para restaurar, detén Toskar y ejecuta toskarctl restore con el archivo de copia, en este equipo o en uno nuevo."
+    "none": "Aún no hay copias."
+  },
+  "restore": {
+    "title": "Restaurar una copia de seguridad",
+    "hint": "Recupera los chats, proyectos, recuerdos, personas, ajustes y secretos de una copia. Los modelos se vuelven a descargar cuando hagan falta.",
+    "waiting": "Hay lista una copia del {{date}}. Reemplaza los datos de este equipo cuando Toskar vuelva a iniciarse.",
+    "cancel": "No restaurar",
+    "which": "Copia de seguridad",
+    "orFile": "O un archivo de copia desde este navegador",
+    "file": "Archivo de copia",
+    "passphrase": "Su frase de contraseña",
+    "replaces": "Lo que se reemplaza se guarda en una carpeta pre-restore dentro de la carpeta de datos de Toskar.",
+    "confirm": "¿Restaurar esta copia? Toskar la comprueba y vuelve a iniciarse con los chats, personas y ajustes de la copia en lugar de los de este equipo.",
+    "restore": "Restaurar y reiniciar",
+    "checking": "Comprobando la copia…",
+    "restarting": "Toskar se está reiniciando con la copia restaurada. Esta página se recargará cuando vuelva."
   }
 }

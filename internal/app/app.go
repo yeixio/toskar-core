@@ -25,6 +25,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/artifacts"
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/automations"
+	"github.com/yeixio/toskar-core/internal/backup"
 	"github.com/yeixio/toskar-core/internal/benchmark"
 	"github.com/yeixio/toskar-core/internal/browser"
 	"github.com/yeixio/toskar-core/internal/cache"
@@ -94,6 +95,11 @@ import (
 
 // App is the Yggdrasil control-plane application.
 type App struct {
+	// startDataDir is the data folder Toskar started with: a staged restore
+	// waits there for the next start (#1581).
+	startDataDir string
+	// restart asks Start to stop and start Toskar again.
+	restart chan struct{}
 	// ollamaPortErr is why the Ollama port isn't listening (#1396).
 	ollamaPortErr atomic.Value
 	Config        *config.Manager
@@ -367,6 +373,13 @@ func New(opts Options) (*App, error) {
 		}
 	}
 
+	// A backup restored from Settings or the first run waits, unpacked and
+	// checked, until nothing has the data folder open: now (#1581).
+	if applied, aside, err := backup.ApplyStaged(opts.DataDir, time.Now()); err != nil {
+		return nil, fmt.Errorf("restore the backup: %w", err)
+	} else if applied && opts.Logger != nil {
+		opts.Logger.Info("restored a backup", "set_aside", aside)
+	}
 	cfgMgr, err := config.NewManager(opts.DataDir)
 	if err != nil {
 		return nil, fmt.Errorf("config: %w", err)
@@ -478,6 +491,8 @@ func New(opts Options) (*App, error) {
 		extRuntime.SetConfig(c)
 	}
 	a := &App{
+		startDataDir:  opts.DataDir,
+		restart:       make(chan struct{}, 1),
 		instances:     opts.Instances,
 		People:        people,
 		External:      extRuntime,
@@ -1676,10 +1691,19 @@ func (a *App) Start(ctx context.Context) error {
 	select {
 	case <-ctx.Done():
 		return a.Shutdown(context.Background())
+	case <-a.restart:
+		if err := a.Shutdown(context.Background()); err != nil {
+			return err
+		}
+		return ErrRestart
 	case err := <-errCh:
 		return err
 	}
 }
+
+// ErrRestart is Start's answer when Toskar asked to start again, such as
+// to finish restoring a backup: the program runs itself again.
+var ErrRestart = errors.New("toskar asked to start again")
 
 // Shutdown stops services and closes resources.
 func (a *App) Shutdown(ctx context.Context) error {

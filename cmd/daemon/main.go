@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -67,6 +68,18 @@ func main() {
 	defer stop()
 
 	if err := application.Start(ctx); err != nil {
+		if errors.Is(err, app.ErrRestart) {
+			// Such as to finish restoring a backup (#1581).
+			logger.Info("starting again")
+			if logCloser != nil {
+				logCloser.Close()
+			}
+			if err := startAgain(); err != nil {
+				slog.Error("could not start again", "error", err)
+				os.Exit(1)
+			}
+			os.Exit(0)
+		}
 		logger.Error("daemon exited with error", "error", err)
 		os.Exit(1)
 	}

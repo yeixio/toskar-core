@@ -152,3 +152,55 @@ func TestSafeRel(t *testing.T) {
 		t.Error("secrets/key failed")
 	}
 }
+
+// A restore asked for while Toskar runs waits, unpacked and checked, for
+// its next start, and touches nothing until then (#1581).
+func TestStagedRestoreWaitsForTheNextStart(t *testing.T) {
+	data := t.TempDir()
+	makeDB(t, filepath.Join(data, "toskar.db"), "from the backup")
+	now := time.Date(2026, 12, 13, 9, 0, 0, 0, time.UTC)
+	info, err := Create(context.Background(), Options{DataDir: data, Folder: t.TempDir(), Passphrase: "pw", Version: "1.17.0", Now: func() time.Time { return now }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	running := t.TempDir()
+	makeDB(t, filepath.Join(running, "toskar.db"), "in use")
+	if _, err := Stage(info.Path, "wrong", running); !errors.Is(err, ErrPassphrase) {
+		t.Fatalf("wrong passphrase: %v", err)
+	}
+	if _, ok := Staged(running); ok {
+		t.Fatal("a failed stage left a backup waiting")
+	}
+	if _, err := Stage(info.Path, "pw", running); err != nil {
+		t.Fatal(err)
+	}
+	if m, ok := Staged(running); !ok || !m.CreatedAt.Equal(now) {
+		t.Fatalf("staged %+v %v", m, ok)
+	}
+	if got := readDB(t, filepath.Join(running, "toskar.db")); got != "in use" {
+		t.Fatalf("staging changed the running data: %q", got)
+	}
+	applied, aside, err := ApplyStaged(running, now.Add(time.Hour))
+	if err != nil || !applied || aside == "" {
+		t.Fatalf("apply: %v %q %v", applied, aside, err)
+	}
+	if got := readDB(t, filepath.Join(running, "toskar.db")); got != "from the backup" {
+		t.Fatalf("after the start: %q", got)
+	}
+	if got := readDB(t, filepath.Join(aside, "toskar.db")); got != "in use" {
+		t.Fatalf("set aside: %q", got)
+	}
+	if applied, _, _ := ApplyStaged(running, now.Add(2*time.Hour)); applied {
+		t.Fatal("applied twice")
+	}
+	// Cancelling drops it.
+	if _, err := Stage(info.Path, "pw", running); err != nil {
+		t.Fatal(err)
+	}
+	if err := Unstage(running); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := Staged(running); ok {
+		t.Fatal("still staged after cancelling")
+	}
+}

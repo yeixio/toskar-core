@@ -738,7 +738,21 @@
     "saved": "Salvo.",
     "failed": "O backup de {{date}} falhou: {{error}}",
     "last": "Último backup: {{date}}, {{size}}. Backups na pasta: {{total}}.",
-    "none": "Nenhum backup ainda.",
-    "restore": "Para restaurar, feche o Toskar e execute toskarctl restore com o arquivo de backup, neste computador ou em um novo."
+    "none": "Nenhum backup ainda."
+  },
+  "restore": {
+    "title": "Restaurar um backup",
+    "hint": "Devolve os chats, projetos, memórias, pessoas, configurações e segredos de um backup. Os modelos são baixados de novo quando precisar.",
+    "waiting": "Um backup de {{date}} está pronto. Ele substitui os dados deste computador quando o Toskar iniciar de novo.",
+    "cancel": "Não restaurar",
+    "which": "Backup",
+    "orFile": "Ou um arquivo de backup deste navegador",
+    "file": "Arquivo de backup",
+    "passphrase": "A frase secreta dele",
+    "replaces": "O que for substituído fica numa pasta pre-restore na pasta de dados do Toskar.",
+    "confirm": "Restaurar este backup? O Toskar verifica e inicia de novo com os chats, pessoas e configurações do backup no lugar dos deste computador.",
+    "restore": "Restaurar e reiniciar",
+    "checking": "Verificando o backup…",
+    "restarting": "O Toskar está reiniciando com o backup restaurado. Esta página recarrega quando ele voltar."
   }
 }

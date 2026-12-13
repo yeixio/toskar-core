@@ -88,5 +88,6 @@
     "description": "Deine empfohlene Einrichtung ist installiert. Chatte jetzt mit deiner lokalen KI.",
     "start": "Chat starten"
   },
-  "setupLater": "Später einrichten"
+  "setupLater": "Später einrichten",
+  "restoreFromBackup": "Umzug von einem anderen Computer? Backup wiederherstellen"
 }

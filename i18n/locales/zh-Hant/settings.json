@@ -713,7 +713,21 @@
     "saved": "已儲存。",
     "failed": "{{date}} 的備份失敗：{{error}}",
     "last": "最近一次備份：{{date}}，{{size}}。資料夾中的備份：{{total}} 個。",
-    "none": "還沒有備份。",
-    "restore": "要還原，請結束 Toskar，再以備份檔執行 toskarctl restore，在這台電腦或新電腦上都可以。"
+    "none": "還沒有備份。"
+  },
+  "restore": {
+    "title": "還原備份",
+    "hint": "從備份還原聊天、專案、記憶、人員、設定和密鑰。模型會在需要時重新下載。",
+    "waiting": "{{date}} 的備份已準備好。Toskar 下次啟動時會取代這台電腦上的資料。",
+    "cancel": "不還原",
+    "which": "備份",
+    "orFile": "或從此瀏覽器選擇備份檔",
+    "file": "備份檔",
+    "passphrase": "它的密碼片語",
+    "replaces": "被取代的資料會保留在 Toskar 資料夾中的 pre-restore 資料夾裡。",
+    "confirm": "要還原這個備份嗎？Toskar 會先檢查，然後以備份中的聊天、人員和設定取代這台電腦的資料並重新啟動。",
+    "restore": "還原並重新啟動",
+    "checking": "正在檢查備份…",
+    "restarting": "Toskar 正在以還原的備份重新啟動。回來後此頁面會自動重新載入。"
   }
 }

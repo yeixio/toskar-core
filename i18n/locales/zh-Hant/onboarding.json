@@ -87,5 +87,6 @@
     "description": "建議配置已安裝完成。開始和你的本機 AI 聊天吧。",
     "start": "開始聊天"
   },
-  "setupLater": "稍後設定"
+  "setupLater": "稍後設定",
+  "restoreFromBackup": "從另一台電腦搬移？還原備份"
 }
