@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/yeixio/toskar-core/internal/pyenv"
 )
@@ -47,8 +48,95 @@ var KittenRequirements = []string{
 // for the pronunciation model, and much smaller. Its packages aren't kept
 // in uv's cache, which would hold a second 1.3 GB copy that removing Kitten
 // leaves behind.
-func KittenSpec() pyenv.Spec {
-	return pyenv.Spec{Name: "speech-kitten", Requirements: KittenRequirements, InstallArgs: []string{"--torch-backend=cpu", "--no-cache"}}
+func KittenSpec() pyenv.Spec { return kittenSpecFor(KittenVersion()) }
+
+// kittenSpecFor is the environment for one kittenml version. The version
+// this Toskar was built with keeps the plain name; a newer one gets its own
+// environment beside it, so the old one keeps speaking until the new one
+// has read a test sentence (#1574).
+func kittenSpecFor(version string) pyenv.Spec {
+	name := "speech-kitten"
+	reqs := KittenRequirements
+	if version != "" && version != KittenPinned() {
+		name += "-" + version
+		reqs = append([]string(nil), KittenRequirements...)
+		for i, r := range reqs {
+			if strings.HasPrefix(r, "kittenml==") {
+				reqs[i] = "kittenml==" + version
+			}
+		}
+	}
+	return pyenv.Spec{Name: name, Requirements: reqs, InstallArgs: []string{"--torch-backend=cpu", "--no-cache"}}
+}
+
+// KittenPinned is the kittenml version this Toskar was built with.
+func KittenPinned() string {
+	for _, r := range KittenRequirements {
+		if v, ok := strings.CutPrefix(r, "kittenml=="); ok {
+			return v
+		}
+	}
+	return ""
+}
+
+// kittenVersion is the kittenml version in use, when an update moved it
+// past the pinned one.
+var kittenVersion atomic.Value
+
+// SetKittenVersion sets the kittenml version in use; "" is the pinned one.
+func SetKittenVersion(v string) { kittenVersion.Store(strings.TrimSpace(v)) }
+
+// KittenVersion is the kittenml version in use.
+func KittenVersion() string {
+	if v, _ := kittenVersion.Load().(string); v != "" {
+		return v
+	}
+	return KittenPinned()
+}
+
+// ErrKittenCanary is a newer Kitten that didn't read the test sentence, so
+// the one before it stays.
+var ErrKittenCanary = errors.New("the newer Kitten didn't read a test sentence")
+
+// UpdateKitten installs kittenml version beside the one in use, reads a
+// test sentence with it, and keeps it when that works. When it doesn't, the
+// one before comes back and the new environment is removed. Kitten must
+// be installed already.
+func (w *Worker) UpdateKitten(ctx context.Context, version string) error {
+	old := KittenVersion()
+	if version == "" || version == old {
+		return nil
+	}
+	if !w.Engine.kittenInstalled() {
+		return errors.New("kitten isn't installed")
+	}
+	next := kittenSpecFor(version)
+	if _, err := w.Engine.Python.Ensure(ctx, next, nil); err != nil {
+		w.removeEnv(next.Name)
+		return fmt.Errorf("couldn't install Kitten %s: %w", version, err)
+	}
+	SetKittenVersion(version)
+	w.stopEnv(envKitten)
+	audio, _, err := w.speakKitten(ctx, "Hello.", KittenVoiceID("en", w.firstKittenKey("en")))
+	if err == nil && len(audio) == 0 {
+		err = errors.New("no sound")
+	}
+	if err != nil {
+		SetKittenVersion(old)
+		w.stopEnv(envKitten)
+		w.removeEnv(next.Name)
+		return fmt.Errorf("%w (Kitten %s, so %s stays): %v", ErrKittenCanary, version, old, err)
+	}
+	if prev := kittenSpecFor(old).Name; prev != next.Name {
+		w.removeEnv(prev)
+	}
+	return nil
+}
+
+func (w *Worker) removeEnv(name string) {
+	if r, ok := w.Engine.Python.(interface{ Remove(string) error }); ok {
+		_ = r.Remove(name)
+	}
 }
 
 // kittenFiles are the files downloaded, about 140 MB: the ONNX model, the

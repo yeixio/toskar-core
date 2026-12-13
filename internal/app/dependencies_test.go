@@ -3,9 +3,12 @@ package app
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"testing"
 
+	"github.com/yeixio/toskar-core/internal/speech"
 	"github.com/yeixio/toskar-core/internal/store"
 	"github.com/yeixio/toskar-core/internal/store/repositories"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -29,8 +32,8 @@ func TestDependenciesListsEachProgram(t *testing.T) {
 			t.Errorf("%s: nothing is installed here, got %+v", d.ID, d)
 		}
 	}
-	if k := got.Dependencies[2]; k.Wanted == "" || k.Updates != "with_toskar" {
-		t.Errorf("Kitten is pinned and updates with Toskar: %+v", k)
+	if k := got.Dependencies[2]; k.Wanted == "" || k.Updates != "automatic" || k.CanUpdate {
+		t.Errorf("Kitten updates by itself once installed (#1574): %+v", k)
 	}
 }
 
@@ -103,7 +106,7 @@ func TestDependencyUpdatesForOneAndSavedTimes(t *testing.T) {
 	if byID["llamacpp"].Updates != "off" || byID["reolink-cli"].Updates != "automatic" {
 		t.Errorf("updates: llama.cpp %q, reolink-cli %q", byID["llamacpp"].Updates, byID["reolink-cli"].Updates)
 	}
-	for id, code := range map[string]string{"kitten": "DEPENDENCY_NOT_UPDATABLE", "nope": "DEPENDENCY_UNKNOWN"} {
+	for id, code := range map[string]string{"sdcpp": "DEPENDENCY_NOT_UPDATABLE", "nope": "DEPENDENCY_UNKNOWN"} {
 		if _, err := a.SetDependencyUpdates(ctx, id, "off"); func() string { c, _ := contracts.ErrorCode(err); return c }() != code {
 			t.Errorf("%s: %v, want %s", id, err, code)
 		}
@@ -124,5 +127,59 @@ func TestDependencyUpdatesForOneAndSavedTimes(t *testing.T) {
 		if d.ID == "llamacpp" && d.CheckedAt != nil {
 			t.Errorf("llama.cpp was never checked: %+v", d)
 		}
+	}
+}
+
+func TestNewerVersion(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{{"0.9.9", "0.9.8", true}, {"1.0", "0.9.8", true}, {"0.9.8", "0.9.8", false}, {"0.9.8.1", "0.9.8", true},
+		{"0.10.0", "0.9.8", true}, {"0.9.7", "0.9.8", false}, {"1.0rc1", "0.9.8", false}, {"", "0.9.8", false}} {
+		if got := newerVersion(c.a, c.b); got != c.want {
+			t.Errorf("newerVersion(%q, %q) = %v", c.a, c.b, got)
+		}
+	}
+}
+
+func TestLatestKittenReadsPyPI(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"info":{"version":"0.9.9"},"releases":{}}`))
+	}))
+	defer srv.Close()
+	was := kittenReleasesURL
+	kittenReleasesURL = srv.URL
+	t.Cleanup(func() { kittenReleasesURL = was })
+	if v, err := latestKitten(context.Background()); err != nil || v != "0.9.9" {
+		t.Fatalf("latest: %q %v", v, err)
+	}
+	// Without Kitten installed there's nothing to update.
+	if did, err := (&App{}).updateKitten(context.Background()); did || err != nil {
+		t.Fatalf("no Kitten: %v %v", did, err)
+	}
+}
+
+func TestKittenVersionKeptAcrossRestarts(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	t.Cleanup(func() { speech.SetKittenVersion("") })
+	ctx := context.Background()
+	a := &App{Settings: repositories.NewSettingsRepo(db.SQL)}
+	a.loadKittenVersion(ctx)
+	if speech.KittenVersion() != speech.KittenPinned() {
+		t.Fatalf("nothing saved: %s", speech.KittenVersion())
+	}
+	_ = a.Settings.Set(ctx, settingKittenVersion, "0.0.1")
+	a.loadKittenVersion(ctx)
+	if speech.KittenVersion() != speech.KittenPinned() {
+		t.Fatalf("an older saved version than this Toskar's is ignored: %s", speech.KittenVersion())
+	}
+	_ = a.Settings.Set(ctx, settingKittenVersion, "99.0.0")
+	a.loadKittenVersion(ctx)
+	if speech.KittenVersion() != "99.0.0" {
+		t.Fatalf("the updated version comes back: %s", speech.KittenVersion())
 	}
 }
