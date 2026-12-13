@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"github.com/yeixio/toskar-core/internal/turnopts"
 	"strings"
 
 	"github.com/yeixio/toskar-core/internal/auth"
@@ -176,6 +177,11 @@ func (t *dataQueryTool) Execute(ctx context.Context, args map[string]any) (map[s
 		return map[string]any{"source": src.Name, "sql": q, "error": err.Error(), "status": "The query failed. Fix it and try again, or call data.schema to check the names."}, nil
 	}
 	status := "Answer from these rows. Show the query you ran in a sql code block under the answer, so the user can check it."
+	// A spoken answer is heard: a table and a query read aloud are noise
+	// (#1587).
+	if turnopts.SpokenFrom(ctx) {
+		status = "This answer is spoken aloud. Say what the rows show in a sentence or two, with the numbers that matter, rounded. Don't read out the query, the table, or the column names."
+	}
 	if res.Truncated {
 		status += " Only the first rows came back: say so, or aggregate in SQL."
 	}
