@@ -22,7 +22,7 @@ func TestCompletionPrintsEachShell(t *testing.T) {
 		if !bytes.Equal(out.Bytes(), want) {
 			t.Fatalf("%s: printed script does not match %s", shell, path)
 		}
-		for _, cmd := range []string{"version", "about", "paths", "ask", "models", "automations", "mcp", "join", "join-token", "network", "leave", "completion"} {
+		for _, cmd := range []string{"version", "about", "paths", "ask", "models", "automations", "mcp", "tools", "join", "join-token", "network", "leave", "completion"} {
 			if !strings.Contains(out.String(), cmd) {
 				t.Fatalf("%s script does not offer %q", shell, cmd)
 			}
@@ -71,13 +71,16 @@ func TestBashCompletionCandidates(t *testing.T) {
 		line string
 		want string
 	}{
-		{"toskarctl ''", "version about paths ask chat code projects connect models automations mcp join join-token network leave people backup restore completion help"},
+		{"toskarctl ''", "version about paths ask chat code projects connect tools models automations mcp join join-token network leave people backup restore completion help"},
 		{"toskarctl chat --", "--resume --model --profile --file --project --swarm"},
 		{"toskarctl chat --swarm ''", "split race"},
 		{"toskarctl code --with ''", "claude-code codex opencode"},
 		{"toskarctl p", "paths projects people"},
 		{"toskarctl projects ''", "list"},
 		{"toskarctl projects --o", "--output"},
+		{"toskarctl tools ''", "list show add test remove"},
+		{"toskarctl tools add --", "--name --env --header"},
+		{"toskarctl t", "tools"},
 		{"toskarctl connect c", "claude-code codex continue cline copilot"},
 		{"toskarctl connect codex --w", "--write"},
 		{"toskarctl j", "join join-token"},

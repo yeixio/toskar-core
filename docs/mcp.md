@@ -62,6 +62,101 @@ Remote servers use Streamable HTTP. A server that only speaks the older HTTP+SSE
 
 Each card has a log with the server's own output and log messages, when it started and stopped, and why a call failed.
 
+## Make your own tool
+
+A tool of your own is a small program that speaks MCP over standard input and output. Write it with the official SDK, add it with `toskarctl tools add` or **Tools → Add tools → Custom**, and try it with `toskarctl tools test` (#1593). Each tool's annotations say what it does to your data:
+
+- `readOnlyHint: true`: it only reads, so it runs without asking.
+- `readOnlyHint: false`: it changes something, so Toskar asks first. Add `destructiveHint: true` when the change can't be undone, such as a delete.
+
+Without annotations, a name such as `get_…`, `list_…` or `search_…` reads, and any other name asks first.
+
+Python, with `pip install mcp` (version 2):
+
+```python
+from pathlib import Path
+
+from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
+
+NOTES = Path.home() / "notes.txt"
+server = MCPServer("notes")
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True))
+def search_notes(query: str) -> str:
+    """Find the notes that mention a word or phrase."""
+    lines = NOTES.read_text().splitlines() if NOTES.exists() else []
+    found = [line for line in lines if query.lower() in line.lower()]
+    return "\n".join(found) or "No notes mention that."
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False))
+def add_note(text: str) -> str:
+    """Add a note."""
+    with NOTES.open("a") as f:
+        f.write(text + "\n")
+    return "Added."
+
+
+if __name__ == "__main__":
+    server.run()
+```
+
+TypeScript, with `npm install @modelcontextprotocol/sdk zod`, saved as `notes.mjs`:
+
+```js
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const notes = join(homedir(), "notes.txt");
+const server = new McpServer({ name: "notes", version: "1.0.0" });
+
+server.registerTool(
+  "search_notes",
+  {
+    description: "Find the notes that mention a word or phrase.",
+    inputSchema: { query: z.string() },
+    annotations: { readOnlyHint: true },
+  },
+  async ({ query }) => {
+    const lines = existsSync(notes) ? readFileSync(notes, "utf8").split("\n") : [];
+    const found = lines.filter((line) => line.toLowerCase().includes(query.toLowerCase()));
+    return { content: [{ type: "text", text: found.join("\n") || "No notes mention that." }] };
+  },
+);
+
+server.registerTool(
+  "add_note",
+  {
+    description: "Add a note.",
+    inputSchema: { text: z.string() },
+    annotations: { readOnlyHint: false, destructiveHint: false },
+  },
+  async ({ text }) => {
+    appendFileSync(notes, text + "\n");
+    return { content: [{ type: "text", text: "Added." }] };
+  },
+);
+
+await server.connect(new StdioServerTransport());
+```
+
+Then add it, give the full path to the program and the script, and try the tool that reads:
+
+```bash
+toskarctl tools add --name notes python3 /home/me/tools/notes.py
+toskarctl tools test notes.search_notes '{"query": "milk"}'
+```
+
+`add` prints each tool with what Toskar does before it runs. `--env KEY=VALUE` gives the program an API key or other setting; it's kept with the source's secrets. `toskarctl tools show notes.add_note` shows a tool's arguments, and `toskarctl tools remove notes` takes the source away. A tool that changes something can't be run by `test`: ask for it in a chat, where Toskar asks you first. Then offer the source in a profile on the Tools page, or turn on **Offer it in every chat**.
+
+The docstring or `description` is what the model reads to decide when to use the tool, so say what it does and when, in a sentence. Return plain text, or a small object: the model sees up to 24,000 characters.
+
 ## Credentials
 
 Keys, tokens, passwords, connection strings with a password, and every header are kept in the `secrets` directory, in `mcp-<source>.json`, never in SQLite. A variable counts as secret by its name (`…KEY`, `…TOKEN`, `…SECRET`, `…PASSWORD`, `DATABASE_URI`, and so on) or by its value (`sk-…`, `ghp_…`, `github_pat_…`, `postgres://user:password@…`). The API shows a stored secret as its last four characters. Results, errors, and logs are scrubbed of every secret value before the model or the page sees them. The model never sees a credential: a tool call carries only the model's arguments.

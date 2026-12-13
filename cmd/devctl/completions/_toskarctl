@@ -12,6 +12,7 @@ _toskarctl() {
     'code:code in this folder with Toskar, on a model measured on coding tasks'
     'projects:list your projects, to chat in one with chat --project'
     'connect:print or write the settings for a coding agent to use Toskar'
+    'tools:list, add, and try tools, including your own MCP tools'
     'models:list models, and install one with its progress'
     'automations:manage scheduled automations on the daemon'
     'mcp:connect an app such as Claude Desktop to Yggdrasil over MCP'
@@ -100,6 +101,17 @@ _toskarctl() {
       ;;
     projects)
       _arguments '--output[output format]:format:(text json)' '1:command:(list)'
+      ;;
+    tools)
+      if (( CURRENT == 3 )); then
+        _values 'command' list show add test remove
+        return
+      fi
+      if [[ ${words[3]} == add ]]; then
+        _arguments '--name[the tool source'"'"'s name]:name:' '*--env[an environment variable for the command]:KEY=VALUE:' '*--header[a header for the web address]:KEY=VALUE:' '*::command:_normal'
+      else
+        _arguments '--output[output format]:format:(text json)'
+      fi
       ;;
     connect)
       if (( CURRENT == 3 )); then

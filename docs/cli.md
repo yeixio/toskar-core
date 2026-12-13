@@ -249,6 +249,19 @@ A person is named by their ID, name, or username. When two people share a name, 
 - **Signing in:** on this computer, `toskarctl` acts as the Owner. From elsewhere, it needs an Admin's key in `TOSKAR_API_KEY`, with `TOSKAR_URL`.
 - **Output:** `--output json` prints what the API answered, for scripts. The command exits 1 when the API refuses and 2 for a usage mistake.
 
+### Tools
+
+`toskarctl tools` lists every tool Toskar can use: its id, whether it only reads, whether it's ready, and where it's from (#1593). `show <tool>` prints what a tool does and its arguments. `add` adds an MCP tool source from the command that starts it or its web address, and `test` runs a tool that only reads with JSON arguments. `remove <source>` takes a source away again.
+
+```bash
+toskarctl tools
+toskarctl tools add --name notes python3 ~/tools/notes.py
+toskarctl tools add --name linear https://mcp.linear.app/mcp
+toskarctl tools test notes.search_notes '{"query": "milk"}'
+```
+
+Put `add`'s flags before the command: what follows it is the command's own. `--env KEY=VALUE` is for a command and `--header KEY=VALUE` for a web address. To write a tool of your own, see [Make your own tool](mcp.md#make-your-own-tool).
+
 ### MCP bridge
 
 Apps such as Claude Desktop start MCP servers as programs. `toskarctl mcp` is that program: it reads MCP messages on standard input, sends each to the daemon's `/mcp` endpoint, and writes the replies to standard output. Settings › **Use Toskar in other AI apps** shows the exact configuration to paste for Claude Desktop, Claude Code, Cursor, VS Code, and other apps. See [MCP](mcp.md).

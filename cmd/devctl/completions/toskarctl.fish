@@ -31,6 +31,12 @@ complete -c toskarctl -n __fish_use_subcommand -a connect -d 'Print or write the
 complete -c toskarctl -n '__fish_seen_subcommand_from connect; and not __fish_seen_subcommand_from claude-code codex opencode aider continue cline roo-code zed jetbrains copilot' -a 'claude-code codex opencode aider continue cline roo-code zed jetbrains copilot'
 complete -c toskarctl -n '__fish_seen_subcommand_from connect' -l model -r -d 'The model'
 complete -c toskarctl -n '__fish_seen_subcommand_from connect' -l write -d 'Write the settings instead of printing them'
+complete -c toskarctl -n __fish_use_subcommand -a tools -d 'List, add, and try tools, including your own MCP tools'
+complete -c toskarctl -n '__fish_seen_subcommand_from tools; and not __fish_seen_subcommand_from list show add test remove' -a 'list show add test remove'
+complete -c toskarctl -n '__fish_seen_subcommand_from tools; and __fish_seen_subcommand_from add' -l name -r -d "The tool source's name"
+complete -c toskarctl -n '__fish_seen_subcommand_from tools; and __fish_seen_subcommand_from add' -l env -r -d 'An environment variable for the command, KEY=VALUE'
+complete -c toskarctl -n '__fish_seen_subcommand_from tools; and __fish_seen_subcommand_from add' -l header -r -d 'A header for the web address, KEY=VALUE'
+complete -c toskarctl -n '__fish_seen_subcommand_from tools; and __fish_seen_subcommand_from list show' -l output -x -a 'text json' -d 'Output format'
 complete -c toskarctl -n __fish_use_subcommand -a models -d 'List models, and install one with its progress'
 complete -c toskarctl -n __fish_use_subcommand -a automations -d 'Manage scheduled automations on the daemon'
 complete -c toskarctl -n __fish_use_subcommand -a mcp -d 'Connect an app such as Claude Desktop to Yggdrasil over MCP'

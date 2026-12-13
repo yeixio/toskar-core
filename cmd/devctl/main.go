@@ -67,6 +67,8 @@ func main() {
 			codeIO{in: os.Stdin, out: os.Stdout, err: os.Stderr, dir: dir}, runChatCLI))
 	case "projects":
 		exit(projectsCommand(os.Args[2:], newDaemon(), os.Stdout))
+	case "tools":
+		exit(toolsCommand(os.Args[2:], newDaemon(), os.Stdout))
 	case "connect":
 		dir, _ := os.Getwd()
 		home, _ := os.UserHomeDir()

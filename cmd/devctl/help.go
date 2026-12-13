@@ -168,6 +168,49 @@ var helpGroups = []helpGroup{
 			flags:    []helpFlag{{"--url address", "where Toskar is (default TOSKAR_URL, or this computer)"}},
 			examples: []string{"toskarctl mcp < /dev/null"},
 		},
+		{
+			name: "tools", summary: "List, add, and try tools, including your own MCP tools",
+			about: "Lists the tools Toskar can use, adds your own MCP tool source from the command that starts it or its web address, tries a tool, and removes a source again. A tool that only reads runs without asking; one that changes something asks first, unless you change that on the Tools page.\n\nWrite your own tool in a few lines of Python or TypeScript: docs/mcp.md, \"Make your own tool\".",
+			usage: []string{"toskarctl tools <command>"},
+			subs: []helpEntry{
+				{
+					name: "list", summary: "Every tool: its id, risk, state, and where it's from",
+					about:    "Lists every tool Toskar can use: its id, whether it only reads or changes something, whether it's ready, and where it's from.",
+					usage:    []string{"toskarctl tools list [--output json]"},
+					flags:    []helpFlag{{"--output json", outputFlagAbout}},
+					examples: []string{"toskarctl tools list"},
+				},
+				{
+					name: "show", summary: "One tool: what it does and the arguments it takes",
+					about:    "Shows one tool: what it does, where it's from, and the arguments it takes.",
+					usage:    []string{"toskarctl tools show <tool> [--output json]"},
+					flags:    []helpFlag{{"--output json", outputFlagAbout}},
+					examples: []string{"toskarctl tools show automations.results"},
+				},
+				{
+					name: "add", summary: "Add an MCP tool source from its command or web address",
+					about: "Adds an MCP tool source: a program on this computer, given as the command that starts it, or a service at a web address. Toskar starts it, lists its tools, and shows them. Put flags before the command: what follows it is the command's own.",
+					usage: []string{"toskarctl tools add [flags] <command [args...]>", "toskarctl tools add [flags] <web address>"},
+					flags: []helpFlag{
+						{"--name name", "the source's name (default from the command or address)"},
+						{"--env KEY=VALUE", "an environment variable for the command, such as an API key; repeat for more"},
+						{"--header KEY=VALUE", "a header for the web address, such as Authorization; repeat for more"},
+					},
+				},
+				{
+					name: "test", summary: "Run a tool that only reads, with JSON arguments, and print what it returns",
+					about:    "Runs a tool that only reads, with its arguments as a JSON object, and prints what it returns. A tool that changes something is tried from a chat, where Toskar asks you first.",
+					usage:    []string{"toskarctl tools test <tool> ['{\"argument\": \"value\"}']"},
+					examples: []string{"toskarctl tools test automations.results '{}'"},
+				},
+				{
+					name: "remove", summary: "Remove a tool source you added, and its tools",
+					about: "Removes a tool source you added, by its id or name, and its tools with it.",
+					usage: []string{"toskarctl tools remove <source>"},
+				},
+			},
+			examples: []string{"toskarctl tools", "toskarctl tools show automations.results"},
+		},
 	}},
 	{"Computers", []helpEntry{
 		{
