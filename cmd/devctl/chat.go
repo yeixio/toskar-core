@@ -883,7 +883,9 @@ func (s *chatSession) suggestTaskModel() {
 		if m.Installed {
 			return
 		}
-		if best == nil {
+		// The first that runs here, as the web's hint picks (#1583): with
+		// several measured, a smaller one may fit where the first doesn't.
+		if best == nil || (!runsHere(best.Fit) && runsHere(m.Fit)) {
 			best = &list[i]
 		}
 	}
@@ -896,6 +898,11 @@ func (s *chatSession) suggestTaskModel() {
 	default:
 		s.note(fmt.Sprintf("Work such as fixing code goes much better with %s (%s, %s here). Install it with: toskarctl models install %s", best.DisplayName, sizeText(best.SizeBytes), fit.Label, best.ID))
 	}
+}
+
+// runsHere is whether a fit says the model runs on this computer.
+func runsHere(fit *contracts.ModelFit) bool {
+	return fit != nil && fit.Label != "" && fit.Label != contracts.FitTooLarge && fit.Label != contracts.FitUnsupported
 }
 
 // taskModelTag marks a catalog model measured to finish tasks (#1034).

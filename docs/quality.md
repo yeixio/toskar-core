@@ -85,6 +85,19 @@ Some changes are tried on the quality set before they're on for everyone. Run th
 - The long tasks with Codex (#1116): the same three tasks done by OpenAI's Codex CLI against the same model through Toskar, reported beside Toskar's own as "Long tasks with Codex". It shows whether a task Toskar misses is the model's limit or Toskar's.
 - `TOSKAR_KEEP_REASONING=field` or `inline` (#841): a reasoning model keeps its thinking between tool calls in one answer. Compare the tool and task cases for reasoning models, and the prompt tokens they used, against a run without it.
 
+### Picking models from the results
+
+Models that finish the long tasks are tagged `tasks` in the catalog. They are the ones the chat and `toskarctl chat` suggest for work in a folder, and the ones `toskar code` picks. The Research purpose lists the measured models first (#1583). The rig's run on 2026-12-14 (run 49205975017) measured:
+
+| Model | Research facts | Reports cited | Long tasks done |
+|---|---|---|---|
+| Qwen 2.5 32B | 9 of 9 | 2 of 2 | 2 of 3 |
+| Qwen 2.5 14B | 8 of 9 | 1 of 2 | 2 of 3 |
+| Qwen 3.5 9B | 9 of 9 | 2 of 2 | 1 of 3 |
+| Gemma 2 9B | 4 of 9 | 0 of 2 | 0 of 3 |
+
+That gave Qwen 2.5 14B and 32B the `tasks` tag. There are only three long tasks, so one run can move a model by a whole task. Update the tags when a later run disagrees.
+
 ## What we know is weak
 
 - **Few runs.** One run per case can swing a score by a case or more, and most results come from one run.
