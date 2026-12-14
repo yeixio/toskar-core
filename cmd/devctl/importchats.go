@@ -16,16 +16,18 @@ import (
 // export from ChatGPT, Claude, or Open WebUI into your chats, the same as
 // Settings › History › Bring your chats.
 
-const importUsage = `usage: toskarctl import <file> [--preview] [--project id|name] [--output json]
+const importUsage = `usage: toskarctl import <file> [--preview] [--project id|name] [--with-projects] [--output json]
   Brings your chats in from a ChatGPT, Claude, or Open WebUI export (the
   .zip or .json file you downloaded). --preview lists what's in it and
-  saves nothing. --project puts the chats in one of your projects.`
+  saves nothing. --project puts the chats in one of your projects.
+  --with-projects makes the export's projects yours too.`
 
 func importCommand(args []string, c daemonClient, out io.Writer) error {
 	fs := flag.NewFlagSet("import", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	preview := fs.Bool("preview", false, "")
 	project := fs.String("project", "", "")
+	withProjects := fs.Bool("with-projects", false, "")
 	output := outputFlag(fs)
 	positional, err := parseInterleaved(fs, args)
 	if err != nil {
@@ -56,6 +58,9 @@ func importCommand(args []string, c daemonClient, out io.Writer) error {
 		}
 		q.Set("project_id", p.ID)
 	}
+	if *withProjects && !*preview {
+		q.Set("projects", "true")
+	}
 	// An export with pictures can be gigabytes: no time limit on the upload.
 	upload := c
 	upload.client = &http.Client{Transport: c.client.Transport}
@@ -74,7 +79,13 @@ func importCommand(args []string, c daemonClient, out io.Writer) error {
 		for _, chat := range got.Chats {
 			fmt.Fprintf(tw, "%s\t%d\t%s\n", chat.UpdatedAt.Local().Format("2006-01-02"), chat.Messages, chat.Title)
 		}
-		return tw.Flush()
+		if err := tw.Flush(); err != nil {
+			return err
+		}
+		for _, p := range got.Projects {
+			fmt.Fprintf(out, "Project %s: %d chats. --with-projects makes it yours.\n", p.Name, p.Chats)
+		}
+		return nil
 	}
 	var got contracts.ChatImportResult
 	if err := upload.send(http.MethodPost, path, f, "application/octet-stream", &got); err != nil {
@@ -84,6 +95,9 @@ func importCommand(args []string, c daemonClient, out io.Writer) error {
 		return writeJSON(out, got)
 	}
 	fmt.Fprintf(out, "Brought in %d chats (%d messages) from %s. They're in History, marked Imported.\n", got.Imported, got.Messages, exportName(got.Source))
+	if got.Projects > 0 {
+		fmt.Fprintf(out, "Made %d projects from the export.\n", got.Projects)
+	}
 	return nil
 }
 

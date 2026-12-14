@@ -33,6 +33,17 @@ type Chat struct {
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	Messages  []Message
+	// Group is the ChatGPT project the chat was in (its gizmo id, g-p-…),
+	// or "". ChatGPT's export doesn't name its projects (#1578).
+	Group string
+}
+
+// Project is a project an export describes: Claude's projects.json names
+// its projects and their instructions, but not which chats were in them.
+type Project struct {
+	Name         string
+	Description  string
+	Instructions string
 }
 
 // Message is one turn: role is user or assistant.
@@ -44,8 +55,9 @@ type Message struct {
 
 // Export is what a file held.
 type Export struct {
-	Source string
-	Chats  []Chat
+	Source   string
+	Chats    []Chat
+	Projects []Project
 }
 
 // maxJSON is the most conversations.json this reads: an export of years of
@@ -63,29 +75,67 @@ func Read(r io.ReaderAt, size int64) (Export, error) {
 		if err != nil {
 			return Export{}, err
 		}
+		var conversations, projects *zip.File
 		for _, f := range zr.File {
-			name := f.Name[strings.LastIndex(f.Name, "/")+1:]
-			if name != "conversations.json" {
-				continue
+			switch f.Name[strings.LastIndex(f.Name, "/")+1:] {
+			case "conversations.json":
+				conversations = f
+			case "projects.json":
+				projects = f
 			}
-			rc, err := f.Open()
-			if err != nil {
-				return Export{}, err
-			}
-			defer rc.Close()
-			b, err := io.ReadAll(io.LimitReader(rc, maxJSON))
-			if err != nil {
-				return Export{}, err
-			}
-			return Parse(b)
 		}
-		return Export{}, fmt.Errorf("%w: the zip has no conversations.json", ErrUnknownFormat)
+		if conversations == nil {
+			return Export{}, fmt.Errorf("%w: the zip has no conversations.json", ErrUnknownFormat)
+		}
+		b, err := readZipFile(conversations)
+		if err != nil {
+			return Export{}, err
+		}
+		ex, err := Parse(b)
+		if err != nil || projects == nil || ex.Source != SourceClaude {
+			return ex, err
+		}
+		if b, err := readZipFile(projects); err == nil {
+			ex.Projects = claudeProjects(b)
+		}
+		return ex, nil
 	}
 	b, err := io.ReadAll(io.LimitReader(io.NewSectionReader(r, 0, size), maxJSON))
 	if err != nil {
 		return Export{}, err
 	}
 	return Parse(b)
+}
+
+func readZipFile(f *zip.File) ([]byte, error) {
+	rc, err := f.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer rc.Close()
+	return io.ReadAll(io.LimitReader(rc, maxJSON))
+}
+
+// claudeProjects reads Claude's projects.json, leaving out the starter
+// project every account has. One that doesn't read gives none.
+func claudeProjects(b []byte) []Project {
+	var items []struct {
+		Name           string `json:"name"`
+		Description    string `json:"description"`
+		PromptTemplate string `json:"prompt_template"`
+		Starter        bool   `json:"is_starter_project"`
+	}
+	if json.Unmarshal(b, &items) != nil {
+		return nil
+	}
+	var out []Project
+	for _, p := range items {
+		if p.Starter || strings.TrimSpace(p.Name) == "" {
+			continue
+		}
+		out = append(out, Project{Name: strings.TrimSpace(p.Name), Description: strings.TrimSpace(p.Description), Instructions: strings.TrimSpace(p.PromptTemplate)})
+	}
+	return out
 }
 
 // Parse reads an export's JSON, whichever assistant it's from.
@@ -155,6 +205,7 @@ func chatGPT(raw json.RawMessage) (Chat, error) {
 		CreateTime  float64 `json:"create_time"`
 		UpdateTime  float64 `json:"update_time"`
 		CurrentNode string  `json:"current_node"`
+		GizmoID     string  `json:"gizmo_id"`
 		Mapping     map[string]struct {
 			Parent  string `json:"parent"`
 			Message *struct {
@@ -180,6 +231,9 @@ func chatGPT(raw json.RawMessage) (Chat, error) {
 		path = append(path, id)
 	}
 	chat := Chat{Title: c.Title, CreatedAt: unix(c.CreateTime), UpdatedAt: unix(c.UpdateTime)}
+	if strings.HasPrefix(c.GizmoID, "g-p-") {
+		chat.Group = c.GizmoID
+	}
 	for i := len(path) - 1; i >= 0; i-- {
 		m := c.Mapping[path[i]].Message
 		if m == nil || m.Metadata.IsVisuallyHidden || (m.Author.Role != "user" && m.Author.Role != "assistant") {

@@ -160,7 +160,7 @@ type Dependencies struct {
 	// Chat imports (#1359): another assistant's export read on this
 	// computer, previewed, saved for the caller, counted, and removed.
 	PreviewChatImport func(ctx context.Context, r io.ReaderAt, size int64) (contracts.ChatImportPreview, error)
-	ImportChats       func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string) (contracts.ChatImportResult, error)
+	ImportChats       func(ctx context.Context, r io.ReaderAt, size int64, indices []int, projectID string, makeProjects bool) (contracts.ChatImportResult, error)
 	ChatImports       func(ctx context.Context) (contracts.ChatImports, error)
 	// ImportSuggestions and StartImportSuggestions look through imported chats for things to remember (#1578).
 	ImportSuggestions      func(ctx context.Context) contracts.MemorySuggestions

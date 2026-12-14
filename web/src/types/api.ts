@@ -3503,14 +3503,19 @@ export interface Dependencies {
 /** What a chat export holds, before anything is saved (#1359, contract 1.145). */
 export interface ChatImportPreview {
   source: 'chatgpt' | 'claude' | 'openwebui' | string
-  chats: { index: number; title: string; messages: number; created_at: string; updated_at: string }[]
+  /** project is the export's project the chat was in (#1578, contract 1.155). */
+  chats: { index: number; title: string; messages: number; created_at: string; updated_at: string; project?: string }[]
   messages: number
+  /** The export's projects: Claude's by name, with no chats; ChatGPT's unnamed ones with their chats. */
+  projects?: { name: string; chats: number }[]
 }
 
 export interface ChatImportResult {
   source: string
   imported: number
   messages: number
+  /** How many projects the import made (#1578). */
+  projects?: number
 }
 
 export type BackupSchedule = 'off' | 'daily' | 'weekly'
