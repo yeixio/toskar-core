@@ -27,7 +27,8 @@ func TestResearchKeepsGoingWhenThePageCloses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, closePage := context.WithCancel(huginn.WithEffort(ctx, huginn.EffortResearch))
+	// Knowledge only, so the test never searches the web.
+	page, closePage := context.WithCancel(huginn.WithResearchSources(huginn.WithEffort(ctx, huginn.EffortResearch), huginn.ResearchKnowledge))
 	var once sync.Once
 	a.StubReply = func(string, []pluginapi.ChatMessage) string {
 		// The page closes while the research is working.
