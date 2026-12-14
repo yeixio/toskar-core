@@ -54,6 +54,7 @@ function server(over: Partial<MCPServer>): MCPServer {
     enabled: true,
     allow_sampling: false,
     always_offer: false,
+    share_paired: false,
     keywords: [],
     status: 'ready',
     running: false,

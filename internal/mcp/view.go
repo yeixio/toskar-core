@@ -23,10 +23,12 @@ type View struct {
 	Env     []Variable `json:"env"`
 	Headers []Variable `json:"headers"`
 
-	Enabled       bool     `json:"enabled"`
-	AllowSampling bool     `json:"allow_sampling"`
-	AlwaysOffer   bool     `json:"always_offer"`
-	Keywords      []string `json:"keywords"`
+	Enabled       bool `json:"enabled"`
+	AllowSampling bool `json:"allow_sampling"`
+	AlwaysOffer   bool `json:"always_offer"`
+	// SharePaired lets the paired computers use its tools, run here.
+	SharePaired bool     `json:"share_paired"`
+	Keywords    []string `json:"keywords"`
 
 	// Status is ready, sign_in, error, or off.
 	Status   string `json:"status"`
@@ -104,7 +106,7 @@ func (m *Manager) viewLocked(s *server) View {
 	sec, _ := m.readSecrets(s.id)
 	v := View{
 		ID: s.id, Name: s.spec.Name, Preset: s.spec.Preset, Command: s.spec.Command, URL: s.spec.URL,
-		Enabled: s.enabled, AllowSampling: s.sampling, AlwaysOffer: s.always, Keywords: append([]string{}, s.spec.Keywords...),
+		Enabled: s.enabled, AllowSampling: s.sampling, AlwaysOffer: s.always, SharePaired: s.shared, Keywords: append([]string{}, s.spec.Keywords...),
 		Status: s.status, Running: s.client != nil, Error: s.errText, SignedIn: sec.OAuth.SignedIn(),
 		ServerName: s.info.Name, ServerVersion: s.info.Version, Protocol: s.info.Protocol, Instructions: s.info.Instructions,
 		HasResources: s.info.Resources, HasPrompts: s.info.Prompts,

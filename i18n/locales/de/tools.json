@@ -174,6 +174,8 @@
     "whenUsed": "Wenn die KI es nutzt",
     "alwaysOffer": "In jedem Chat anbieten",
     "alwaysOfferHelp": "Normalerweise wird es angeboten, wenn eine Nachricht es oder sein Thema erwähnt. Schalte es für Werkzeuge ein, die immer griffbereit sein sollen.",
+    "sharePaired": "Mit verbundenen Computern teilen",
+    "sharePairedHelp": "Deine anderen verbundenen Computer können diese Werkzeuge auch nutzen. Die Aufrufe laufen auf diesem Computer, der alle Schlüssel behält; der fragende Computer behält die Freigaben.",
     "sampling": "Darf deine KI um Hilfe bitten",
     "samplingHelp": "Manche Server bitten die KI im Rahmen eines Werkzeugs, etwas zusammenzufassen oder zu schreiben. Dafür wird ein Modell auf deinen Computern genutzt.",
     "keywords": "Wörter, die zeigen, dass es in einer Nachricht darum geht",

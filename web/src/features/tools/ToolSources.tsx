@@ -228,6 +228,13 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
           onChange={() => m.update.mutate({ always_offer: !source.always_offer })}
         />
         <SettingRow
+          title={t('sources.sharePaired')}
+          help={t('sources.sharePairedHelp')}
+          checked={source.share_paired}
+          disabled={m.update.isPending}
+          onChange={() => m.update.mutate({ share_paired: !source.share_paired })}
+        />
+        <SettingRow
           title={t('sources.sampling')}
           help={t('sources.samplingHelp')}
           checked={source.allow_sampling}

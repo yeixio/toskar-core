@@ -175,6 +175,8 @@
     "whenUsed": "Quand l'IA l'utilise",
     "alwaysOffer": "Le proposer dans chaque discussion",
     "alwaysOfferHelp": "Normalement, il est proposé quand un message le mentionne ou parle de son sujet. Activez cette option pour les outils que vous voulez toujours avoir sous la main.",
+    "sharePaired": "Partager avec les ordinateurs associés",
+    "sharePairedHelp": "Vos autres ordinateurs associés peuvent aussi utiliser ces outils. Les appels s'exécutent sur cet ordinateur, qui garde les clés ; l'ordinateur qui demande garde les approbations.",
     "sampling": "L'autoriser à demander de l'aide à votre IA",
     "samplingHelp": "Certains serveurs demandent à l'IA de résumer ou de rédiger dans le cadre d'un outil. Cela utilise un modèle sur vos ordinateurs.",
     "keywords": "Mots indiquant qu'un message le concerne",

@@ -312,6 +312,8 @@ type App struct {
 	// peerMedia remembers paired computers' image and video setup (#153).
 	peerMedia peerMediaCache
 	portable  []remotetools.Portable
+	// peerSources offers the tool sources paired computers share (#1593).
+	peerSources *remotetools.PeerSources
 	// Images makes and edits images on this computer (Gungnir §17).
 	Images *imagegen.Setup
 	// Video makes short clips on this computer (Gungnir §27).
@@ -1161,6 +1163,7 @@ func New(opts Options) (*App, error) {
 	// A Kitten an update moved past the pinned one keeps speaking (#1574).
 	a.loadKittenVersion(context.Background())
 	a.toolNet = a.newToolNetwork(cfg)
+	a.peerSources = a.newPeerSources()
 	a.registerPortable(&speech.TranscribeTool{Engine: a.Speech, Store: a.Artifacts})
 	a.registerPortable(&speech.SynthesizeTool{Engine: a.Speech, Store: a.Artifacts})
 	a.API.BindSpeech(a.Speech, a.Artifacts)
@@ -1266,7 +1269,7 @@ func New(opts Options) (*App, error) {
 		CompletePairing: a.Nodes.CompletePairing,
 		LookupOutbound:  a.Nodes.LookupOutbound,
 		Training:        a.Training.RemoteHandler(),
-		Tools:           remotetools.Handler(a.portable, a.enterToolWork),
+		Tools:           remotetools.Handler(a.portable, a.enterToolWork, sharedSources{a.MCP}),
 		Media:           a.mediaSetupHandler(),
 		TrainingActive:  a.isTraining,
 		JoinHello:       acceptor.Hello,
@@ -1491,6 +1494,13 @@ func (a *App) Start(ctx context.Context) error {
 		defer a.wg.Done()
 		a.anywhereLoop(ctx)
 	}()
+	if a.peerSources != nil {
+		a.wg.Add(1)
+		go func() {
+			defer a.wg.Done()
+			a.peerSources.Run(ctx, peerSourcesEvery)
+		}()
+	}
 	a.startLive(ctx)
 	// Tasks an earlier run left pending or running can't finish now, and
 	// chats from before chat tasks were settled never left pending.

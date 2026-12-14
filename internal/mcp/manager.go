@@ -85,6 +85,8 @@ type server struct {
 	enabled  bool
 	sampling bool
 	always   bool
+	// shared lets the paired computers use its tools, run here (#1593).
+	shared   bool
 	policies map[string]string
 	tools    []RemoteTool
 	info     serverInfo
@@ -138,7 +140,7 @@ func secretName(id string) string { return "mcp-" + id + ".json" }
 // Load registers the tools of every enabled source, from the list each
 // gave when last checked. No source is started.
 func (m *Manager) Load(ctx context.Context) error {
-	rows, err := m.db.QueryContext(ctx, `SELECT id, spec, enabled, allow_sampling, always_offer, COALESCE(policies, ''), COALESCE(tools, ''), COALESCE(info, ''), status, COALESCE(error, ''), added_at, COALESCE(checked_at, '') FROM mcp_servers`)
+	rows, err := m.db.QueryContext(ctx, `SELECT id, spec, enabled, allow_sampling, always_offer, share_paired, COALESCE(policies, ''), COALESCE(tools, ''), COALESCE(info, ''), status, COALESCE(error, ''), added_at, COALESCE(checked_at, '') FROM mcp_servers`)
 	if err != nil {
 		return err
 	}
@@ -148,14 +150,14 @@ func (m *Manager) Load(ctx context.Context) error {
 	for rows.Next() {
 		var s server
 		var spec, policies, toolsJSON, info, added, checked string
-		var enabled, sampling, always int
-		if err := rows.Scan(&s.id, &spec, &enabled, &sampling, &always, &policies, &toolsJSON, &info, &s.status, &s.errText, &added, &checked); err != nil {
+		var enabled, sampling, always, shared int
+		if err := rows.Scan(&s.id, &spec, &enabled, &sampling, &always, &shared, &policies, &toolsJSON, &info, &s.status, &s.errText, &added, &checked); err != nil {
 			return err
 		}
 		if json.Unmarshal([]byte(spec), &s.spec) != nil {
 			continue
 		}
-		s.enabled, s.sampling, s.always = enabled == 1, sampling == 1, always == 1
+		s.enabled, s.sampling, s.always, s.shared = enabled == 1, sampling == 1, always == 1, shared == 1
 		s.policies = map[string]string{}
 		_ = json.Unmarshal([]byte(policies), &s.policies)
 		_ = json.Unmarshal([]byte(toolsJSON), &s.tools)
@@ -388,6 +390,7 @@ type Update struct {
 	Enabled       *bool             `json:"enabled,omitempty"`
 	AllowSampling *bool             `json:"allow_sampling,omitempty"`
 	AlwaysOffer   *bool             `json:"always_offer,omitempty"`
+	SharePaired   *bool             `json:"share_paired,omitempty"`
 	Keywords      *[]string         `json:"keywords,omitempty"`
 	Policies      map[string]string `json:"policies,omitempty"`
 }
@@ -413,6 +416,9 @@ func (m *Manager) Update(ctx context.Context, id string, u Update) (View, error)
 	}
 	if u.AlwaysOffer != nil {
 		srv.always = *u.AlwaysOffer
+	}
+	if u.SharePaired != nil {
+		srv.shared = *u.SharePaired
 	}
 	if u.Keywords != nil {
 		srv.spec.Keywords = cleanKeywords(*u.Keywords)
@@ -1040,12 +1046,12 @@ func (m *Manager) saveLocked(ctx context.Context, srv *server) error {
 		checked = srv.checked.Format(time.RFC3339Nano)
 	}
 	_, err := m.db.ExecContext(ctx, `
-		INSERT INTO mcp_servers (id, spec, enabled, allow_sampling, always_offer, policies, tools, info, status, error, added_at, checked_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO mcp_servers (id, spec, enabled, allow_sampling, always_offer, share_paired, policies, tools, info, status, error, added_at, checked_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET spec = excluded.spec, enabled = excluded.enabled, allow_sampling = excluded.allow_sampling,
-			always_offer = excluded.always_offer, policies = excluded.policies, tools = excluded.tools, info = excluded.info,
+			always_offer = excluded.always_offer, share_paired = excluded.share_paired, policies = excluded.policies, tools = excluded.tools, info = excluded.info,
 			status = excluded.status, error = excluded.error, checked_at = excluded.checked_at`,
-		srv.id, string(spec), boolInt(srv.enabled), boolInt(srv.sampling), boolInt(srv.always), string(policies),
+		srv.id, string(spec), boolInt(srv.enabled), boolInt(srv.sampling), boolInt(srv.always), boolInt(srv.shared), string(policies),
 		string(toolsJSON), string(info), srv.status, nullable(srv.errText), srv.added.Format(time.RFC3339Nano), checked)
 	return err
 }

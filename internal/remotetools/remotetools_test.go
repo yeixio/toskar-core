@@ -94,7 +94,7 @@ func (d httpDoer) Do(ctx context.Context, method, path string, body io.Reader) (
 
 func peerServer(t *testing.T, tool *fakeTool) Peer {
 	t.Helper()
-	srv := httptest.NewServer(Handler([]Portable{tool}, nil))
+	srv := httptest.NewServer(Handler([]Portable{tool}, nil, nil))
 	t.Cleanup(srv.Close)
 	return Peer{ID: "gpu-box", Name: "Workstation", Online: true, Client: httpDoer{srv.URL}}
 }
@@ -236,7 +236,7 @@ func TestStatus(t *testing.T) {
 }
 
 func TestHandlerRefusesWhatItCannotRun(t *testing.T) {
-	srv := httptest.NewServer(Handler([]Portable{&fakeTool{where: "workstation", state: Unavailable}}, nil))
+	srv := httptest.NewServer(Handler([]Portable{&fakeTool{where: "workstation", state: Unavailable}}, nil, nil))
 	t.Cleanup(srv.Close)
 	for _, tool := range []string{"image.generate", "terminal"} {
 		_, err := RunOn(context.Background(), httpDoer{srv.URL}, tool, Job{})
