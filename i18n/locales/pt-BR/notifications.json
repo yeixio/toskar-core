@@ -201,7 +201,10 @@
     "runtimeUpgraded": "{{runtime}} foi atualizado para este computador",
     "runtimeUpgradedBody": "O Toskar baixou uma versão mais rápida do {{runtime}} que usa a placa de vídeo deste computador e substituiu a instalada. Ela aparece em O que saiu deste computador.",
     "imagesUpdated": "Motor de imagens atualizado para {{release}}",
-    "imagesUpdatedBody": "O Toskar baixou o stable-diffusion.cpp {{release}} para esta versão e removeu a anterior. Isso aparece em O que saiu deste computador."
+    "imagesUpdatedBody": "O Toskar baixou o stable-diffusion.cpp {{release}} para esta versão e removeu a anterior. Isso aparece em O que saiu deste computador.",
+    "researchReady": "Sua pesquisa está pronta: {{title}}",
+    "researchReadyUntitled": "Sua pesquisa está pronta",
+    "researchReadyBody": "O relatório está no chat. Abra-o para ler."
   },
   "sent": {
     "times": "{{title}} ({{count}} vezes)",

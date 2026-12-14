@@ -430,6 +430,13 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		}
 	}
 
+	// Deep research keeps going when the page that asked closes (#1583):
+	// only Stop ends it, and the person is told when the report is ready.
+	asked, background := ctx, researchInBackground(ctx, conversationID)
+	if background {
+		ctx = context.WithoutCancel(ctx)
+	}
+
 	ch := make(chan pluginapi.ChatChunk, 32)
 	go func() {
 		defer close(ch)
@@ -835,6 +842,9 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 			if saveChat {
 				msg, _ := env.saveAnswer(ctx, conversationID, full, answerMeta)
 				msgID = msg.ID
+			}
+			if background && asked.Err() != nil && ctx.Err() == nil {
+				a.researchReadyNotice(ctx, conversationID, convTitle)
 			}
 			// Asking each linked site waits on none of them (#209).
 			if msgID != "" && a.mayCheckLinks(ctx, profile, env.keepsLocal()) {

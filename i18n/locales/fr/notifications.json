@@ -201,7 +201,10 @@
     "runtimeUpgraded": "{{runtime}} a été mis à jour pour cet ordinateur",
     "runtimeUpgradedBody": "Toskar a téléchargé une version plus rapide de {{runtime}} qui utilise la carte graphique de cet ordinateur et a remplacé celle installée. Elle figure dans Ce qui a quitté cet ordinateur.",
     "imagesUpdated": "Moteur d'images mis à jour vers {{release}}",
-    "imagesUpdatedBody": "Toskar a téléchargé stable-diffusion.cpp {{release}} pour cette version et supprimé l'ancienne. C'est indiqué dans Ce qui a quitté cet ordinateur."
+    "imagesUpdatedBody": "Toskar a téléchargé stable-diffusion.cpp {{release}} pour cette version et supprimé l'ancienne. C'est indiqué dans Ce qui a quitté cet ordinateur.",
+    "researchReady": "Votre recherche est prête : {{title}}",
+    "researchReadyUntitled": "Votre recherche est prête",
+    "researchReadyBody": "Le rapport est dans la conversation. Ouvrez-la pour le lire."
   },
   "sent": {
     "times": "{{title}} ({{count}} fois)",

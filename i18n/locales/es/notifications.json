@@ -201,7 +201,10 @@
     "runtimeUpgraded": "{{runtime}} se actualizó para esta computadora",
     "runtimeUpgradedBody": "Toskar descargó una versión más rápida de {{runtime}} que usa la gráfica de esta computadora y reemplazó la instalada. Aparece en Lo que salió de esta computadora.",
     "imagesUpdated": "Motor de imágenes actualizado a {{release}}",
-    "imagesUpdatedBody": "Toskar descargó stable-diffusion.cpp {{release}} para esta versión y quitó la anterior. Aparece en Lo que salió de esta computadora."
+    "imagesUpdatedBody": "Toskar descargó stable-diffusion.cpp {{release}} para esta versión y quitó la anterior. Aparece en Lo que salió de esta computadora.",
+    "researchReady": "Tu investigación está lista: {{title}}",
+    "researchReadyUntitled": "Tu investigación está lista",
+    "researchReadyBody": "El informe está en el chat. Ábrelo para leerlo."
   },
   "sent": {
     "times": "{{title}} ({{count}} veces)",

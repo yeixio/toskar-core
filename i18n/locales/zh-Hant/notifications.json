@@ -184,7 +184,10 @@
     "runtimeUpgraded": "已為這台電腦更新 {{runtime}}",
     "runtimeUpgradedBody": "Toskar 下載了能使用這台電腦顯示卡的更快 {{runtime}} 版本，並取代了已安裝的版本。可在「離開這台電腦的資料」中查看。",
     "imagesUpdated": "圖片引擎已更新到 {{release}}",
-    "imagesUpdatedBody": "Toskar 為此版本下載了 stable-diffusion.cpp {{release}}，並刪除了先前的版本。可在「離開這台電腦的資料」中查看。"
+    "imagesUpdatedBody": "Toskar 為此版本下載了 stable-diffusion.cpp {{release}}，並刪除了先前的版本。可在「離開這台電腦的資料」中查看。",
+    "researchReady": "你的研究已完成：{{title}}",
+    "researchReadyUntitled": "你的研究已完成",
+    "researchReadyBody": "報告在聊天中，開啟即可閱讀。"
   },
   "sent": {
     "times": "{{title}}（{{count}} 次）",
