@@ -220,7 +220,11 @@ func TestCodingTasks(t *testing.T) {
 	d, _ := qualityDriver(t)
 	var results []taskResult
 	for _, task := range codingTasks() {
-		c := Case{ID: task.ID, What: task.What, Message: task.Message, Setup: Setup{Project: task.Project, Tools: map[string]string{"filesystem.write": "allow"}}}
+		c := Case{ID: task.ID, What: task.What, Message: task.Message, Setup: Setup{Project: task.Project, Tools: map[string]string{"filesystem.write": "allow"},
+			// Writing in its own folder is answered yes, as a person coding
+			// with it would: declined, the models stopped at the first write
+			// (run 49335899120).
+			AllowWrites: true}}
 		if d.Name() == "stub" {
 			c.Stub = task.Stub
 		}
