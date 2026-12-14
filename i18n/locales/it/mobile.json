@@ -211,6 +211,10 @@
       "projector": "È un proiettore visivo, che aiuta un modello a vedere le immagini. Scegli il modello vero e proprio.",
       "tooLarge": "Questo modello è troppo grande per questo dispositivo.",
       "failed": "Impossibile aggiungere il modello."
+    },
+    "store": {
+      "heading": "Novità su Hugging Face",
+      "copy": "Modelli piccoli usciti di recente, dall'elenco giornaliero dello store di Toskar. Chattano per testo; per le foto serve un modello del catalogo."
     }
   },
   "onboarding": {
