@@ -109,12 +109,28 @@ func codeCommand(args []string, connect func(args []string) error, streams codeI
 	return run(bin, nil)
 }
 
+// codeAgentTag marks a catalog model that passes the quality run's coding set
+// (#1591). Until the catalog has one, coding falls back to the models
+// measured on long tasks.
+const codeAgentTag = "code-agent"
+
+// codeTag is the tag coding picks by: code-agent once any model has it.
+func codeTag(list []contracts.Model) string {
+	for _, m := range list {
+		if slices.Contains(m.Tags, codeAgentTag) {
+			return codeAgentTag
+		}
+	}
+	return taskModelTag
+}
+
 // codeModel is the model a coding session uses: the smallest installed one
-// measured on tasks, or "" when there is none.
+// measured on coding, or "" when there is none.
 func codeModel(list []contracts.Model) *contracts.Model {
 	var best *contracts.Model
+	tag := codeTag(list)
 	for i, m := range list {
-		if m.Installed && contracts.SupportRoleOf(m) == "" && slices.Contains(m.Tags, taskModelTag) && (best == nil || m.SizeBytes < best.SizeBytes) {
+		if m.Installed && contracts.SupportRoleOf(m) == "" && slices.Contains(m.Tags, tag) && (best == nil || m.SizeBytes < best.SizeBytes) {
 			best = &list[i]
 		}
 	}
@@ -134,8 +150,9 @@ func (s *chatSession) ensureCodeModel() error {
 		return nil
 	}
 	var pick *contracts.Model
+	tag := codeTag(list)
 	for i, m := range list {
-		if slices.Contains(m.Tags, taskModelTag) && m.Fit != nil && m.Fit.Label != "" && m.Fit.Label != contracts.FitTooLarge && m.Fit.Label != contracts.FitUnsupported &&
+		if slices.Contains(m.Tags, tag) && m.Fit != nil && m.Fit.Label != "" && m.Fit.Label != contracts.FitTooLarge && m.Fit.Label != contracts.FitUnsupported &&
 			(pick == nil || m.SizeBytes < pick.SizeBytes) {
 			pick = &list[i]
 		}
