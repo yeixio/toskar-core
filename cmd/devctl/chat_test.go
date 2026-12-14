@@ -43,6 +43,7 @@ type fakeChat struct {
 	moved     []string
 	swarms    map[string]contracts.Swarm
 	computers []contracts.Node
+	elsewhere []contracts.ModelsFitResponse
 }
 
 func newFakeChat() *fakeChat {
@@ -94,6 +95,15 @@ func (f *fakeChat) install(id string, out io.Writer) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.installed = append(f.installed, id)
+	return nil
+}
+
+func (f *fakeChat) fitsElsewhere() []contracts.ModelsFitResponse { return f.elsewhere }
+
+func (f *fakeChat) installOn(id, node string, out io.Writer) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.installed = append(f.installed, id+"@"+node)
 	return nil
 }
 

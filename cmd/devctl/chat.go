@@ -90,6 +90,11 @@ type chatAPI interface {
 	recommended() string
 	// install sets up what answering needs, and a model, showing how it goes.
 	install(id string, out io.Writer) error
+	// fitsElsewhere is how the models fit on each paired computer, the
+	// computer Toskar runs on left out.
+	fitsElsewhere() []contracts.ModelsFitResponse
+	// installOn installs a model on a paired computer, showing how it goes.
+	installOn(id, node string, out io.Writer) error
 	// computer is the Toskar computer's name when it isn't this one, where
 	// a tool such as the terminal runs.
 	computer() string
@@ -218,6 +223,18 @@ func (d daemonChat) install(id string, out io.Writer) error {
 		return err
 	}
 	return installModel(d.rest, id, "", out)
+}
+
+func (d daemonChat) fitsElsewhere() []contracts.ModelsFitResponse {
+	var fits []contracts.ModelsFitResponse
+	if d.rest.call(http.MethodGet, "/models/fit", nil, &fits) != nil || len(fits) < 2 {
+		return nil
+	}
+	return fits[1:]
+}
+
+func (d daemonChat) installOn(id, node string, out io.Writer) error {
+	return installModel(d.rest, id, node, out)
 }
 
 func (d daemonChat) stop(id string) error {
