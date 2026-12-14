@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Listening at the door (#667): Reolink's HTTP API has no microphone, but
@@ -145,6 +146,7 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 	// reolink-cli: when it ends, the pipe's reader is let go, even if it
 	// never opened the pipe.
 	cliDone := make(chan struct{})
+	readerDone := make(chan struct{})
 	go func() {
 		err := cli.Wait()
 		if ctx.Err() == nil {
@@ -167,12 +169,11 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 			}
 		}
 		close(cliDone)
-		if w, err := openFIFOWriter(pipe); err == nil {
-			_ = w.Close()
-		}
+		releaseFIFOReader(pipe, readerDone)
 	}()
 	// The preview's audio, into ffmpeg.
 	go func() {
+		defer close(readerDone)
 		defer decIn.Close()
 		f, err := os.Open(pipe)
 		if err != nil {
@@ -235,4 +236,28 @@ func (m *Manager) SeesSomeone(ctx context.Context, service, device string) (bool
 		return false, sanitizeErr(err, secretsOnly(s, cred))
 	}
 	return states[ReolinkPerson] == "on" || states[ReolinkDoorbell] == "on", nil
+}
+
+// releaseFIFOReader lets go of a reader blocked opening the pipe after
+// reolink-cli ended without opening it. A writer can only open the pipe once
+// the reader is opening it, so a reader that hasn't got there yet would block
+// for good on a single try: it is tried again until the reader is done, for
+// at most five seconds.
+func releaseFIFOReader(pipe string, readerDone <-chan struct{}) {
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		select {
+		case <-readerDone:
+			return
+		default:
+		}
+		if w, err := openFIFOWriter(pipe); err == nil {
+			_ = w.Close()
+			return
+		}
+		if time.Now().After(deadline) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }
