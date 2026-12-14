@@ -270,7 +270,9 @@
       "projectsFound": "Projekte in diesem Export: {{names}}.",
       "makeProjects": "Auch als Projekte in Toskar anlegen",
       "madeProjects_one": "{{count}} Projekt angelegt.",
-      "madeProjects_other": "{{count}} Projekte angelegt."
+      "madeProjects_other": "{{count}} Projekte angelegt.",
+      "intoProject": "In ein Projekt legen",
+      "noProject": "Kein Projekt"
     },
     "exportAll": {
       "title": "Alle Chats exportieren",

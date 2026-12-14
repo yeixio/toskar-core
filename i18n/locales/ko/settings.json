@@ -262,7 +262,9 @@
       },
       "projectsFound": "이 내보내기의 프로젝트: {{names}}.",
       "makeProjects": "Toskar 프로젝트로도 만들기",
-      "madeProjects_other": "프로젝트 {{count}}개를 만들었습니다."
+      "madeProjects_other": "프로젝트 {{count}}개를 만들었습니다.",
+      "intoProject": "프로젝트에 넣기",
+      "noProject": "프로젝트 없음"
     },
     "exportAll": {
       "title": "모든 채팅 내보내기",

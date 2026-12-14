@@ -287,7 +287,9 @@
       "makeProjects": "Les créer aussi comme projets dans Toskar",
       "madeProjects_one": "{{count}} projet créé.",
       "madeProjects_many": "{{count}} projets créés.",
-      "madeProjects_other": "{{count}} projets créés."
+      "madeProjects_other": "{{count}} projets créés.",
+      "intoProject": "Les mettre dans un projet",
+      "noProject": "Aucun projet"
     },
     "exportAll": {
       "title": "Exporter toutes les discussions",

@@ -287,7 +287,9 @@
       "makeProjects": "Crearli anche come progetti in Toskar",
       "madeProjects_one": "Creato {{count}} progetto.",
       "madeProjects_many": "Creati {{count}} progetti.",
-      "madeProjects_other": "Creati {{count}} progetti."
+      "madeProjects_other": "Creati {{count}} progetti.",
+      "intoProject": "Mettili in un progetto",
+      "noProject": "Nessun progetto"
     },
     "exportAll": {
       "title": "Esporta tutte le chat",
