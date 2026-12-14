@@ -469,7 +469,7 @@
         "size_bytes": 491400032
       },
       "purpose": ["assistant", "general", "research"],
-      "tags": ["general", "large", "reasoning", "topic-check"],
+      "tags": ["general", "large", "reasoning", "topic-check", "tasks"],
       "primary_category": "chat_coding",
       "categories": ["chat_coding"],
       "tasks": ["conversation", "reasoning", "tool_use"],
@@ -741,7 +741,7 @@
         "size_bytes": 491400032
       },
       "purpose": ["assistant", "general", "research"],
-      "tags": ["general", "large", "reasoning", "topic-check"],
+      "tags": ["general", "large", "reasoning", "topic-check", "tasks"],
       "primary_category": "chat_coding",
       "categories": ["chat_coding"],
       "tasks": ["conversation", "reasoning", "tool_use"],

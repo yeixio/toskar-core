@@ -521,6 +521,11 @@ func TestChatSuggestsATaskModel(t *testing.T) {
 	if got := run(nil, small, tooBig); !strings.Contains(got, "more than this computer has") {
 		t.Errorf("unsupported: %q", got)
 	}
+	// Several measured: the one that runs here, though listed second (#1583).
+	mid := contracts.Model{ID: "mid", DisplayName: "Mid", SizeBytes: 9_000_000_000, Tags: []string{"tasks"}, Fit: &contracts.ModelFit{Label: contracts.FitGood}}
+	if got := run(nil, small, tooBig, mid); !strings.Contains(got, "toskarctl models install mid") {
+		t.Errorf("one that fits: %q", got)
+	}
 	if got := run([]string{"--model", "small"}, contracts.Model{ID: "small", Installed: true}, task); strings.Contains(got, "goes much better") {
 		t.Errorf("a person who chose a model: %q", got)
 	}
