@@ -78,13 +78,16 @@ planned questions, notes, and report. Their facts are only on the pages
 in `research_web.json`, made up so a model can't know them.
 `TestResearchCases` checks the set: the stub's report finds every fact,
 cites numbered sources, and links only to the pages, and every fact is on
-a page. `TestResearchQuality` runs it in this process with research
-effort, against the stub or `TOSKAR_QUALITY_MODEL_URL`, and reports facts
+a page. `TestResearchQuality` runs it with research effort, through the
+same drivers as the quality set (`Case.effort`), and reports facts
 found, whether each report cited, links that weren't pages it was shown,
 and the pages, seconds, and tokens each question took
 (`TOSKAR_QUALITY_RESEARCH_REPORT`, `TOSKAR_QUALITY_RESEARCH_JSON`). A real
-model isn't held to a pass rate; the weekly real-model run includes it,
-to pick research's default model and page budget from measurements.
+model isn't held to a pass rate; the weekly runs include it, the
+served-model job and the self-hosted job's recommended models, to pick
+research's default model and page budget from measurements. The stub reads
+both page files; a daemon needs both in `TOSKAR_WEB_FIXTURES`, separated as
+PATH is (`web.json:research_web.json`), as the self-hosted job starts it.
 
 `doorstep.json` holds a front door's cases (#667): a profile with the
 public audience and the Front door template's topics, asked whether anyone

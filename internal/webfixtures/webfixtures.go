@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -35,8 +36,22 @@ type Fixtures struct {
 	Sites []Site `json:"sites"`
 }
 
-// Load reads and checks a fixtures file.
+// Load reads and checks a fixtures file, or several in a list separated as
+// PATH is (web.json and a set's own pages, such as research_web.json): a
+// search gets the first matching site across them, in order.
 func Load(path string) (*Fixtures, error) {
+	all := &Fixtures{}
+	for _, p := range filepath.SplitList(path) {
+		f, err := loadOne(p)
+		if err != nil {
+			return nil, err
+		}
+		all.Sites = append(all.Sites, f.Sites...)
+	}
+	return all, nil
+}
+
+func loadOne(path string) (*Fixtures, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

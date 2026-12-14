@@ -315,6 +315,9 @@ func (d realDriver) Run(t *testing.T, c Case) Result {
 		if c.Swarm != "" {
 			body["swarm"] = c.Swarm
 		}
+		if c.Effort != "" {
+			body["effort"] = c.Effort
+		}
 		d.sampled(body)
 		d.do(t, http.MethodPost, "/api/v1/chat", body, nil)
 	}

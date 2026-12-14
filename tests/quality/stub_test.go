@@ -17,6 +17,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/app"
 	"github.com/yeixio/toskar-core/internal/artifacts"
 	"github.com/yeixio/toskar-core/internal/events"
+	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/imagegen"
 	"github.com/yeixio/toskar-core/internal/mimir"
 	"github.com/yeixio/toskar-core/internal/models"
@@ -129,13 +130,17 @@ func (d stubDriver) Run(t *testing.T, c Case) Result {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = a.DB.Close() })
-	web, err := webfixtures.Load("web.json")
+	// The sets' pages: web.json, and the research set's own (#1583).
+	web, err := webfixtures.Load(webPages)
 	if err != nil {
 		t.Fatal(err)
 	}
 	webfixtures.Register(a.Tools, web)
 	webfixtures.RegisterMedia(a.Tools, a.Artifacts)
 	ctx := context.Background()
+	if c.Effort != "" {
+		ctx = huginn.WithEffort(ctx, huginn.ParseEffort(c.Effort))
+	}
 	if c.Swarm != "" {
 		// The stub is one model on one computer: two slots, so a swarm's
 		// agents run at once, as a model with two slots runs them.
