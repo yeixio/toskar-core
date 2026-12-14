@@ -147,8 +147,7 @@ func (s *chatSession) ensureCodeModel() error {
 		if !installed {
 			return s.ensureModel()
 		}
-		s.note("No model measured on coding tasks fits this computer, so this uses the model Toskar picks. Small models read, explain and fix small things well; for bigger changes, use a stronger connected computer.")
-		return nil
+		return s.offerStrongerComputer(list)
 	}
 	name := pick.DisplayName
 	if name == "" {
@@ -178,6 +177,83 @@ func (s *chatSession) ensureCodeModel() error {
 	case err := <-done:
 		if err == nil {
 			s.model = pick.ID
+		}
+		return err
+	case <-s.io.interrupts:
+		return &exitError{code: 130, msg: "Stopped waiting. The download goes on in Toskar: toskarctl models list shows when it's there."}
+	}
+}
+
+// strongerComputer is a model measured on coding tasks that runs well on one
+// of the paired computers: a good fit first, then the smallest. ok is false
+// when no paired computer runs one.
+func strongerComputer(list []contracts.Model, elsewhere []contracts.ModelsFitResponse) (model contracts.Model, computer contracts.ModelsFitResponse, ok bool) {
+	tagged := map[string]contracts.Model{}
+	for _, m := range list {
+		if slices.Contains(m.Tags, taskModelTag) && contracts.SupportRoleOf(m) == "" {
+			tagged[m.ID] = m
+		}
+	}
+	better := func(f contracts.ModelFit, m contracts.Model) bool {
+		if !ok {
+			return true
+		}
+		runsWell := func(l contracts.FitLabel) bool { return l == contracts.FitGood || l == contracts.FitExcellent }
+		if runsWell(f.Label) != runsWell(computer.Fits[0].Label) {
+			return runsWell(f.Label)
+		}
+		return m.SizeBytes < model.SizeBytes
+	}
+	for _, c := range elsewhere {
+		for _, f := range c.Fits {
+			m, tag := tagged[f.ModelID]
+			if !tag || f.Label == "" || f.Label == contracts.FitTooLarge || f.Label == contracts.FitUnsupported || !better(f, m) {
+				continue
+			}
+			model, ok = m, true
+			computer = c
+			computer.Fits = []contracts.ModelFit{f}
+		}
+	}
+	return model, computer, ok
+}
+
+// offerStrongerComputer is for a computer too small for any model measured
+// on coding tasks: when a paired computer runs one, it offers to install it
+// there, and the chat's turns run on that computer (#1591).
+func (s *chatSession) offerStrongerComputer(list []contracts.Model) error {
+	m, c, ok := strongerComputer(list, s.api.fitsElsewhere())
+	if !ok {
+		s.note("No model measured on coding tasks fits this computer, so this uses the model Toskar picks. Small models read, explain and fix small things well; for bigger changes, pair a stronger computer with Toskar.")
+		return nil
+	}
+	name, where := m.DisplayName, c.NodeName
+	if name == "" {
+		name = m.ID
+	}
+	if where == "" {
+		where = c.NodeID
+	}
+	command := "toskarctl models install " + m.ID + " --node " + c.NodeID
+	if !s.io.inTerminal {
+		s.note(fmt.Sprintf("No model measured on coding tasks fits this computer, but %s runs on %s: %s installs it there. Until then, this uses the model Toskar picks.", name, where, command))
+		return nil
+	}
+	fmt.Fprintf(s.io.out, "No model measured on coding tasks fits this computer, but %s (%s) runs %s on %s. Install it there and code with it? [y]es, [n]o: ", name, sizeText(m.SizeBytes), c.Fits[0].Label, where)
+	line, ok, interrupted := s.readLine()
+	if interrupted {
+		fmt.Fprintln(s.io.out)
+	}
+	if answer := strings.ToLower(strings.TrimSpace(line)); !ok || (answer != "y" && answer != "yes") {
+		s.note("Using the model Toskar picks. " + command + " installs the coding model there later.")
+		return nil
+	}
+	done := make(chan error, 1)
+	go func() { done <- s.api.installOn(m.ID, c.NodeID, s.io.out) }()
+	select {
+	case err := <-done:
+		if err == nil {
+			s.model = m.ID
 		}
 		return err
 	case <-s.io.interrupts:
