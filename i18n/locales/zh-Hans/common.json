@@ -162,5 +162,15 @@
     "available": "开始 Toskar Pro 的 14 天免费试用。14 天内一切开放；之后，已设置的内容继续可用，安装模型、创建自动化和添加人员需要一次性购买的 Unlock。",
     "startTrial": "开始免费试用",
     "unlockPrice": "Unlock：{{price}}，一次性购买。"
+  },
+  "folderPicker": {
+    "title": "选择文件夹",
+    "up": "上一级",
+    "home": "主文件夹",
+    "folders": "文件夹",
+    "empty": "这里没有文件夹。",
+    "more": "只显示前 500 个文件夹。",
+    "cancel": "取消",
+    "use": "使用此文件夹"
   }
 }

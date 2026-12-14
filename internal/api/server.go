@@ -530,6 +530,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/conversations/{id}", s.handleDeleteConversation).Methods(http.MethodDelete)
 	s.compactRoutes(api)
 	s.chatShareRoutes(api)
+	s.folderRoutes(api)
 	api.HandleFunc("/events", s.handleSSE).Methods(http.MethodGet, http.MethodOptions)
 	s.knowledgeRoutes(api)
 	s.meaningsRoutes(api)
