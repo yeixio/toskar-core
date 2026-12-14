@@ -359,6 +359,26 @@ jobs:
             -e TOSKAR_QUALITY_TASKS_REPORT=/src/.quality/tasks.md \
             golang:1.26-bookworm \
             go test ./tests/quality -run TestLongTasks -count=1 -v -timeout 60m
+      # Coding tasks (#1591): small real-repo coding work, scored by each
+      # repo's tests plus hidden ones the model never saw.
+      - name: Coding tasks
+        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        run: |
+          mkdir -p .quality
+          docker run --rm --network "$NAME" \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --memory 4g --memory-swap 4g --cpus 2 \
+            -v "$PWD:/src" -w /src \
+            -v toskar-quality-go:/go \
+            -v toskar-quality-projects:/projects \
+            -e TOSKAR_QUALITY_URL="http://$NAME:7331" \
+            -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
+            -e TOSKAR_QUALITY_INSTALL=recommended \
+            -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_PROJECTS=/projects \
+            -e TOSKAR_QUALITY_CODING_REPORT=/src/.quality/coding.md \
+            golang:1.26-bookworm \
+            go test ./tests/quality -run 'TestCodingTasks$' -count=1 -v -timeout 60m
       # The long tasks with Codex (#1116): the same tasks done by OpenAI's
       # Codex CLI against the same model through Toskar's raw endpoint, for
       # the report beside Toskar's own. It runs once QUALITY_CODEX_VERSION
@@ -585,7 +605,7 @@ jobs:
       - name: Report
         if: always()
         run: |
-          for f in .quality/report.md .quality/tasks.md .quality/codex.md .quality/topics.md .quality/files.md .quality/media.md .quality/reasoning.md .quality/research.md .quality/swarms.md .quality/triage.md; do
+          for f in .quality/report.md .quality/tasks.md .quality/coding.md .quality/codex.md .quality/topics.md .quality/files.md .quality/media.md .quality/reasoning.md .quality/research.md .quality/swarms.md .quality/triage.md; do
             if [ -f "$f" ]; then
               head -c 60000 "$f" >> "$GITHUB_STEP_SUMMARY"
             fi
@@ -597,6 +617,7 @@ jobs:
           path: |
             .quality/report.md
             .quality/tasks.md
+            .quality/coding.md
             .quality/codex.md
             .quality/topics.md
             .quality/files.md
