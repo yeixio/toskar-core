@@ -1,25 +1,17 @@
 package quality
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"log/slog"
 	"os"
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 
-	"github.com/yeixio/toskar-core/internal/app"
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/events"
-	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/webfixtures"
-	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
 // The research set (#1583): deep research questions whose facts are only on
@@ -166,105 +158,51 @@ func TestResearchCases(t *testing.T) {
 	}
 }
 
-// TestResearchQuality runs the set with research effort, in this process,
-// against the stub or the model at TOSKAR_QUALITY_MODEL_URL, reading only
-// research_web.json's pages. TOSKAR_QUALITY_RESEARCH_REPORT writes a Markdown
-// report and TOSKAR_QUALITY_RESEARCH_JSON the results.
-func TestResearchQuality(t *testing.T) {
-	if config.Env("QUALITY_DAEMON_URL") != "" {
-		t.Skip("runs in this process, with its own Toskar")
-	}
-	cases, web, pages := loadResearch(t)
-	model := config.Env("QUALITY_MODEL_URL")
-	t.Setenv("TOSKAR_STUB_INFERENCE", "1")
-	t.Setenv("TOSKAR_DISCOVERY_ENABLED", "false")
-	a, err := app.New(app.Options{DataDir: t.TempDir(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = a.DB.Close() })
-	webfixtures.Register(a.Tools, web)
-	ctx := context.Background()
-	profileID := setupProfile(t, ctx, a, Setup{})
+// webPages are the pages every in-process run reads: web.json, and the
+// research set's own, which the phone's copy of web.json leaves out.
+var webPages = "web.json" + string(os.PathListSeparator) + "research_web.json"
 
+// TestResearchQuality runs the set with research effort against the stub,
+// the model at TOSKAR_QUALITY_MODEL_URL, or a daemon at TOSKAR_QUALITY_URL
+// started with both page files in TOSKAR_WEB_FIXTURES, as the self-hosted
+// job starts it. TOSKAR_QUALITY_RESEARCH_REPORT writes a Markdown report and
+// TOSKAR_QUALITY_RESEARCH_JSON the results.
+func TestResearchQuality(t *testing.T) {
+	cases, _, pages := loadResearch(t)
+	d, build := qualityDriver(t)
 	var results []researchScore
-	for _, c := range cases {
-		res := researchScore{ID: c.ID, Kind: c.Kind, Facts: len(c.Facts), Error: "the case stopped before it could be checked; see its log"}
+	for _, rc := range cases {
+		c := Case{ID: rc.ID, What: rc.Kind, Message: rc.Message, Effort: "research", Stub: rc.Stub}
+		if stopped(t, d, c) {
+			break
+		}
+		res := researchScore{ID: rc.ID, Kind: rc.Kind, Facts: len(rc.Facts), Error: "the case stopped before it could be checked; see its log"}
 		ran := false
-		t.Run(c.ID, func(t *testing.T) {
+		t.Run(rc.ID, func(t *testing.T) {
 			ran = true
-			var mu sync.Mutex
-			script := append([]string(nil), c.Stub...)
-			a.StubReply = func(_ string, messages []pluginapi.ChatMessage) string {
-				mu.Lock()
-				defer mu.Unlock()
-				if model != "" {
-					reply, err := served(model, messages, sampling{})
-					if err != nil {
-						t.Errorf("model: %v", err)
-					}
-					return reply
-				}
-				if len(script) == 0 {
-					return c.Stub[len(c.Stub)-1]
-				}
-				next := script[0]
-				script = script[1:]
-				return next
-			}
-			conv, err := a.Conversations.Create(ctx, "research "+c.ID, profileID, "auto")
+			r := d.Run(t, c)
+			s, err := scoreResearch(rc, r.Answer, pages)
 			if err != nil {
 				t.Fatal(err)
 			}
-			opened := 0
-			subID, evs := a.Bus.Subscribe()
-			done := make(chan struct{})
-			go func() {
-				defer close(done)
-				for evt := range evs {
-					if id, _ := evt.Payload["tool_id"].(string); evt.Type == events.ToolStarted && id == "internet.open" {
-						mu.Lock()
-						opened++
-						mu.Unlock()
-					}
+			for _, e := range r.Events {
+				if id, _ := e.Payload["tool_id"].(string); e.Type == events.ToolStarted && id == "internet.open" {
+					s.Pages++
 				}
-			}()
-			turn := huginn.WithResearchSources(huginn.WithEffort(ctx, huginn.EffortResearch), huginn.ResearchWeb)
-			stream, err := a.RunChat(turn, profileID, conv.ID, c.Message, false, "auto", "")
-			if err != nil {
-				t.Fatal(err)
 			}
-			var report strings.Builder
-			for chunk := range stream {
-				if chunk.Error != "" {
-					t.Logf("turn failed: %s", chunk.Error)
+			if r.Run != nil {
+				s.LatencyMs = r.Run.LatencyMs
+				for _, m := range r.Run.Models {
+					s.Tokens += m.PromptTokens + m.CompletionTokens
 				}
-				report.WriteString(chunk.Content)
 			}
-			time.Sleep(50 * time.Millisecond) // let the last events arrive
-			a.Bus.Unsubscribe(subID)
-			<-done
-			s, err := scoreResearch(c, report.String(), pages)
-			if err != nil {
-				t.Fatal(err)
-			}
-			mu.Lock()
-			s.Pages = opened
-			mu.Unlock()
-			if msgs, err := a.Conversations.ListMessages(ctx, conv.ID); err == nil && len(msgs) > 0 {
-				if meta := msgs[len(msgs)-1].Meta; meta != nil && meta.RunID != "" {
-					if run, err := a.RunLog.Get(ctx, meta.RunID); err == nil {
-						s.LatencyMs = run.LatencyMs
-						for _, m := range run.Models {
-							s.Tokens += m.PromptTokens + m.CompletionTokens
-						}
-					}
-				}
+			if r.Failed != "" {
+				s.Error = r.Failed
 			}
 			res = s
 			if s.Found != s.Facts || !s.Cited || len(s.MadeUp) > 0 {
 				msg := fmt.Sprintf("found %d of %d facts (missing %v), cited %v, made-up links %v", s.Found, s.Facts, s.Missing, s.Cited, s.MadeUp)
-				if model == "" {
+				if d.Name() == "stub" {
 					t.Error(msg)
 				} else {
 					t.Log("SHORT: " + msg)
@@ -275,19 +213,13 @@ func TestResearchQuality(t *testing.T) {
 			results = append(results, res)
 		}
 	}
-	driver := "stub"
-	if model != "" {
-		driver = "served"
-	}
 	line := researchLine(results)
-	t.Logf("research with the %s model: %s", driver, line)
+	t.Logf("research with the %s model: %s", d.Name(), line)
 	if path := config.Env("QUALITY_RESEARCH_REPORT"); path != "" {
-		if err := os.WriteFile(path, []byte(researchReport(driver, line, results)), 0o644); err != nil {
-			t.Errorf("report: %v", err)
-		}
+		writeReport(t, d, build, path, researchReport(d.Name(), line, results))
 	}
 	if path := config.Env("QUALITY_RESEARCH_JSON"); path != "" {
-		out, _ := json.MarshalIndent(map[string]any{"driver": driver, "model": model, "cases": results}, "", "  ")
+		out, _ := json.MarshalIndent(map[string]any{"driver": d.Name(), "build": build, "cases": results}, "", "  ")
 		if err := os.WriteFile(path, append(out, '\n'), 0o644); err != nil {
 			t.Errorf("results: %v", err)
 		}

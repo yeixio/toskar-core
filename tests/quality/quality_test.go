@@ -64,6 +64,9 @@ type Case struct {
 	Expect   Expect `json:"expect"`
 	// Platforms the case runs on: "core", "phone", or both. Empty is core.
 	Platforms []string `json:"platforms"`
+	// Effort is the turn's effort, as POST /chat's effort is, such as
+	// research for the research set (#1583). Empty is auto.
+	Effort string `json:"effort,omitempty"`
 	// Swarm asks for a swarm on the turn: split or race (#1135), as POST
 	// /chat's swarm does. Empty is no swarm.
 	Swarm string `json:"swarm,omitempty"`

@@ -308,7 +308,8 @@ jobs:
             -v toskar-quality-runtimes:/data/runtimes \
             -v toskar-quality-projects:/projects \
             -v "$PWD/tests/quality/web.json:/fixtures/web.json:ro" \
-            -e TOSKAR_WEB_FIXTURES=/fixtures/web.json \
+            -v "$PWD/tests/quality/research_web.json:/fixtures/research_web.json:ro" \
+            -e TOSKAR_WEB_FIXTURES=/fixtures/web.json:/fixtures/research_web.json \
             -e TOSKAR_API_KEY="$key" \
             -e TOSKAR_DISCOVERY_ENABLED=false \
             -e TOSKAR_DOWNLOAD_MIRROR \
@@ -489,6 +490,27 @@ jobs:
             -e TOSKAR_QUALITY_REASONING_JSON=/src/.quality/reasoning.json \
             golang:1.26-bookworm \
             go test ./tests/quality -run 'TestReasoning' -count=1 -v -timeout 240m
+      # Research (#1583): deep research questions whose facts are only on
+      # research_web.json's pages: facts found, citations, made-up links,
+      # pages, time, and tokens. Measured, not gated: what research's
+      # default model and page budget are picked from.
+      - name: Research
+        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        run: |
+          mkdir -p .quality
+          docker run --rm --network "$NAME" \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --memory 4g --memory-swap 4g --cpus 2 \
+            -v "$PWD:/src" -w /src \
+            -v toskar-quality-go:/go \
+            -e TOSKAR_QUALITY_URL="http://$NAME:7331" \
+            -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
+            -e TOSKAR_QUALITY_INSTALL=recommended \
+            -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_RESEARCH_REPORT=/src/.quality/research.md \
+            -e TOSKAR_QUALITY_RESEARCH_JSON=/src/.quality/research.json \
+            golang:1.26-bookworm \
+            go test ./tests/quality -run 'TestResearchQuality' -count=1 -v -timeout 120m
       # Swarms (#1135): multi-part questions and tasks in a folder, by one
       # agent and by a swarm on the same models, counting what's done, the
       # time, and the tokens. Measured, not gated: the comparison that
@@ -563,7 +585,7 @@ jobs:
       - name: Report
         if: always()
         run: |
-          for f in .quality/report.md .quality/tasks.md .quality/codex.md .quality/topics.md .quality/files.md .quality/media.md .quality/reasoning.md .quality/swarms.md .quality/triage.md; do
+          for f in .quality/report.md .quality/tasks.md .quality/codex.md .quality/topics.md .quality/files.md .quality/media.md .quality/reasoning.md .quality/research.md .quality/swarms.md .quality/triage.md; do
             if [ -f "$f" ]; then
               head -c 60000 "$f" >> "$GITHUB_STEP_SUMMARY"
             fi
@@ -581,6 +603,8 @@ jobs:
             .quality/media.md
             .quality/reasoning.md
             .quality/reasoning.json
+            .quality/research.md
+            .quality/research.json
             .quality/swarms.md
             .quality/swarms.json
             .quality/performance.json
