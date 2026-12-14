@@ -64,7 +64,8 @@
     "openModels": "Open Models",
     "chooseRunOn": "Choose <strong>Run on</strong> before sending (Settings → Run chats on).",
     "external": " · external",
-    "researchSources": "Look in"
+    "researchSources": "Look in",
+    "planFirst": "Show the plan first"
   },
   "effort": {
     "auto": {
@@ -989,5 +990,13 @@
     "both": "Web and knowledge",
     "web": "Web",
     "knowledge": "Your knowledge"
+  },
+  "researchPlan": {
+    "title": "Research plan",
+    "hint": "Change, add, or remove questions, then start the research.",
+    "question": "Question {{number}}",
+    "remove": "Remove question {{number}}",
+    "add": "Add a question",
+    "start": "Start research"
   }
 }

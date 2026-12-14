@@ -64,7 +64,8 @@
     "openModels": "Abrir Modelos",
     "chooseRunOn": "Elige <strong>Ejecutar en</strong> antes de enviar (Configuración → Ejecutar los chats en).",
     "external": " · externo",
-    "researchSources": "Buscar en"
+    "researchSources": "Buscar en",
+    "planFirst": "Mostrar el plan primero"
   },
   "effort": {
     "auto": {
@@ -1037,5 +1038,13 @@
     "both": "Web y conocimiento",
     "web": "Web",
     "knowledge": "Tu conocimiento"
+  },
+  "researchPlan": {
+    "title": "Plan de investigación",
+    "hint": "Cambia, añade o quita preguntas y luego empieza la investigación.",
+    "question": "Pregunta {{number}}",
+    "remove": "Quitar la pregunta {{number}}",
+    "add": "Añadir una pregunta",
+    "start": "Empezar la investigación"
   }
 }

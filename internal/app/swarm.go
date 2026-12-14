@@ -440,6 +440,7 @@ func agentContext(ctx, turn context.Context, ref swarm.AgentRef, folder string, 
 	out = runlog.WithOrigin(out, runlog.Origin{Remote: origin.Remote})
 	out = huginn.WithEffort(out, huginn.EffortFrom(turn))
 	out = huginn.WithResearchSources(out, huginn.ResearchSourcesFrom(turn))
+	out = huginn.WithResearchPlan(out, huginn.ResearchPlanFrom(turn))
 	out = locale.WithTimeZone(out, locale.TimeZone(turn).String())
 	if o := pluginapi.AnswerOptionsFrom(turn); o != (pluginapi.GenerateOptions{}) {
 		out = pluginapi.WithAnswerOptions(out, o)

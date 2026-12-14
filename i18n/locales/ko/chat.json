@@ -64,7 +64,8 @@
     "openModels": "모델 열기",
     "chooseRunOn": "보내기 전에 <strong>실행 위치</strong>를 선택하세요(설정 → 채팅 실행 위치).",
     "external": " · 외부",
-    "researchSources": "찾을 곳"
+    "researchSources": "찾을 곳",
+    "planFirst": "계획 먼저 보기"
   },
   "effort": {
     "auto": {
@@ -942,5 +943,13 @@
     "both": "웹과 지식",
     "web": "웹",
     "knowledge": "내 지식"
+  },
+  "researchPlan": {
+    "title": "조사 계획",
+    "hint": "질문을 바꾸거나 추가하거나 지운 다음 조사를 시작하세요.",
+    "question": "질문 {{number}}",
+    "remove": "질문 {{number}} 지우기",
+    "add": "질문 추가",
+    "start": "조사 시작"
   }
 }

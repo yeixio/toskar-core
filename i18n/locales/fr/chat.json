@@ -64,7 +64,8 @@
     "openModels": "Ouvrir Modèles",
     "chooseRunOn": "Choisissez <strong>Exécuter sur</strong> avant d'envoyer (Paramètres → Exécuter les discussions sur).",
     "external": " · externe",
-    "researchSources": "Chercher dans"
+    "researchSources": "Chercher dans",
+    "planFirst": "Montrer le plan d'abord"
   },
   "effort": {
     "auto": {
@@ -1037,5 +1038,13 @@
     "both": "Web et connaissances",
     "web": "Web",
     "knowledge": "Vos connaissances"
+  },
+  "researchPlan": {
+    "title": "Plan de recherche",
+    "hint": "Modifiez, ajoutez ou supprimez des questions, puis lancez la recherche.",
+    "question": "Question {{number}}",
+    "remove": "Supprimer la question {{number}}",
+    "add": "Ajouter une question",
+    "start": "Lancer la recherche"
   }
 }

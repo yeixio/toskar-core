@@ -64,7 +64,8 @@
     "openModels": "モデルを開く",
     "chooseRunOn": "送信する前に<strong>実行場所</strong>を選んでください（設定 → チャットの実行場所）。",
     "external": "・外部",
-    "researchSources": "調べる場所"
+    "researchSources": "調べる場所",
+    "planFirst": "先にプランを表示"
   },
   "effort": {
     "auto": {
@@ -942,5 +943,13 @@
     "both": "Web とナレッジ",
     "web": "Web",
     "knowledge": "あなたのナレッジ"
+  },
+  "researchPlan": {
+    "title": "調査プラン",
+    "hint": "質問を変更・追加・削除してから、調査を始めてください。",
+    "question": "質問 {{number}}",
+    "remove": "質問 {{number}} を削除",
+    "add": "質問を追加",
+    "start": "調査を始める"
   }
 }
