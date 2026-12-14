@@ -3076,6 +3076,8 @@ export interface MCPServer {
   enabled: boolean
   allow_sampling: boolean
   always_offer: boolean
+  /** The paired computers offer its tools; their calls run here (#1593). */
+  share_paired: boolean
   keywords: string[]
   status: 'ready' | 'sign_in' | 'error' | 'off'
   running: boolean
@@ -3179,6 +3181,7 @@ export interface MCPUpdate {
   enabled?: boolean
   allow_sampling?: boolean
   always_offer?: boolean
+  share_paired?: boolean
   keywords?: string[]
   /** Tool name to allow, ask, or default. */
   policies?: Record<string, string>

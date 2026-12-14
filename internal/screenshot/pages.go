@@ -160,6 +160,7 @@ const screenshotMCPServers = `[
     "enabled": true,
     "allow_sampling": false,
     "always_offer": false,
+    "share_paired": false,
     "keywords": ["notion", "notes", "wiki"],
     "status": "ready",
     "running": true,

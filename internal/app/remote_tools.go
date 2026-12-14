@@ -2,11 +2,14 @@ package app
 
 import (
 	"context"
+	"time"
 
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/egress"
+	"github.com/yeixio/toskar-core/internal/mcp"
 	"github.com/yeixio/toskar-core/internal/remotetools"
 	"github.com/yeixio/toskar-core/internal/share"
+	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -66,4 +69,40 @@ func (a *App) toolProviders(ctx context.Context) []remotetools.NodeProviders {
 		return []remotetools.NodeProviders{}
 	}
 	return a.toolNet.Status(ctx, a.portable)
+}
+
+// peerSourcesEvery is how often the paired computers are asked which tool
+// sources they share.
+const peerSourcesEvery = time.Minute
+
+// newPeerSources offers here the tool sources paired computers share.
+func (a *App) newPeerSources() *remotetools.PeerSources {
+	return &remotetools.PeerSources{Peers: a.toolPeers, Registry: a.Tools, Connected: tools.SetConnected,
+		Sent: func(ctx context.Context, p remotetools.Peer, tool string) {
+			if a.Egress != nil {
+				a.Egress.Add(ctx, egress.PairedComputer, p.Name, "arguments for "+tool)
+			}
+		}}
+}
+
+// sharedSources serves the tool sources an Admin shares from this
+// computer to the paired computers.
+type sharedSources struct{ m *mcp.Manager }
+
+func (s sharedSources) SharedSources() []remotetools.SharedSource {
+	if s.m == nil {
+		return nil
+	}
+	var out []remotetools.SharedSource
+	for _, src := range s.m.Shared() {
+		out = append(out, remotetools.SharedSource{ID: src.ID, Name: src.Name, Tools: src.Tools})
+	}
+	return out
+}
+
+func (s sharedSources) CallShared(ctx context.Context, id string, args map[string]any) (map[string]any, error) {
+	if s.m == nil {
+		return nil, mcp.ErrUnknown
+	}
+	return s.m.CallShared(ctx, id, args)
 }

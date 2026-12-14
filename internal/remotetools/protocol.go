@@ -34,9 +34,10 @@ type errorResponse struct {
 }
 
 // Handler serves this computer's portable tools to paired computers, at
-// /tools/providers and /tools/run. The internal server authenticates the
-// peer before it gets here.
-func Handler(local []Portable, enter Enter) http.Handler {
+// /tools/providers and /tools/run, and the tool sources it shares, at
+// /tools/shared and /tools/shared/run (shared may be nil). The internal
+// server authenticates the peer before it gets here.
+func Handler(local []Portable, enter Enter, shared Sharer) http.Handler {
 	byID := map[string]Portable{}
 	for _, p := range local {
 		byID[p.ID()] = p
@@ -79,6 +80,7 @@ func Handler(local []Portable, enter Enter) http.Handler {
 		}
 		writeJSON(w, http.StatusOK, out)
 	})
+	serveShared(mux, shared, enter)
 	return mux
 }
 

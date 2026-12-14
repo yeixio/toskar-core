@@ -174,6 +174,8 @@
     "whenUsed": "When the AI uses it",
     "alwaysOffer": "Offer it in every chat",
     "alwaysOfferHelp": "Normally it is offered when a message mentions it or its subject. Turn on for tools you want always at hand.",
+    "sharePaired": "Share with paired computers",
+    "sharePairedHelp": "Your other paired computers can use these tools too. The calls run on this computer, which keeps any keys; the computer that asked keeps the approvals.",
     "sampling": "Let it ask your AI for help",
     "samplingHelp": "Some servers ask the AI to summarize or write as part of a tool. It uses a model on your computers.",
     "keywords": "Words that mean a message is about it",

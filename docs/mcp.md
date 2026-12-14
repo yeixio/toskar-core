@@ -49,6 +49,7 @@ Tool source tools join the catalog as `<source>.<tool>`, such as `linear.list_is
 - **Results.** The model sees the text, small structured data, and links. Images and audio are left out with a note, and long text is cut at 24,000 characters.
 - **Resources.** A server that offers resources gets two more read tools, `<source>.list_resources` and `<source>.read_resource`.
 - **Prompts.** A server's ready-made prompts are listed on its card. **Start a chat with it** fills one in and opens a chat with it ready to send.
+- **Paired computers.** **Share with paired computers** (Admins) offers a source's tools on your other paired computers, named "(on <computer>)", with `source` `peer:<computer>:<source>`. They ask each paired computer every minute what it shares, and take the tools away when it stops sharing or goes offline. A call runs on the computer that has the source, so a program or key on one computer serves them all. The computer that asked keeps the approval, the audit, and What left this computer. A tool turned off on the sharing computer isn't shared, and a tool the asking computer has of its own keeps its own.
 - **Roots.** A server on this computer is told its roots: the folders it was given. The Folders server keeps to them.
 - **Asking the AI.** A server may ask the AI to write something as part of a tool (MCP sampling). This is off until you turn on **Let it ask your AI for help**. It then uses the model Auto picks.
 
@@ -195,7 +196,7 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | --- | --- | --- |
 | GET | `/api/v1/mcp/servers` | Tool sources, with status, tools, and masked values |
 | POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, or `{"import": {"app", "name"}}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` |
-| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
+| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
 | POST | `/api/v1/mcp/servers/{id}/check` | Connect again and list the tools |
 | POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`), or forget it |
 | GET | `/api/v1/mcp/servers/{id}/logs` | Recent log lines |

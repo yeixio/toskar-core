@@ -175,6 +175,8 @@
     "whenUsed": "Quando a IA a usa",
     "alwaysOffer": "Oferecer em todos os chats",
     "alwaysOfferHelp": "Normalmente ela é oferecida quando uma mensagem a menciona ou fala do assunto dela. Ative para ferramentas que você quer sempre à mão.",
+    "sharePaired": "Compartilhar com computadores pareados",
+    "sharePairedHelp": "Seus outros computadores pareados também podem usar estas ferramentas. As chamadas rodam neste computador, que guarda as chaves; o computador que pediu cuida das aprovações.",
     "sampling": "Permitir que peça ajuda à sua IA",
     "samplingHelp": "Alguns servidores pedem à IA que resuma ou escreva algo como parte de uma ferramenta. Isso usa um modelo nos seus computadores.",
     "keywords": "Palavras que indicam que uma mensagem é sobre ela",

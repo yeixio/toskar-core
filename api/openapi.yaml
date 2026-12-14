@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.157"
+  version: "1.158"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2346,7 +2346,7 @@ paths:
         "404":
           description: Unknown tool source
     patch:
-      summary: Change enabled, allow_sampling, always_offer, keywords, or per-tool policies (allow, ask, default)
+      summary: Change enabled, allow_sampling, always_offer, share_paired, keywords, or per-tool policies (allow, ask, default)
       operationId: updateMCPServer
       tags: [Tools]
       parameters:
@@ -12953,7 +12953,7 @@ components:
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
-      required: [added_at, allow_sampling, always_offer, enabled, env, has_prompts, has_resources, headers, id, keywords, name, running, status, tools, where]
+      required: [added_at, allow_sampling, always_offer, enabled, env, has_prompts, has_resources, headers, id, keywords, name, running, share_paired, status, tools, where]
       properties:
         id: {type: string}
         name: {type: string}
@@ -12988,6 +12988,9 @@ components:
         enabled: {type: boolean}
         allow_sampling: {type: boolean}
         always_offer: {type: boolean}
+        share_paired:
+          type: boolean
+          description: The paired computers offer this source's tools, and their calls run on this computer (#1593).
         keywords:
           type: array
           items: {type: string}
