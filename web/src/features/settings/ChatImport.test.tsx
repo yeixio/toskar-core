@@ -13,6 +13,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
       getChatImports: vi.fn().mockResolvedValue({ imported: 0 }),
       previewChatImport: vi.fn(),
       importChats: vi.fn(),
+      listProjects: vi.fn().mockResolvedValue([]),
       getImportSuggestions: vi.fn().mockResolvedValue({ state: 'idle', suggestions: [] }),
     },
   }
@@ -43,5 +44,19 @@ describe('importing an export with projects (#1578)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Import 1 chat' }))
     await waitFor(() => expect(api.importChats).toHaveBeenCalledWith(file, [0], undefined, true))
     expect(await screen.findByText(/Made 1 project\./)).toBeInTheDocument()
+  })
+
+  it('puts the chats in a project already in Toskar', async () => {
+    vi.mocked(api.listProjects).mockResolvedValue([{ id: 'p1', name: 'Garden' }] as Awaited<ReturnType<typeof api.listProjects>>)
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ChatImport />
+      </QueryClientProvider>,
+    )
+    const file = new File(['[]'], 'export.zip')
+    fireEvent.change(screen.getByLabelText('Choose an export file'), { target: { files: [file] } })
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Put them in a project' }), { target: { value: 'p1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Import 1 chat' }))
+    await waitFor(() => expect(api.importChats).toHaveBeenCalledWith(file, [0], 'p1', true))
   })
 })

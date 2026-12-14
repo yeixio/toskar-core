@@ -262,7 +262,9 @@
       },
       "projectsFound": "このエクスポートのプロジェクト: {{names}}。",
       "makeProjects": "Toskar のプロジェクトとしても作る",
-      "madeProjects_other": "{{count}} 件のプロジェクトを作りました。"
+      "madeProjects_other": "{{count}} 件のプロジェクトを作りました。",
+      "intoProject": "プロジェクトに入れる",
+      "noProject": "プロジェクトなし"
     },
     "exportAll": {
       "title": "すべてのチャットを書き出す",

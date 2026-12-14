@@ -262,7 +262,9 @@
       },
       "projectsFound": "此导出中的项目：{{names}}。",
       "makeProjects": "也在 Toskar 中创建为项目",
-      "madeProjects_other": "已创建 {{count}} 个项目。"
+      "madeProjects_other": "已创建 {{count}} 个项目。",
+      "intoProject": "放入项目",
+      "noProject": "不放入项目"
     },
     "exportAll": {
       "title": "导出所有聊天",

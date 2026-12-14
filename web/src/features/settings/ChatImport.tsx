@@ -26,8 +26,14 @@ export function ChatImport() {
   const [preview, setPreview] = useState<ChatImportPreview | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [withProjects, setWithProjects] = useState(true);
+  const [projectId, setProjectId] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const projects = useQuery({
+    queryKey: ["projects"],
+    queryFn: () => api.listProjects(),
+    retry: false,
+  });
   const counts = useQuery({
     queryKey: ["chat-imports"],
     queryFn: () => api.getChatImports(),
@@ -46,7 +52,7 @@ export function ChatImport() {
       api.importChats(
         file as File,
         [...picked],
-        undefined,
+        projectId || undefined,
         withProjects && (preview?.projects?.length ?? 0) > 0,
       ),
     onSuccess: (r) => {
@@ -185,6 +191,23 @@ export function ChatImport() {
                     {t("history.import.makeProjects")}
                   </label>
                 </div>
+              ) : null}
+              {(projects.data?.length ?? 0) > 0 ? (
+                <label className="block text-sm text-ink">
+                  {t("history.import.intoProject")}
+                  <select
+                    className="field mt-1 w-full"
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                  >
+                    <option value="">{t("history.import.noProject")}</option>
+                    {projects.data?.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               ) : null}
               <button
                 type="button"
