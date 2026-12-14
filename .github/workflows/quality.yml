@@ -125,8 +125,12 @@ jobs:
           TOSKAR_QUALITY_REPORT: ${{ runner.temp }}/quality-report.md
           TOSKAR_QUALITY_REPEATS: ${{ inputs.repeats || '3' }}
           TOSKAR_QUALITY_SAVE: ${{ runner.temp }}/quality-runs.jsonl
-          TOSKAR_QUALITY_RUN: TestQualitySet|TestPromptCache|TestTaskSafety
+          TOSKAR_QUALITY_RUN: TestQualitySet|TestPromptCache|TestTaskSafety|TestResearchQuality
           TOSKAR_QUALITY_CACHE_REPORT: ${{ runner.temp }}/cache-report.md
+          # Deep research's set (#1583): facts found, citations, made-up
+          # links, pages, seconds, and tokens, measured, not gated.
+          TOSKAR_QUALITY_RESEARCH_REPORT: ${{ runner.temp }}/research-report.md
+          TOSKAR_QUALITY_RESEARCH_JSON: ${{ runner.temp }}/research-results.json
         run: scripts/quality-model.sh run
       # Gemma 3's sliding window (1,024 tokens) is where a llama.cpp update
       # is likeliest to stop reusing the cache (#838).
@@ -148,7 +152,7 @@ jobs:
       - name: Report
         if: always()
         run: |
-          for f in quality-report.md cache-report.md cache-report-gemma.md; do
+          for f in quality-report.md research-report.md cache-report.md cache-report-gemma.md; do
             if [ -f "$RUNNER_TEMP/$f" ]; then
               head -c 60000 "$RUNNER_TEMP/$f" >> "$GITHUB_STEP_SUMMARY"
             fi
@@ -161,6 +165,8 @@ jobs:
           path: |
             ${{ runner.temp }}/quality-report.md
             ${{ runner.temp }}/quality-runs.jsonl
+            ${{ runner.temp }}/research-report.md
+            ${{ runner.temp }}/research-results.json
             ${{ runner.temp }}/cache-report.md
             ${{ runner.temp }}/cache-report-gemma.md
           if-no-files-found: ignore
