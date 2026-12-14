@@ -91,12 +91,13 @@ Models that finish the long tasks are tagged `tasks` in the catalog. They are th
 
 | Model | Research facts | Reports cited | Long tasks done |
 |---|---|---|---|
+| Qwen 4 35B-A3B (run 49283661168) | 9 of 9 | 2 of 2 | 2 of 3 |
 | Qwen 2.5 32B | 9 of 9 | 2 of 2 | 2 of 3 |
 | Qwen 2.5 14B | 8 of 9 | 1 of 2 | 2 of 3 |
 | Qwen 3.5 9B | 9 of 9 | 2 of 2 | 1 of 3 |
 | Gemma 2 9B | 4 of 9 | 0 of 2 | 0 of 3 |
 
-That gave Qwen 2.5 14B and 32B the `tasks` tag. There are only three long tasks, so one run can move a model by a whole task. Update the tags when a later run disagrees.
+That gave Qwen 4 35B-A3B and Qwen 2.5 14B and 32B the `tasks` tag. There are only three long tasks, so one run can move a model by a whole task. Update the tags when a later run disagrees.
 
 ## What we know is weak
 
