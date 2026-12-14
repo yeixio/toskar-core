@@ -63,7 +63,8 @@
     "noModelDownload": "Aucun modèle installé pour l'instant : l'envoi lancera le téléchargement automatiquement.",
     "openModels": "Ouvrir Modèles",
     "chooseRunOn": "Choisissez <strong>Exécuter sur</strong> avant d'envoyer (Paramètres → Exécuter les discussions sur).",
-    "external": " · externe"
+    "external": " · externe",
+    "researchSources": "Chercher dans"
   },
   "effort": {
     "auto": {
@@ -1031,5 +1032,10 @@
     "gone": "Ce chat n'est plus partagé.",
     "failed": "Le chat n'a pas pu être chargé.",
     "readOnly": "Partagé depuis Toskar. Lecture seule."
+  },
+  "researchSources": {
+    "both": "Web et connaissances",
+    "web": "Web",
+    "knowledge": "Vos connaissances"
   }
 }

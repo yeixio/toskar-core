@@ -63,7 +63,8 @@
     "noModelDownload": "No model installed yet — sending will download automatically.",
     "openModels": "Open Models",
     "chooseRunOn": "Choose <strong>Run on</strong> before sending (Settings → Run chats on).",
-    "external": " · external"
+    "external": " · external",
+    "researchSources": "Look in"
   },
   "effort": {
     "auto": {
@@ -983,5 +984,10 @@
     "gone": "This chat isn't shared any more.",
     "failed": "The chat couldn't be loaded.",
     "readOnly": "Shared from Toskar. Read only."
+  },
+  "researchSources": {
+    "both": "Web and knowledge",
+    "web": "Web",
+    "knowledge": "Your knowledge"
   }
 }

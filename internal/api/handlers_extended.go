@@ -410,6 +410,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		Attachments []string `json:"attachments"`
 		// Effort is auto, fast, balanced, or thorough (spec §15).
 		Effort string `json:"effort"`
+		// ResearchSources is where research effort looks: web, knowledge,
+		// or both when left out (#1583, contract 1.156).
+		ResearchSources string `json:"research_sources"`
 		// Thinking "off" asks a reasoning model to answer without thinking
 		// first (#840), as reasoning_effort "none" does on the API; "on"
 		// asks one that answers first by default to think (#593); empty
@@ -464,6 +467,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := huginn.WithEffort(artifacts.WithAttachments(r.Context(), body.Attachments), huginn.ParseEffort(body.Effort))
+	ctx = huginn.WithResearchSources(ctx, huginn.ParseResearchSources(body.ResearchSources))
 	// A portal's guest chats with the portal's profile, tools, memory, and
 	// language, whatever the request asks for (#205).
 	if _, _, refused := s.portalOf(r); refused {

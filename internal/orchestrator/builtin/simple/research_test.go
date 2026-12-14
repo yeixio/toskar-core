@@ -42,3 +42,21 @@ func TestResearchBudget(t *testing.T) {
 		t.Fatal("research effort not parsed")
 	}
 }
+
+// Where research looks is the person's choice (#1583): knowledge only says
+// so, and the web only leaves the connected knowledge out.
+func TestResearchSources(t *testing.T) {
+	if huginn.ParseResearchSources("web") != huginn.ResearchWeb || huginn.ParseResearchSources("knowledge") != huginn.ResearchKnowledge || huginn.ParseResearchSources("both") != huginn.ResearchBoth {
+		t.Fatal("research sources not parsed")
+	}
+	if got := researchInstructions(huginn.ResearchKnowledge, true); !strings.Contains(got, "only their own files and knowledge") {
+		t.Errorf("knowledge only: %q", got)
+	}
+	if got := researchInstructions(huginn.ResearchBoth, false); !strings.Contains(got, "Web search is off") {
+		t.Errorf("no web on the profile: %q", got)
+	}
+	if got := researchInstructions(huginn.ResearchWeb, true); got != researchGuidance {
+		t.Errorf("web: %q", got)
+	}
+
+}

@@ -439,6 +439,7 @@ func agentContext(ctx, turn context.Context, ref swarm.AgentRef, folder string, 
 	// An agent of a question has no folder, wherever it was asked from.
 	out = runlog.WithOrigin(out, runlog.Origin{Remote: origin.Remote})
 	out = huginn.WithEffort(out, huginn.EffortFrom(turn))
+	out = huginn.WithResearchSources(out, huginn.ResearchSourcesFrom(turn))
 	out = locale.WithTimeZone(out, locale.TimeZone(turn).String())
 	if o := pluginapi.AnswerOptionsFrom(turn); o != (pluginapi.GenerateOptions{}) {
 		out = pluginapi.WithAnswerOptions(out, o)

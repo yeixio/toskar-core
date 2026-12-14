@@ -63,7 +63,8 @@
     "noModelDownload": "尚未安裝模型。傳送時會自動下載。",
     "openModels": "打開模型",
     "chooseRunOn": "傳送前請先選擇<strong>執行位置</strong>（設定 → 聊天執行位置）。",
-    "external": " · 外部"
+    "external": " · 外部",
+    "researchSources": "查找範圍"
   },
   "effort": {
     "auto": {
@@ -936,5 +937,10 @@
     "gone": "這個聊天已不再分享。",
     "failed": "無法載入這個聊天。",
     "readOnly": "來自 Toskar 的分享。唯讀。"
+  },
+  "researchSources": {
+    "both": "網路和知識",
+    "web": "網路",
+    "knowledge": "你的知識"
   }
 }

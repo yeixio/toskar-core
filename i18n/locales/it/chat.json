@@ -63,7 +63,8 @@
     "noModelDownload": "Ancora nessun modello installato: all'invio ne verrà scaricato uno automaticamente.",
     "openModels": "Apri Modelli",
     "chooseRunOn": "Scegli <strong>Esegui su</strong> prima di inviare (Impostazioni → Esegui le chat su).",
-    "external": " · esterno"
+    "external": " · esterno",
+    "researchSources": "Cerca in"
   },
   "effort": {
     "auto": {
@@ -1031,5 +1032,10 @@
     "gone": "Questa chat non è più condivisa.",
     "failed": "Non è stato possibile caricare la chat.",
     "readOnly": "Condivisa da Toskar. Sola lettura."
+  },
+  "researchSources": {
+    "both": "Web e conoscenze",
+    "web": "Web",
+    "knowledge": "Le tue conoscenze"
   }
 }
