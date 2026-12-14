@@ -32,6 +32,60 @@ type Client struct {
 	Cache *cache.Cache[[]contracts.BrowseModel]
 	// StoreCache keeps the store's listings.
 	StoreCache *cache.Cache[[]contracts.StoreModel]
+
+	// Token, when set, is sent as a bearer token: Hugging Face gives a
+	// signed-in caller a much higher rate limit than an anonymous one.
+	Token string
+	// Retries is how many more times a request is tried when Hugging Face
+	// turns it away as too many (429) or busy (503). The app leaves it at 0,
+	// since a person is waiting; the daily store build waits it out.
+	Retries int
+}
+
+// maxRetryWait caps one wait between tries, whatever Retry-After asks.
+var maxRetryWait = 2 * time.Minute
+
+// get asks the Hub for u, trying again after the wait Hugging Face asks for
+// when it is rate limited or busy.
+func (c *Client) get(ctx context.Context, u string) (*http.Response, error) {
+	for try := 0; ; try++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("User-Agent", "Toskar/0.1")
+		if c.Token != "" {
+			req.Header.Set("Authorization", "Bearer "+c.Token)
+		}
+		resp, err := c.HTTP.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		limited := resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable
+		if !limited || try >= c.Retries {
+			return resp, nil
+		}
+		wait := retryWait(resp.Header.Get("Retry-After"), try)
+		resp.Body.Close()
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(wait):
+		}
+	}
+}
+
+// retryWait is how long to wait before try+1: what Retry-After says (seconds
+// or a date), or else 5 s doubling, never past maxRetryWait.
+func retryWait(after string, try int) time.Duration {
+	wait := 5 * time.Second << try
+	if secs, err := strconv.Atoi(strings.TrimSpace(after)); err == nil && secs >= 0 {
+		wait = time.Duration(secs) * time.Second
+	} else if at, err := http.ParseTime(after); err == nil {
+		wait = time.Until(at)
+	}
+	return max(0, min(wait, maxRetryWait))
 }
 
 // CachePolicy is the Hub search cache's policy.
@@ -77,14 +131,7 @@ func (c *Client) Search(ctx context.Context, query string, limit int) ([]contrac
 	vals.Set("full", "true")
 	u.RawQuery = vals.Encode()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Toskar/0.1")
-
-	resp, err := c.HTTP.Do(req)
+	resp, err := c.get(ctx, u.String())
 	if err != nil {
 		return nil, err
 	}

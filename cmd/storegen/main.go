@@ -35,6 +35,10 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
 	hf := hfclient.New()
+	// The build runs unattended, so it waits out Hugging Face's rate limit
+	// rather than skip a day, and signs in when the workflow gives it a token.
+	hf.Retries = 5
+	hf.Token = os.Getenv("HF_TOKEN")
 	store := hfclient.DailyStore{Version: 1, GeneratedAt: time.Now().UTC().Truncate(time.Second)}
 	var err error
 	listing := func(into *[]contracts.StoreModel, sort, search string) {

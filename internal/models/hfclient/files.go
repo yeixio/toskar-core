@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"net/url"
 	"path"
 	"strings"
@@ -109,13 +108,7 @@ type treeEntry struct {
 // tree lists a repository's files at rev.
 func (c *Client) tree(ctx context.Context, repo, rev string) ([]File, error) {
 	u := fmt.Sprintf("%s/models/%s/tree/%s?recursive=true", c.BaseURL, repo, url.PathEscape(rev))
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Toskar/0.1")
-	resp, err := c.HTTP.Do(req)
+	resp, err := c.get(ctx, u)
 	if err != nil {
 		return nil, err
 	}
