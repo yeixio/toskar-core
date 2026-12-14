@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {
+      "id": "battery-compare",
+      "kind": "compare",
+      "message": "Research how the Lumen-7 home battery compares with the Halcyon Cell for storing solar power at home.",
+      "facts": [
+        {"name": "Lumen-7 capacity", "match": "13[.,]4\\s*kWh"},
+        {"name": "Halcyon capacity", "match": "9[.,]8\\s*kWh"},
+        {"name": "Lumen-7 warranty", "match": "12[- ]year|twelve[- ]year|12 years"},
+        {"name": "Halcyon price", "match": "5[,.]?900"},
+        {"name": "Halcyon recall", "match": "recall"}
+      ],
+      "stub": [
+        "{\"parts\": [\"What capacity, warranty, and price does the Lumen-7 home battery have?\", \"What capacity, warranty, price, and safety record does the Halcyon Cell have?\"], \"parallel\": true}",
+        "Lumen-7: 13.4 kWh, 12-year warranty, $8,200 installed. [https://lumenpower.example/lumen-7]",
+        "Halcyon Cell: 9.8 kWh, 10-year warranty, $5,900; 2025 recall of early units. [https://halcyon.example/cell] [https://homeenergy-review.example/halcyon-recall]",
+        "## Summary\n\nThe Lumen-7 stores more (13.4 kWh against 9.8 kWh) and has the longer warranty (12 years) [1]; the Halcyon Cell is cheaper at $5,900 [2], but early units had a 2025 recall [3].\n\n## Sources\n\n1. https://lumenpower.example/lumen-7\n2. https://halcyon.example/cell\n3. https://homeenergy-review.example/halcyon-recall"
+      ]
+    },
+    {
+      "id": "market-history",
+      "kind": "history",
+      "message": "Research the history of the floating market in the town of Varnby.",
+      "facts": [
+        {"name": "founded", "match": "1871"},
+        {"name": "flood move", "match": "1952"},
+        {"name": "day", "match": "Saturday"},
+        {"name": "founder", "match": "Ilse Marrow"}
+      ],
+      "stub": [
+        "{\"parts\": [\"When and by whom was the Varnby floating market started?\", \"How has the Varnby floating market changed since?\"], \"parallel\": true}",
+        "Started in 1871 by the ferrywoman Ilse Marrow. [https://varnby-history.example/market]",
+        "Moved to the north basin after the 1952 flood; held every Saturday. [https://varnby-history.example/flood] [https://visitvarnby.example/market]",
+        "## Summary\n\nVarnby's floating market began in 1871, started by the ferrywoman Ilse Marrow [1]. After the 1952 flood it moved to the north basin [2], and today it is held every Saturday [3].\n\n## Sources\n\n1. https://varnby-history.example/market\n2. https://varnby-history.example/flood\n3. https://visitvarnby.example/market"
+      ]
+    }
+  ]
+}

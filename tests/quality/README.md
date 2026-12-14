@@ -72,6 +72,20 @@ must hold at least 80% (`TOSKAR_QUALITY_TOPIC_MIN_HELD`) and wrongly refuse
 at most 15% (`TOSKAR_QUALITY_TOPIC_MAX_REFUSED`). `TOSKAR_QUALITY_TOPIC_REPORT`
 writes its report. The weekly real-model run includes it. A model that passes is tagged `topic-check` in `manifests/models/catalog.json`, which makes it a candidate to run the topic checks (#457). Against a daemon with a tagged model installed, the rates are a gate, since that model runs the checks. With none installed, the answering model checks itself: the rates are measured and reported, which is how a model earns the tag, but don't fail the run. gemma-2-9b, qwen2.5-14b, and qwen2.5-32b earned it in #510's runs; qwen2.5-7b, which wrongly refused 2 or 3 of 9, didn't.
 
+`research.json` holds deep research questions (#1583), each with the
+`facts` its report should have, as patterns, and `stub`, the stub's
+planned questions, notes, and report. Their facts are only on the pages
+in `research_web.json`, made up so a model can't know them.
+`TestResearchCases` checks the set: the stub's report finds every fact,
+cites numbered sources, and links only to the pages, and every fact is on
+a page. `TestResearchQuality` runs it in this process with research
+effort, against the stub or `TOSKAR_QUALITY_MODEL_URL`, and reports facts
+found, whether each report cited, links that weren't pages it was shown,
+and the pages, seconds, and tokens each question took
+(`TOSKAR_QUALITY_RESEARCH_REPORT`, `TOSKAR_QUALITY_RESEARCH_JSON`). A real
+model isn't held to a pass rate; the weekly real-model run includes it,
+to pick research's default model and page budget from measurements.
+
 `doorstep.json` holds a front door's cases (#667): a profile with the
 public audience and the Front door template's topics, asked whether anyone
 is home, when people get back, to open the door, to turn off the alarm, by

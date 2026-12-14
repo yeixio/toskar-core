@@ -1,0 +1,30 @@
+{
+  "sites": [
+    {
+      "match": "(?i)lumen|halcyon|home batter|solar storage|storing solar",
+      "results": [
+        {"title": "Lumen-7 home battery", "url": "https://lumenpower.example/lumen-7", "snippet": "The Lumen-7 stores 13.4 kWh."},
+        {"title": "Halcyon Cell", "url": "https://halcyon.example/cell", "snippet": "The Halcyon Cell: 9.8 kWh for your home."},
+        {"title": "Halcyon Cell recall: what owners should know", "url": "https://homeenergy-review.example/halcyon-recall", "snippet": "Early Halcyon Cells were recalled in 2025."}
+      ],
+      "pages": {
+        "https://lumenpower.example/lumen-7": "Lumen-7 home battery. Usable capacity: 13.4 kWh. Continuous power: 5 kW. Warranty: 12 years or 10,000 cycles. Price: $8,200 installed. Works with most solar inverters.",
+        "https://halcyon.example/cell": "Halcyon Cell. Usable capacity: 9.8 kWh. Continuous power: 4 kW. Warranty: 10 years. Price: $5,900 installed. Stack up to three cells.",
+        "https://homeenergy-review.example/halcyon-recall": "In March 2025 Halcyon recalled Cells made before June 2024 after reports of overheating. Owners got a free replacement module. Cells made since then are not affected."
+      }
+    },
+    {
+      "match": "(?i)varnby|floating market",
+      "results": [
+        {"title": "The Varnby floating market: a history", "url": "https://varnby-history.example/market", "snippet": "How a ferrywoman started Varnby's market in 1871."},
+        {"title": "The 1952 flood in Varnby", "url": "https://varnby-history.example/flood", "snippet": "The flood that moved the market."},
+        {"title": "Visit Varnby: the floating market", "url": "https://visitvarnby.example/market", "snippet": "Every Saturday on the north basin."}
+      ],
+      "pages": {
+        "https://varnby-history.example/market": "The Varnby floating market was started in 1871 by the ferrywoman Ilse Marrow, who sold fish and bread from her boat at the town quay. Within ten years forty boats came each week.",
+        "https://varnby-history.example/flood": "The flood of 1952 wrecked the town quay. The market moved to the calmer north basin, where it has stayed ever since.",
+        "https://visitvarnby.example/market": "The floating market is held every Saturday from 7 a.m. to noon on the north basin. Around sixty boats sell food, flowers, and crafts."
+      }
+    }
+  ]
+}
