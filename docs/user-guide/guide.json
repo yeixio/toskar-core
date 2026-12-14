@@ -647,6 +647,10 @@
           ]
         },
         {
+          "type": "paragraph",
+          "text": "To show a chat to someone at home, open its menu in History and choose Share on your network, then Copy link. Anyone on your home network with the link can read the chat, but not reply or see your other chats, and each time another computer opens it, it's listed under what left this computer. Stop sharing switches the link off. Members and Visitors can share once an Admin allows Sharing chats on the People page."
+        },
+        {
           "type": "image",
           "screen": "chat-select",
           "alt": "History in Select mode with two older chats ticked, and Delete 2 at the bottom",

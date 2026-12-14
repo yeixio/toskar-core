@@ -967,5 +967,21 @@
   },
   "choices": {
     "label": "Antwort auswählen"
+  },
+  "share": {
+    "menu": "Im Netzwerk teilen",
+    "title": "„{{title}}“ teilen",
+    "hint": "Jeder in deinem Heimnetz mit diesem Link kann diesen Chat lesen. Antworten oder deine anderen Chats sehen kann niemand. Jedes Öffnen von einem anderen Computer steht unter dem, was diesen Computer verlassen hat.",
+    "link": "Link zum Chat",
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "notReachable": "Dieser Computer antwortet gerade nur sich selbst, daher öffnet der Link nirgends sonst. Schalte zuerst Netzwerkzugriff in den Einstellungen ein.",
+    "start": "Teilen",
+    "stop": "Nicht mehr teilen",
+    "close": "Schließen",
+    "loading": "Chat wird geladen…",
+    "gone": "Dieser Chat wird nicht mehr geteilt.",
+    "failed": "Der Chat konnte nicht geladen werden.",
+    "readOnly": "Geteilt aus Toskar. Nur lesen."
   }
 }

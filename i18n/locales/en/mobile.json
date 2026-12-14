@@ -1085,7 +1085,8 @@
       "models": "Model search",
       "quality_results": "Quality results",
       "relay": "Relay",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "shared_chat": "Shared chat"
     },
     "kindsLower": {
       "web_search": "web search",
@@ -1104,7 +1105,8 @@
       "models": "model search",
       "quality_results": "quality results",
       "relay": "relay",
-      "terminal": "terminal"
+      "terminal": "terminal",
+      "shared_chat": "shared chat"
     },
     "sources": {
       "chat": "Chat",

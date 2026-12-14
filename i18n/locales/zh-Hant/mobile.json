@@ -973,7 +973,8 @@
       "models": "模型搜尋",
       "quality_results": "品質結果",
       "relay": "中繼",
-      "terminal": "終端機"
+      "terminal": "終端機",
+      "shared_chat": "分享聊天"
     },
     "kindsLower": {
       "web_search": "網路搜尋",
@@ -992,7 +993,8 @@
       "models": "模型搜尋",
       "quality_results": "品質結果",
       "relay": "中繼",
-      "terminal": "終端機"
+      "terminal": "終端機",
+      "shared_chat": "分享聊天"
     },
     "sources": {
       "chat": "聊天",

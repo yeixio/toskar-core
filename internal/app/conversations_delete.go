@@ -14,6 +14,8 @@ func (a *App) deleteConversation(ctx context.Context, id string) error {
 	if err := a.Conversations.Delete(ctx, id); err != nil {
 		return err
 	}
+	// Its share link goes with it (#1585).
+	_ = a.Conversations.Unshare(ctx, id)
 	if a.Artifacts != nil {
 		return a.Artifacts.DeleteConversation(ctx, id)
 	}
@@ -33,6 +35,7 @@ func (a *App) deleteConversations(ctx context.Context, ids []string) (contracts.
 	gone := map[string]bool{}
 	for _, id := range deleted {
 		gone[id] = true
+		_ = a.Conversations.Unshare(ctx, id)
 		if a.Artifacts != nil {
 			if err := a.Artifacts.DeleteConversation(ctx, id); err != nil {
 				// The chat is gone; a file left behind is logged, not undone.

@@ -811,6 +811,34 @@ type SwarmPolicy struct {
 	Minutes int `json:"minutes,omitempty"`
 }
 
+// ChatShare is a chat's read-only page on the home network (#1585,
+// contract 1.153). Path is where it opens on this computer, such as
+// /s/<token>; an empty Token is a chat that isn't shared.
+type ChatShare struct {
+	Token     string    `json:"token,omitempty"`
+	Path      string    `json:"path,omitempty"`
+	CreatedAt time.Time `json:"created_at,omitzero"`
+	// URL is the link others on the network open, such as
+	// http://192.168.1.20:7331/s/<token>; Reachable is false while this
+	// computer answers only itself, so the link opens nowhere else yet.
+	URL       string `json:"url,omitempty"`
+	Reachable bool   `json:"reachable"`
+}
+
+// SharedChat is what a share link shows: the chat's title and its
+// messages as shown, without anything else about the person.
+type SharedChat struct {
+	Title    string          `json:"title"`
+	Messages []SharedMessage `json:"messages"`
+}
+
+// SharedMessage is one message of a shared chat.
+type SharedMessage struct {
+	Role      string    `json:"role"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 // Conversation is a chat thread.
 type Conversation struct {
 	ID        string `json:"id"`

@@ -138,7 +138,8 @@
       "automations": "自動化",
       "changing_tools": "會變更內容的工具",
       "choose_model": "選擇模型",
-      "remote_access": "外出時"
+      "remote_access": "外出時",
+      "share_chats": "分享聊天"
     },
     "hints": {
       "files": "附加文件、試算表、PDF 和程式碼",
@@ -152,7 +153,8 @@
       "automations": "建立自動化",
       "changing_tools": "指令、寫入檔案以及 MCP 和外掛操作",
       "choose_model": "手動選擇模型；否則使用 Auto",
-      "remote_access": "外出時使用已配對的裝置"
+      "remote_access": "外出時使用已配對的裝置",
+      "share_chats": "在家用網路上將聊天分享為唯讀頁面"
     }
   }
 }

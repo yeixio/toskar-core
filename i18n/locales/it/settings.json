@@ -342,7 +342,8 @@
       "models": "Ricerca di modelli",
       "quality_results": "Risultati di qualità",
       "relay": "Relay",
-      "terminal": "Terminale"
+      "terminal": "Terminale",
+      "shared_chat": "Chat condivisa"
     },
     "kindsLower": {
       "web_search": "ricerca web",
@@ -362,7 +363,8 @@
       "models": "ricerca di modelli",
       "quality_results": "risultati di qualità",
       "relay": "relay",
-      "terminal": "terminale"
+      "terminal": "terminale",
+      "shared_chat": "chat condivisa"
     },
     "sources": {
       "chat": "Chat",

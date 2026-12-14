@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.152"
+  version: "1.153"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -501,7 +501,7 @@ paths:
           application/json:
             schema:
               type: object
-              description: Capability ids (files, pictures_in, make_pictures, make_video, voice, web, knowledge, knowledge_add, automations, changing_tools, choose_model, remote_access) to true (allowed) or false.
+              description: Capability ids (files, pictures_in, make_pictures, make_video, voice, web, knowledge, knowledge_add, automations, changing_tools, choose_model, remote_access, share_chats) to true (allowed) or false.
               additionalProperties:
                 type: boolean
       responses:
@@ -5397,6 +5397,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Conversation"
+  /api/v1/conversations/{id}/share:
+    get:
+      summary: "A chat's read-only page on the network, empty when it isn't shared (contract 1.153)"
+      operationId: getChatShare
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The share link, or an empty object
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatShare"}
+        "404":
+          description: Not the caller's chat
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+    post:
+      summary: "Share a chat as a read-only page on the network, or get the link it has (#1585)"
+      description: Members and Visitors need the share_chats capability, off until an Admin allows it.
+      operationId: shareChat
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The share link
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ChatShare"}
+        "403":
+          description: share_chats is off for the caller (CAPABILITY_OFF)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404":
+          description: Not the caller's chat
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+    delete:
+      summary: Switch a chat's share link off
+      operationId: stopSharingChat
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "204":
+          description: Switched off
+        "404":
+          description: Not the caller's chat
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /api/v1/shared/{token}:
+    get:
+      summary: "A shared chat's page, for anyone on the network with the link (#1585)"
+      description: Needs no sign-in; the link is the proof. Not reachable from outside the home network. Each opening from another computer is recorded in what left this computer (kind shared_chat).
+      operationId: getSharedChat
+      tags: [Conversations]
+      security: []
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The chat's title and messages
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SharedChat"}
+        "404":
+          description: No such link, or it was switched off
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
   /api/v1/conversations/{id}/messages:
     get:
       summary: Messages of a conversation, with sources, steps, and files
@@ -10301,6 +10376,31 @@ components:
     BenchmarkJob:
       type: object
       additionalProperties: true
+    ChatShare:
+      type: object
+      description: "A chat's read-only page on the network (#1585, contract 1.153); no token when it isn't shared."
+      properties:
+        token: {type: string}
+        path: {type: string, description: "Where it opens on this computer, such as /s/<token>"}
+        created_at: {type: string, format: date-time}
+        url: {type: string, description: "The link others on the network open, such as http://192.168.1.20:7331/s/<token>"}
+        reachable: {type: boolean, description: "False while this computer answers only itself, so the link opens nowhere else yet"}
+    SharedChat:
+      type: object
+      description: What a share link shows.
+      required: [title, messages]
+      properties:
+        title: {type: string}
+        messages:
+          type: array
+          items: {$ref: "#/components/schemas/SharedMessage"}
+    SharedMessage:
+      type: object
+      required: [role, content, created_at]
+      properties:
+        role: {type: string, enum: [user, assistant]}
+        content: {type: string}
+        created_at: {type: string, format: date-time}
     Conversation:
       type: object
       description: A chat thread.

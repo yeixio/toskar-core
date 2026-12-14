@@ -1001,7 +1001,8 @@
       "models": "Busca de modelos",
       "quality_results": "Resultados de qualidade",
       "relay": "Relay",
-      "terminal": "Terminal"
+      "terminal": "Terminal",
+      "shared_chat": "Chat compartilhado"
     },
     "kindsLower": {
       "web_search": "pesquisa na web",
@@ -1020,7 +1021,8 @@
       "models": "busca de modelos",
       "quality_results": "resultados de qualidade",
       "relay": "relay",
-      "terminal": "terminal"
+      "terminal": "terminal",
+      "shared_chat": "chat compartilhado"
     },
     "sources": {
       "chat": "Chat",

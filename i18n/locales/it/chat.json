@@ -1015,5 +1015,21 @@
   },
   "choices": {
     "label": "Scegli una risposta"
+  },
+  "share": {
+    "menu": "Condividi sulla tua rete",
+    "title": "Condividi «{{title}}»",
+    "hint": "Chiunque sulla tua rete di casa con questo link può leggere questa chat. Non può rispondere né vedere le tue altre chat. Ogni apertura da un altro computer compare in ciò che ha lasciato questo computer.",
+    "link": "Link alla chat",
+    "copy": "Copia link",
+    "copied": "Copiato",
+    "notReachable": "Per ora questo computer risponde solo a se stesso, quindi il link non si apre altrove. Attiva prima l'accesso alla rete nelle Impostazioni.",
+    "start": "Condividi",
+    "stop": "Smetti di condividere",
+    "close": "Chiudi",
+    "loading": "Caricamento della chat…",
+    "gone": "Questa chat non è più condivisa.",
+    "failed": "Non è stato possibile caricare la chat.",
+    "readOnly": "Condivisa da Toskar. Sola lettura."
   }
 }

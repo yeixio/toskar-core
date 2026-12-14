@@ -967,5 +967,21 @@
   },
   "choices": {
     "label": "Choose an answer"
+  },
+  "share": {
+    "menu": "Share on your network",
+    "title": "Share “{{title}}”",
+    "hint": "Anyone on your home network with this link can read this chat. They can't reply or see your other chats. Each time another computer opens it, it's listed in what left this computer.",
+    "link": "Link to the chat",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "notReachable": "This computer answers only itself right now, so the link opens nowhere else. Turn on Network access in Settings first.",
+    "start": "Share",
+    "stop": "Stop sharing",
+    "close": "Close",
+    "loading": "Loading the chat…",
+    "gone": "This chat isn't shared any more.",
+    "failed": "The chat couldn't be loaded.",
+    "readOnly": "Shared from Toskar. Read only."
   }
 }

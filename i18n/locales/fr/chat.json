@@ -1015,5 +1015,21 @@
   },
   "choices": {
     "label": "Choisissez une réponse"
+  },
+  "share": {
+    "menu": "Partager sur votre réseau",
+    "title": "Partager « {{title}} »",
+    "hint": "Toute personne sur votre réseau domestique avec ce lien peut lire ce chat. Elle ne peut pas répondre ni voir vos autres chats. Chaque ouverture depuis un autre ordinateur figure dans ce qui a quitté cet ordinateur.",
+    "link": "Lien vers le chat",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "notReachable": "Cet ordinateur ne répond qu'à lui-même pour l'instant, donc le lien ne s'ouvre nulle part ailleurs. Activez d'abord l'accès réseau dans les Réglages.",
+    "start": "Partager",
+    "stop": "Arrêter le partage",
+    "close": "Fermer",
+    "loading": "Chargement du chat…",
+    "gone": "Ce chat n'est plus partagé.",
+    "failed": "Le chat n'a pas pu être chargé.",
+    "readOnly": "Partagé depuis Toskar. Lecture seule."
   }
 }

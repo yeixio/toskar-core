@@ -40,11 +40,15 @@ const (
 	CapChooseModel Capability = "choose_model"
 	// CapRemoteAccess is using paired devices away from home.
 	CapRemoteAccess Capability = "remote_access"
+	// CapShareChats is sharing a chat as a read-only page on the home
+	// network (#1585): off for Members and Visitors until an Admin allows
+	// it.
+	CapShareChats Capability = "share_chats"
 )
 
 // AllCapabilities is every capability, in the order the app shows them.
 var AllCapabilities = []Capability{CapFiles, CapPicturesIn, CapMakePictures, CapMakeVideo, CapVoice, CapWeb,
-	CapKnowledge, CapKnowledgeAdd, CapAutomations, CapChangingTools, CapChooseModel, CapRemoteAccess}
+	CapKnowledge, CapKnowledgeAdd, CapAutomations, CapChangingTools, CapChooseModel, CapRemoteAccess, CapShareChats}
 
 // Valid reports a known capability.
 func (c Capability) Valid() bool {
@@ -69,7 +73,8 @@ func (c Capabilities) Allows(cap Capability) bool {
 // DefaultCapabilities are what each role ships with: the Owner and Admins
 // everything, Members everything but tools that change things, and
 // Visitors chat, the web, and pictures in, without files, making pictures
-// or video, automations, or adding to Knowledge.
+// or video, automations, or adding to Knowledge. Only the Owner and Admins
+// share chats.
 func DefaultCapabilities(role Role) Capabilities {
 	out := Capabilities{}
 	for _, c := range AllCapabilities {
@@ -78,8 +83,9 @@ func DefaultCapabilities(role Role) Capabilities {
 	switch role {
 	case RoleMember:
 		out[CapChangingTools] = false
+		out[CapShareChats] = false
 	case RoleVisitor:
-		for _, c := range []Capability{CapFiles, CapMakePictures, CapMakeVideo, CapAutomations, CapKnowledgeAdd, CapChangingTools} {
+		for _, c := range []Capability{CapFiles, CapMakePictures, CapMakeVideo, CapAutomations, CapKnowledgeAdd, CapChangingTools, CapShareChats} {
 			out[c] = false
 		}
 	}

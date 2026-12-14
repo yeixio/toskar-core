@@ -706,6 +706,7 @@ func New(opts Options) (*App, error) {
 			return convRepo.List(ctx)
 		},
 		SearchConversations: a.SearchConversations,
+		ChatShares:          &api.ChatSharer{Share: a.ShareChat, Get: a.ChatShareOf, Stop: a.StopSharingChat, Shared: a.SharedChat},
 		CreateConversation: func(ctx context.Context, title, profileID, modelID string) (contracts.Conversation, error) {
 			return convRepo.Create(ctx, title, profileID, modelID)
 		},

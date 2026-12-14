@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RequireRole } from '@/components/auth/RequireRole'
 import { PortalPage } from '@/features/portal/PortalPage'
+import { SharedChatPage } from '@/features/shared/SharedChatPage'
 import { PortalsPage } from '@/features/portals/PortalsPage'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { MovedPage } from '@/app/MovedPage'
@@ -88,7 +89,22 @@ function portalSlug(): string | null {
   return match ? match[1].toLowerCase() : null
 }
 
+/** A shared chat's token at /s/<token> (#1585), or null. */
+function sharedToken(): string | null {
+  if (typeof window === 'undefined') return null
+  const match = /^\/s\/([A-Za-z0-9_-]{16,64})\/?$/.exec(window.location.pathname)
+  return match ? match[1] : null
+}
+
 export function App() {
+  const shared = sharedToken()
+  if (shared) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <SharedChatPage token={shared} />
+      </QueryClientProvider>
+    )
+  }
   const portal = portalSlug()
   if (portal) {
     return (

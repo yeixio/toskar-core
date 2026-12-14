@@ -46,6 +46,7 @@ Their API keys and paired devices act as them, so the same applies through `/v1`
 - **Tools that change things** (`changing_tools`): commands, writing files, Git commits and pushes, and MCP and plugin actions that change things. Without it, those tools aren't offered to the model at all.
 - **Choosing a model** (`choose_model`): picking a model by hand. Without it, every chat uses Auto.
 - **Away from home** (`remote_access`): using paired devices away from home, through access from anywhere.
+- **Sharing chats** (`share_chats`): sharing a chat as a read-only page on the home network (History › Share on your network). Off for Members and Visitors until an Admin allows it.
 
 ## The API
 
