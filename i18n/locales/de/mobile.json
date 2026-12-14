@@ -209,6 +209,10 @@
       "projector": "Das ist ein Bild-Projektor, mit dem ein Modell Bilder sehen kann. Wähle das Modell selbst.",
       "tooLarge": "Dieses Modell ist zu groß für dieses Gerät.",
       "failed": "Das Modell konnte nicht hinzugefügt werden."
+    },
+    "store": {
+      "heading": "Neu auf Hugging Face",
+      "copy": "Kleine Modelle, die kürzlich erschienen sind, aus Toskars täglicher Store-Liste. Sie chatten in Text; für Fotos braucht es ein Modell aus dem Katalog."
     }
   },
   "onboarding": {

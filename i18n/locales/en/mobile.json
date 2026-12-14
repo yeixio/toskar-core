@@ -209,6 +209,10 @@
       "projector": "This is a vision projector, which helps a model see pictures. Choose the model itself.",
       "tooLarge": "This model is too large for this device.",
       "failed": "The model couldn't be added."
+    },
+    "store": {
+      "heading": "New on Hugging Face",
+      "copy": "Small models released lately, from Toskar's daily store list. They chat in text; photos need a catalog model."
     }
   },
   "onboarding": {

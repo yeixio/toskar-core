@@ -207,6 +207,10 @@
       "projector": "这是视觉投影器，用来帮助模型看图片。请选择模型本身。",
       "tooLarge": "这个模型对这台设备来说太大了。",
       "failed": "无法添加该模型。"
+    },
+    "store": {
+      "heading": "Hugging Face 新上架",
+      "copy": "来自 Toskar 每日商店列表的近期发布的小模型。它们以文字聊天；看照片需要目录中的模型。"
     }
   },
   "onboarding": {
