@@ -67,3 +67,19 @@ func TestCodeWithAnAgent(t *testing.T) {
 		t.Fatal("a failed setup doesn't start the agent")
 	}
 }
+
+// Once a model passes the coding set (code-agent), coding picks among those,
+// not the long-task models (#1591).
+func TestCodePrefersCodeAgentModels(t *testing.T) {
+	list := []contracts.Model{
+		{ID: "tasks-small", Installed: true, Tags: []string{taskModelTag}, SizeBytes: 1},
+		{ID: "agent", Installed: true, Tags: []string{taskModelTag, codeAgentTag}, SizeBytes: 9},
+	}
+	if m := codeModel(list); m == nil || m.ID != "agent" {
+		t.Fatalf("picked %v", m)
+	}
+	list[1].Tags = []string{taskModelTag}
+	if m := codeModel(list); m == nil || m.ID != "tasks-small" {
+		t.Fatalf("without code-agent: %v", m)
+	}
+}
