@@ -139,13 +139,7 @@ func (c *Client) listReposBy(ctx context.Context, pipeline, sort, search, author
 		vals.Set("search", search)
 	}
 	u.RawQuery = vals.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Toskar/0.1")
-	resp, err := c.HTTP.Do(req)
+	resp, err := c.get(ctx, u.String())
 	if err != nil {
 		return nil, err
 	}
