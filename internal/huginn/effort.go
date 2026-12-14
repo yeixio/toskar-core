@@ -195,3 +195,54 @@ func ResearchSourcesFrom(ctx context.Context) ResearchSources {
 	s, _ := ctx.Value(researchSourcesKey{}).(ResearchSources)
 	return s
 }
+
+// ResearchPlan is the person's say over deep research's questions (#1583):
+// First asks only for the plan, to edit before it starts; Questions is the
+// plan as edited, used instead of asking the planner.
+type ResearchPlan struct {
+	First     bool
+	Questions []string
+}
+
+// maxPlanQuestions and maxPlanQuestion cap a plan sent with a request.
+const (
+	maxPlanQuestions = 8
+	maxPlanQuestion  = 300
+)
+
+// ParseResearchPlan reads a request's research_plan_first and
+// research_plan, keeping at most eight non-empty questions, each cut to 300
+// characters.
+func ParseResearchPlan(first bool, questions []string) ResearchPlan {
+	p := ResearchPlan{First: first}
+	for _, q := range questions {
+		q = strings.TrimSpace(q)
+		if q == "" {
+			continue
+		}
+		if r := []rune(q); len(r) > maxPlanQuestion {
+			q = string(r[:maxPlanQuestion])
+		}
+		p.Questions = append(p.Questions, q)
+		if len(p.Questions) == maxPlanQuestions {
+			break
+		}
+	}
+	if len(p.Questions) > 0 {
+		p.First = false
+	}
+	return p
+}
+
+type researchPlanKey struct{}
+
+// WithResearchPlan carries the person's research plan.
+func WithResearchPlan(ctx context.Context, p ResearchPlan) context.Context {
+	return context.WithValue(ctx, researchPlanKey{}, p)
+}
+
+// ResearchPlanFrom is the person's research plan, empty when none was sent.
+func ResearchPlanFrom(ctx context.Context) ResearchPlan {
+	p, _ := ctx.Value(researchPlanKey{}).(ResearchPlan)
+	return p
+}

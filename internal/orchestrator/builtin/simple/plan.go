@@ -61,6 +61,21 @@ func researchPlanPrompt(prompt string) string {
 	return "Split this into the questions a researcher would answer to cover it well, each one searchable on its own, and set needs_web to true.\n\n" + prompt
 }
 
+// researchPlanMessage is the answer to a research turn that asks for the
+// plan first (#1583): the questions in a ```research-plan block, one per
+// line, which the chat shows, in the person's language, to edit before the
+// research starts.
+func researchPlanMessage(questions []string) string {
+	var b strings.Builder
+	b.WriteString("```research-plan\n")
+	for _, q := range questions {
+		b.WriteString(strings.Join(strings.Fields(q), " "))
+		b.WriteString("\n")
+	}
+	b.WriteString("```")
+	return b.String()
+}
+
 const planGuidance = "Toskar worked through this request in parts; the notes from each part are in the reference material. " +
 	"Use them to answer the whole request in one reply, and compare or combine them where the request asks. " +
 	"Do not mention the notes or the parts."

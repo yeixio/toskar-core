@@ -64,7 +64,8 @@
     "openModels": "打开模型",
     "chooseRunOn": "发送前请选择<strong>运行位置</strong>（设置 → 聊天运行位置）。",
     "external": " · 外部",
-    "researchSources": "查找范围"
+    "researchSources": "查找范围",
+    "planFirst": "先显示计划"
   },
   "effort": {
     "auto": {
@@ -942,5 +943,13 @@
     "both": "网络和知识",
     "web": "网络",
     "knowledge": "你的知识"
+  },
+  "researchPlan": {
+    "title": "研究计划",
+    "hint": "修改、添加或删除问题，然后开始研究。",
+    "question": "问题 {{number}}",
+    "remove": "删除问题 {{number}}",
+    "add": "添加问题",
+    "start": "开始研究"
   }
 }

@@ -64,7 +64,8 @@
     "openModels": "Modelle öffnen",
     "chooseRunOn": "Wähle vor dem Senden <strong>Ausführen auf</strong> (Einstellungen → Chats ausführen auf).",
     "external": " · extern",
-    "researchSources": "Suchen in"
+    "researchSources": "Suchen in",
+    "planFirst": "Zuerst den Plan zeigen"
   },
   "effort": {
     "auto": {
@@ -989,5 +990,13 @@
     "both": "Web und Wissen",
     "web": "Web",
     "knowledge": "Dein Wissen"
+  },
+  "researchPlan": {
+    "title": "Rechercheplan",
+    "hint": "Ändere, ergänze oder entferne Fragen und starte dann die Recherche.",
+    "question": "Frage {{number}}",
+    "remove": "Frage {{number}} entfernen",
+    "add": "Frage hinzufügen",
+    "start": "Recherche starten"
   }
 }

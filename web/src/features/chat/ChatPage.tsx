@@ -300,6 +300,8 @@ export function ChatPage() {
   const [effort, setEffortState] = useState<Effort>(savedEffort)
   // Where research looks (#1583): both, the web, or the connected knowledge.
   const [researchSources, setResearchSources] = useState<'both' | 'web' | 'knowledge'>('both')
+  // Research shows its questions first, to edit before it starts (#1583).
+  const [planFirst, setPlanFirst] = useState(true)
   const setEffort = (next: Effort) => {
     setEffortState(next)
     try {
@@ -1430,6 +1432,7 @@ export function ChatPage() {
     overrideText?: string,
     branch?: { retryOf?: string; editOf?: string; modelId?: string; makeRoom?: boolean },
     resendFiles?: FileRef[],
+    researchPlan?: string[],
   ) => {
     if (!branch && editing && overrideText == null) branch = { editOf: editing }
     const current = queryClient.getQueryData<Message[]>(['messages', selectedId]) ?? []
@@ -1559,8 +1562,10 @@ export function ChatPage() {
           message,
           stream: true,
           execution: effectiveRunMode,
-          effort,
-          research_sources: effort === 'research' && researchSources !== 'both' ? researchSources : undefined,
+          effort: researchPlan ? 'research' : effort,
+          research_sources: (researchPlan || effort === 'research') && researchSources !== 'both' ? researchSources : undefined,
+          research_plan_first: !researchPlan && effort === 'research' && planFirst ? true : undefined,
+          research_plan: researchPlan,
           thinking: thinkingToSend(chatModelThinks, chatModelAnswersFirst, thinking),
           attachments: attachments.length > 0 ? attachments.map((f) => f.id) : undefined,
           retry_of: branch?.retryOf,
@@ -2209,6 +2214,12 @@ export function ChatPage() {
                     </select>
                   </label>
                 ) : null}
+                {effort === 'research' ? (
+                  <label className="composer-select">
+                    <input type="checkbox" checked={planFirst} disabled={isSending} onChange={(event) => setPlanFirst(event.target.checked)} />
+                    <span className="composer-select-label">{t('composer.planFirst')}</span>
+                  </label>
+                ) : null}
                 {chatModelThinks ? (
                   <label className="composer-select" title={t(`thinking.${thinking}.hint`)}>
                     <span className="composer-select-label">{t('composer.thinking')}</span>
@@ -2520,6 +2531,14 @@ export function ChatPage() {
                           text={text}
                           linkCheck={message.meta?.link_check}
                           onChoose={!isSending && message.id === messages[messages.length - 1]?.id ? (choice) => void sendMessage(choice) : undefined}
+                          onStartResearch={
+                            !isSending && message.id === messages[messages.length - 1]?.id
+                              ? (questions) => {
+                                  const asked = messages[messages.length - 2]
+                                  if (asked?.role === 'user') void sendMessage(asked.content, undefined, undefined, questions)
+                                }
+                              : undefined
+                          }
                         />
                         <AnswerDetails meta={message.meta} runs={admin} />
 

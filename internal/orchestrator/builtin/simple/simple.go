@@ -310,9 +310,19 @@ func (o *Orchestrator) Run(
 			if budget.Research {
 				ask = researchPlanPrompt(task.Prompt)
 			}
-			if p, ok := askPlanner(ctx, env, ch, plannerRole(profile, role), ask, limit); ok && (len(p.Steps) > 1 || strat.team || budget.Research) {
+			// The person's own plan, as edited (#1583), replaces the planner's.
+			mine := huginn.ResearchPlanFrom(ctx)
+			if budget.Research && len(mine.Questions) > 0 {
+				plan, hasParts = huginn.Plan{Steps: mine.Questions, Parallel: true, NeedsWeb: sources != huginn.ResearchKnowledge, Cite: true}, true
+			} else if p, ok := askPlanner(ctx, env, ch, plannerRole(profile, role), ask, limit); ok && (len(p.Steps) > 1 || strat.team || budget.Research) {
 				if budget.Research {
 					p.NeedsWeb, p.Cite = sources != huginn.ResearchKnowledge, true
+					// Plan first: the questions go back to edit, and the
+					// research starts when the person sends them.
+					if mine.First {
+						streamText(ch, role, "", researchPlanMessage(p.Steps), nil, contextusage.Usage{})
+						return
+					}
 				}
 				plan, hasParts = p, true
 			}

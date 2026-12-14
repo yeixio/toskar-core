@@ -64,7 +64,8 @@
     "openModels": "打開模型",
     "chooseRunOn": "傳送前請先選擇<strong>執行位置</strong>（設定 → 聊天執行位置）。",
     "external": " · 外部",
-    "researchSources": "查找範圍"
+    "researchSources": "查找範圍",
+    "planFirst": "先顯示計畫"
   },
   "effort": {
     "auto": {
@@ -942,5 +943,13 @@
     "both": "網路和知識",
     "web": "網路",
     "knowledge": "你的知識"
+  },
+  "researchPlan": {
+    "title": "研究計畫",
+    "hint": "修改、新增或刪除問題，然後開始研究。",
+    "question": "問題 {{number}}",
+    "remove": "刪除問題 {{number}}",
+    "add": "新增問題",
+    "start": "開始研究"
   }
 }
