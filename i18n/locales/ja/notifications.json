@@ -184,7 +184,10 @@
     "runtimeUpgraded": "このコンピュータ向けに {{runtime}} を更新しました",
     "runtimeUpgradedBody": "Toskar はこのコンピュータのグラフィックスを使う高速な {{runtime}} をダウンロードし、インストール済みのものと置き換えました。「このコンピュータから送信されたもの」に記録されています。",
     "imagesUpdated": "画像エンジンを {{release}} に更新しました",
-    "imagesUpdatedBody": "Toskar はこのバージョン用に stable-diffusion.cpp {{release}} をダウンロードし、以前のリリースを削除しました。「このコンピュータから送信されたもの」に記録されています。"
+    "imagesUpdatedBody": "Toskar はこのバージョン用に stable-diffusion.cpp {{release}} をダウンロードし、以前のリリースを削除しました。「このコンピュータから送信されたもの」に記録されています。",
+    "researchReady": "調査が完了しました：{{title}}",
+    "researchReadyUntitled": "調査が完了しました",
+    "researchReadyBody": "レポートはチャットにあります。開いてお読みください。"
   },
   "sent": {
     "times": "{{title}}（{{count}}回）",

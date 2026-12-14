@@ -192,7 +192,10 @@
     "runtimeUpgraded": "{{runtime}} wurde für diesen Computer aktualisiert",
     "runtimeUpgradedBody": "Toskar hat einen schnelleren {{runtime}}-Build geladen, der die Grafik dieses Computers nutzt, und den installierten ersetzt. Er steht unter „Was diesen Computer verlassen hat“.",
     "imagesUpdated": "Bild-Engine auf {{release}} aktualisiert",
-    "imagesUpdatedBody": "Toskar hat stable-diffusion.cpp {{release}} für diese Version geladen und die frühere Version entfernt. Das steht unter „Was diesen Computer verlassen hat“."
+    "imagesUpdatedBody": "Toskar hat stable-diffusion.cpp {{release}} für diese Version geladen und die frühere Version entfernt. Das steht unter „Was diesen Computer verlassen hat“.",
+    "researchReady": "Deine Recherche ist fertig: {{title}}",
+    "researchReadyUntitled": "Deine Recherche ist fertig",
+    "researchReadyBody": "Der Bericht steht im Chat. Öffne ihn, um ihn zu lesen."
   },
   "sent": {
     "times": "{{title}} ({{count}}-mal)",

@@ -184,7 +184,10 @@
     "runtimeUpgraded": "이 컴퓨터에 맞게 {{runtime}}을(를) 업데이트했습니다",
     "runtimeUpgradedBody": "Toskar가 이 컴퓨터의 그래픽을 사용하는 더 빠른 {{runtime}} 빌드를 내려받아 설치된 빌드를 교체했습니다. '이 컴퓨터 밖으로 나간 데이터'에 기록되어 있습니다.",
     "imagesUpdated": "이미지 엔진을 {{release}}(으)로 업데이트했습니다",
-    "imagesUpdatedBody": "Toskar가 이 버전용 stable-diffusion.cpp {{release}}을(를) 내려받고 이전 릴리스를 삭제했습니다. '이 컴퓨터 밖으로 나간 데이터'에 기록되어 있습니다."
+    "imagesUpdatedBody": "Toskar가 이 버전용 stable-diffusion.cpp {{release}}을(를) 내려받고 이전 릴리스를 삭제했습니다. '이 컴퓨터 밖으로 나간 데이터'에 기록되어 있습니다.",
+    "researchReady": "조사가 끝났습니다: {{title}}",
+    "researchReadyUntitled": "조사가 끝났습니다",
+    "researchReadyBody": "보고서는 채팅에 있습니다. 열어서 읽어 보세요."
   },
   "sent": {
     "times": "{{title}} ({{count}}회)",

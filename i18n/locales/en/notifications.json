@@ -192,7 +192,10 @@
     "runtimeUpgraded": "{{runtime}} was updated for this computer",
     "runtimeUpgradedBody": "Toskar downloaded a faster {{runtime}} build that uses this computer's graphics and replaced the one installed. It's listed in What left this computer.",
     "imagesUpdated": "Picture engine updated to {{release}}",
-    "imagesUpdatedBody": "Toskar downloaded stable-diffusion.cpp {{release}} for this version and removed the earlier release. It's listed in What left this computer."
+    "imagesUpdatedBody": "Toskar downloaded stable-diffusion.cpp {{release}} for this version and removed the earlier release. It's listed in What left this computer.",
+    "researchReady": "Your research is ready: {{title}}",
+    "researchReadyUntitled": "Your research is ready",
+    "researchReadyBody": "The report is in the chat. Open it to read it."
   },
   "sent": {
     "times": "{{title}} ({{count}} times)",
