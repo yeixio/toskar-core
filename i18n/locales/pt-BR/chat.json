@@ -1013,6 +1013,9 @@
     "showTable": "Ver como tabela",
     "showChart": "Ver como gráfico"
   },
+  "choices": {
+    "label": "Escolha uma resposta"
+  },
   "share": {
     "menu": "Compartilhar na sua rede",
     "title": "Compartilhar “{{title}}”",

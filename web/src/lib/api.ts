@@ -103,6 +103,7 @@ import type {
   KnowledgeRemoteInput,
   KnowledgeSource,
   DataMeaning,
+  DataMeaningVersion,
   MaterialUse,
   SpecializedAI,
   SpecializedAIPatch,
@@ -1828,6 +1829,8 @@ export const api = {
   putDataMeaning: (id: string, body: { term: string; meaning: string }) =>
     request<DataMeaning>(`/api/v1/knowledge/sources/${id}/meanings`, { method: 'PUT', body: JSON.stringify(body) }),
 
+  dataMeaningVersions: (id: string, term: string) =>
+    request<DataMeaningVersion[]>(`/api/v1/knowledge/sources/${id}/meanings/versions?term=${encodeURIComponent(term)}`),
   deleteDataMeaning: (id: string, meaningID: string) =>
     request<null>(`/api/v1/knowledge/sources/${id}/meanings/${meaningID}`, { method: 'DELETE' }),
 

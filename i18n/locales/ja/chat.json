@@ -918,6 +918,9 @@
     "showTable": "表で表示",
     "showChart": "グラフで表示"
   },
+  "choices": {
+    "label": "答えを選んでください"
+  },
   "share": {
     "menu": "ネットワークで共有",
     "title": "「{{title}}」を共有",

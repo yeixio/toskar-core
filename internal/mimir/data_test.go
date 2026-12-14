@@ -3,6 +3,7 @@ package mimir
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -90,5 +91,25 @@ func TestDatabaseSourceIsReadOnly(t *testing.T) {
 	got, _ := s.Meanings(ctx, src.ID)
 	if len(got) != 1 || got[0].Meaning != "status IN (3, 4)" {
 		t.Fatalf("meanings %+v", got)
+	}
+
+	// What it meant before is kept, newest first, and survives forgetting (#1587).
+	if _, err := s.Remember(ctx, src.ID, "active customer", "status IN (3, 4)"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Forget(ctx, src.ID, got[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	versions, err := s.MeaningVersions(ctx, src.ID, "active customer")
+	if err != nil || len(versions) != 2 || !versions[0].Forgotten || versions[0].Meaning != "status IN (3, 4)" || versions[1].Meaning != "status = 3" {
+		t.Fatalf("versions %+v %v", versions, err)
+	}
+	for i := 0; i < maxMeaningVersions+5; i++ {
+		if _, err := s.Remember(ctx, src.ID, "active customer", fmt.Sprintf("status = %d", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if versions, _ = s.MeaningVersions(ctx, src.ID, "active customer"); len(versions) != maxMeaningVersions {
+		t.Errorf("kept %d versions", len(versions))
 	}
 }

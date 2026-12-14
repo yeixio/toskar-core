@@ -2501,7 +2501,11 @@ export function ChatPage() {
                       <>
                         <ReplyMark />
                         {message.meta?.automation_run ? <AutomationRunNote run={message.meta.automation_run} /> : null}
-                        <ChatMarkdown text={text} linkCheck={message.meta?.link_check} />
+                        <ChatMarkdown
+                          text={text}
+                          linkCheck={message.meta?.link_check}
+                          onChoose={!isSending && message.id === messages[messages.length - 1]?.id ? (choice) => void sendMessage(choice) : undefined}
+                        />
                         <AnswerDetails meta={message.meta} runs={admin} />
 
                         {message.meta?.setup && admin ? (

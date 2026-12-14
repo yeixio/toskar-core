@@ -2279,6 +2279,15 @@ export interface DataMeaning {
   created_at: string
 }
 
+/** What a word in a data source meant before it was changed or forgotten (#1587). */
+export interface DataMeaningVersion {
+  id: string
+  term: string
+  meaning: string
+  forgotten?: boolean
+  changed_at: string
+}
+
 export interface KnowledgeSource {
   id: string
   name: string

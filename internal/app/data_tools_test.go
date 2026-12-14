@@ -34,6 +34,12 @@ func TestDataToolsAnswerFromASpreadsheet(t *testing.T) {
 	if err != nil || schema["source"] != "Sales.csv" {
 		t.Fatalf("the one source is picked: %v %v", schema, err)
 	}
+	if !strings.Contains(schema["status"].(string), "```choices") {
+		t.Errorf("a written question offers its meanings as choices: %v", schema["status"])
+	}
+	if spokenSchema, _ := (&dataSchemaTool{app: a}).Execute(turnopts.WithSpoken(admin), map[string]any{}); strings.Contains(spokenSchema["status"].(string), "choices") {
+		t.Errorf("a spoken question says its meanings: %v", spokenSchema["status"])
+	}
 	q := &dataQueryTool{app: a}
 	got, err := q.Execute(admin, map[string]any{"source": "sales", "sql": "SELECT customer, SUM(amount) FROM sales GROUP BY customer ORDER BY 2 DESC"})
 	if err != nil || got["error"] != nil {

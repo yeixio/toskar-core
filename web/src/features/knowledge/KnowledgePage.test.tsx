@@ -21,6 +21,7 @@ vi.mock('@/lib/api', async () => {
       dataMeanings: vi.fn(),
       putDataMeaning: vi.fn(),
       deleteDataMeaning: vi.fn(),
+      dataMeaningVersions: vi.fn(),
     },
   }
 })
@@ -130,6 +131,13 @@ describe('KnowledgePage QA regressions', () => {
     fireEvent.change(screen.getByLabelText('What it means'), { target: { value: 'status IN (3, 4)' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.putDataMeaning).toHaveBeenCalledWith('ks-orders', { term: 'active', meaning: 'status IN (3, 4)' }))
+    // An earlier meaning can be used again (#1587).
+    vi.mocked(api.dataMeaningVersions).mockResolvedValue([{ id: 'v1', term: 'active', meaning: 'status = 2', changed_at: '2026-12-12T00:00:00Z' }])
+    fireEvent.click(await screen.findByRole('button', { name: 'Earlier meanings of active' }))
+    expect(await screen.findByText('status = 2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Use this meaning of active again' }))
+    await waitFor(() => expect(api.putDataMeaning).toHaveBeenCalledWith('ks-orders', { term: 'active', meaning: 'status = 2' }))
+    expect(api.dataMeaningVersions).toHaveBeenCalledWith('ks-orders', 'active')
     fireEvent.click(await screen.findByRole('button', { name: 'Forget what active means' }))
     await waitFor(() => expect(api.deleteDataMeaning).toHaveBeenCalledWith('ks-orders', 'm1'))
   })

@@ -965,6 +965,9 @@
     "showTable": "Als Tabelle zeigen",
     "showChart": "Als Diagramm zeigen"
   },
+  "choices": {
+    "label": "Antwort auswählen"
+  },
   "share": {
     "menu": "Im Netzwerk teilen",
     "title": "„{{title}}“ teilen",
