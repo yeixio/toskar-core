@@ -58,6 +58,8 @@ describe('BrowseAllPanel', () => {
     rerender(<QueryClientProvider client={client}>{panel([], {}, { 'hf-qwen': 'Not enough space for the model' })}</QueryClientProvider>)
     expect(screen.getByRole('button', { name: 'Install' })).toBeEnabled()
     expect(screen.getByRole('alert')).toHaveTextContent('Not enough space for the model')
+    // And a way to report it, which only opens the review: nothing is sent.
+    expect(screen.getByRole('button', { name: 'Report this' })).toBeInTheDocument()
     // Or the model list's own status.
     rerender(<QueryClientProvider client={client}>{panel([{ id: 'hf-qwen', installed: false, status: 'failed' } as Model], {})}</QueryClientProvider>)
     expect(screen.getByRole('button', { name: 'Install' })).toBeEnabled()
