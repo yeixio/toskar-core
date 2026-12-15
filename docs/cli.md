@@ -152,7 +152,7 @@ With no one at the terminal to answer, a tool that asks first isn't run. Run tra
 
 ### Code in this folder
 
-`toskarctl code` is a coding session in the folder you're in (#1367): a chat as the built-in Programming profile, on the installed model measured to finish coding tasks (tagged `tasks` in the catalog). With none installed, it offers the smallest one that fits this computer, and goes on with the model Toskar picks if you say no or none fits. Everything else is `toskarctl chat`: it reads the folder freely, asks before it changes a file or runs a command, follows `AGENTS.md`, `TOSKAR.md` or `CLAUDE.md`, and takes `--model`, `--resume`, `--project`, `--swarm`, and the `/` commands.
+`toskarctl code` is a coding session in the folder you're in (#1367): a chat as the built-in Programming profile, on the installed model measured on the quality run's coding set (tagged `code-agent` in the catalog; `tasks` until any model has that tag). With none installed, it offers the smallest one that fits this computer. When none fits here but one runs on a paired computer, it offers to install it there and code with it. It goes on with the model Toskar picks if you say no or none fits anywhere. Everything else is `toskarctl chat`: it reads the folder freely, asks before it changes a file or runs a command, follows `AGENTS.md`, `TOSKAR.md` or `CLAUDE.md`, and takes `--model`, `--resume`, `--project`, `--swarm`, and the `/` commands.
 
 ```bash
 toskarctl code "Why does the parser test fail?"

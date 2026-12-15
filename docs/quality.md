@@ -100,6 +100,15 @@ Models that finish the long tasks are tagged `tasks` in the catalog. They are th
 
 That gave Qwen 4 35B-A3B and Qwen 2.5 14B and 32B the `tasks` tag. There are only three long tasks, so one run can move a model by a whole task. Update the tags when a later run disagrees.
 
+Models that finish most of the coding set are tagged `code-agent`. Once any model has that tag, `toskar code` picks among those instead of the `tasks` models (#1591). The rig's run on 2026-12-14 (run 49393512995) measured:
+
+| Model | Coding tasks done |
+|---|---|
+| Qwen 4 35B-A3B | 7 of 8 |
+| Qwen 2.5 14B | 2 of 8 |
+
+Qwen 4 35B-A3B missed one only because the set then counted adding a test to the existing test file as changing it. The set now checks that the existing tests stay. That gave Qwen 4 35B-A3B the `code-agent` tag. Qwen 2.5 14B finishes long tasks but not code changes, so it keeps only `tasks`.
+
 ## What we know is weak
 
 - **Few runs.** One run per case can swing a score by a case or more, and most results come from one run.

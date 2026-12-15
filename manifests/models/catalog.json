@@ -1757,7 +1757,8 @@
         "general",
         "vision",
         "coding",
-        "tasks"
+        "tasks",
+        "code-agent"
       ],
       "primary_category": "chat_coding",
       "categories": [
