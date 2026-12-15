@@ -1,32 +1,32 @@
 Package: toskar
-Version: 1.17.1
+Version: 1.17.2
 Architecture: amd64
 Maintainer: YEIXIO LLC <hello@yeix.io>
-Installed-Size: 87122
+Installed-Size: 87129
 Recommends: libvulkan1, mesa-vulkan-drivers, vulkan-tools, pciutils
-Breaks: yggdrasil (<< 1.17.1)
-Replaces: yggdrasil (<< 1.17.1)
-Filename: pool/main/toskar_1.17.1_amd64.deb
-Size: 43557060
-MD5sum: af46f19e88681320e9125c38d20432a8
-SHA1: 052f4fe0bd1e119df976aedf5a613c8513c9086f
-SHA256: b71ac2557c0aec6b44d83582c8d44d82311bf525c3a68cd216d6c94cef90d825
+Breaks: yggdrasil (<< 1.17.2)
+Replaces: yggdrasil (<< 1.17.2)
+Filename: pool/main/toskar_1.17.2_amd64.deb
+Size: 43557800
+MD5sum: d0c36fdd0d4da142b2ea3ea37a6e74a8
+SHA1: ff45d6537a3c7ba305e821e6c3e7b5c31d5fb250
+SHA256: ab8fe1bd4d978259936a651c617cb5625f51b1bd28a621f06c4e476c91d3d0d7
 Priority: optional
 Homepage: https://toskar.ai
 Description: Local AI daemon and web UI
 License: AGPL-3.0-or-later
 
 Package: yggdrasil
-Version: 1.17.1
+Version: 1.17.2
 Architecture: all
 Maintainer: YEIXIO LLC <hello@yeix.io>
 Installed-Size: 0
-Depends: toskar (>= 1.17.1)
-Filename: pool/main/yggdrasil_1.17.1_all.deb
+Depends: toskar (>= 1.17.2)
+Filename: pool/main/yggdrasil_1.17.2_all.deb
 Size: 1284
-MD5sum: b73c1cbdf9d3aaf85c82c516d1ef3cf2
-SHA1: b003e511b7b5523cadd154df7de3b2eb017a86d6
-SHA256: 7bc00d0bdeeb4cf5adfd17ad1b1915f92bdc7876b08f15a16c374099616daa16
+MD5sum: 9b065900ae19065ad4636acf58561dca
+SHA1: 1e6f1e3ed02b67b2ef14b39e233fb8ef6b2f06d9
+SHA256: b99e39b424a476b0dde132fd2e878f81b1fc5d31ddf8b05070bee9da3ddc40b4
 Section: oldlibs
 Priority: optional
 Homepage: https://toskar.ai
