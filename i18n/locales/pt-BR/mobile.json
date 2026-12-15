@@ -418,6 +418,8 @@
     "noProfile": "Esse computador ainda não tem um perfil. Crie um primeiro no app para Mac.",
     "noChatPlace": "Este dispositivo não tem onde armazenar chats.",
     "speed": "{{generated}} tok/s",
+    "speedOnGpu": "{{generated}} tok/s · {{threads}} threads · GPU",
+    "speedOnCpu": "{{generated}} tok/s · {{threads}} threads · só processador",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
       "today": "Hoje",

@@ -414,6 +414,8 @@
     "noProfile": "那台電腦還沒有任何設定檔。請先在 Mac App 中建立一個。",
     "noChatPlace": "這台裝置 沒有可以儲存聊天的位置。",
     "speed": "{{generated}} tok/s",
+    "speedOnGpu": "{{generated}} tok/s · {{threads}} 執行緒 · GPU",
+    "speedOnCpu": "{{generated}} tok/s · {{threads}} 執行緒 · 僅處理器",
     "speedWithPrompt": "{{generated}} tok/s · 提示 {{prompt}} tok/s",
     "groups": {
       "today": "今天",
