@@ -8,6 +8,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.1] - 2026-12-15
+
+### Added
+
+- Pro iPhones (8 GB and up), M-chip iPads and big Android phones can install
+  large mixture-of-experts models for offline chat: gpt-oss 20B and 120B,
+  Qwen 3.6 and Qwen 4 35B-A3B, and comparable ones from the daily store
+  list, uncensored ones included with a note. Only the parts each word needs
+  are read from storage, so a 35B model fits in a few GB of memory; it
+  answers more slowly than a computer (yeixio/toskar-apps#561).
+- Ask in a chat to report a problem, and the assistant drafts the report from
+  the conversation as a card. Review and send opens the usual report to read
+  and send; nothing is sent until you do.
+
+### Changed
+
+- A model download that fails, a model check that fails, and a failed Kitten voice install now show Report this next to the error, so you can send a problem report without hunting for Diagnostics. Nothing is sent until you press Send.
+
+### Security
+
+- Connections between paired computers are now checked to use post-quantum
+  hybrid key exchange (X25519 with ML-KEM-768), and Settings › Use Toskar in
+  other AI apps shows whether your browser's connection does. See
+  docs/post-quantum.md.
+
 ## [1.17.0] - 2026-12-15
 
 ### Added
