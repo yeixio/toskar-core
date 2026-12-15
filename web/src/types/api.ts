@@ -1589,6 +1589,10 @@ export interface APITLS {
   custom?: boolean
   /** Why their certificate couldn't be used, so Toskar's own is. */
   error?: string
+  /** How this connection agreed its keys, such as X25519MLKEM768 (#1569). */
+  key_exchange?: string
+  /** The key exchange resists a future quantum computer. */
+  post_quantum?: boolean
 }
 
 export interface DevicePairing {

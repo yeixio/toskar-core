@@ -33,7 +33,7 @@ func (a *App) setAPITLS(ctx context.Context) {
 			return
 		}
 	}
-	a.API.SetTLS(&tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}, tlsInfo(cert, info))
+	a.API.SetTLS(auth.APITLSConfig(cert), tlsInfo(cert, info))
 	if !info.Custom && auth.NamesComputer(cert) {
 		a.startTLSSwitch(ctx)
 	}

@@ -36,6 +36,8 @@
     "https": "HTTPS로 암호화되어 있어요. 인증서 <mono>{{short}}</mono>.",
     "httpsCustom": "내 인증서 <mono>{{short}}</mono>로 HTTPS 암호화되어 있어요.",
     "httpsTrust": "처음에는 브라우저나 앱이 이 인증서를 신뢰할지 물어봐요. SHA-256 지문이 {{short}}(으)로 시작하는지 확인하세요.",
+    "postQuantum": "이 연결은 미래의 양자 컴퓨터로부터 보호돼요(X25519와 ML-KEM-768).",
+    "classicalKeys": "이 연결은 {{name}}을(를) 사용해서 미래의 양자 컴퓨터가 깰 수 있어요. 보통 브라우저나 앱을 업데이트하면 해결돼요.",
     "httpsError": "내 인증서를 쓸 수 없어서 Toskar의 인증서를 사용해요: {{error}}",
     "hideDocs": "API 문서 숨기기",
     "docs": "API 문서",

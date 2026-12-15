@@ -28,6 +28,11 @@ type APITLS struct {
 	Custom bool `json:"custom,omitempty"`
 	// Error is why their certificate couldn't be used, so Toskar's own is.
 	Error string `json:"error,omitempty"`
+	// KeyExchange is how the asking connection agreed its keys, such as
+	// X25519MLKEM768, and PostQuantum whether that resists a quantum
+	// computer (#1569). Empty over plain HTTP.
+	KeyExchange string `json:"key_exchange,omitempty"`
+	PostQuantum bool   `json:"post_quantum,omitempty"`
 }
 
 // SetTLS has the API answer HTTPS with config too, before it starts. Its
@@ -96,6 +101,10 @@ func (s *Server) withTLS(ln net.Listener) net.Listener {
 	return mixtls.NewListener(ln, s.tlsConfig)
 }
 
-func (s *Server) handleTLS(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, s.TLS())
+func (s *Server) handleTLS(w http.ResponseWriter, r *http.Request) {
+	info := s.TLS()
+	if r.TLS != nil {
+		info.KeyExchange, info.PostQuantum = auth.KeyExchange(*r.TLS), auth.PostQuantum(*r.TLS)
+	}
+	writeJSON(w, http.StatusOK, info)
 }

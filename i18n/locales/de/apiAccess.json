@@ -36,6 +36,8 @@
     "https": "Mit HTTPS verschlüsselt. Zertifikat <mono>{{short}}</mono>.",
     "httpsCustom": "Mit HTTPS verschlüsselt, mit deinem Zertifikat <mono>{{short}}</mono>.",
     "httpsTrust": "Ein Browser oder eine App fragt beim ersten Mal, ob du diesem Zertifikat vertraust. Prüfe, dass sein SHA-256-Fingerabdruck mit {{short}} beginnt.",
+    "postQuantum": "Diese Verbindung ist gegen künftige Quantencomputer geschützt (X25519 mit ML-KEM-768).",
+    "classicalKeys": "Diese Verbindung nutzt {{name}}, das ein künftiger Quantencomputer brechen könnte. Ein Update des Browsers oder der App behebt das meist.",
     "httpsError": "Dein Zertifikat konnte nicht verwendet werden, daher wird das von Toskar genutzt: {{error}}",
     "hideDocs": "API-Dokumentation ausblenden",
     "docs": "API-Dokumentation",
