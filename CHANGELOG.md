@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.3] - 2026-12-15
+
+### Changed
+
+- Phone app: big mixture-of-experts models run their shared weights on the GPU and use a Threads setting (Settings › Chat on this phone, default 4), and the speed line says how the model ran (yeixio/toskar-apps#579, #580, #582).
+
+### Fixed
+
+- Phone app: a reasoning model's thinking no longer shows as the answer when its chat template opens the thinking, and a long answer on the GPU no longer stops when the screen locks itself (yeixio/toskar-apps#582).
+
 ## [1.17.2] - 2026-12-15
 
 ### Fixed
