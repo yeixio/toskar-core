@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.2] - 2026-12-15
+
+### Fixed
+
+- Model downloads on iPhone, iPad and Android go on with the phone locked
+  or Toskar in the background, and pick up where they stopped after a
+  dropped connection or when the app was closed, instead of starting over.
+  A download that finished while Toskar was closed is ready at the next
+  launch (yeixio/toskar-apps#561).
+
 ## [1.17.1] - 2026-12-15
 
 ### Added
