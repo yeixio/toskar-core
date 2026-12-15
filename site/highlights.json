@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "version": "1.16",
+  "version": "1.17",
   "items": [
     {
-      "realm": "Ratatoskr",
-      "title": "Make voice mode your own",
-      "text": "Upload your own avatar as an SVG and it breathes, blinks and talks like the built-in ones, on your phone and in the car. Add your own thinking sound and your own phrases while Toskar looks something up, and give each voice persona its own avatar."
+      "realm": "Mimir",
+      "title": "Find, share and keep your chats",
+      "text": "Search every chat by its words or by meaning and jump to the message. Export chats as Markdown, JSON or PDF, share one as a read-only page on your network, and bring your ChatGPT and Claude history in, projects included."
     },
     {
-      "realm": "Ratatoskr",
-      "title": "Talk from your watch",
-      "text": "The Apple Watch and Wear OS apps read answers aloud, and you can talk with Toskar a turn at a time from your wrist, hearing the answer in your computer's voice."
+      "realm": "Huginn",
+      "title": "Deep research and code, measured",
+      "text": "Research mode plans its questions, reads the web or your documents, and writes a report with numbered sources. toskar code works in a project folder on the model that did best on our coding tasks, or on a stronger paired computer."
     },
     {
-      "realm": "Ratatoskr",
-      "title": "Voice that stays in your language",
-      "text": "Voice mode no longer switches language on a short or misheard word. When you seem to switch, Toskar asks first, and \"speak Spanish\" keeps the conversation in Spanish until you say otherwise. Waiting phrases now fit what Toskar is doing, such as \"Let me check your calendar.\""
-    },
-    {
-      "realm": "Ymir",
-      "title": "One main model for everything",
-      "text": "One main model answers every chat on Auto, web look-ups, research, files and code included, and phones, watches and the car use it instead of pushing it out of memory. Qwen 4 35B joins the model store, and uncensored models get their own shelf."
+      "realm": "Mimir",
+      "title": "Ask your data, and it learns",
+      "text": "Ask questions of databases and spreadsheets and get charts and choice buttons back. Toskar learns from your chats what's worth remembering, checks it against what you asked, and lets you undo any change."
     },
     {
       "realm": "Norn",
-      "title": "Faster answers in long chats",
-      "text": "Answers start sooner in long chats and voice mode, and automation notices reach email, ntfy and webhooks in your household's language."
+      "title": "Tools for the whole household",
+      "text": "Turn any web API into tools, sign in with OAuth, choose who may use each tool, and share a tool source with your paired computers. Apps can give Toskar their own tools through the SDKs."
+    },
+    {
+      "realm": "Ymir",
+      "title": "A model store that updates itself",
+      "text": "What's new, trending and the top models per category refresh daily from Hugging Face, on your computer and in the phone app. Back up everything to one encrypted file and restore it, and Toskar keeps llama.cpp, Kitten and its other parts up to date, rolling back a bad update."
     }
   ]
 }

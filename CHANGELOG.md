@@ -8,6 +8,232 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.0] - 2026-12-15
+
+### Added
+
+- Restore a backup without a terminal: in Settings › History › Backup, or
+  on a new computer's first-run page, choose a backup from the folder or a
+  file from your browser and enter its passphrase. Toskar checks it, starts
+  again with it, and keeps what it replaced in a pre-restore folder (#1581).
+- Settings › History › Backup warns when the backup folder is on the same
+  disk as Toskar's data, since a failed disk would take the backups too.
+- Back up Toskar: under Settings › History › Backup, an Admin picks a
+  folder, a daily or weekly schedule, how many to keep, and a passphrase.
+  Chats, projects, memories, people, automations, settings and saved keys go
+  into one encrypted file; models are left out. A notification says when a
+  backup fails or none has worked for a week. `toskarctl restore` puts one
+  back, on this computer or a new one, and `toskarctl backup now` makes one.
+- When chat asks which of a few things you mean, the options show as
+  buttons under the question; tapping one answers with it (#1587).
+- Search inside your chats: the History search now also finds chats by
+  what was said in them, listed under In messages with the matching line.
+- Export a chat from its menu in History, as Markdown or JSON, or all your
+  chats at once from Settings › History › Export all chats.
+- A chat's menu in History has Print or save as PDF: the chat laid out as a
+  page, with its tables, code and sources, for the print dialog's Save as
+  PDF.
+- Opening a chat found under History › In messages now shows the matching
+  message, highlighted for a moment, instead of the end of the chat.
+- `toskarctl chats` lists your chats, `chats search` finds words in what was
+  said, and `chats export` writes one out as Markdown or JSON.
+- History's search finds chats by meaning too: with an embedding model
+  installed, Similar in meaning lists chats about the same thing in other
+  words or another language, after the ones with the words (#1585).
+- API: `ChatMatch.by_meaning` on `GET /api/v1/conversations/search`
+  (contract 1.151).
+- Share on your network in a chat's menu in History: a read-only page of
+  the chat for anyone on your home network with the link, until you stop
+  sharing. Members and Visitors share once an Admin allows Sharing chats
+  (#1585).
+- Apps can offer the model their own functions in a chat: `client_tools` on
+  `POST /api/v1/chat` (with `stream`). When the model calls one, the stream
+  sends a `tool_call` event, and the turn goes on once the app posts the
+  result to `POST /api/v1/chat/tool-results`. The tools are that turn's
+  alone, beside the profile's own tools and memory.
+- Company-wide tools: an Admin sets who can use each tool server's and web
+  API's tools: everyone, Admins only, or Admins and chosen people and
+  profiles. Web APIs show their version and when they last changed (#1593).
+- Answers from a database or spreadsheet can include a bar or line chart
+  of the rows, with Show as a table for the numbers (#1587).
+- Words it knows: a database, CSV or Excel source in Knowledge lists what
+  chat remembered each word or code means there, so an Admin can correct a
+  meaning, add one, or forget it (#1587).
+- Ask questions of your databases and spreadsheets: with a database or a
+  CSV or Excel file connected in Knowledge, chat answers questions such as
+  "total sales per customer last quarter" with one read-only query, shows the
+  query under the answer, asks when a word could mean more than one thing,
+  and remembers the answer for that source.
+- Deep research: choose Research in a chat's Effort and ask a question
+  that needs digging. Toskar splits it into several questions, searches and
+  reads pages for each, and writes a report with numbered sources, marking
+  what only one source says as not confirmed. With web search off, it
+  researches your files and knowledge only.
+- Settings › About › Dependencies lists the programs Toskar installs for
+  features, such as llama.cpp, stable-diffusion.cpp, Kitten TTS and
+  reolink-cli, with each one's version, how it updates, and when it was last
+  checked. An admin can press Update now, or turn off Update dependencies
+  automatically, which replaces the TOSKAR_RUNTIME_UPDATES environment
+  variable (it still turns updates off).
+- Settings › About › Dependencies: Keep this version keeps llama.cpp or
+  reolink-cli at the version you have while the other one still updates by
+  itself; Update automatically puts it back. The times each one was last
+  checked and updated now survive a restart.
+- Choose… next to the backup folder in Settings › History › Backup opens
+  the folders on the computer Toskar runs on, so you can pick one without
+  typing its path (#1581).
+- `toskarctl import <file>` brings your chats in from a ChatGPT, Claude, or
+  Open WebUI export in the terminal; `--preview` lists what's in it first,
+  and `--project` puts them in one of your projects.
+- Imported chats are marked Imported in History.
+- Bring your chats from ChatGPT, Claude, or Open WebUI: choose the export
+  file under Settings › History, pick the chats from the list, and they're
+  saved as your own, with their dates, to carry on with a model here. It's
+  read on your computer, and Remove imported chats takes them all out in one
+  step.
+- Importing chats can put them all in a project you already have, with
+  Put them in a project (#1578).
+- Settings › History › Find things to remember reads your imported chats with
+  your main model, on this computer, and lists what it would remember about
+  you, each with the words it rests on. Nothing is saved until you tick it and
+  choose Remember.
+- API: `GET` and `POST /api/v1/imports/chats/suggestions` (contract 1.150).
+- Importing chats can make the export's projects Toskar projects too:
+  Claude's by name with their instructions, ChatGPT's with the chats that
+  were in them. `toskarctl import --with-projects` does the same (#1578).
+- Kitten TTS updates by itself between Toskar releases. Once a week Toskar
+  installs a newer Kitten beside the one in use, reads a test sentence with
+  it, and switches only when that works; otherwise the old one keeps
+  speaking. Settings › About › Dependencies shows its version, with Update
+  now and Keep this version.
+- When Toskar learns something from a chat, a line under the reply says how
+  many things, with Review to open the Memory page. An Admin can choose
+  whether Learn from conversations starts on for people who haven't chosen
+  (On for everyone at first, `memory_learn_default`).
+- Memory that learns: after a reply, Toskar picks up lasting facts you
+  mention in a chat, such as your team or how you like answers, and keeps one
+  only when your own words back it. A newer fact replaces a stale one it
+  learned, and a memory you saved yourself is never changed. The Memory page
+  lists what it learned, with the words it came from, an Undo for each, and
+  Go back to yesterday's memory. Each person can turn Learn from
+  conversations off there.
+- When a llama.cpp update stops a model from loading that loaded before,
+  Toskar puts back the release it had, starts the model again, and skips
+  that release until a newer one comes out. Settings › About ›
+  Dependencies says so.
+- Words it knows keeps what a word meant before it was changed or
+  forgotten. Earlier shows those meanings, and Use this brings one back
+  (#1587).
+- Memory: when something you said would change a memory you saved
+  yourself, Toskar suggests the change on the Memory page instead of
+  dropping it. Accept makes it, and it can be undone; Dismiss turns it
+  down (#1589).
+- API: `POST /api/v1/memory/changes/{id}/accept` and `/dismiss`, and
+  `MemoryChange.status` `suggested` and `dismissed` (contract 1.152).
+- The Python packages behind listening, the Piper and Kokoro voices,
+  running code, and training on a Mac update by themselves between Toskar
+  releases. The newer set is installed beside the one in use and kept only
+  when every package loads. Settings › About › Dependencies lists them as
+  Python packages, with Update now and Keep this version.
+- Research keeps going when you close the page or the app, and you're
+  notified when the report is ready. Stop still ends it (#1583).
+- `toskarctl research "question"` researches on the web with the Research
+  effort and prints the report with numbered sources; `--out report.md`
+  saves it to a file too, and it's in History as a chat.
+- Research shows its plan first: the questions it means to look into, to
+  change, add, or remove before choosing Start research. Untick Show the
+  plan first to start at once (#1583).
+- Research has a Look in choice: the web and your knowledge, the web
+  only, or your knowledge only, which keeps the question off the web
+  (#1583).
+- stable-diffusion.cpp, which makes pictures and clips, updates by itself
+  between Toskar releases once pictures are set up. A new release is
+  installed beside the one in use, draws a small test picture, and replaces
+  it only when that works; otherwise the old one keeps drawing.
+- Tool sources can be shared with your paired computers: turn on **Share with
+  paired computers** on a source, and its tools are offered on the others,
+  running on the computer that has the source.
+- Models that Hugging Face only has in parts, such as
+  `name-00001-of-00003.gguf`, show in the model store and install: Toskar
+  downloads every part into one folder and llama.cpp opens them together.
+  Most new 30B and larger releases ship this way.
+- Model store category shelves: Thinks things through, Uses tools well,
+  Reads long documents, and Many languages, each with the day's most liked
+  models for it, and Browse by category for each (#1580).
+- Model store: a Search your documents shelf and an Embeddings for search
+  category list the day's most liked embedding models, which Knowledge and
+  memory use to find things by meaning. They stay off the chat shelves
+  (#1580).
+- The model store's New shelf starts with the latest releases from known
+  model makers and quantizers, most noticed first. They come from a list a
+  daily job refreshes from Hugging Face, so a new release shows up within a
+  day without a Toskar update, and the list stands in for a Hugging Face
+  listing that doesn't answer.
+- `toskarctl code` starts a coding chat in the folder you're in, as the
+  Programming profile, on the installed model measured to finish coding
+  tasks, and offers to install one that suits the computer when there is
+  none. `toskarctl code --with claude-code`, `codex` or `opencode` sets that
+  agent up on Toskar's models and starts it. `toskar code` works too.
+- `toskarctl tools`: list Toskar's tools, see one's arguments, add your own
+  MCP tool source from the command that starts it or its web address, try a
+  read-only tool with JSON arguments, and remove a source. The MCP docs have
+  a "Make your own tool" guide with a complete Python and TypeScript example,
+  and how to mark a tool read-only or destructive.
+- Web APIs as tools: read the OpenAPI description from its address, put
+  the key in a query parameter for APIs that take it there, mark any
+  operation as only reading or as changing things, and edit an added API's
+  name, address, key and operations (#1593).
+- Web APIs as tools, with no code: in Settings › Tools › Add more, an Admin
+  pastes an API's OpenAPI description and picks its operations, or describes
+  one request with an address such as `https://api.example.com/orders/{id}`.
+  Each operation is a tool; one that only reads runs on its own, and one that
+  changes data asks first. The key is kept apart and never reaches the model.
+- Web APIs can sign in with OAuth 2.0 instead of a key. Give the token
+  address, client ID and secret of an app registered at the API's provider:
+  Toskar gets the app's own token, or, with Sign in, signs in once in the
+  browser and renews the token by itself.
+
+### Changed
+
+- `toskar code` now picks Qwen 4 35B-A3B where it fits: it finished 7 of the
+  quality run's 8 coding tasks. Qwen 2.5 14B finished 2, so it isn't picked
+  for coding anymore.
+- `toskar code` on a computer too small for a coding model now offers one
+  that runs on a paired computer, installs it there when you say yes, and
+  codes with it. Otherwise it shows the `toskarctl models install … --node …`
+  command.
+- In voice mode, a question about a database or spreadsheet is answered in a
+  sentence or two with the numbers that matter, instead of reading out the
+  table and the query (#1587).
+- reolink-cli is updated with llama.cpp as Toskar starts and once a week,
+  and both stop when automatic dependency updates are off.
+- Before Toskar keeps something it learned from a chat, it asks your recent
+  questions from other chats again and leaves the change out if memory would
+  answer them worse. With an embedding model installed, it also knows a new
+  memory that means the same as one it already learned, in any language, and
+  updates that one instead of adding a second.
+- Learning from conversations now waits until no chat is being answered
+  before it reads your latest messages, so it never slows a reply or
+  shares the graphics card with one. Several replies in one chat make one
+  pass.
+- Qwen 4 35B-A3B and Qwen 2.5 14B and 32B are now suggested for work in a folder and for
+  research, after the weekly quality run measured them finishing long tasks.
+  Where Toskar suggests a model for such work, it picks one that runs on
+  this computer.
+
+### Fixed
+
+- A camera automation that talks with the visitor now keeps listening for
+  as long as the camera still sees someone at the door. Before, it greeted
+  them and gave up if they didn't start talking within 10 seconds.
+- The model store's daily list publishes again: its nightly build waits out
+  Hugging Face's rate limit instead of stopping, and signs in when given a
+  token.
+- Everyone who signs in can now import their own chats; before, the import
+  in Settings › History only worked for Admins.
+- Members can turn their own learning on and off, undo a learned change,
+  and go back to yesterday's memory; those were Admin-only by mistake.
+
 ## [1.16.4] - 2026-12-11
 
 ### Changed
