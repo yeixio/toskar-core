@@ -36,6 +36,8 @@
     "https": "已用 HTTPS 加密。证书 <mono>{{short}}</mono>。",
     "httpsCustom": "已用你的证书 <mono>{{short}}</mono> 进行 HTTPS 加密。",
     "httpsTrust": "浏览器或应用第一次会询问是否信任此证书。请确认它的 SHA-256 指纹以 {{short}} 开头。",
+    "postQuantum": "此连接可抵御未来的量子计算机（X25519 与 ML-KEM-768）。",
+    "classicalKeys": "此连接使用 {{name}}，未来的量子计算机可能将其破解。通常更新浏览器或应用即可解决。",
     "httpsError": "无法使用你的证书，因此改用 Toskar 自己的证书：{{error}}",
     "hideDocs": "隐藏 API 文档",
     "docs": "API 文档",

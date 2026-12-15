@@ -416,6 +416,8 @@ export function ApiAccessPage({ part }: { part?: ApiAccessPart } = {}) {
                   </p>
                   {!tls.custom ? <p>{t('service.httpsTrust', { short: tls.short })}</p> : null}
                   {tls.error ? <p className="text-warning">{t('service.httpsError', { error: tls.error })}</p> : null}
+                  {tls.post_quantum ? <p>{t('service.postQuantum')}</p> : null}
+                  {tls.key_exchange && !tls.post_quantum ? <p>{t('service.classicalKeys', { name: tls.key_exchange })}</p> : null}
                 </div>
               ) : null}
             </div>

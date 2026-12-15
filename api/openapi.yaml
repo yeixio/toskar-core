@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.158"
+  version: "1.159"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -13207,6 +13207,8 @@ components:
         not_after: {type: string, format: date-time}
         custom: {type: boolean, description: 'The person''s own certificate (api_tls_cert, api_tls_key).'}
         error: {type: string, description: 'Why their certificate couldn''t be used, so Toskar''s own is.'}
+        key_exchange: {type: string, description: 'How the asking connection agreed its keys, such as X25519MLKEM768 (#1569). Empty over plain HTTP.'}
+        post_quantum: {type: boolean, description: 'The asking connection''s key exchange resists a future quantum computer (hybrid ML-KEM).'}
     Task:
       type: object
       description: An orchestration unit of work.
