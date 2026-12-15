@@ -1,3 +1,4 @@
+import { ReportProblem } from '@/components/ui/ReportProblem'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -123,7 +124,12 @@ export function VoiceSettings() {
             </button>
           )}
         </div>
-        {kitten.state === 'failed' && kitten.error ? <p className="text-xs text-danger">{kitten.error}</p> : null}
+        {kitten.state === 'failed' && kitten.error ? (
+          <p className="text-xs text-danger">
+            {kitten.error}
+            <ReportProblem error={kitten.error} className="ms-2 text-xs text-ink-faint underline hover:text-ink" />
+          </p>
+        ) : null}
         {kitten.unavailable ? <p className="text-xs text-ink-muted">{kitten.unavailable}</p> : null}
       </div>
 

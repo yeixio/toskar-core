@@ -1,3 +1,4 @@
+import { ReportProblem } from '@/components/ui/ReportProblem'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -171,6 +172,7 @@ export function BrowseAllPanel({
                   {state.failed && (
                     <span className="max-w-xs text-end text-xs text-danger" role="alert">
                       {state.failed}
+                      <ReportProblem error={state.failed} className="ms-2 text-xs text-ink-faint underline hover:text-ink" />
                     </span>
                   )}
                   {state.progress && (

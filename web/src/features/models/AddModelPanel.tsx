@@ -1,3 +1,4 @@
+import { ReportProblem } from '@/components/ui/ReportProblem'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState, type DragEvent } from 'react'
@@ -245,7 +246,10 @@ function QuickCheck({ modelId }: { modelId: string }) {
             {result.speed ? ` · ${t('add.check.speed', { speed: Math.round(result.speed) })}` : ''}
           </p>
         ) : (
-          <p className="text-danger">{t('add.check.failed', { error: result.error || t('add.failed') })}</p>
+          <p className="text-danger">
+            {t('add.check.failed', { error: result.error || t('add.failed') })}
+            <ReportProblem error={result.error || t('add.failed')} className="ms-2 text-xs text-ink-faint underline hover:text-ink" />
+          </p>
         )
       ) : jobId || start.isPending ? (
         <LoadingSpinner label={t('add.check.running')} />
