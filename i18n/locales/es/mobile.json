@@ -755,7 +755,11 @@
     "detailsHint": "La versión de Toskar, el sistema y el procesador de esta computadora, y para un administrador, sus advertencias y errores recientes.",
     "failed": "No se pudo enviar desde aquí en este momento. Envía el mismo informe por correo electrónico.",
     "invalid": "Revisa el correo electrónico y vuelve a enviar.",
-    "sendEmail": "Enviar por correo electrónico"
+    "sendEmail": "Enviar por correo electrónico",
+    "generalOpen": "Informar de un problema",
+    "generalTitle": "Informar de un problema",
+    "generalNote": "¿Qué ha fallado?",
+    "generalPlaceholder": "Por ejemplo: las respuestas se cortan a la mitad"
   },
   "watch": {
     "ask": "Preguntar",

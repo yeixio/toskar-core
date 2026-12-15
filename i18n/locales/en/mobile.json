@@ -844,7 +844,11 @@
     "detailsHint": "This computer's Toskar version, system, and processor, and for an Admin its recent warnings and errors.",
     "failed": "It couldn't be sent from here right now. Send the same report by email instead.",
     "invalid": "Check the email address, then send again.",
-    "sendEmail": "Send by email"
+    "sendEmail": "Send by email",
+    "generalOpen": "Report a problem",
+    "generalTitle": "Report a problem",
+    "generalNote": "What went wrong?",
+    "generalPlaceholder": "For example: answers stop halfway through"
   },
   "watch": {
     "ask": "Ask",

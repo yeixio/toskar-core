@@ -737,7 +737,11 @@
     "detailsHint": "이 컴퓨터의 Toskar 버전, 시스템, 프로세서, 관리자라면 최근 경고와 오류도 포함돼요.",
     "failed": "지금은 여기서 보낼 수 없어요. 같은 보고를 이메일로 보내 주세요.",
     "invalid": "이메일 주소를 확인한 뒤 다시 보내 주세요.",
-    "sendEmail": "이메일로 보내기"
+    "sendEmail": "이메일로 보내기",
+    "generalOpen": "문제 신고",
+    "generalTitle": "문제 신고",
+    "generalNote": "무엇이 잘못됐나요?",
+    "generalPlaceholder": "예: 답변이 중간에 멈춰요"
   },
   "watch": {
     "ask": "질문",

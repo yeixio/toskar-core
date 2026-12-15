@@ -737,7 +737,11 @@
     "detailsHint": "このコンピュータの Toskar のバージョン、システム、プロセッサ、管理者の場合は最近の警告とエラー。",
     "failed": "今はここから送信できませんでした。同じ報告をメールで送ってください。",
     "invalid": "メールアドレスを確認して、もう一度送信してください。",
-    "sendEmail": "メールで送信"
+    "sendEmail": "メールで送信",
+    "generalOpen": "問題を報告",
+    "generalTitle": "問題を報告",
+    "generalNote": "何がうまくいきませんでしたか？",
+    "generalPlaceholder": "例：回答が途中で止まる"
   },
   "watch": {
     "ask": "質問",
