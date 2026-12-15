@@ -6,7 +6,7 @@ Large quantum computers could one day break the key exchanges most of the intern
 
 Every TLS connection Toskar makes or serves agrees its keys with hybrid **X25519MLKEM768**: X25519 with ML-KEM-768 (NIST FIPS 203). This holds whenever the other side supports it too.
 
-- **Between paired computers.** The internal API, tool and model work, pairing and joining all run over TLS 1.3. Both ends run Toskar, so they always use the hybrid exchange.
+- **Between paired computers.** The internal API and the tool and model work between paired computers run over TLS 1.3, pinned by key. Both ends run Toskar, so they always use the hybrid exchange. The one-line join handshake sends signed messages that carry only public keys, names and addresses. The token's secret never travels: the joining computer proves it holds it with an HMAC.
 - **The API, for phones, browsers and other apps.** Clients on TLS 1.3 that offer it get it. Current Chrome, Firefox and Safari do, and so do Go 1.24+ and OpenSSL 3.5+. Older clients still connect on TLS 1.2 with a classical exchange. Settings › Use Toskar in other AI apps shows which one your browser's connection used.
 - **Outbound.** The relay, web lookups, model downloads, email and connected services use Go's defaults. They get the hybrid exchange wherever the server offers it.
 
