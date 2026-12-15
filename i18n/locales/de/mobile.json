@@ -746,7 +746,11 @@
     "detailsHint": "Toskar-Version, System und Prozessor dieses Computers, für einen Admin auch die letzten Warnungen und Fehler.",
     "failed": "Von hier konnte er gerade nicht gesendet werden. Sende denselben Bericht stattdessen per E-Mail.",
     "invalid": "Prüfe die E-Mail-Adresse und sende erneut.",
-    "sendEmail": "Per E-Mail senden"
+    "sendEmail": "Per E-Mail senden",
+    "generalOpen": "Problem melden",
+    "generalTitle": "Problem melden",
+    "generalNote": "Was ist schiefgelaufen?",
+    "generalPlaceholder": "Zum Beispiel: Antworten brechen mittendrin ab"
   },
   "watch": {
     "ask": "Fragen",

@@ -755,7 +755,11 @@
     "detailsHint": "La versione di Toskar, il sistema e il processore di questo computer e, per un amministratore, i suoi avvisi ed errori recenti.",
     "failed": "Al momento non è stato possibile inviarla da qui. Invia la stessa segnalazione per email.",
     "invalid": "Controlla l'indirizzo email, poi invia di nuovo.",
-    "sendEmail": "Invia per email"
+    "sendEmail": "Invia per email",
+    "generalOpen": "Segnala un problema",
+    "generalTitle": "Segnala un problema",
+    "generalNote": "Cosa è andato storto?",
+    "generalPlaceholder": "Per esempio: le risposte si fermano a metà"
   },
   "watch": {
     "ask": "Chiedi",

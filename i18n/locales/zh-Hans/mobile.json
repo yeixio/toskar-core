@@ -737,7 +737,11 @@
     "detailsHint": "这台电脑的 Toskar 版本、系统和处理器；管理员还会包含最近的警告和错误。",
     "failed": "现在无法从这里发送。请改用电子邮件发送同一份报告。",
     "invalid": "请检查电子邮件地址，然后重新发送。",
-    "sendEmail": "通过电子邮件发送"
+    "sendEmail": "通过电子邮件发送",
+    "generalOpen": "报告问题",
+    "generalTitle": "报告问题",
+    "generalNote": "出了什么问题？",
+    "generalPlaceholder": "例如：回答到一半就停了"
   },
   "watch": {
     "ask": "提问",
