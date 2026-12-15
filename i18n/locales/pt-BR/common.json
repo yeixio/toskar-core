@@ -104,6 +104,9 @@
     "sendEmail": "Enviar por e-mail",
     "orEmail": "Ou envie por e-mail",
     "generalOpen": "Relatar um problema",
+    "draftHeading": "Relato preparado a partir deste chat",
+    "draftReview": "Revisar e enviar",
+    "draftNotSent": "Nada é enviado até você tocar em Enviar.",
     "generalTitle": "Relatar um problema",
     "generalLabel": "O que deu errado?",
     "generalPlaceholder": "Por exemplo: as respostas em francês param depois de uma frase"

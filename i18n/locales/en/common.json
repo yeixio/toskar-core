@@ -101,6 +101,9 @@
     "sendEmail": "Send by email",
     "orEmail": "Or send it by email",
     "generalOpen": "Report a problem",
+    "draftHeading": "Report drafted from this chat",
+    "draftReview": "Review and send",
+    "draftNotSent": "Nothing is sent until you press Send.",
     "generalTitle": "Report a problem",
     "generalLabel": "What went wrong?",
     "generalPlaceholder": "For example: answers in French stop after a sentence"

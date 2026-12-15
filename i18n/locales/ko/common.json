@@ -98,6 +98,9 @@
     "sendEmail": "이메일로 보내기",
     "orEmail": "이메일로 보낼 수도 있어요",
     "generalOpen": "문제 신고",
+    "draftHeading": "이 채팅에서 작성한 신고",
+    "draftReview": "검토하고 보내기",
+    "draftNotSent": "보내기를 누르기 전에는 아무것도 보내지 않아요.",
     "generalTitle": "문제 신고",
     "generalLabel": "무엇이 잘못되었나요?",
     "generalPlaceholder": "예: 프랑스어 답변이 한 문장 뒤에 멈춰요"

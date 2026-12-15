@@ -30,11 +30,16 @@ export function ReportProblem({ error, code, className }: { error: string; code?
 /** Why a report wasn't sent here: the computer's code, for what to offer instead. */
 const errorCode = (err: unknown) => (err as { code?: string } | null)?.code ?? ''
 
-function ReportDialog({ error, code, onClose }: { error: string; code?: string; onClose: () => void }) {
+/**
+ * ReportDialog is the review a report opens: everything it would send, and
+ * Send. initialNote fills in what went wrong, such as a report the
+ * assistant drafted from a chat (#1429); the person still reads and sends it.
+ */
+export function ReportDialog({ error, code, initialNote, onClose }: { error: string; code?: string; initialNote?: string; onClose: () => void }) {
   const { t } = useTranslation()
   const ref = useDialog(true, onClose)
   const { pathname } = useLocation()
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(initialNote ?? '')
   const [email, setEmail] = useState('')
   const [details, setDetails] = useState(true)
   const [copied, setCopied] = useState(false)

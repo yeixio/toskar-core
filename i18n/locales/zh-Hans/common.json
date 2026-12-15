@@ -98,6 +98,9 @@
     "sendEmail": "通过电子邮件发送",
     "orEmail": "也可以通过电子邮件发送",
     "generalOpen": "报告问题",
+    "draftHeading": "根据此聊天起草的报告",
+    "draftReview": "检查并发送",
+    "draftNotSent": "在你按下发送之前，不会发送任何内容。",
     "generalTitle": "报告问题",
     "generalLabel": "出了什么问题？",
     "generalPlaceholder": "例如：法语回答说完一句就停了"
