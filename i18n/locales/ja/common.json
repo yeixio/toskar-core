@@ -98,6 +98,9 @@
     "sendEmail": "メールで送信",
     "orEmail": "メールで送ることもできます",
     "generalOpen": "問題を報告",
+    "draftHeading": "このチャットから作成したレポート",
+    "draftReview": "確認して送信",
+    "draftNotSent": "送信を押すまで何も送られません。",
     "generalTitle": "問題を報告",
     "generalLabel": "何がうまくいきませんでしたか？",
     "generalPlaceholder": "例：フランス語の回答が1文で止まる"

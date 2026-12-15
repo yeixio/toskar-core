@@ -98,6 +98,9 @@
     "sendEmail": "透過電子郵件傳送",
     "orEmail": "也可以透過電子郵件傳送",
     "generalOpen": "回報問題",
+    "draftHeading": "根據此聊天草擬的回報",
+    "draftReview": "檢查並傳送",
+    "draftNotSent": "在你按下傳送之前，不會傳送任何內容。",
     "generalTitle": "回報問題",
     "generalLabel": "發生了什麼問題？",
     "generalPlaceholder": "例如：法文回答講完一句就停了"

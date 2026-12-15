@@ -9,6 +9,8 @@ import { ResearchPlan } from './ResearchPlan'
 import { parseResearchPlan } from './researchPlanSpec'
 import { parseChart } from './chartSpec'
 import { parseChoices } from './choiceSpec'
+import { ChatReport } from './ChatReport'
+import { parseReport } from './reportSpec'
 import { prepareChatMarkdown } from './displayChatText'
 
 /** What asking each linked site found (#209, contract 1.97). */
@@ -103,6 +105,10 @@ export function ChatMarkdown({
           if (lang.includes('language-choices')) {
             const choices = parseChoices(source)
             if (choices) return <ChatChoices choices={choices} onChoose={canChoose ? (c) => chooseRef.current?.(c) : undefined} />
+          }
+          if (lang.includes('language-report')) {
+            const report = parseReport(source)
+            if (report) return <ChatReport report={report} />
           }
           if (lang.includes('language-research-plan')) {
             const questions = parseResearchPlan(source)

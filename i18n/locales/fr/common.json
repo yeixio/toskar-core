@@ -104,6 +104,9 @@
     "sendEmail": "Envoyer par e-mail",
     "orEmail": "Ou l'envoyer par e-mail",
     "generalOpen": "Signaler un problème",
+    "draftHeading": "Signalement préparé à partir de cette discussion",
+    "draftReview": "Relire et envoyer",
+    "draftNotSent": "Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.",
     "generalTitle": "Signaler un problème",
     "generalLabel": "Qu'est-ce qui n'a pas marché ?",
     "generalPlaceholder": "Par exemple : les réponses en français s'arrêtent après une phrase"
