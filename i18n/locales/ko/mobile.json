@@ -414,6 +414,8 @@
     "noProfile": "해당 컴퓨터에 아직 프로필이 없어요. 먼저 Mac 앱에서 만드세요.",
     "noChatPlace": "이 기기에는 채팅을 저장할 공간이 없어요.",
     "speed": "{{generated}} tok/s",
+    "speedOnGpu": "{{generated}} tok/s · 스레드 {{threads}}개 · GPU",
+    "speedOnCpu": "{{generated}} tok/s · 스레드 {{threads}}개 · 프로세서만",
     "speedWithPrompt": "{{generated}} tok/s · 프롬프트 {{prompt}} tok/s",
     "groups": {
       "today": "오늘",
