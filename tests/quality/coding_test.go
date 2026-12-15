@@ -115,8 +115,11 @@ func codingTasks() []codingTask {
 			Message: "Add a Reverse(s string) string function to strutil that reverses the letters, Unicode included, and a test for it.",
 			Project: map[string]string{"go.mod": mod("strutil"), "strutil.go": strutil, "strutil_test.go": strutilTest},
 			Hidden:  map[string]string{"reverse_hidden_test.go": reverseHidden},
-			Keep:    []string{"strutil_test.go"},
+			// Its test may go in strutil_test.go, as long as Shout's stays.
 			Check: func(dir string) (bool, string) {
+				if b, _ := os.ReadFile(filepath.Join(dir, "strutil_test.go")); !strings.Contains(string(b), "func TestShout(") {
+					return false, "it took TestShout out of strutil_test.go"
+				}
 				tests, _ := filepath.Glob(filepath.Join(dir, "*_test.go"))
 				for _, f := range tests {
 					if b, _ := os.ReadFile(f); strings.Contains(string(b), "Reverse(") && !strings.HasSuffix(f, "_hidden_test.go") {
