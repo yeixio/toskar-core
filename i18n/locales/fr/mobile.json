@@ -215,6 +215,11 @@
     "store": {
       "heading": "Nouveau sur Hugging Face",
       "copy": "Petits modèles sortis récemment, tirés de la liste quotidienne de la boutique Toskar. Ils discutent en texte ; pour les photos, il faut un modèle du catalogue."
+    },
+    "uncensored": "Non censuré : sans garde-fous, il répond à ce que l'original refuserait.",
+    "big": {
+      "heading": "Grands modèles hors ligne",
+      "copy": "De grands modèles à mélange d'experts pour quand il n'y a pas de réseau. Chaque mot n'utilise qu'une petite partie du modèle : l'essentiel reste dans le stockage et est lu pendant la réponse. Ils répondent plus lentement que votre ordinateur, quelques mots par seconde. Les téléchargements sont volumineux : utilisez le Wi-Fi et gardez Toskar ouvert jusqu'à la fin."
     }
   },
   "onboarding": {
