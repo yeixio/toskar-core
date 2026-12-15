@@ -213,6 +213,11 @@
     "store": {
       "heading": "Neu auf Hugging Face",
       "copy": "Kleine Modelle, die kürzlich erschienen sind, aus Toskars täglicher Store-Liste. Sie chatten in Text; für Fotos braucht es ein Modell aus dem Katalog."
+    },
+    "uncensored": "Unzensiert: ohne Schutzmechanismen, es beantwortet, was das Original ablehnen würde.",
+    "big": {
+      "heading": "Große Offline-Modelle",
+      "copy": "Große Mixture-of-Experts-Modelle für unterwegs ohne Netz. Für jedes Wort arbeitet nur ein kleiner Teil des Modells, daher bleibt das meiste im Speicher des Geräts und wird beim Antworten gelesen. Sie antworten langsamer als dein Computer, ein paar Wörter pro Sekunde. Die Downloads sind groß: Nutze WLAN und lass Toskar geöffnet, bis er fertig ist."
     }
   },
   "onboarding": {

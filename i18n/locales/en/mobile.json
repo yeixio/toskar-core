@@ -213,6 +213,11 @@
     "store": {
       "heading": "New on Hugging Face",
       "copy": "Small models released lately, from Toskar's daily store list. They chat in text; photos need a catalog model."
+    },
+    "uncensored": "Uncensored: safeguards removed, it answers what the original would refuse.",
+    "big": {
+      "heading": "Big offline models",
+      "copy": "Large mixture-of-experts models for when there's no signal. Each word uses only a small part of the model, so most of it stays in storage and is read as it answers. They answer more slowly than your computer, a few words a second. The downloads are large: use Wi-Fi and keep Toskar open until it finishes."
     }
   },
   "onboarding": {
