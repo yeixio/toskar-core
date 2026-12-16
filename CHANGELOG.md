@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.4] - 2026-12-16
+
+### Added
+
+- iPhone app: Qwen 4 35B-A3B on TensorFold's engine, which reads the experts each word needs from storage into a bounded cache, for faster offline answers on 8 GB iPhones (yeixio/toskar-apps#585).
+
+### Fixed
+
+- Phone app: the speed under a big model's answer shows its threads and whether it ran on the GPU again (yeixio/toskar-apps#584).
+
 ## [1.17.3] - 2026-12-15
 
 ### Changed
