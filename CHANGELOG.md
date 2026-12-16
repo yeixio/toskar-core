@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.5] - 2026-12-16
+
+### Added
+
+- iPhone app: Qwen 4 on TensorFold runs in fast mode by default, with experts
+  at 2 bits (a 7.5 GB file written beside the model on the first load), 4-bit
+  shared weights and faster kernels. It also thinks before answering. Both can
+  be turned off in Settings › Chat on this phone, and About credits TensorFold
+  (Apache License 2.0) (yeixio/toskar-apps#587).
+
 ## [1.17.4] - 2026-12-16
 
 ### Added
