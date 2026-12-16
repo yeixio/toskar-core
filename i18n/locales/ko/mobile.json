@@ -416,6 +416,7 @@
     "speed": "{{generated}} tok/s",
     "speedOnGpu": "{{generated}} tok/s · 스레드 {{threads}}개 · GPU",
     "speedOnCpu": "{{generated}} tok/s · 스레드 {{threads}}개 · 프로세서만",
+    "speedTensorFold": "{{generated}} tok/s · GPU · 전문가 캐시 {{cache}}GB",
     "speedWithPrompt": "{{generated}} tok/s · 프롬프트 {{prompt}} tok/s",
     "groups": {
       "today": "오늘",

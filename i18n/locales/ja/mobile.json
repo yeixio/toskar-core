@@ -416,6 +416,7 @@
     "speed": "{{generated}} tok/s",
     "speedOnGpu": "{{generated}} tok/s · {{threads}} スレッド · GPU",
     "speedOnCpu": "{{generated}} tok/s · {{threads}} スレッド · プロセッサのみ",
+    "speedTensorFold": "{{generated}} tok/s · GPU · エキスパートキャッシュ {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · プロンプト {{prompt}} tok/s",
     "groups": {
       "today": "今日",

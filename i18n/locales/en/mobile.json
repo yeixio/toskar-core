@@ -418,6 +418,7 @@
     "speed": "{{generated}} tok/s",
     "speedOnGpu": "{{generated}} tok/s · {{threads}} threads · GPU",
     "speedOnCpu": "{{generated}} tok/s · {{threads}} threads · processor only",
+    "speedTensorFold": "{{generated}} tok/s · GPU · {{cache}} GB expert cache",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
       "today": "Today",
