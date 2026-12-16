@@ -2,17 +2,17 @@
 class Toskar < Formula
   desc "Local AI daemon and web UI"
   homepage "https://toskar.ai"
-  version "1.17.4"
+  version "1.17.5"
   license "AGPL-3.0-or-later"
 
   on_arm do
-    url "https://github.com/yeixio/toskar-core/releases/download/v1.17.4/toskar-1.17.4-darwin-arm64-headless.tar.gz"
-    sha256 "9f5ce3959617fcdef5333de50ff0331212050c21a6b79627bfd5a716d8043364"
+    url "https://github.com/yeixio/toskar-core/releases/download/v1.17.5/toskar-1.17.5-darwin-arm64-headless.tar.gz"
+    sha256 "dc5d946cb138fa58bc6b55d3ee790977372dc9babb4c3deb85e973ebb1ab65a2"
   end
 
   on_intel do
-    url "https://github.com/yeixio/toskar-core/releases/download/v1.17.4/toskar-1.17.4-darwin-amd64-headless.tar.gz"
-    sha256 "1f008b142db875195bb0d66312f4d6af2afc347ce0fa4126517e7ec7b24033d3"
+    url "https://github.com/yeixio/toskar-core/releases/download/v1.17.5/toskar-1.17.5-darwin-amd64-headless.tar.gz"
+    sha256 "0d172d4e4e114a79f30c793cacdd74d76313e01578d2a2f1c7e0ba1d01e5337c"
   end
 
   def install
