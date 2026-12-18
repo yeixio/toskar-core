@@ -166,3 +166,41 @@ func (a *App) removeKitten(context.Context) error {
 	}
 	return a.voiceWorker.RemoveKitten()
 }
+
+func (a *App) installCloning(context.Context) error {
+	if a.voiceWorker == nil {
+		return errors.New("speech isn't set up on this computer")
+	}
+	return a.voiceWorker.InstallCloning()
+}
+
+func (a *App) removeCloning(context.Context) error {
+	if a.voiceWorker == nil {
+		return errors.New("speech isn't set up on this computer")
+	}
+	return a.voiceWorker.RemoveCloning()
+}
+
+func (a *App) addClonedVoice(_ context.Context, name string, wav []byte, seconds float64) (speech.ClonedVoice, error) {
+	if a.voiceWorker == nil {
+		return speech.ClonedVoice{}, errors.New("speech isn't set up on this computer")
+	}
+	return a.voiceWorker.AddClonedVoice(name, wav, seconds)
+}
+
+// removeClonedVoice deletes a cloned voice; the languages that were set to
+// it go back to automatic.
+func (a *App) removeClonedVoice(ctx context.Context, id string) error {
+	if a.voiceWorker == nil {
+		return errors.New("speech isn't set up on this computer")
+	}
+	if err := a.voiceWorker.RemoveClonedVoice(id); err != nil {
+		return err
+	}
+	for _, c := range a.voiceWorker.VoiceChoices(nil) {
+		if a.chosenVoice(c.Language) == id {
+			_ = a.Settings.Set(ctx, voiceSettingKey(c.Language), "")
+		}
+	}
+	return nil
+}

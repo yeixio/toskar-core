@@ -1478,6 +1478,20 @@ export const api = {
   /** Remove Kitten TTS 2 mini. */
   removeKitten: () => request<VoiceSettings>('/api/v1/speech/kitten', { method: 'DELETE' }),
 
+  /** Start installing voice cloning in the background (#1319). */
+  installCloning: () => request<VoiceSettings>('/api/v1/speech/cloning', { method: 'POST' }),
+
+  /** Remove voice cloning; the voices made are kept. */
+  removeCloning: () => request<VoiceSettings>('/api/v1/speech/cloning', { method: 'DELETE' }),
+
+  /** Make a voice from a recording: audio is a 16-bit WAV, as base64. */
+  addClonedVoice: (name: string, audio: string) =>
+    request<VoiceSettings>('/api/v1/speech/cloned-voices', { method: 'POST', body: JSON.stringify({ name, audio }) }),
+
+  /** Delete a voice made from a recording. */
+  removeClonedVoice: (id: string) =>
+    request<VoiceSettings>(`/api/v1/speech/cloned-voices/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
   /** The voice personas, and the one the caller picked (#1319). */
   getVoicePersonas: () => request<VoicePersonas>('/api/v1/voice/personas'),
 

@@ -17,6 +17,12 @@ on stdout, with the request's id:
       reads in a Kitten TTS 2 mini voice, such as Eleanor, from the model
       folder (toskar-core#1304); runs in Kitten's own environment. Answers
       as above, at 24 kHz.
+  {"id", "op": "speak", "engine": "voxcpm", "backend", "text", "model", "reference"}
+      reads in a voice made from a recording (toskar-core#1319): VoxCPM2
+      from the model folder, cloning reference, a WAV file; no reference
+      reads in the model's own voice. backend is mlx (Apple silicon) or
+      torch; runs in cloning's own environment. Answers as above, at the
+      model's rate (48 kHz).
   {"id", "op": "fetch", "repo", "revision", "dir", "patterns"}
       downloads a Hugging Face repository's files at a revision into dir.
   {"id", "op": "turn", "pcm", "model"}
@@ -39,6 +45,7 @@ turns = {}
 voices = {}
 kokoro = {}
 kitten = {}
+voxcpm = {}
 
 
 def transcribe(req):
@@ -145,6 +152,40 @@ def speak_kitten(req):
     return {"pcm": base64.b64encode(pcm).decode("ascii"), "rate": m.sample_rate}
 
 
+def speak_voxcpm(req):
+    import numpy as np
+
+    path = req["model"]
+    ref = req.get("reference") or None
+    if req.get("backend") == "mlx":
+        m = voxcpm.get(path)
+        if m is None:
+            import mlx.core as mx
+            from mlx_audio.tts.utils import load
+
+            # MLX keeps freed memory for reuse, several GB of it here, and
+            # is as fast with little: 5.4 GB at most instead of 9.1.
+            mx.set_cache_limit(512 << 20)
+            m = load(path)
+            voxcpm[path] = m
+        parts = [np.array(r.audio, dtype=np.float32).reshape(-1) for r in m.generate(req["text"], ref_audio=ref)]
+        samples = np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
+        rate = m.sample_rate
+    else:
+        m = voxcpm.get(path)
+        if m is None:
+            import torch
+            from voxcpm import VoxCPM
+
+            # torch.compile pays off on a GPU only, and takes minutes.
+            m = VoxCPM(voxcpm_model_path=path, enable_denoiser=False, optimize=torch.cuda.is_available())
+            voxcpm[path] = m
+        samples = np.asarray(m.generate(text=req["text"], reference_wav_path=ref), dtype=np.float32).reshape(-1)
+        rate = m.tts_model.sample_rate
+    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes()
+    return {"pcm": base64.b64encode(pcm).decode("ascii"), "rate": int(rate)}
+
+
 def turn(req):
     """Smart Turn v3 (BSD-2-Clause, pipecat-ai/smart-turn): a Whisper Tiny
     encoder that hears from the audio whether a sentence sounds finished.
@@ -195,6 +236,8 @@ def speak(req):
         return speak_kokoro(req)
     if req.get("engine") == "kitten":
         return speak_kitten(req)
+    if req.get("engine") == "voxcpm":
+        return speak_voxcpm(req)
     v = voice_for(req)
     syn = None
     speed = float(req.get("speed", 1.0))

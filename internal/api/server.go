@@ -204,6 +204,14 @@ type Dependencies struct {
 	SetSpeechVoice       func(ctx context.Context, language, voice string) error
 	InstallKitten        func(ctx context.Context) error
 	RemoveKitten         func(ctx context.Context) error
+	// InstallCloning starts installing voice cloning (#1319) in the
+	// background, and RemoveCloning deletes it. AddClonedVoice keeps a
+	// mono 16-bit WAV recording as a voice; RemoveClonedVoice deletes one.
+	// Admins only.
+	InstallCloning    func(ctx context.Context) error
+	RemoveCloning     func(ctx context.Context) error
+	AddClonedVoice    func(ctx context.Context, name string, wav []byte, seconds float64) (speech.ClonedVoice, error)
+	RemoveClonedVoice func(ctx context.Context, id string) error
 	// VoicePersonas are the voices Admins make for people to pick (#1319).
 	VoicePersonas speech.Personas
 	// Transcribe turns an attached recording into text with speech.transcribe,

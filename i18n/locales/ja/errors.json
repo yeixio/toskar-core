@@ -52,6 +52,8 @@
   "INVALID_RATING": "評価は星1〜5で、理由は一覧から選びます。",
   "INVALID_RETENTION": "{{detail}}",
   "INVALID_SETTING": "「{{value}}」は{{setting}}の有効な値ではありません。",
+  "INVALID_AUDIO": "録音は3秒から1分までのWAVファイルにしてください。",
+  "INVALID_CLONED_VOICE": "{{detail}}",
   "INVALID_VOICE": "その音声では、ここで{{language}}を読み上げられません。",
   "JOIN_BAD_REQUEST": "{{detail}}",
   "JOIN_FAILED": "{{detail}}",

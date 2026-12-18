@@ -527,13 +527,33 @@
       "removeConfirm": "Rimuovi Kitten",
       "keep": "Tienilo"
     },
+    "cloning": {
+      "name": "Le tue voci",
+      "description": "Crea una voce da una registrazione di qualcuno che parla, poi sceglila qui sotto come qualsiasi altra voce, in una delle {{count}} lingue che parla. Installa circa 3 GB su questo computer ed è più veloce con una scheda grafica o Apple silicon. Usa solo voci che hai il diritto di usare.",
+      "downloading": "Download del modello…",
+      "warming": "Preparazione della clonazione vocale…",
+      "removeConfirm": "Rimuovi la clonazione vocale",
+      "add": "Crea una voce",
+      "nameLabel": "Nome",
+      "recordingHint": "Da 3 a 60 secondi di una persona che parla chiaramente, senza musica. Vengono usati i primi 20 secondi.",
+      "choose": "Scegli una registrazione",
+      "record": "Registra",
+      "stop": "Ferma la registrazione",
+      "ready": "Registrazione pronta",
+      "save": "Salva la voce",
+      "tooShort": "La registrazione deve durare almeno 3 secondi.",
+      "unreadable": "Impossibile leggere questa registrazione. Prova un file WAV, MP3 o M4A.",
+      "delete": "Elimina",
+      "deleteConfirm": "Elimina {{name}}"
+    },
     "languages": "Voce per ogni lingua",
     "automatic": "Automatica",
     "automaticNamed": "Automatica: {{voice}}",
     "engine": {
       "kitten": "Kitten",
       "kokoro": "Kokoro",
-      "piper": "Piper"
+      "piper": "Piper",
+      "clone": "La tua voce"
     },
     "preview": "Ascolta",
     "previewIn": "Ascolta la voce in {{language}}",

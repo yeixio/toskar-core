@@ -63,13 +63,16 @@ type Worker struct {
 	stopFetch    context.CancelFunc
 	fetched      chan struct{}
 	kitten       kittenJob
+	clone        kittenJob
 	turn         turnJob
 }
 
-// The worker's environments: the speech environment, and Kitten's own.
+// The worker's environments: the speech environment, Kitten's own, and
+// voice cloning's (#1319).
 const (
 	envSpeech = iota
 	envKitten
+	envClone
 	envCount
 )
 
@@ -167,6 +170,17 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 				}
 			}
 		}
+	}
+	if m := CloneVoiceRe.FindStringSubmatch(voice); m != nil {
+		if w.Engine.cloneInstalled() && w.Engine.clonedVoiceName(voice) != "" {
+			pcm, rate, err := w.speakClone(ctx, text, voice)
+			if err == nil || ctx.Err() != nil {
+				return pcm, rate, err
+			}
+		}
+		// Cloning was removed, the voice deleted, or it failed: the
+		// language's automatic voice reads.
+		voice = ""
 	}
 	if KittenVoiceRe.MatchString(voice) {
 		if w.Engine.kittenInstalled() {
@@ -295,12 +309,14 @@ func (w *Worker) Close() {
 		stopFetch()
 		<-fetched
 	}
-	w.kitten.mu.Lock()
-	cancel, done := w.kitten.cancel, w.kitten.done
-	w.kitten.mu.Unlock()
-	if cancel != nil {
-		cancel()
-		<-done
+	for _, j := range []*kittenJob{&w.kitten, &w.clone} {
+		j.mu.Lock()
+		cancel, done := j.cancel, j.done
+		j.mu.Unlock()
+		if cancel != nil {
+			cancel()
+			<-done
+		}
 	}
 	for _, p := range procs {
 		if p != nil {
@@ -379,13 +395,18 @@ func (w *Worker) running(ctx context.Context, env int) (*workerProc, error) {
 	e := w.Engine
 	var py string
 	var err error
-	if env == envKitten {
-		// Kitten's environment is installed by InstallKitten, never here.
-		st, ok := e.Python.(interface{ Status(pyenv.Spec) pyenv.Status })
-		if !ok || !st.Status(KittenSpec()).Installed {
-			return nil, errors.New("kitten isn't installed")
+	if env == envKitten || env == envClone {
+		// Kitten's and cloning's environments are installed by their
+		// Install, never here.
+		spec, what := KittenSpec(), "kitten isn't installed"
+		if env == envClone {
+			spec, what = CloneSpec(), "voice cloning isn't installed"
 		}
-		py = st.Status(KittenSpec()).Python
+		st, ok := e.Python.(interface{ Status(pyenv.Spec) pyenv.Status })
+		if !ok || !st.Status(spec).Installed {
+			return nil, errors.New(what)
+		}
+		py = st.Status(spec).Python
 	} else {
 		py, err = e.ensure(ctx)
 	}

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.159"
+  version: "1.160"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -5946,6 +5946,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/speech/cloning:
+    post:
+      summary: Install voice cloning (#1319)
+      description: "Starts installing VoxCPM2 (Apache-2.0) in the background: its program, then the model, about 3 GB; MLX on Apple silicon, PyTorch elsewhere. GET /api/v1/speech/voices shows how it's going. Admins only (contract 1.160)."
+      operationId: installCloning
+      tags: [Settings]
+      responses:
+        "200":
+          description: The Voice settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSettings"
+    delete:
+      summary: Remove voice cloning (#1319)
+      description: "Deletes its program and model; the voices made are kept and read in their languages' automatic voices until it's installed again. Admins only (contract 1.160)."
+      operationId: removeCloning
+      tags: [Settings]
+      responses:
+        "200":
+          description: The Voice settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSettings"
+  /api/v1/speech/cloned-voices:
+    post:
+      summary: Make a voice from a recording (#1319)
+      description: "audio is a 16-bit PCM WAV of one person speaking, 3 to 60 seconds, as base64; the first 20 seconds are kept, in mono at 24 kHz. The voice is then a choice for every language cloning speaks. Admins only (contract 1.160)."
+      operationId: addClonedVoice
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, audio]
+              properties:
+                name: {type: string, maxLength: 40}
+                audio: {type: string, format: byte}
+      responses:
+        "200":
+          description: The Voice settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSettings"
+        "400":
+          description: INVALID_AUDIO or INVALID_CLONED_VOICE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/speech/cloned-voices/{id}:
+    delete:
+      summary: Delete a voice made from a recording (#1319)
+      description: "Deletes the voice and its recording; a language set to it goes back to automatic. Admins only (contract 1.160)."
+      operationId: removeClonedVoice
+      tags: [Settings]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The Voice settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceSettings"
+        "404":
+          description: NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/speech/kitten:
     post:
       summary: Install Kitten TTS 2 mini (#1304)
@@ -9809,6 +9884,29 @@ components:
             url: {type: string}
             license: {type: string}
             languages: {type: array, items: {type: string}}
+        cloning:
+          type: object
+          description: Making voices from recordings, with VoxCPM2 (#1319, contract 1.160)
+          required: [state, model, url, license, languages, voices]
+          properties:
+            state: {type: string, enum: [not_installed, installing, installed, failed]}
+            stage: {type: string, description: 'While installing: program, model, or warming'}
+            error: {type: string}
+            unavailable: {type: string, description: Why it can't be installed on this computer}
+            model: {type: string, description: The Hugging Face model it downloads here}
+            url: {type: string}
+            license: {type: string}
+            languages: {type: array, items: {type: string}, description: The languages a cloned voice reads}
+            voices:
+              type: array
+              items:
+                type: object
+                required: [id, name, created, seconds]
+                properties:
+                  id: {type: string, description: 'Such as clone:3f9a1c2b4d5e; chosen like any other voice'}
+                  name: {type: string}
+                  created: {type: string, format: date-time}
+                  seconds: {type: number, description: How long the recording it was made from is}
         languages:
           type: array
           items:
@@ -9827,7 +9925,7 @@ components:
                     id: {type: string}
                     name: {type: string}
                     description: {type: string}
-                    engine: {type: string, enum: [kitten, kokoro, piper]}
+                    engine: {type: string, enum: [clone, kitten, kokoro, piper], description: 'clone is a voice made from a recording (#1319, contract 1.160)'}
                     standard: {type: boolean, description: 'A voice named only for the recordings it was made from: name is then Standard, which the apps say in their language (#1342, contract 1.116)'}
         needs:
           type: array

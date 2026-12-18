@@ -75,6 +75,12 @@ character or `none`. Voice mode shows it to whoever picked the persona and
 left their own `voice_avatar` unset; a character they chose themselves, or
 their own picture, still wins. Empty leaves the default, Ratatoskr.
 
+### Voices made from a recording
+
+An Admin can make a voice of their own (#1319). Settings > Voice > Your own voices installs voice cloning, VoxCPM2 from openbmb (Apache-2.0, about 3 GB): its 8-bit MLX build on a Mac with Apple silicon, and the PyTorch build elsewhere, on the graphics card when there is one. Then they upload or record 3 to 60 seconds of one person speaking clearly; the first 20 seconds are kept, in mono at 24 kHz, in the speech folder's `cloned-voices`. The voice is then a choice like any other, for a language or a persona, in each of the 30 languages VoxCPM2 speaks. It reads without the recording's transcript, which in testing made words up. VoxCPM2 has no reading speed, so a cloned voice reads at its own pace, also in a persona with another speed.
+
+A cloned voice that can't read, because cloning was removed or it failed, gives way to its language's automatic voice. Removing cloning keeps the voices made; deleting a voice deletes its recording. Whose voice is cloned is the Admin's responsibility. Kitten TTS 2's larger model also clones, but its license needs a sign-up with Stellon Labs, so it isn't offered.
+
 ### Saying it's looking
 
 When an answer has to wait on a tool, such as a web search, places, the
