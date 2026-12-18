@@ -2156,7 +2156,7 @@ export interface VoiceOption {
   id: string
   name: string
   description?: string
-  engine: 'kitten' | 'kokoro' | 'piper'
+  engine: 'clone' | 'kitten' | 'kokoro' | 'piper'
   /** Named only for its recordings, such as Piper's mls: shown as Standard (#1342). */
   standard?: boolean
 }
@@ -2193,9 +2193,34 @@ export interface VoicePersonas {
   picked: string
 }
 
+/** A voice made from a recording (#1319). */
+export interface ClonedVoice {
+  id: string
+  name: string
+  created: string
+  /** How long the recording it was made from is. */
+  seconds: number
+}
+
+/** Voice cloning's install and the voices made from recordings (#1319). */
+export interface CloneStatus {
+  state: 'not_installed' | 'installing' | 'installed' | 'failed'
+  /** While installing: program, model, or warming. */
+  stage?: string
+  error?: string
+  unavailable?: string
+  model: string
+  url: string
+  license: string
+  languages: string[]
+  voices: ClonedVoice[]
+}
+
 /** The Voice settings (#1304, contract 1.112). Admins only. */
 export interface VoiceSettings {
   kitten: KittenStatus
+  /** Making voices from recordings (#1319); missing on an older computer. */
+  cloning?: CloneStatus
   languages: VoiceChoice[]
   /** Models voice mode and the doorbell still need here, each with one to install (#667, contract 1.113). */
   needs?: ModelNeed[]

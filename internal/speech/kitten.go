@@ -438,7 +438,7 @@ type VoiceOption struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
-	// Engine is kitten, kokoro, or piper.
+	// Engine is clone, kitten, kokoro, or piper.
 	Engine string `json:"engine"`
 	// Standard is a voice named only for the recordings it was made from,
 	// such as Piper's news_tts or mls: Name is then "Standard", which the
@@ -454,6 +454,9 @@ func (w *Worker) VoiceChoices(chosen func(lang string) string) []VoiceChoice {
 		langs[l] = true
 	}
 	kitten := w.Engine.kittenVoices()
+	// Voices made from a recording read every language cloning speaks
+	// that read-aloud has (#1319), once cloning is installed.
+	cloning, cloned := w.Engine.cloneInstalled(), w.Engine.clonedVoices()
 	for l := range kitten {
 		langs[l] = true
 	}
@@ -465,6 +468,11 @@ func (w *Worker) VoiceChoices(chosen func(lang string) string) []VoiceChoice {
 		}
 		for _, v := range kitten[l] {
 			c.Voices = append(c.Voices, VoiceOption{ID: v.ID, Name: v.Name, Description: v.Description, Engine: "kitten"})
+		}
+		if cloning && cloneSpeaksLanguage(l) {
+			for _, v := range cloned {
+				c.Voices = append(c.Voices, VoiceOption{ID: v.ID, Name: v.Name, Engine: "clone"})
+			}
 		}
 		if v, ok := naturalVoices[l]; ok && !w.Plain {
 			c.Voices = append(c.Voices, VoiceOption{ID: v, Name: kokoroName(v), Engine: "kokoro"})
@@ -549,7 +557,9 @@ func titleWord(s string) string {
 // VoiceSettings are the Voice settings: Kitten's install and each
 // language's voice.
 type VoiceSettings struct {
-	Kitten    KittenStatus  `json:"kitten"`
+	Kitten KittenStatus `json:"kitten"`
+	// Cloning is making voices from recordings (#1319).
+	Cloning   CloneStatus   `json:"cloning"`
 	Languages []VoiceChoice `json:"languages"`
 	// Needs are the models voice mode and the doorbell still need on this
 	// computer, each with one to install (#667).
@@ -568,5 +578,5 @@ type ModelNeed struct {
 
 // Settings is the Voice settings, with the voices chosen by chosen.
 func (w *Worker) Settings(chosen func(lang string) string) VoiceSettings {
-	return VoiceSettings{Kitten: w.KittenStatus(), Languages: w.VoiceChoices(chosen), Needs: []ModelNeed{}}
+	return VoiceSettings{Kitten: w.KittenStatus(), Cloning: w.CloneStatus(), Languages: w.VoiceChoices(chosen), Needs: []ModelNeed{}}
 }

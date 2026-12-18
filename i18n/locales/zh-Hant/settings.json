@@ -498,13 +498,33 @@
       "removeConfirm": "移除 Kitten",
       "keep": "保留"
     },
+    "cloning": {
+      "name": "你自己的聲音",
+      "description": "用某人說話的錄音製作聲音，然後像其他聲音一樣在下方選擇，可用於它支援的 {{count}} 種語言。會在這台電腦上安裝約 3 GB，有顯示卡或 Apple 晶片時最快。只使用你有權使用的聲音。",
+      "downloading": "正在下載模型…",
+      "warming": "正在準備聲音複製…",
+      "removeConfirm": "移除聲音複製",
+      "add": "製作聲音",
+      "nameLabel": "名稱",
+      "recordingHint": "一個人清楚說話、沒有音樂的 3 到 60 秒錄音。會使用前 20 秒。",
+      "choose": "選擇錄音",
+      "record": "錄音",
+      "stop": "停止錄音",
+      "ready": "錄音已就緒",
+      "save": "儲存聲音",
+      "tooShort": "錄音至少需要 3 秒。",
+      "unreadable": "無法讀取此錄音。請試試 WAV、MP3 或 M4A 檔案。",
+      "delete": "刪除",
+      "deleteConfirm": "刪除 {{name}}"
+    },
     "languages": "各語言的語音",
     "automatic": "自動",
     "automaticNamed": "自動：{{voice}}",
     "engine": {
       "kitten": "Kitten",
       "kokoro": "Kokoro",
-      "piper": "Piper"
+      "piper": "Piper",
+      "clone": "你的聲音"
     },
     "preview": "試聽",
     "previewIn": "試聽{{language}}語音",

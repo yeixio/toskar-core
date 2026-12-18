@@ -10,6 +10,7 @@ import { ModelNeeds } from './ModelNeeds'
 import { answerLanguages } from '@/i18n/answerLanguages'
 import { byLanguageName, languageName } from './languageNames'
 import { VoicePersonas } from './VoicePersonas'
+import { ClonedVoices } from './ClonedVoices'
 
 
 const queryKey = ['speech-voices']
@@ -38,7 +39,10 @@ export function VoiceSettings() {
     queryFn: () => api.getVoiceSettings(),
     retry: false,
     // While Kitten installs, check how it's going.
-    refetchInterval: (q) => ((q.state.data as Settings | null | undefined)?.kitten?.state === 'installing' ? 2000 : false),
+    refetchInterval: (q) => {
+      const d = q.state.data as Settings | null | undefined
+      return d?.kitten?.state === 'installing' || d?.cloning?.state === 'installing' ? 2000 : false
+    },
   })
   const update = (data: Settings | null) => {
     if (data) queryClient.setQueryData(queryKey, data)
@@ -132,6 +136,8 @@ export function VoiceSettings() {
         ) : null}
         {kitten.unavailable ? <p className="text-xs text-ink-muted">{kitten.unavailable}</p> : null}
       </div>
+
+      {data.cloning ? <ClonedVoices cloning={data.cloning} onUpdate={update} /> : null}
 
       {error ? <ShownError {...shownOr(error, t('voice.failed'))} role="alert" /> : null}
 

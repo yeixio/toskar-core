@@ -508,13 +508,33 @@
       "removeConfirm": "Kitten entfernen",
       "keep": "Behalten"
     },
+    "cloning": {
+      "name": "Eigene Stimmen",
+      "description": "Erstelle eine Stimme aus einer Aufnahme einer sprechenden Person und wähle sie dann unten wie jede andere Stimme, in jeder der {{count}} Sprachen, die sie spricht. Installiert etwa 3 GB auf diesem Computer und ist mit einer Grafikkarte oder Apple Silicon am schnellsten. Verwende nur Stimmen, die du verwenden darfst.",
+      "downloading": "Modell wird heruntergeladen…",
+      "warming": "Stimmklonen wird vorbereitet…",
+      "removeConfirm": "Stimmklonen entfernen",
+      "add": "Stimme erstellen",
+      "nameLabel": "Name",
+      "recordingHint": "3 bis 60 Sekunden, in denen eine Person deutlich und ohne Musik spricht. Die ersten 20 Sekunden werden verwendet.",
+      "choose": "Aufnahme auswählen",
+      "record": "Aufnehmen",
+      "stop": "Aufnahme beenden",
+      "ready": "Aufnahme bereit",
+      "save": "Stimme speichern",
+      "tooShort": "Die Aufnahme muss mindestens 3 Sekunden lang sein.",
+      "unreadable": "Diese Aufnahme konnte nicht gelesen werden. Versuche eine WAV-, MP3- oder M4A-Datei.",
+      "delete": "Löschen",
+      "deleteConfirm": "{{name}} löschen"
+    },
     "languages": "Stimme für jede Sprache",
     "automatic": "Automatisch",
     "automaticNamed": "Automatisch: {{voice}}",
     "engine": {
       "kitten": "Kitten",
       "kokoro": "Kokoro",
-      "piper": "Piper"
+      "piper": "Piper",
+      "clone": "Eigene Stimme"
     },
     "preview": "Anhören",
     "previewIn": "Stimme für {{language}} anhören",

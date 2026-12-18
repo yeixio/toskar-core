@@ -498,13 +498,33 @@
       "removeConfirm": "Kitten を削除",
       "keep": "残す"
     },
+    "cloning": {
+      "name": "自分の声",
+      "description": "話している人の録音から声を作り、ほかの声と同じように下で選べます。対応する{{count}}言語のどれでも使えます。このコンピュータに約3 GBをインストールし、グラフィックカードかAppleシリコンがあると速く動きます。使う権利のある声だけを使ってください。",
+      "downloading": "モデルをダウンロードしています…",
+      "warming": "音声クローンを準備しています…",
+      "removeConfirm": "音声クローンを削除",
+      "add": "声を作る",
+      "nameLabel": "名前",
+      "recordingHint": "1人がはっきり話している3〜60秒の録音（音楽なし）。最初の20秒が使われます。",
+      "choose": "録音を選ぶ",
+      "record": "録音",
+      "stop": "録音を停止",
+      "ready": "録音の準備ができました",
+      "save": "声を保存",
+      "tooShort": "録音は3秒以上必要です。",
+      "unreadable": "この録音を読み込めませんでした。WAV、MP3、M4Aのファイルを試してください。",
+      "delete": "削除",
+      "deleteConfirm": "{{name}}を削除"
+    },
     "languages": "言語ごとの音声",
     "automatic": "自動",
     "automaticNamed": "自動: {{voice}}",
     "engine": {
       "kitten": "Kitten",
       "kokoro": "Kokoro",
-      "piper": "Piper"
+      "piper": "Piper",
+      "clone": "自分の声"
     },
     "preview": "試聴",
     "previewIn": "{{language}}の音声を試聴",
