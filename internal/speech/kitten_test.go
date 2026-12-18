@@ -41,7 +41,9 @@ for line in sys.stdin:
 type kittenEnv struct {
 	py string
 	// broken environments' Python doesn't run.
-	broken  map[string]bool
+	broken map[string]bool
+	// stale environments were built from other requirements.
+	stale   map[string]bool
 	mu      sync.Mutex
 	have    map[string]bool
 	removed []string
@@ -51,6 +53,7 @@ func (e *kittenEnv) Ensure(_ context.Context, spec pyenv.Spec, _ pyenv.Progress)
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.have[spec.Name] = true
+	delete(e.stale, spec.Name)
 	return e.py, nil
 }
 func (e *kittenEnv) Env() []string                 { return nil }
@@ -62,7 +65,7 @@ func (e *kittenEnv) Status(spec pyenv.Spec) pyenv.Status {
 	if e.broken[spec.Name] {
 		py = "/nonexistent/python3"
 	}
-	return pyenv.Status{Name: spec.Name, Installed: e.have[spec.Name], Python: py}
+	return pyenv.Status{Name: spec.Name, Installed: e.have[spec.Name] && !e.stale[spec.Name], Stale: e.stale[spec.Name], Python: py}
 }
 func (e *kittenEnv) Remove(name string) error {
 	e.mu.Lock()

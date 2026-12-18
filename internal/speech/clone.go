@@ -50,8 +50,14 @@ func CloneSpec() pyenv.Spec {
 	if cloneUsesMLX() {
 		return pyenv.Spec{Name: "speech-voxcpm-mlx", Requirements: []string{"mlx-audio==0.6.12"}, InstallArgs: []string{"--no-cache"}}
 	}
-	return pyenv.Spec{Name: "speech-voxcpm", Requirements: []string{"voxcpm==2.0.3"}, InstallArgs: []string{"--torch-backend=auto", "--no-cache"}}
+	return pyenv.Spec{Name: "speech-voxcpm", Requirements: cloneTorchRequirements, InstallArgs: []string{"--torch-backend=auto", "--no-cache"}}
 }
+
+// cloneTorchRequirements pin PyTorch too: voxcpm asks only for torch>=2.5,
+// and PyTorch 2.16 took out torch.jit.script, which a package it loads
+// still calls, so every sentence failed with "module 'torch.jit' has no
+// attribute 'script'".
+var cloneTorchRequirements = []string{"voxcpm==2.0.3", "torch==2.14.1"}
 
 // cloneModel is the repository and revision downloaded here, and the files.
 func cloneModel() (repo, revision string, files []string) {
@@ -180,6 +186,7 @@ func (e *Engine) clonedReference(id string) string {
 
 // CloneStatus reports cloning's install and its voices.
 func (w *Worker) CloneStatus() CloneStatus {
+	w.updateStaleCloning()
 	repo, _, _ := cloneModel()
 	st := CloneStatus{State: KittenAbsent, Model: repo, URL: CloneURL, License: "Apache-2.0", Languages: cloneLanguages, Voices: w.Engine.clonedVoices()}
 	w.mu.Lock()
@@ -272,6 +279,7 @@ func (w *Worker) installCloning(ctx context.Context, stage func(string)) error {
 // a second instead of ten.
 func (w *Worker) warmCloning(ctx context.Context) {
 	pcm, rate, err := w.speakClone(ctx, "Hello, this is a short sentence to warm up with.", "")
+	w.cloneSpoke(err)
 	if err != nil {
 		return
 	}
@@ -281,6 +289,30 @@ func (w *Worker) warmCloning(ctx context.Context) {
 	}
 	defer func() { _ = os.Remove(ref) }()
 	_, _ = w.ask(ctx, envClone, map[string]any{"op": "speak", "engine": "voxcpm", "backend": cloneBackend(), "text": "Hello.", "model": w.Engine.cloneDir(), "reference": ref})
+}
+
+// updateStaleCloning installs cloning's program again when the model is
+// here but the program was built from other requirements, as after a
+// Toskar update changes them, so the voices made keep reading without the
+// user pressing Install. It reports whether that install is running.
+func (w *Worker) updateStaleCloning() bool {
+	j := &w.clone
+	j.mu.Lock()
+	running, failed := j.running, j.err != ""
+	j.mu.Unlock()
+	if running {
+		return true
+	}
+	_, rev, _ := cloneModel()
+	b, err := os.ReadFile(w.Engine.cloneReadyFile())
+	if failed || err != nil || strings.TrimSpace(string(b)) != rev {
+		return false
+	}
+	st, ok := w.Engine.Python.(interface{ Status(pyenv.Spec) pyenv.Status })
+	if !ok || !st.Status(CloneSpec()).Stale {
+		return false
+	}
+	return w.InstallCloning() == nil
 }
 
 // RemoveCloning stops cloning and deletes its model and environment. The
