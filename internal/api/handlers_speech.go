@@ -322,7 +322,7 @@ func (s *Server) handleAddClonedVoice(w http.ResponseWriter, r *http.Request) {
 		seconds = speech.KeptCloneSeconds
 	}
 	if _, err := s.deps.AddClonedVoice(r.Context(), body.Name, voice.WAV(samples, 24000), seconds); err != nil {
-		writeErrFrom(w, http.StatusBadRequest, "INVALID_VOICE", err)
+		writeErrFrom(w, http.StatusBadRequest, "INVALID_CLONED_VOICE", err)
 		return
 	}
 	s.handleSpeechVoices(w, r)

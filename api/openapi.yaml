@@ -5995,7 +5995,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/VoiceSettings"
         "400":
-          description: INVALID_AUDIO or INVALID_VOICE
+          description: INVALID_AUDIO or INVALID_CLONED_VOICE
           content:
             application/json:
               schema:

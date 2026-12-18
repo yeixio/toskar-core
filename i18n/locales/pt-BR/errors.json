@@ -52,6 +52,8 @@
   "INVALID_RATING": "Uma avaliação tem de 1 a 5 estrelas, com motivos da lista.",
   "INVALID_RETENTION": "{{detail}}",
   "INVALID_SETTING": "“{{value}}” não é um valor válido para {{setting}}.",
+  "INVALID_AUDIO": "A gravação precisa ser um arquivo WAV de 3 segundos a um minuto.",
+  "INVALID_CLONED_VOICE": "{{detail}}",
   "INVALID_VOICE": "Essa voz não pode ler em {{language}} aqui.",
   "JOIN_BAD_REQUEST": "{{detail}}",
   "JOIN_FAILED": "{{detail}}",
