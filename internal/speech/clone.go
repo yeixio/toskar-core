@@ -114,6 +114,22 @@ type CloneStatus struct {
 	License     string        `json:"license"`
 	Languages   []string      `json:"languages"`
 	Voices      []ClonedVoice `json:"voices"`
+	// SpeakError is why a cloned voice last couldn't read, when it then
+	// gave way to the language's own voice.
+	SpeakError string `json:"speak_error,omitempty"`
+}
+
+// cloneSpoke keeps why a cloned voice couldn't read, or clears it.
+func (w *Worker) cloneSpoke(err error) {
+	msg := ""
+	if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+		msg = err.Error()
+	} else if err != nil {
+		return
+	}
+	w.mu.Lock()
+	w.cloneErr = msg
+	w.mu.Unlock()
 }
 
 func (e *Engine) cloneDir() string       { return filepath.Join(e.Dir, "voxcpm2") }
@@ -166,6 +182,9 @@ func (e *Engine) clonedReference(id string) string {
 func (w *Worker) CloneStatus() CloneStatus {
 	repo, _, _ := cloneModel()
 	st := CloneStatus{State: KittenAbsent, Model: repo, URL: CloneURL, License: "Apache-2.0", Languages: cloneLanguages, Voices: w.Engine.clonedVoices()}
+	w.mu.Lock()
+	st.SpeakError = w.cloneErr
+	w.mu.Unlock()
 	j := &w.clone
 	j.mu.Lock()
 	defer j.mu.Unlock()

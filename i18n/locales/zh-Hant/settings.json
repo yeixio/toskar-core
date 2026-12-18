@@ -515,7 +515,8 @@
       "tooShort": "錄音至少需要 3 秒。",
       "unreadable": "無法讀取此錄音。請試試 WAV、MP3 或 M4A 檔案。",
       "delete": "刪除",
-      "deleteConfirm": "刪除 {{name}}"
+      "deleteConfirm": "刪除 {{name}}",
+      "speakError": "這裡製作的聲音剛才無法朗讀，因此改用該語言的聲音朗讀：{{error}}"
     },
     "languages": "各語言的語音",
     "automatic": "自動",

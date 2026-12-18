@@ -1,6 +1,7 @@
 package speech
 
 import (
+	"context"
 	"os/exec"
 	"strings"
 	"testing"
@@ -107,10 +108,28 @@ func TestCloningMakesAVoiceThatReads(t *testing.T) {
 		if !found {
 			t.Fatal("the cloned voice isn't offered")
 		}
-		// A failure reads in the language's automatic voice.
-		if got := said(t, w, "clone fails", v.ID, "de"); got != "piper de_DE-thorsten-medium" {
-			t.Fatalf("a failing cloned voice: %q", got)
+		// Asked for by name, as Preview does, a failing cloned voice says
+		// why; a persona's gives way to the language's automatic voice,
+		// and the Voice settings show why until it reads again.
+		if _, _, err := w.Speak(context.Background(), "clone fails", v.ID, "de"); err == nil || !strings.Contains(err.Error(), "no model") {
+			t.Fatalf("a failing cloned voice asked for: %v", err)
 		}
+		w.Persona = func(context.Context) (Persona, bool) {
+			return Persona{ID: "p", Name: "Mine", Language: "de", Voice: v.ID, Speed: 1}, true
+		}
+		if got := said(t, w, "clone fails", "", "de"); got != "piper de_DE-thorsten-medium" {
+			t.Fatalf("a persona's failing cloned voice: %q", got)
+		}
+		if st := w.CloneStatus(); !strings.Contains(st.SpeakError, "no model") {
+			t.Fatalf("the failure isn't shown: %+v", st)
+		}
+		if got := said(t, w, "Hallo", "", "de"); got != "voxcpm "+backend+" "+key {
+			t.Fatalf("the persona's cloned voice: %q", got)
+		}
+		if st := w.CloneStatus(); st.SpeakError != "" {
+			t.Fatalf("the failure stays after it read: %q", st.SpeakError)
+		}
+		w.Persona = nil
 
 		// Removing cloning keeps the voice for later; deleting the voice
 		// removes it.

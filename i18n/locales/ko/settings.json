@@ -515,7 +515,8 @@
       "tooShort": "녹음은 3초 이상이어야 합니다.",
       "unreadable": "이 녹음을 읽을 수 없습니다. WAV, MP3 또는 M4A 파일을 사용해 보세요.",
       "delete": "삭제",
-      "deleteConfirm": "{{name}} 삭제"
+      "deleteConfirm": "{{name}} 삭제",
+      "speakError": "여기서 만든 목소리가 방금 읽지 못해 해당 언어의 목소리로 읽었습니다: {{error}}"
     },
     "languages": "언어별 음성",
     "automatic": "자동",

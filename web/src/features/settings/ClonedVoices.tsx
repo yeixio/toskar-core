@@ -163,6 +163,12 @@ export function ClonedVoices({ cloning, onUpdate }: { cloning: CloneStatus; onUp
         </p>
       ) : null}
       {cloning.unavailable ? <p className="text-xs text-ink-muted">{cloning.unavailable}</p> : null}
+      {installed && cloning.speak_error ? (
+        <p className="text-xs text-danger" role="status">
+          {t('voice.cloning.speakError', { error: cloning.speak_error })}
+          <ReportProblem error={cloning.speak_error} className="ms-2 text-xs text-ink-faint underline hover:text-ink" />
+        </p>
+      ) : null}
 
       {cloning.voices.length > 0 ? (
         <ul className="divide-y divide-line">
