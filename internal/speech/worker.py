@@ -160,8 +160,12 @@ def speak_voxcpm(req):
     if req.get("backend") == "mlx":
         m = voxcpm.get(path)
         if m is None:
+            import mlx.core as mx
             from mlx_audio.tts.utils import load
 
+            # MLX keeps freed memory for reuse, several GB of it here, and
+            # is as fast with little: 5.4 GB at most instead of 9.1.
+            mx.set_cache_limit(512 << 20)
             m = load(path)
             voxcpm[path] = m
         parts = [np.array(r.audio, dtype=np.float32).reshape(-1) for r in m.generate(req["text"], ref_audio=ref)]

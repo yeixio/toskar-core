@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/yeixio/toskar-core/internal/pyenv"
+	"github.com/yeixio/toskar-core/internal/voice"
 )
 
 // Voice cloning (#1319): an Admin makes a voice of their own from a short
@@ -242,8 +243,25 @@ func (w *Worker) installCloning(ctx context.Context, stage func(string)) error {
 	// cloned voice isn't kept waiting. A failure here isn't the
 	// install's; speaking says so later.
 	stage("warming")
-	_, _, _ = w.speakClone(ctx, "Hello.", "")
+	w.warmCloning(ctx)
 	return nil
+}
+
+// warmCloning reads a sentence in the model's own voice, then one cloned
+// from that, since reading from a recording loads more than reading
+// without one does: the first sentence in a cloned voice then takes about
+// a second instead of ten.
+func (w *Worker) warmCloning(ctx context.Context) {
+	pcm, rate, err := w.speakClone(ctx, "Hello, this is a short sentence to warm up with.", "")
+	if err != nil {
+		return
+	}
+	ref := filepath.Join(w.Engine.cloneDir(), "warm.wav")
+	if os.WriteFile(ref, voice.WAV(voice.DecodePCM16(pcm), rate), 0o600) != nil {
+		return
+	}
+	defer func() { _ = os.Remove(ref) }()
+	_, _ = w.ask(ctx, envClone, map[string]any{"op": "speak", "engine": "voxcpm", "backend": cloneBackend(), "text": "Hello.", "model": w.Engine.cloneDir(), "reference": ref})
 }
 
 // RemoveCloning stops cloning and deletes its model and environment. The
