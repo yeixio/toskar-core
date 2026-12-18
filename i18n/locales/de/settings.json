@@ -525,7 +525,8 @@
       "tooShort": "Die Aufnahme muss mindestens 3 Sekunden lang sein.",
       "unreadable": "Diese Aufnahme konnte nicht gelesen werden. Versuche eine WAV-, MP3- oder M4A-Datei.",
       "delete": "Löschen",
-      "deleteConfirm": "{{name}} löschen"
+      "deleteConfirm": "{{name}} löschen",
+      "speakError": "Eine hier erstellte Stimme konnte gerade nicht vorlesen, deshalb hat die Stimme der Sprache gelesen: {{error}}"
     },
     "languages": "Stimme für jede Sprache",
     "automatic": "Automatisch",

@@ -544,7 +544,8 @@
       "tooShort": "La grabación debe durar al menos 3 segundos.",
       "unreadable": "No se pudo leer esta grabación. Prueba con un archivo WAV, MP3 o M4A.",
       "delete": "Eliminar",
-      "deleteConfirm": "Eliminar {{name}}"
+      "deleteConfirm": "Eliminar {{name}}",
+      "speakError": "Una voz creada aquí no pudo leer hace un momento, así que leyó la voz del idioma: {{error}}"
     },
     "languages": "Voz para cada idioma",
     "automatic": "Automática",

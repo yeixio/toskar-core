@@ -64,7 +64,9 @@ type Worker struct {
 	fetched      chan struct{}
 	kitten       kittenJob
 	clone        kittenJob
-	turn         turnJob
+	// cloneErr is why a cloned voice last couldn't read, "" once one did.
+	cloneErr string
+	turn     turnJob
 }
 
 // The worker's environments: the speech environment, Kitten's own, and
@@ -153,6 +155,7 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 	if n := len([]rune(text)); n > maxTextRunes {
 		return nil, 0, fmt.Errorf("the text is longer than %d characters", maxTextRunes)
 	}
+	asked := voice != ""
 	ctx, voice = w.persona(ctx, text, voice, language)
 	if voice == "" && w.Choice != nil {
 		lang := language
@@ -174,7 +177,11 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 	if m := CloneVoiceRe.FindStringSubmatch(voice); m != nil {
 		if w.Engine.cloneInstalled() && w.Engine.clonedVoiceName(voice) != "" {
 			pcm, rate, err := w.speakClone(ctx, text, voice)
-			if err == nil || ctx.Err() != nil {
+			w.cloneSpoke(err)
+			// A cloned voice asked for by name, such as Preview, says
+			// why it can't read; a persona's or a language's gives way
+			// below, and the Voice settings show why (#1319).
+			if err == nil || ctx.Err() != nil || asked {
 				return pcm, rate, err
 			}
 		}

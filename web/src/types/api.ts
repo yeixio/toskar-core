@@ -2214,6 +2214,8 @@ export interface CloneStatus {
   license: string
   languages: string[]
   voices: ClonedVoice[]
+  /** Why a cloned voice last couldn't read, when the language's own voice read instead (contract 1.161). */
+  speak_error?: string
 }
 
 /** The Voice settings (#1304, contract 1.112). Admins only. */

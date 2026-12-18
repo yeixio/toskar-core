@@ -174,11 +174,11 @@ def speak_voxcpm(req):
     else:
         m = voxcpm.get(path)
         if m is None:
-            import torch
             from voxcpm import VoxCPM
 
-            # torch.compile pays off on a GPU only, and takes minutes.
-            m = VoxCPM(voxcpm_model_path=path, enable_denoiser=False, optimize=torch.cuda.is_available())
+            # No torch.compile: it takes minutes at each start, and fails
+            # on some GPUs, such as AMD's through ROCm.
+            m = VoxCPM(voxcpm_model_path=path, enable_denoiser=False, optimize=False)
             voxcpm[path] = m
         samples = np.asarray(m.generate(text=req["text"], reference_wav_path=ref), dtype=np.float32).reshape(-1)
         rate = m.tts_model.sample_rate

@@ -515,7 +515,8 @@
       "tooShort": "録音は3秒以上必要です。",
       "unreadable": "この録音を読み込めませんでした。WAV、MP3、M4Aのファイルを試してください。",
       "delete": "削除",
-      "deleteConfirm": "{{name}}を削除"
+      "deleteConfirm": "{{name}}を削除",
+      "speakError": "ここで作った声が今読み上げられなかったため、その言語の声で読み上げました：{{error}}"
     },
     "languages": "言語ごとの音声",
     "automatic": "自動",

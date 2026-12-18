@@ -525,7 +525,8 @@
       "tooShort": "The recording must be at least 3 seconds long.",
       "unreadable": "This recording couldn't be read. Try a WAV, MP3 or M4A file.",
       "delete": "Delete",
-      "deleteConfirm": "Delete {{name}}"
+      "deleteConfirm": "Delete {{name}}",
+      "speakError": "A voice made here couldn't read just now, so the language's own voice read instead: {{error}}"
     },
     "languages": "Voice for each language",
     "automatic": "Automatic",

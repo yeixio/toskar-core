@@ -544,7 +544,8 @@
       "tooShort": "L’enregistrement doit durer au moins 3 secondes.",
       "unreadable": "Impossible de lire cet enregistrement. Essayez un fichier WAV, MP3 ou M4A.",
       "delete": "Supprimer",
-      "deleteConfirm": "Supprimer {{name}}"
+      "deleteConfirm": "Supprimer {{name}}",
+      "speakError": "Une voix créée ici n’a pas pu lire à l’instant, c’est donc la voix de la langue qui a lu : {{error}}"
     },
     "languages": "Voix pour chaque langue",
     "automatic": "Automatique",
