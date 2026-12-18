@@ -2761,6 +2761,10 @@
         },
         {
           "type": "paragraph",
+          "text": "You can also make a voice of your own from a recording. Under Voice, choose Install next to Your own voices. It downloads VoxCPM2, about 3 GB, under the Apache-2.0 license, and is quickest on a Mac with Apple silicon or a computer with a graphics card. Then give the voice a name, choose a recording or press Record, and choose Save voice. Use 3 to 60 seconds of one person speaking clearly, with no music; Toskar keeps the first 20 seconds. The new voice is then in the list for each of the 30 languages it speaks, and for voice personas. Heavily processed voices, such as a movie robot, come out closer to a normal voice. Only use a voice you have the right to use. Delete removes a voice and its recording, and the languages set to it go back to Automatic."
+        },
+        {
+          "type": "paragraph",
           "text": "Voice personas are voices with a name, such as Greta for German at a calm speed. An Admin makes them under Voice, choosing New persona, a name, a language, one of that language's voices, and a speed from half to twice as fast. Preview plays a sentence first."
         },
         {
