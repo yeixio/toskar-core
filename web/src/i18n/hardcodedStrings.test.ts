@@ -11,7 +11,9 @@ async function literals(code: string, filePath = 'src/features/example/Example.t
   return result.messages.filter((m) => m.ruleId === 'i18next/no-literal-string').map((m) => m.message)
 }
 
-describe('hard-coded text check', () => {
+// The first lint loads the whole ESLint config, which took 7 s on a busy
+// home runner, past Vitest's 5 s default.
+describe('hard-coded text check', { timeout: 30_000 }, () => {
   it('flags text people read', async () => {
     expect(await literals(`export const Example = () => <button>New automation</button>`)).toHaveLength(1)
     expect(await literals(`export const Example = () => <input placeholder="Search models" />`)).toHaveLength(1)

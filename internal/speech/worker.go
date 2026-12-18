@@ -175,6 +175,9 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 		}
 	}
 	if m := CloneVoiceRe.FindStringSubmatch(voice); m != nil {
+		if w.updateStaleCloning() && asked {
+			return nil, 0, errors.New("voice cloning is updating; try again in a few minutes")
+		}
 		if w.Engine.cloneInstalled() && w.Engine.clonedVoiceName(voice) != "" {
 			pcm, rate, err := w.speakClone(ctx, text, voice)
 			w.cloneSpoke(err)

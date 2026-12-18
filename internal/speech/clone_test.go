@@ -131,6 +131,16 @@ func TestCloningMakesAVoiceThatReads(t *testing.T) {
 		}
 		w.Persona = nil
 
+		// A Toskar update that changes cloning's requirements installs
+		// the program again by itself, and the voice reads after.
+		env.mu.Lock()
+		env.stale = map[string]bool{CloneSpec().Name: true}
+		env.mu.Unlock()
+		waitClone(t, w, KittenInstalled)
+		if got := said(t, w, "Hallo", v.ID, "de"); got != "voxcpm "+backend+" "+key {
+			t.Fatalf("after the update: %q", got)
+		}
+
 		// Removing cloning keeps the voice for later; deleting the voice
 		// removes it.
 		if err := w.RemoveCloning(); err != nil {
