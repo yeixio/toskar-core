@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.7] - 2026-12-18
+
+### Fixed
+
+- A voice made from a recording that can't read now says why: Preview
+  shows the error, and Settings › Voice › Your own voices shows it when a
+  persona or language had to read in its usual voice instead. On computers
+  with an AMD or NVIDIA graphics card, cloned voices no longer try a
+  start-up speed-up that can fail there.
+
 ## [1.17.6] - 2026-12-18
 
 ### Added
