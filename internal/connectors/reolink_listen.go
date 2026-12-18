@@ -1,6 +1,7 @@
 package connectors
 
 import (
+	"bufio"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -111,7 +112,13 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	// The sub stream: its audio is the same, its video the smallest.
-	cli := t.command(ctx, bin, "preview", "capture", "--stream", "sub", "--packets", "100000000", "--file", pipe)
+	args := []string{"preview", "capture", "--stream", "sub", "--packets", "100000000"}
+	if captureAudioOnly(bin) {
+		// reolink-cli 0.24 writes MPEG-TS, or with --audio-only the
+		// microphone's ADTS AAC alone, which ffmpeg decodes as it is.
+		args = append(args, "--audio-only")
+	}
+	cli := t.command(ctx, bin, append(args, "--file", pipe)...)
 	var cliOut strings.Builder
 	cli.Stdout = &cliOut
 	cli.Stderr = &cliOut
@@ -181,7 +188,7 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 			return
 		}
 		defer f.Close()
-		if err := bcmediaAudio(f, func(b []byte) error { _, err := decIn.Write(b); return err }); err != nil && ctx.Err() == nil {
+		if err := previewAudio(f, func(b []byte) error { _, err := decIn.Write(b); return err }); err != nil && ctx.Err() == nil {
 			h.fail(err)
 		}
 	}()
@@ -260,4 +267,59 @@ func releaseFIFOReader(pipe string, readerDone <-chan struct{}) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
+}
+
+// captureAudioOnly is whether bin's preview capture has --audio-only, asked
+// once per reolink-cli. Older ones, such as 0.21, write BcMedia and have no
+// such option; 0.24 writes MPEG-TS without it, which the door can't hear
+// (it greeted visitors and then heard nothing, 2026-12-18).
+func captureAudioOnly(bin string) bool {
+	audioOnlyMu.Lock()
+	defer audioOnlyMu.Unlock()
+	if ok, seen := audioOnlyBins[bin]; seen {
+		return ok
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, bin, "preview", "capture", "--help").CombinedOutput()
+	ok := strings.Contains(string(out), "--audio-only")
+	if ctx.Err() == nil {
+		audioOnlyBins[bin] = ok
+	}
+	return ok
+}
+
+var (
+	audioOnlyMu   sync.Mutex
+	audioOnlyBins = map[string]bool{}
+)
+
+// previewAudio reads what reolink-cli captured and calls aac with its ADTS
+// AAC: ADTS as it is, from --audio-only, or the audio frames of BcMedia,
+// from an older reolink-cli. A transport stream is refused, rather than read
+// for minutes as if it were BcMedia while the visitor goes unheard.
+func previewAudio(r io.Reader, aac func([]byte) error) error {
+	br := bufio.NewReaderSize(r, 64<<10)
+	head, err := br.Peek(2)
+	if err != nil {
+		return eof(err)
+	}
+	switch {
+	case head[0] == 0xff && head[1]&0xf0 == 0xf0:
+		buf := make([]byte, 4<<10)
+		for {
+			n, err := br.Read(buf)
+			if n > 0 {
+				if err := aac(buf[:n]); err != nil {
+					return err
+				}
+			}
+			if err != nil {
+				return eof(err)
+			}
+		}
+	case head[0] == 0x47:
+		return errors.New("this reolink-cli sends the camera's sound in a form Toskar can't hear; update it in Settings › About › Dependencies")
+	}
+	return bcmediaAudio(br, aac)
 }
