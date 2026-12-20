@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.9] - 2026-12-20
+
+### Fixed
+
+- Voices made from a recording now run on an AMD graphics card on Linux.
+  Toskar reads the card's model from the kernel driver, so the GPU build
+  of PyTorch is installed even when ROCm's tools aren't on the service's
+  PATH. Before, the CPU build was installed, and a cloned voice paused for
+  up to 30 seconds between sentences. An existing install updates itself
+  the next time Settings › Voice opens or the voice is used.
+
 ## [1.17.8] - 2026-12-18
 
 ### Fixed
