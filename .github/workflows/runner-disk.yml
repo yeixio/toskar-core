@@ -2,15 +2,21 @@ name: Runner disk
 
 # The home Linux runners share one Docker, and every image build leaves
 # images and build cache that nothing removed: on linux-rig they reached
-# 123G and 131G (2026-11). Each week this removes images no container uses
-# and build cache that neither is older than BUILD_CACHE_DAYS (default 7).
-# Volumes and running containers are never touched. Tool versions no job
-# has used for TOOL_CACHE_DAYS (default 30) go from the shared tool cache. The quality runner's own
-# Docker is pruned by the quality runs (.github/scripts/quality-prune.sh).
+# 123G and 131G (2026-11). Pruning by age once a week still let a busy week
+# outgrow it (1.1T of 1.5T used, 2026-12-20), so each day this keeps:
+#   - build cache and unused images to a budget (.github/scripts/docker-budget.sh:
+#     BUILD_CACHE_DAYS 7, BUILD_CACHE_GB 20, IMAGE_HOURS 48),
+#   - each runner's checkouts to a budget (.github/scripts/runner-work-prune.sh:
+#     WORK_DAYS 14, WORK_GB 15),
+#   - tool versions no job has used for TOOL_CACHE_DAYS (default 30) out of
+#     the shared tool cache,
+#   - the quality runner's own Docker and models to theirs
+#     (.github/scripts/quality-prune.sh: QUALITY_MODEL_DAYS 21, QUALITY_MODEL_GB 100).
+# Volumes other than the quality models, and running containers, are never touched.
 
 on:
   schedule:
-    - cron: '17 11 * * 0'
+    - cron: '17 11 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,25 +32,32 @@ jobs:
     runs-on: [self-hosted, toskar-ci]
     timeout-minutes: 30
     env:
-      DAYS: ${{ vars.BUILD_CACHE_DAYS || '7' }}
+      BUILD_CACHE_DAYS: ${{ vars.BUILD_CACHE_DAYS }}
+      BUILD_CACHE_GB: ${{ vars.BUILD_CACHE_GB }}
+      IMAGE_HOURS: ${{ vars.IMAGE_HOURS }}
+      WORK_DAYS: ${{ vars.WORK_DAYS }}
+      WORK_GB: ${{ vars.WORK_GB }}
       TOOL_DAYS: ${{ vars.TOOL_CACHE_DAYS || '30' }}
     steps:
-      - name: Prune Docker
+      - uses: actions/checkout@v7
+      - name: Prune Docker and the runners' checkouts
         run: |
-          [[ "$DAYS" =~ ^[0-9]+$ ]] || { echo "::error::BUILD_CACHE_DAYS must be a whole number."; exit 1; }
-          hours=$(( DAYS * 24 ))
           {
             echo "## Runner disk on $(hostname)"
             echo
             echo "Before: $(df -h / | awk 'NR==2 {print $4 " free of " $2}')"
             echo
             echo '```'
-            docker builder prune -af --filter "until=${hours}h" | tail -1
-            docker image prune -af --filter "until=${hours}h" | tail -1
+            .github/scripts/docker-budget.sh
+            .github/scripts/runner-work-prune.sh
             echo '```'
             echo
             echo "After: $(df -h / | awk 'NR==2 {print $4 " free of " $2}')"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          used="$(df --output=pcent / | tail -1 | tr -dc 0-9)"
+          if [ "$used" -ge 85 ]; then
+            echo "::warning title=Runner disk::$(hostname)'s disk is ${used}% full after pruning."
+          fi
       # The runners share one tool cache (RUNNER_TOOL_CACHE in each runner's
       # .env). A tool version no job has read for TOOL_CACHE_DAYS days goes;
       # setup-go, setup-node and the rest download it again when asked.
@@ -59,3 +72,17 @@ jobs:
               rm -rf "$v" "${v%/}.complete"
             fi
           done | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The quality runner (rootless Docker of its own) between quality runs.
+  quality:
+    if: vars.CI_LAN_CACHE != '' && vars.QUALITY_RUNNER == 'docker'
+    runs-on: [self-hosted, toskar-models]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prune the quality runner's Docker and models
+        run: .github/scripts/quality-prune.sh
+        env:
+          QUALITY_MODEL_DAYS: ${{ vars.QUALITY_MODEL_DAYS }}
+          QUALITY_MODEL_GB: ${{ vars.QUALITY_MODEL_GB }}
+          BUILD_CACHE_GB: ${{ vars.BUILD_CACHE_GB }}
