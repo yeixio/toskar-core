@@ -7,7 +7,34 @@
 #
 # Broken means any of: git can't read it, a sparse checkout or files marked
 # skip-worktree, extra git worktrees, or a lock left by a killed git.
+#
+# It also clears temporary files jobs left behind. On linux-rig /tmp is a
+# 31 GB tmpfs in RAM, shared by all the runners, while the disk has hundreds
+# of GB free: builds and scripts killed mid-job (a cancelled run, a timeout)
+# never ran their cleanup, and their 2-3 GB leftovers filled /tmp until every
+# Go build failed with "no space left on device" (2026-12-18). Each runner's
+# .env now points TMPDIR at a folder of its own on the disk (README.md), and
+# this hook empties what an earlier job left there.
 set -u
+
+# This runner's own temp folder: anything older than an hour is from an
+# earlier job, since a runner runs one job at a time.
+tmp="${TMPDIR:-}"
+case "$tmp" in
+  */runner-*/_tmp)
+    if [ -d "$tmp" ]; then
+      find "$tmp" -mindepth 1 -maxdepth 1 -mmin +60 -exec rm -rf {} + 2>/dev/null || true
+    else
+      mkdir -p "$tmp"
+    fi
+    ;;
+esac
+# Leftovers this user made in the shared /tmp, from tools that ignore
+# TMPDIR or from before it was set, once they are a day old: no job runs
+# that long.
+find /tmp -mindepth 1 -maxdepth 1 -user "$(id -u)" -mmin +1440 \
+  \( -name 'tmp.*' -o -name 'go-build*' -o -name 'Test*' -o -name 'pytest-*' -o -name 'node-compile-cache' \) \
+  -exec rm -rf {} + 2>/dev/null || true
 
 ws="${GITHUB_WORKSPACE:-}"
 work="${RUNNER_WORKSPACE:-}"

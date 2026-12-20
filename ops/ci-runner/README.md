@@ -23,4 +23,22 @@ done
 sudo systemctl restart 'actions.runner.*'
 ```
 
+## Temporary files on the disk, not in /tmp
+
+On linux-rig `/tmp` is a 31 GB tmpfs in RAM that all runners share. Jobs that
+were cancelled or timed out left 2-3 GB folders there (`tmp.*`, `go-build*`)
+until builds failed with "no space left on device", while the disk had
+hundreds of GB free (2026-12-18). Each runner gets its own temp folder on the
+disk, and the hook empties what earlier jobs left in it (and the runner
+user's day-old leftovers in `/tmp`). Run this once, when no job is running:
+
+```sh
+sudo install -m 0755 ops/ci-runner/job-started.sh /usr/local/lib/gh-runner-job-started.sh
+for d in /home/gh-ci/runner-*/; do
+  sudo -u gh-ci mkdir -p "$d/_tmp"
+  grep -q '^TMPDIR=' "$d/.env" || echo "TMPDIR=${d%/}/_tmp" | sudo tee -a "$d/.env" >/dev/null
+done
+sudo systemctl restart 'actions.runner.*'
+```
+
 A job that runs the hook shows a "Set up runner" step with its output.
