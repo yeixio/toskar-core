@@ -203,6 +203,10 @@ func requirementsKey(spec Spec) string {
 	if len(spec.InstallArgs) > 0 {
 		key += "args " + strings.Join(spec.InstallArgs, " ") + "\n"
 	}
+	// An environment built before the GPU was found is built again for it.
+	if arch := torchAMD(spec); arch != "" {
+		key += "amd " + arch + "\n"
+	}
 	return key + strings.Join(reqs, "\n") + "\n"
 }
 
@@ -288,7 +292,11 @@ func (m *Manager) Ensure(ctx context.Context, spec Spec, progress Progress) (str
 	}
 	args = append(args, spec.InstallArgs...)
 	args = append(args, spec.Requirements...)
-	if err := m.runUV(ctx, uv, progress, args...); err != nil {
+	var env []string
+	if arch := torchAMD(spec); arch != "" {
+		env = append(env, "UV_AMD_GPU_ARCHITECTURE="+arch)
+	}
+	if err := m.runUVEnv(ctx, uv, progress, env, args...); err != nil {
 		_ = os.RemoveAll(dir)
 		return "", fmt.Errorf("install packages: %w", err)
 	}
@@ -326,8 +334,12 @@ func (m *Manager) Env() []string {
 }
 
 func (m *Manager) runUV(ctx context.Context, uv string, progress Progress, args ...string) error {
+	return m.runUVEnv(ctx, uv, progress, nil, args...)
+}
+
+func (m *Manager) runUVEnv(ctx context.Context, uv string, progress Progress, env []string, args ...string) error {
 	cmd := exec.CommandContext(ctx, uv, args...)
-	cmd.Env = append(os.Environ(), m.Env()...)
+	cmd.Env = append(append(os.Environ(), m.Env()...), env...)
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
