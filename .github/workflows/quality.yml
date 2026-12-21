@@ -1000,6 +1000,22 @@ jobs:
         run: |
           mkdir -p .quality
           "$RUNNER_TEMP/specbench.exe" -toskar http://127.0.0.1:7471 -install "$MODEL" -fit -out .quality/fit.md
+      # A model bigger than the card starts on Vulkan the first time, while
+      # Toskar downloads the CUDA build for its next start (#1200). Wait for
+      # it, so what's measured warm is what someone gets from then on.
+      - name: Wait for the CUDA build
+        run: |
+          cuda="$RUNNER_TOOL_CACHE/toskar-speculation/runtimes/llamacpp-cuda"
+          if [ ! -d "$cuda" ]; then echo "Toskar didn't ask for it."; exit 0; fi
+          for i in $(seq 1 180); do
+            if ls "$cuda"/b*/llama-server.exe >/dev/null 2>&1; then
+              echo "It's here: $(ls "$cuda")"
+              "$RUNNER_TEMP/specbench.exe" -toskar http://127.0.0.1:7471 -install "$MODEL" -fit -out .quality/fit-cuda.md
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::The CUDA build didn't arrive in 30 minutes."
       # The fit check times one answer, its question and a fresh build's
       # first start included. The long-prompt benchmark, three runs after a
       # warm-up, is what compares builds and computers (#1066), as the rig
@@ -1016,11 +1032,14 @@ jobs:
           if [ -f .quality/fit.md ]; then
             { echo "Runner: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo windows)"; cat .quality/fit.md; } >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ -f .quality/fit-cuda.md ]; then
+            { echo "Again, with the CUDA build here:"; cat .quality/fit-cuda.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f .quality/performance.json ]; then
             { echo; echo "Warm, the long-prompt benchmark:"; echo; echo '```json'; cat .quality/performance.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Daemon log
-        if: failure()
+        if: always()
         run: tail -n 200 "$RUNNER_TEMP/daemon.log" || true
       - name: Stop the daemon
         if: always()

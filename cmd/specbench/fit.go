@@ -30,6 +30,9 @@ type runningView struct {
 // bigger than the graphics card should run partly on it, the rest in system
 // memory, instead of failing to load. The model is stopped after.
 func fitCheck(base, id string, maxTokens int) (string, error) {
+	if err := stopOthers(base, id); err != nil {
+		return fitReport(id, 0, nil, 0, "", err), err
+	}
 	log.Printf("starting %s through Toskar", id)
 	started := time.Now()
 	var view runningView
@@ -83,6 +86,51 @@ func fitCheck(base, id string, maxTokens int) (string, error) {
 	}
 	return fitReport(id, load, acc, speed, text, err), err
 }
+
+// mainLoadFor is how long the daemon's own main chat model gets to load.
+const mainLoadFor = 5 * time.Minute
+
+// stopOthers has the computer to itself for id: Toskar loads its main chat
+// model as it starts, and two big models loading at once take each other's
+// memory and time.
+func stopOthers(base, id string) error {
+	var settings struct {
+		Main *struct {
+			ModelID string `json:"model_id"`
+			Fits    bool   `json:"fits"`
+		} `json:"main_model"`
+	}
+	if err := toskarCall(base, http.MethodGet, "/api/v1/settings", nil, &settings); err != nil {
+		return err
+	}
+	loads := settings.Main != nil && settings.Main.Fits && settings.Main.ModelID != id
+	for deadline := time.Now().Add(mainLoadFor); ; time.Sleep(pollEvery) {
+		var running []runningView
+		if err := toskarCall(base, http.MethodGet, "/api/v1/models/running", nil, &running); err != nil {
+			return err
+		}
+		waiting := loads
+		for _, r := range running {
+			waiting = waiting && r.ModelID != settings.Main.ModelID
+		}
+		if waiting && time.Now().Before(deadline) {
+			continue
+		}
+		for _, r := range running {
+			if r.ModelID == id {
+				continue
+			}
+			log.Printf("stopping %s", r.ModelID)
+			if err := toskarCall(base, http.MethodPost, "/api/v1/models/"+r.ModelID+"/stop", map[string]string{"instance_id": r.InstanceID}, nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}
+
+// pollEvery is how often stopOthers looks; tests look more often.
+var pollEvery = 2 * time.Second
 
 // fitReport is fitCheck's Markdown.
 func fitReport(id string, load time.Duration, acc *acceleration, speed float64, text string, err error) string {
