@@ -267,7 +267,16 @@
     "headersHint": " (facoltativo, una Nome: valore per riga)",
     "clientId": "ID client per l'accesso",
     "clientIdHint": " (solo se il servizio te ne ha fornito uno)",
-    "keptHere": "Chiavi, token, password e intestazioni restano su questo computer, fuori dalla vista dell'IA."
+    "keptHere": "Chiavi, token, password e intestazioni restano su questo computer, fuori dalla vista dell'IA.",
+    "redirectAddress": "L’indirizzo da registrare",
+    "copyAddress": "Copia",
+    "copied": "Copiato",
+    "sharesApp": "Hai già un’app per {{name}}. Lascia vuoti questi campi per usarla anche qui.",
+    "pasteBackHelp": "Usi Toskar da un altro computer o da un telefono? Lì l’ultima pagina dell’accesso non si aprirà. Copia l’indirizzo di quella pagina e incollalo qui.",
+    "pasteBack": "Indirizzo della pagina che non si è aperta",
+    "finishSignIn": "Completa l’accesso",
+    "finishing": "Completamento…",
+    "signedIn": "Accesso a {{name}} eseguito."
   },
   "comfyui": {
     "title": "ComfyUI",

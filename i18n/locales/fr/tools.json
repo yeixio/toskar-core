@@ -267,7 +267,16 @@
     "headersHint": " (facultatif, un Nom: valeur par ligne)",
     "clientId": "ID client de connexion",
     "clientIdHint": " (uniquement si le service vous en a fourni un)",
-    "keptHere": "Les clés, jetons, mots de passe et en-têtes sont conservés sur cet ordinateur, hors de la vue de l'IA."
+    "keptHere": "Les clés, jetons, mots de passe et en-têtes sont conservés sur cet ordinateur, hors de la vue de l'IA.",
+    "redirectAddress": "L’adresse à enregistrer",
+    "copyAddress": "Copier",
+    "copied": "Copiée",
+    "sharesApp": "Vous avez déjà une application pour {{name}}. Laissez ces champs vides pour l’utiliser ici aussi.",
+    "pasteBackHelp": "Vous utilisez Toskar depuis un autre ordinateur ou un téléphone ? La dernière page de la connexion ne s’y ouvrira pas. Copiez l’adresse de cette page et collez-la ici.",
+    "pasteBack": "Adresse de la page qui ne s’est pas ouverte",
+    "finishSignIn": "Terminer la connexion",
+    "finishing": "Finalisation…",
+    "signedIn": "Connecté à {{name}}."
   },
   "comfyui": {
     "title": "ComfyUI",

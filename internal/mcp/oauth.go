@@ -167,8 +167,9 @@ func register(ctx context.Context, c *http.Client, o *OAuth, registrationURL, cl
 }
 
 // authorizeURL starts a sign-in with PKCE. It returns the address to open
-// and the verifier the exchange needs.
-func (o *OAuth) authorizeURL(state string) (string, string) {
+// and the verifier the exchange needs. extra are values this service's
+// address needs besides.
+func (o *OAuth) authorizeURL(state string, extra map[string]string) (string, string) {
 	verifier := randomString(48)
 	sum := sha256.Sum256([]byte(verifier))
 	q := url.Values{
@@ -184,6 +185,9 @@ func (o *OAuth) authorizeURL(state string) (string, string) {
 	}
 	if o.Scope != "" {
 		q.Set("scope", o.Scope)
+	}
+	for k, v := range extra {
+		q.Set(k, v)
 	}
 	sep := "?"
 	if strings.Contains(o.AuthorizeURL, "?") {

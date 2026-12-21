@@ -28,7 +28,7 @@ describe('in the desktop app', () => {
       new Response(JSON.stringify({ url: 'https://auth.example.com/authorize' }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     )
     vi.stubGlobal('fetch', fetchMock)
-    expect(await api.signInMCPServer('notion')).toBe('https://auth.example.com/authorize')
+    expect(await api.signInMCPServer('notion')).toEqual({ url: 'https://auth.example.com/authorize' })
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string)
     expect(body.redirect_base).toBe('http://127.0.0.1:7331')
   })

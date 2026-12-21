@@ -6,6 +6,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { api } from '@/lib/api'
 import type { MCPPrompt, MCPServer, MCPSpec, MCPUpdate } from '@/types/api'
 import { AddToolSource } from './AddToolSource'
+import { FinishSignIn } from './FinishSignIn'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
 import { errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
 import { formatDate } from '@/i18n/format'
@@ -100,7 +101,9 @@ function useSourceMutations(source: MCPServer) {
     signIn: useMutation({
       mutationFn: async (popup: Window | null) => {
         try {
-          openSignIn(await api.signInMCPServer(source.id), popup)
+          const start = await api.signInMCPServer(source.id)
+          openSignIn(start.url, popup)
+          return start
         } catch (err) {
           popup?.close()
           throw err
@@ -162,6 +165,7 @@ function SourceCard({ source }: { source: MCPServer }) {
           )}
         </div>
       )}
+      {source.status === 'sign_in' && m.signIn.data?.paste_back && <FinishSignIn />}
       {m.error && <ShownError error={m.error} className="text-xs text-danger" />}
       {open && <SourceDetails source={source} m={m} onSignIn={startSignIn} />}
     </div>

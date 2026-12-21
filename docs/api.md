@@ -288,6 +288,7 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | GET, POST | `/mcp/servers` | MCP tool sources, or add one |
 | GET, PATCH, PUT, DELETE | `/mcp/servers/{id}` | Read, change, replace, or remove a source |
 | POST | `/mcp/servers/{id}/check`, `/sign-in`, `/sign-out` | Test a source, or start or end its browser sign-in |
+| POST | `/mcp/sign-in/finish` | Finish a sign-in from the `address` the browser ended on, when it was on another computer (#190) |
 | GET | `/mcp/servers/{id}/logs`, `/prompts`, `/resources` | A source's log, prompts, and resources. `POST /mcp/servers/{id}/prompts/{name}` fills in a prompt. |
 | GET | `/mcp/gallery` | Known MCP servers to add |
 | GET | `/mcp/import` | MCP servers set up in other apps on this computer, with secrets hidden |

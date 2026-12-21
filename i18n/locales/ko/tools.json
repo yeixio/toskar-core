@@ -261,7 +261,16 @@
     "headersHint": " (선택 사항, 한 줄에 Name: value 하나씩)",
     "clientId": "로그인 클라이언트 ID",
     "clientIdHint": " (서비스에서 제공한 경우에만)",
-    "keptHere": "키, 토큰, 비밀번호, 헤더는 AI가 볼 수 없는 곳인 이 컴퓨터에 보관돼요."
+    "keptHere": "키, 토큰, 비밀번호, 헤더는 AI가 볼 수 없는 곳인 이 컴퓨터에 보관돼요.",
+    "redirectAddress": "등록할 주소",
+    "copyAddress": "복사",
+    "copied": "복사됨",
+    "sharesApp": "{{name}}용 앱이 이미 있습니다. 비워 두면 여기서도 그 앱을 사용합니다.",
+    "pasteBackHelp": "다른 컴퓨터나 휴대폰에서 Toskar를 사용 중인가요? 거기서는 로그인의 마지막 페이지가 열리지 않습니다. 그 페이지의 주소를 복사해 여기에 붙여 넣으세요.",
+    "pasteBack": "열리지 않은 페이지의 주소",
+    "finishSignIn": "로그인 완료",
+    "finishing": "완료하는 중…",
+    "signedIn": "{{name}}에 로그인했습니다."
   },
   "comfyui": {
     "title": "ComfyUI",

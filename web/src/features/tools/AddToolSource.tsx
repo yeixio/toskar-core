@@ -13,6 +13,7 @@ import type {
   MCPSpec,
 } from '@/types/api'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
+import { FinishSignIn } from './FinishSignIn'
 import { linesToMap, openSignIn, SOURCES_KEY, specSummary, splitArgs } from './mcpShared'
 import { rovingKeyDown } from '@/lib/roving'
 import { ShownError, shownError } from '@/components/ui/ShownError'
@@ -124,6 +125,7 @@ function AddedNotice({ added, onAnother, onClose }: { added: MCPAdded; onAnother
           <a className="btn-primary px-3 py-1.5 text-xs" href={added.sign_in_url} target="_blank" rel="noreferrer">
             {t('add.openSignIn')}
           </a>
+          {added.paste_back && <FinishSignIn />}
         </>
       ) : (
         <p className="text-sm text-ink">
@@ -221,6 +223,17 @@ function GallerySetup({ entry, onBack, onAdded }: { entry: MCPGalleryEntry; onBa
       </div>
       {entry.missing && <MissingRuntime name={entry.missing} />}
       {entry.setup && <p className="rounded-md bg-info/10 px-2.5 py-2 text-xs leading-relaxed text-ink">{entry.setup}</p>}
+      {entry.links && entry.links.length > 0 && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {entry.links.map((l) => (
+            <a key={l.url} className="text-primary hover:underline" href={l.url} target="_blank" rel="noreferrer">
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )}
+      {entry.redirect_uri && <RedirectAddress value={entry.redirect_uri} />}
+      {entry.shares_app && <p className="text-xs text-ink-muted">{t('add.sharesApp', { name: entry.shares_app })}</p>}
       {entry.sign_in && (
         <p className="text-xs text-ink-muted">{t('add.signInNote', { name: entry.name })}</p>
       )}
@@ -235,6 +248,27 @@ function GallerySetup({ entry, onBack, onAdded }: { entry: MCPGalleryEntry; onBa
           : t(entry.sign_in ? 'add.signInAndAdd' : 'add.addName', { name: entry.name })}
       </button>
     </form>
+  )
+}
+
+/** The address to register with the service, with a copy button. */
+function RedirectAddress({ value }: { value: string }) {
+  const { t } = useTranslation('tools')
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="space-y-1">
+      <p className="text-sm text-ink-muted">{t('add.redirectAddress')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <code className="break-anywhere select-all rounded-md bg-raised px-2 py-1 text-xs text-ink">{value}</code>
+        <button
+          type="button"
+          className="btn-secondary px-3 py-1.5 text-xs"
+          onClick={() => void navigator.clipboard.writeText(value).then(() => setCopied(true))}
+        >
+          {t(copied ? 'add.copied' : 'add.copyAddress')}
+        </button>
+      </div>
+    </div>
   )
 }
 

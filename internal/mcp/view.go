@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -177,11 +178,31 @@ type GalleryEntry struct {
 	Missing string `json:"missing,omitempty"`
 	// Added is the id of a source already added from this entry.
 	Added string `json:"added,omitempty"`
+	// RedirectURI is the address to register with the service, for one
+	// whose sign-in needs an app of the person's own.
+	RedirectURI string `json:"redirect_uri,omitempty"`
+	// SharesApp names the source whose app this entry can use, so its
+	// fields may stay blank.
+	SharesApp string `json:"shares_app,omitempty"`
 }
 
-// GalleryView lists the gallery with what is installed and added.
-func (m *Manager) GalleryView() []GalleryEntry {
+// GalleryView lists the gallery with what is installed and added, for a
+// browser that reaches Toskar at redirectBase.
+func (m *Manager) GalleryView(redirectBase string) []GalleryEntry {
+	redirect := ""
+	if to, err := redirectURI(redirectBase); err == nil {
+		redirect, _ = registeredRedirect(to)
+	}
+	apps := map[string]string{}
 	m.mu.Lock()
+	for _, p := range gallery {
+		if !p.ownApp() {
+			continue
+		}
+		if s := m.appSourceLocked(p.provider); s != nil {
+			apps[p.provider] = s.spec.Name
+		}
+	}
 	added := map[string]string{}
 	for _, s := range m.servers {
 		if s.spec.Preset != "" {
@@ -195,6 +216,15 @@ func (m *Manager) GalleryView() []GalleryEntry {
 		e := GalleryEntry{Preset: p, Added: added[p.ID]}
 		if e.Fields == nil {
 			e.Fields = []Field{}
+		}
+		if p.ownApp() {
+			e.RedirectURI, e.SharesApp = redirect, apps[p.provider]
+			if e.SharesApp != "" {
+				e.Fields = slices.Clone(e.Fields)
+				for i := range e.Fields {
+					e.Fields[i].Optional = true
+				}
+			}
 		}
 		if p.command != "" {
 			if _, ok := missing[p.command]; !ok {
