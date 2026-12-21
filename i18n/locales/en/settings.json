@@ -142,7 +142,9 @@
     "mainModelPick": "Main model",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "Step aside for games",
+    "stepAsideHint": "While a game, a video editor, or another program is using this computer's graphics card, Toskar unloads its models from it. Another of your computers answers, or this one's processor. Toskar takes the card back a few minutes after the program is done. A model set to Always running stays."
   },
   "downloads": {
     "title": "Download models",

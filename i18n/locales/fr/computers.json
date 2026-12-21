@@ -126,6 +126,8 @@
     "removeFromTeam": "Retirer de l'équipe",
     "training": "Entraînement",
     "trainingHint": "Entraîne une IA : le travail va à d'autres ordinateurs qui ont le modèle",
+    "aside": "Occupé",
+    "asideHint": "Un jeu ou un autre programme utilise la carte graphique, donc Toskar n'y touche pas",
     "plain": "Non chiffré",
     "plainHint": "Le trafic vers {{name}} n’est pas chiffré, car son Toskar est plus ancien. Mettez à jour Toskar sur {{name}} pour le chiffrer.",
     "useCode": "Vous avez un code ? Approuver avec",

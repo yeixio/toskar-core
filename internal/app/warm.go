@@ -32,6 +32,10 @@ func (a *App) warmChat(ctx context.Context, req contracts.ModelWarmRequest) (con
 	// A model a chat warmed up stays loaded for an hour, so the question
 	// that follows doesn't wait for it; the web UI warms up too (#1472).
 	a.noteDeviceUse(modelID)
+	// While a game has the graphics card, the question picks its own model.
+	if a.steppingAside() {
+		return contracts.ModelWarmResponse{ModelID: modelID, Status: "busy"}, nil
+	}
 	running, _ := a.localRunningViews(ctx)
 	_, inflight := a.warming.Load(modelID)
 	generating := a.Health != nil && len(a.Health.Generating()) > 0

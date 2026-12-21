@@ -382,3 +382,40 @@ func Larger(installed []contracts.Model, memTotal uint64) (contracts.Model, bool
 		return m.Installed && !Supporting(m) && !Small(m) && general(m) && fits(m, memTotal, fullShare)
 	}, bigger)
 }
+
+// processorMemory is the most memory a model may need and still answer at a
+// readable pace on a computer's processor: 7 to 9 billion parameters.
+const processorMemory = 7 << 30
+
+// WhileAside picks the model to answer with in place of current while a
+// game has this computer's graphics card (#1363). elsewhere are the models
+// installed on computers whose card is free. The largest of those answers,
+// up to the size of current, unless it's a small one; without one, the largest here that the
+// processor can run at a readable pace. It's not ok when current is right
+// as it is: a free computer has it, it's small enough already, or there's
+// nothing better.
+func WhileAside(current string, known []contracts.Model, elsewhere []string) (contracts.Model, bool) {
+	if slices.Contains(elsewhere, current) {
+		return contracts.Model{}, false
+	}
+	var now contracts.Model
+	for _, m := range known {
+		if m.ID == current {
+			now = m
+		}
+	}
+	chats := func(m contracts.Model) bool {
+		return m.ID != current && general(m) && !Supporting(m) && m.MemoryNeeded > 0
+	}
+	if m, ok := best(known, func(m contracts.Model) bool {
+		return chats(m) && !Small(m) && slices.Contains(elsewhere, m.ID) && (now.MemoryNeeded == 0 || m.MemoryNeeded <= now.MemoryNeeded)
+	}, bigger); ok {
+		return m, true
+	}
+	if now.MemoryNeeded > 0 && now.MemoryNeeded <= processorMemory {
+		return contracts.Model{}, false
+	}
+	return best(known, func(m contracts.Model) bool {
+		return chats(m) && m.Installed && m.MemoryNeeded <= processorMemory
+	}, bigger)
+}

@@ -118,3 +118,21 @@ When a model isn't fully on the GPU, its status says why. Diagnostics shows the 
 **llama.cpp couldn't use the GPU** (`gpu_unavailable`). The Vulkan build found no GPU it could use. On Linux, check the [Vulkan packages](#linux-amd-and-intel) and the [render group](#linux-amd-and-intel), or install [NVIDIA's driver](#linux-nvidia). On Windows, install the [card maker's driver](#windows). Then restart Toskar.
 
 **This computer has no GPU Toskar can use** (`no_gpu`). Models run on the CPU, which works; smaller models answer faster. A computer with a GPU can join this one ([Connect your computers](clustering.md)) and run the models for it.
+
+## Stepping aside for games
+
+On Linux and Windows, while another program works this computer's graphics card, Toskar leaves the card to it (#1363). The switch is `step_aside`, **Step aside for games** in Settings, on by default.
+
+- **It starts** when programs other than Toskar hold at least 2.5 GB of the card's memory and keep it at least 30% busy for 20 seconds. Toskar looks every 10 seconds while a model is loaded, and every 30 otherwise.
+- **While it lasts**, loaded models are unloaded, after any answer they are writing. One kept running stays. A model that starts then runs on the processor (`--device none`). Placement prefers another computer that has the model. A chat on Auto uses a model a paired computer has, or else the largest installed that needs at most 7 GB. The turn's steps say what happened.
+- **It ends** when those programs hold less than 2.5 GB for 3 minutes, or leave the card under 10% busy for 15. The models Toskar keeps ready load again.
+
+How it tells other programs from its own:
+
+| System | Memory | Use |
+| --- | --- | --- |
+| Windows | The per-process GPU counters, less Toskar and the programs it started | The same, for 3D and video encoding |
+| Linux, NVIDIA | The card's total from `nvidia-smi`, less Toskar's model servers | The card's total |
+| Linux, AMD | The card's total from the kernel, less what Toskar's processes hold | The card's total |
+
+Linux doesn't say whose work keeps the card busy, so while Toskar itself is answering on the card, making a picture or clip, or training, nothing changes. A `llama-server` that isn't this Toskar's counts as another Toskar, not as a program to step aside for. When its memory can't be read, Toskar doesn't step aside. Windows names its counters in the system's language, and Toskar reads the English names, so on a Windows in another language it doesn't step aside. Intel cards on Linux aren't covered.

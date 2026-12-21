@@ -111,6 +111,10 @@ type Node struct {
 	// Training is true while the computer is training an AI, so placement
 	// sends work elsewhere when it can (#111).
 	Training bool `json:"training,omitempty"`
+	// SteppingAside is true while another program, such as a game, is using
+	// the computer's graphics card and Toskar leaves it alone, so placement
+	// sends work elsewhere when it can (contract 1.163, #1363).
+	SteppingAside bool `json:"stepping_aside,omitempty"`
 	// Encryption is how this computer last reached a paired one: "tls", or
 	// "plain" when its Toskar predates TLS; empty before it was reached
 	// (contract 1.15, #175).
@@ -1733,6 +1737,12 @@ type SettingsView struct {
 	// NotifyNewerModels tells Admins once per new generation that an
 	// installed model has a newer one (#593, contract 1.107).
 	NotifyNewerModels bool `json:"notify_newer_models"`
+	// StepAside unloads models from this computer's graphics card while a
+	// game or another program is using it (#1363, contract 1.163). On by
+	// default. StepAsideAvailable says this computer has a card it can
+	// watch: not a Mac's.
+	StepAside          bool `json:"step_aside"`
+	StepAsideAvailable bool `json:"step_aside_available"`
 	// CommunityRatings shows community model ratings, downloading the
 	// public summary once a day while models are browsed (#37).
 	CommunityRatings bool `json:"community_ratings"`

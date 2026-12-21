@@ -142,7 +142,9 @@
     "mainModelPick": "Hauptmodell",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "Für Spiele Platz machen",
+    "stepAsideHint": "Während ein Spiel, ein Videoeditor oder ein anderes Programm die Grafikkarte dieses Computers nutzt, entlädt Toskar seine Modelle davon. Dann antwortet ein anderer deiner Computer oder der Prozessor dieses Computers. Einige Minuten nachdem das Programm fertig ist, nutzt Toskar die Karte wieder. Ein Modell mit „Immer aktiv“ bleibt geladen."
   },
   "downloads": {
     "title": "Modelle laden",

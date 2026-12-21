@@ -126,6 +126,8 @@
     "removeFromTeam": "Remover da equipe",
     "training": "Treinando",
     "trainingHint": "Está treinando uma IA, então o trabalho vai para outros computadores que tenham o modelo",
+    "aside": "Em uso",
+    "asideHint": "Um jogo ou outro programa está usando a placa de vídeo, então o Toskar não mexe nela",
     "plain": "Sem criptografia",
     "plainHint": "O tráfego para {{name}} não está criptografado porque o Toskar dele é mais antigo. Atualize o Toskar em {{name}} para criptografá-lo.",
     "useCode": "Tem um código? Aprovar com ele",

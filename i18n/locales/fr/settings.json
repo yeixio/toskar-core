@@ -144,7 +144,9 @@
     "mainModelPick": "Modèle principal",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "Laisser la place aux jeux",
+    "stepAsideHint": "Pendant qu'un jeu, un logiciel de montage vidéo ou un autre programme utilise la carte graphique de cet ordinateur, Toskar en décharge ses modèles. Un autre de vos ordinateurs répond, ou le processeur de celui-ci. Toskar reprend la carte quelques minutes après la fin du programme. Un modèle réglé sur Toujours en marche reste chargé."
   },
   "downloads": {
     "title": "Télécharger les modèles",

@@ -77,12 +77,16 @@ type InternalDeps struct {
 	// TrainingActive reports whether this computer is training an AI,
 	// which its health answer tells paired computers.
 	TrainingActive func() bool
+	// SteppingAside reports whether another program is using this
+	// computer's graphics card, which its health answer says too (#1363).
+	SteppingAside func() bool
 }
 
 // Health is a computer's Bifrost health answer.
 type Health struct {
 	contracts.HealthResponse
-	Training bool `json:"training,omitempty"`
+	Training      bool `json:"training,omitempty"`
+	SteppingAside bool `json:"stepping_aside,omitempty"`
 }
 
 func NewInternalServer(deps InternalDeps) *InternalServer {
@@ -269,6 +273,9 @@ func (s *InternalServer) handleHealth(w http.ResponseWriter, r *http.Request) {
 	h := Health{HealthResponse: contracts.HealthResponse{Status: "ok", Product: "Yggdrasil", Version: version.Version}}
 	if s.deps.TrainingActive != nil {
 		h.Training = s.deps.TrainingActive()
+	}
+	if s.deps.SteppingAside != nil {
+		h.SteppingAside = s.deps.SteppingAside()
 	}
 	writeJSON(w, h)
 }

@@ -123,6 +123,8 @@
     "removeFromTeam": "Aus Team entfernen",
     "training": "Training",
     "trainingHint": "Trainiert eine KI, daher geht Arbeit an andere Computer, wenn sie das Modell haben",
+    "aside": "In Benutzung",
+    "asideHint": "Ein Spiel oder ein anderes Programm nutzt die Grafikkarte, daher lässt Toskar sie in Ruhe",
     "plain": "Nicht verschlüsselt",
     "plainHint": "Der Datenverkehr zu {{name}} ist nicht verschlüsselt, weil dort ein älteres Toskar läuft. Aktualisiere Toskar auf {{name}}, um ihn zu verschlüsseln.",
     "useCode": "Hast du einen Code? Damit bestätigen",

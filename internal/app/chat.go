@@ -247,10 +247,11 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	routeReason, routeNotice := "", ""
 	// What the request was, for offering a better-fitting model (#707).
 	offerKind, offerLang, offerWeak := huginn.Classify(message), "", false
-	if modelID == huginn.AutoModelID {
+	auto := modelID == huginn.AutoModelID
+	if auto {
 		// A specialized AI trained for exactly this answers first (§61).
 		if id, reason, ok := a.chooseSpecialist(ctx, message); ok {
-			modelID, routeReason = id, reason.Render(appLang)
+			modelID, routeReason, auto = id, reason.Render(appLang), false
 		} else if id, reason, ok := a.profileRoleModel(ctx, appLang, profile, message, a.turnHasData(ctx, conversationID, profile)); ok {
 			// The profile's own coding or fast model (§20).
 			modelID, routeReason = id, reason
@@ -272,6 +273,14 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		// Another device's own model never pushes the main model out of
 		// memory: the main model answers instead (#1490).
 		if id, reason, ok := a.mainInsteadOf(ctx, appLang, modelID); ok {
+			modelID, routeReason = id, reason
+		}
+	}
+	if auto {
+		// While a game has the graphics card, a model another computer has,
+		// or a small one, answers sooner than the main model on the
+		// processor (#1363).
+		if id, reason, ok := a.asideInstead(ctx, appLang, modelID, profile, execution); ok {
 			modelID, routeReason = id, reason
 		}
 	}
@@ -1350,9 +1359,12 @@ type chatExecEnv struct {
 	// trainingNoted is set once the turn's steps say this computer is
 	// training.
 	trainingNoted bool
-	app           *App
-	ctx           context.Context
-	profile       profiles.Profile
+	// asideNoted is set once they say a game or another program has a
+	// computer's graphics card (#1363).
+	asideNoted bool
+	app        *App
+	ctx        context.Context
+	profile    profiles.Profile
 	// offline is whether the profile keeps work on this computer, as set
 	// before a request narrowed its tools; nil reads it from profile.
 	offline        *bool
@@ -1945,11 +1957,12 @@ func (e *chatExecEnv) NodeForRole(role string) (string, error) {
 	e.mu.Lock()
 	excluded := append([]string(nil), e.excluded...)
 	e.mu.Unlock()
-	nodeID, err := e.app.placeRoleWith(e.placementContext(), e.profile, role, modelID, avoid, excluded, false)
+	nodeID, aside, err := e.app.placeRoleNoting(e.placementContext(), e.profile, role, modelID, avoid, excluded, false)
 	if err != nil {
 		return "", err
 	}
 	e.noteTraining(nodeID)
+	e.noteAside(aside, nodeID)
 
 	e.mu.Lock()
 	e.roleNodes[role] = nodeID

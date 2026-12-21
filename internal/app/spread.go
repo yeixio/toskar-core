@@ -254,7 +254,7 @@ func (a *App) spreadTargets(ctx context.Context, profile profiles.Profile, need 
 	for _, m := range models {
 		for _, s := range scheduler.Score(scheduler.ScoreInput{
 			Role: profiles.RoleAgent, ModelID: m, Profile: profile, Nodes: candidates,
-			RequireModel: true, ActiveTasks: active, Training: a.Nodes.TrainingNodes(),
+			RequireModel: true, ActiveTasks: active, Training: a.Nodes.TrainingNodes(), Aside: a.Nodes.AsideNodes(),
 			Speeds: &a.speeds, PromptTokens: need, InFlightTokens: inFlight,
 		}) {
 			// A model that can't run on that computer isn't a target.

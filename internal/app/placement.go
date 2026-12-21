@@ -110,7 +110,8 @@ func promptTokens(messages []pluginapi.ChatMessage) int {
 // observeSpeed adds an answer's measurements to the speeds placement
 // predicts from.
 func (a *App) observeSpeed(ctx context.Context, node, model string, m *pluginapi.GenerationMetrics) {
-	if m == nil {
+	// How fast it answers while a game has its card says nothing of after.
+	if m == nil || a.Nodes != nil && a.Nodes.AsideNodes()[node] {
 		return
 	}
 	a.speeds.Observe(node, model, scheduler.Sample{

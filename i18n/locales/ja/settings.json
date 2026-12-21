@@ -140,7 +140,9 @@
     "mainModelPick": "メインモデル",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto（{{model}}）",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "ゲーム中はグラフィックカードを譲る",
+    "stepAsideHint": "ゲームや動画編集などのプログラムがこのコンピュータのグラフィックカードを使っている間、Toskarはモデルをカードから降ろします。その間は、ほかのコンピュータか、このコンピュータのプロセッサが回答します。プログラムが終わって数分たつと、Toskarはカードをまた使います。「常に実行」にしたモデルはそのまま残ります。"
   },
   "downloads": {
     "title": "モデルのダウンロード",

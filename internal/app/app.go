@@ -346,6 +346,11 @@ type App struct {
 	internal    *nodes.InternalServer
 
 	stubInference bool
+	// aside is whether another program has the graphics card (#1363).
+	// othersReader reads what other programs do with it in its place, in
+	// tests.
+	aside        asideState
+	othersReader func(ctx context.Context) (telemetry.Others, bool)
 
 	// bifrostBoundLoopback is true when the Bifrost listener started on loopback;
 	// enabling discovery later requires a process restart to rebind to the LAN.
@@ -645,6 +650,7 @@ func New(opts Options) (*App, error) {
 
 	a.Nodes = nodes.NewManager(db.SQL, bus, pairing, cfg.NodeID, cfg.NodeName, a.detectHardware)
 	a.Nodes.SetLocalTraining(a.isTraining)
+	a.Nodes.SetLocalAside(a.steppingAside)
 	a.Nodes.SetAdvertiseAddr(a.bifrostAdvertiseAddr)
 	a.Nodes.SetStaticPeers(cfg.StaticPeers)
 	_ = a.syncInternalBind()
@@ -1174,6 +1180,8 @@ func New(opts Options) (*App, error) {
 	a.voiceWorker = &speech.Worker{Engine: a.Speech, Choice: a.chosenVoice, Persona: a.pickedPersona}
 	// A model started after cloning is installed leaves it room on the card.
 	llamacpp.GPUReserveMiB = a.Speech.CloneGPUReserveMiB
+	// One started while a game has the card stays off it (#1363).
+	llamacpp.StepAside = a.steppingAside
 	// A Kitten an update moved past the pinned one keeps speaking (#1574).
 	a.loadKittenVersion(context.Background())
 	a.toolNet = a.newToolNetwork(cfg)
@@ -1286,6 +1294,7 @@ func New(opts Options) (*App, error) {
 		Tools:           remotetools.Handler(a.portable, a.enterToolWork, sharedSources{a.MCP}),
 		Media:           a.mediaSetupHandler(),
 		TrainingActive:  a.isTraining,
+		SteppingAside:   a.steppingAside,
 		JoinHello:       acceptor.Hello,
 		Join:            acceptor.Join,
 		Leave:           a.peerLeft,
@@ -1630,6 +1639,12 @@ func (a *App) Start(ctx context.Context) error {
 		defer a.wg.Done()
 		a.runPinnedKeeper(ctx)
 	}()
+	// A game or another program on the graphics card has it to itself (#1363).
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		a.watchOthers(ctx)
+	}()
 	// The main chat model loads now when Toskar keeps it ready (#1472).
 	a.wg.Add(1)
 	go func() {
@@ -1907,6 +1922,8 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		RatingsPrompts:          ratingsPrompts,
 		UpdateCheck:             updateCheck,
 		DependencyUpdates:       dependencyUpdates,
+		StepAside:               a.stepsAside(ctx),
+		StepAsideAvailable:      a.canStepAside(ctx),
 		AINews:                  aiNews,
 		CheckLinks:              checkLinks,
 		ProblemReports:          problemReports,
@@ -2068,7 +2085,7 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			return err
 		}
 	}
-	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn} {
+	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn, settingStepAside} {
 		if v, ok := patch[key].(bool); ok {
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err

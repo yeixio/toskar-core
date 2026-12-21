@@ -36,11 +36,15 @@ type Manager struct {
 	livenessMu sync.Mutex
 	livenessAt time.Time
 
-	// trainingMu guards training: the paired computers whose last health
-	// answer said they were training. localTraining says so for this one.
+	// trainingMu guards training and aside: the paired computers whose last
+	// health answer said they were training, or stepping aside for another
+	// program on the graphics card (#1363). localTraining and localAside say
+	// so for this one.
 	trainingMu    sync.Mutex
 	training      map[string]bool
+	aside         map[string]bool
 	localTraining func() bool
+	localAside    func() bool
 }
 
 // Liveness timing for the chat path. A background loop refreshes every
@@ -109,15 +113,31 @@ func (m *Manager) SetLocalTraining(fn func() bool) { m.localTraining = fn }
 // TrainingNodes are the computers training now, by node ID: this one, and
 // paired computers as of their last health probe.
 func (m *Manager) TrainingNodes() map[string]bool {
+	return m.nodesThat(&m.training, m.localTraining)
+}
+
+// SetLocalAside tells the manager how to know this computer is stepping
+// aside for another program on its graphics card.
+func (m *Manager) SetLocalAside(fn func() bool) { m.localAside = fn }
+
+// AsideNodes are the computers whose graphics card another program is using
+// now, by node ID, as TrainingNodes are those training (#1363).
+func (m *Manager) AsideNodes() map[string]bool {
+	return m.nodesThat(&m.aside, m.localAside)
+}
+
+// nodesThat are the paired computers said is set for, and this one when
+// local says so.
+func (m *Manager) nodesThat(said *map[string]bool, local func() bool) map[string]bool {
 	m.trainingMu.Lock()
-	out := make(map[string]bool, len(m.training)+1)
-	for id, t := range m.training {
-		if t {
+	out := make(map[string]bool, len(*said)+1)
+	for id, is := range *said {
+		if is {
 			out[id] = true
 		}
 	}
 	m.trainingMu.Unlock()
-	if m.localTraining != nil && m.localTraining() {
+	if local != nil && local() {
 		out[m.localNodeID] = true
 	}
 	return out
@@ -146,6 +166,8 @@ func (m *Manager) List(ctx context.Context) ([]contracts.Node, error) {
 	}
 	training := m.TrainingNodes()
 	local.Training = training[local.ID]
+	aside := m.AsideNodes()
+	local.SteppingAside = aside[local.ID]
 
 	paired, err := m.loadPaired(ctx)
 	if err != nil {
@@ -175,6 +197,7 @@ func (m *Manager) List(ctx context.Context) ([]contracts.Node, error) {
 		// Keep persisted status (online/offline) from last liveness probe; discovery
 		// alone must not force "online" — RefreshPairedLiveness owns that.
 		paired[i].Training = training[paired[i].ID] && paired[i].Status == contracts.NodeStatusOnline
+		paired[i].SteppingAside = aside[paired[i].ID] && paired[i].Status == contracts.NodeStatusOnline
 		paired[i].Encryption = Transport(paired[i].ID)
 	}
 
@@ -223,7 +246,7 @@ func (m *Manager) RefreshPairedLiveness(ctx context.Context) {
 	type result struct {
 		id, name, addr string
 		prev, next     contracts.NodeStatus
-		training       bool
+		info           Health
 	}
 	results := make([]result, len(paired))
 	var wg sync.WaitGroup
@@ -240,7 +263,7 @@ func (m *Manager) RefreshPairedLiveness(ctx context.Context) {
 				res.next = contracts.NodeStatusOffline
 			} else {
 				client := NewProbeClient(normalizeHTTP(ensureHostPort(addr, 7332)))
-				res.next, res.training = m.health.CheckRemoteTraining(ctx, client)
+				res.next, res.info = m.health.CheckRemoteInfo(ctx, client)
 			}
 			results[i] = res
 		}(i, n)
@@ -252,11 +275,11 @@ func (m *Manager) RefreshPairedLiveness(ctx context.Context) {
 	ctx = context.WithoutCancel(ctx)
 	m.trainingMu.Lock()
 	if m.training == nil {
-		m.training = map[string]bool{}
+		m.training, m.aside = map[string]bool{}, map[string]bool{}
 	}
 	for _, res := range results {
 		if res.id != "" {
-			m.training[res.id] = res.training
+			m.training[res.id], m.aside[res.id] = res.info.Training, res.info.SteppingAside
 		}
 	}
 	m.trainingMu.Unlock()

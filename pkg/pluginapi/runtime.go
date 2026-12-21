@@ -120,6 +120,9 @@ type RunningModel struct {
 	// ResidentBytes is the system memory its process holds, measured, a
 	// few seconds old at most (#1066); 0 when it couldn't be measured.
 	ResidentBytes uint64 `json:"resident_bytes,omitempty"`
+	// OnProcessor is an instance started off the graphics card because
+	// another program was using it (#1363).
+	OnProcessor bool `json:"on_processor,omitempty"`
 }
 
 // Acceleration is where a loaded model runs: the backend and devices the

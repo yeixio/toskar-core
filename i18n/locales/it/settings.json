@@ -144,7 +144,9 @@
     "mainModelPick": "Modello principale",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "Lascia spazio ai giochi",
+    "stepAsideHint": "Mentre un gioco, un programma di montaggio video o un altro programma usa la scheda grafica di questo computer, Toskar ne scarica i suoi modelli. Risponde un altro dei tuoi computer o il processore di questo. Toskar riprende la scheda qualche minuto dopo che il programma ha finito. Un modello impostato su Sempre attivo resta caricato."
   },
   "downloads": {
     "title": "Scarica modelli",
