@@ -1164,6 +1164,8 @@ func New(opts Options) (*App, error) {
 	a.Speech = &speech.Engine{Python: a.python, Dir: filepath.Join(cfg.RuntimesDir, "speech")}
 	a.Speech.Fetching = a.recordDownload
 	a.voiceWorker = &speech.Worker{Engine: a.Speech, Choice: a.chosenVoice, Persona: a.pickedPersona}
+	// A model started after cloning is installed leaves it room on the card.
+	llamacpp.GPUReserveMiB = a.Speech.CloneGPUReserveMiB
 	// A Kitten an update moved past the pinned one keeps speaking (#1574).
 	a.loadKittenVersion(context.Background())
 	a.toolNet = a.newToolNetwork(cfg)

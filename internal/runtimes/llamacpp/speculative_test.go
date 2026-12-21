@@ -102,16 +102,21 @@ func TestDraftCountsInMetrics(t *testing.T) {
 // or an older build, gets -ngl.
 func TestGPULayerArgs(t *testing.T) {
 	for _, c := range []struct {
-		layers int
-		fits   bool
-		want   []string
+		layers  int
+		fits    bool
+		reserve int
+		want    []string
 	}{
-		{0, true, nil},
-		{0, false, []string{"-ngl", "99"}},
-		{20, true, []string{"-ngl", "20"}},
-		{20, false, []string{"-ngl", "20"}},
+		{0, true, 0, nil},
+		{0, false, 0, []string{"-ngl", "99"}},
+		{20, true, 0, []string{"-ngl", "20"}},
+		{20, false, 0, []string{"-ngl", "20"}},
+		// Room kept for a cloned voice on the card (#1319).
+		{0, true, 6144, []string{"--fit-target", "7168"}},
+		{20, true, 6144, []string{"-ngl", "20"}},
+		{0, false, 6144, []string{"-ngl", "99"}},
 	} {
-		if got := gpuLayerArgs(c.layers, c.fits); !reflect.DeepEqual(got, c.want) {
+		if got := gpuLayerArgs(c.layers, c.fits, c.reserve); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("layers %d fits %v: %v, want %v", c.layers, c.fits, got, c.want)
 		}
 	}

@@ -182,7 +182,7 @@ func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 	}
 
 	args := startArgs(cfg, port)
-	args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path))...)
+	args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path), gpuReserve())...)
 	args = append(args, speculativeArgs(cfg, supported, usesMTP(ctx, cfg, supported, det.Path))...)
 	for _, a := range cfg.Adapters {
 		args = append(args, "--lora", a.Path)
@@ -593,14 +593,37 @@ func ContextWindow(catalog int) int {
 // card runs instead of failing to load. It keeps the -c Core sets. Setting -ngl turns that
 // off, so it's set only when the start asks for a number, or for an older
 // build without --fit, which gets every layer on the card as before.
-func gpuLayerArgs(layers int, fits bool) []string {
+//
+// reserveMiB is card memory --fit leaves free besides its own 1 GiB
+// margin, for another model that shares the card, such as a cloned voice.
+func gpuLayerArgs(layers int, fits bool, reserveMiB int) []string {
 	if layers > 0 {
 		return []string{"-ngl", fmt.Sprintf("%d", layers)}
 	}
 	if fits {
+		if reserveMiB > 0 {
+			return []string{"--fit-target", fmt.Sprintf("%d", fitMarginMiB+reserveMiB)}
+		}
 		return nil
 	}
 	return []string{"-ngl", fmt.Sprintf("%d", defaultGPULayers())}
+}
+
+// fitMarginMiB is llama-server's own --fit margin.
+const fitMarginMiB = 1024
+
+// GPUReserveMiB, when set, is the card memory a model started now leaves
+// free for other work on the card. With the main model kept running, a
+// cloned voice found the card full: --fit had given the model all but 1 GiB
+// of the rig's 24 GB, and the voice ran three times slower than it speaks
+// (#1319).
+var GPUReserveMiB func() int
+
+func gpuReserve() int {
+	if GPUReserveMiB == nil {
+		return 0
+	}
+	return GPUReserveMiB()
 }
 
 // supportsFit reports whether the llama-server at path fits a model to the

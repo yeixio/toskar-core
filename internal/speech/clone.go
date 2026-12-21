@@ -153,6 +153,17 @@ func (e *Engine) cloneInstalled() bool {
 	return ok && st.Status(CloneSpec()).Installed
 }
 
+// CloneGPUReserveMiB is the graphics card memory to leave free for voice
+// cloning when it's installed and runs through PyTorch: VoxCPM2 in
+// bfloat16 holds about 4 GB, and more while it reads. On Apple silicon it
+// runs through MLX in shared memory, so it reserves none.
+func (e *Engine) CloneGPUReserveMiB() int {
+	if cloneUsesMLX() || !e.cloneInstalled() {
+		return 0
+	}
+	return 6144
+}
+
 // clonedVoices are the voices made here, oldest first.
 func (e *Engine) clonedVoices() []ClonedVoice {
 	entries, _ := os.ReadDir(e.clonedDir())
