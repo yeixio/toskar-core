@@ -3,6 +3,7 @@ package pyenv
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -50,5 +51,21 @@ func TestAMDGPUArchFromTheKernel(t *testing.T) {
 	t.Setenv("UV_AMD_GPU_ARCHITECTURE", "gfx1030")
 	if strings.Contains(requirementsKey(gpu), "amd") {
 		t.Fatal("the user's own UV_AMD_GPU_ARCHITECTURE was overridden")
+	}
+}
+
+// On an AMD GPU, PyTorch runs without MIOpen's per-shape search, which made
+// each new sentence length of a cloned voice wait about 12 s (#1319).
+func TestROCmEnv(t *testing.T) {
+	t.Setenv("MIOPEN_FIND_MODE", "")
+	if got := rocmEnv(""); got != nil {
+		t.Fatalf("no AMD GPU: got %v", got)
+	}
+	if got := rocmEnv("gfx1100"); !slices.Equal(got, []string{"MIOPEN_FIND_MODE=FAST"}) {
+		t.Fatalf("gfx1100: got %v", got)
+	}
+	t.Setenv("MIOPEN_FIND_MODE", "NORMAL")
+	if got := rocmEnv("gfx1100"); got != nil {
+		t.Fatalf("the user's own MIOPEN_FIND_MODE was overridden: %v", got)
 	}
 }

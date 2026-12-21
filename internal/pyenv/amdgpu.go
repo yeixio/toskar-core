@@ -72,3 +72,17 @@ func torchAMD(spec Spec) string {
 	}
 	return amdGPUArch()
 }
+
+// rocmEnv is what PyTorch's ROCm build is run with on an AMD GPU. By
+// default AMD's MIOpen times every way of running each new convolution
+// shape before its first use, about 12 s on a Radeon RX 7900 XTX. A cloned
+// voice's audio decoder sees a new shape with every sentence length, so it
+// read 3 to 7 times slower than it speaks; with FAST, MIOpen picks from its
+// own tables and the same voice read at 0.7 (#1319). The user's own
+// MIOPEN_FIND_MODE is kept.
+func rocmEnv(arch string) []string {
+	if arch == "" || os.Getenv("MIOPEN_FIND_MODE") != "" {
+		return nil
+	}
+	return []string{"MIOPEN_FIND_MODE=FAST"}
+}
