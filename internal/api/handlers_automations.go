@@ -45,7 +45,7 @@ func (s *Server) handleCreateAutomation(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid automation", nil)
 		return
 	}
-	if (len(in.Cameras) > 0 || in.Say != nil) && !camerasAllowed(w, r) {
+	if (len(in.Cameras) > 0 || in.Say != nil || in.Alert != nil) && !camerasAllowed(w, r) {
 		return
 	}
 	created, err := s.deps.CreateAutomation(r.Context(), in)
@@ -206,7 +206,7 @@ func (s *Server) handleUpdateAutomation(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid automation", nil)
 		return
 	}
-	if ((patch.Cameras != nil && len(*patch.Cameras) > 0) || (patch.Say != nil && patch.Say.Connector != "")) && !camerasAllowed(w, r) {
+	if ((patch.Cameras != nil && len(*patch.Cameras) > 0) || (patch.Say != nil && patch.Say.Connector != "") || patch.Alert != nil) && !camerasAllowed(w, r) {
 		return
 	}
 	updated, err := s.deps.UpdateAutomation(r.Context(), mux.Vars(r)["id"], patch)
@@ -352,4 +352,48 @@ type continuedRun struct {
 // hookRun is the run a webhook started.
 type hookRun struct {
 	RunID string `json:"run_id"`
+}
+
+// handleAnimalAlerts lists the cameras that can tell about animals, and
+// what each is set to (#1508).
+func (s *Server) handleAnimalAlerts(w http.ResponseWriter, r *http.Request) {
+	if s.deps.AnimalAlerts == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Automations are not available.", nil)
+		return
+	}
+	if !camerasAllowed(w, r) {
+		return
+	}
+	out, err := s.deps.AnimalAlerts(r.Context())
+	if err != nil {
+		writeErrFrom(w, http.StatusBadGateway, "DEVICES_FAILED", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handleSetAnimalAlert turns a camera's animal alert on or off (#1508).
+func (s *Server) handleSetAnimalAlert(w http.ResponseWriter, r *http.Request) {
+	if s.deps.SetAnimalAlert == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Automations are not available.", nil)
+		return
+	}
+	if !camerasAllowed(w, r) {
+		return
+	}
+	var set contracts.AnimalAlertSet
+	if err := json.NewDecoder(r.Body).Decode(&set); err != nil || set.Device == "" {
+		writeErr(w, http.StatusBadRequest, "INVALID_JSON", "invalid body", nil)
+		return
+	}
+	// New setup waits for the Unlock once Pro's trial has ended (#336).
+	if set.Enabled && s.refuseLocked(w) {
+		return
+	}
+	out, err := s.deps.SetAnimalAlert(r.Context(), set)
+	if err != nil {
+		writeErrFrom(w, http.StatusBadRequest, "AUTOMATION_INVALID", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
 }

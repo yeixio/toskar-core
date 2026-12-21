@@ -146,7 +146,7 @@ export function buildIdea(idea: Idea, values: IdeaValues, timeZone: string, read
       // talks with whoever is there (#1341).
       const door = doorbellOf(devices)
       if (!door) break
-      schedule = { kind: 'interval', time_zone: timeZone, every_seconds: 3600 }
+      schedule = { kind: 'manual', time_zone: timeZone }
       trigger = { kind: 'device', connector: door.ring.connector as DeviceConnector, device: door.ring.device, cooldown_seconds: 300 }
       params.door = door.camera?.name ?? door.ring.name
       if (door.camera) {

@@ -3,6 +3,8 @@ package app
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"github.com/yeixio/toskar-core/internal/locale"
 
 	"github.com/yeixio/toskar-core/internal/automations"
@@ -47,6 +49,23 @@ func withCreateDefaults(in automations.CreateInput, profileIDs []string, zone st
 		in.Schedule.TimeZone = zone
 	}
 	return in, nil
+}
+
+// createAutomation saves a new automation, and keeps Toskar running in the
+// background for it.
+func (a *App) createAutomation(ctx context.Context, in automations.CreateInput) (automations.Automation, error) {
+	in, err := a.createDefaults(ctx, in)
+	if err != nil {
+		return automations.Automation{}, err
+	}
+	created, err := a.Automations.Create(ctx, in, time.Now())
+	if err != nil {
+		return automations.Automation{}, err
+	}
+	if err := a.enableBackgroundWhenScheduled(ctx); err != nil && a.Logger != nil {
+		a.Logger.Warn("could not keep the daemon running for schedules", "error", err)
+	}
+	return created, nil
 }
 
 // createDefaults is withCreateDefaults with this computer's profiles and time zone.

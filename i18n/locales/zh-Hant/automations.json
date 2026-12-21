@@ -203,7 +203,8 @@
     "alreadyAvailable": "先前已經可以取得。",
     "inStock": "目前有現貨。",
     "notSignificant": "結果未被標示為重要。",
-    "significant": "結果很重要。"
+    "significant": "結果很重要。",
+    "noAnimal": "沒有看到所關注的動物。"
   },
   "time": {
     "notScheduled": "未排程",
@@ -507,5 +508,38 @@
     "visitor": "訪客",
     "said": "在門口說的話：「{{words}}」",
     "nobodyThere": "畫面中沒有人，所以沒有在門口說話。"
+  },
+  "animals": {
+    "seen": "攝影機看到了{{animal}}。",
+    "none": "現在畫面中沒有動物。",
+    "name": "動物：{{camera}}",
+    "task": "{{camera}}攝影機看到「動物提醒」中所選的動物時告訴我。",
+    "title": "動物提醒",
+    "body": "攝影機看到動物時，你會收到附照片的通知。照片在這台電腦上分析。",
+    "switch": "看到動物時提醒我",
+    "which": "動物",
+    "any": "任何動物",
+    "needs": "開啟後會下載 {{name}}（{{size}}），一個能看圖片的模型。",
+    "downloading": "正在下載查看圖片的模型 {{name}}。準備好後開始提醒。",
+    "noModel": "這台電腦的記憶體不足以執行能看圖片的模型。",
+    "visit": "每次來訪只提醒一次：動物離開 30 分鐘後再出現才會再次提醒。",
+    "history": "查看看到的內容",
+    "alertFor": "提醒的動物",
+    "change": "在本頁頂端的「動物提醒」中選擇動物。",
+    "picture": "攝影機看到的畫面",
+    "kinds": {
+      "bear": "熊",
+      "moose": "駝鹿",
+      "mountain_lion": "美洲獅",
+      "wolf": "狼",
+      "boar": "野豬",
+      "deer": "鹿",
+      "coyote": "郊狼",
+      "fox": "狐狸",
+      "raccoon": "浣熊",
+      "dog": "狗",
+      "cat": "貓",
+      "other": "動物"
+    }
   }
 }

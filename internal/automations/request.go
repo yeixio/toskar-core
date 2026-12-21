@@ -36,6 +36,8 @@ type ParsedRequest struct {
 	Trigger *Trigger `json:"trigger,omitempty"`
 	Cameras []Camera `json:"cameras,omitempty"`
 	Say     *Say     `json:"say,omitempty"`
+	// Alert is a request to be told about animals a camera sees (#1508).
+	Alert *Alert `json:"alert,omitempty"`
 }
 
 // Errors reading a request, with codes the apps show in their language.

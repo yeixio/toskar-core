@@ -30,5 +30,6 @@
   "helperInstall": "安裝 reolink-cli",
   "helperFix": "修正",
   "helperUpdate": "更新至 {{version}}",
-  "helperLicense": "從 Reolink 下載 reolink-cli {{version}} 並進行驗證。安裝即表示你同意<a>Reolink 的授權</a>。"
+  "helperLicense": "從 Reolink 下載 reolink-cli {{version}} 並進行驗證。安裝即表示你同意<a>Reolink 的授權</a>。",
+  "animalAlerts": "看到動物時收到通知"
 }

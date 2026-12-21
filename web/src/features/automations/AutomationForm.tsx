@@ -11,6 +11,7 @@ import { answerLanguages, nameInItself } from '@/i18n/answerLanguages'
 import { currencyName, formatDate, formatLocale } from '@/i18n/format'
 import { readNumber } from './number'
 import { AutomationActions } from './AutomationActions'
+import { AnimalPicker } from './AnimalPicker'
 import { KITTEN_CREDIT } from '@/features/settings/voiceSamples'
 import { ModelNeeds } from '@/features/settings/ModelNeeds'
 import {
@@ -145,6 +146,9 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   const [saving, setSaving] = useState(Boolean(initial?.save_folder))
   const [saveFolder, setSaveFolder] = useState(initial?.save_folder || '~/Documents/Toskar')
 
+  // The animals it tells about when its camera sees them (#1508).
+  const [alertAnimals, setAlertAnimals] = useState<string[] | null>(initial?.alert?.animals ?? null)
+
   // The computer reads a request (#204), the same way for this form,
   // toskarctl, and chat; a model reads one its words can't.
   function fillFrom(parsed: ParsedAutomation) {
@@ -168,6 +172,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
       if (parsed.trigger.cooldown_seconds) setCooldown(parsed.trigger.cooldown_seconds)
     }
     if (parsed.cameras?.length) setCameraIDs(parsed.cameras.map((c) => c.device))
+    setAlertAnimals(parsed.alert?.animals ?? null)
     if (parsed.say) {
       setSaying(true)
       setSayDevice(parsed.say.device || '')
@@ -291,6 +296,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
         : initial?.say
           ? { connector: '' }
           : undefined,
+      alert: alertAnimals ? { animals: alertAnimals } : undefined,
     }
   }
 
@@ -587,6 +593,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
           {looking && visionNeed ? <ModelNeeds needs={[visionNeed]} /> : null}
         </fieldset>
       ) : null}
+      {alertAnimals ? <AnimalPicker value={alertAnimals} onChange={setAlertAnimals} /> : null}
       {speaker || saying ? (
         <fieldset className="space-y-2 text-sm">
           <label className="inline-flex items-center gap-2">

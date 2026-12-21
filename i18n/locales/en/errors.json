@@ -330,5 +330,6 @@
   "WEB_TOOL_INVALID": "{{reason}}",
   "WEB_TOOL_NOT_FOUND": "There's no such web API. It may have been removed.",
   "DEPENDENCY_UPDATES_INVALID": "Choose automatic or off for this program's updates.",
-  "NO_IMPORTED_CHATS": "There are no imported chats to look through."
+  "NO_IMPORTED_CHATS": "There are no imported chats to look through.",
+  "CAMERA_NO_MOTION": "That camera isn't connected, or it doesn't tell Toskar when it notices motion."
 }

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.164"
+  version: "1.165"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2276,6 +2276,38 @@ paths:
           description: "{devices: [{connector, device, name, kind, state}]}"
         "502":
           description: The service couldn't be read (DEVICES_FAILED)
+  /api/v1/animal-alerts:
+    get:
+      summary: The cameras that can tell about animals, and each one's alert (#1508)
+      description: "The connected cameras that say when they notice motion. An alert is an automation with an alert; model is the one that looks at the pictures. Admins only (contract 1.165)."
+      operationId: listAnimalAlerts
+      tags: [Automations]
+      responses:
+        "200":
+          description: The cameras, the animals an alert can be for, and the model
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AnimalAlerts'}
+        "502":
+          description: The cameras couldn't be read (DEVICES_FAILED)
+    put:
+      summary: Turn a camera's animal alert on or off, and set its animals (#1508)
+      description: "Turning one on also starts downloading a model that can see pictures when none is installed and one fits. Turning it off keeps the automation, paused. Admins only (contract 1.165)."
+      operationId: setAnimalAlert
+      tags: [Automations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AnimalAlertSet'}
+      responses:
+        "200":
+          description: As the GET answers
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AnimalAlerts'}
+        "400":
+          description: An animal that isn't known, or a camera that isn't connected or doesn't notice motion (CAMERA_NO_MOTION)
   /api/v1/mcp/servers:
     get:
       summary: List MCP tool sources with status, tools, and masked values. Secret values are never returned.
@@ -11352,6 +11384,14 @@ components:
             voice: {type: string, description: 'The voice it speaks in, such as kitten:en:eleanor (#1304, contract 1.112); empty is the one chosen for the language in the Voice settings. One no longer here leaves it to that.'}
             listen: {type: boolean, description: "Talks with the visitor: greets them with a fixed greeting in the automation's language as soon as the run starts, without looking at the picture first, then hears them through the camera's microphone with reolink-cli and ffmpeg, answers up to 6 times, and the run's result is the visit summed up, then what was said (#667, contract 1.114)"}
             no_thinking_sound: {type: boolean, description: 'Leaves out the soft chime the door plays while a visitor waits more than a moment for an answer (#1334, contract 1.121). Off by default, so the chime plays; quiet hours mute it too.'}
+        alert:
+          type: object
+          description: 'Tells about animals its one camera sees (#1508, contract 1.165). Needs a device trigger, the camera''s motion: each change starts a look by a model on this computer, and only an animal in animals starts a run, with its picture. animals are bear, moose, mountain_lion, wolf, boar, deer, coyote, fox, raccoon, dog and cat, or any alone; an empty list is bear, moose and deer. Only an Admin or the Owner sets it.'
+          required: [animals]
+          properties:
+            animals:
+              type: array
+              items: {type: string}
         actions:
           type: array
           description: 'Calls the automation may make on its own (#586), such as Home Assistant''s light.turn_on on light.porch. A call that matches one runs without asking, even in a run a trigger started; other calls that change things are skipped. Each argument listed must equal the call''s, ignoring case; a Home Assistant action names its service and entity_id. At most 20. On update, an empty list removes them.'
@@ -11417,6 +11457,14 @@ components:
             voice: {type: string, description: 'The voice it speaks in, such as kitten:en:eleanor (#1304, contract 1.112); empty is the one chosen for the language in the Voice settings. One no longer here leaves it to that.'}
             listen: {type: boolean, description: "Talks with the visitor: greets them with a fixed greeting in the automation's language as soon as the run starts, without looking at the picture first, then hears them through the camera's microphone with reolink-cli and ffmpeg, answers up to 6 times, and the run's result is the visit summed up, then what was said (#667, contract 1.114)"}
             no_thinking_sound: {type: boolean, description: 'Leaves out the soft chime the door plays while a visitor waits more than a moment for an answer (#1334, contract 1.121). Off by default, so the chime plays; quiet hours mute it too.'}
+        alert:
+          type: object
+          description: 'Tells about animals its one camera sees (#1508, contract 1.165). Needs a device trigger, the camera''s motion: each change starts a look by a model on this computer, and only an animal in animals starts a run, with its picture. animals are bear, moose, mountain_lion, wolf, boar, deer, coyote, fox, raccoon, dog and cat, or any alone; an empty list is bear, moose and deer. Only an Admin or the Owner sets it.'
+          required: [animals]
+          properties:
+            animals:
+              type: array
+              items: {type: string}
         actions:
           type: array
           description: 'Calls the automation may make on its own (#586), such as Home Assistant''s light.turn_on on light.porch. A call that matches one runs without asking, even in a run a trigger started; other calls that change things are skipped. Each argument listed must equal the call''s, ignoring case; a Home Assistant action names its service and entity_id. At most 20. On update, an empty list removes them.'
@@ -12783,6 +12831,14 @@ components:
             voice: {type: string, description: 'The voice it speaks in, such as kitten:en:eleanor (#1304, contract 1.112); empty is the one chosen for the language in the Voice settings. One no longer here leaves it to that.'}
             listen: {type: boolean, description: "Talks with the visitor: greets them with a fixed greeting in the automation's language as soon as the run starts, without looking at the picture first, then hears them through the camera's microphone with reolink-cli and ffmpeg, answers up to 6 times, and the run's result is the visit summed up, then what was said (#667, contract 1.114)"}
             no_thinking_sound: {type: boolean, description: 'Leaves out the soft chime the door plays while a visitor waits more than a moment for an answer (#1334, contract 1.121). Off by default, so the chime plays; quiet hours mute it too.'}
+        alert:
+          type: object
+          description: 'Tells about animals its one camera sees (#1508, contract 1.165). Needs a device trigger, the camera''s motion: each change starts a look by a model on this computer, and only an animal in animals starts a run, with its picture. animals are bear, moose, mountain_lion, wolf, boar, deer, coyote, fox, raccoon, dog and cat, or any alone; an empty list is bear, moose and deer. Only an Admin or the Owner sets it.'
+          required: [animals]
+          properties:
+            animals:
+              type: array
+              items: {type: string}
         actions:
           type: array
           description: 'Calls the automation may make on its own (#586), such as Home Assistant''s light.turn_on on light.porch. A call that matches one runs without asking, even in a run a trigger started; other calls that change things are skipped. Each argument listed must equal the call''s, ignoring case; a Home Assistant action names its service and entity_id. At most 20. On update, an empty list removes them.'
@@ -12810,6 +12866,56 @@ components:
           type: array
           items: {$ref: '#/components/schemas/AutomationRunInfo'}
         history_more: {type: boolean, description: '`history_more` says older runs exist; GET /automations/{id}/runs pages them.'}
+    AnimalAlerts:
+      type: object
+      description: 'The cameras that can tell about animals they see (#1508, contract 1.165).'
+      required: [animals, cameras, default]
+      properties:
+        cameras:
+          type: array
+          items: {$ref: '#/components/schemas/AnimalCamera'}
+        animals:
+          type: array
+          description: The animals an alert can be for, besides any
+          items: {type: string}
+        default:
+          type: array
+          description: The animals a new alert is for
+          items: {type: string}
+        model: {$ref: '#/components/schemas/AnimalModel'}
+    AnimalCamera:
+      type: object
+      description: A camera that notices motion, and its alert.
+      required: [animals, connector, device, enabled, name]
+      properties:
+        connector: {type: string}
+        device: {type: string}
+        name: {type: string}
+        enabled: {type: boolean}
+        animals:
+          type: array
+          items: {type: string}
+        automation_id: {type: string, description: 'The alert''s automation, once it has been turned on'}
+    AnimalModel:
+      type: object
+      description: The model that looks at the pictures. Absent with no cameras.
+      required: [state]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        size_bytes: {type: integer, format: int64}
+        state: {type: string, description: 'ready, missing (turning an alert on downloads it), downloading, or none, when no model that can see fits this computer', enum: [ready, missing, downloading, none]}
+    AnimalAlertSet:
+      type: object
+      description: 'Turns a camera''s alert on or off. Animals left out stay as they are, or are bear, moose and deer for a new alert.'
+      required: [connector, device, enabled]
+      properties:
+        connector: {type: string}
+        device: {type: string}
+        enabled: {type: boolean}
+        animals:
+          type: array
+          items: {type: string}
     AutomationPreview:
       type: object
       description: One unsaved run of a draft automation.
@@ -12873,6 +12979,14 @@ components:
             voice: {type: string}
             listen: {type: boolean}
             no_thinking_sound: {type: boolean, description: 'Leaves out the soft chime the door plays while a visitor waits more than a moment for an answer (#1334, contract 1.121). Off by default, so the chime plays; quiet hours mute it too.'}
+        alert:
+          type: object
+          description: 'Animals to tell about, for a request about what a camera sees (#1508, contract 1.165)'
+          required: [animals]
+          properties:
+            animals:
+              type: array
+              items: {type: string}
     AutomationRunInfo:
       type: object
       description: The durable record for one occurrence of an automation.
@@ -12904,6 +13018,7 @@ components:
           additionalProperties: {}
         conversation_id: {type: string, description: 'The chat its result was posted to, by the automation''s own chat or by "Continue in chat" (#204).'}
         saved_file: {type: string, description: 'Where its result was saved, for an automation with a save folder (#204).'}
+        picture_id: {type: string, description: 'The artifact with the picture its result is about, such as the animal a camera saw (#1508, contract 1.165).'}
     AutomationRunsPage:
       type: object
       description: One page of an automation's runs, newest first.

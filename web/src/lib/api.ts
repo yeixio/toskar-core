@@ -88,6 +88,8 @@ import type {
   AutomationDetail,
   AutomationRunsPage,
   ParsedAutomation,
+  AnimalAlerts,
+  AnimalCamera,
   AutomationInput,
   AutomationPreview,
   AutomationRun,
@@ -1366,6 +1368,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text, time_zone: timeZone, language }),
     }),
+
+  /** The cameras that can tell about animals (#1508). Admin only. */
+  getAnimalAlerts: () => request<AnimalAlerts>('/api/v1/animal-alerts'),
+
+  setAnimalAlert: (body: Pick<AnimalCamera, 'connector' | 'device' | 'enabled'> & { animals?: string[] }) =>
+    request<AnimalAlerts>('/api/v1/animal-alerts', { method: 'PUT', body: JSON.stringify(body) }),
 
   previewAutomation: (body: AutomationInput) =>
     request<AutomationPreview>('/api/v1/automations/preview', {

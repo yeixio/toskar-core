@@ -46,6 +46,9 @@ type Run struct {
 	// SavedFile is where its result was saved, for an automation with a
 	// save folder (#204).
 	SavedFile string `json:"saved_file,omitempty"`
+	// PictureID is the file with the picture its result is about, such as
+	// the bear a camera saw (#1508).
+	PictureID string `json:"picture_id,omitempty"`
 }
 
 // Detail is an automation and its newest runs, newest occurrence first.
@@ -89,4 +92,9 @@ type Execution struct {
 	// Change is the model's judgment of whether the result differs from the
 	// previous one, when only a judgment could tell.
 	Change *Change
+	// PictureID is the picture the result is about (#1508).
+	PictureID string
+	// NothingSeen is an animal alert's look that found none it's for,
+	// which nobody needs to hear about (#1508).
+	NothingSeen bool
 }

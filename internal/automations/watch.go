@@ -159,6 +159,8 @@ type Found struct {
 	// Summary is what changed, for the run: lines added and removed on a
 	// page, or a feed's new posts.
 	Summary string
+	// Sighting is the animal an alert's camera saw (#1508).
+	Sighting *Sighting
 }
 
 type changeKey struct{}

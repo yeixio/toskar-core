@@ -8,7 +8,7 @@ import { subscribeEvents } from '@/lib/events'
 import { readScreenshotLaunch } from '@/lib/screenshotMode'
 import type { Automation, AutomationDetail, AutomationInput, AutomationRun, Model } from '@/types/api'
 import { AutomationForm } from './AutomationForm'
-import { clockDetail, compactWhen, explainRun, runTiming } from './display'
+import { animalNames, clockDetail, compactWhen, explainRun, runTiming } from './display'
 import { notificationLabel, resultProse, visibleTask, whenLabel } from './parseRequest'
 import { RealmKicker } from '@/components/ui/Realm'
 import { LoadError } from '@/components/ui/LoadError'
@@ -17,6 +17,7 @@ import { AutomationsIntro, IdeaGallery } from './Intro'
 import type { IdeaId } from './ideas'
 import { WebhookLink } from './WebhookLink'
 import { BackgroundOffNotice } from './BackgroundOffNotice'
+import { AnimalAlerts, SeenPicture } from './AnimalAlerts'
 import { ShownError, shownError, type Shown } from '@/components/ui/ShownError'
 import { useCapabilities } from '@/lib/capabilities'
 import { matchesSearch } from '@/lib/search'
@@ -202,6 +203,16 @@ export function AutomationsPage() {
       </div>
 
       {hasAutomations ? <BackgroundOffNotice /> : null}
+
+      {mayCreate ? (
+        <AnimalAlerts
+          onOpen={(id) => {
+            setSelectedID(id)
+            setCreating(false)
+            setEditing(false)
+          }}
+        />
+      ) : null}
 
       {hasAutomations && showIntro ? (
         <div id="automations-intro" className="space-y-5">
@@ -430,7 +441,7 @@ function Detail({
           {/* The camera it looks at and what it does at the door (#1341). */}
           {detail.cameras?.length || detail.say ? (
             <div>
-              <p className="label-caps">{t('detail.door')}</p>
+              {detail.alert ? null : <p className="label-caps">{t('detail.door')}</p>}
               {detail.cameras?.length ? (
                 <p className="text-ink">{t('detail.looksAt', { cameras: detail.cameras.map((c) => names[c.device] ?? c.device).join(', ') })}</p>
               ) : null}
@@ -438,10 +449,19 @@ function Detail({
               {detail.say?.listen ? <p className="text-ink-muted">{t('detail.talks')}</p> : null}
             </div>
           ) : null}
-          <div>
-            <p className="label-caps">{t('detail.task')}</p>
-            <p className="whitespace-pre-wrap text-ink">{visibleTask(detail.prompt)}</p>
-          </div>
+          {/* An alert looks for its animals, not at a task to do (#1508). */}
+          {detail.alert ? (
+            <div>
+              <p className="label-caps">{t('animals.alertFor')}</p>
+              <p className="text-ink">{animalNames(detail.alert.animals)}</p>
+              <p className="text-ink-muted">{t('animals.change')}</p>
+            </div>
+          ) : (
+            <div>
+              <p className="label-caps">{t('detail.task')}</p>
+              <p className="whitespace-pre-wrap text-ink">{visibleTask(detail.prompt)}</p>
+            </div>
+          )}
           <div>
             <p className="label-caps">{t('detail.notification')}</p>
             <p className="text-ink">{notificationLabel(detail.notification)}</p>
@@ -464,9 +484,11 @@ function Detail({
         <button type="button" className="btn-secondary btn-sm" onClick={onToggle}>
           {detail.enabled ? t('detail.pause') : t('detail.resume')}
         </button>
-        <button type="button" className="btn-secondary btn-sm" onClick={onEdit}>
-          {t('detail.edit')}
-        </button>
+        {detail.alert ? null : (
+          <button type="button" className="btn-secondary btn-sm" onClick={onEdit}>
+            {t('detail.edit')}
+          </button>
+        )}
         <button type="button" className="btn-danger btn-sm" onClick={onDelete}>
           {t('detail.delete')}
         </button>
@@ -561,6 +583,7 @@ function HistoryRow({
       </div>
       <p className="mt-1 text-xs text-ink-faint">{runTiming(run, zone)}</p>
       {prose && <p className="mt-2 whitespace-pre-wrap text-sm text-ink-muted">{prose}</p>}
+      {run.picture_id ? <SeenPicture id={run.picture_id} /> : null}
       {notice.detail && <p className="mt-1 text-sm text-ink-muted">{notice.detail}</p>}
       {run.error && <ShownError error={run.error} code={run.error_code} details={run.error_details} className="mt-2 text-sm text-danger" />}
       {run.saved_file ? (

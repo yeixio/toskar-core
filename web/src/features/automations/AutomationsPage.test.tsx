@@ -29,6 +29,7 @@ vi.mock('@/lib/api', async () => {
       parseAutomation: vi.fn(),
       continueAutomationRun: vi.fn(),
       listDevices: vi.fn(),
+      getAnimalAlerts: vi.fn(async () => ({ cameras: [], animals: [], default: [] })),
     },
   }
 })
@@ -516,6 +517,40 @@ describe('AutomationsPage', () => {
     expect(body.trigger).toMatchObject({ kind: 'device', connector: 'reolink', device: 'doorbell' })
     expect(body.cameras).toEqual([{ connector: 'reolink', device: 'camera' }])
     expect(body.say).toMatchObject({ connector: 'reolink', device: 'camera', listen: true })
+    // Only the doorbell starts it: an hourly schedule greeted nobody (#1508).
+    expect(body.schedule).toEqual({ kind: 'manual', time_zone: expect.any(String) })
+  })
+
+  it('fills in the animals of a described alert, and shows what an alert saw (#1508)', async () => {
+    vi.mocked(api.listDevices).mockResolvedValue([
+      { connector: 'reolink', device: 'camera', name: 'Driveway', kind: 'camera', state: 'on' },
+      { connector: 'reolink', device: 'motion', name: 'Driveway motion', kind: 'sensor', state: 'off' },
+    ])
+    const alert = {
+      name: 'Animals: Driveway',
+      prompt: 'Tell me about animals.',
+      schedule: { kind: 'manual', time_zone: 'UTC' },
+      notification: { mode: 'always' },
+      trigger: { kind: 'device', connector: 'reolink', device: 'motion', to: 'on', cooldown_seconds: 20 },
+      cameras: [{ connector: 'reolink', device: 'camera' }],
+      alert: { animals: ['bear'] },
+    } as const
+    vi.mocked(api.parseAutomation).mockResolvedValue({ ...alert, notes: [], cameras: [...alert.cameras], alert: { animals: ['bear'] } })
+    vi.mocked(api.createAutomation).mockResolvedValue({ ...saved, id: 'auto-1' })
+    vi.mocked(api.getAutomation).mockResolvedValue({ ...detail, ...alert, cameras: [...alert.cameras], alert: { animals: ['bear'] } })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'New automation' }))
+    fireEvent.change(screen.getByPlaceholderText(/Every morning at 8:00 AM/), { target: { value: 'Tell me when the camera sees a bear' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in the details' }))
+    expect(await screen.findByRole('button', { name: /Bear/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Fox' }))
+    vi.mocked(api.createAutomation).mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Create automation' }))
+    await waitFor(() => expect(api.createAutomation).toHaveBeenCalled())
+    expect(vi.mocked(api.createAutomation).mock.calls[0][0]).toMatchObject({ alert: { animals: ['bear', 'fox'] }, trigger: { device: 'motion', to: 'on' } })
+    // The saved alert names its animals, and is changed by its switch, not the form.
+    expect(await screen.findByText('Tells you about')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
   })
 
   it('fills in what starts a described automation (#1341)', async () => {

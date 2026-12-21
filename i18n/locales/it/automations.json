@@ -203,7 +203,8 @@
     "alreadyAvailable": "Era già disponibile.",
     "inStock": "È disponibile in magazzino.",
     "notSignificant": "Il risultato non è stato segnato come significativo.",
-    "significant": "Il risultato è significativo."
+    "significant": "Il risultato è significativo.",
+    "noAnimal": "Nessun animale tra quelli scelti."
   },
   "time": {
     "notScheduled": "Non pianificata",
@@ -511,5 +512,38 @@
     "visitor": "Visitatore",
     "said": "Detto alla porta: «{{words}}»",
     "nobodyThere": "Non c’era nessuno nell’immagine, quindi alla porta non è stato detto nulla."
+  },
+  "animals": {
+    "seen": "{{animal}} davanti alla telecamera.",
+    "none": "Al momento non c'è nessun animale nell'immagine.",
+    "name": "Animali: {{camera}}",
+    "task": "Avvisami quando la telecamera {{camera}} vede uno degli animali scelti in Avvisi animali.",
+    "title": "Avvisi animali",
+    "body": "Ricevi una notifica con una foto quando una telecamera vede un animale. Le immagini vengono esaminate su questo computer.",
+    "switch": "Avvisami degli animali",
+    "which": "Animali",
+    "any": "Qualsiasi animale",
+    "needs": "Attivandolo si scarica {{name}} ({{size}}), un modello che può vedere le immagini.",
+    "downloading": "Download di {{name}}, il modello che guarda le immagini. Gli avvisi iniziano quando è pronto.",
+    "noModel": "Questo computer non ha abbastanza memoria per un modello che può vedere le immagini.",
+    "visit": "Ricevi un avviso per visita: un altro arriva solo dopo che l'animale è stato via per 30 minuti.",
+    "history": "Vedi cosa ha visto",
+    "alertFor": "Ti avvisa per",
+    "change": "Scegli gli animali in Avvisi animali, in cima a questa pagina.",
+    "picture": "Cosa ha visto la telecamera",
+    "kinds": {
+      "bear": "Orso",
+      "moose": "Alce",
+      "mountain_lion": "Puma",
+      "wolf": "Lupo",
+      "boar": "Cinghiale",
+      "deer": "Cervo",
+      "coyote": "Coyote",
+      "fox": "Volpe",
+      "raccoon": "Procione",
+      "dog": "Cane",
+      "cat": "Gatto",
+      "other": "Animale"
+    }
   }
 }

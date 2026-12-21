@@ -65,3 +65,9 @@ function durationLabel(ms: number): string {
   if (seconds === 0) return i18n.t('automations:time.minutes', { m: minutes })
   return i18n.t('automations:time.minutesSeconds', { m: minutes, s: seconds })
 }
+
+/** An alert's animals by name, such as "Bear, Deer". */
+export function animalNames(animals: string[]): string {
+  if (animals.includes('any')) return i18n.t('automations:animals.any')
+  return new Intl.ListFormat(i18n.resolvedLanguage ?? i18n.language, { type: 'unit' }).format(animals.map((id) => i18n.t(`automations:animals.kinds.${id}`)))
+}

@@ -330,5 +330,6 @@
   "WEB_TOOL_INVALID": "{{reason}}",
   "WEB_TOOL_NOT_FOUND": "没有这个 Web API，它可能已被移除。",
   "DEPENDENCY_UPDATES_INVALID": "请为此程序的更新选择“自动”或“关闭”。",
-  "NO_IMPORTED_CHATS": "没有可查看的导入聊天。"
+  "NO_IMPORTED_CHATS": "没有可查看的导入聊天。",
+  "CAMERA_NO_MOTION": "该摄像头未连接，或不会在检测到移动时通知 Toskar。"
 }

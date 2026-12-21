@@ -19,7 +19,7 @@ const runSelect = `
 	SELECT id, automation_id, occurrence_at, status, claimed_at, lease_until,
 		started_at, finished_at, COALESCE(result, ''), COALESCE(error, ''), COALESCE(error_code, ''), COALESCE(error_details, ''),
 		notification_sent, COALESCE(model_id, ''), COALESCE(node_id, ''),
-		attempt, retry_at, created_at, COALESCE(notify_detail, ''), COALESCE(notify_values, ''), COALESCE(conversation_id, ''), COALESCE(saved_file, '')
+		attempt, retry_at, created_at, COALESCE(notify_detail, ''), COALESCE(notify_values, ''), COALESCE(conversation_id, ''), COALESCE(saved_file, ''), COALESCE(picture_id, '')
 	FROM automation_runs`
 
 // Claim takes the occurrence for this daemon.
@@ -163,10 +163,10 @@ func (r *AutomationRepo) CompleteRun(ctx context.Context, runID string, result a
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE automation_runs
 		SET status = ?, result = ?, error = NULL, model_id = ?, node_id = ?,
-			finished_at = ?, lease_until = NULL, source_hash = ?
+			finished_at = ?, lease_until = NULL, source_hash = ?, picture_id = ?
 		WHERE id = ?`,
 		automations.RunSucceeded, result.Text, nullIfEmpty(result.ModelID), nullIfEmpty(result.NodeID),
-		formatTime(finished), nullIfEmpty(result.SourceHash), runID); err != nil {
+		formatTime(finished), nullIfEmpty(result.SourceHash), nullIfEmpty(result.PictureID), runID); err != nil {
 		return err
 	}
 
@@ -387,7 +387,7 @@ func (r *AutomationRepo) latestRuns(ctx context.Context) (map[string]automations
 		SELECT r.id, r.automation_id, r.occurrence_at, r.status, r.claimed_at, r.lease_until,
 			r.started_at, r.finished_at, COALESCE(r.result, ''), COALESCE(r.error, ''), COALESCE(r.error_code, ''), COALESCE(r.error_details, ''),
 			r.notification_sent, COALESCE(r.model_id, ''), COALESCE(r.node_id, ''),
-			r.attempt, r.retry_at, r.created_at, COALESCE(r.notify_detail, ''), COALESCE(r.notify_values, ''), COALESCE(r.conversation_id, ''), COALESCE(r.saved_file, '')
+			r.attempt, r.retry_at, r.created_at, COALESCE(r.notify_detail, ''), COALESCE(r.notify_values, ''), COALESCE(r.conversation_id, ''), COALESCE(r.saved_file, ''), COALESCE(r.picture_id, '')
 		FROM automation_runs r
 		INNER JOIN (
 			SELECT automation_id, MAX(occurrence_at) AS occurrence_at
@@ -618,7 +618,7 @@ func scanRun(s automationScanner) (automations.Run, error) {
 	if err := s.Scan(
 		&run.ID, &run.AutomationID, &occurrence, &status, &claimed, &lease,
 		&started, &finished, &run.Result, &run.Error, &run.ErrorCode, &errorDetails, &notified, &run.ModelID, &run.NodeID,
-		&run.Attempt, &retryAt, &created, &run.NotifyDetail, &values, &run.ConversationID, &run.SavedFile,
+		&run.Attempt, &retryAt, &created, &run.NotifyDetail, &values, &run.ConversationID, &run.SavedFile, &run.PictureID,
 	); err != nil {
 		return automations.Run{}, err
 	}
