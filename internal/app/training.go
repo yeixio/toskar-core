@@ -10,6 +10,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/events"
 	"github.com/yeixio/toskar-core/internal/hardware"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/llamacpp"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/training"
@@ -99,9 +100,9 @@ func (a *App) trainingNodes(ctx context.Context) ([]training.Node, error) {
 	return out, nil
 }
 
-// unloadLocalModels stops every local llama-server so training has the memory.
+// unloadLocalModels stops every local model so training has the memory.
 func (a *App) unloadLocalModels(ctx context.Context) int {
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return 0
 	}

@@ -49,6 +49,27 @@ When the install can't find a build for this computer, or can't reach GitHub, th
 3. On macOS and Linux, make it runnable: `chmod +x runtimes/llamacpp/llama-server`.
 4. Start a model. Toskar finds it there and doesn't download another.
 
+## mlx
+
+| | |
+| --- | --- |
+| Id | `mlx` |
+| Display name | MLX |
+| Model format | Apple's MLX: a folder with `config.json`, a tokenizer, and safetensors weights |
+| Runs on | Macs with Apple silicon |
+| Install | By itself, when the first MLX model starts |
+
+llama.cpp runs GGUF files everywhere, and on a Mac this adapter runs the MLX models LM Studio and mlx-lm download (#72). Toskar picks the runtime by the model's format, so chat, tools, Auto, always-running models, and Performance use either the same way.
+
+- **Finding models:** Models › Add a model › From another app lists the MLX models in LM Studio's folder, in Hugging Face's cache (`~/.cache/huggingface/hub`, or where `HF_HOME` or `HF_HUB_CACHE` puts it), and in Toskar's own models folder. They're used where they are. A folder is listed once all its weights are there and each file is as long as its header says. A folder with weights in PyTorch's format isn't an MLX model.
+- **What runs them:** `mlx-lm`'s own server, one process for each model, on 127.0.0.1. It's installed in its own Python environment, `runtimes/python/envs/mlx`, at a version that comes with each Toskar release. `internal/runtimes/mlx/serve.py` makes it answer as llama-server does: `/props`, `/tokenize`, thinking as `reasoning_content`, and timings. It fetches nothing, refuses requests from web pages and ones that name another model, never runs a program a model's folder brings, and ends when Toskar does.
+- **The window** is the one Toskar picks for the model, as with llama.cpp. MLX's memory grows with the chat, up to that window, instead of being taken at the start.
+- **Which models:** the architectures this mlx-lm runs, in `internal/mlxmodel/architectures.txt`, except gpt-oss: mlx-lm's server doesn't take its thinking apart from its answer. The list says so beside a model that can't run, and why.
+- **What doesn't work with them yet:** pictures, a trained AI's adapters, replies held to a JSON schema, guessing ahead with a draft model, and downloading them from the store. Embedding and reranking models stay GGUF.
+- **On other computers,** and in the Mac App Store's copy, which can't install Python packages, an MLX model is listed with the reason and can't be added.
+
+To test `serve.py` on any computer mlx-lm installs on, set `TOSKAR_TEST_MLX_PYTHON` to that Python and `TOSKAR_TEST_MLX_MODEL` to a model's folder, and run `go test ./internal/runtimes/mlx -run Serve`.
+
 ## Python environments in sandboxed builds
 
 Training (MLX on Apple Silicon, PyTorch on NVIDIA GPUs) and text recognition for scanned PDFs run in Python environments. The daemon normally installs them under `runtimes/python` on first use: it downloads `uv`, a private Python, and pinned packages. A sandboxed app cannot run any of that.
@@ -59,6 +80,7 @@ The daemon knows it is sandboxed when macOS sets `APP_SANDBOX_CONTAINER_ID`, or 
 - **Bundled environments are used:** a current environment found in a `python` folder beside the daemon executable is used instead.
 - **Training without a bundle:** the trainer is reported as unavailable on this computer, with the reason, in `GET /training/backends`, the training plan, and the capabilities a paired computer sees. Norn chooses an eligible paired computer running Toskar Core instead, and a paired computer that is sandboxed refuses runs it cannot do.
 - **Read aloud without a bundle:** speech is reported as unavailable, and the app reads answers with the device's own voices instead.
+- **MLX models without a bundle:** they're listed, but can't be added.
 - **Scanned PDFs without a bundle:** a scanned PDF fails with "text recognition is not included in this copy of Toskar". PDFs with a text layer are read as usual.
 
 To bundle an environment, run `toskar -python-envs`. It prints each environment as JSON: `name`, `python` version, `requirements`, `install_args`, `no_deps`, and `marker`. For each one you want to ship:

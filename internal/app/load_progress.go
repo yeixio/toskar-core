@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/yeixio/toskar-core/internal/huginn"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 )
 
 // loadStartedPayload is what model.load.started says about a model a turn
@@ -49,7 +50,7 @@ func (a *App) runningHere(ctx context.Context, modelID string) bool {
 	if a.Runtimes == nil {
 		return false
 	}
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return false
 	}

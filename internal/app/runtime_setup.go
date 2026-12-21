@@ -9,24 +9,26 @@ import (
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
-// runtimeSetupFor bounds setting up llama.cpp, a download of tens of
+// runtimeSetupFor bounds setting up a runtime, a download of tens of
 // megabytes, which runs on after the request that needed it ends.
 const runtimeSetupFor = 10 * time.Minute
 
-// ensureRuntime sets up llama.cpp when it isn't installed yet, before a
-// model starts (#610). Onboarding installs it, but a model added another
+// ensureRuntime sets up what runs the model at path when it isn't installed
+// yet, before it starts (#610): llama.cpp, or MLX for an MLX model (#72).
+// Onboarding installs llama.cpp, but a model added another
 // way, such as From a link, could reach Start with no runtime, and Start
 // then failed with nothing on screen. One setup runs at a time; a caller
 // that arrives during one waits for it. A failure is RUNTIME_SETUP_FAILED,
 // with why.
-func (a *App) ensureRuntime(ctx context.Context, modelID string) error {
+func (a *App) ensureRuntime(ctx context.Context, modelID, path string) error {
 	if a.Runtimes == nil || a.stubInference {
 		return nil
 	}
-	rt, err := a.Runtimes.Get("llamacpp")
+	rt, err := a.Runtimes.RuntimeFor(path)
 	if err != nil {
 		return nil
 	}
+	name := rt.DisplayName()
 	// Every chat turn passes here, so the check is a stat where the
 	// runtime offers one, not a full Detect.
 	installed := func() bool {
@@ -46,22 +48,22 @@ func (a *App) ensureRuntime(ctx context.Context, modelID string) error {
 		return nil
 	}
 	if a.Logger != nil {
-		a.Logger.Info("setting up llama.cpp to start a model", "model", modelID)
+		a.Logger.Info("setting up a runtime to start a model", "runtime", name, "model", modelID)
 	}
 	// The download goes on if the person leaves the page; the next Start
 	// finds it done.
 	setup, cancel := context.WithTimeout(context.WithoutCancel(ctx), runtimeSetupFor)
 	defer cancel()
 	started := time.Now()
-	if err := a.Runtimes.Install(setup, "llamacpp", runtimes.InstallOptions{}); err != nil {
+	if err := a.Runtimes.Install(setup, rt.ID(), runtimes.InstallOptions{}); err != nil {
 		if a.Logger != nil {
-			a.Logger.Warn("llama.cpp setup failed", "model", modelID, "error", err)
+			a.Logger.Warn("runtime setup failed", "runtime", name, "model", modelID, "error", err)
 		}
-		return contracts.NewError("RUNTIME_SETUP_FAILED", map[string]any{"runtime": "llama.cpp", "reason": err.Error()},
-			errors.New("llama.cpp couldn't be set up: "+err.Error()))
+		return contracts.NewError("RUNTIME_SETUP_FAILED", map[string]any{"runtime": name, "reason": err.Error()},
+			errors.New(name+" couldn't be set up: "+err.Error()))
 	}
 	if a.Logger != nil {
-		a.Logger.Info("llama.cpp set up", "model", modelID, "seconds", int(time.Since(started).Seconds()))
+		a.Logger.Info("runtime set up", "runtime", name, "model", modelID, "seconds", int(time.Since(started).Seconds()))
 	}
 	return nil
 }

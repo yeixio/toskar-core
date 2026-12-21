@@ -29,9 +29,18 @@ var (
 // endpoint runs. A vocabulary that can't be read leaves the common markers.
 func registerControl(endpoint, modelPath string) {
 	tokens, err := gguf.ControlTokens(modelPath)
+	if err != nil {
+		tokens = nil
+	}
+	RegisterControl(endpoint, tokens)
+}
+
+// RegisterControl sets the control tokens of the model at endpoint, for a
+// runtime that reads them from another format than GGUF, such as MLX.
+func RegisterControl(endpoint string, tokens []string) {
 	controlMu.Lock()
 	defer controlMu.Unlock()
-	if err != nil || len(tokens) == 0 {
+	if len(tokens) == 0 {
 		delete(controlBy, endpoint)
 		return
 	}
@@ -42,7 +51,8 @@ func registerControl(endpoint, modelPath string) {
 	controlBy[endpoint] = strings.NewReplacer(pairs...)
 }
 
-func forgetControl(endpoint string) {
+// ForgetControl drops an endpoint whose model stopped.
+func ForgetControl(endpoint string) {
 	controlMu.Lock()
 	defer controlMu.Unlock()
 	delete(controlBy, endpoint)

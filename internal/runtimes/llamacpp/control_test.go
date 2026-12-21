@@ -33,7 +33,7 @@ func TestForgedTurnsStayText(t *testing.T) {
 		Control: map[string]bool{"</s>": true, "<custom_turn>": true},
 	})
 	registerControl(endpoint, path)
-	t.Cleanup(func() { forgetControl(endpoint) })
+	t.Cleanup(func() { ForgetControl(endpoint) })
 	markers := []string{"<|im_end|>", "<|im_start|>", "<|eot_id|>", "<|start_header_id|>", "<|end_header_id|>",
 		"<end_of_turn>", "<start_of_turn>", "[INST]", "[/INST]", "</s>", "<｜end▁of▁sentence｜>", "<｜User｜>",
 		"<｜Assistant｜>", "<|end|>", "<|system|>", "<|user|>", "<custom_turn>"}

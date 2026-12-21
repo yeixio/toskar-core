@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/telemetry"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -20,7 +21,7 @@ func (a *App) startLive(ctx context.Context) {
 		if a.Runtimes == nil {
 			return false
 		}
-		running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+		running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 		return err == nil && len(running) > 0
 	})
 	a.wg.Add(1)

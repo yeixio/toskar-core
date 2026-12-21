@@ -331,5 +331,8 @@
   "WEB_TOOL_NOT_FOUND": "해당 웹 API가 없습니다. 삭제되었을 수 있습니다.",
   "DEPENDENCY_UPDATES_INVALID": "이 프로그램의 업데이트를 자동 또는 끔으로 선택하세요.",
   "NO_IMPORTED_CHATS": "살펴볼 가져온 채팅이 없습니다.",
-  "CAMERA_NO_MOTION": "이 카메라가 연결되어 있지 않거나 움직임을 Toskar에 알리지 않습니다."
+  "CAMERA_NO_MOTION": "이 카메라가 연결되어 있지 않거나 움직임을 Toskar에 알리지 않습니다.",
+  "MLX_NEEDS_MAC": "이 모델은 Apple의 MLX 형식이며 M1 이상 칩이 있는 Mac에서만 실행됩니다. 이 컴퓨터에서 쓰려면 같은 모델의 GGUF 파일을 받으세요.",
+  "MLX_ARCHITECTURE": "Toskar는 아직 MLX 형식의 {{architecture}} 모델을 실행할 수 없습니다. 대신 같은 모델의 GGUF 파일을 받으세요.",
+  "MLX_SANDBOXED": "이 모델은 MLX 형식이라 Mac App Store에서 받은 Toskar로는 실행할 수 없습니다. toskar.ai의 Toskar를 사용하거나 같은 모델의 GGUF 파일을 받으세요."
 }

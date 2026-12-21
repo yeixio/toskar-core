@@ -1030,7 +1030,7 @@ func (a *App) recordGeneration(
 		ProfileID:         profile.ID,
 		ProfileName:       profile.Name,
 		ModelID:           modelID,
-		RuntimeID:         "llamacpp",
+		RuntimeID:         a.runtimeOf(modelID),
 		RoleSteps:         roleSteps,
 		CreatedAt:         time.Now().UTC(),
 	}

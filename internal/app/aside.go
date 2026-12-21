@@ -11,6 +11,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/profiles"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/telemetry"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -152,7 +153,7 @@ func (a *App) watchOthers(ctx context.Context) {
 }
 
 func (a *App) modelsLoaded(ctx context.Context) bool {
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	return err == nil && len(running) > 0
 }
 
@@ -201,7 +202,7 @@ func (a *App) usingCard(ctx context.Context) bool {
 	if _, _, making := a.media.running(); making || a.isTraining() {
 		return true
 	}
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return false
 	}
@@ -226,7 +227,7 @@ func (a *App) generatingNow() map[string]bool {
 // that's writing an answer finishes it first; the next look gets it.
 func (a *App) settleAside(ctx context.Context) {
 	aside := a.steppingAside()
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return
 	}

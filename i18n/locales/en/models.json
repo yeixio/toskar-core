@@ -367,8 +367,8 @@
     },
     "apps": {
       "looking": "Looking for models…",
-      "description": "Models LM Studio, Ollama, llama.cpp, and GPT4All already downloaded, and model files put in Toskar's models folder. They're used where they are, so they take no more space.",
-      "none": "No models from LM Studio, Ollama, llama.cpp, GPT4All, or Toskar's models folder on this computer.",
+      "description": "Models LM Studio, Hugging Face, Ollama, llama.cpp, and GPT4All already downloaded, and model files put in Toskar's models folder. They're used where they are, so they take no more space.",
+      "none": "No models from LM Studio, Hugging Face, Ollama, llama.cpp, GPT4All, or Toskar's models folder on this computer.",
       "already": "Added",
       "toskarFolder": "Toskar's models folder"
     },

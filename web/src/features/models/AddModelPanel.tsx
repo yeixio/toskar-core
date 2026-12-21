@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState, type DragEvent } from 'react'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { api, uploadModel } from '@/lib/api'
+import { errorText } from '@/lib/errorText'
 import { formatBytes } from '@/lib/format'
 import { formatSize } from '@/i18n/format'
 import { rovingKeyDown } from '@/lib/roving'
@@ -14,7 +15,7 @@ import { LoadError } from '@/components/ui/LoadError'
 type Way = 'file' | 'apps' | 'link'
 
 // Each app's name, as people know it.
-const APP_NAMES: Record<string, string> = { lmstudio: 'LM Studio', ollama: 'Ollama', llamacpp: 'llama.cpp', gpt4all: 'GPT4All' }
+const APP_NAMES: Record<string, string> = { lmstudio: 'LM Studio', ollama: 'Ollama', llamacpp: 'llama.cpp', gpt4all: 'GPT4All', huggingface: 'Hugging Face' }
 
 /** Where a found model is: an app's name, or Toskar's own models folder (#763). */
 function foundIn(t: (key: string) => string, app: string): string {
@@ -34,7 +35,7 @@ export function AddModelPanel({ onClose, onAdded }: { onClose: () => void; onAdd
   const found = useQuery({ queryKey: ['models-found'], queryFn: () => api.findModelsInOtherApps(), retry: false })
   // While the scan runs, its own "Looking for models…" shows, so nothing
   // jumps away from a field someone is typing in.
-  const appsFirst = found.isPending || (found.data?.models ?? []).some((m) => !m.model_id)
+  const appsFirst = found.isPending || (found.data?.models ?? []).some((m) => !m.model_id && !m.unsupported)
   const [chosen, setWay] = useState<Way | null>(null)
   const way: Way = chosen ?? (appsFirst ? 'apps' : 'file')
   const ways: Way[] = appsFirst ? ['apps', 'file', 'link'] : ['file', 'apps', 'link']
@@ -402,12 +403,15 @@ function FromApps({ onAdded }: { onAdded: (r: ModelImportResult | null, name?: s
               <div className="min-w-0">
                 <p className="font-medium text-ink">{m.name}</p>
                 <p className="mt-0.5 truncate text-xs text-ink-muted" title={m.path}>
-                  {[foundIn(t, m.app), m.parameters, m.quantization, formatBytes(m.size_bytes)].filter(Boolean).join(' · ')}
+                  {[foundIn(t, m.app), m.format === 'mlx' ? 'MLX' : '', m.parameters, m.quantization, formatBytes(m.size_bytes)].filter(Boolean).join(' · ')}
                 </p>
+                {m.unsupported && !m.model_id ? (
+                  <p className="mt-1 text-xs text-ink-muted">{errorText(m.unsupported, m.unsupported, { architecture: m.architecture })}</p>
+                ) : null}
               </div>
               {m.model_id ? (
                 <span className="text-xs text-ink-faint">{t('add.apps.already')}</span>
-              ) : (
+              ) : m.unsupported ? null : (
                 <button
                   type="button"
                   className="btn-primary btn-sm shrink-0"

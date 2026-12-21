@@ -10,6 +10,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/cache"
 	"github.com/yeixio/toskar-core/internal/contextusage"
 	"github.com/yeixio/toskar-core/internal/gguf"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/llamacpp"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -80,7 +81,7 @@ func (a *App) tokenCounter(ctx context.Context, modelID string) contextusage.Cou
 // runningEndpoint is the endpoint of a chat instance of modelID running on
 // this computer, or "".
 func (a *App) runningEndpoint(ctx context.Context, modelID string) string {
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return ""
 	}

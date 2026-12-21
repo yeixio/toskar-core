@@ -719,7 +719,11 @@ export interface ModelURLPreview {
 }
 
 export interface FoundModel {
-  app: 'toskar' | 'lmstudio' | 'ollama' | 'llamacpp' | 'gpt4all' | string
+  app: 'toskar' | 'lmstudio' | 'ollama' | 'llamacpp' | 'gpt4all' | 'huggingface' | string
+  /** mlx is a model in Apple's format (#72, contract 1.169). */
+  format?: 'gguf' | 'mlx'
+  /** The error code of why it can't run on this computer. */
+  unsupported?: string
   path: string
   name: string
   size_bytes: number

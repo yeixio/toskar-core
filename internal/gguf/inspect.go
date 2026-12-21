@@ -82,6 +82,15 @@ func thinks(name, template string) bool {
 	return thinkingName.MatchString(name)
 }
 
+// ReadTemplate sets what a chat template says about its model, after Name
+// is known.
+func (d *Details) ReadTemplate(template string) {
+	d.ChatTemplate = d.ChatTemplate || template != ""
+	d.Thinks = thinks(d.Name, template)
+	d.Tools = templateTools.MatchString(template)
+	d.Harmony = strings.Contains(template, "<|channel|>")
+}
+
 // Limits on a header, far above any real model, so a damaged or hostile
 // file is refused before it costs much memory.
 const (
@@ -191,9 +200,7 @@ func inspect(d *decoder, size uint64, offset func() uint64) (Details, error) {
 		alignment = a
 	}
 	out.ContextLength = ints[out.Architecture+".context_length"]
-	out.Thinks = thinks(out.Name, template)
-	out.Tools = templateTools.MatchString(template)
-	out.Harmony = strings.Contains(template, "<|channel|>")
+	out.ReadTemplate(template)
 	if ft, ok := ints["general.file_type"]; ok {
 		out.Quantization = fileTypes[ft]
 	}

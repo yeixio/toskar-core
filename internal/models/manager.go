@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/events"
-	"github.com/yeixio/toskar-core/internal/gguf"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -33,6 +32,10 @@ type Manager struct {
 	// FreeDisk is the space left on a folder's volume, for a download's
 	// preview (#611); nil leaves it unknown.
 	FreeDisk func(path string) (uint64, error)
+	// MLXUnavailable is why models in Apple's MLX format (#72) can't run on
+	// this computer, as an error code, or empty when they can. Unset, they
+	// need a Mac.
+	MLXUnavailable func() string
 	// Home is the folder FindOtherApps looks in; empty is the user's.
 	Home string
 
@@ -297,7 +300,7 @@ func (m *Manager) readHeader(ctx context.Context, modelID string) {
 	if err != nil || !installed {
 		return
 	}
-	d, err := gguf.Inspect(path)
+	d, err := inspectModel(path)
 	if err != nil {
 		return
 	}

@@ -331,5 +331,8 @@
   "WEB_TOOL_NOT_FOUND": "Diese Web-API gibt es nicht. Sie wurde vielleicht entfernt.",
   "DEPENDENCY_UPDATES_INVALID": "Wähle für die Updates dieses Programms automatisch oder aus.",
   "NO_IMPORTED_CHATS": "Es gibt keine importierten Chats zum Durchsehen.",
-  "CAMERA_NO_MOTION": "Diese Kamera ist nicht verbunden oder meldet Toskar keine Bewegung."
+  "CAMERA_NO_MOTION": "Diese Kamera ist nicht verbunden oder meldet Toskar keine Bewegung.",
+  "MLX_NEEDS_MAC": "Dieses Modell liegt in Apples MLX-Format vor, das nur auf einem Mac mit M1-Chip oder neuer läuft. Hol dir dasselbe Modell als GGUF-Datei, um es auf diesem Computer zu nutzen.",
+  "MLX_ARCHITECTURE": "Toskar kann {{architecture}}-Modelle im MLX-Format noch nicht ausführen. Hol dir dasselbe Modell stattdessen als GGUF-Datei.",
+  "MLX_SANDBOXED": "Dieses Modell liegt im MLX-Format vor, das Toskar aus dem Mac App Store nicht ausführen kann. Nutze Toskar von toskar.ai oder hol dir dasselbe Modell als GGUF-Datei."
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/profiles"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/structured"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -126,7 +127,7 @@ func (a *App) alertModel(ctx context.Context) (string, bool) {
 		return "", true
 	}
 	if a.Runtimes != nil {
-		if running, err := a.Runtimes.ListRunning(ctx, "llamacpp"); err == nil {
+		if running, err := a.Runtimes.ListRunning(ctx, runtimes.Local); err == nil {
 			for _, r := range running {
 				if a.seesImages(r.ModelID) {
 					return r.ModelID, true

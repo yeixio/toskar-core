@@ -16,6 +16,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/nodes"
 	"github.com/yeixio/toskar-core/internal/profiles"
 	"github.com/yeixio/toskar-core/internal/runlog"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/external"
 	"github.com/yeixio/toskar-core/internal/scheduler"
 	"github.com/yeixio/toskar-core/internal/share"
@@ -593,7 +594,7 @@ func (a *App) ensureLocalModelWith(ctx context.Context, modelID string, adapters
 	if err := a.waitForMedia(ctx, modelID); err != nil {
 		return "", err
 	}
-	if err := a.ensureRuntime(ctx, modelID); err != nil {
+	if err := a.ensureRuntime(ctx, modelID, path); err != nil {
 		return "", err
 	}
 	a.makeRoomFor(ctx, modelID)
@@ -601,7 +602,7 @@ func (a *App) ensureLocalModelWith(ctx context.Context, modelID string, adapters
 		a.freeGPUFor(ctx, modelID)
 	}
 	loaded := a.loadingModel(modelID)
-	running, err := a.Runtimes.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
+	running, err := a.Runtimes.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
 		ModelID: modelID, ModelPath: path, Adapters: adapters, Projector: a.Models.ProjectorPath(modelID),
 		Draft:         a.draftPath(ctx, modelID),
 		NoSpeculation: a.speculationOff(ctx, modelID),
@@ -707,7 +708,7 @@ func (a *App) recordClusterServe(req nodes.RemoteChatRequest, metrics *pluginapi
 		ConversationTitle: "Helped " + from,
 		ProfileName:       "Cluster request",
 		ModelID:           req.ModelID,
-		RuntimeID:         "llamacpp",
+		RuntimeID:         a.runtimeOf(req.ModelID),
 		PromptTokens:      metrics.PromptTokens,
 		CompletionTokens:  metrics.CompletionTokens,
 		TotalTokens:       metrics.TotalTokens,

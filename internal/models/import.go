@@ -16,12 +16,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/yeixio/toskar-core/internal/events"
 	"github.com/yeixio/toskar-core/internal/gguf"
+	"github.com/yeixio/toskar-core/internal/mlxmodel"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // ImportRequest adds a GGUF file on this computer as a model (#467).
 type ImportRequest struct {
-	// Path is the file, an absolute path ending in .gguf.
+	// Path is the file, an absolute path ending in .gguf, or an MLX model's
+	// folder.
 	Path string
 	// InPlace uses the file where it is, without a copy: no doubled disk
 	// use, but the model is gone if the file moves. Otherwise it's copied
@@ -47,8 +49,12 @@ type Imported struct {
 
 // ImportFile adds a GGUF file on this computer as a model: checked first,
 // then copied in the background or used in place. An upload's file, made
-// for it, is moved in instead (see AdoptUpload).
+// for it, is moved in instead (see AdoptUpload). A folder with an MLX model
+// is always used in place (#72).
 func (m *Manager) ImportFile(ctx context.Context, req ImportRequest) (Imported, error) {
+	if dir := filepath.Clean(strings.TrimSpace(req.Path)); filepath.IsAbs(dir) && mlxmodel.Is(dir) {
+		return m.importMLX(ctx, req, dir)
+	}
 	path, err := importPath(req.Path)
 	if err != nil {
 		// A model another app keeps, such as an Ollama blob, has no .gguf
@@ -478,6 +484,9 @@ func (m *Manager) SetProjector(ctx context.Context, id, path string) error {
 	}
 	if installed, _, err := m.storage.IsInstalled(ctx, id); err != nil || !installed {
 		return contracts.Errorf("MODEL_NOT_INSTALLED", map[string]any{"model_id": id}, "model %q not installed", id)
+	}
+	if contains(entry.Runtime, "mlx") {
+		return contracts.Errorf("MODEL_FILE_INVALID", map[string]any{"detail": "a vision projector works with a GGUF model, not an MLX one"}, "a vision projector works with a GGUF model, not an MLX one")
 	}
 	p := filepath.Clean(strings.TrimSpace(path))
 	if !filepath.IsAbs(p) {

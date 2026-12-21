@@ -1891,7 +1891,7 @@
           "type": "list",
           "items": [
             "From a file: drop a .gguf file, or give the location of one on this computer. Copy it into Toskar, or use it where it is with no copy.",
-            "From another app: the models LM Studio, Ollama, llama.cpp, and GPT4All already downloaded, added where they are so they take no more space.",
+            "From another app: the models LM Studio, Hugging Face, Ollama, llama.cpp, and GPT4All already downloaded, added where they are so they take no more space. On a Mac with an M1 chip or newer that includes models in Apple's MLX format; the first one you start takes a few minutes longer, while Toskar sets up what runs them.",
             "From a link: a GGUF file's web address, which Toskar downloads."
           ]
         },

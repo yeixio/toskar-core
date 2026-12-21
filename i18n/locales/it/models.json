@@ -375,8 +375,8 @@
     },
     "apps": {
       "looking": "Ricerca dei modelli…",
-      "description": "Modelli già scaricati da LM Studio, Ollama, llama.cpp e GPT4All, e file di modello messi nella cartella dei modelli di Toskar. Vengono usati dove si trovano, senza occupare altro spazio.",
-      "none": "Nessun modello di LM Studio, Ollama, llama.cpp, GPT4All o della cartella dei modelli di Toskar su questo computer.",
+      "description": "Modelli già scaricati da LM Studio, Hugging Face, Ollama, llama.cpp e GPT4All, e file di modello messi nella cartella dei modelli di Toskar. Vengono usati dove si trovano, senza occupare altro spazio.",
+      "none": "Nessun modello di LM Studio, Hugging Face, Ollama, llama.cpp, GPT4All o della cartella dei modelli di Toskar su questo computer.",
       "already": "Aggiunto",
       "toskarFolder": "Cartella dei modelli di Toskar"
     },

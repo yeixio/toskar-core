@@ -474,7 +474,7 @@ func backendSupported(e CatalogEntry, hw contracts.HardwareInventory) bool {
 		switch strings.ToLower(strings.TrimSpace(rt)) {
 		case "", "llamacpp", "cpu", "gguf":
 			return true
-		case "metal":
+		case "metal", "mlx":
 			if hasBackend(hw, "metal") {
 				return true
 			}
