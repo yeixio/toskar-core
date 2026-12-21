@@ -545,7 +545,11 @@
       "unreadable": "Impossible de lire cet enregistrement. Essayez un fichier WAV, MP3 ou M4A.",
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer {{name}}",
-      "speakError": "Une voix créée ici n’a pas pu lire à l’instant, c’est donc la voix de la langue qui a lu : {{error}}"
+      "speakError": "Une voix créée ici n’a pas pu lire à l’instant, c’est donc la voix de la langue qui a lu : {{error}}",
+      "slow": "Sur cet ordinateur, vos voix prennent {{times}} fois plus de temps à créer qu'à dire, donc le mode vocal fait des pauses entre les phrases.",
+      "slowGpu": "La carte graphique est occupée par le modèle de discussion. Redémarrez le modèle de discussion pour qu'il laisse de la place, choisissez un modèle principal plus petit ou désactivez Garder prêt.",
+      "slowCpu": "Cet ordinateur les crée avec son processeur. Une carte graphique avec 6 Go libres, ou un Mac avec Apple silicon, suit le rythme.",
+      "slowMlx": "D'autres modèles utilisent la mémoire de ce Mac. Un modèle principal plus petit, ou désactiver Garder prêt, laisse de la place à vos voix."
     },
     "languages": "Voix pour chaque langue",
     "automatic": "Automatique",

@@ -169,6 +169,16 @@ export function ClonedVoices({ cloning, onUpdate }: { cloning: CloneStatus; onUp
           <ReportProblem error={cloning.speak_error} className="ms-2 text-xs text-ink-faint underline hover:text-ink" />
         </p>
       ) : null}
+      {installed && cloning.pace && cloning.pace > 1.05 ? (
+        <p className="text-xs text-warning" role="status">
+          {t('voice.cloning.slow', { times: cloning.pace.toFixed(1) })}{' '}
+          {cloning.device === 'gpu'
+            ? t('voice.cloning.slowGpu')
+            : cloning.device === 'mlx'
+              ? t('voice.cloning.slowMlx')
+              : t('voice.cloning.slowCpu')}
+        </p>
+      ) : null}
 
       {cloning.voices.length > 0 ? (
         <ul className="divide-y divide-line">

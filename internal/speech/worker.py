@@ -183,7 +183,8 @@ def speak_voxcpm(req):
         samples = np.asarray(m.generate(text=req["text"], reference_wav_path=ref), dtype=np.float32).reshape(-1)
         rate = m.tts_model.sample_rate
     pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2").tobytes()
-    return {"pcm": base64.b64encode(pcm).decode("ascii"), "rate": int(rate)}
+    device = "mlx" if req.get("backend") == "mlx" else str(getattr(m.tts_model, "device", "cpu")).split(":")[0]
+    return {"pcm": base64.b64encode(pcm).decode("ascii"), "rate": int(rate), "device": device}
 
 
 def turn(req):
