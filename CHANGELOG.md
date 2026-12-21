@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.10] - 2026-12-21
+
+### Fixed
+
+- A voice made from a recording no longer pauses between sentences on a
+  computer whose graphics card also holds the chat model. The chat model
+  now leaves 6 GB of the card free while voice cloning is installed;
+  before, it took all but 1 GB, and the cloned voice read three times
+  slower than it speaks. The chat model picks this up the next time it
+  starts, such as after the update.
+
 ## [1.17.9] - 2026-12-20
 
 ### Fixed
