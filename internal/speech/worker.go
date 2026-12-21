@@ -70,7 +70,7 @@ type Worker struct {
 	// second of speech, averaged; cloneDevice is where they were made.
 	clonePace   float64
 	cloneDevice string
-	turn     turnJob
+	turn        turnJob
 }
 
 // The worker's environments: the speech environment, Kitten's own, and
