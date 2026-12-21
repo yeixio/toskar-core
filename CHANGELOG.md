@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.17.11] - 2026-12-21
+
+### Added
+
+- Settings › Voice › Your own voices tells you when this computer makes your cloned voices slower than they speak, so voice mode pauses between sentences, and what to change.
+
 ## [1.17.10] - 2026-12-21
 
 ### Fixed
