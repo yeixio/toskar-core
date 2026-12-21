@@ -1,0 +1,69 @@
+name: Windows installer
+
+# Builds the Windows installer and tries it on a clean Windows: install,
+# upgrade, uninstall (#1361). CI calls it when the installer changes, and a
+# release calls it for the file it publishes. Both jobs stay on GitHub's
+# runners: the home ones have no NSIS and no spare Windows.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version the installer carries, without the v.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.x"
+          # A release ships this build, so it gets the newest patch release.
+          check-latest: true
+      - uses: pnpm/action-setup@v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build the installer
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          shellcheck scripts/build/windows-installer.sh
+          ./scripts/build/windows-installer.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-installer
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-installer
+          path: dist
+      # Windows PowerShell, which every Windows has, as the installer uses.
+      - name: Install, upgrade, and uninstall
+        shell: powershell
+        run: .\packaging\windows\test-installer.ps1 (Get-ChildItem dist\*-setup.exe)[0].FullName
+      - name: Toskar's logs
+        if: failure()
+        shell: powershell
+        run: Get-ChildItem "$env:LOCALAPPDATA\Toskar\logs" -ErrorAction SilentlyContinue | ForEach-Object { $_.Name; Get-Content $_.FullName -Tail 60 }

@@ -6,7 +6,7 @@ One line, on Linux or macOS. It installs the package or archive below for this c
 curl -fsSL https://github.com/yeixio/toskar-core/releases/latest/download/install.sh | sh
 ```
 
-On Windows, in PowerShell: `irm https://github.com/yeixio/toskar-core/releases/latest/download/install.ps1 | iex`. To add a computer to an existing network, use the command `toskarctl join-token create` prints.
+On Windows, download `toskar-…-windows-amd64-setup.exe` below and run it, or in PowerShell: `irm https://github.com/yeixio/toskar-core/releases/latest/download/install.ps1 | iex`. To add a computer to an existing network, use the command `toskarctl join-token create` prints.
 
 macOS. Homebrew installs Toskar Core from this repository. It does not install Toskar Desktop. The short command `brew install yggdrasil` is a different Homebrew cask.
 
@@ -38,7 +38,7 @@ sudo apt-get install toskar
 
 RPM packages for x86_64 and aarch64 are attached to this release. Install one with `sudo rpm -i` or `sudo dnf install`.
 
-Windows amd64. The headless archive attached to this release is not code-signed.
+Windows amd64, without the installer. The headless archive attached to this release is not code-signed.
 
 ```bash
 tar -xzf toskar-*-windows-amd64-headless.tar.gz
@@ -50,4 +50,4 @@ Open `http://127.0.0.1:7331`.
 
 ## Known limits
 
-Binaries are not code-signed. The apt repository is signed (key fingerprint `7124 28C8 E821 E64C D418 32F5 2D28 4623 90D0 C604`); a source added before 1.8.3 with `[trusted=yes]` moves to the signed form when the package upgrades. A bearer token on plain HTTP does not encrypt traffic. A clean install of this Windows archive, and of the Intel Mac archive, has not been recorded in the repository.
+Binaries are not code-signed, so Windows may warn before it runs the installer: choose More info, then Run anyway. The apt repository is signed (key fingerprint `7124 28C8 E821 E64C D418 32F5 2D28 4623 90D0 C604`); a source added before 1.8.3 with `[trusted=yes]` moves to the signed form when the package upgrades. A bearer token on plain HTTP does not encrypt traffic. A clean install of the Intel Mac archive has not been recorded in the repository.

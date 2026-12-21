@@ -41,6 +41,7 @@ jobs:
       web: ${{ steps.match.outputs.web }}
       installer: ${{ steps.match.outputs.installer }}
       terminal: ${{ steps.match.outputs.terminal }}
+      windows: ${{ steps.match.outputs.windows }}
     steps:
       - name: Match the changed files
         id: match
@@ -50,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$PR" ]; then
-            for area in code web installer terminal; do echo "$area=true" >> "$GITHUB_OUTPUT"; done
+            for area in code web installer terminal windows; do echo "$area=true" >> "$GITHUB_OUTPUT"; done
             exit 0
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/changed.txt"
@@ -62,6 +63,8 @@ jobs:
               "web": ["web/*", "i18n/*", "scripts/screenshots/*", "internal/screenshot/*", "cmd/screenshot/*"],
               "installer": ["scripts/install.sh", "scripts/test-install.sh", "scripts/build/*", "packaging/*",
                             "cmd/daemon/*", "cmd/devctl/*", "internal/join/*", "internal/config/*", "internal/updates/*"],
+              "windows": ["packaging/windows/*", "scripts/build/windows-installer.sh", ".github/workflows/windows-installer.yml",
+                          "cmd/daemon/*"],
               "terminal": ["internal/tools/terminal/*", "go.mod", "go.sum"],
           }
           # Prose, images, and issue templates build nothing (the same list
@@ -282,6 +285,13 @@ jobs:
           shellcheck scripts/test-install.sh
           ./scripts/test-install.sh
 
+  windows-installer:
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
+    uses: ./.github/workflows/windows-installer.yml
+    with:
+      version: 0.0.0-ci
+
   coverage-badge:
     needs: go
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -406,7 +416,7 @@ jobs:
   # passed or was skipped for a pull request that can't affect it.
   ci-ok:
     if: always()
-    needs: [changes, go, cross-compile, windows-terminal, installer, frontend, accessibility]
+    needs: [changes, go, cross-compile, windows-terminal, installer, windows-installer, frontend, accessibility]
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:

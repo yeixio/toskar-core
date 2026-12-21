@@ -28,6 +28,10 @@ fi
 chmod +x packaging/linux/postinstall.sh packaging/linux/preremove.sh packaging/linux/start-after-rename.sh
 rm -rf dist
 mkdir -p dist
+# The Windows installer, built and tried before this (windows-installer.yml).
+if [[ -n "${WINDOWS_INSTALLER:-}" ]]; then
+  cp "$WINDOWS_INSTALLER"/*-setup.exe dist/
+fi
 
 build_binaries() {
   local goos="$1" goarch="$2" dest="$3"
@@ -257,7 +261,7 @@ if want windows-amd64; then package_quality windows amd64; fi
   cd dist
   : > SHA256SUMS.txt
   shopt -s nullglob
-  for file in *.deb *.rpm *.tar.gz; do
+  for file in *.deb *.rpm *.tar.gz *.exe; do
     if command -v sha256sum >/dev/null 2>&1; then
       hash="$(sha256sum "$file" | awk '{print $1}')"
     else
