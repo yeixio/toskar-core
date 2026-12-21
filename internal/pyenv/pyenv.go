@@ -324,13 +324,13 @@ func (m *Manager) Remove(name string) error {
 
 // Env returns the variables that keep uv and Python inside Root.
 func (m *Manager) Env() []string {
-	return []string{
+	return append([]string{
 		"UV_CACHE_DIR=" + filepath.Join(m.Root, "cache"),
 		"UV_PYTHON_INSTALL_DIR=" + filepath.Join(m.Root, "pythons"),
 		"UV_PYTHON_PREFERENCE=only-managed",
 		"UV_NO_CONFIG=1",
 		"PYTHONNOUSERSITE=1",
-	}
+	}, rocmEnv(amdGPUArch())...)
 }
 
 func (m *Manager) runUV(ctx context.Context, uv string, progress Progress, args ...string) error {
