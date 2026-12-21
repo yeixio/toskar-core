@@ -136,7 +136,10 @@ type Dependencies struct {
 	ReceivePairingOffer   func(offer auth.PairingOffer) (*auth.PairingSession, error)
 	LookupOutboundPairing func(source, code string) (auth.PairingOffer, error)
 	RevokeNode            func(ctx context.Context, nodeID string) error
-	ListConversations     func(ctx context.Context) ([]contracts.Conversation, error)
+	// UpdateNode and WakeNode change and wake a paired computer (#1362).
+	UpdateNode        func(ctx context.Context, nodeID string, patch contracts.NodePatch) (contracts.Node, error)
+	WakeNode          func(ctx context.Context, nodeID string) error
+	ListConversations func(ctx context.Context) ([]contracts.Conversation, error)
 	// SearchConversations finds the caller's chats by what was said in
 	// them (#1365).
 	SearchConversations func(ctx context.Context, query string, limit int) ([]contracts.ChatMatch, error)
@@ -508,6 +511,8 @@ func (s *Server) routes() {
 	api.HandleFunc("/nodes/pairing/pending", s.handlePendingPairing).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/nodes/pairing/offer", s.handleReceivePairingOffer).Methods(http.MethodPost)
 	api.HandleFunc("/nodes/pairing/outbound/{code}", s.handleOutboundPairing).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/nodes/{id}", s.handleUpdateNode).Methods(http.MethodPatch, http.MethodOptions)
+	api.HandleFunc("/nodes/{id}/wake", s.handleWakeNode).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/nodes/{id}/revoke", s.handleRevokeNode).Methods(http.MethodPost)
 	api.HandleFunc("/nodes/{id}/pair/approve", s.handleApprovePairing).Methods(http.MethodPost)
 	api.HandleFunc("/api-keys", s.handleListAPIKeys).Methods(http.MethodGet, http.MethodOptions)

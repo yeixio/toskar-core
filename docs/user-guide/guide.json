@@ -3422,6 +3422,26 @@
         },
         {
           "type": "heading",
+          "text": "Let a computer sleep until it's needed"
+        },
+        {
+          "type": "paragraph",
+          "text": "The computer with your biggest models doesn't have to stay on all day. Toskar can wake it over the network when a chat needs a model that only it has."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "While the computer is on, open Settings › Computers on the computer you chat with, and choose Details on the other one's card.",
+            "Turn on Wake when needed. If its network card isn't set to wake it, a line under the switch says what to turn on there.",
+            "Let it sleep. The next chat that needs it says Waking, with the computer's name, and the answer starts once it's up, usually within 15 seconds."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Wake now, on a sleeping computer's card, wakes it any time. When a computer that's awake has the model too, that one answers and the other sleeps on. A computer stays awake while it works for another one, and for 10 minutes after. Both need to be on the same network, and a network cable works best: many computers can't be woken over Wi-Fi. Anyone on your network can wake a computer that's set to wake over the network, with or without Toskar."
+        },
+        {
+          "type": "heading",
           "text": "Remove a computer"
         },
         {
@@ -3454,6 +3474,10 @@
             [
               "A computer shows Offline",
               "Check it's on, awake, and running Toskar. Meanwhile, Automatic sends new messages to the computers that are online."
+            ],
+            [
+              "A computer didn't wake up",
+              "Check it's asleep, not unplugged, and connected by cable to the same network. Turn on waking over the network there: Wake on Magic Packet in the network adapter's settings on Windows, Wake for network access in the Energy settings on a Mac, or Wake-on-LAN for the network card on Linux. Many PCs also have a switch for it in the BIOS."
             ],
             [
               "A chat never runs on the second computer",

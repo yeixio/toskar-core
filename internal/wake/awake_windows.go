@@ -1,13 +1,13 @@
-package main
+package wake
 
 import (
 	"syscall"
 	"time"
 )
 
-// keepAwake stops the computer sleeping while this program runs. A long run is
+// KeepAwake stops the computer sleeping while this program runs. A long run is
 // usually left alone. ES_SYSTEM_REQUIRED resets the idle timer each time it's said.
-func keepAwake() func() {
+func KeepAwake() func() {
 	const esSystemRequired = 0x00000001
 	proc := syscall.NewLazyDLL("kernel32.dll").NewProc("SetThreadExecutionState")
 	done := make(chan struct{})

@@ -103,8 +103,16 @@ func (a *App) healthNotice(ctx context.Context, evt events.Event) (gjallarhorn.R
 		return gjallarhorn.Request{}, false
 	}
 	peerAlerts := true
-	if evt.Type == events.NodeOffline && a.Settings != nil {
-		peerAlerts, _ = a.Settings.GetBool(ctx, "notify_peer_offline", true)
+	if evt.Type == events.NodeOffline {
+		if a.Settings != nil {
+			peerAlerts, _ = a.Settings.GetBool(ctx, "notify_peer_offline", true)
+		}
+		// One that Toskar wakes goes to sleep every day (#1362).
+		if id, _ := evt.Payload["node_id"].(string); id != "" && a.Nodes != nil {
+			if n, err := a.Nodes.Get(ctx, id); err == nil && n.Wake != nil && n.Wake.Enabled {
+				peerAlerts = false
+			}
+		}
 	}
 	return a.health.notice(evt, a.modelName, peerAlerts)
 }

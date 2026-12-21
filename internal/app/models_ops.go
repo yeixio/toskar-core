@@ -416,12 +416,16 @@ func (a *App) listModelsCluster(ctx context.Context) ([]contracts.Model, error) 
 				if n.IsLocal || !n.Paired || n.Address == "" {
 					continue
 				}
-				client := a.peerClient(n)
-				remote, err := client.ListModels(ctx)
-				if err != nil {
-					continue
+				var remote []contracts.Model
+				if asleep(n) {
+					remote = a.sleepingModels(ctx, n)
+				} else {
+					var err error
+					if remote, err = a.peerClient(n).ListModels(ctx); err != nil {
+						continue
+					}
+					a.noteRemoteSlots(n.ID, remote)
 				}
-				a.noteRemoteSlots(n.ID, remote)
 				for _, rm := range remote {
 					if !rm.Installed {
 						continue

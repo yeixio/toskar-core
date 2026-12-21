@@ -1144,6 +1144,12 @@ export const api = {
     return raw ? normalizePairingSession(raw) : null
   },
 
+  updateNode: (id: string, patch: { wake_when_needed?: boolean }) =>
+    request<Node>(`/api/v1/nodes/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+
+  /** Starts waking a sleeping computer; getNodes says when it's online (#1362). */
+  wakeNode: (id: string) => request<null>(`/api/v1/nodes/${encodeURIComponent(id)}/wake`, { method: 'POST' }),
+
   revokeNode: (id: string) =>
     request<null>(`/api/v1/nodes/${id}/revoke`, { method: 'POST' }),
 

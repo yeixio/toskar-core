@@ -110,6 +110,8 @@ var visitorRoutes = map[string]bool{
 
 // memberRoutes are, besides the visitors', what Members may reach.
 var memberRoutes = map[string]bool{
+	// Only a computer that Toskar wakes by itself (#1362).
+	"POST /api/v1/nodes/{id}/wake": true,
 	// Voice personas: everyone picks their own; Admins make them (#1319).
 	"GET /api/v1/voice/personas": true,
 	"PUT /api/v1/voice/persona":  true,

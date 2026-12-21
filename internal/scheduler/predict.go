@@ -40,8 +40,8 @@ func predict(in ScoreInput, out []ScoredNode) {
 	times := map[string]float64{}
 	best := 0.0
 	for _, s := range out {
-		// It measured its speeds with its graphics card (#1363).
-		if in.Aside[s.NodeID] && !in.KeptRunning[s.NodeID] {
+		// It measured its speeds with its graphics card (#1363), or awake.
+		if in.away(s.NodeID) {
 			continue
 		}
 		prefill, decode, ok := in.Speeds.Rate(s.NodeID, in.ModelID)
@@ -80,6 +80,12 @@ func predict(in ScoreInput, out []ScoredNode) {
 	affinity(in, out, times, best)
 }
 
+// away reports whether a computer can't answer as fast as it measured
+// before: it's asleep, or stepped aside for a game.
+func (in ScoreInput) away(node string) bool {
+	return in.Asleep[node] || in.Aside[node] && !in.KeptRunning[node]
+}
+
 // cachedTokens is how much of the request node is predicted to have in its
 // prompt cache: the chat's earlier turns, when it served the last one.
 func cachedTokens(in ScoreInput, node string) float64 {
@@ -100,7 +106,7 @@ func affinity(in ScoreInput, out []ScoredNode, times map[string]float64, best fl
 	}
 	// A computer that stepped aside for a game unloaded the model, and the
 	// chat with it.
-	if in.Aside[p.NodeID] && !in.KeptRunning[p.NodeID] {
+	if in.away(p.NodeID) {
 		return
 	}
 	for i := range out {

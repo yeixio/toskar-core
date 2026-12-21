@@ -653,6 +653,14 @@ export interface Swarm {
 
 export type NodeStatus = 'online' | 'offline' | 'unknown'
 
+/** ready is whether its network card is set to wake it; empty when its system doesn't say. */
+export interface NodeWake {
+  enabled: boolean
+  known: boolean
+  ready?: 'on' | 'off'
+  wired: boolean
+}
+
 export interface Node {
   /** Training an AI now, so work goes to another computer when it can. */
   training?: boolean
@@ -660,6 +668,8 @@ export interface Node {
   encryption?: 'tls' | 'plain'
   /** A game or another program is using its graphics card, so Toskar leaves it alone (#1363). */
   stepping_aside?: boolean
+  /** Waking this paired computer when it sleeps and is needed (contract 1.164, #1362). */
+  wake?: NodeWake
   id: string
   name: string
   os: string

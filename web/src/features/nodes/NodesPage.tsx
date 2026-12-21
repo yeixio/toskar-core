@@ -27,6 +27,7 @@ import { RealmKicker } from '@/components/ui/Realm'
 import { Ratatoskr } from '@/components/ui/Ratatoskr'
 import { useMascotState } from '@/lib/ratatoskr/useMascotState'
 import { LoadError } from '@/components/ui/LoadError'
+import { Toggle } from '@/components/ui/Toggle'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ReportProblem } from '@/components/ui/ReportProblem'
 import { shownError } from '@/components/ui/ShownError'
@@ -81,6 +82,9 @@ function ComputerCard({
   onApproveCode,
   onRevoke,
   onRemoveModel,
+  onWake,
+  onWakeWhenNeeded,
+  wakeBusy,
   isRemoving,
   pairingBusy,
   claimBusy,
@@ -97,6 +101,10 @@ function ComputerCard({
   onApproveCode: () => void
   onRevoke: () => void
   onRemoveModel: (modelId: string) => void
+  /** Wakes a paired computer that's off the network (#1362). */
+  onWake?: () => Promise<unknown>
+  onWakeWhenNeeded?: (on: boolean) => void
+  wakeBusy?: boolean
   isRemoving: (modelId: string) => boolean
   pairingBusy: boolean
   claimBusy: boolean
@@ -119,6 +127,19 @@ function ComputerCard({
   const isOnline = onlineState(node) === 'online'
   const nearby = kind === 'nearby'
   const inTeam = kind === 'local' || kind === 'paired' || kind === 'offline'
+  const wake = node.wake
+  const asleep = kind === 'offline' && !node.is_local && wake?.known === true
+  const [waking, setWaking] = useState<'yes' | 'failed' | null>(null)
+  // It says so itself once it's online; without that, waking failed.
+  useEffect(() => {
+    if (!asleep) {
+      setWaking(null)
+      return
+    }
+    if (waking !== 'yes') return
+    const timer = setTimeout(() => setWaking('failed'), wakeTimeoutMs)
+    return () => clearTimeout(timer)
+  }, [asleep, waking])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -289,8 +310,36 @@ function ComputerCard({
               </ul>
             )}
           </div>
+
+          {wake && onWakeWhenNeeded ? (
+            <div className="border-t border-line/60 pt-3">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs font-medium text-ink">{t('card.wake')}</p>
+                <Toggle
+                  checked={wake.enabled}
+                  disabled={wakeBusy}
+                  label={t('card.wake')}
+                  onChange={() => onWakeWhenNeeded(!wake.enabled)}
+                />
+              </div>
+              <p className="mt-1 text-xs">{t('card.wakeHint', { name: node.name })}</p>
+              {!wake.known ? (
+                <p className="mt-1 text-xs text-ink">{t('card.wakeUnknown', { name: node.name })}</p>
+              ) : wake.ready === 'off' ? (
+                <p className="mt-1 text-xs text-warning">{t('card.wakeOff', { name: node.name })}</p>
+              ) : !wake.wired ? (
+                <p className="mt-1 text-xs text-warning">{t('card.wakeWifi', { name: node.name })}</p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       )}
+
+      {waking === 'failed' ? (
+        <p className="mt-4 text-xs text-warning" role="status">
+          {t('card.wakeFailed', { name: node.name })}
+        </p>
+      ) : null}
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
         {nearby && (
@@ -335,6 +384,19 @@ function ComputerCard({
 
         {inTeam && (
           <>
+            {asleep && onWake ? (
+              <button
+                type="button"
+                className="btn-primary btn-sm"
+                disabled={waking === 'yes'}
+                onClick={() => {
+                  setWaking('yes')
+                  onWake().catch(() => setWaking(null))
+                }}
+              >
+                {waking === 'yes' ? t('card.waking') : t('card.wakeNow')}
+              </button>
+            ) : null}
             <button
               type="button"
               className="btn-secondary btn-sm"
@@ -390,6 +452,9 @@ function ComputerCard({
 
 /** How long Add to team waits for the other computer before saying so. */
 const pairingTimeoutMs = 5 * 60 * 1000
+
+/** How long a computer gets to wake up; Toskar itself stops trying after 90 seconds. */
+const wakeTimeoutMs = 100 * 1000
 
 export function NodesPage() {
   const { t } = useTranslation('computers')
@@ -489,6 +554,19 @@ export function NodesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['nodes'] })
     },
+  })
+
+  const wakeMutation = useMutation({
+    mutationFn: (nodeId: string) => api.wakeNode(nodeId),
+    onMutate: actionStarted,
+    onError: actionFailed(false),
+  })
+
+  const wakeWhenNeededMutation = useMutation({
+    mutationFn: ({ nodeId, on }: { nodeId: string; on: boolean }) => api.updateNode(nodeId, { wake_when_needed: on }),
+    onMutate: actionStarted,
+    onError: actionFailed(false),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['nodes'] }),
   })
 
   const refreshMutation = useMutation({
@@ -912,6 +990,9 @@ export function NodesPage() {
                   onRemoveModel={(modelId) =>
                     removeMutation.mutate({ modelId, nodeId: node.id })
                   }
+                  onWake={() => wakeMutation.mutateAsync(node.id)}
+                  onWakeWhenNeeded={(on) => wakeWhenNeededMutation.mutate({ nodeId: node.id, on })}
+                  wakeBusy={wakeWhenNeededMutation.isPending && wakeWhenNeededMutation.variables?.nodeId === node.id}
                   isRemoving={(modelId) => removing.has(`${node.id}:${modelId}`)}
                   pairingBusy={pairMutation.isPending && pairMutation.variables === node.id}
                   claimBusy={claimMutation.isPending && claimMutation.variables?.nodeId === node.id}

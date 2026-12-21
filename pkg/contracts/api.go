@@ -96,6 +96,25 @@ const (
 	NodeStatusUnknown NodeStatus = "unknown"
 )
 
+// NodeWake is waking a paired computer that sleeps, over the local network.
+type NodeWake struct {
+	Enabled bool `json:"enabled"`
+	// Known is false until the computer has been reached while it was on
+	// with a Toskar that says how to wake it.
+	Known bool `json:"known"`
+	// Ready is "on" when its network card is set to wake it, "off" when it
+	// isn't, and "" when its system doesn't say.
+	Ready string `json:"ready,omitempty"`
+	// Wired is false for a computer on Wi-Fi only, which often can't be
+	// woken.
+	Wired bool `json:"wired"`
+}
+
+// NodePatch changes a paired computer; unset fields stay as they are.
+type NodePatch struct {
+	WakeWhenNeeded *bool `json:"wake_when_needed,omitempty"`
+}
+
 // Node is a cluster member.
 type Node struct {
 	ID         string             `json:"id"`
@@ -115,6 +134,9 @@ type Node struct {
 	// the computer's graphics card and Toskar leaves it alone, so placement
 	// sends work elsewhere when it can (contract 1.163, #1363).
 	SteppingAside bool `json:"stepping_aside,omitempty"`
+	// Wake is whether Toskar wakes this paired computer when it sleeps
+	// and is needed (contract 1.164, #1362).
+	Wake *NodeWake `json:"wake,omitempty"`
 	// Encryption is how this computer last reached a paired one: "tls", or
 	// "plain" when its Toskar predates TLS; empty before it was reached
 	// (contract 1.15, #175).

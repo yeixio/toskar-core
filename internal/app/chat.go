@@ -1957,7 +1957,7 @@ func (e *chatExecEnv) NodeForRole(role string) (string, error) {
 	e.mu.Lock()
 	excluded := append([]string(nil), e.excluded...)
 	e.mu.Unlock()
-	nodeID, aside, err := e.app.placeRoleNoting(e.placementContext(), e.profile, role, modelID, avoid, excluded, false)
+	nodeID, aside, err := e.app.placeRoleNoting(withWaker(e.placementContext(), e.noteWaking), e.profile, role, modelID, avoid, excluded, false)
 	if err != nil {
 		return "", err
 	}

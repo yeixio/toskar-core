@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/qualityscore"
+	"github.com/yeixio/toskar-core/internal/wake"
 )
 
 const resultsForm = "https://github.com/yeixio/toskar-core/issues/new?template=quality_results.yml"
@@ -126,7 +127,7 @@ func run(args []string) error {
 
 	ask := newAsker(*yes)
 	defer ask.close()
-	defer keepAwake()()
+	defer wake.KeepAwake()()
 	w := &work{
 		ctx: ctx, url: url, test: filepath.Join(*harness, "quality.test"), harness: *harness, logs: logs, version: version,
 		only: *only, onlyCase: *onlyCase, out: *out, speedOnly: *speedOnly,

@@ -188,6 +188,12 @@ func (a *App) buildInstalledMap(ctx context.Context, nodeList []contracts.Node, 
 		if !n.Paired || n.Address == "" {
 			continue
 		}
+		if asleep(n) {
+			if hasModel(a.sleepingModels(ctx, n), modelID) {
+				installed[n.ID] = []string{modelID}
+			}
+			continue
+		}
 		client := a.peerClient(n)
 		models, err := client.ListModels(ctx)
 		if err != nil {
@@ -236,6 +242,23 @@ func (a *App) placeRoleNoting(ctx context.Context, profile profiles.Profile, rol
 	if a.noRoomBesidePinned(ctx, modelID) {
 		noRoom = map[string]bool{a.Config.Get().NodeID: true}
 	}
+	tell := wakerFrom(ctx)
+	sleeping := map[string]bool{}
+	missed := ""
+	for i, n := range nodeList {
+		if tell == nil || !asleep(n) {
+			continue
+		}
+		if a.didntWake(n.ID) {
+			if len(installed[n.ID]) > 0 {
+				missed = nodeDisplayName(n)
+			}
+			continue
+		}
+		// Placement may choose it; it's woken then.
+		sleeping[n.ID] = true
+		nodeList[i].Status = contracts.NodeStatusOnline
+	}
 	candidates := scheduler.BuildCandidates(nodeList, installed, nil)
 	req := placementRequestFrom(ctx)
 	aside := a.Nodes.AsideNodes()
@@ -247,6 +270,7 @@ func (a *App) placeRoleNoting(ctx context.Context, profile profiles.Profile, rol
 		ActiveTasks:    a.activeWork(),
 		Training:       a.Nodes.TrainingNodes(),
 		Aside:          aside,
+		Asleep:         sleeping,
 		KeptRunning:    kept,
 		NoRoom:         noRoom,
 		Speeds:         &a.speeds,
@@ -256,7 +280,17 @@ func (a *App) placeRoleNoting(ctx context.Context, profile profiles.Profile, rol
 	}
 	decision, err := a.Scheduler.PlaceRole(ctx, input)
 	if err != nil {
+		if missed != "" {
+			err = didntWakeErr(missed)
+		}
 		return "", asidePlacement{}, err
+	}
+	if sleeping[decision.NodeID] {
+		if err := a.wakeFor(ctx, decision.NodeID, tell); err != nil && ctx.Err() != nil {
+			return "", asidePlacement{}, err
+		}
+		// Place again: another computer answers if this one didn't wake.
+		return a.placeRoleNoting(ctx, profile, role, modelID, avoidNodeIDs, excludeNodeIDs, requireModel)
 	}
 	var note asidePlacement
 	switch {
