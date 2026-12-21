@@ -153,6 +153,7 @@ import type {
   BackupStatus,
   BackupInput,
   RestoreInput,
+  MoveStatus,
   RestoreStatus,
   ProLicense,
   APITLS,
@@ -894,6 +895,15 @@ export const api = {
   restoreBackup: (input: RestoreInput) =>
     request<RestoreStatus>('/api/v1/backup/restore', { method: 'POST', body: JSON.stringify(input) }),
   cancelRestore: () => request<RestoreStatus>('/api/v1/backup/restore', { method: 'DELETE' }),
+  /** Moving Toskar to another computer (#1581). */
+  getMove: () => request<MoveStatus>('/api/v1/move'),
+  startMove: (from: string, skipModels: boolean) =>
+    request<MoveStatus>('/api/v1/move', { method: 'POST', body: JSON.stringify({ from, skip_models: skipModels }) }),
+  /** Stops a move to this computer, or takes back the permission for one from it. */
+  stopMove: () => request<MoveStatus>('/api/v1/move', { method: 'DELETE' }),
+  answerMove: (nodeId: string, allow: boolean) =>
+    request<MoveStatus>('/api/v1/move/answer', { method: 'POST', body: JSON.stringify({ node_id: nodeId, allow }) }),
+  takeBackMove: () => request<MoveStatus>('/api/v1/move/take-back', { method: 'POST' }),
   /** Sends a backup file from this browser; restore it by the path it returns. */
   uploadBackup: (file: Blob) =>
     request<{ path: string }>('/api/v1/backup/upload', {

@@ -204,7 +204,9 @@
     "imagesUpdatedBody": "O Toskar baixou o stable-diffusion.cpp {{release}} para esta versão e removeu a anterior. Isso aparece em O que saiu deste computador.",
     "researchReady": "Sua pesquisa está pronta: {{title}}",
     "researchReadyUntitled": "Sua pesquisa está pronta",
-    "researchReadyBody": "O relatório está no chat. Abra-o para ler."
+    "researchReadyBody": "O relatório está no chat. Abra-o para ler.",
+    "moveAsked": "{{name}} pede para assumir o lugar deste computador",
+    "moveAskedBody": "Só permita em Configurações › Computadores se você começou uma mudança lá."
   },
   "sent": {
     "times": "{{title}} ({{count}} vezes)",

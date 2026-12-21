@@ -359,6 +359,8 @@ type App struct {
 	// works for one (#1362).
 	wakes wakeState
 	awake stayAwake
+	// moving is this computer's part in moving Toskar to another (#1581).
+	moving moving
 
 	// bifrostBoundLoopback is true when the Bifrost listener started on loopback;
 	// enabling discovery later requires a process restart to rebind to the LAN.
@@ -398,6 +400,12 @@ func New(opts Options) (*App, error) {
 		}
 	}
 
+	// A Toskar that moved to another computer sets its data aside (#1581).
+	if moved, err := backup.SetAsideMoved(opts.DataDir); err != nil {
+		return nil, fmt.Errorf("set aside what moved to another computer: %w", err)
+	} else if moved && opts.Logger != nil {
+		opts.Logger.Info("this computer's Toskar moved to another; its data is set aside")
+	}
 	// A backup restored from Settings or the first run waits, unpacked and
 	// checked, until nothing has the data folder open: now (#1581).
 	if applied, aside, err := backup.ApplyStaged(opts.DataDir, time.Now()); err != nil {
@@ -1105,6 +1113,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindExternal(a)
 	a.API.BindComfyUI(a)
 	a.API.BindBackups(a)
+	a.API.BindMoves(a)
 	a.API.BindRuns(a.RunLog)
 	a.API.BindCapabilities(a)
 	a.API.BindCaches(a)
@@ -1292,6 +1301,7 @@ func New(opts Options) (*App, error) {
 		Training:        a.Training.RemoteHandler(),
 		Tools:           remotetools.Handler(a.portable, a.enterToolWork, sharedSources{a.MCP}),
 		Media:           a.mediaSetupHandler(),
+		Move:            a.moveHandler(),
 		TrainingActive:  a.isTraining,
 		SteppingAside:   a.steppingAside,
 		WakeCards:       a.wakeCards,
@@ -1781,6 +1791,7 @@ var ErrRestart = errors.New("toskar asked to start again")
 
 // Shutdown stops services and closes resources.
 func (a *App) Shutdown(ctx context.Context) error {
+	a.moving.end()
 	if a.cancel != nil {
 		a.cancel()
 	}

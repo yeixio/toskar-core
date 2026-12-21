@@ -204,3 +204,38 @@ func TestStagedRestoreWaitsForTheNextStart(t *testing.T) {
 		t.Fatal("still staged after cancelling")
 	}
 }
+
+// A backup of a database under another name, as from before the rename, is
+// opened by a new install that already has a toskar.db (#1581).
+func TestRestoreNamesTheDatabase(t *testing.T) {
+	for _, name := range []string{"yggdrasil.db", "elsewhere.db"} {
+		src, dst := t.TempDir(), t.TempDir()
+		db, err := sql.Open("sqlite", filepath.Join(src, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(`CREATE TABLE chats (title TEXT); INSERT INTO chats VALUES ('Boat plans')`); err != nil {
+			t.Fatal(err)
+		}
+		_ = db.Close()
+		info, err := Create(context.Background(), Options{DataDir: src, Folder: filepath.Join(src, "backups"), Passphrase: "correct horse", DBPath: filepath.Join(src, name)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dst, "toskar.db"), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := Restore(info.Path, "correct horse", dst, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		db, err = sql.Open("sqlite", filepath.Join(dst, "toskar.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var title string
+		if err := db.QueryRow(`SELECT title FROM chats`).Scan(&title); err != nil || title != "Boat plans" {
+			t.Errorf("%s: %q %v", name, title, err)
+		}
+		_ = db.Close()
+	}
+}

@@ -407,6 +407,7 @@ type Server struct {
 	external        ExternalServers
 	comfyui         ComfyUIs
 	backups         Backups
+	moves           Moves
 	toolAccess      ToolAccessService
 	runs            RunStore
 	capabilities    CapabilitySource
@@ -588,6 +589,7 @@ func (s *Server) routes() {
 	s.comfyuiRoutes(api)
 	s.backupRoutes(api)
 	s.restoreRoutes(api)
+	s.moveRoutes(api)
 	s.runRoutes(api)
 	s.capabilityRoutes(api)
 	s.cacheRoutes(api)

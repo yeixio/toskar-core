@@ -195,7 +195,9 @@
     "imagesUpdatedBody": "Toskar downloaded stable-diffusion.cpp {{release}} for this version and removed the earlier release. It's listed in What left this computer.",
     "researchReady": "Your research is ready: {{title}}",
     "researchReadyUntitled": "Your research is ready",
-    "researchReadyBody": "The report is in the chat. Open it to read it."
+    "researchReadyBody": "The report is in the chat. Open it to read it.",
+    "moveAsked": "{{name}} asks to take over from this computer",
+    "moveAskedBody": "Allow it in Settings › Computers only if you started a move there."
   },
   "sent": {
     "times": "{{title}} ({{count}} times)",

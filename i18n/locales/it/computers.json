@@ -234,5 +234,31 @@
     "http": "Su HTTP semplice, altri su questa rete potrebbero vedere il codice e la chiave del dispositivo.",
     "cancelled": "Il codice è stato annullato dopo troppi tentativi errati.",
     "expired": "Il codice è scaduto."
+  },
+  "move": {
+    "title": "Sposta Toskar su questo computer",
+    "hint": "Per un computer nuovo: prende tutto da uno che hai abbinato. Chat, progetti, ricordi, persone, automazioni, impostazioni, chiavi salvate e modelli arrivano qui, e questo computer diventa quel Toskar.",
+    "from": "Sposta da",
+    "withModels": "Copia anche i modelli, invece di scaricarli di nuovo",
+    "start": "Sposta qui",
+    "confirm": "Spostare tutto da {{name}} a questo computer? Qualcuno deve consentirlo su {{name}}. Ciò che c’è ora su questo computer resta in una cartella pre-restore, e {{name}} riparte da zero con i suoi dati messi da parte.",
+    "asking": "In attesa che qualcuno lo consenta su {{name}}: apri Toskar lì, poi Impostazioni › Computer.",
+    "models": "Copia dei modelli: {{done}} di {{total}}. Puoi continuare a usare entrambi i computer. Se si ferma, «Sposta qui» riprende da dove era.",
+    "data": "Copia di chat, impostazioni e tutto il resto. Non cambiare nulla su {{name}} adesso.",
+    "restarting": "È tutto qui. Toskar si sta riavviando; questa pagina si ricarica quando è di nuovo attivo.",
+    "refused": "{{name}} non l’ha consentito.",
+    "stopped": "Lo spostamento è stato fermato. «Sposta qui» riprende da dove era.",
+    "failed": "Lo spostamento si è interrotto: {{error}}",
+    "stop": "Ferma",
+    "askTitle": "{{name}} chiede di prendere il posto di questo computer",
+    "askBody": "Se lo consenti, tutto ciò che Toskar ha qui passa a {{name}}: le chat di ogni persona, le impostazioni, le chiavi salvate e i modelli. Questo computer poi riparte da zero, e i suoi dati vengono messi da parte nel caso li rivolessi. Consentilo solo se l’hai avviato tu su {{name}}.",
+    "allow": "Consenti lo spostamento",
+    "deny": "Non consentire",
+    "allowed": "Spostamento su {{name}}. Tieni accesi entrambi i computer. Questo riparte da zero quando è tutto lì.",
+    "moved": "Toskar si è spostato da questo computer a {{name}} il {{date}}. I suoi dati sono ancora qui, in {{folder}}; elimina quella cartella e quella dei modelli quando non ti servono più.",
+    "takeBack": "Usa di nuovo questo computer",
+    "confirmTakeBack": "Usare di nuovo il Toskar di questo computer com’era quando si è spostato? Prima spegni Toskar su {{name}}: entrambi eseguirebbero le stesse automazioni e risponderebbero agli stessi telefoni.",
+    "pairFirst": "Oppure sposta tutto sulla tua rete, modelli compresi: abbina questo computer a quello vecchio in Impostazioni › Computer, poi scegli «Sposta qui».",
+    "openComputers": "Apri Computer"
   }
 }

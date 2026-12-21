@@ -204,7 +204,9 @@
     "imagesUpdatedBody": "Toskar a téléchargé stable-diffusion.cpp {{release}} pour cette version et supprimé l'ancienne. C'est indiqué dans Ce qui a quitté cet ordinateur.",
     "researchReady": "Votre recherche est prête : {{title}}",
     "researchReadyUntitled": "Votre recherche est prête",
-    "researchReadyBody": "Le rapport est dans la conversation. Ouvrez-la pour le lire."
+    "researchReadyBody": "Le rapport est dans la conversation. Ouvrez-la pour le lire.",
+    "moveAsked": "{{name}} demande à remplacer cet ordinateur",
+    "moveAskedBody": "Ne l’autorisez dans Paramètres › Ordinateurs que si vous y avez lancé un déplacement."
   },
   "sent": {
     "times": "{{title}} ({{count}} fois)",

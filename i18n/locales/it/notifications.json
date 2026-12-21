@@ -204,7 +204,9 @@
     "imagesUpdatedBody": "Toskar ha scaricato stable-diffusion.cpp {{release}} per questa versione e ha rimosso quella precedente. È elencato in Cosa è uscito da questo computer.",
     "researchReady": "La tua ricerca è pronta: {{title}}",
     "researchReadyUntitled": "La tua ricerca è pronta",
-    "researchReadyBody": "Il rapporto è nella chat. Aprila per leggerlo."
+    "researchReadyBody": "Il rapporto è nella chat. Aprila per leggerlo.",
+    "moveAsked": "{{name}} chiede di prendere il posto di questo computer",
+    "moveAskedBody": "Consentilo in Impostazioni › Computer solo se hai avviato tu uno spostamento da lì."
   },
   "sent": {
     "times": "{{title}} ({{count}} volte)",

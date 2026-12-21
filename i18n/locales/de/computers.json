@@ -229,5 +229,31 @@
     "http": "Über einfaches HTTP könnten andere in diesem Netzwerk den Code und den Schlüssel des Geräts sehen.",
     "cancelled": "Der Code wurde nach zu vielen falschen Versuchen ungültig.",
     "expired": "Der Code ist abgelaufen."
+  },
+  "move": {
+    "title": "Toskar auf diesen Computer umziehen",
+    "hint": "Für einen neuen Computer: Er übernimmt alles von einem, den du gekoppelt hast. Chats, Projekte, Erinnerungen, Personen, Automatisierungen, Einstellungen, gespeicherte Schlüssel und Modelle kommen hierher, und dieser Computer wird zu jenem Toskar.",
+    "from": "Umziehen von",
+    "withModels": "Auch die Modelle kopieren, statt sie neu herunterzuladen",
+    "start": "Hierher umziehen",
+    "confirm": "Alles von {{name}} auf diesen Computer umziehen? Jemand muss es auf {{name}} erlauben. Was jetzt auf diesem Computer ist, bleibt in einem pre-restore-Ordner, und {{name}} beginnt neu und legt seine Daten beiseite.",
+    "asking": "Warten, bis es jemand auf {{name}} erlaubt: Öffne dort Toskar und dann Einstellungen › Computer.",
+    "models": "Modelle werden kopiert: {{done}} von {{total}}. Du kannst beide Computer weiter benutzen. Wenn es stoppt, macht „Hierher umziehen“ dort weiter.",
+    "data": "Chats, Einstellungen und alles andere werden kopiert. Ändere jetzt nichts auf {{name}}.",
+    "restarting": "Alles ist hier. Toskar startet neu; diese Seite lädt neu, sobald es wieder da ist.",
+    "refused": "{{name}} hat es nicht erlaubt.",
+    "stopped": "Der Umzug wurde gestoppt. „Hierher umziehen“ macht dort weiter.",
+    "failed": "Der Umzug wurde abgebrochen: {{error}}",
+    "stop": "Stoppen",
+    "askTitle": "{{name}} möchte diesen Computer ablösen",
+    "askBody": "Wenn du es erlaubst, geht alles, was Toskar hier hat, an {{name}}: die Chats aller Personen, die Einstellungen, die gespeicherten Schlüssel und die Modelle. Dieser Computer beginnt dann neu, und seine Daten werden beiseitegelegt, falls du sie zurückhaben möchtest. Erlaube es nur, wenn du das auf {{name}} gestartet hast.",
+    "allow": "Umzug erlauben",
+    "deny": "Nicht erlauben",
+    "allowed": "Umzug auf {{name}}. Lass beide Computer an. Dieser beginnt neu, wenn alles dort ist.",
+    "moved": "Toskar ist am {{date}} von diesem Computer auf {{name}} umgezogen. Seine Daten sind noch hier, in {{folder}}; lösche diesen Ordner und den Modellordner, wenn du sie nicht mehr brauchst.",
+    "takeBack": "Diesen Computer wieder benutzen",
+    "confirmTakeBack": "Toskar auf diesem Computer wieder so benutzen, wie es beim Umzug war? Schalte Toskar auf {{name}} zuerst aus: Sonst würden beide dieselben Automatisierungen ausführen und denselben Telefonen antworten.",
+    "pairFirst": "Oder zieh mit allem samt Modellen über dein eigenes Netzwerk um: Kopple diesen Computer unter Einstellungen › Computer mit dem alten und wähle dann „Hierher umziehen“.",
+    "openComputers": "Computer öffnen"
   }
 }

@@ -204,7 +204,9 @@
     "imagesUpdatedBody": "Toskar descargó stable-diffusion.cpp {{release}} para esta versión y quitó la anterior. Aparece en Lo que salió de esta computadora.",
     "researchReady": "Tu investigación está lista: {{title}}",
     "researchReadyUntitled": "Tu investigación está lista",
-    "researchReadyBody": "El informe está en el chat. Ábrelo para leerlo."
+    "researchReadyBody": "El informe está en el chat. Ábrelo para leerlo.",
+    "moveAsked": "{{name}} pide ocupar el lugar de este equipo",
+    "moveAskedBody": "Permítelo en Configuración › Computadoras solo si iniciaste allí una mudanza."
   },
   "sent": {
     "times": "{{title}} ({{count}} veces)",

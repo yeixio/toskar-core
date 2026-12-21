@@ -100,6 +100,7 @@ Columns:
 | Chat cleanup (delete old chats) | Settings › Privacy › History | Chats & history | Application | Basic | Keep | Data, destructive |
 | Export all chats (JSON download) | Settings › History | Chats & history | Account | Basic | none | Data |
 | Backup (folder, schedule, keep, passphrase; `backup_*` settings, passphrase in the secrets folder) | Settings › History › Backup | Chats & history | Application | Administrative | Off, keep 7, data folder's backups | Data, Security |
+| Move Toskar to this computer (`/api/v1/move`) | Settings › Computers, once two computers are paired | Computers | Application | Administrative | None | A paired computer whose Admin allows it | Data, Security |
 | Folders (data, models, runtimes, logs) | Settings › Storage › Folders | Models & AI (data and models), Advanced (runtimes, logs) | Application | Advanced | Platform default | none (information) |
 | Version, build, source | Settings › About | About | Application | Basic | none | none |
 | Reset application | Settings › Danger zone | Advanced › Danger zone | Application | Administrative | none | Data, destructive |

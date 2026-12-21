@@ -187,7 +187,9 @@
     "imagesUpdatedBody": "Toskar 為此版本下載了 stable-diffusion.cpp {{release}}，並刪除了先前的版本。可在「離開這台電腦的資料」中查看。",
     "researchReady": "你的研究已完成：{{title}}",
     "researchReadyUntitled": "你的研究已完成",
-    "researchReadyBody": "報告在聊天中，開啟即可閱讀。"
+    "researchReadyBody": "報告在聊天中，開啟即可閱讀。",
+    "moveAsked": "{{name}} 要求接管這台電腦",
+    "moveAskedBody": "只有在你從那台電腦上發起搬遷時，才在設定 › 電腦中允許。"
   },
   "sent": {
     "times": "{{title}}（{{count}} 次）",

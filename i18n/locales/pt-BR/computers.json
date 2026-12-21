@@ -234,5 +234,31 @@
     "http": "Em HTTP simples, outras pessoas nesta rede poderiam ver o código e a chave do dispositivo.",
     "cancelled": "O código foi cancelado depois de tentativas erradas demais.",
     "expired": "O código expirou."
+  },
+  "move": {
+    "title": "Mudar o Toskar para este computador",
+    "hint": "Para um computador novo: ele assume tudo de um que você pareou. Conversas, projetos, memórias, pessoas, automações, configurações, chaves salvas e modelos vêm para cá, e este computador passa a ser aquele Toskar.",
+    "from": "Mudar de",
+    "withModels": "Copiar também os modelos, em vez de baixá-los de novo",
+    "start": "Mudar para cá",
+    "confirm": "Mudar tudo de {{name}} para este computador? Alguém precisa permitir em {{name}}. O que está neste computador agora fica numa pasta pre-restore, e {{name}} começa do zero com os dados guardados à parte.",
+    "asking": "Esperando alguém permitir em {{name}}: abra o Toskar lá e vá em Configurações › Computadores.",
+    "models": "Copiando modelos: {{done}} de {{total}}. Você pode continuar usando os dois computadores. Se parar, “Mudar para cá” continua de onde estava.",
+    "data": "Copiando conversas, configurações e todo o resto. Não mude nada em {{name}} agora.",
+    "restarting": "Está tudo aqui. O Toskar está reiniciando; esta página recarrega quando ele voltar.",
+    "refused": "{{name}} não permitiu.",
+    "stopped": "A mudança foi interrompida. “Mudar para cá” continua de onde estava.",
+    "failed": "A mudança parou: {{error}}",
+    "stop": "Parar",
+    "askTitle": "{{name}} pede para assumir o lugar deste computador",
+    "askBody": "Se você permitir, tudo o que o Toskar tem aqui vai para {{name}}: as conversas de todas as pessoas, as configurações, as chaves salvas e os modelos. Este computador então começa do zero, e os dados dele ficam guardados à parte caso você os queira de volta. Só permita se você começou isso em {{name}}.",
+    "allow": "Permitir a mudança",
+    "deny": "Não permitir",
+    "allowed": "Mudando para {{name}}. Deixe os dois computadores ligados. Este começa do zero quando tudo estiver lá.",
+    "moved": "O Toskar mudou deste computador para {{name}} em {{date}}. Os dados ainda estão aqui, em {{folder}}; apague essa pasta e a de modelos quando não precisar mais.",
+    "takeBack": "Usar este computador de novo",
+    "confirmTakeBack": "Usar de novo o Toskar deste computador, como estava quando mudou? Desligue antes o Toskar em {{name}}: os dois rodariam as mesmas automações e responderiam aos mesmos celulares.",
+    "pairFirst": "Ou mude tudo pela sua própria rede, com os modelos: pareie este computador com o antigo em Configurações › Computadores e escolha “Mudar para cá”.",
+    "openComputers": "Abrir Computadores"
   }
 }
