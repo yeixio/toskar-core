@@ -177,6 +177,8 @@ var specTypes = map[string]any{
 	"VisitorLink":        visitorLink{},
 	"CacheInfo":          cache.Info{},
 	"ConnectorStatus":    connectors.Status{},
+	"CameraMotion":       connectors.CameraMotion{},
+	"CameraMoveInput":    CameraMoveInput{},
 	"DiagnosticsReport":  diagnostics.Report{},
 	"RuntimeHistory":     diagnostics.RuntimeHistory{},
 	"LogFile":            logs.Entry{},

@@ -124,7 +124,10 @@ func (m *Manager) Talk(ctx context.Context, service, device string, samples []in
 	if err != nil {
 		return fmt.Errorf("%s is not connected. Connect it in Settings", s.Name())
 	}
-	cam, _ := reolinkDevice(cred, device)
+	cam, _, err := reolinkDevice(cred, device)
+	if err != nil {
+		return err
+	}
 	if err := reolinkTalk(ctx, cam, samples, rate); err != nil {
 		return sanitizeErr(err, secretsOnly(s, cred))
 	}
@@ -140,7 +143,10 @@ func (m *Manager) CanTalk(service, device string) bool {
 	if err != nil {
 		return false
 	}
-	cam, _ := reolinkDevice(cred, device)
+	cam, _, err := reolinkDevice(cred, device)
+	if err != nil {
+		return false
+	}
 	if _, err := targetOf(cam); err != nil {
 		return false
 	}

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.165"
+  version: "1.166"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2260,6 +2260,140 @@ paths:
           description: It couldn't be installed, or the service runs nothing on this computer
         "404":
           description: Unknown service
+  /api/v1/connectors/reolink/cameras:
+    post:
+      summary: Connect a Reolink camera with an address of its own beside the connection's (#1476)
+      description: "Takes the same values as the connection. Its devices have its ID after the @, such as person@c1, or person@c1.4 for channel 4 when it's a hub. Admins only (contract 1.166)."
+      operationId: addReolinkCamera
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: object
+                  additionalProperties:
+                    type: string
+      responses:
+        "200":
+          description: The Reolink connection, with its cameras
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorStatus"
+        "400":
+          description: The camera did not accept the values, or is connected already
+  /api/v1/connectors/reolink/cameras/{camera}:
+    put:
+      summary: Change a camera beside the connection's; a blank password keeps the stored one (#1476)
+      operationId: updateReolinkCamera
+      tags: [Tools]
+      parameters:
+        - name: camera
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: object
+                  additionalProperties:
+                    type: string
+      responses:
+        "200":
+          description: The Reolink connection, with its cameras
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorStatus"
+        "400":
+          description: The camera did not accept the values
+    delete:
+      summary: Remove a camera beside the connection's (#1476)
+      operationId: removeReolinkCamera
+      tags: [Tools]
+      parameters:
+        - name: camera
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The Reolink connection, with its cameras
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorStatus"
+  /api/v1/cameras/motion:
+    get:
+      summary: The connected cameras that turn, and how (#1476)
+      description: Admins only (contract 1.166). A camera that doesn't answer is left out.
+      operationId: listCameraMotions
+      tags: [Devices]
+      responses:
+        "200":
+          description: The cameras
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CameraMotions"
+        "403":
+          description: Needs the admin role
+        "502":
+          description: The service couldn't be read (DEVICES_FAILED)
+  /api/v1/cameras/picture:
+    get:
+      summary: What a Reolink camera sees now (#1476)
+      description: Admins only (contract 1.166). The picture isn't kept.
+      operationId: getCameraPicture
+      tags: [Devices]
+      parameters:
+        - name: device
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The picture
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: The camera couldn't be read
+        "403":
+          description: Needs the admin role
+  /api/v1/cameras/move:
+    post:
+      summary: Turn a camera a step or to a saved position, save or remove a position, or have it follow what it sees (#1476)
+      description: Admins only (contract 1.166). A step turns the camera for half a second, and always stops it.
+      operationId: moveCamera
+      tags: [Devices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CameraMoveInput"
+      responses:
+        "204":
+          description: Done
+        "400":
+          description: The camera can't do that, or didn't answer
+        "403":
+          description: Needs the admin role
   /api/v1/devices:
     get:
       summary: The connected services' devices, by kind (#586)
@@ -11530,6 +11664,7 @@ components:
             properties:
               connector: {type: string, enum: [homeassistant, reolink]}
               device: {type: string, description: 'The camera as that service names it, such as Home Assistant''s camera.driveway, or Reolink''s camera, and camera@4 for the one on its hub''s channel 4 (#1333)'}
+              position: {type: integer, description: 'The position saved in a Reolink camera that turns, where it points before its picture is taken (#1476, contract 1.166)'}
         say:
           type: object
           description: 'Speaks each run''s answer through a camera''s speaker (#667, contract 1.110), such as a Reolink doorbell''s, read by this computer''s voice. The run is told its answer is spoken and answers NOTHING when nobody is there, and then nothing is said. Only an Admin or the Owner sets it. On update, one with no connector stops speaking.'
@@ -11603,6 +11738,7 @@ components:
             properties:
               connector: {type: string}
               device: {type: string}
+              position: {type: integer, description: 'The position saved in a Reolink camera that turns, where it points before its picture is taken (#1476, contract 1.166)'}
         say:
           type: object
           description: 'Speaks each run''s answer through a camera''s speaker (#667, contract 1.110), such as a Reolink doorbell''s, read by this computer''s voice. The run is told its answer is spoken and answers NOTHING when nobody is there, and then nothing is said. Only an Admin or the Owner sets it. On update, one with no connector stops speaking.'
@@ -12977,6 +13113,7 @@ components:
             properties:
               connector: {type: string}
               device: {type: string}
+              position: {type: integer, description: 'The position saved in a Reolink camera that turns, where it points before its picture is taken (#1476, contract 1.166)'}
         say:
           type: object
           description: 'Speaks each run''s answer through a camera''s speaker (#667, contract 1.110), such as a Reolink doorbell''s, read by this computer''s voice. The run is told its answer is spoken and answers NOTHING when nobody is there, and then nothing is said. Only an Admin or the Owner sets it. On update, one with no connector stops speaking.'
@@ -13125,6 +13262,7 @@ components:
             properties:
               connector: {type: string}
               device: {type: string}
+              position: {type: integer, description: 'The position saved in a Reolink camera that turns, where it points before its picture is taken (#1476, contract 1.166)'}
         say:
           type: object
           description: 'Speaking at the door, for a request to greet or answer the visitor (#1341): connector reolink and device camera, and listen to talk with them'
@@ -13276,6 +13414,58 @@ components:
             can_install: {type: boolean}
             latest: {type: string, description: The version Install puts in.}
             license: {type: string}
+        cameras:
+          type: array
+          description: Reolink cameras with an address of their own beside this connection's (#1476).
+          items:
+            type: object
+            description: 'A camera beside the connection''s own, as the app shows it: never its password.'
+            required: [account, id, values]
+            properties:
+              id: {type: string, description: 'What its devices have after the @, such as c1 in camera@c1.'}
+              account: {type: string}
+              error: {type: string}
+              values: {type: object, additionalProperties: {type: string}}
+    CameraMotion:
+      type: object
+      description: 'A camera that turns, and how it can (#1476, contract 1.166).'
+      required: [can_save, device, name, pan, positions, tilt, zoom]
+      properties:
+        device: {type: string, description: 'Such as camera@4'}
+        name: {type: string}
+        pan: {type: boolean, description: Turns left and right}
+        tilt: {type: boolean, description: Turns up and down}
+        zoom: {type: boolean}
+        positions:
+          type: array
+          description: Those saved in the camera, by Toskar or the Reolink app
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: {type: integer}
+              name: {type: string}
+        can_save: {type: boolean}
+        follows: {type: boolean, description: 'Whether it turns by itself after a person, animal or vehicle; missing for a camera that can''t.'}
+    CameraMotions:
+      type: object
+      required: [cameras]
+      properties:
+        cameras:
+          type: array
+          items:
+            $ref: "#/components/schemas/CameraMotion"
+    CameraMoveInput:
+      type: object
+      description: 'One thing for a camera to do: send one of step, position, save, forget and follow (#1476, contract 1.166).'
+      required: [device]
+      properties:
+        device: {type: string}
+        step: {type: string, enum: [left, right, up, down, closer, wider]}
+        position: {type: integer, description: The saved position to turn to}
+        save: {type: string, maxLength: 31, description: The name to save where it points now as}
+        forget: {type: integer, description: The saved position to remove}
+        follow: {type: boolean}
     DiagnosticsReport:
       type: object
       description: 'What a "Report this" sends with a problem (#588): enough to find it, nothing that says who or where the person is.'

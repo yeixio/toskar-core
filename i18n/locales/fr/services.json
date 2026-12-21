@@ -31,5 +31,28 @@
   "helperFix": "Réparer",
   "helperUpdate": "Mettre à jour vers {{version}}",
   "helperLicense": "Télécharge reolink-cli {{version}} depuis Reolink et le vérifie. En l'installant, vous acceptez <a>la licence de Reolink</a>.",
-  "animalAlerts": "Être prévenu quand elle voit un animal"
+  "animalAlerts": "Être prévenu quand elle voit un animal",
+  "addCamera": "Ajouter une autre caméra",
+  "addCameraHint": "Pour une caméra ou un hub qui a sa propre adresse. Les autres caméras d'un hub connecté sont trouvées d'elles-mêmes.",
+  "removeCamera": "Retirer",
+  "confirmRemoveCamera": "Retirer {{name}} ? Les automatisations qui l'utilisent ne fonctionneront plus.",
+  "confirmDisconnectCameras": "Déconnecter ? Les caméras ajoutées à côté sont retirées aussi.",
+  "turn": {
+    "title": "Orienter {{name}}",
+    "left": "Tourner à gauche",
+    "right": "Tourner à droite",
+    "up": "Incliner vers le haut",
+    "down": "Incliner vers le bas",
+    "closer": "Zoom avant",
+    "wider": "Zoom arrière",
+    "positionsHint": "Enregistrez où elle pointe maintenant, pour y revenir ici ou pour qu'une automatisation regarde depuis là.",
+    "forget": "Retirer {{name}}",
+    "confirmForget": "Retirer la position {{name}} de la caméra ?",
+    "name": "Nom, par exemple Portail",
+    "save": "Enregistrer la position",
+    "follow": "Suivre ce qu'elle voit",
+    "followHint": "La caméra tourne d'elle-même pour suivre une personne, un animal ou un véhicule.",
+    "looking": "Récupération de l'image",
+    "picture": "Ce que {{name}} voit maintenant"
+  }
 }

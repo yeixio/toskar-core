@@ -31,5 +31,28 @@
   "helperFix": "Beheben",
   "helperUpdate": "Auf {{version}} aktualisieren",
   "helperLicense": "Lädt reolink-cli {{version}} von Reolink herunter und prüft es. Mit der Installation stimmst du <a>Reolinks Lizenz</a> zu.",
-  "animalAlerts": "Bescheid bekommen, wenn sie ein Tier sieht"
+  "animalAlerts": "Bescheid bekommen, wenn sie ein Tier sieht",
+  "addCamera": "Weitere Kamera hinzufügen",
+  "addCameraHint": "Für eine Kamera oder einen Hub mit eigener Adresse. Die anderen Kameras an einem verbundenen Hub werden von selbst gefunden.",
+  "removeCamera": "Entfernen",
+  "confirmRemoveCamera": "{{name}} entfernen? Automatisierungen, die sie nutzen, funktionieren dann nicht mehr.",
+  "confirmDisconnectCameras": "Trennen? Die zusätzlich hinzugefügten Kameras werden auch entfernt.",
+  "turn": {
+    "title": "{{name}} drehen",
+    "left": "Nach links drehen",
+    "right": "Nach rechts drehen",
+    "up": "Nach oben neigen",
+    "down": "Nach unten neigen",
+    "closer": "Heranzoomen",
+    "wider": "Herauszoomen",
+    "positionsHint": "Speichere, wohin sie gerade zeigt, um hier dorthin zurückzukehren oder eine Automatisierung von dort schauen zu lassen.",
+    "forget": "{{name}} entfernen",
+    "confirmForget": "Die Position {{name}} aus der Kamera entfernen?",
+    "name": "Name, etwa Tor",
+    "save": "Position speichern",
+    "follow": "Verfolgen, was sie sieht",
+    "followHint": "Die Kamera dreht sich von selbst einer Person, einem Tier oder einem Fahrzeug nach.",
+    "looking": "Bild wird geholt",
+    "picture": "Was {{name}} gerade sieht"
+  }
 }

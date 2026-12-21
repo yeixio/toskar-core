@@ -31,5 +31,28 @@
   "helperFix": "Risolvi",
   "helperUpdate": "Aggiorna a {{version}}",
   "helperLicense": "Scarica reolink-cli {{version}} da Reolink e lo verifica. Installandolo accetti <a>la licenza di Reolink</a>.",
-  "animalAlerts": "Ricevi un avviso quando vede un animale"
+  "animalAlerts": "Ricevi un avviso quando vede un animale",
+  "addCamera": "Aggiungi un'altra telecamera",
+  "addCameraHint": "Per una telecamera o un hub con un proprio indirizzo. Le altre telecamere di un hub collegato vengono trovate da sole.",
+  "removeCamera": "Rimuovi",
+  "confirmRemoveCamera": "Rimuovere {{name}}? Le automazioni che la usano smetteranno di funzionare.",
+  "confirmDisconnectCameras": "Scollegare? Vengono rimosse anche le telecamere aggiunte accanto.",
+  "turn": {
+    "title": "Orienta {{name}}",
+    "left": "Gira a sinistra",
+    "right": "Gira a destra",
+    "up": "Inclina in alto",
+    "down": "Inclina in basso",
+    "closer": "Avvicina",
+    "wider": "Allontana",
+    "positionsHint": "Salva dove punta ora, per tornarci da qui o per far guardare un'automazione da lì.",
+    "forget": "Rimuovi {{name}}",
+    "confirmForget": "Rimuovere la posizione {{name}} dalla telecamera?",
+    "name": "Nome, ad esempio Cancello",
+    "save": "Salva posizione",
+    "follow": "Segui ciò che vede",
+    "followHint": "La telecamera gira da sola dietro a una persona, un animale o un veicolo.",
+    "looking": "Recupero dell'immagine",
+    "picture": "Cosa vede ora {{name}}"
+  }
 }

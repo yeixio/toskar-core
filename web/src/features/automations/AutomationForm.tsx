@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AIProfile, Automation, AutomationAction, AutomationClockTime, AutomationInput, AutomationSchedule, AutomationTrigger, Device, DeviceConnector, Model, ParsedAutomation, ToolRecord, ModelNeed, VoiceChoice } from '@/types/api'
+import type { AIProfile, Automation, AutomationAction, AutomationClockTime, AutomationInput, AutomationSchedule, AutomationTrigger, CameraMotion, Device, DeviceConnector, Model, ParsedAutomation, ToolRecord, ModelNeed, VoiceChoice } from '@/types/api'
 import i18n from '@/i18n'
 import { api } from '@/lib/api'
 import { canChat, modelUsesTools } from '@/features/models/modelPresentation'
@@ -110,6 +110,9 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   const [visionNeed, setVisionNeed] = useState<ModelNeed | null>(null)
   const [cameraIDs, setCameraIDs] = useState<string[]>(initial?.cameras?.map((c) => c.device) ?? [])
   const looking = cameraIDs.length > 0
+  // Where a camera that turns points before its picture is taken (#1476).
+  const [positions, setPositions] = useState<Record<string, number | undefined>>(() => Object.fromEntries((initial?.cameras ?? []).map((c) => [c.device, c.position])))
+  const [motions, setMotions] = useState<CameraMotion[]>([])
   useEffect(() => {
     if (!saying && !looking) return
     let live = true
@@ -137,6 +140,15 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
     }
   }, [])
   const cameras = devices.filter((d) => d.kind === 'camera')
+  const reolinkCameras = cameras.some((d) => d.connector === 'reolink')
+  useEffect(() => {
+    if (!looking || !reolinkCameras) return
+    let live = true
+    api.listCameraMotions().then((list) => live && setMotions(list), () => undefined)
+    return () => {
+      live = false
+    }
+  }, [looking, reolinkCameras])
   const watchable = devices.filter((d) => d.kind !== 'camera')
   const speakers = cameras.filter((d) => d.connector === 'reolink')
   const speaker = speakers.length > 0
@@ -287,7 +299,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
       // An edit that stops watching sends a trigger with no kind.
       trigger: triggerKind ? currentTrigger() : initial?.trigger ? { kind: '' } : undefined,
       // An edit that stops looking sends no cameras.
-      cameras: cameraIDs.length > 0 || initial?.cameras?.length ? cameraIDs.map((device) => ({ connector: connectorOf(device), device })) : undefined,
+      cameras: cameraIDs.length > 0 || initial?.cameras?.length ? cameraIDs.map((device) => ({ connector: connectorOf(device), device, ...(positions[device] !== undefined ? { position: positions[device] } : {}) })) : undefined,
       // An edit that removes them all sends an empty list.
       actions: actions.length > 0 || initial?.actions?.length ? actions : undefined,
       // An edit that stops speaking sends one with no connector.
@@ -590,6 +602,29 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
             })}
           </div>
           <p className="text-xs text-ink-faint">{t('form.camerasHint', { count: MAX_CAMERAS })}</p>
+          {motions
+            .filter((m) => cameraIDs.includes(m.device) && (m.positions.length > 0 || positions[m.device] !== undefined))
+            .map((m) => {
+              const chosen = positions[m.device]
+              return (
+                <label key={m.device} className="block">
+                  <span className="text-ink-muted">{t('form.position', { name: m.name })}</span>
+                  <select
+                    className="field mt-1 w-full"
+                    value={chosen ?? ''}
+                    onChange={(e) => setPositions({ ...positions, [m.device]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                  >
+                    <option value="">{t('form.positionAny')}</option>
+                    {m.positions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                    {chosen !== undefined && !m.positions.some((p) => p.id === chosen) ? <option value={chosen}>{t('form.positionGone')}</option> : null}
+                  </select>
+                </label>
+              )
+            })}
           {looking && visionNeed ? <ModelNeeds needs={[visionNeed]} /> : null}
         </fieldset>
       ) : null}

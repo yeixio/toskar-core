@@ -2165,6 +2165,8 @@ export interface AutomationCamera {
   /** reolink is a Reolink camera reached directly, whose device is always camera (#667, contract 1.109). */
   connector: DeviceConnector
   device: string
+  /** The saved position a Reolink camera that turns points to before its picture is taken (#1476). */
+  position?: number
 }
 
 /**
@@ -2844,6 +2846,35 @@ export interface Connector {
   tools: { id: string; name: string; description: string; risk: string; default_policy: string }[]
   /** A program the connection runs on this computer, and its health: reolink-cli for a Reolink camera (#1559, contract 1.143). */
   helper?: ConnectorHelper
+  /** Reolink cameras with an address of their own beside this connection's (#1476). */
+  cameras?: { id: string; account: string; error?: string; values: Record<string, string> }[]
+}
+
+/** A camera that turns, and how it can (#1476). follows is missing for one that can't. */
+export interface CameraMotion {
+  device: string
+  name: string
+  pan: boolean
+  tilt: boolean
+  zoom: boolean
+  /** The positions saved in the camera. */
+  positions: { id: number; name: string }[]
+  can_save: boolean
+  follows?: boolean
+}
+
+export type CameraStep = 'left' | 'right' | 'up' | 'down' | 'closer' | 'wider'
+
+/** One thing for a camera to do: send one of these with its device. */
+export interface CameraMoveInput {
+  device: string
+  step?: CameraStep
+  position?: number
+  /** The name to save where it points now as. */
+  save?: string
+  /** The position to remove. */
+  forget?: number
+  follow?: boolean
 }
 
 /** reolink-cli under a Reolink connection: Toskar's own copy, which it installs and updates, or one installed by hand (#1559). */

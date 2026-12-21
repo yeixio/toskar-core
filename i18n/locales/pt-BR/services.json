@@ -31,5 +31,28 @@
   "helperFix": "Corrigir",
   "helperUpdate": "Atualizar para {{version}}",
   "helperLicense": "Baixa o reolink-cli {{version}} da Reolink e o verifica. Ao instalá-lo, você aceita <a>a licença da Reolink</a>.",
-  "animalAlerts": "Receber um aviso quando ela vir um animal"
+  "animalAlerts": "Receber um aviso quando ela vir um animal",
+  "addCamera": "Adicionar outra câmera",
+  "addCameraHint": "Para uma câmera ou hub com endereço próprio. As outras câmeras de um hub conectado são encontradas sozinhas.",
+  "removeCamera": "Remover",
+  "confirmRemoveCamera": "Remover {{name}}? As automações que a usam deixam de funcionar.",
+  "confirmDisconnectCameras": "Desconectar? As câmeras adicionadas ao lado dela também são removidas.",
+  "turn": {
+    "title": "Girar {{name}}",
+    "left": "Girar para a esquerda",
+    "right": "Girar para a direita",
+    "up": "Inclinar para cima",
+    "down": "Inclinar para baixo",
+    "closer": "Aproximar",
+    "wider": "Afastar",
+    "positionsHint": "Salve para onde ela aponta agora, para voltar a esse ponto aqui ou fazer uma automação olhar dali.",
+    "forget": "Remover {{name}}",
+    "confirmForget": "Remover a posição {{name}} da câmera?",
+    "name": "Nome, como Portão",
+    "save": "Salvar posição",
+    "follow": "Seguir o que ela vê",
+    "followHint": "A câmera gira sozinha atrás de uma pessoa, um animal ou um veículo.",
+    "looking": "Obtendo a imagem",
+    "picture": "O que {{name}} vê agora"
+  }
 }

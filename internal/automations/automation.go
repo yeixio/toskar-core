@@ -2,6 +2,7 @@
 package automations
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -301,6 +302,9 @@ func validateIdentity(name, prompt, modelID string, tools []string, notification
 type Camera struct {
 	Connector string `json:"connector"`
 	Device    string `json:"device"`
+	// Position, when set, is where a Reolink camera that turns points before
+	// its picture is taken: one of the positions saved in it (#1476).
+	Position *int `json:"position,omitempty"`
 }
 
 // MaxCameras is how many cameras one run looks at.
@@ -314,8 +318,9 @@ const CameraHomeAssistant = "homeassistant"
 const CameraReolink = "reolink"
 
 // reolinkDeviceRe is a Reolink device: what the connection's own camera
-// has, or, with @ and a channel, a camera on the same hub (#1333).
-var reolinkDeviceRe = regexp.MustCompile(`^(camera|person|vehicle|animal|motion|doorbell)(@[0-9]{1,3})?$`)
+// has, or, with @ and a channel, a camera on the same hub (#1333), or, with
+// @ and an ID such as c1, one with an address of its own (#1476).
+var reolinkDeviceRe = regexp.MustCompile(`^(camera|person|vehicle|animal|motion|doorbell)(@(c[0-9]{1,3}(\.[0-9]{1,3})?|[0-9]{1,3}))?$`)
 
 // ReolinkDevice reports a Reolink device of kind, such as person or
 // person@1, and its channel's suffix.
@@ -339,6 +344,9 @@ func ValidateCameras(cams []Camera) error {
 
 // Validate checks a camera can be looked at.
 func (c Camera) Validate() error {
+	if c.Position != nil && (c.Connector != CameraReolink || *c.Position < 0 || *c.Position > 63) {
+		return errors.New("a camera's position is one saved in a Reolink camera, 0 to 63")
+	}
 	switch c.Connector {
 	case CameraHomeAssistant:
 		if !strings.HasPrefix(c.Device, "camera.") || len(c.Device) <= len("camera.") || strings.ContainsAny(c.Device, "/?# ") {

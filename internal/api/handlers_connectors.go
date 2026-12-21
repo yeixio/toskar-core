@@ -18,6 +18,10 @@ func (s *Server) connectorRoutes(api *mux.Router) {
 	api.HandleFunc("/connectors/{id}", s.connectorHandler(s.handleDisconnect)).Methods(http.MethodDelete)
 	api.HandleFunc("/connectors/{id}/check", s.connectorHandler(s.handleCheckConnector)).Methods(http.MethodPost)
 	api.HandleFunc("/connectors/{id}/helper", s.connectorHandler(s.handleInstallHelper)).Methods(http.MethodPost)
+	api.HandleFunc("/connectors/reolink/cameras", s.connectorHandler(s.handleAddCamera)).Methods(http.MethodPost)
+	api.HandleFunc("/connectors/reolink/cameras/{camera}", s.connectorHandler(s.handleAddCamera)).Methods(http.MethodPut)
+	api.HandleFunc("/connectors/reolink/cameras/{camera}", s.connectorHandler(s.handleRemoveCamera)).Methods(http.MethodDelete)
+	s.cameraMotionRoutes(api)
 	api.HandleFunc("/devices", s.connectorHandler(s.handleDevices)).Methods(http.MethodGet)
 }
 
@@ -81,6 +85,33 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st, err := s.connectors.Connect(r.Context(), mux.Vars(r)["id"], body.Values)
+	if err != nil {
+		writeConnectorErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+// handleAddCamera connects a Reolink camera with an address of its own
+// beside the connection's, or changes one (#1476): {"values": {...}}.
+func (s *Server) handleAddCamera(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Values map[string]string `json:"values"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&body); err != nil {
+		writeErr(w, http.StatusBadRequest, "INVALID_BODY", "Send {\"values\": {...}}.", nil)
+		return
+	}
+	st, err := s.connectors.AddCamera(r.Context(), mux.Vars(r)["camera"], body.Values)
+	if err != nil {
+		writeConnectorErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+func (s *Server) handleRemoveCamera(w http.ResponseWriter, r *http.Request) {
+	st, err := s.connectors.RemoveCamera(r.Context(), mux.Vars(r)["camera"])
 	if err != nil {
 		writeConnectorErr(w, err)
 		return

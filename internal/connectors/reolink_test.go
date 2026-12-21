@@ -306,15 +306,15 @@ func TestReolinkDeviceChannel(t *testing.T) {
 		{"camera@4", "camera", "4", ""},
 		{"camera@x", "camera", "0", "hub-ch0"},
 	} {
-		got, base := reolinkDevice(cred, tc.device)
-		if base != tc.base || got["channel"] != tc.channel || got["talk_camera"] != tc.camera {
+		got, base, err := reolinkDevice(cred, tc.device)
+		if err != nil || base != tc.base || got["channel"] != tc.channel || got["talk_camera"] != tc.camera {
 			t.Errorf("%s: %s %v", tc.device, base, got)
 		}
 	}
 	if cred["channel"] != "0" || cred["talk_camera"] != "hub-ch0" {
 		t.Fatalf("the connection itself changed: %v", cred)
 	}
-	got, _ := reolinkDevice(cred, "camera@4")
+	got, _, _ := reolinkDevice(cred, "camera@4")
 	target, err := targetOf(got)
 	if err != nil || !slices.Contains(target.args, "--channel=4") || slices.Contains(target.args, "--camera") {
 		t.Fatalf("talking through channel 4: %v %v", target.args, err)

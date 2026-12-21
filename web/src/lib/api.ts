@@ -38,6 +38,8 @@ import type {
   LogContent,
   LogEntry,
   Message,
+  CameraMotion,
+  CameraMoveInput,
   Connector,
   Device,
   CommunityRatings,
@@ -489,6 +491,13 @@ export async function artifactObjectUrl(id: string): Promise<string> {
       ? new ApiError(404, 'This file is no longer available.', 'FILE_NOT_FOUND')
       : await responseError(response)
   }
+  return URL.createObjectURL(await response.blob())
+}
+
+/** What a Reolink camera sees now, as a URL the page can show (#1476); revoke it when done. */
+export async function cameraPictureUrl(device: string): Promise<string> {
+  const response = await fetch(`${getApiBase()}/api/v1/cameras/picture?device=${encodeURIComponent(device)}`, { headers: authHeaders() })
+  if (!response.ok) throw await responseError(response)
   return URL.createObjectURL(await response.blob())
 }
 
@@ -1802,6 +1811,14 @@ export const api = {
 
   /** Installs, updates, or repairs what a service runs on this computer, such as reolink-cli (#1559). */
   installConnectorHelper: (id: string) => request<Connector>(`/api/v1/connectors/${id}/helper`, { method: 'POST' }),
+
+  /** Connects a Reolink camera with an address of its own beside the connection's, or changes one (#1476). */
+  saveReolinkCamera: (id: string | undefined, values: Record<string, string>) =>
+    request<Connector>(`/api/v1/connectors/reolink/cameras${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify({ values }) }),
+  removeReolinkCamera: (id: string) => request<Connector>(`/api/v1/connectors/reolink/cameras/${id}`, { method: 'DELETE' }),
+  /** The cameras that turn, and how (#1476). */
+  listCameraMotions: async () => (await request<{ cameras: CameraMotion[] }>('/api/v1/cameras/motion'))?.cameras ?? [],
+  moveCamera: (input: CameraMoveInput) => request<null>('/api/v1/cameras/move', { method: 'POST', body: JSON.stringify(input) }),
 
   disconnectService: (id: string) => request<null>(`/api/v1/connectors/${id}`, { method: 'DELETE' }),
 

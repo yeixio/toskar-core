@@ -31,5 +31,28 @@
   "helperFix": "修复",
   "helperUpdate": "更新到 {{version}}",
   "helperLicense": "从 Reolink 下载 reolink-cli {{version}} 并进行校验。安装即表示你同意<a>Reolink 的许可</a>。",
-  "animalAlerts": "看到动物时收到通知"
+  "animalAlerts": "看到动物时收到通知",
+  "addCamera": "添加另一台摄像头",
+  "addCameraHint": "适用于有自己地址的摄像头或中枢。已连接中枢上的其他摄像头会自动找到。",
+  "removeCamera": "移除",
+  "confirmRemoveCamera": "移除 {{name}}？使用它的自动化将不再工作。",
+  "confirmDisconnectCameras": "断开连接？一并添加的摄像头也会被移除。",
+  "turn": {
+    "title": "转动 {{name}}",
+    "left": "向左转",
+    "right": "向右转",
+    "up": "向上倾斜",
+    "down": "向下倾斜",
+    "closer": "放大",
+    "wider": "缩小",
+    "positionsHint": "保存它现在的朝向，以便在这里转回来，或让自动化从那里查看。",
+    "forget": "移除 {{name}}",
+    "confirmForget": "从摄像头中移除位置“{{name}}”？",
+    "name": "名称，例如大门",
+    "save": "保存位置",
+    "follow": "跟随看到的目标",
+    "followHint": "看到人、动物或车辆时，摄像头会自动转动跟随。",
+    "looking": "正在获取画面",
+    "picture": "{{name}} 现在看到的画面"
+  }
 }
