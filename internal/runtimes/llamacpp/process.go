@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -121,7 +122,30 @@ func (r *Runtime) StartModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 	return r.startModel(ctx, cfg)
 }
 
+// startModel starts a model on the CUDA build when it's here and the model
+// is one it runs faster (#1200), and on the main install otherwise, or when
+// CUDA can't load it.
 func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig) (pluginapi.RunningModel, error) {
+	path, tag := r.cudaFor(ctx, cfg)
+	if path == "" {
+		return r.startModelOn(ctx, cfg, "", "")
+	}
+	m, err := r.startModelOn(ctx, cfg, path, tag)
+	if err == nil || ctx.Err() != nil || !errors.Is(err, pluginapi.ErrLoadFailed) {
+		return m, err
+	}
+	slog.Warn("llama.cpp: the CUDA build didn't load this model; starting it on Vulkan", "model", cfg.ModelID, "release", tag, "err", err)
+	var old *tooOldError
+	tooOld := errors.As(err, &old)
+	if m, err = r.startModelOn(ctx, cfg, "", ""); err == nil {
+		r.noteCUDAFailed(tag, cfg.ModelPath, tooOld)
+	}
+	return m, err
+}
+
+// startModelOn starts a model on the CUDA llama-server at cuda, of release
+// tag, or on the main install when it's empty.
+func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConfig, cuda, tag string) (pluginapi.RunningModel, error) {
 	r.installMu.RLock()
 	defer r.installMu.RUnlock()
 	det, err := r.Detect(ctx)
@@ -133,6 +157,9 @@ func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 	}
 	if cfg.ModelPath == "" {
 		return pluginapi.RunningModel{}, fmt.Errorf("model path required")
+	}
+	if cuda != "" {
+		det.Path, det.Version = cuda, tag
 	}
 
 	// Requests for one model wait for each other's start, so two at once
@@ -197,6 +224,9 @@ func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 	// buffers only at trace verbosity, and readAcceleration needs them. An
 	// environment variable, unlike a flag, is ignored by older builds.
 	cmd.Env = append(os.Environ(), "LLAMA_ARG_LOG_VERBOSITY=4")
+	if cuda != "" {
+		cmd.Env = append(cmd.Env, cudaEnv(r.goos, cmd.Dir)...)
+	}
 	cmd.Stdout = logFile
 	cmd.Stderr = logFile
 	configureLlamaProcess(cmd)
@@ -241,7 +271,10 @@ func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 		return pluginapi.RunningModel{}, pluginapi.LoadFailed(err)
 	}
 
-	r.noteStarted(cfg.ModelPath, det.Version)
+	if cuda == "" {
+		// Rolling back is about the main install (#1574).
+		r.noteStarted(cfg.ModelPath, det.Version)
+	}
 	// llama-server logs where it put the model before it answers.
 	acc := readAcceleration(logPath)
 	r.sup.mu.Lock()

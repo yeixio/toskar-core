@@ -53,6 +53,17 @@ type Runtime struct {
 	// didn't load on a new release, so the one before came back (#1574).
 	RolledBack func(ctx context.Context, from, to string)
 	vulkanOK   bool
+
+	// nvidia reads this computer's NVIDIA cards, for the CUDA build (#1200).
+	nvidia func(ctx context.Context) nvidiaCards
+	// releaseTag finds one release by its tag.
+	releaseTag func(ctx context.Context, tag string) (ghRelease, error)
+	// CUDAAllowed, when set, says whether Toskar may download the CUDA
+	// build, about 700 MB, by itself. Unset, it never does.
+	CUDAAllowed func(ctx context.Context) bool
+	// CUDAInstalled, when set, is told of a CUDA build it downloaded.
+	CUDAInstalled func(ctx context.Context, tag string)
+	cuda          cudaState
 }
 
 // New creates a llama.cpp runtime adapter.
@@ -66,6 +77,8 @@ func New(runtimesDir, logsDir string) *Runtime {
 		releasePage: githubReleasePage,
 		hold:        fetchHold,
 		vulkan:      hostVulkanProbe().usable,
+		nvidia:      nvidiaSMI,
+		releaseTag:  githubReleaseTag,
 	}
 }
 
@@ -213,6 +226,9 @@ func (r *Runtime) Detect(ctx context.Context) (pluginapi.RuntimeDetection, error
 			Version:   readVersion(path),
 			Backends:  capabilities(runtime.GOOS, installedGPUBackends(filepath.Dir(path))).Backends,
 		}
+		if cuda, _, _ := r.cudaInstalled(); cuda != "" {
+			det.Backends = append(det.Backends, "cuda")
+		}
 		if r.UpgradeAvailable(ctx) {
 			det.Message = "This llama.cpp runs on the CPU only, but this computer has a GPU it can use. Install llama.cpp again from the Runtimes page to get the GPU build."
 		}
@@ -241,38 +257,6 @@ func (r *Runtime) install(ctx context.Context, idleOnly, keep bool) (bool, error
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return false, err
 	}
-	tmp, err := os.CreateTemp(destDir, "download-*")
-	if err != nil {
-		return false, err
-	}
-	tmpPath := tmp.Name()
-	defer os.Remove(tmpPath)
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
-	if err != nil {
-		return false, err
-	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return false, fmt.Errorf("download llama.cpp %s: %w", asset.Name, err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return false, fmt.Errorf("download llama.cpp %s: HTTP %d %s. %s", asset.Name, resp.StatusCode, http.StatusText(resp.StatusCode), r.byHand())
-	}
-	hasher := sha256.New()
-	if _, err := io.Copy(io.MultiWriter(tmp, hasher), resp.Body); err != nil {
-		_ = tmp.Close()
-		return false, err
-	}
-	if err := tmp.Close(); err != nil {
-		return false, err
-	}
-	// Check the archive against the checksum GitHub publishes for it (#1209).
-	if got := hex.EncodeToString(hasher.Sum(nil)); asset.SHA256 != "" && !strings.EqualFold(got, asset.SHA256) {
-		return false, fmt.Errorf("download llama.cpp %s: the file doesn't match its published checksum (got sha256 %s, want %s); nothing was changed", asset.Name, got, asset.SHA256)
-	}
-
 	// Unpack beside the install, then swap it in, so a reinstall replaces
 	// every file and a failed one leaves the old install as it was.
 	staging, err := os.MkdirTemp(destDir, ".staging-*")
@@ -280,18 +264,8 @@ func (r *Runtime) install(ctx context.Context, idleOnly, keep bool) (bool, error
 		return false, err
 	}
 	defer os.RemoveAll(staging)
-	lower := strings.ToLower(asset.Name)
-	switch {
-	case strings.HasSuffix(lower, ".zip"):
-		if err := extractZipAll(tmpPath, staging); err != nil {
-			return false, err
-		}
-	case strings.HasSuffix(lower, ".tar.gz"), strings.HasSuffix(lower, ".tgz"):
-		if err := extractTarGzAll(tmpPath, staging); err != nil {
-			return false, err
-		}
-	default:
-		return false, fmt.Errorf("unsupported release archive: %s (install llama-server manually to %s)", asset.Name, destDir)
+	if err := r.fetchArchive(ctx, asset, destDir, staging); err != nil {
+		return false, err
 	}
 	// Some archives nest binaries one level deep; promote llama-server (+ libs) to destDir.
 	found, err := findBinary(staging, filepath.Base(r.binaryPath()))
@@ -325,6 +299,57 @@ func (r *Runtime) install(ctx context.Context, idleOnly, keep bool) (bool, error
 		_ = os.WriteFile(filepath.Join(destDir, versionFile), []byte(asset.Tag+"\n"), 0o644)
 	}
 	return true, nil
+}
+
+// fetchArchive downloads a release archive into tmpDir, checks it against
+// its published checksum, and unpacks it into staging.
+func (r *Runtime) fetchArchive(ctx context.Context, asset assetInfo, tmpDir, staging string) error {
+	tmp, err := os.CreateTemp(tmpDir, "download-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
+	if err != nil {
+		return err
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("download llama.cpp %s: %w", asset.Name, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("download llama.cpp %s: HTTP %d %s. %s", asset.Name, resp.StatusCode, http.StatusText(resp.StatusCode), r.byHand())
+	}
+	hasher := sha256.New()
+	if _, err := io.Copy(io.MultiWriter(tmp, hasher), resp.Body); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	// Check the archive against the checksum GitHub publishes for it (#1209).
+	if got := hex.EncodeToString(hasher.Sum(nil)); asset.SHA256 != "" && !strings.EqualFold(got, asset.SHA256) {
+		return fmt.Errorf("download llama.cpp %s: the file doesn't match its published checksum (got sha256 %s, want %s); nothing was changed", asset.Name, got, asset.SHA256)
+	}
+
+	lower := strings.ToLower(asset.Name)
+	switch {
+	case strings.HasSuffix(lower, ".zip"):
+		if err := extractZipAll(tmpPath, staging); err != nil {
+			return err
+		}
+	case strings.HasSuffix(lower, ".tar.gz"), strings.HasSuffix(lower, ".tgz"):
+		if err := extractTarGzAll(tmpPath, staging); err != nil {
+			return err
+		}
+	default:
+		return fmt.Errorf("unsupported release archive: %s (install llama-server manually to %s)", asset.Name, r.installDir())
+	}
+	return nil
 }
 
 // removeBackendLibs deletes the ggml backend libraries in dir. llama-server
@@ -387,9 +412,18 @@ func githubReleases(ctx context.Context) ([]ghRelease, error) {
 }
 
 func listReleases(ctx context.Context, url string) ([]ghRelease, error) {
+	var rels []ghRelease
+	if err := getGitHub(ctx, url, &rels); err != nil {
+		return nil, err
+	}
+	return rels, nil
+}
+
+// getGitHub reads a GitHub API answer about llama.cpp's releases into out.
+func getGitHub(ctx context.Context, url string, out any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "toskar-daemon")
@@ -400,7 +434,7 @@ func listReleases(ctx context.Context, url string) ([]ghRelease, error) {
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("list llama.cpp releases on GitHub: %w", err)
+		return fmt.Errorf("list llama.cpp releases on GitHub: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
@@ -409,13 +443,9 @@ func listReleases(ctx context.Context, url string) ([]ghRelease, error) {
 			// GitHub limits how often an address may ask without signing in.
 			why = " (GitHub's rate limit; try again in an hour)"
 		}
-		return nil, fmt.Errorf("list llama.cpp releases on GitHub: HTTP %d %s%s", resp.StatusCode, http.StatusText(resp.StatusCode), why)
+		return fmt.Errorf("list llama.cpp releases on GitHub: HTTP %d %s%s", resp.StatusCode, http.StatusText(resp.StatusCode), why)
 	}
-	var rels []ghRelease
-	if err := json.NewDecoder(resp.Body).Decode(&rels); err != nil {
-		return nil, err
-	}
-	return rels, nil
+	return json.NewDecoder(resp.Body).Decode(out)
 }
 
 func extractZipAll(archivePath, destDir string) error {

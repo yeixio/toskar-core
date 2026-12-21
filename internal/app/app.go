@@ -540,6 +540,14 @@ func New(opts Options) (*App, error) {
 		a.recordDownload(ctx, "github.com", "llama.cpp "+to+", replacing "+from+", so newer models load")
 		a.Logger.Info("llama.cpp updated", "from", from, "to", to)
 	}
+	// The CUDA build, for models bigger than an NVIDIA card (#1200), is
+	// about 700 MB, so it follows llama.cpp's own updates switch.
+	llamaRT.CUDAAllowed = func(ctx context.Context) bool {
+		return !a.stubInference && a.dependencyUpdatesOn(ctx, "llamacpp")
+	}
+	llamaRT.CUDAInstalled = func(ctx context.Context, tag string) {
+		a.recordDownload(ctx, "github.com", "llama.cpp "+tag+"'s CUDA build, which runs models bigger than the graphics card faster")
+	}
 	// A model that started before didn't load on the new release, so the one
 	// before came back (#1574): Settings › About › Dependencies says so.
 	llamaRT.RolledBack = func(ctx context.Context, from, to string) {
