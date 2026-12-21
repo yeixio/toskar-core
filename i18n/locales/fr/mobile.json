@@ -94,7 +94,10 @@
     "address": "Adresse : {{address}}",
     "arch": "Architecture : {{arch}}",
     "switch": "Changer d'ordinateur",
-    "switchHint": "Connectez cet appareil à un autre ordinateur. Celui-ci reste associé, et vous pouvez y revenir avec un nouveau code."
+    "switchHint": "Connectez cet appareil à un autre ordinateur. Celui-ci reste associé, et vous pouvez y revenir avec un nouveau code.",
+    "wake": "Réveiller",
+    "waking": "Réveil en cours…",
+    "wakeFailed": "{{name}} ne s'est pas réveillé. Vérifiez qu'il est en veille et non débranché, sur le même réseau que cet ordinateur, et réglé pour se réveiller par le réseau."
   },
   "models": {
     "title": "Modèles",
@@ -642,7 +645,8 @@
     "reasoning": "Réflexion…",
     "writingAnswer": "Rédaction de la réponse…",
     "loadingNamed": "Chargement de {{model}}…",
-    "summarizing": "Résumé des messages précédents…"
+    "summarizing": "Résumé des messages précédents…",
+    "waking": "Réveil de {{computer}}…"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. À propos de ce nom",

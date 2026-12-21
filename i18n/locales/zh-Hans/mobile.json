@@ -94,7 +94,10 @@
     "address": "地址：{{address}}",
     "arch": "架构：{{arch}}",
     "switch": "切换电脑",
-    "switchHint": "将此设备连接到另一台电脑。这台电脑仍保持配对，你可以用新代码切换回来。"
+    "switchHint": "将此设备连接到另一台电脑。这台电脑仍保持配对，你可以用新代码切换回来。",
+    "wake": "立即唤醒",
+    "waking": "正在唤醒…",
+    "wakeFailed": "{{name}} 没有醒来。请确认它处于睡眠状态且未断电，与这台电脑在同一网络，并已设置为可通过网络唤醒。"
   },
   "models": {
     "title": "模型",
@@ -624,7 +627,8 @@
     "reasoning": "正在思考…",
     "writingAnswer": "正在撰写回答…",
     "loadingNamed": "正在加载 {{model}}…",
-    "summarizing": "正在总结之前的消息…"
+    "summarizing": "正在总结之前的消息…",
+    "waking": "正在唤醒 {{computer}}…"
   },
   "realms": {
     "about": "{{norse}}。{{rune}}。关于这个名字",

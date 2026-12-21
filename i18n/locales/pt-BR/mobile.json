@@ -94,7 +94,10 @@
     "address": "Endereço: {{address}}",
     "arch": "Arquitetura: {{arch}}",
     "switch": "Trocar de computador",
-    "switchHint": "Conecte este aparelho a outro computador. Este continua pareado, e você pode voltar a ele com um novo código."
+    "switchHint": "Conecte este aparelho a outro computador. Este continua pareado, e você pode voltar a ele com um novo código.",
+    "wake": "Ativar agora",
+    "waking": "Ativando…",
+    "wakeFailed": "{{name}} não ativou. Verifique se ele está em repouso e não fora da tomada, na mesma rede deste computador e configurado para ser ativado pela rede."
   },
   "models": {
     "title": "Modelos",
@@ -642,7 +645,8 @@
     "reasoning": "Raciocinando…",
     "writingAnswer": "Escrevendo a resposta…",
     "loadingNamed": "Carregando {{model}}…",
-    "summarizing": "Resumindo mensagens anteriores…"
+    "summarizing": "Resumindo mensagens anteriores…",
+    "waking": "Ativando {{computer}}…"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. Sobre este nome",
