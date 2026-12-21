@@ -164,3 +164,23 @@ func TestCloningMakesAVoiceThatReads(t *testing.T) {
 		w.Close()
 	}
 }
+
+// How fast a cloned voice is made is kept, so Settings can say when voice
+// mode will pause between its sentences (#1319): 17 s for 5.4 s of speech
+// on the rig before its card had room.
+func TestClonePace(t *testing.T) {
+	w := &Worker{Engine: &Engine{Python: &kittenEnv{have: map[string]bool{}}, Dir: t.TempDir()}}
+	w.clonePaced(17*time.Second, 2*24000*54/10, 24000, "cuda")
+	if st := w.CloneStatus(); st.Pace < 3.1 || st.Pace > 3.2 || st.Device != "gpu" {
+		t.Fatalf("after a slow sentence: %+v", st)
+	}
+	w.clonePaced(time.Second, 2*24000/2, 24000, "cuda") // half a second: left out
+	w.clonePaced(2*time.Second, 2*24000*5, 24000, "cuda")
+	if st := w.CloneStatus(); st.Pace < 2.0 || st.Pace > 2.1 {
+		t.Fatalf("averaged: %v", st.Pace)
+	}
+	w.clonePaced(2*time.Second, 2*24000*5, 24000, "cpu")
+	if st := w.CloneStatus(); st.Pace != 0.4 || st.Device != "cpu" {
+		t.Fatalf("on another device it starts again: %+v", st)
+	}
+}

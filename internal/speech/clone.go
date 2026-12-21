@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -123,6 +124,13 @@ type CloneStatus struct {
 	// SpeakError is why a cloned voice last couldn't read, when it then
 	// gave way to the language's own voice.
 	SpeakError string `json:"speak_error,omitempty"`
+	// Pace is how many seconds a cloned voice took to make each second of
+	// its speech, over the last sentences it read; above 1 it can't keep up
+	// with itself, and voice mode pauses between sentences (#1319). 0
+	// before any has read.
+	Pace float64 `json:"pace,omitempty"`
+	// Device is where they were made: gpu, cpu or mlx (Apple silicon).
+	Device string `json:"device,omitempty"`
 }
 
 // cloneSpoke keeps why a cloned voice couldn't read, or clears it.
@@ -202,6 +210,7 @@ func (w *Worker) CloneStatus() CloneStatus {
 	st := CloneStatus{State: KittenAbsent, Model: repo, URL: CloneURL, License: "Apache-2.0", Languages: cloneLanguages, Voices: w.Engine.clonedVoices()}
 	w.mu.Lock()
 	st.SpeakError = w.cloneErr
+	st.Pace, st.Device = math.Round(w.clonePace*100)/100, w.cloneDevice
 	w.mu.Unlock()
 	j := &w.clone
 	j.mu.Lock()
@@ -420,9 +429,41 @@ func (w *Worker) speakClone(ctx context.Context, text, voice string) ([]byte, in
 		}
 		req["reference"] = ref
 	}
+	started := time.Now()
 	a, err := w.ask(ctx, envClone, req)
 	if err != nil {
 		return nil, 0, err
 	}
-	return decodePCM(a)
+	pcm, rate, err := decodePCM(a)
+	if err == nil && voice != "" {
+		w.clonePaced(time.Since(started), len(pcm), rate, a.Device)
+	}
+	return pcm, rate, err
+}
+
+// clonePaced keeps how fast cloned sentences are made. Sentences under a
+// second are left out: loading and setup dominate them.
+func (w *Worker) clonePaced(took time.Duration, pcmBytes, rate int, device string) {
+	if rate <= 0 {
+		return
+	}
+	spoken := float64(pcmBytes/2) / float64(rate)
+	if spoken < 1 {
+		return
+	}
+	pace := took.Seconds() / spoken
+	switch device {
+	case "cuda", "hip":
+		device = "gpu"
+	case "":
+		device = map[bool]string{true: "mlx", false: "cpu"}[cloneUsesMLX()]
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.clonePace == 0 || w.cloneDevice != device {
+		w.clonePace = pace
+	} else {
+		w.clonePace = 0.6*w.clonePace + 0.4*pace
+	}
+	w.cloneDevice = device
 }

@@ -66,7 +66,11 @@ type Worker struct {
 	clone        kittenJob
 	// cloneErr is why a cloned voice last couldn't read, "" once one did.
 	cloneErr string
-	turn     turnJob
+	// clonePace is how long the last cloned sentences took to make per
+	// second of speech, averaged; cloneDevice is where they were made.
+	clonePace   float64
+	cloneDevice string
+	turn        turnJob
 }
 
 // The worker's environments: the speech environment, Kitten's own, and
@@ -103,6 +107,8 @@ type workerAnswer struct {
 	Finished float64 `json:"finished"`
 	Error    string  `json:"error"`
 	ID       string  `json:"id"`
+	// Device is where VoxCPM2 read: cuda (also AMD's ROCm), cpu, mps or mlx.
+	Device string `json:"device"`
 }
 
 // Transcribe returns what pcm, 16-bit mono at 16 kHz, says. quality is

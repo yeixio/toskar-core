@@ -2216,6 +2216,10 @@ export interface CloneStatus {
   voices: ClonedVoice[]
   /** Why a cloned voice last couldn't read, when the language's own voice read instead (contract 1.161). */
   speak_error?: string
+  /** Seconds taken to make each second of cloned speech, averaged. Above 1 voice mode pauses. */
+  pace?: number
+  /** Where cloned voices run: gpu, cpu, or mlx (Apple). */
+  device?: 'gpu' | 'cpu' | 'mlx'
 }
 
 /** The Voice settings (#1304, contract 1.112). Admins only. */

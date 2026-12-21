@@ -545,7 +545,11 @@
       "unreadable": "No se pudo leer esta grabación. Prueba con un archivo WAV, MP3 o M4A.",
       "delete": "Eliminar",
       "deleteConfirm": "Eliminar {{name}}",
-      "speakError": "Una voz creada aquí no pudo leer hace un momento, así que leyó la voz del idioma: {{error}}"
+      "speakError": "Una voz creada aquí no pudo leer hace un momento, así que leyó la voz del idioma: {{error}}",
+      "slow": "En este ordenador tus voces tardan {{times}} veces más en generarse que en decirse, así que el modo de voz hace pausas entre frases.",
+      "slowGpu": "La tarjeta gráfica está ocupada con el modelo de chat. Reinicia el modelo de chat para que deje espacio, elige un modelo principal más pequeño o desactiva Mantenerlo listo.",
+      "slowCpu": "Este ordenador las genera con el procesador. Una tarjeta gráfica con 6 GB libres, o un Mac con Apple silicon, va al ritmo.",
+      "slowMlx": "Otros modelos están usando la memoria de este Mac. Un modelo principal más pequeño, o desactivar Mantenerlo listo, deja espacio a tus voces."
     },
     "languages": "Voz para cada idioma",
     "automatic": "Automática",

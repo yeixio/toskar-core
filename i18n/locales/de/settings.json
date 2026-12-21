@@ -526,7 +526,11 @@
       "unreadable": "Diese Aufnahme konnte nicht gelesen werden. Versuche eine WAV-, MP3- oder M4A-Datei.",
       "delete": "Löschen",
       "deleteConfirm": "{{name}} löschen",
-      "speakError": "Eine hier erstellte Stimme konnte gerade nicht vorlesen, deshalb hat die Stimme der Sprache gelesen: {{error}}"
+      "speakError": "Eine hier erstellte Stimme konnte gerade nicht vorlesen, deshalb hat die Stimme der Sprache gelesen: {{error}}",
+      "slow": "Auf diesem Computer dauert es {{times}}-mal länger, deine Stimmen zu erzeugen, als sie zu sprechen. Darum macht der Sprachmodus Pausen zwischen den Sätzen.",
+      "slowGpu": "Die Grafikkarte ist mit dem Chatmodell belegt. Starte das Chatmodell neu, damit es Platz lässt, wähle ein kleineres Hauptmodell oder schalte „Bereit halten“ aus.",
+      "slowCpu": "Dieser Computer erzeugt sie mit dem Prozessor. Eine Grafikkarte mit 6 GB freiem Speicher oder ein Mac mit Apple Silicon kommt mit.",
+      "slowMlx": "Andere Modelle belegen den Speicher dieses Mac. Ein kleineres Hauptmodell oder „Bereit halten“ auszuschalten, gibt deinen Stimmen Platz."
     },
     "languages": "Stimme für jede Sprache",
     "automatic": "Automatisch",

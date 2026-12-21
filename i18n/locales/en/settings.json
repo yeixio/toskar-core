@@ -526,7 +526,11 @@
       "unreadable": "This recording couldn't be read. Try a WAV, MP3 or M4A file.",
       "delete": "Delete",
       "deleteConfirm": "Delete {{name}}",
-      "speakError": "A voice made here couldn't read just now, so the language's own voice read instead: {{error}}"
+      "speakError": "A voice made here couldn't read just now, so the language's own voice read instead: {{error}}",
+      "slow": "Your voices take {{times}} times longer to make than to say on this computer, so voice mode pauses between sentences.",
+      "slowGpu": "The graphics card is busy with the chat model. Restart the chat model so it leaves room, choose a smaller main model, or turn off Keep it ready.",
+      "slowCpu": "This computer makes them on its processor. A graphics card with 6 GB free, or a Mac with Apple silicon, keeps up.",
+      "slowMlx": "Other models are using this Mac's memory. A smaller main model, or turning off Keep it ready, gives your voices room."
     },
     "languages": "Voice for each language",
     "automatic": "Automatic",
