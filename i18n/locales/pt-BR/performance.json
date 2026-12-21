@@ -162,5 +162,34 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Várias pessoas ao mesmo tempo",
+    "description": "A velocidade das respostas com 1, 2, 4 e 8 solicitações ao mesmo tempo, para cada pessoa e no total.",
+    "length": "Prompt de {{tokens}} tokens",
+    "prompt": "Tamanho do prompt (tokens)",
+    "atOnce": "Ao mesmo tempo",
+    "together": "No total (tokens/s)",
+    "each": "Por pessoa (tokens/s)",
+    "reading": "Leitura dos prompts (tokens/s)",
+    "wait": "Espera pela primeira palavra",
+    "best": "O maior volume de trabalho é feito com {{n}} ao mesmo tempo: {{total}} tokens por segundo no total, {{each}} por pessoa ({{length}}).",
+    "chart": "Velocidade por pessoa e no total, {{model}}",
+    "chartHint": "O número em cada ponto é quantas solicitações rodaram ao mesmo tempo. Mais à direita é mais rápido para cada pessoa; mais acima é mais trabalho feito.",
+    "point": "{{length}}, {{n}} ao mesmo tempo: {{total}} tokens/s no total, {{each}} por pessoa",
+    "slots_one": "Aqui este modelo responde a {{count}} solicitação por vez. As outras esperam a vez delas.",
+    "slots_many": "Aqui este modelo responde a {{count}} de solicitações por vez. As outras esperam a vez delas.",
+    "slots_other": "Aqui este modelo responde a {{count}} solicitações por vez. As outras esperam a vez delas.",
+    "setup": "Com o que foi medido",
+    "setupHint": "Só dá para comparar resultados com o mesmo código: qualquer diferença no arquivo do modelo, no runtime, nos ajustes ou no hardware gera outro.",
+    "layers": "{{on}} de {{total}} camadas na placa de vídeo",
+    "window": "janela de {{tokens}} tokens × {{slots}}",
+    "noGuessing": "previsão antecipada desativada",
+    "reasons": {
+      "window": "Maior que a janela deste modelo",
+      "load": "O modelo não conseguiu iniciar com tanto espaço",
+      "failed": "Uma solicitação falhou",
+      "short": "As respostas foram curtas demais para medir"
+    }
   }
 }

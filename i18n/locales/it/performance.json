@@ -162,5 +162,34 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Più persone insieme",
+    "description": "Quanto sono veloci le risposte con 1, 2, 4 e 8 richieste contemporanee, per ogni persona e in totale.",
+    "length": "Prompt da {{tokens}} token",
+    "prompt": "Lunghezza del prompt (token)",
+    "atOnce": "Insieme",
+    "together": "In totale (token/s)",
+    "each": "Per persona (token/s)",
+    "reading": "Lettura dei prompt (token/s)",
+    "wait": "Attesa della prima parola",
+    "best": "Si completa più lavoro con {{n}} insieme: {{total}} token al secondo in totale, {{each}} per persona ({{length}}).",
+    "chart": "Velocità per persona e in totale, {{model}}",
+    "chartHint": "Il numero accanto a ogni punto indica quante richieste erano in corso insieme. Più a destra è più veloce per ogni persona; più in alto è più lavoro completato.",
+    "point": "{{length}}, {{n}} insieme: {{total}} token/s in totale, {{each}} per persona",
+    "slots_one": "Qui questo modello risponde a {{count}} richiesta alla volta. Le altre aspettano il loro turno.",
+    "slots_many": "Qui questo modello risponde a {{count}} di richieste alla volta. Le altre aspettano il loro turno.",
+    "slots_other": "Qui questo modello risponde a {{count}} richieste alla volta. Le altre aspettano il loro turno.",
+    "setup": "Con cosa è stato misurato",
+    "setupHint": "Si possono confrontare solo risultati con lo stesso codice: qualsiasi differenza nel file del modello, nel runtime, nelle impostazioni o nell’hardware ne dà un altro.",
+    "layers": "{{on}} livelli su {{total}} sulla scheda grafica",
+    "window": "finestra da {{tokens}} token × {{slots}}",
+    "noGuessing": "previsione anticipata disattivata",
+    "reasons": {
+      "window": "Più lungo della finestra di questo modello",
+      "load": "Il modello non è riuscito ad avviarsi con così tanto spazio",
+      "failed": "Una richiesta non è riuscita",
+      "short": "Le risposte erano troppo brevi per misurarle"
+    }
   }
 }

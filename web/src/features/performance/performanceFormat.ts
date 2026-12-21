@@ -106,9 +106,13 @@ export function estimateBenchmarkMinutes(
   modelCount: number,
   promptCount: number,
   runsPerPrompt: number,
+  /** Prompt lengths measured with several requests at once (#837). */
+  sweepLengths = 0,
 ): number {
-  if (modelCount < 1 || promptCount < 1) return 0
-  const steps = modelCount * promptCount * (1 + Math.max(1, runsPerPrompt))
+  if (modelCount < 1 || promptCount + sweepLengths < 1) return 0
+  const runs = Math.max(1, runsPerPrompt)
+  // A length is a warm-up, then each run with 1, 2, 4, and 8 at once.
+  const steps = modelCount * (promptCount * (1 + runs) + sweepLengths * (1 + 4 * runs))
   // ~10–14s per measured step including load/unload overhead
   return Math.max(1, Math.round((steps * 12) / 60))
 }

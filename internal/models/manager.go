@@ -404,6 +404,12 @@ func (m *Manager) Path(ctx context.Context, modelID string) (string, error) {
 	return path, nil
 }
 
+// InstalledFile is an installed model's recorded checksum, empty until it
+// has been worked out, and its size.
+func (m *Manager) InstalledFile(ctx context.Context, modelID string) (string, uint64, error) {
+	return m.storage.InstalledFile(ctx, modelID)
+}
+
 // ProjectorPath returns an installed vision model's projector, or "" when
 // the model has none here, so it reads text only.
 func (m *Manager) ProjectorPath(modelID string) string {

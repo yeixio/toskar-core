@@ -645,6 +645,21 @@ func New(opts Options) (*App, error) {
 			Slots: a.modelSlots(ctx, modelID),
 		})
 	}
+	bench.StartSized = func(ctx context.Context, modelID, modelPath string, window, slots int) (pluginapi.RunningModel, error) {
+		return rtMgr.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
+			ModelID: modelID, ModelPath: modelPath, Adapters: a.localAdapters(ctx, modelID),
+			Projector: modelMgr.ProjectorPath(modelID), NoSpeculation: a.speculationOff(ctx, modelID),
+			Draft: a.draftPath(ctx, modelID), Context: window, Slots: slots,
+		})
+	}
+	bench.MaxSlots = llamacpp.MaxSlots
+	bench.ModelWindow = func(_ context.Context, modelID string) int {
+		if entry, ok := modelMgr.Catalog().Get(modelID); ok {
+			return entry.Context
+		}
+		return 0
+	}
+	bench.Fingerprint = a.benchmarkFingerprint
 	bench.Admit = func(ctx context.Context, waiting func(string)) (func(), error) {
 		work, err := a.enterWork(ctx, share.Benchmark, "benchmark", waiting)
 		return work.Done, err

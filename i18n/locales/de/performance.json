@@ -154,5 +154,33 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Mehrere Personen gleichzeitig",
+    "description": "Wie schnell Antworten bei 1, 2, 4 und 8 gleichzeitigen Anfragen kommen, für jede Person und insgesamt.",
+    "length": "Prompt mit {{tokens}} Tokens",
+    "prompt": "Promptlänge (Tokens)",
+    "atOnce": "Gleichzeitig",
+    "together": "Insgesamt (Tokens/s)",
+    "each": "Pro Person (Tokens/s)",
+    "reading": "Prompts lesen (Tokens/s)",
+    "wait": "Wartezeit bis zum ersten Wort",
+    "best": "Am meisten wird mit {{n}} gleichzeitig geschafft: insgesamt {{total}} Tokens pro Sekunde, {{each}} pro Person ({{length}}).",
+    "chart": "Geschwindigkeit pro Person und insgesamt, {{model}}",
+    "chartHint": "Die Zahl an jedem Punkt ist die Anzahl gleichzeitiger Anfragen. Weiter rechts ist es für jede Person schneller; weiter oben wird mehr geschafft.",
+    "point": "{{length}}, {{n}} gleichzeitig: insgesamt {{total}} Tokens/s, {{each}} pro Person",
+    "slots_one": "Dieses Modell beantwortet hier {{count}} Anfrage gleichzeitig. Weitere warten, bis sie an der Reihe sind.",
+    "slots_other": "Dieses Modell beantwortet hier {{count}} Anfragen gleichzeitig. Weitere warten, bis sie an der Reihe sind.",
+    "setup": "Womit gemessen wurde",
+    "setupHint": "Nur Ergebnisse mit demselben Code sind vergleichbar: Jeder Unterschied bei Modelldatei, Laufzeit, Einstellungen oder Hardware ergibt einen anderen.",
+    "layers": "{{on}} von {{total}} Schichten auf der Grafikkarte",
+    "window": "Fenster mit {{tokens}} Tokens × {{slots}}",
+    "noGuessing": "Vorausraten aus",
+    "reasons": {
+      "window": "Länger als das Fenster dieses Modells",
+      "load": "Das Modell konnte mit so viel Platz nicht starten",
+      "failed": "Eine Anfrage ist fehlgeschlagen",
+      "short": "Die Antworten waren zu kurz zum Messen"
+    }
   }
 }

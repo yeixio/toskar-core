@@ -7,6 +7,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/pkg/contracts"
+	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
 // slotsApp is an app with one chat model installed, "small", on a computer
@@ -165,5 +166,28 @@ func TestRemoteSlots(t *testing.T) {
 	}
 	if got := a.swarmSlots("pc-3", "qwen"); got != 1 {
 		t.Errorf("unknown: %d", got)
+	}
+}
+
+// A benchmark says what it was measured with, so that results from
+// different setups aren't compared (#837).
+func TestBenchmarkFingerprint(t *testing.T) {
+	a := slotsApp(t, 64<<30)
+	ctx := context.Background()
+	st := a.Models.Storage()
+	if err := st.SetSHA256(ctx, "small", "abc123"); err != nil {
+		t.Fatal(err)
+	}
+	f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small", RuntimeID: "llamacpp", Context: 1024, Slots: 4,
+		Acceleration: &pluginapi.Acceleration{Backend: "cuda", Devices: []string{"RTX"}, LayersOffloaded: 20, LayersTotal: 49}})
+	if f.ModelSHA256 != "abc123" || f.ModelBytes != 4 || f.Quantization != "Q4_K_M" || f.Backend != "cuda" ||
+		f.LayersOffloaded != 20 || f.Window != 1024 || f.Slots != 4 || f.MemoryBytes != 64<<30 || f.ToskarVersion == "" || f.Speculation != "" {
+		t.Errorf("fingerprint %+v", f)
+	}
+	if err := a.setModelSpeculation(ctx, "small", SpeculationOff); err != nil {
+		t.Fatal(err)
+	}
+	if f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small"}); f.Speculation != "off" || f.Runtime != "llamacpp" {
+		t.Errorf("fingerprint %+v", f)
 	}
 }

@@ -154,5 +154,33 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Several people at once",
+    "description": "How fast answers come with 1, 2, 4, and 8 requests at the same time, for each person and all together.",
+    "length": "{{tokens}}-token prompt",
+    "prompt": "Prompt length (tokens)",
+    "atOnce": "At once",
+    "together": "All together (tokens/s)",
+    "each": "Each person (tokens/s)",
+    "reading": "Reading prompts (tokens/s)",
+    "wait": "Wait for first word",
+    "best": "The most work gets done with {{n}} at once: {{total}} tokens a second together, {{each}} for each person ({{length}}).",
+    "chart": "Speed for each person against all together, {{model}}",
+    "chartHint": "The number at each point is how many requests ran at once. Further right is faster for each person; higher is more work done.",
+    "point": "{{length}}, {{n}} at once: {{total}} tokens/s together, {{each}} each",
+    "slots_one": "This model answers {{count}} request at a time here. More than that wait their turn.",
+    "slots_other": "This model answers {{count}} requests at a time here. More than that wait their turn.",
+    "setup": "What this was measured with",
+    "setupHint": "Only results with the same code compare: any difference in the model file, runtime, settings, or hardware gives another one.",
+    "layers": "{{on}} of {{total}} layers on the graphics card",
+    "window": "{{tokens}}-token window × {{slots}}",
+    "noGuessing": "guessing ahead off",
+    "reasons": {
+      "window": "Longer than this model's window",
+      "load": "The model couldn't start with room for this",
+      "failed": "A request failed",
+      "short": "The answers were too short to measure"
+    }
   }
 }
