@@ -849,8 +849,8 @@ jobs:
           cache: ${{ runner.environment == 'github-hosted' }}
       - name: Build
         run: |
-          go build -o "$RUNNER_TEMP/toskard.exe" ./cmd/daemon
-          go build -o "$RUNNER_TEMP/specbench.exe" ./cmd/specbench
+          go build -buildvcs=false -o "$RUNNER_TEMP/toskard.exe" ./cmd/daemon
+          go build -buildvcs=false -o "$RUNNER_TEMP/specbench.exe" ./cmd/specbench
       # A fit check with fit_backend that was stopped before it could put
       # Toskar's llama.cpp back, in the data folder this job shares (#1066).
       - name: Put Toskar's llama.cpp back
@@ -943,8 +943,8 @@ jobs:
           cache: false
       - name: Build
         run: |
-          go build -o "$RUNNER_TEMP/toskard.exe" ./cmd/daemon
-          go build -o "$RUNNER_TEMP/specbench.exe" ./cmd/specbench
+          go build -buildvcs=false -o "$RUNNER_TEMP/toskard.exe" ./cmd/daemon
+          go build -buildvcs=false -o "$RUNNER_TEMP/specbench.exe" ./cmd/specbench
       # Toskar installs llama.cpp's Vulkan build. fit_backend runs the newest
       # release's Vulkan or CUDA build instead, set beside Toskar's own, to
       # see which is faster on this card (#1066). A run stopped before it
