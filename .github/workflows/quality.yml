@@ -8,7 +8,9 @@ name: Quality
 
 on:
   schedule:
-    - cron: "17 6 * * 1"
+    # Monday 9:17 UTC is a quarter past midnight in Juneau: the rig's card is
+    # shared with the Toskar people use, so the real models run at night.
+    - cron: "17 9 * * 1"
   # The real model takes about fifteen minutes, so it is not run on pull
   # requests: they get the stub run in CI, and a release is held to the
   # real model by the Release workflow. Start this by hand to check a
@@ -201,7 +203,20 @@ jobs:
     timeout-minutes: 10
     outputs:
       models: ${{ steps.pick.outputs.models }}
+      late: ${{ steps.window.outputs.late }}
     steps:
+      # GitHub can start a scheduled run hours late (2026-12-21: nine hours,
+      # into the morning, when a cloned voice in use on the rig slowed to a
+      # crawl). A run that starts outside 8:00-15:00 UTC (11 PM-6 AM in Juneau) is skipped;
+      # the next week's runs instead.
+      - name: Night window
+        id: window
+        run: |
+          hour=$(date -u +%H)
+          if [ "$hour" -ge 15 ] || [ "$hour" -lt 8 ]; then
+            echo "::notice::Started at ${hour}:00 UTC, outside the night window; skipping the real models until next week."
+            echo "late=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
       # Downloads go through the LAN cache when CI_LAN_CACHE is set and it
       # answers (ops/lan-cache); nothing changes otherwise.
@@ -227,7 +242,7 @@ jobs:
   real-models:
     needs: pick-models
     # Without a pick, the repository's own list still runs.
-    if: ${{ !cancelled() && vars.QUALITY_RUNNER == 'docker' && !inputs.speculation && !inputs.fit_check }}
+    if: ${{ !cancelled() && vars.QUALITY_RUNNER == 'docker' && !inputs.speculation && !inputs.fit_check && needs.pick-models.outputs.late != 'true' }}
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 480
     strategy:
