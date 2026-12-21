@@ -2,6 +2,7 @@ package llamacpp
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -42,8 +43,8 @@ type cudaState struct {
 	// refresh asks for a newer build: a model needed one.
 	refresh bool
 
-	cardsOnce sync.Once
-	cards     nvidiaCards
+	cardsMu sync.Mutex
+	cards   nvidiaCards
 }
 
 const (
@@ -75,6 +76,9 @@ func nvidiaSMI(ctx context.Context) nvidiaCards {
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "nvidia-smi", "--query-gpu=driver_version,compute_cap,memory.total", "--format=csv,noheader,nounits").Output()
 	if err != nil {
+		if !errors.Is(err, exec.ErrNotFound) {
+			slog.Warn("llama.cpp: nvidia-smi didn't answer, so models stay on the Vulkan build", "err", err)
+		}
 		return nvidiaCards{}
 	}
 	return parseNvidiaSMI(string(out))
@@ -173,12 +177,17 @@ func githubReleaseTag(ctx context.Context, tag string) (ghRelease, error) {
 	return rel, err
 }
 
+// nvidiaCards reads the cards once. A read that found none is tried again at
+// the next start: the driver may only have been busy, or still loading.
 func (r *Runtime) nvidiaCards(ctx context.Context) nvidiaCards {
-	r.cuda.cardsOnce.Do(func() {
-		if r.goarch == "amd64" && (r.goos == "linux" || r.goos == "windows") {
-			r.cuda.cards = r.nvidia(context.WithoutCancel(ctx))
-		}
-	})
+	if r.goarch != "amd64" || (r.goos != "linux" && r.goos != "windows") {
+		return nvidiaCards{}
+	}
+	r.cuda.cardsMu.Lock()
+	defer r.cuda.cardsMu.Unlock()
+	if r.cuda.cards.MemoryBytes == 0 {
+		r.cuda.cards = r.nvidia(context.WithoutCancel(ctx))
+	}
 	return r.cuda.cards
 }
 
@@ -257,6 +266,10 @@ func serverName() string {
 // the main install's. When the model wants one that isn't here, or the one
 // here is old, it's downloaded in the background for a later start.
 func (r *Runtime) cudaFor(ctx context.Context, cfg pluginapi.ModelStartConfig) (path, tag string) {
+	// An update swapping the main install takes its Vulkan library away for
+	// a moment, which would read as a build CUDA isn't for.
+	r.installMu.RLock()
+	defer r.installMu.RUnlock()
 	if !r.wantsCUDA(ctx, cfg) {
 		return "", ""
 	}
@@ -264,6 +277,7 @@ func (r *Runtime) cudaFor(ctx context.Context, cfg pluginapi.ModelStartConfig) (
 	r.cuda.mu.Lock()
 	failed, refresh := r.cuda.failed[tag+" "+cfg.ModelPath], r.cuda.refresh
 	r.cuda.mu.Unlock()
+	slog.Info("llama.cpp: this model is bigger than the NVIDIA card", "model", cfg.ModelID, "cuda", tag, "failed_on_it", failed)
 	if path == "" || refresh || time.Since(at) > cudaKeepFor {
 		r.fetchCUDA(ctx, tag)
 	}
@@ -293,7 +307,11 @@ func (r *Runtime) fetchCUDA(ctx context.Context, have string) {
 		return
 	}
 	want := readVersion(r.binaryPath())
-	if !newerBuild(want, have) || !r.CUDAAllowed(ctx) {
+	if !newerBuild(want, have) {
+		return
+	}
+	if !r.CUDAAllowed(ctx) {
+		slog.Info("llama.cpp: the CUDA build isn't downloaded, as llama.cpp's automatic updates are off")
 		return
 	}
 	r.cuda.mu.Lock()
@@ -302,6 +320,7 @@ func (r *Runtime) fetchCUDA(ctx context.Context, have string) {
 		return
 	}
 	r.cuda.busy, r.cuda.tried = true, time.Now()
+	slog.Info("llama.cpp: downloading the CUDA build in the background", "release", want)
 	ctx = context.WithoutCancel(ctx)
 	go func() {
 		ctx, cancel := context.WithTimeout(ctx, 3*time.Hour)

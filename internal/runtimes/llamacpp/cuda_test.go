@@ -211,3 +211,51 @@ func TestCUDAOnlyBesideVulkan(t *testing.T) {
 		t.Error("an embedding model stays on Vulkan")
 	}
 }
+
+// An update takes the Vulkan library away while it swaps the main install
+// in; a model started just then still gets its CUDA build.
+func TestCUDAWaitsForAnUpdate(t *testing.T) {
+	r := testRuntime(t, "linux", "amd64", true)
+	installFake(t, r)
+	r.nvidia = func(context.Context) nvidiaCards { return nvidiaCards{Driver: 580, Compute: 86, MemoryBytes: 1 << 30} }
+	big := pluginapi.ModelStartConfig{ModelPath: sized(t, filepath.Join(t.TempDir(), "big.gguf"), 4<<30)}
+	cuda := filepath.Join(r.cudaDir(), "b13056")
+	if err := os.MkdirAll(cuda, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sized(t, filepath.Join(cuda, serverName()), 1)
+
+	r.installMu.Lock()
+	got := make(chan string, 1)
+	go func() { _, tag := r.cudaFor(context.Background(), big); got <- tag }()
+	select {
+	case tag := <-got:
+		t.Fatalf("chose %q in the middle of the update", tag)
+	case <-time.After(50 * time.Millisecond):
+	}
+	installFake(t, r, "libggml-vulkan.so")
+	r.installMu.Unlock()
+	if tag := <-got; tag != "b13056" {
+		t.Fatalf("after the update: %q", tag)
+	}
+}
+
+// nvidia-smi can fail while the driver is busy, so no cards isn't kept.
+func TestNvidiaCardsReadAgain(t *testing.T) {
+	r := testRuntime(t, "linux", "amd64", true)
+	reads := 0
+	r.nvidia = func(context.Context) nvidiaCards {
+		if reads++; reads == 1 {
+			return nvidiaCards{}
+		}
+		return nvidiaCards{MemoryBytes: 16 << 30}
+	}
+	for i, want := range []uint64{0, 16 << 30, 16 << 30} {
+		if got := r.nvidiaCards(context.Background()).MemoryBytes; got != want {
+			t.Errorf("read %d: %d, want %d", i+1, got, want)
+		}
+	}
+	if reads != 2 {
+		t.Errorf("%d reads, want 2", reads)
+	}
+}
