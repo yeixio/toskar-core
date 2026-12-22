@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 )
@@ -30,6 +31,9 @@ type runningView struct {
 // bigger than the graphics card should run partly on it, the rest in system
 // memory, instead of failing to load. The model is stopped after.
 func fitCheck(base, id string, maxTokens int) (string, error) {
+	if err := stopOthers(base, id); err != nil {
+		return fitReport(id, 0, nil, 0, "", err), err
+	}
 	log.Printf("starting %s through Toskar", id)
 	started := time.Now()
 	var view runningView
@@ -83,6 +87,77 @@ func fitCheck(base, id string, maxTokens int) (string, error) {
 	}
 	return fitReport(id, load, acc, speed, text, err), err
 }
+
+// ownLoadsFor is how long the models the daemon loads by itself get to load.
+const ownLoadsFor = 5 * time.Minute
+
+// stopOthers has the computer to itself for id: as it starts, Toskar loads
+// its main chat model and the models kept always running, and two big models
+// loading at once take each other's memory and time.
+func stopOthers(base, id string) error {
+	own, err := ownLoads(base, id)
+	if err != nil {
+		return err
+	}
+	if len(own) > 0 {
+		log.Printf("waiting for what Toskar loads by itself: %v", own)
+	}
+	for deadline := time.Now().Add(ownLoadsFor); ; time.Sleep(pollEvery) {
+		var running []runningView
+		if err := toskarCall(base, http.MethodGet, "/api/v1/models/running", nil, &running); err != nil {
+			return err
+		}
+		missing := slices.ContainsFunc(own, func(m string) bool {
+			return !slices.ContainsFunc(running, func(r runningView) bool { return r.ModelID == m })
+		})
+		if missing && time.Now().Before(deadline) {
+			continue
+		}
+		for _, r := range running {
+			if r.ModelID == id {
+				continue
+			}
+			log.Printf("stopping %s", r.ModelID)
+			if err := toskarCall(base, http.MethodPost, "/api/v1/models/"+r.ModelID+"/stop", map[string]string{"instance_id": r.InstanceID}, nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}
+
+// ownLoads is the models other than id that the daemon loads by itself.
+func ownLoads(base, id string) ([]string, error) {
+	var settings struct {
+		Main *struct {
+			ModelID string `json:"model_id"`
+			Fits    bool   `json:"fits"`
+		} `json:"main_model"`
+	}
+	if err := toskarCall(base, http.MethodGet, "/api/v1/settings", nil, &settings); err != nil {
+		return nil, err
+	}
+	var models []struct {
+		ID            string `json:"id"`
+		AlwaysRunning bool   `json:"always_running"`
+	}
+	if err := toskarCall(base, http.MethodGet, "/api/v1/models", nil, &models); err != nil {
+		return nil, err
+	}
+	var own []string
+	if m := settings.Main; m != nil && m.Fits && m.ModelID != id {
+		own = append(own, m.ModelID)
+	}
+	for _, m := range models {
+		if m.AlwaysRunning && m.ID != id && !slices.Contains(own, m.ID) {
+			own = append(own, m.ID)
+		}
+	}
+	return own, nil
+}
+
+// pollEvery is how often stopOthers looks; tests look more often.
+var pollEvery = 2 * time.Second
 
 // fitReport is fitCheck's Markdown.
 func fitReport(id string, load time.Duration, acc *acceleration, speed float64, text string, err error) string {

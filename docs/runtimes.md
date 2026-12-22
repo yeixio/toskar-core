@@ -22,7 +22,19 @@ Install looks up recent GitHub releases of `ggml-org/llama.cpp` and downloads on
 | Windows amd64 | `bin-win-vulkan-x64` with a usable GPU, `bin-win-cpu-x64` otherwise |
 | anything else | the GOOS-GOARCH pair, which usually fails the lookup |
 
-The binary is stored under the data directory `runtimes/llamacpp/` unless a macOS build finds a `llama-server` placed beside the daemon. A usable GPU is a Vulkan loader that finds a graphics card (`vulkaninfo`, or the loader, a GPU driver, and a detected card). A CPU install on a computer where the Vulkan build would run is replaced at the next start with no model running. Capability reporting lists `cpu` and the GPU backends of the installed build (`metal` on macOS, `vulkan` when the Vulkan build is installed). CUDA and ROCm are names the hardware inventory can attach to a GPU it sees; they are not a separate installer path. Whether a running model is actually on the GPU is read from llama-server's log; see [GPU acceleration](gpu.md).
+The binary is stored under the data directory `runtimes/llamacpp/` unless a macOS build finds a `llama-server` placed beside the daemon. A usable GPU is a Vulkan loader that finds a graphics card (`vulkaninfo`, or the loader, a GPU driver, and a detected card). A CPU install on a computer where the Vulkan build would run is replaced at the next start with no model running. Capability reporting lists `cpu` and the GPU backends of the installed build (`metal` on macOS, `vulkan` when the Vulkan build is installed). ROCm is a name the hardware inventory can attach to a GPU it sees; it isn't a separate installer path. Whether a running model is actually on the GPU is read from llama-server's log; see [GPU acceleration](gpu.md).
+
+### The CUDA build, for models bigger than an NVIDIA card
+
+A model that fits an NVIDIA card runs about as fast on Vulkan as on CUDA. One split between the card and system memory doesn't: on a 16 GB laptop card, Qwen 3.6 35B-A3B read 1.7 times and wrote 1.5 times as fast on CUDA (#1200). So on 64-bit Intel and AMD computers running Linux or Windows, the first time a chat model starts whose files, plus 1 GB, are bigger than the NVIDIA cards' memory:
+
+1. It starts on the Vulkan build as before, and Toskar downloads llama.cpp's CUDA build and NVIDIA's libraries for it in the background: about 700 MB, into `runtimes/llamacpp-cuda/<release>/`. It needs 5 GB of free disk space.
+2. From its next start, that model, and any other that doesn't fit, runs on the CUDA build. Every other model stays on Vulkan.
+3. When the CUDA build can't load a model, it starts on Vulkan instead, and stays there until there's another CUDA release here or Toskar restarts.
+
+`nvidia-smi` says which CUDA build runs: CUDA 12 from driver 528, or CUDA 13 from driver 580 for cards CUDA 12's build doesn't cover, such as an RTX 50 card on Windows. With neither, everything stays on Vulkan. A CUDA build is replaced once it's 30 days old, or when a model needs a newer one, and the download is listed in What left this computer. Turning off automatic updates for llama.cpp in Settings › About › Dependencies stops the download; a CUDA build already here is still used. To remove it, delete the `llamacpp-cuda` folder.
+
+### Which release
 
 It takes the newest release with that build, unless a release is held back. Each night the [llama.cpp canary](../tests/canary/README.md) checks that the newest release computes what a known-good one does, on Metal, Vulkan and the CPU. When one doesn't, it names that release in [runtimes/llama-cpp.json](../runtimes/llama-cpp.json) on main, and installs take the newest release before it until a newer one passes (#833). Install reads that file first; when it can't, it installs the newest release, as before holds.
 
