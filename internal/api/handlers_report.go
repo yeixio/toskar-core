@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/yeixio/toskar-core/internal/auth"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/diagnostics"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -20,9 +21,10 @@ const reportLogLines = 40
 // handleReport gathers what a "Report this" sends with a problem (#588):
 // versions, the kind of computer, and for an Admin Core's last warnings
 // and errors. Everything is scrubbed (diagnostics.Scrub) first, and the
-// person sees all of it before it's sent.
+// person sees all of it before it's sent. With ?last_stop=true the log is
+// the one from before Toskar last stopped unexpectedly (#1661).
 func (s *Server) handleReport(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, s.buildReport(r))
+	writeJSON(w, http.StatusOK, s.buildReport(r, r.URL.Query().Get("last_stop") == "true"))
 }
 
 // reportHost is this computer's name, which scrubbing takes out.
@@ -39,7 +41,7 @@ func (s *Server) reportHost(ctx context.Context) (string, *contracts.HardwareInv
 	return host, nil
 }
 
-func (s *Server) buildReport(r *http.Request) diagnostics.Report {
+func (s *Server) buildReport(r *http.Request, lastStop bool) diagnostics.Report {
 	offer := version.CurrentOffer()
 	host, inv := s.reportHost(r.Context())
 	rep := diagnostics.Report{
@@ -56,7 +58,13 @@ func (s *Server) buildReport(r *http.Request) diagnostics.Report {
 			}
 		}
 	}
-	if s.deps.GetLog != nil && auth.PrincipalFrom(r.Context()).Person.Role.AtLeast(auth.RoleAdmin) {
+	admin := auth.PrincipalFrom(r.Context()).Person.Role.AtLeast(auth.RoleAdmin)
+	if lastStop && admin {
+		if stop := s.deps.Crashes.Last(); stop != nil {
+			rep.Log = stop.Lines()
+		}
+	}
+	if len(rep.Log) == 0 && admin && s.deps.GetLog != nil {
 		if c, err := s.deps.GetLog(r.Context(), "daemon.log", 256<<10); err == nil {
 			rep.Log = diagnostics.ReportLog(c.Content, host, reportLogLines)
 		}
@@ -106,6 +114,8 @@ func (s *Server) handleSendReport(w http.ResponseWriter, r *http.Request) {
 		Note    string `json:"note"`
 		Email   string `json:"email"`
 		Details bool   `json:"details"`
+		// LastStop reports the last unexpected stop, with its own log.
+		LastStop bool `json:"last_stop"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
 		writeErr(w, http.StatusBadRequest, "INVALID_JSON", "invalid JSON", nil)
@@ -148,7 +158,7 @@ func (s *Server) handleSendReport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.Details {
-		rep := s.buildReport(r)
+		rep := s.buildReport(r, body.LastStop)
 		p.Report = &rep
 	}
 	sent, err := s.deps.SendReport(r.Context(), p)
@@ -167,4 +177,24 @@ func (s *Server) handleSendReport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, sent)
+}
+
+// LastStop is the answer of GET /diagnostics/last-stop: stop is left out
+// when Toskar last stopped because it was asked to.
+type LastStop struct {
+	Stop *crashes.Stop `json:"stop,omitempty"`
+}
+
+// handleLastStop tells an Admin that Toskar stopped unexpectedly before
+// this start (#1661), so they can report it.
+func (s *Server) handleLastStop(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, LastStop{Stop: s.deps.Crashes.Last()})
+}
+
+func (s *Server) handleDismissLastStop(w http.ResponseWriter, _ *http.Request) {
+	if err := s.deps.Crashes.Dismiss(); err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

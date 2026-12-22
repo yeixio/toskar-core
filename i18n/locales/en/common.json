@@ -108,6 +108,10 @@
     "generalLabel": "What went wrong?",
     "generalPlaceholder": "For example: answers in French stop after a sentence"
   },
+  "stopNotice": {
+    "body": "Toskar stopped unexpectedly ({{when}}) and started again.",
+    "dismiss": "Dismiss"
+  },
   "loadError": {
     "title": "Toskar couldn't load this",
     "body": "It didn't answer, or answered with an error. Your data is still there. Try again, or see Diagnostics if it keeps happening.",

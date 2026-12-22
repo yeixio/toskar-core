@@ -35,7 +35,7 @@ What lives there:
 | `code-runs/` | Each code run's working folder, deleted when the run ends. |
 | `browser/` | Each chat's temporary browser profile, deleted when its browser closes. |
 | `image-jobs/`, `video-jobs/` | Each image's or clip's working files, deleted when it is made. |
-| `logs/` | `daemon.log` (JSON) and llama-server logs. |
+| `logs/` | `daemon.log` (JSON) and llama-server logs. Also `running.json` (there while Toskar runs), `crash.trace` (where a crash happened), and `last-stop.json` (the last unexpected stop, until dismissed). |
 | `secrets/` | This computer's identity (`node-<id>.key`, `.pub`), and credentials: `connector-<service>.json`, `mcp-<source>.json`, `knowledge-<source>`, `notify-<destination>`. Directory mode `0700`, files `0600`. |
 
 ## `config.json`

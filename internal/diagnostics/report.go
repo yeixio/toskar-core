@@ -5,6 +5,7 @@ import (
 	"net"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // Report is what a "Report this" sends with a problem (#588): enough to
@@ -111,18 +112,40 @@ var reportFields = []string{"error", "err", "code", "status", "model", "runtime"
 // ReportLog is the last n warnings and errors in a JSON-lines log, each as
 // one line of time, level, message, and the fields above, scrubbed.
 func ReportLog(content, hostname string, n int) []string {
-	var out []string
+	out, _ := logLines(content, hostname, n, func(level string) bool { return level == "WARN" || level == "ERROR" })
+	return out
+}
+
+// LastLines is the last n lines of a JSON-lines log at every level, as
+// ReportLog has them, and when the last was written: what Toskar was doing
+// when it stopped (#1661).
+func LastLines(content, hostname string, n int) ([]string, time.Time) {
+	return logLines(content, hostname, n, func(string) bool { return true })
+}
+
+func logLines(content, hostname string, n int, keep func(level string) bool) ([]string, time.Time) {
+	var recs []map[string]any
 	for _, line := range strings.Split(content, "\n") {
 		var rec map[string]any
 		if json.Unmarshal([]byte(line), &rec) != nil {
 			continue
 		}
-		level, _ := rec["level"].(string)
-		if level != "WARN" && level != "ERROR" {
-			continue
+		if level, _ := rec["level"].(string); keep(level) {
+			recs = append(recs, rec)
 		}
+	}
+	if len(recs) > n {
+		recs = recs[len(recs)-n:]
+	}
+	var out []string
+	var last time.Time
+	for _, rec := range recs {
 		t, _ := rec["time"].(string)
+		level, _ := rec["level"].(string)
 		msg, _ := rec["msg"].(string)
+		if at, err := time.Parse(time.RFC3339Nano, t); err == nil {
+			last = at
+		}
 		parts := []string{t, level, msg}
 		for _, k := range reportFields {
 			if v, ok := rec[k]; ok {
@@ -132,8 +155,5 @@ func ReportLog(content, hostname string, n int) []string {
 		}
 		out = append(out, Scrub(strings.Join(parts, " "), hostname))
 	}
-	if len(out) > n {
-		out = out[len(out)-n:]
-	}
-	return out
+	return out, last
 }

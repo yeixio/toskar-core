@@ -23,6 +23,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/cache"
 	"github.com/yeixio/toskar-core/internal/comfyui"
 	"github.com/yeixio/toskar-core/internal/connectors"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/diagnostics"
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/events"
@@ -180,6 +181,8 @@ var specTypes = map[string]any{
 	"CameraMotion":       connectors.CameraMotion{},
 	"CameraMoveInput":    CameraMoveInput{},
 	"DiagnosticsReport":  diagnostics.Report{},
+	"LastStop":           LastStop{},
+	"UnexpectedStop":     crashes.Stop{},
 	"RuntimeHistory":     diagnostics.RuntimeHistory{},
 	"LogFile":            logs.Entry{},
 	"LogContent":         logs.Content{},

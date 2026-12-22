@@ -159,6 +159,7 @@ import type {
   MoveStatus,
   RestoreStatus,
   ProLicense,
+  UnexpectedStop,
   APITLS,
   Principal,
   Person,
@@ -1994,9 +1995,22 @@ export const api = {
 
   getRuntimeHistory: () => request<RuntimeHistory>('/api/v1/diagnostics/runtime'),
   /** What a problem report sends, scrubbed (#588). */
-  getReport: () => request<DiagnosticsReport>('/api/v1/diagnostics/report'),
+  getReport: (lastStop = false) => request<DiagnosticsReport>(`/api/v1/diagnostics/report${lastStop ? '?last_stop=true' : ''}`),
+  /** The last time Toskar stopped unexpectedly, for an Admin, until dismissed (#1661). */
+  getLastStop: () => request<{ stop?: UnexpectedStop }>('/api/v1/diagnostics/last-stop'),
+  dismissLastStop: () => request<void>('/api/v1/diagnostics/last-stop', { method: 'DELETE' }),
   /** Sends a problem report to Toskar's report service through this computer (#588). */
-  sendReport: (body: { product: 'core'; app: string; where: string; code?: string; error: string; note?: string; email?: string; details: boolean }) =>
+  sendReport: (body: {
+    product: 'core'
+    app: string
+    where: string
+    code?: string
+    error: string
+    note?: string
+    email?: string
+    details: boolean
+    last_stop?: boolean
+  }) =>
     request<{ status: 'created' | 'added'; number: number }>('/api/v1/diagnostics/report', { method: 'POST', body: JSON.stringify(body) }),
   getFirstAnswers: (days = 7) => request<FirstAnswers>(`/api/v1/diagnostics/first-answers?days=${days}`),
   getPromptCache: (days = 7) => request<PromptCache>(`/api/v1/diagnostics/prompt-cache?days=${days}`),

@@ -111,6 +111,10 @@
     "generalLabel": "¿Qué salió mal?",
     "generalPlaceholder": "Por ejemplo: las respuestas en francés se cortan tras una frase"
   },
+  "stopNotice": {
+    "body": "Toskar se detuvo inesperadamente ({{when}}) y se ha vuelto a iniciar.",
+    "dismiss": "Descartar"
+  },
   "loadError": {
     "title": "Toskar no pudo cargar esto",
     "body": "No respondió, o respondió con un error. Tus datos siguen ahí. Vuelve a intentarlo, o revisa Diagnóstico si se repite.",

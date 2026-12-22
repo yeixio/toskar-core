@@ -105,6 +105,10 @@
     "generalLabel": "무엇이 잘못되었나요?",
     "generalPlaceholder": "예: 프랑스어 답변이 한 문장 뒤에 멈춰요"
   },
+  "stopNotice": {
+    "body": "Toskar가 예기치 않게 중지되었다가({{when}}) 다시 시작되었습니다.",
+    "dismiss": "닫기"
+  },
   "loadError": {
     "title": "Toskar가 이 내용을 불러오지 못했어요",
     "body": "응답이 없었거나 오류로 응답했어요. 데이터는 그대로 있어요. 다시 시도하거나, 계속 발생하면 진단을 확인하세요.",

@@ -28,6 +28,8 @@ func (s *Server) runRoutes(api *mux.Router) {
 	api.HandleFunc("/diagnostics/prompt-cache", s.handlePromptCache).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/diagnostics/report", s.handleReport).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/diagnostics/report", s.handleSendReport).Methods(http.MethodPost)
+	api.HandleFunc("/diagnostics/last-stop", s.handleLastStop).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/diagnostics/last-stop", s.handleDismissLastStop).Methods(http.MethodDelete)
 }
 
 // handleFirstAnswers summarizes how long answers took to start (#498), by

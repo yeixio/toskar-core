@@ -111,6 +111,10 @@
     "generalLabel": "O que deu errado?",
     "generalPlaceholder": "Por exemplo: as respostas em francês param depois de uma frase"
   },
+  "stopNotice": {
+    "body": "O Toskar parou inesperadamente ({{when}}) e foi iniciado novamente.",
+    "dismiss": "Dispensar"
+  },
   "loadError": {
     "title": "O Toskar não conseguiu carregar isto",
     "body": "Ele não respondeu, ou respondeu com um erro. Seus dados continuam lá. Tente de novo, ou veja o Diagnóstico se continuar acontecendo.",

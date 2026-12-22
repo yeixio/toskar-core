@@ -15,6 +15,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/app"
 	"github.com/yeixio/toskar-core/internal/config"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/instances"
 	"github.com/yeixio/toskar-core/internal/ocr"
 	"github.com/yeixio/toskar-core/internal/pyenv"
@@ -59,8 +60,15 @@ func main() {
 		defer logCloser.Close()
 	}
 
-	application, err := app.New(app.Options{DataDir: *dataDir, Logger: logger, Instances: instances.Default()})
+	// Notice a crash of the run before, and leave a trace of one here (#1661).
+	watch, err := crashes.Start(filepath.Join(*dataDir, "logs"), version.CurrentOffer().Version)
 	if err != nil {
+		logger.Warn("can't watch for crashes", "error", err)
+	}
+
+	application, err := app.New(app.Options{DataDir: *dataDir, Logger: logger, Instances: instances.Default(), Crashes: watch})
+	if err != nil {
+		watch.End() // the log says why
 		logger.Error("failed to initialize", "error", err)
 		os.Exit(1)
 	}
@@ -68,7 +76,9 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := application.Start(ctx); err != nil {
+	err = application.Start(ctx)
+	watch.End()
+	if err != nil {
 		if errors.Is(err, app.ErrRestart) {
 			// Such as to finish restoring a backup (#1581).
 			logger.Info("starting again")

@@ -3593,6 +3593,18 @@ export interface DiagnosticsReport {
   log?: string[]
 }
 
+/** The last time Toskar stopped without being asked to (#1661). */
+export interface UnexpectedStop {
+  at: string
+  /** crashed is an error in Toskar itself; killed is a stop from outside. */
+  kind: 'crashed' | 'killed'
+  version?: string
+  /** A crash's first line. */
+  reason?: string
+  log?: string[]
+  trace?: string[]
+}
+
 /** How long answers took to start, by app, cold or warm (#498). */
 export interface FirstAnswers {
   since: string

@@ -105,6 +105,10 @@
     "generalLabel": "發生了什麼問題？",
     "generalPlaceholder": "例如：法文回答講完一句就停了"
   },
+  "stopNotice": {
+    "body": "Toskar 意外停止（{{when}}），現已重新啟動。",
+    "dismiss": "忽略"
+  },
   "loadError": {
     "title": "Toskar 無法載入此內容",
     "body": "它沒有回應，或回傳了錯誤。你的資料仍然在。請重試；如果反覆發生，請查看診斷。",

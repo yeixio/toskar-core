@@ -29,6 +29,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/connectors"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/diagnostics"
 	"github.com/yeixio/toskar-core/internal/events"
 	"github.com/yeixio/toskar-core/internal/features"
@@ -339,8 +340,10 @@ type Dependencies struct {
 	GetLog   func(ctx context.Context, name string, tailBytes int64) (logs.Content, error)
 	// SendReport sends a problem report on to Toskar's report service (#588).
 	SendReport SendReportFunc
-	Version    func() contracts.VersionResponse
-	WebRoot    fs.FS
+	// Crashes has the last unexpected stop (#1661); nil has none.
+	Crashes *crashes.Watch
+	Version func() contracts.VersionResponse
+	WebRoot fs.FS
 }
 
 // Server is the control-plane HTTP server.
