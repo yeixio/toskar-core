@@ -85,7 +85,10 @@
     "cancel": "取消",
     "usedBy": "在 {{profiles}} 的聊天中使用",
     "unused": "还没有配置文件使用它，所以聊天不会查阅它。",
-    "useWith": "在 {{profile}} 中使用"
+    "useWith": "在 {{profile}} 中使用",
+    "access": "谁可以使用",
+    "accessHint": "其他人看不到这个来源，他们的聊天也不会在其中查找。",
+    "accessLimited": "谁可以使用 ✓"
   },
   "add": {
     "title": "连接知识库",

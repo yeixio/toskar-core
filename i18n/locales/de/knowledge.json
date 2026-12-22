@@ -89,7 +89,10 @@
     "cancel": "Abbrechen",
     "usedBy": "Genutzt in Chats mit {{profiles}}",
     "unused": "Noch kein Profil nutzt diese Quelle, daher schaut der Chat dort nicht nach.",
-    "useWith": "Mit {{profile}} nutzen"
+    "useWith": "Mit {{profile}} nutzen",
+    "access": "Wer sie nutzen darf",
+    "accessHint": "Alle anderen sehen diese Quelle nicht, und ihre Chats suchen nicht darin.",
+    "accessLimited": "Wer sie nutzen darf ✓"
   },
   "add": {
     "title": "Wissen verbinden",

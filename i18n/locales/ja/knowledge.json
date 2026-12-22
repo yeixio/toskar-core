@@ -85,7 +85,10 @@
     "cancel": "キャンセル",
     "usedBy": "{{profiles}} のチャットで使用中",
     "unused": "まだどのプロファイルも使っていないため、チャットはここを参照しません。",
-    "useWith": "{{profile}} で使う"
+    "useWith": "{{profile}} で使う",
+    "access": "使える人",
+    "accessHint": "ほかの人にはこのソースが表示されず、その人のチャットでも検索されません。",
+    "accessLimited": "使える人 ✓"
   },
   "add": {
     "title": "ナレッジを接続",

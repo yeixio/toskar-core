@@ -93,7 +93,10 @@
     "cancel": "Annuler",
     "usedBy": "Utilisée dans les discussions avec {{profiles}}",
     "unused": "Aucun profil ne l'utilise encore, la discussion ne la consulte donc pas.",
-    "useWith": "Utiliser avec {{profile}}"
+    "useWith": "Utiliser avec {{profile}}",
+    "access": "Qui peut l'utiliser",
+    "accessHint": "Les autres ne voient pas cette source, et leurs chats n'y cherchent pas.",
+    "accessLimited": "Qui peut l'utiliser ✓"
   },
   "add": {
     "title": "Connecter des connaissances",

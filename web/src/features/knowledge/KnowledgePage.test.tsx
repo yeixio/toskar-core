@@ -18,6 +18,9 @@ vi.mock('@/lib/api', async () => {
       getModels: vi.fn(),
       updateProfile: vi.fn(),
       createKnowledge: vi.fn(),
+      getToolAccess: vi.fn(),
+      setToolAccess: vi.fn(),
+      listPeople: vi.fn(),
       dataMeanings: vi.fn(),
       putDataMeaning: vi.fn(),
       deleteDataMeaning: vi.fn(),
@@ -140,5 +143,18 @@ describe('KnowledgePage QA regressions', () => {
     expect(api.dataMeaningVersions).toHaveBeenCalledWith('ks-orders', 'active')
     fireEvent.click(await screen.findByRole('button', { name: 'Forget what active means' }))
     await waitFor(() => expect(api.deleteDataMeaning).toHaveBeenCalledWith('ks-orders', 'm1'))
+  })
+
+  it('limits a source to Admins (#1364)', async () => {
+    vi.mocked(api.listKnowledge).mockResolvedValue([source('ks-pay', 'Payroll')])
+    vi.mocked(api.getToolAccess).mockResolvedValue({})
+    vi.mocked(api.listPeople).mockResolvedValue([])
+    vi.mocked(api.setToolAccess).mockResolvedValue({ sources: { 'knowledge:ks-pay': { who: 'admins' } } })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Who can use it' }))
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Who can use Payroll' }), { target: { value: 'admins' } })
+    await waitFor(() => expect(api.setToolAccess).toHaveBeenCalledWith('knowledge:ks-pay', { who: 'admins' }))
+    expect(screen.getByText(/can't see this source/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Who can use it ✓' })).toBeInTheDocument()
   })
 })

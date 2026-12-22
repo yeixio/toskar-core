@@ -93,7 +93,10 @@
     "cancel": "Cancelar",
     "usedBy": "Usado em conversas com {{profiles}}",
     "unused": "Nenhum perfil usa isto ainda, então o chat não consulta esta fonte.",
-    "useWith": "Usar com {{profile}}"
+    "useWith": "Usar com {{profile}}",
+    "access": "Quem pode usar",
+    "accessHint": "As outras pessoas não veem esta fonte, e os chats delas não buscam nela.",
+    "accessLimited": "Quem pode usar ✓"
   },
   "add": {
     "title": "Conectar conhecimento",

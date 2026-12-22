@@ -16,8 +16,12 @@ import (
 )
 
 // settingToolAccess is who gets each connected source's tools (#1593): an
-// MCP server's or a web API's, by tool source.
+// MCP server's or a web API's, by tool source; and who may use a knowledge
+// source (#1364), by knowledge:<id>.
 const settingToolAccess = "tool_access"
+
+// sourceKnowledgePrefix names a knowledge source among the access rules.
+const sourceKnowledgePrefix = "knowledge:"
 
 // Who may use a source's tools.
 const (
@@ -46,7 +50,7 @@ func (a *App) ToolAccess(ctx context.Context) (api.ToolAccessList, error) {
 func (a *App) SetToolAccess(ctx context.Context, source string, in api.ToolAccess) (api.ToolAccessList, error) {
 	source = strings.TrimSpace(source)
 	if !strings.Contains(source, ":") || strings.HasPrefix(source, tools.SourceClientPrefix) {
-		return api.ToolAccessList{}, fmt.Errorf("%q isn't a connected tool source, such as webapi:<id> or mcp:<id>", source)
+		return api.ToolAccessList{}, fmt.Errorf("%q isn't a connected tool source, such as webapi:<id>, mcp:<id> or knowledge:<id>", source)
 	}
 	switch in.Who {
 	case "", accessEveryone, accessAdmins, accessChosen:
@@ -94,6 +98,27 @@ func mayUseSource(rule api.ToolAccess, p auth.Principal, profileID string) bool 
 		return false
 	}
 	return (p.Person.ID != "" && slices.Contains(rule.People, p.Person.ID)) || slices.Contains(rule.Profiles, profileID)
+}
+
+// mayUseKnowledge is which knowledge sources whoever asks may use (#1364), in
+// the profile they chat with. Work of Toskar's own, such as indexing, has no
+// one asking and is the Owner's.
+func (a *App) mayUseKnowledge(ctx context.Context) func(string) bool {
+	p := auth.PrincipalFrom(ctx)
+	if a.Settings == nil || p.Person.Role.AtLeast(auth.RoleAdmin) {
+		return nil
+	}
+	raw, err := a.Settings.GetString(ctx, settingToolAccess, "")
+	rules := map[string]api.ToolAccess{}
+	if err == nil && raw != "" {
+		err = json.Unmarshal([]byte(raw), &rules)
+	}
+	if err != nil {
+		// Which sources are limited isn't known, so none are used.
+		return func(string) bool { return false }
+	}
+	profileID := chatProfileFrom(ctx)
+	return func(id string) bool { return mayUseSource(rules[sourceKnowledgePrefix+id], p, profileID) }
 }
 
 // withToolAccess leaves out the connected tools the person asking doesn't

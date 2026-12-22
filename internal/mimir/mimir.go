@@ -125,6 +125,11 @@ type Store struct {
 	// fetched from another computer, for What left this computer (#1415).
 	Reached func(ctx context.Context, destination, detail string)
 
+	// MayUse, when set, returns which sources whoever asks may use (#1364).
+	// One they may not reads as not found, isn't listed, and isn't searched.
+	// Nil is every source.
+	MayUse func(ctx context.Context) func(sourceID string) bool
+
 	// refreshMu serializes rebuilds so two chats do not index one folder twice.
 	refreshMu sync.Mutex
 
@@ -396,12 +401,28 @@ func (s *Store) Get(ctx context.Context, id string) (Source, error) {
 	if errors.Is(err, sql.ErrNoRows) {
 		return Source{}, ErrNotFound
 	}
+	if err == nil && !s.mayUse(ctx)(src.ID) {
+		return Source{}, ErrNotFound
+	}
 	return src, err
 }
 
-// List returns every source, newest first. A project's files are the
+// mayUse is MayUse, or every source without one.
+func (s *Store) mayUse(ctx context.Context) func(string) bool {
+	if s.MayUse != nil {
+		if may := s.MayUse(ctx); may != nil {
+			return may
+		}
+	}
+	return func(string) bool { return true }
+}
+
+// List returns every source whoever asks may use, newest first. A project's files are the
 // project's, so they aren't listed (#1136).
 func (s *Store) List(ctx context.Context) ([]Source, error) {
+	// Asked before the query: it reads the same database, which has one
+	// connection.
+	may := s.mayUse(ctx)
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT `+sourceColumns+`
 		FROM knowledge_sources WHERE project_id = '' ORDER BY created_at DESC`)
@@ -415,7 +436,9 @@ func (s *Store) List(ctx context.Context) ([]Source, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, src)
+		if may(src.ID) {
+			out = append(out, src)
+		}
 	}
 	return out, rows.Err()
 }

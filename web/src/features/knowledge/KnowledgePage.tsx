@@ -10,6 +10,8 @@ import { crossLanguageNote, meaningNote, sourceLanguages } from './semantic'
 import { queryable, refreshNote, sourceBadge, sourceWhere } from './remote'
 import { RemoteSourceForm } from './RemoteSourceForm'
 import { DataMeanings } from './DataMeanings'
+import { ToolAccessPicker } from '@/features/tools/ToolAccessPicker'
+import { toolAccessQuery } from '@/features/tools/toolAccess'
 import { formatDateTime } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -193,6 +195,9 @@ function SourceRow({
   const crossNote = crossLanguageNote(source, i18n.language, models.data ?? [])
   const [draft, setDraft] = useState<string | null>(null)
   const [showWords, setShowWords] = useState(false)
+  const [showAccess, setShowAccess] = useState(false)
+  // Marked when the source isn't everyone's; only an Admin may ask.
+  const limited = useQuery(toolAccessQuery).data?.[`knowledge:${source.id}`] != null
   const open = useMutation({
     mutationFn: () => api.knowledgeContent(source.id),
     onSuccess: (res) => setDraft(res?.text ?? ''),
@@ -213,7 +218,7 @@ function SourceRow({
   return (
     <li className={['card !p-4', usedBy.length === 0 && chatProfile ? 'ring-1 ring-warning/40' : ''].join(' ')}>
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-[12rem] flex-1">
+        <div className="min-w-[16rem] flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold text-ink">{source.name}</h2>
             <span className="badge-mimir">{sourceBadge(source)}</span>
@@ -258,6 +263,9 @@ function SourceRow({
               {t('words.button')}
             </button>
           )}
+          <button type="button" className="btn-secondary btn-sm" aria-expanded={showAccess} onClick={() => setShowAccess((v) => !v)}>
+            {limited ? t('row.accessLimited') : t('row.access')}
+          </button>
           <button type="button" className="btn-secondary btn-sm" disabled={reindex.isPending} onClick={() => reindex.mutate()}>
             {reindex.isPending ? t('row.indexing') : t('row.reindex')}
           </button>
@@ -295,6 +303,11 @@ function SourceRow({
               {t('row.cancel')}
             </button>
           </div>
+        </div>
+      )}
+      {showAccess && (
+        <div className="mt-3">
+          <ToolAccessPicker source={`knowledge:${source.id}`} name={source.name} hint={t('row.accessHint')} />
         </div>
       )}
       {showWords && queryable(source) && <DataMeanings source={source} />}

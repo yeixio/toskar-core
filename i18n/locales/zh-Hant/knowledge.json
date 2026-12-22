@@ -85,7 +85,10 @@
     "cancel": "取消",
     "usedBy": "在 {{profiles}} 的聊天中使用",
     "unused": "還沒有設定檔使用它，所以聊天不會查閱它。",
-    "useWith": "在 {{profile}} 中使用"
+    "useWith": "在 {{profile}} 中使用",
+    "access": "誰可以使用",
+    "accessHint": "其他人看不到這個來源，他們的聊天也不會在其中查找。",
+    "accessLimited": "誰可以使用 ✓"
   },
   "add": {
     "title": "連接知識",

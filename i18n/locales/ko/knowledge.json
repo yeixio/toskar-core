@@ -85,7 +85,10 @@
     "cancel": "취소",
     "usedBy": "{{profiles}} 채팅에서 사용 중",
     "unused": "아직 이 소스를 쓰는 프로필이 없어서 채팅이 여기를 찾아보지 않아요.",
-    "useWith": "{{profile}}에서 사용"
+    "useWith": "{{profile}}에서 사용",
+    "access": "사용할 수 있는 사람",
+    "accessHint": "다른 사람은 이 소스를 볼 수 없고, 그 사람의 채팅에서도 검색하지 않아요.",
+    "accessLimited": "사용할 수 있는 사람 ✓"
   },
   "add": {
     "title": "지식 연결",

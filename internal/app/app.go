@@ -1208,6 +1208,7 @@ func New(opts Options) (*App, error) {
 	a.Mimir.Reached = func(ctx context.Context, to, detail string) {
 		a.Egress.Add(context.WithoutCancel(ctx), egress.Connector, to, detail)
 	}
+	a.Mimir.MayUse = a.mayUseKnowledge
 	a.Mimir.SetSecrets(secrets)
 	// The file store comes first: the tools below read and attach chat files.
 	a.Artifacts = artifacts.NewStore(db.SQL, filepath.Join(cfg.DataDir, "artifacts"))
