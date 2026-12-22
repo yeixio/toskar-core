@@ -81,7 +81,7 @@
   "report": {
     "open": "Informar",
     "title": "Informar de este problema",
-    "body": "Esto llega al equipo de Toskar, donde se convierte en una incidencia que pueden corregir. Los nombres, direcciones y claves se quitan antes, y ves todo antes de enviarlo.",
+    "body": "Esto llega al equipo de Toskar, para que pueda corregirlo. Los nombres, direcciones y claves se quitan antes, y ves todo antes de enviarlo.",
     "noteLabel": "¿Qué estabas haciendo? (opcional)",
     "notePlaceholder": "Por ejemplo: pregunté por el tiempo de mañana",
     "whatSends": "Lo que se envía",
@@ -94,7 +94,7 @@
     "sent": "Enviado. Gracias: el equipo de Toskar lo revisará.",
     "sentAdded": "Enviado. A otras personas les pasó lo mismo, y el tuyo se suma al suyo.",
     "done": "Listo",
-    "off": "Un administrador desactivó el envío de informes a Toskar. Copia el informe y dáselo a quien administra Toskar aquí.",
+    "off": "El envío de informes a Toskar está desactivado aquí. Copia el informe y dáselo a quien administra Toskar aquí.",
     "emailLabel": "Correo electrónico, para responderte (opcional)",
     "emailHint": "Solo lo ve el equipo de Toskar; nunca aparece en el informe.",
     "details": "Incluir detalles",

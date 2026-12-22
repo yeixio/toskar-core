@@ -78,7 +78,7 @@
   "report": {
     "open": "Melden",
     "title": "Dieses Problem melden",
-    "body": "Das geht an das Toskar-Team und wird dort zu einem Issue, das es beheben kann. Namen, Adressen und Schlüssel werden vorher entfernt, und du siehst alles, bevor es gesendet wird.",
+    "body": "Das geht an das Toskar-Team, damit es das Problem beheben kann. Namen, Adressen und Schlüssel werden vorher entfernt, und du siehst alles, bevor es gesendet wird.",
     "noteLabel": "Was hast du gerade gemacht? (optional)",
     "notePlaceholder": "Zum Beispiel: Ich habe nach dem Wetter für morgen gefragt",
     "whatSends": "Was gesendet wird",
@@ -91,7 +91,7 @@
     "sent": "Gesendet. Danke: Das Toskar-Team schaut es sich an.",
     "sentAdded": "Gesendet. Andere hatten das auch, deins wurde ihrem hinzugefügt.",
     "done": "Fertig",
-    "off": "Ein Admin hat das Senden von Berichten an Toskar ausgeschaltet. Kopiere den Bericht und gib ihn der Person, die Toskar hier betreut.",
+    "off": "Das Senden von Berichten an Toskar ist hier ausgeschaltet. Kopiere den Bericht und gib ihn der Person, die Toskar hier betreut.",
     "emailLabel": "E-Mail für eine Antwort (optional)",
     "emailHint": "Nur das Toskar-Team sieht sie; sie steht nie im Bericht.",
     "details": "Details mitsenden",

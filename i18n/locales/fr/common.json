@@ -81,7 +81,7 @@
   "report": {
     "open": "Signaler",
     "title": "Signaler ce problème",
-    "body": "Ceci va à l'équipe Toskar, où il devient un ticket qu'elle peut corriger. Les noms, adresses et clés sont retirés avant, et vous voyez tout avant l'envoi.",
+    "body": "Ceci va à l'équipe Toskar, pour qu'elle puisse corriger le problème. Les noms, adresses et clés sont retirés avant, et vous voyez tout avant l'envoi.",
     "noteLabel": "Que faisiez-vous ? (facultatif)",
     "notePlaceholder": "Par exemple : j'ai demandé la météo de demain",
     "whatSends": "Ce qui est envoyé",
@@ -94,7 +94,7 @@
     "sent": "Envoyé. Merci : l'équipe Toskar va regarder.",
     "sentAdded": "Envoyé. D'autres ont eu le même problème, et le vôtre s'ajoute au leur.",
     "done": "Terminé",
-    "off": "Un administrateur a désactivé l'envoi des signalements à Toskar. Copiez le signalement et donnez-le à la personne qui gère Toskar ici.",
+    "off": "L'envoi des signalements à Toskar est désactivé ici. Copiez le signalement et donnez-le à la personne qui gère Toskar ici.",
     "emailLabel": "E-mail, pour une réponse (facultatif)",
     "emailHint": "Seule l'équipe Toskar le voit ; il n'apparaît jamais dans le signalement.",
     "details": "Inclure les détails",

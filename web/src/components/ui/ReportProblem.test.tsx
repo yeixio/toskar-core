@@ -83,7 +83,7 @@ describe('ReportProblem (#588)', () => {
   it('only copies the report when an Admin turned sending off', async () => {
     vi.mocked(api.getSettings).mockResolvedValue({ problem_reports: false } as never)
     open()
-    expect(await screen.findByText(/An Admin turned off sending reports to Toskar/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sending reports to Toskar is off here/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /email/i })).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Email, for a reply/)).not.toBeInTheDocument()

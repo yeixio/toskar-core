@@ -103,7 +103,7 @@ export function ReportDialog({
     <div className="fixed inset-0 z-50 flex items-end justify-center scrim p-4 sm:items-center" role="presentation" onClick={onClose}>
       <div
         ref={ref}
-        className="card w-full max-w-lg space-y-3 shadow-panel"
+        className="card w-full max-w-lg space-y-3 text-start shadow-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-title"
