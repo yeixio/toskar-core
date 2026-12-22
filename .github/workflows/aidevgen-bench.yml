@@ -1,0 +1,172 @@
+name: aidevgen bench
+
+# Measures aidevgen engine (https://github.com/aiddevgen-dev/aidevgen-engine),
+# a llama.cpp fork tuned for Qwen4 35B-A3B, against stock llama.cpp on the
+# Linux rig, on its processor and on its AMD card through Vulkan. Its authors
+# publish numbers from one Windows computer with an NVIDIA card only.
+#
+# Their release runs as it was published, checked against its checksum, in a
+# container with no network. Models come first, in a container of their own.
+#
+# probe downloads nothing. cpu needs about 73 GB of downloads the first time,
+# gpu about 70, and both about 106, kept in the volume toskar-aidevgen-models
+# until clean removes it. Turn Toskar's model off first: it holds the memory
+# and the card this needs, and the run stops if there isn't enough.
+#
+# Don't start this while another run waits in the quality group: GitHub keeps
+# one waiting run there and cancels the one before it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: What to do.
+        type: choice
+        options: [probe, cpu, gpu, both, clean]
+        default: probe
+      rounds:
+        description: Times each setup runs.
+        default: '2'
+      threads:
+        description: Processor threads. Empty for one for each physical core.
+        default: ''
+      llama_ref:
+        description: The llama.cpp release to compare with.
+        default: b13050
+
+concurrency:
+  group: quality
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VOLUME: toskar-aidevgen-models
+
+jobs:
+  bench:
+    runs-on: [self-hosted, toskar-models]
+    timeout-minutes: 300
+    env:
+      STEP: ${{ inputs.step }}
+      ROUNDS: ${{ inputs.rounds }}
+      THREADS: ${{ inputs.threads }}
+      LLAMA_REF: ${{ inputs.llama_ref }}
+      AIDEVGEN_REF: v1.2.2
+      AIDEVGEN_SHA256: 534186325dd026f48bb1eb2f75d5fcc5d12e6b325584a06091e2ad03d33528e2
+      NAME: toskar-aidevgen-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Remove the models
+        if: inputs.step == 'clean'
+        run: docker volume rm "$VOLUME"
+
+      - name: Look at the rig
+        if: inputs.step != 'clean'
+        run: |
+          available=$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)
+          cores=$(lscpu -p=CORE,SOCKET | grep -v '^#' | sort -u | wc -l)
+          disk=$(df -BG --output=avail "$(docker info -f '{{.DockerRootDir}}')" 2>/dev/null | tail -1 | tr -dc 0-9)
+          disk=${disk:-$(df -BG --output=avail / | tail -1 | tr -dc 0-9)}
+          free=0
+          for d in /sys/class/drm/card*/device; do
+            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] && [ -r "$d/mem_info_vram_total" ] || continue
+            mib=$((($(cat "$d/mem_info_vram_total") - $(cat "$d/mem_info_vram_used")) / 1048576))
+            [ "$mib" -le "$free" ] || free=$mib
+          done
+          {
+            echo "## aidevgen $AIDEVGEN_REF against llama.cpp $LLAMA_REF"
+            echo
+            echo "- Processor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs), $cores cores"
+            echo "- Memory available: $available of $(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo) GiB"
+            echo "- Card memory free: $free MiB"
+            echo "- Disk free: $disk GB"
+            echo "- Load before the run: $(cut -d' ' -f1-3 /proc/loadavg)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "THREADS=${THREADS:-$cores}" >> "$GITHUB_ENV"
+          # aidevgen's launcher uses 60% of the card's free memory.
+          echo "CACHE_MIB=$((free * 6 / 10))" >> "$GITHUB_ENV"
+          [ "$STEP" != probe ] || exit 0
+          stop() { echo "::error::$1"; exit 1; }
+          [ "$available" -ge 44 ] || stop "Only $available GiB of memory is available, and this needs 44. Turn Toskar's model off first."
+          if [ "$STEP" != cpu ] && [ "$free" -lt 20000 ]; then stop "Only $free MiB of the card is free, and this needs 20000. Turn Toskar's model off first."; fi
+          if ! docker volume inspect "$VOLUME" >/dev/null 2>&1 && [ "$disk" -lt 160 ]; then stop "Only $disk GB of disk is free, and this needs 160."; fi
+
+      - name: Build the image
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        run: |
+          docker build -t "$NAME" --build-arg LLAMA_REF --build-arg AIDEVGEN_REF --build-arg AIDEVGEN_SHA256 - <<'DOCKERFILE'
+          FROM debian:trixie-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends \
+                ca-certificates curl python3 libgomp1 libcurl4t64 libvulkan1 mesa-vulkan-drivers vulkan-tools \
+           && rm -rf /var/lib/apt/lists/*
+          ARG LLAMA_REF
+          RUN mkdir /opt/llamacpp && curl -fsSL --retry 3 "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_REF/llama-$LLAMA_REF-bin-ubuntu-vulkan-x64.tar.gz" \
+              | tar xz -C /opt/llamacpp --strip-components=1 && test -x /opt/llamacpp/llama-server
+          ARG AIDEVGEN_REF
+          ARG AIDEVGEN_SHA256
+          RUN curl -fsSL --retry 3 -o /tmp/a.tgz "https://github.com/aiddevgen-dev/aidevgen-engine/releases/download/$AIDEVGEN_REF/aidevgen-linux-x64.tar.gz" \
+           && echo "$AIDEVGEN_SHA256  /tmp/a.tgz" | sha256sum -c - \
+           && mkdir /opt/aidevgen && tar xzf /tmp/a.tgz -C /opt/aidevgen --strip-components=1 --no-same-owner \
+           && rm /tmp/a.tgz /opt/aidevgen/libcu* /opt/aidevgen/libggml-cuda.so
+          DOCKERFILE
+
+      - name: Download the models
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        run: |
+          docker volume create "$VOLUME" >/dev/null
+          docker run --rm -e STEP -v "$VOLUME":/models python:3.12-slim sh -c '
+            set -e
+            pip install --quiet "huggingface_hub==0.36.0"
+            hf download bartowski/Qwen4-35B-A3B-GGUF Qwen4-35B-A3B-Q4_K_M.gguf \
+              --revision beca70cfdea28322e3ed11e224848936fb0ccfc6 --local-dir /models/toskar
+            [ "$STEP" = gpu ] || hf download aidevgen/Mango-Qwen4-35B-A3B-GGUF --include "*.gguf" \
+              --revision d91937e71a7a1b22b61b369fbfafbba5b58b2971 --local-dir /models/mango
+            [ "$STEP" = cpu ] || hf download aidevgen/Cherry-Qwen4-35B-A3B-GPU-GGUF --include "*.gguf" \
+              --revision 1f2e38826999ea3422848b353dc5f936f99507f3 --local-dir /models/cherry
+            du -sh /models/*'
+
+      - name: Measure
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        run: |
+          mkdir -p .bench
+          measure() { # device, docker arguments...
+            device=$1; shift
+            docker run --rm --name "$NAME" --network none --cap-drop ALL --security-opt no-new-privileges \
+              --memory 48g --memory-swap 48g --oom-score-adj 1000 --pids-limit 4096 \
+              -v "$VOLUME":/models:ro -v "$PWD/.github/scripts/aidevgen-bench.py:/bench.py:ro" "$@" \
+              "$NAME" python3 /bench.py "$device" "$THREADS" "$CACHE_MIB" "$ROUNDS" | tee -a .bench/results.jsonl
+          }
+          if [ "$STEP" != gpu ]; then measure cpu; fi
+          if [ "$STEP" != cpu ]; then measure gpu --device /dev/dri; fi
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -s .bench/results.jsonl ] || exit 0
+          {
+            echo
+            echo "$THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each."
+            python3 .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
+            echo
+            echo "\"Its launcher's defaults\" runs fewer of the model's experts, so its answers can be worse as well as faster."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: aidevgen-bench
+          path: .bench/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f "$NAME" >/dev/null 2>&1 || true
+          docker image rm "$NAME" >/dev/null 2>&1 || true
