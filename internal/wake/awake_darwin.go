@@ -1,4 +1,4 @@
-package main
+package wake
 
 import (
 	"os"
@@ -6,10 +6,10 @@ import (
 	"strconv"
 )
 
-// keepAwake stops the computer sleeping while this program runs. A long run is
+// KeepAwake stops the computer sleeping while this program runs. A long run is
 // usually left alone, and a sleeping computer takes the model with it.
-func keepAwake() func() {
-	cmd := exec.Command("caffeinate", "-i", "-w", strconv.Itoa(os.Getpid()))
+func KeepAwake() func() {
+	cmd := exec.Command("caffeinate", "-i", "-s", "-w", strconv.Itoa(os.Getpid()))
 	if cmd.Start() != nil {
 		return func() {}
 	}

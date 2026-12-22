@@ -94,7 +94,10 @@
     "address": "Address: {{address}}",
     "arch": "Architecture: {{arch}}",
     "switch": "Switch computer",
-    "switchHint": "Connect this phone to another computer. This one stays paired, and you can come back to it with a new code."
+    "switchHint": "Connect this phone to another computer. This one stays paired, and you can come back to it with a new code.",
+    "wake": "Wake now",
+    "waking": "Waking…",
+    "wakeFailed": "{{name}} didn't wake up. Check that it's asleep rather than unplugged, on the same network as this computer, and set to wake over the network."
   },
   "models": {
     "title": "Models",
@@ -633,7 +636,8 @@
     "makingVideo": "Making the clip, which takes a few minutes…",
     "makingImageSlow": "Making the picture. On your computer it takes a few minutes…",
     "changingImageSlow": "Changing the picture. On your computer it takes a few minutes…",
-    "makingVideoSlow": "Making the clip. On your computer it can take most of an hour…"
+    "makingVideoSlow": "Making the clip. On your computer it can take most of an hour…",
+    "waking": "Waking {{computer}}…"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. About this name",

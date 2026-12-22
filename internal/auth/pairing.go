@@ -443,7 +443,9 @@ func (p *PairingManager) RevokeTrust(ctx context.Context, nodeID string) error {
 	if n, err := res.RowsAffected(); err == nil && n == 0 {
 		return contracts.NewError("NODE_NOT_FOUND", nil, fmt.Errorf("no paired computer has the ID %q", nodeID))
 	}
-	return nil
+	// Nor is it woken any more (#1362), even once it's paired again.
+	_, err = p.db.ExecContext(ctx, `UPDATE nodes SET wake_enabled = 0, wake_json = NULL WHERE id = ?`, nodeID)
+	return err
 }
 
 // TrustedCertPEM returns the stored cert for a paired node.

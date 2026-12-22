@@ -849,6 +849,51 @@ func (s *Server) handleRevokeNode(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// handleUpdateNode sets whether a paired computer is woken when it's needed.
+func (s *Server) handleUpdateNode(w http.ResponseWriter, r *http.Request) {
+	if s.deps.UpdateNode == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Not available.", nil)
+		return
+	}
+	var patch contracts.NodePatch
+	if err := json.NewDecoder(r.Body).Decode(&patch); err != nil {
+		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", err.Error(), map[string]any{"detail": err.Error()})
+		return
+	}
+	n, err := s.deps.UpdateNode(r.Context(), mux.Vars(r)["id"], patch)
+	if err != nil {
+		writeErrFrom(w, nodeErrStatus(err), "NODE_UPDATE_FAILED", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, n)
+}
+
+// handleWakeNode starts waking a paired computer; GET /nodes says when it's
+// online.
+func (s *Server) handleWakeNode(w http.ResponseWriter, r *http.Request) {
+	if s.deps.WakeNode == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Not available.", nil)
+		return
+	}
+	if err := s.deps.WakeNode(r.Context(), mux.Vars(r)["id"]); err != nil {
+		writeErrFrom(w, nodeErrStatus(err), "WAKE_FAILED", err)
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
+}
+
+func nodeErrStatus(err error) int {
+	switch code, _ := contracts.ErrorCode(err); code {
+	case "NODE_NOT_FOUND":
+		return http.StatusNotFound
+	case "ROLE_REQUIRED":
+		return http.StatusForbidden
+	case "WAKE_UNKNOWN":
+		return http.StatusConflict
+	}
+	return http.StatusBadRequest
+}
+
 func (s *Server) handleListAPIKeys(w http.ResponseWriter, r *http.Request) {
 	if s.deps.ListAPIKeys == nil {
 		writeJSON(w, http.StatusOK, []auth.APIKeyRecord{})

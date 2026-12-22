@@ -94,7 +94,10 @@
     "address": "주소: {{address}}",
     "arch": "아키텍처: {{arch}}",
     "switch": "컴퓨터 전환",
-    "switchHint": "이 기기를 다른 컴퓨터에 연결해요. 지금 컴퓨터와의 페어링은 유지되고, 새 코드로 다시 돌아올 수 있어요."
+    "switchHint": "이 기기를 다른 컴퓨터에 연결해요. 지금 컴퓨터와의 페어링은 유지되고, 새 코드로 다시 돌아올 수 있어요.",
+    "wake": "지금 깨우기",
+    "waking": "깨우는 중…",
+    "wakeFailed": "{{name}}이(가) 깨어나지 않았습니다. 전원이 빠지지 않고 잠자기 상태인지, 이 컴퓨터와 같은 네트워크에 있는지, 네트워크로 깨어나도록 설정되어 있는지 확인하세요."
   },
   "models": {
     "title": "모델",
@@ -624,7 +627,8 @@
     "reasoning": "생각하는 중…",
     "writingAnswer": "답변을 쓰는 중…",
     "loadingNamed": "{{model}} 불러오는 중…",
-    "summarizing": "이전 메시지를 요약하는 중…"
+    "summarizing": "이전 메시지를 요약하는 중…",
+    "waking": "{{computer}} 깨우는 중…"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. 이 이름에 관하여",

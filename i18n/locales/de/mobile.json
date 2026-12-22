@@ -94,7 +94,10 @@
     "address": "Adresse: {{address}}",
     "arch": "Architektur: {{arch}}",
     "switch": "Computer wechseln",
-    "switchHint": "Verbinde dieses Gerät mit einem anderen Computer. Dieser bleibt gekoppelt, und mit einem neuen Code kannst du zurückwechseln."
+    "switchHint": "Verbinde dieses Gerät mit einem anderen Computer. Dieser bleibt gekoppelt, und mit einem neuen Code kannst du zurückwechseln.",
+    "wake": "Jetzt aufwecken",
+    "waking": "Wird aufgeweckt…",
+    "wakeFailed": "{{name}} ist nicht aufgewacht. Prüfe, ob der Computer schläft und nicht vom Strom getrennt ist, im selben Netzwerk wie dieser Computer ist und sich über das Netzwerk aufwecken lässt."
   },
   "models": {
     "title": "Modelle",
@@ -633,7 +636,8 @@
     "reasoning": "Denkt nach …",
     "writingAnswer": "Schreibt die Antwort …",
     "loadingNamed": "{{model}} wird geladen …",
-    "summarizing": "Frühere Nachrichten werden zusammengefasst …"
+    "summarizing": "Frühere Nachrichten werden zusammengefasst …",
+    "waking": "{{computer}} wird aufgeweckt …"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. Über diesen Namen",

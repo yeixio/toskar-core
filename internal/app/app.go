@@ -351,6 +351,10 @@ type App struct {
 	// tests.
 	aside        asideState
 	othersReader func(ctx context.Context) (telemetry.Others, bool)
+	// wakes wakes paired computers, and awake keeps this one awake while it
+	// works for one (#1362).
+	wakes wakeState
+	awake stayAwake
 
 	// bifrostBoundLoopback is true when the Bifrost listener started on loopback;
 	// enabling discovery later requires a process restart to rebind to the LAN.
@@ -934,6 +938,8 @@ func New(opts Options) (*App, error) {
 		ReceivePairingOffer:   a.Nodes.ReceiveOffer,
 		LookupOutboundPairing: a.Nodes.LookupOutbound,
 		RevokeNode:            a.Nodes.Revoke,
+		UpdateNode:            a.updateNode,
+		WakeNode:              a.wakeNode,
 		ListTasks:             a.Tasks.List,
 		CreateTask:            a.Tasks.Create,
 		GetTask:               a.Tasks.Get,
@@ -1295,6 +1301,8 @@ func New(opts Options) (*App, error) {
 		Media:           a.mediaSetupHandler(),
 		TrainingActive:  a.isTraining,
 		SteppingAside:   a.steppingAside,
+		WakeCards:       a.wakeCards,
+		Working:         a.awake.begin,
 		JoinHello:       acceptor.Hello,
 		Join:            acceptor.Join,
 		Leave:           a.peerLeft,
@@ -1638,6 +1646,13 @@ func (a *App) Start(ctx context.Context) error {
 	go func() {
 		defer a.wg.Done()
 		a.runPinnedKeeper(ctx)
+	}()
+	// How to wake paired computers is learned while they're awake (#1362).
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		defer a.awake.close()
+		a.learnWakes(ctx)
 	}()
 	// A game or another program on the graphics card has it to itself (#1363).
 	a.wg.Add(1)

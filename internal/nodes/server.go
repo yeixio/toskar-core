@@ -16,6 +16,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/mixtls"
 	"github.com/yeixio/toskar-core/internal/version"
+	"github.com/yeixio/toskar-core/internal/wake"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -80,6 +81,12 @@ type InternalDeps struct {
 	// SteppingAside reports whether another program is using this
 	// computer's graphics card, which its health answer says too (#1363).
 	SteppingAside func() bool
+	// WakeCards are this computer's network cards, by which a paired one
+	// can wake it (#1362).
+	WakeCards func() []wake.Card
+	// Working hears that a paired computer asks this one to do something,
+	// until the returned function is called.
+	Working func() (done func())
 }
 
 // Health is a computer's Bifrost health answer.
@@ -104,6 +111,7 @@ func NewInternalServer(deps InternalDeps) *InternalServer {
 	api.HandleFunc("/node", s.handleNode).Methods(http.MethodGet)
 	api.HandleFunc("/hardware", s.handleHardware).Methods(http.MethodGet)
 	api.HandleFunc("/live", s.handleLive).Methods(http.MethodGet)
+	api.HandleFunc("/wake", s.handleWake).Methods(http.MethodGet)
 	api.HandleFunc("/models", s.handleListModels).Methods(http.MethodGet)
 	api.HandleFunc("/models/install", s.handleInstallModel).Methods(http.MethodPost)
 	api.HandleFunc("/models/install-from-url", s.handleInstallFromURL).Methods(http.MethodPost)
@@ -197,6 +205,9 @@ func (s *InternalServer) authMiddleware(next http.Handler) http.Handler {
 		if !s.replay.Use(claims) {
 			peerError(w, r, http.StatusUnauthorized, "PEER_UNAUTHORIZED", errors.New("token already used"))
 			return
+		}
+		if s.deps.Working != nil && r.Method == http.MethodPost {
+			defer s.deps.Working()()
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), peerKey{}, nodeID)))
 	})

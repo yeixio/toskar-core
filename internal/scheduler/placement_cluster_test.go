@@ -307,3 +307,38 @@ func TestPlaceAvoidsAComputerThatSteppedAside(t *testing.T) {
 		t.Errorf("a chat that stays here: %s", got)
 	}
 }
+
+// A sleeping computer is left asleep while another one has the model, and
+// chosen when it's the only one (#1362).
+func TestPlaceLeavesASleepingComputerAsleep(t *testing.T) {
+	s := New(nil)
+	node := func(id string, local bool, models ...string) NodeCandidate {
+		c := NodeCandidate{Node: contracts.Node{ID: id, IsLocal: local, Paired: true, Status: contracts.NodeStatusOnline}, InstalledModels: map[string]struct{}{}}
+		for _, m := range models {
+			c.InstalledModels[m] = struct{}{}
+		}
+		return c
+	}
+	speeds := &Speeds{}
+	speeds.Observe("rig", "m", Sample{PromptTokens: 1000, CompletionTokens: 200, PrefillPerSec: 5000, DecodePerSec: 100})
+	speeds.Observe("here", "m", Sample{PromptTokens: 1000, CompletionTokens: 200, PrefillPerSec: 200, DecodePerSec: 5})
+	place := func(here NodeCandidate, avoid ...string) string {
+		t.Helper()
+		got, err := s.PlaceRole(context.Background(), ScoreInput{Role: "assistant", ModelID: "m", Speeds: speeds, PromptTokens: 1000,
+			Nodes: []NodeCandidate{here, node("rig", false, "m")}, Asleep: map[string]bool{"rig": true}, AvoidNodeIDs: avoid,
+			Previous: &PreviousTurn{NodeID: "rig", ModelID: "m", Tokens: 800}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.NodeID
+	}
+	if got := place(node("here", true, "m")); got != "here" {
+		t.Errorf("this computer has the model: %s", got)
+	}
+	if got := place(node("here", true)); got != "rig" {
+		t.Errorf("only the sleeping one has it: %s", got)
+	}
+	if got := place(node("here", true), "rig"); got != "rig" {
+		t.Errorf("only the sleeping one has it, spreading work: %s", got)
+	}
+}

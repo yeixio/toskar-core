@@ -329,6 +329,7 @@ var deviceRoutes = map[string]bool{
 	"GET /api/v1/models":                      true,
 	"GET /api/v1/models/running":              true,
 	"GET /api/v1/nodes":                       true,
+	"POST /api/v1/nodes/{id}/wake":            true,
 	"GET /api/v1/events":                      true,
 	"POST /api/v1/chat":                       true,
 	"POST /api/v1/models/warm":                true,

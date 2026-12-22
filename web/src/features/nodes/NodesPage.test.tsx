@@ -17,6 +17,8 @@ vi.mock('@/lib/api', async () => {
       listRunningModels: vi.fn(),
       getModels: vi.fn(),
       revokeNode: vi.fn(),
+      updateNode: vi.fn(),
+      wakeNode: vi.fn(),
       getSettings: vi.fn(),
       getDevicePairing: vi.fn(),
       listJoinTokens: vi.fn(),
@@ -73,6 +75,32 @@ describe('NodesPage', () => {
     vi.mocked(api.getNodes).mockResolvedValue([local, { ...studio, stepping_aside: true }])
     renderPage()
     expect(await screen.findByText('In use')).toHaveAttribute('title', expect.stringContaining('graphics card'))
+  })
+
+  it('wakes a sleeping computer, and when needed only once switched on (#1362)', async () => {
+    const asleep = { ...studio, status: 'offline', wake: { enabled: false, known: true, ready: 'off', wired: true } } as Node
+    vi.mocked(api.getNodes).mockResolvedValue([local, asleep])
+    vi.mocked(api.wakeNode).mockResolvedValue(null)
+    vi.mocked(api.updateNode).mockResolvedValue(asleep)
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Wake now' }))
+    expect(await screen.findByRole('button', { name: 'Waking…' })).toBeDisabled()
+    expect(api.wakeNode).toHaveBeenCalledWith('studio')
+    // This computer has no switch; the other's has a hint about its network card.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Details' })[1])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Details' })[0])
+    expect(screen.getByText(/looks turned off on Studio/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('switch', { name: 'Wake when needed' }))
+    await waitFor(() => expect(api.updateNode).toHaveBeenCalledWith('studio', { wake_when_needed: true }))
+  })
+
+  it('says when waking a computer was refused', async () => {
+    vi.mocked(api.getNodes).mockResolvedValue([local, { ...studio, status: 'offline', wake: { enabled: true, known: true, wired: true } } as Node])
+    vi.mocked(api.wakeNode).mockRejectedValue(new Error('no network'))
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Wake now' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('no network')
+    expect(screen.getByRole('button', { name: 'Wake now' })).toBeEnabled()
   })
 
   it('asks before removing a computer from the team', async () => {

@@ -94,7 +94,10 @@
     "address": "Indirizzo: {{address}}",
     "arch": "Architettura: {{arch}}",
     "switch": "Cambia computer",
-    "switchHint": "Collega questo dispositivo a un altro computer. Questo resta associato e puoi tornarci con un nuovo codice."
+    "switchHint": "Collega questo dispositivo a un altro computer. Questo resta associato e puoi tornarci con un nuovo codice.",
+    "wake": "Riattiva ora",
+    "waking": "Riattivazione…",
+    "wakeFailed": "{{name}} non si è riattivato. Controlla che sia in stop e non scollegato dalla corrente, sulla stessa rete di questo computer e impostato per riattivarsi tramite la rete."
   },
   "models": {
     "title": "Modelli",
@@ -642,7 +645,8 @@
     "reasoning": "Ragionamento…",
     "writingAnswer": "Scrittura della risposta…",
     "loadingNamed": "Caricamento di {{model}}…",
-    "summarizing": "Riassunto dei messaggi precedenti…"
+    "summarizing": "Riassunto dei messaggi precedenti…",
+    "waking": "Riattivazione di {{computer}}…"
   },
   "realms": {
     "about": "{{norse}}. {{rune}}. Informazioni su questo nome",

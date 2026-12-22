@@ -1184,6 +1184,13 @@ export function ChatPage() {
           else if (kind === 'edit') setStatusMessage(slow ? t('status.changingImageSlow') : t('status.changingImage'))
           else setStatusMessage(slow ? t('status.makingImageSlow') : t('status.makingImage'))
         }
+        // Only a sleeping computer has the model, so it's woken first (#1362).
+        if (event.type === 'chat.waking') {
+          const conversationId = event.payload?.conversation_id as string | undefined
+          if (conversationId && conversationId !== selectedId && conversationId !== streamingConvRef.current) return
+          const computer = event.payload?.node_name as string | undefined
+          setStatusMessage(event.payload?.state === 'waking' && computer ? t('status.waking', { computer }) : t('status.generating'))
+        }
         if (event.type === 'chat.lookup') {
           const conversationId = event.payload?.conversation_id as string | undefined
           if (conversationId && conversationId !== selectedId && conversationId !== streamingConvRef.current) return

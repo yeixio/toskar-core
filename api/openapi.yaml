@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.163"
+  version: "1.164"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -9393,6 +9393,73 @@ paths:
                 $ref: "#/components/schemas/PairingSession"
         "400":
           description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/nodes/{id}:
+    patch:
+      summary: Change how a paired computer is used
+      description: "Sets whether Toskar wakes the computer over the network when it sleeps and only it has the model a chat needs (#1362, contract 1.164)."
+      operationId: updateNode
+      tags: [Computers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wake_when_needed:
+                  type: boolean
+      responses:
+        "200":
+          description: The computer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Node"
+        "404":
+          description: No paired computer has that ID (NODE_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/nodes/{id}/wake:
+    post:
+      summary: Wake a sleeping paired computer
+      description: "Sends a Wake-on-LAN packet for up to 90 seconds, until the computer answers; listNodes says when it's online. Admins may wake any computer, others one with wake_when_needed (#1362, contract 1.164)."
+      operationId: wakeNode
+      tags: [Computers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "202":
+          description: Waking, or online already
+        "403":
+          description: Waking this computer needs the admin role (ROLE_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No paired computer has that ID (NODE_NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Toskar doesn't know how to wake it yet (WAKE_UNKNOWN)
           content:
             application/json:
               schema:

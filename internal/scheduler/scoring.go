@@ -31,6 +31,10 @@ type ScoreInput struct {
 	// that has the model when there is one, unless the model is kept
 	// running there, which stays on the card.
 	Aside map[string]bool
+	// Asleep are the computers that would first have to be woken, by node
+	// ID (#1362): one that's awake and has the model answers when there is
+	// one.
+	Asleep map[string]bool
 	// KeptRunning are the computers keeping the model loaded, by node ID
 	// (#966): it's ready there, so its requests go there.
 	KeptRunning map[string]bool
@@ -72,6 +76,10 @@ const noRoomPenalty = 250
 // game, as trainingPenalty does. The only computer with the model still
 // answers, on its processor.
 const asidePenalty = 250
+
+// asleepPenalty leaves a sleeping computer asleep while another one has the
+// model. The only one with it is woken.
+const asleepPenalty = 250
 
 // baseRole strips a worker slot's number, so "worker:2" follows the
 // worker role's pin.
@@ -174,7 +182,7 @@ func Score(input ScoreInput) []ScoredNode {
 		}
 
 		for _, avoid := range input.AvoidNodeIDs {
-			if avoid != "" && avoid == n.Node.ID {
+			if avoid != "" && avoid == n.Node.ID && !input.Asleep[avoid] {
 				// Only soft-spread under automatic policy; prefer_local keeps work here.
 				if input.Profile.NodePolicy.Mode != "prefer_local" {
 					s.Score -= 180
@@ -192,6 +200,11 @@ func Score(input ScoreInput) []ScoredNode {
 		if input.Aside[n.Node.ID] && !input.KeptRunning[n.Node.ID] && input.Profile.NodePolicy.Mode != "prefer_local" {
 			s.Score -= asidePenalty
 			s.Reasons = append(s.Reasons, "another program is using the graphics card")
+		}
+
+		if input.Asleep[n.Node.ID] {
+			s.Score -= asleepPenalty
+			s.Reasons = append(s.Reasons, "asleep")
 		}
 
 		if input.NoRoom[n.Node.ID] && input.Profile.NodePolicy.Mode != "prefer_local" {

@@ -60,6 +60,7 @@ Columns:
 | Main chat model | `main_model_ready` | Settings › AI behavior › Model lifecycle, and a card at the top of chat until an Admin chooses | Models & AI | Application | Basic | Let Toskar manage (asked once) | `model_lifecycle` = automatic | Behavioral, Performance |
 | Main chat model (which one) | `main_chat_model` | Settings › AI behavior › Model lifecycle, and Change on the chat card | Models & AI | Application | Basic | Auto | none | Behavioral, Performance |
 | Step aside for games | `step_aside` | Settings › AI behavior › Model lifecycle, on a computer with its own graphics card (not a Mac) | Models & AI | Application | Basic | On | none | Behavioral, Performance |
+| Wake when needed | `wake_when_needed` on `PATCH /nodes/{id}` | Settings › Computers, in a paired computer's Details | Computers | Per paired computer | Basic | Off | A network card set to wake that computer | Behavioral, Power |
 | Keep running in background | `keep_running_in_background` | Settings › General | General | Application | Basic | Off (on while a schedule exists) | Automations with a schedule | Behavioral |
 | Launch at login | `launch_at_login` | Settings › General (desktop app only) | General | Application | Basic | Off | Desktop app | Behavioral |
 | Default profile | `default_profile_id` | Settings › AI behavior › Default profile | Models & AI | Application | Basic | General | Profiles | Behavioral |

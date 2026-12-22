@@ -307,7 +307,8 @@ func (m *Manager) RefreshPairedLiveness(ctx context.Context) {
 
 func (m *Manager) loadPaired(ctx context.Context) ([]contracts.Node, error) {
 	rows, err := m.db.QueryContext(ctx, `
-		SELECT n.id, n.name, n.os, n.arch, n.status, n.last_seen_at, n.hardware_json, COALESCE(n.address,'')
+		SELECT n.id, n.name, n.os, n.arch, n.status, n.last_seen_at, n.hardware_json, COALESCE(n.address,''),
+			n.wake_enabled, n.wake_json
 		FROM nodes n
 		JOIN node_trust t ON t.node_id = n.id
 		WHERE t.revoked_at IS NULL AND n.is_local = 0`)
@@ -318,8 +319,9 @@ func (m *Manager) loadPaired(ctx context.Context) ([]contracts.Node, error) {
 	var out []contracts.Node
 	for rows.Next() {
 		var n contracts.Node
-		var osName, arch, status, lastSeen, hwJSON, address sql.NullString
-		if err := rows.Scan(&n.ID, &n.Name, &osName, &arch, &status, &lastSeen, &hwJSON, &address); err != nil {
+		var osName, arch, status, lastSeen, hwJSON, address, wakeJSON sql.NullString
+		var wakeOn bool
+		if err := rows.Scan(&n.ID, &n.Name, &osName, &arch, &status, &lastSeen, &hwJSON, &address, &wakeOn, &wakeJSON); err != nil {
 			return nil, err
 		}
 		n.OS = osName.String
@@ -327,6 +329,7 @@ func (m *Manager) loadPaired(ctx context.Context) ([]contracts.Node, error) {
 		n.Status = contracts.NodeStatus(status.String)
 		n.Paired = true
 		n.Address = address.String
+		n.Wake = wakeView(wakeOn, parseWake(wakeJSON.String))
 		if lastSeen.Valid {
 			t, _ := time.Parse(time.RFC3339, lastSeen.String)
 			n.LastSeenAt = &t
