@@ -81,7 +81,16 @@ func TestAutomationNoticesGoToTheNotificationCenter(t *testing.T) {
 	if sent != 1 {
 		t.Fatalf("desktop notices sent = %d", sent)
 	}
+	// Regression: toskar-core#1502: a threat at the door goes out as an
+	// error does, though the run didn't fail.
+	if err := n.Notify(ctx, automations.Notice{Title: "Driveway", Body: "Urgent: a threat.", AutomationID: "a2", Urgent: true}); err != nil {
+		t.Fatal(err)
+	}
 	list, unread, _ := hub.List(ctx, false, 0)
+	if len(list) != 3 || list[0].Severity != gjallarhorn.SeverityError || list[0].Link != "/automations?id=a2" {
+		t.Fatalf("center = %+v", list)
+	}
+	list, unread = list[1:], unread-1
 	if len(list) != 2 || unread != 2 || list[0].Severity != gjallarhorn.SeverityError || list[0].Link != "/automations?id=a1" {
 		t.Fatalf("center = %+v", list)
 	}

@@ -166,6 +166,9 @@ func reolinkTalk(ctx context.Context, cred Credential, samples []int16, rate int
 	if err != nil {
 		return err
 	}
+	if err := remoteGatewayUp(ctx, t.gateway); err != nil {
+		return err
+	}
 	samples = louder(samples, rate)
 	pcm := make([]byte, 0, 2*(len(samples)+int(int64(rate)*int64(reolinkTail)/int64(time.Second))))
 	for _, v := range samples {

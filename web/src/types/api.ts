@@ -2939,7 +2939,7 @@ export interface ConnectorHelper {
   managed: boolean
   version?: string
   path?: string
-  gateway?: 'running' | 'stopped' | 'remote'
+  gateway?: 'running' | 'stopped' | 'remote' | 'unreachable'
   problem?: string
   can_install: boolean
   /** The version Install puts in. */

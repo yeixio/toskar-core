@@ -32,6 +32,9 @@ type Notice struct {
 	URL string
 	// Failure is true when the notice reports a failed run.
 	Failure bool
+	// Urgent is true when the notice can't wait, such as a visitor who
+	// made a threat (#1502).
+	Urgent bool
 }
 
 // Notifier delivers a notice. The OS sender and tests both implement it.

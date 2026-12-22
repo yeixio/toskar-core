@@ -143,6 +143,8 @@ type doorVisit struct {
 	linger  time.Duration
 	// seen is when the camera last saw someone, in Unix nanoseconds.
 	seen atomic.Int64
+	// gotSound is whether the camera sent any sound at all, even silence.
+	gotSound bool
 }
 
 // doorSeenPoll is how often a visit asks the camera whether it still sees
@@ -201,6 +203,10 @@ var doneMarkRe = regexp.MustCompile(`(?i)\[done\]`)
 // errNoOneThere is a door that heard nothing: the visitor left or didn't
 // answer, which ends the visit.
 var errNoOneThere = errors.New("nobody answered")
+
+// errNoSound is a camera that sent no sound at all, not even silence, as one
+// with its audio turned off does: the visitor may well have answered (#1501).
+var errNoSound = errors.New("the camera sends no sound; turn on its audio in the Reolink app")
 
 func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error) {
 	if v.now == nil {
@@ -307,6 +313,10 @@ func (v *doorVisit) hear(ctx context.Context, h *connectors.Hearing, wait time.D
 			return nil, ctx.Err()
 		case <-start.C:
 			if !speaking {
+				if !v.gotSound {
+					// However long they stay, they won't be heard.
+					return nil, errNoSound
+				}
 				if v.stillThere() {
 					// Someone's still there: keep listening for them.
 					start.Reset(doorSeenPoll)
@@ -337,8 +347,12 @@ func (v *doorVisit) hear(ctx context.Context, h *connectors.Hearing, wait time.D
 				if err := h.Err(); err != nil {
 					return nil, err
 				}
+				if !v.gotSound {
+					return nil, errNoSound
+				}
 				return nil, errors.New("the door stopped being heard")
 			}
+			v.gotSound = true
 			heard = append(heard, chunk...)
 			started, stopped := turns.Feed(voice.Resample(chunk, connectors.ReolinkListenRate, voice.SampleRate))
 			if started && (judged != nil || hold != nil) {
@@ -379,6 +393,7 @@ func (v *doorVisit) drain(ctx context.Context, h *connectors.Hearing, d time.Dur
 			if !ok {
 				return
 			}
+			v.gotSound = true
 		}
 	}
 }
@@ -387,20 +402,43 @@ func (v *doorVisit) drain(ctx context.Context, h *connectors.Hearing, d time.Dur
 const doorGrace = 60 * time.Second
 
 // doorTalkStyle is how Toskar talks with a visitor.
-const doorTalkStyle = `You're talking with a visitor at the front door, through its camera's speaker; they answer through its microphone. You already greeted them. Find out, politely and briefly, who they are and what they need, one question at a time. Never say whether anyone is home, never offer to open the door or let anyone in, and say nothing about the people who live here. If it's a delivery, ask them to leave it at the door. Call them by a name only once they've said it's theirs: a name they mention may be someone else's, such as who sent a package. Keep each reply to one or two short sentences, with no formatting. When you know who they are and what they want, or they say goodbye or leave, thank them, say you'll pass the message on, and end that reply with ` + doneMark + `.`
+const doorTalkStyle = `You're talking with a visitor outside the home you look after, through a camera's speaker; they answer through its microphone. You already greeted them. Find out, politely and briefly, who they are and what they need, one question at a time. Never say whether anyone is home, never offer to open the door or let anyone in, and say nothing about the people who live here. If it's a delivery, ask them to leave it at the door. Call them by a name only once they've said it's theirs: a name they mention may be someone else's, such as who sent a package. If they say something threatening or alarming, even as a joke, such as that they're a burglar, be a calm, polite house sitter: don't lecture them, argue, or call it inappropriate, and don't help with it. Say you'll let the people who live here know, and ask what brings them by. Keep each reply to one or two short sentences, with no formatting. When you know who they are and what they want, or they say goodbye or leave, thank them, say you'll pass the message on, and end that reply with ` + doneMark + `.`
+
+// urgentMark starts a summary the people who live there should see at once.
+const urgentMark = "[urgent]"
+
+var urgentMarkRe = regexp.MustCompile(`(?i)\[urgent\]:?`)
 
 // doorSummaryStyle is how the visit is told to the people who live there.
-const doorSummaryStyle = `Below is a conversation at the front door between the house's assistant and a visitor. Write a short note for the people who live there: who came, what they wanted, and anything they should do, in at most three short sentences. Say only what the conversation says; if the visitor didn't say who they are or why they came, say so. A name the visitor mentions may be someone else's, such as who sent a package: say whose it is as they did. It's read as a phone notification: plain sentences, with no headings, lists, bold, or notes about yourself, this conversation, or how you were set up.`
+const doorSummaryStyle = `Below is a conversation outside a home, through a camera, between the house's assistant and a visitor. Write a short note for the people who live there: who came, what they wanted, and anything they should do, in at most three short sentences. Say only what the visitor said in the conversation. You heard them and saw nothing: never describe what anyone looks like or is doing, and never add a person, an animal, or an event the conversation doesn't mention. If the visitor didn't say who they are or why they came, say so. A name the visitor mentions may be someone else's, such as who sent a package: say whose it is as they did. If the visitor threatened someone or the home, even as a joke, or said someone is in danger or needs help, start the note with ` + urgentMark + ` and quote their words; otherwise never write that. It's read as a phone notification: plain sentences, with no headings, lists, bold, or notes about yourself, this conversation, or how you were set up.`
+
+// summaryPlace names the camera, by the name its owner gave it, so the note
+// doesn't call a driveway the front door (#1502).
+func summaryPlace(camera string) string {
+	if camera == "" {
+		return " Don't say where it was."
+	}
+	return fmt.Sprintf(" The camera is called %q: if you say where it was, use that name, not another place.", camera)
+}
+
+// doorVisited is a visit's result: Text is the visit summed up, then what
+// was said, or "" when nobody answered. Urgent is a visitor who threatened
+// someone or needs help.
+type doorVisited struct {
+	Text   string
+	Urgent bool
+}
 
 // talkAtDoor talks with the visitor an automation greeted, and returns the
-// run's result: the visit summed up, then what was said.
-func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation, modelID, greeting string) (string, error) {
+// run's result.
+func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation, modelID, greeting string) (doorVisited, error) {
+	var out doorVisited
 	if a.Connectors == nil {
-		return "", errors.New("hearing a camera isn't available on this computer")
+		return out, errors.New("hearing a camera isn't available on this computer")
 	}
 	parts, err := a.voiceParts(ctx)
 	if err != nil {
-		return "", err
+		return out, err
 	}
 	lang := a.replyLanguage(ctx, "", automation.Prompt, automation.ResponseLanguage).Tag
 	// One visit is at most a few minutes.
@@ -422,19 +460,48 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 		a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(automation.Say.Connector), "heard the door")
 	}
 	if len(lines) < 2 {
-		// Nobody answered: the greeting is the result, as before.
-		if err != nil {
-			return "", err
+		if errors.Is(err, errNoSound) {
+			out.Text = noSound(lang, a.cameraName(ctx, automation))
+			return out, nil
 		}
-		return "", nil
+		// Nobody answered: the greeting is the result, as before.
+		return out, err
 	}
-	summary, sumErr := a.doorAnswer(context.WithoutCancel(ctx), automation, modelID, doorSummaryStyle+summaryLanguage(lang, v.spoken), nil, transcript(lines, "en"))
+	summary, sumErr := a.doorAnswer(context.WithoutCancel(ctx), automation, modelID,
+		doorSummaryStyle+summaryPlace(a.cameraName(ctx, automation))+summaryLanguage(lang, v.spoken), nil, transcript(lines, "en"))
 	if sumErr != nil {
 		summary = ""
 	}
-	summary = plainSummary(summary)
-	result := strings.TrimSpace(summary + "\n\n" + transcript(lines, lang))
-	return result, err
+	summary, out.Urgent = splitUrgent(lang, plainSummary(summary))
+	out.Text = strings.TrimSpace(summary + "\n\n" + transcript(lines, lang))
+	return out, err
+}
+
+// cameraName is the camera's own name, such as Driveway 360, or "" when it
+// doesn't say.
+func (a *App) cameraName(ctx context.Context, automation automations.Automation) string {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	return a.Connectors.CameraName(ctx, automation.Say.Connector, automation.Say.Device)
+}
+
+// noSound tells the owner somebody came and couldn't be heard, with what to
+// do about it (#1501).
+func noSound(lang, camera string) string {
+	if camera == "" {
+		return locale.T(lang, "automations:door.noSoundUnnamed", nil)
+	}
+	return locale.T(lang, "automations:door.noSound", map[string]any{"camera": camera})
+}
+
+// splitUrgent takes the summary's urgent mark out, and says it's urgent in
+// words, in lang, instead.
+func splitUrgent(lang, summary string) (string, bool) {
+	if !urgentMarkRe.MatchString(summary) {
+		return summary, false
+	}
+	summary = strings.Join(strings.Fields(urgentMarkRe.ReplaceAllString(summary, " ")), " ")
+	return locale.T(lang, "automations:door.urgent", map[string]any{"note": summary}), true
 }
 
 // summaryLanguage tells the summary to use the household's language, and to

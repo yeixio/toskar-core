@@ -132,6 +132,18 @@ func TestRunnerNotifiesAsTheAutomationsPerson(t *testing.T) {
 	if notes.count() != 1 || notes.people[0] != "sam" {
 		t.Fatalf("notices %+v for %v", notes.notices(), notes.people)
 	}
+	if notes.last().Urgent {
+		t.Fatal("a quiet day is urgent")
+	}
+	// Regression: toskar-core#1502: a run that can't wait says so in its notice.
+	clock = clock.Add(24 * time.Hour)
+	runner.Exec = urgentExec{}
+	if err := runner.Tick(auth.WithSystem(context.Background())); err != nil {
+		t.Fatal(err)
+	}
+	if notes.count() != 2 || !notes.last().Urgent {
+		t.Fatalf("notices %+v", notes.notices())
+	}
 }
 
 type recordingNotifier struct {
@@ -170,4 +182,11 @@ func (n *recordingNotifier) notices() []automations.Notice {
 	out := make([]automations.Notice, len(n.items))
 	copy(out, n.items)
 	return out
+}
+
+// urgentExec is a visit whose visitor made a threat.
+type urgentExec struct{}
+
+func (urgentExec) Execute(context.Context, automations.Automation) (automations.Execution, error) {
+	return automations.Execution{Text: "Urgent: a threat.", Urgent: true}, nil
 }

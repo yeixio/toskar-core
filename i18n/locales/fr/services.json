@@ -26,6 +26,7 @@
   "helperGatewayRunning": "Sa passerelle est en marche.",
   "helperGatewayStopped": "Toskar démarre sa passerelle quand une caméra en a besoin.",
   "helperGatewayRemote": "Sa passerelle est sur un autre ordinateur.",
+  "helperGatewayUnreachable": "Rien ne répond à l’adresse de sa passerelle. Vérifiez « reolink-cli gateway » dans cette connexion, ou laissez ce champ vide.",
   "helperInstalling": "Installation de reolink-cli…",
   "helperInstall": "Installer reolink-cli",
   "helperFix": "Réparer",

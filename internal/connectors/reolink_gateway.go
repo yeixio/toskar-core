@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // reolink-cli reaches cameras through its gateway, a program of its own
@@ -50,6 +52,26 @@ func localGateway(addr string) bool {
 	}
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
+}
+
+// remoteGatewayUp checks that a gateway elsewhere answers before reolink-cli
+// is asked to use it: with a mistyped address, reolink-cli waits until it's
+// stopped, about 24 s into the visit (#1500). It's tried three times, since
+// one packet can be lost. One on this computer is ensureGateway's.
+func remoteGatewayUp(ctx context.Context, addr string) error {
+	if localGateway(addr) {
+		return nil
+	}
+	for range 3 {
+		if gatewayUp(addr) {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+	}
+	return contracts.NewError("CAMERA_GATEWAY_UNREACHABLE", map[string]any{"address": addr},
+		fmt.Errorf("nothing answers at reolink-cli's gateway address %s", addr))
 }
 
 // unreachable reports reolink-cli failing to reach the camera, as a stale

@@ -97,4 +97,7 @@ type Execution struct {
 	// NothingSeen is an animal alert's look that found none it's for,
 	// which nobody needs to hear about (#1508).
 	NothingSeen bool
+	// Urgent is a visit whose notice can't wait: the visitor threatened
+	// someone or needs help (#1502).
+	Urgent bool
 }

@@ -334,5 +334,6 @@
   "CAMERA_NO_MOTION": "該攝影機未連接，或不會在偵測到移動時通知 Toskar。",
   "MLX_NEEDS_MAC": "此模型採用 Apple 的 MLX 格式，只能在配備 M1 或更新晶片的 Mac 上執行。要在這台電腦上使用，請取得同一模型的 GGUF 檔案。",
   "MLX_ARCHITECTURE": "Toskar 暫時無法執行 MLX 格式的 {{architecture}} 模型。請改用同一模型的 GGUF 檔案。",
-  "MLX_SANDBOXED": "此模型採用 MLX 格式，來自 Mac App Store 的 Toskar 無法執行。請使用 toskar.ai 提供的 Toskar，或取得同一模型的 GGUF 檔案。"
+  "MLX_SANDBOXED": "此模型採用 MLX 格式，來自 Mac App Store 的 Toskar 無法執行。請使用 toskar.ai 提供的 Toskar，或取得同一模型的 GGUF 檔案。",
+  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli 的閘道位址 {{address}} 沒有回應。請在「設定 › 連線」的 Reolink 連線中檢查「reolink-cli gateway」，或將其留空。"
 }

@@ -163,6 +163,32 @@ describe('ConnectedServices', () => {
     expect(address).toHaveAttribute('aria-invalid', 'true')
     expect(address).toHaveAttribute('aria-describedby', alert.id)
   })
+  // Regression: toskar-core#1500
+  it('says when nothing answers at the gateway address', async () => {
+    const reolink: Connector = {
+      id: 'reolink',
+      name: 'Reolink',
+      description: '',
+      scopes: '',
+      fields: [{ key: 'url', label: 'Camera address', secret: false }],
+      connected: true,
+      status: 'connected',
+      tools: [],
+      helper: {
+        name: 'reolink-cli',
+        state: 'ok',
+        managed: true,
+        version: '0.24.1',
+        gateway: 'unreachable',
+        can_install: true,
+        latest: '0.24.1',
+        license: 'https://github.com/reolink/reolink-cli#license',
+      },
+    }
+    vi.mocked(api.listConnectors).mockReset().mockResolvedValue([reolink])
+    renderIt()
+    expect(await screen.findByText(/Nothing answers at its gateway's address/)).toBeInTheDocument()
+  })
   // Regression: toskar-core#1559
   // A reolink-cli copied without its gateway is said plainly, with a Fix
   // it button that installs Toskar's own copy and Reolink's license.

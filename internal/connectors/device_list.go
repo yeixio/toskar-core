@@ -63,6 +63,28 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 	return out, nil
 }
 
+// CameraName is the name its owner gave the service's camera, device, such
+// as Driveway 360, or "" when it doesn't say or can't be asked.
+func (m *Manager) CameraName(ctx context.Context, service, device string) string {
+	if service != "reolink" {
+		return ""
+	}
+	cred, err := m.credential(service)
+	if err != nil {
+		return ""
+	}
+	cams, err := reolinkDeviceList(ctx, m.client, cred)
+	if err != nil {
+		return ""
+	}
+	for _, cam := range cams {
+		if cam.Kind == KindCamera && cam.Device == device && cam.Name != reolinkUnnamed {
+			return cam.Name
+		}
+	}
+	return ""
+}
+
 // haDevices are Home Assistant's devices, when it's connected.
 func (m *Manager) haDevices(ctx context.Context) ([]Device, error) {
 	out := []Device{}

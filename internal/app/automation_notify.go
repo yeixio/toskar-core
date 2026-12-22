@@ -69,6 +69,11 @@ func (n automationNotifier) Notify(ctx context.Context, notice automations.Notic
 	if notice.Failure {
 		severity = gjallarhorn.SeverityError
 	}
+	if notice.Urgent {
+		// Goes out at once, through quiet hours that let errors through,
+		// as an error does.
+		severity = gjallarhorn.SeverityError
+	}
 	link := "/automations"
 	if notice.AutomationID != "" {
 		link += "?id=" + notice.AutomationID

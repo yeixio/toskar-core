@@ -92,6 +92,14 @@ func TestReolinkInstallsItsOwnReolinkCLI(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(filepath.Dir(want), "install.sh")); !os.IsNotExist(err) {
 		t.Fatal("installed more than the two programs")
 	}
+	oldUp := gatewayUp
+	t.Cleanup(func() { gatewayUp = oldUp })
+	gatewayUp = func(string) bool { return false }
+	// Regression: toskar-core#1500
+	if h := reolinkCLIHealth(Credential{"talk_gateway": "27.0.0.1:9100"}); h.Gateway != "unreachable" {
+		t.Fatalf("a mistyped gateway: %+v", h)
+	}
+	gatewayUp = func(string) bool { return true }
 	h := reolinkCLIHealth(Credential{"talk_gateway": "192.168.1.5:9000"})
 	if h.State != "ok" || !h.Managed || h.Version != ReolinkCLIVersion || h.Gateway != "remote" || h.Problem != "" {
 		t.Fatalf("after: %+v", h)

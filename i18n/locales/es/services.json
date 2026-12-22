@@ -26,6 +26,7 @@
   "helperGatewayRunning": "Su pasarela está en marcha.",
   "helperGatewayStopped": "Toskar inicia su pasarela cuando una cámara la necesita.",
   "helperGatewayRemote": "Su pasarela está en otro equipo.",
+  "helperGatewayUnreachable": "Nada responde en la dirección de su pasarela. Revisa «reolink-cli gateway» en esta conexión o déjalo vacío.",
   "helperInstalling": "Instalando reolink-cli…",
   "helperInstall": "Instalar reolink-cli",
   "helperFix": "Arreglarlo",

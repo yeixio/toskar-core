@@ -26,6 +26,7 @@
   "helperGatewayRunning": "其网关正在运行。",
   "helperGatewayStopped": "摄像头需要时，Toskar 会启动其网关。",
   "helperGatewayRemote": "其网关在另一台电脑上。",
+  "helperGatewayUnreachable": "其网关地址没有响应。请检查此连接中的“reolink-cli gateway”，或将其留空。",
   "helperInstalling": "正在安装 reolink-cli…",
   "helperInstall": "安装 reolink-cli",
   "helperFix": "修复",

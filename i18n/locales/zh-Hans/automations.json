@@ -510,7 +510,11 @@
     "you": "Toskar",
     "visitor": "访客",
     "said": "在门口说的话：“{{words}}”",
-    "nobodyThere": "画面中没有人，所以没有在门口说话。"
+    "nobodyThere": "画面中没有人，所以没有在门口说话。",
+    "cameraSaw": "摄像头看到的：{{note}}",
+    "urgent": "紧急：{{note}}",
+    "noSound": "有人来过，Toskar 打了招呼，但摄像头“{{camera}}”没有传来声音。请在 Reolink 应用中打开它的音频，让 Toskar 能听到访客说话。",
+    "noSoundUnnamed": "有人来过，Toskar 打了招呼，但摄像头没有传来声音。请在 Reolink 应用中打开它的音频，让 Toskar 能听到访客说话。"
   },
   "animals": {
     "seen": "摄像头看到了{{animal}}。",

@@ -26,6 +26,7 @@
   "helperGatewayRunning": "其閘道正在執行。",
   "helperGatewayStopped": "攝影機需要時，Toskar 會啟動其閘道。",
   "helperGatewayRemote": "其閘道在另一台電腦上。",
+  "helperGatewayUnreachable": "其閘道位址沒有回應。請檢查此連線中的「reolink-cli gateway」，或將其留空。",
   "helperInstalling": "正在安裝 reolink-cli…",
   "helperInstall": "安裝 reolink-cli",
   "helperFix": "修正",

@@ -208,11 +208,12 @@ func (a *App) greetAtDoor(ctx context.Context, automation automations.Automation
 	out = automations.Execution{ModelID: modelID,
 		Acted: []string{automations.Action{Tool: automation.Say.Connector + ".say", Args: map[string]string{"text": said}}.Describe()}}
 	visit, err := a.talkAtDoor(ctx, automation, modelID, said)
+	out.Urgent = visit.Urgent
 	switch {
-	case visit != "" && err != nil:
-		out.Text = visit + "\n\n" + conversationStopped(lang, err)
-	case visit != "":
-		out.Text = visit
+	case visit.Text != "" && err != nil:
+		out.Text = visit.Text + "\n\n" + conversationStopped(lang, err)
+	case visit.Text != "":
+		out.Text = visit.Text
 	case err != nil:
 		return out, true, doorFailed("couldn't hear the visitor", err)
 	default:

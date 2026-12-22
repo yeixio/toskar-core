@@ -115,7 +115,7 @@ func TestDoorResultTellsTheOwner(t *testing.T) {
 	if got := doorResult("en", "", "Hello!"); got != "Hello!" {
 		t.Fatalf("no note: %q", got)
 	}
-	if got := withOwnerNote("Ana, your neighbour.", "Visitor: hi"); got != "Ana, your neighbour.\n\nVisitor: hi" {
+	if got := withOwnerNote("en", "Ana, your neighbour.", "Visitor: hi"); got != "Visitor: hi\n\nWhat the camera saw: Ana, your neighbour." {
 		t.Fatalf("visit %q", got)
 	}
 }

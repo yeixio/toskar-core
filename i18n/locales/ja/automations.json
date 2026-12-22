@@ -510,7 +510,11 @@
     "you": "Toskar",
     "visitor": "来訪者",
     "said": "玄関で話した内容:「{{words}}」",
-    "nobodyThere": "画像に誰も映っていなかったため、玄関では何も話しませんでした。"
+    "nobodyThere": "画像に誰も映っていなかったため、玄関では何も話しませんでした。",
+    "cameraSaw": "カメラに映っていたもの: {{note}}",
+    "urgent": "緊急: {{note}}",
+    "noSound": "誰かが来て Toskar があいさつしましたが、カメラ「{{camera}}」から音声が届いていません。Toskar が来訪者の声を聞けるように、Reolink アプリでカメラの音声をオンにしてください。",
+    "noSoundUnnamed": "誰かが来て Toskar があいさつしましたが、カメラから音声が届いていません。Toskar が来訪者の声を聞けるように、Reolink アプリでカメラの音声をオンにしてください。"
   },
   "animals": {
     "seen": "カメラに{{animal}}が映りました。",

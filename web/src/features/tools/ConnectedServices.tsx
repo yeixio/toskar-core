@@ -184,7 +184,9 @@ function HelperRow({ serviceId, helper }: { serviceId: string; helper: Connector
         ? t('helperGatewayStopped')
         : helper.gateway === 'remote'
           ? t('helperGatewayRemote')
-          : ''
+          : helper.gateway === 'unreachable'
+            ? t('helperGatewayUnreachable')
+            : ''
   const label =
     helper.state === 'outdated'
       ? t('helperUpdate', { version: helper.latest })

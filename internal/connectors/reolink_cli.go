@@ -238,7 +238,8 @@ type ReolinkCLIHealth struct {
 	Version string `json:"version,omitempty"`
 	Path    string `json:"path,omitempty"`
 	// Gateway is running, stopped (Toskar starts it when a visit needs it),
-	// or remote (another computer's, left to whoever runs it).
+	// remote (another computer's, left to whoever runs it), or unreachable
+	// (another computer's, and nothing answers there).
 	Gateway    string `json:"gateway,omitempty"`
 	Problem    string `json:"problem,omitempty"`
 	CanInstall bool   `json:"can_install"`
@@ -278,6 +279,8 @@ func reolinkCLIHealth(cred Credential) ReolinkCLIHealth {
 			addr = DefaultGateway
 		}
 		switch {
+		case !localGateway(addr) && !gatewayUp(addr):
+			h.Gateway = "unreachable"
 		case !localGateway(addr):
 			h.Gateway = "remote"
 		case gatewayUp(addr):

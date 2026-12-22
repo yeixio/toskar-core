@@ -13512,7 +13512,7 @@ components:
             managed: {type: boolean, description: 'Toskar''s own copy, which it updates'}
             version: {type: string}
             path: {type: string}
-            gateway: {type: string, description: 'Running, stopped (Toskar starts it when a visit needs it), or remote (another computer''s, left to whoever runs it).'}
+            gateway: {type: string, description: 'Running, stopped (Toskar starts it when a visit needs it), remote (another computer''s, left to whoever runs it), or unreachable (another computer''s, and nothing answers there).'}
             problem: {type: string}
             can_install: {type: boolean}
             latest: {type: string, description: The version Install puts in.}

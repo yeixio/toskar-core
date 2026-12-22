@@ -512,7 +512,11 @@
     "you": "Toskar",
     "visitor": "Visitor",
     "said": "Said at the door: “{{words}}”",
-    "nobodyThere": "Nobody was in the picture, so nothing was said at the door."
+    "nobodyThere": "Nobody was in the picture, so nothing was said at the door.",
+    "cameraSaw": "What the camera saw: {{note}}",
+    "urgent": "Urgent: {{note}}",
+    "noSound": "Someone came by and Toskar greeted them, but the {{camera}} camera sends no sound. Turn on its audio in the Reolink app so Toskar can hear visitors.",
+    "noSoundUnnamed": "Someone came by and Toskar greeted them, but the camera sends no sound. Turn on its audio in the Reolink app so Toskar can hear visitors."
   },
   "animals": {
     "seen": "{{animal}} on camera.",

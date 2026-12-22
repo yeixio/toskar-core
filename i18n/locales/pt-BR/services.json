@@ -26,6 +26,7 @@
   "helperGatewayRunning": "O gateway dele está em execução.",
   "helperGatewayStopped": "O Toskar inicia o gateway quando uma câmera precisa dele.",
   "helperGatewayRemote": "O gateway dele está em outro computador.",
+  "helperGatewayUnreachable": "Nada responde no endereço do gateway dele. Verifique “reolink-cli gateway” nesta conexão ou deixe em branco.",
   "helperInstalling": "Instalando o reolink-cli…",
   "helperInstall": "Instalar reolink-cli",
   "helperFix": "Corrigir",

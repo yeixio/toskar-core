@@ -510,7 +510,11 @@
     "you": "Toskar",
     "visitor": "방문자",
     "said": "현관에서 한 말: “{{words}}”",
-    "nobodyThere": "화면에 아무도 없어서 현관에서는 아무 말도 하지 않았습니다."
+    "nobodyThere": "화면에 아무도 없어서 현관에서는 아무 말도 하지 않았습니다.",
+    "cameraSaw": "카메라에 보인 것: {{note}}",
+    "urgent": "긴급: {{note}}",
+    "noSound": "누군가 와서 Toskar가 인사했지만, {{camera}} 카메라에서 소리가 전송되지 않습니다. Toskar가 방문자의 말을 들을 수 있도록 Reolink 앱에서 카메라 오디오를 켜세요.",
+    "noSoundUnnamed": "누군가 와서 Toskar가 인사했지만, 카메라에서 소리가 전송되지 않습니다. Toskar가 방문자의 말을 들을 수 있도록 Reolink 앱에서 카메라 오디오를 켜세요."
   },
   "animals": {
     "seen": "카메라에 {{animal}}이(가) 보입니다.",
