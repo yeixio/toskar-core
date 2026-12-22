@@ -1547,6 +1547,12 @@
           "wait": "Studio"
         }
       ]
+    },
+    {
+      "id": "train-progress",
+      "path": "/models/train",
+      "query": "ai=ai-trail",
+      "readyText": "step 410 of 720"
     }
   ]
 }

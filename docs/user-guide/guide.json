@@ -2303,22 +2303,220 @@
     {
       "id": "train",
       "title": "Train your own AI",
+      "kind": "task",
+      "summary": "Build a small assistant that's good at one job, by showing it examples of good answers and connecting the facts it needs.",
       "paragraphs": [
         "Train builds a small assistant that is good at one job. Training teaches your AI how to do its job. Connected knowledge gives it the current information it needs to do that job.",
         "Use examples of good answers, such as chat transcripts or question and answer pairs, to train behavior: the questions it asks, its terminology, its steps, and its tone. Connect data that changes or must stay exact, such as inventory, prices, SKUs, catalogs, and policies, as knowledge. Editing connected knowledge never requires retraining.",
         "Training runs on this computer or a paired one. It needs a Mac with Apple Silicon or a computer with an NVIDIA GPU. The first run downloads the trainer (about 450 MB on a Mac, about 4 GB with NVIDIA's libraries) and the base model's training weights. The base model is not changed, and it stays available on its own.",
-        "The plan shows each computer's training fit: the memory training needs, downloads, disk space, and how long it takes. Another computer can train for this one; choose it in the Review step, and the trained AI comes back to this computer. Training waits for chats, automations, and benchmarks to finish before it starts, and a chat during training is still answered, with a note about how long training has left.",
+        "Before you start, the Review step shows each computer's training fit: the memory training needs, downloads, disk space, and how long it takes. Another computer can train for this one; choose it in the Review step, and the trained AI comes back to this computer. Training waits for chats, automations, and benchmarks to finish before it starts, and a chat during training is still answered, with a note about how long training has left.",
         "A deployed AI can also be exported as one GGUF file from the Deploy step, for LM Studio, Ollama, llama.cpp, and other GGUF tools. The file is a little larger than the base model. Its instructions and connected knowledge stay in Toskar; copy the instructions shown with the file to use as the system prompt elsewhere. A copy of Toskar from the Mac App Store trains on a paired computer unless the app includes the trainer."
       ],
-      "steps": [
-        "To see how it works first, choose Try an example. It sets up a sample tire shop assistant with example chats, an inventory, and a policy document, and explains each step. Nothing trains until you press Train.",
-        "Open Models › Train and choose Build a new AI. Describe the job in a sentence or two.",
-        "Choose a base model. Toskar recommends one for the job and shows its license, the memory training needs, and how long it takes.",
-        "Add material. For each file or paste, Toskar recommends Training, Knowledge, or Both and explains why. Review the recommendation before you add it.",
-        "Review the examples. Fix or exclude flagged examples. At least 10 usable examples are required; about 50 teach a workflow reliably.",
-        "Review the plan, pick Quick, Balanced, or Highest quality, and start training. You can cancel at any time.",
-        "Compare base and specialized answers on the test prompts. Evaluation is required before deploying.",
-        "Deploy. The AI appears in the Chat model menu and in the API as sai:<name>. Retraining creates a new revision; the deployed one keeps answering until you deploy the new one."
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A Mac with Apple Silicon or a computer with an NVIDIA graphics card, with Toskar on it. It can be this computer or a paired one ([Connect your computers](#computers)).",
+            "An Admin account, since training uses the computer for a while ([Share Toskar with other people](#people)).",
+            "At least 10 examples of good answers. About 50 teach a way of working reliably.",
+            "The base model you'll build on, installed, to test and use the result ([Choose and manage models](#models)). Training itself works without it.",
+            "An internet connection the first time, to download the trainer and the base model's training weights."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Train it, or connect it"
+        },
+        {
+          "type": "paragraph",
+          "text": "Think of a new employee. Training is showing them how you talk to customers. Connected knowledge is the price list on the desk: they look at it, and you can replace it any day."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Your material",
+            "Use it for",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Chat transcripts, questions with good answers, sample replies",
+              "Training",
+              "They show the tone, the steps, and the questions to ask"
+            ],
+            [
+              "Prices, stock, product codes, catalogs",
+              "Knowledge",
+              "They change. An edit counts at once, with no new training"
+            ],
+            [
+              "Policies and documents to quote exactly",
+              "Knowledge",
+              "A trained model remembers style well and facts poorly"
+            ],
+            [
+              "Good answers that also hold facts",
+              "Both",
+              "The examples teach the pattern, and the facts stay connected"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar suggests one of these for everything you add, and says why. You decide."
+        },
+        {
+          "type": "note",
+          "tone": "tip",
+          "text": "If you only want answers from your files, you may not need training at all. Connect them as [knowledge](#knowledge) first, and train when the answers are right but don't sound or work the way you want."
+        },
+        {
+          "type": "heading",
+          "text": "Try the example first"
+        },
+        {
+          "type": "paragraph",
+          "text": "On the Train page, choose Try an example. Toskar sets up an assistant for a made-up tire shop, with chats, an inventory, and a policy document, and a note on each step says what to look at. Nothing trains until you press Train. Delete it from the Describe step when you're done."
+        },
+        {
+          "type": "heading",
+          "text": "Build your own"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Models, choose Train, then Build a new AI.",
+            "Give it a name, and describe the job in a sentence or two, as you would to a new employee. Choose Continue.",
+            "In Describe, read the instructions Toskar wrote from your description, and change what isn't right.",
+            "In Base model, keep the recommended one or choose another. Smaller ones train and answer faster.",
+            "In Material, choose a file, paste text, or pick saved chats. Check what Toskar recommends using it for, then choose Add material.",
+            "In Examples, look through what will train. Edit an answer, or exclude an example you don't want it to copy.",
+            "In Review, choose Quick, Balanced, or Highest quality, and check the memory, the download, and the time.",
+            "Choose Train revision 1. You can close the page: training goes on."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "train-progress",
+          "alt": "The Train page with Trail Planner open at its Train step. Revision 3 is training on the computer Studio, at step 410 of 720, with the time left, the speed, and the training loss",
+          "caption": "A third revision in training on a paired computer. The deployed one keeps answering meanwhile."
+        },
+        {
+          "type": "paragraph",
+          "text": "Training loss is how closely the model copies your examples. Lower isn't always better: it can copy well and still answer badly. That's what the next step checks."
+        },
+        {
+          "type": "heading",
+          "text": "Test it, then use it"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In Test, choose Run comparison. The same questions go to the base model and to yours, side by side.",
+            "Look for what training was meant to teach, and for made-up details. Add questions of your own under Test prompts.",
+            "If it isn't right, go back to Examples, add or fix some, and train again.",
+            "In Deploy, choose Deploy. You can only deploy a revision you've compared.",
+            "In Chat, pick your AI's name from the model menu."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Each training makes a new revision. The deployed one keeps answering until you switch, and you can switch back."
+        },
+        {
+          "type": "heading",
+          "text": "What Toskar notices in your examples"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Flag",
+            "What it means",
+            "Does it train?"
+          ],
+          "rows": [
+            [
+              "Empty, No answer",
+              "The question or the answer is missing",
+              "No"
+            ],
+            [
+              "Duplicate",
+              "It's the same as an earlier one",
+              "Only the first copy"
+            ],
+            [
+              "Too long",
+              "It's longer than the model can train on. Shorten or split it",
+              "No"
+            ],
+            [
+              "Short answer",
+              "A one-word answer teaches little",
+              "Yes"
+            ],
+            [
+              "Changing facts",
+              "It states a price, a stock level, or a product code, which the model may remember after it changes",
+              "Yes. Exclude it, or take the fact out"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Limits"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Training teaches a way of answering. It doesn't make a small model know more or reason better.",
+            "Your examples stay on your computers. If another computer trains, they go to it, and the result comes back.",
+            "Training waits for chats, automations, and benchmarks. A chat during training is still answered, with a note about how long training has left.",
+            "A file for Material can be up to 20 MB. Connect a larger one from Knowledge, which reads it from disk.",
+            "The app from a computer's app store may not be able to train by itself. It then offers a paired computer.",
+            "Export makes one file for other AI programs. Its instructions and connected knowledge stay in Toskar."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "From a program"
+        },
+        {
+          "type": "paragraph",
+          "text": "The API does every step ([Use the API](#api)). This asks what a price list is best used for. Nothing is saved."
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "test": "train-classify",
+          "code": "curl -s http://127.0.0.1:7331/api/v1/training/classify \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"filename\": \"stock.csv\", \"text\": \"sku,tire,price,in_stock\\nT-101,All season,89.00,12\\nT-102,Winter,109.00,4\"}'",
+          "output": "…\"use\":\"knowledge\"…price, in_stock change over time…"
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No base model can train on this computer: it needs a Mac with Apple Silicon or an NVIDIA graphics card, with enough memory. Pair a computer that has one.",
+            "Tight fit or Too large in Review: choose Quick or a smaller base model, or another computer.",
+            "Train can't be chosen: Review says what's missing, such as at least 10 usable examples.",
+            "Training failed: the page says why, and the base model is unchanged. A paired computer that turns off or loses its connection fails the training too; start it again once it's back.",
+            "The answers sound right but the facts are wrong: move those facts to knowledge, take them out of the examples, and train again.",
+            "It answers like the base model: add more examples of the same kind, or choose Balanced instead of Quick."
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "knowledge",
+            "models",
+            "computers",
+            "api"
+          ]
+        }
       ]
     },
     {
