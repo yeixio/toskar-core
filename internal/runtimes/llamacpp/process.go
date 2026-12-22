@@ -57,7 +57,9 @@ type managedProcess struct {
 	// and reranking.
 	context int
 	// slots is how many requests it answers at once (#1135).
-	slots       int
+	slots int
+	// onProcessor is set when it was started off the graphics card (#1363).
+	onProcessor bool
 	logFile     *os.File
 	logPath     string
 	intentional bool
@@ -126,7 +128,10 @@ func (r *Runtime) StartModel(ctx context.Context, cfg pluginapi.ModelStartConfig
 // is one it runs faster (#1200), and on the main install otherwise, or when
 // CUDA can't load it.
 func (r *Runtime) startModel(ctx context.Context, cfg pluginapi.ModelStartConfig) (pluginapi.RunningModel, error) {
-	path, tag := r.cudaFor(ctx, cfg)
+	path, tag := "", ""
+	if !stepAside() {
+		path, tag = r.cudaFor(ctx, cfg)
+	}
 	if path == "" {
 		return r.startModelOn(ctx, cfg, "", "")
 	}
@@ -173,6 +178,11 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 	wantAdapters := adapterIDs(cfg.Adapters)
 	supported := cfg.Mode == "" && supportsSpeculation(ctx, det.Path)
 	wantDraft := draftFor(cfg, supported)
+	onProcessor := stepAside()
+	if onProcessor {
+		// A draft speeds up a model on a graphics card, not on the processor.
+		cfg.Draft, wantDraft = "", ""
+	}
 	if running, err := r.ListRunning(ctx); err == nil {
 		for _, m := range running {
 			if m.ModelID != cfg.ModelID || m.Status != "running" {
@@ -180,7 +190,7 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 			}
 			// A projector and a draft are loaded at start too: a model
 			// started before either was downloaded is started again with it.
-			if m.Mode == cfg.Mode && m.Projector == cfg.Projector && m.Draft == wantDraft && sameAdapters(m.Adapters, wantAdapters) && sameContext(m, cfg) && sameSlots(m, cfg) {
+			if m.Mode == cfg.Mode && m.Projector == cfg.Projector && (m.Draft == wantDraft || onProcessor || m.OnProcessor) && sameAdapters(m.Adapters, wantAdapters) && sameContext(m, cfg) && sameSlots(m, cfg) {
 				return m, nil
 			}
 			_ = r.StopModel(ctx, m.ID)
@@ -209,7 +219,11 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 	}
 
 	args := startArgs(cfg, port)
-	args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path), gpuReserve())...)
+	if onProcessor {
+		args = append(args, processorArgs(cfg)...)
+	} else {
+		args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path), gpuReserve())...)
+	}
 	args = append(args, speculativeArgs(cfg, supported, usesMTP(ctx, cfg, supported, det.Path))...)
 	for _, a := range cfg.Adapters {
 		args = append(args, "--lora", a.Path)
@@ -239,18 +253,19 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 	r.ensureSupervisor()
 	r.sup.mu.Lock()
 	r.sup.procs[instanceID] = &managedProcess{
-		cmd:       cmd,
-		endpoint:  endpoint,
-		modelID:   cfg.ModelID,
-		adapters:  wantAdapters,
-		mode:      cfg.Mode,
-		projector: cfg.Projector,
-		draft:     wantDraft,
-		context:   chatContext(cfg),
-		slots:     chatSlots(cfg),
-		logFile:   logFile,
-		logPath:   logPath,
-		exited:    make(chan struct{}),
+		cmd:         cmd,
+		endpoint:    endpoint,
+		modelID:     cfg.ModelID,
+		adapters:    wantAdapters,
+		mode:        cfg.Mode,
+		projector:   cfg.Projector,
+		draft:       wantDraft,
+		context:     chatContext(cfg),
+		slots:       chatSlots(cfg),
+		onProcessor: onProcessor,
+		logFile:     logFile,
+		logPath:     logPath,
+		exited:      make(chan struct{}),
 	}
 	proc := r.sup.procs[instanceID]
 	exited := proc.exited
@@ -294,6 +309,7 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 		Projector:    cfg.Projector,
 		Draft:        wantDraft,
 		Acceleration: acc,
+		OnProcessor:  onProcessor,
 	}, nil
 }
 
@@ -438,6 +454,7 @@ func (r *Runtime) ListRunning(ctx context.Context) ([]pluginapi.RunningModel, er
 			Context:      p.context,
 			Slots:        p.slots,
 			Acceleration: p.acceleration,
+			OnProcessor:  p.onProcessor,
 		})
 		pid := 0
 		if p.cmd != nil && p.cmd.Process != nil && status == "running" {
@@ -657,6 +674,23 @@ func gpuReserve() int {
 		return 0
 	}
 	return GPUReserveMiB()
+}
+
+// StepAside, when set, says another program is using the graphics card, so
+// a model started now runs on the processor and leaves the card alone
+// (#1363). One already running is taken as it is.
+var StepAside func() bool
+
+func stepAside() bool { return StepAside != nil && StepAside() }
+
+// processorArgs keep a model, and its image encoder, off the graphics card.
+// Without --device none, llama-server still reads long prompts on it.
+func processorArgs(cfg pluginapi.ModelStartConfig) []string {
+	args := []string{"--device", "none", "-ngl", "0"}
+	if cfg.Projector != "" {
+		args = append(args, "--no-mmproj-offload")
+	}
+	return args
 }
 
 // supportsFit reports whether the llama-server at path fits a model to the

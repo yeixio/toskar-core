@@ -144,7 +144,9 @@
     "mainModelPick": "Modelo principal",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "Ceder el paso a los juegos",
+    "stepAsideHint": "Mientras un juego, un editor de vídeo u otro programa usa la tarjeta gráfica de este equipo, Toskar descarga de ella sus modelos. Responde otro de tus equipos o el procesador de este. Toskar vuelve a usar la tarjeta unos minutos después de que el programa termine. Un modelo con Siempre en marcha se queda."
   },
   "downloads": {
     "title": "Descargar modelos",

@@ -31,17 +31,18 @@ func (h *HealthChecker) CheckLocal(inv contracts.HardwareInventory) contracts.No
 
 // CheckRemote performs a health request against a remote node (via client).
 func (h *HealthChecker) CheckRemote(ctx context.Context, client *Client) contracts.NodeStatus {
-	status, _ := h.CheckRemoteTraining(ctx, client)
+	status, _ := h.CheckRemoteInfo(ctx, client)
 	return status
 }
 
-// CheckRemoteTraining is CheckRemote, and whether the computer is training.
-func (h *HealthChecker) CheckRemoteTraining(ctx context.Context, client *Client) (contracts.NodeStatus, bool) {
+// CheckRemoteInfo is CheckRemote, and what else the computer's answer says,
+// such as whether it is training.
+func (h *HealthChecker) CheckRemoteInfo(ctx context.Context, client *Client) (contracts.NodeStatus, Health) {
 	ctx, cancel := context.WithTimeout(ctx, h.timeout)
 	defer cancel()
 	info, err := client.HealthInfo(ctx)
 	if err != nil {
-		return contracts.NodeStatusOffline, false
+		return contracts.NodeStatusOffline, Health{}
 	}
-	return contracts.NodeStatusOnline, info.Training
+	return contracts.NodeStatusOnline, info
 }

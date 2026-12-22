@@ -263,3 +263,47 @@ func TestPlaceFollowsAlwaysRunningModels(t *testing.T) {
 		t.Fatalf("prefer_local, no room here -> %s", got)
 	}
 }
+
+// Work goes to another computer with the model while a game has this one's
+// graphics card, however fast this one was before it (#1363).
+func TestPlaceAvoidsAComputerThatSteppedAside(t *testing.T) {
+	s := New(nil)
+	profile := contracts.AIProfile{ID: "general", Roles: []contracts.ModelRole{{Role: "assistant", ModelID: "m"}}}
+	here := NodeCandidate{Node: contracts.Node{ID: "here", IsLocal: true, Paired: true, Status: contracts.NodeStatusOnline}, InstalledModels: map[string]struct{}{"m": {}}}
+	mini := NodeCandidate{Node: contracts.Node{ID: "mini", Paired: true, Status: contracts.NodeStatusOnline, Address: "10.0.0.2:7332"}, InstalledModels: map[string]struct{}{"m": {}}}
+	speeds := &Speeds{}
+	speeds.Observe("here", "m", Sample{PromptTokens: 1000, CompletionTokens: 200, PrefillPerSec: 5000, DecodePerSec: 100})
+	speeds.Observe("mini", "m", Sample{PromptTokens: 1000, CompletionTokens: 200, PrefillPerSec: 200, DecodePerSec: 5})
+	place := func(in ScoreInput) string {
+		t.Helper()
+		in.Role, in.ModelID, in.Speeds, in.PromptTokens = "assistant", "m", speeds, 1000
+		in.Previous = &PreviousTurn{NodeID: "here", ModelID: "m", Tokens: 800}
+		if in.Profile.ID == "" {
+			in.Profile = profile
+		}
+		got, err := s.PlaceRole(context.Background(), in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.NodeID
+	}
+	aside := map[string]bool{"here": true}
+	both := []NodeCandidate{here, mini}
+	if got := place(ScoreInput{Nodes: both}); got != "here" {
+		t.Errorf("no game: %s", got)
+	}
+	if got := place(ScoreInput{Nodes: both, Aside: aside}); got != "mini" {
+		t.Errorf("a game here: %s", got)
+	}
+	if got := place(ScoreInput{Nodes: both, Aside: aside, KeptRunning: map[string]bool{"here": true}}); got != "here" {
+		t.Errorf("a game here, and the model kept running: %s", got)
+	}
+	if got := place(ScoreInput{Nodes: []NodeCandidate{here}, Aside: aside}); got != "here" {
+		t.Errorf("the only computer: %s", got)
+	}
+	local := profile
+	local.NodePolicy.Mode = "prefer_local"
+	if got := place(ScoreInput{Nodes: both, Aside: aside, Profile: local}); got != "here" {
+		t.Errorf("a chat that stays here: %s", got)
+	}
+}

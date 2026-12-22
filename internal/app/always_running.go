@@ -213,6 +213,10 @@ func (a *App) keepPinnedLoaded(ctx context.Context) {
 			return
 		}
 	}
+	// While a game has the graphics card it would load on the processor.
+	if a.steppingAside() {
+		return
+	}
 	pinned := a.alwaysRunningList(ctx)
 	if len(pinned) == 0 {
 		return

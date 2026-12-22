@@ -1855,6 +1855,18 @@
         },
         {
           "type": "heading",
+          "text": "Play games on the same computer"
+        },
+        {
+          "type": "paragraph",
+          "text": "On a Windows or Linux computer with its own graphics card, Toskar steps aside while a game, a video editor, or another program works the card. After about 20 seconds of that it unloads its models from the card, and Computers shows In use beside the computer. Questions still get answers: from another of your computers that has the model, or on this computer's processor, where a chat on Auto uses a smaller model if one is installed. The steps above the answer say which. A question you ask with a model of your choosing keeps that model, and takes longer on the processor. Toskar takes the card back about 3 minutes after the program closes, or after 15 minutes when it stays open without using the card."
+        },
+        {
+          "type": "paragraph",
+          "text": "A model set to Always running stays on the card, and so does your main model when it's set to Always ready. Pictures, clips, and training you start still use the card, and Toskar doesn't step aside while they run. To turn stepping aside off for a computer, open Toskar on it, then Settings › Models & AI › Model lifecycle › Step aside for games. A Mac doesn't have the switch: its chip shares its memory with every program. On Windows it needs the system's performance counters in English."
+        },
+        {
+          "type": "heading",
           "text": "Find more models"
         },
         {

@@ -140,7 +140,9 @@
     "mainModelPick": "主模型",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto（{{model}}）",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "为游戏让出显卡",
+    "stepAsideHint": "当游戏、视频编辑软件或其他程序正在使用这台电脑的显卡时，Toskar 会从显卡中卸载模型，改由您的其他电脑或这台电脑的处理器回答。程序结束几分钟后，Toskar 会重新使用显卡。设为“始终运行”的模型会保留。"
   },
   "downloads": {
     "title": "下载模型",

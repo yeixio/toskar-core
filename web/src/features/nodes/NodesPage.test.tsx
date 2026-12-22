@@ -69,6 +69,12 @@ describe('NodesPage', () => {
     expect(screen.getByText(/use Add by command/)).toBeInTheDocument()
   })
 
+  it('shows a computer whose graphics card a game is using (#1363)', async () => {
+    vi.mocked(api.getNodes).mockResolvedValue([local, { ...studio, stepping_aside: true }])
+    renderPage()
+    expect(await screen.findByText('In use')).toHaveAttribute('title', expect.stringContaining('graphics card'))
+  })
+
   it('asks before removing a computer from the team', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
     renderPage()

@@ -26,6 +26,11 @@ type ScoreInput struct {
 	// Training are the computers training an AI now, by node ID. Work goes
 	// to another computer that has the model when there is one (#111).
 	Training map[string]bool
+	// Aside are the computers whose graphics card another program, such as
+	// a game, is using, by node ID (#1363). Work goes to another computer
+	// that has the model when there is one, unless the model is kept
+	// running there, which stays on the card.
+	Aside map[string]bool
 	// KeptRunning are the computers keeping the model loaded, by node ID
 	// (#966): it's ready there, so its requests go there.
 	KeptRunning map[string]bool
@@ -62,6 +67,11 @@ const trainingPenalty = 250
 // hold the memory, as trainingPenalty does, so the only computer with the
 // model still answers, or says why it can't.
 const noRoomPenalty = 250
+
+// asidePenalty sends work away from a computer that stepped aside for a
+// game, as trainingPenalty does. The only computer with the model still
+// answers, on its processor.
+const asidePenalty = 250
 
 // baseRole strips a worker slot's number, so "worker:2" follows the
 // worker role's pin.
@@ -177,6 +187,11 @@ func Score(input ScoreInput) []ScoredNode {
 		if input.Training[n.Node.ID] && input.Profile.NodePolicy.Mode != "prefer_local" {
 			s.Score -= trainingPenalty
 			s.Reasons = append(s.Reasons, "training on this computer")
+		}
+
+		if input.Aside[n.Node.ID] && !input.KeptRunning[n.Node.ID] && input.Profile.NodePolicy.Mode != "prefer_local" {
+			s.Score -= asidePenalty
+			s.Reasons = append(s.Reasons, "another program is using the graphics card")
 		}
 
 		if input.NoRoom[n.Node.ID] && input.Profile.NodePolicy.Mode != "prefer_local" {

@@ -221,7 +221,7 @@ func (a *App) setMainReady(ctx context.Context, choice string) error {
 // it. Like a warm-up, it never loads beside a model that is answering or
 // one it wouldn't fit beside.
 func (a *App) readyMainModel(ctx context.Context) {
-	if a.Models == nil || a.mainReadyChoice(ctx) == "always" {
+	if a.Models == nil || a.mainReadyChoice(ctx) == "always" || a.steppingAside() {
 		return
 	}
 	id := a.mainChatModelID(ctx)

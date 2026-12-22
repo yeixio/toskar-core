@@ -216,13 +216,20 @@ func (a *App) placeRoleAvoiding(ctx context.Context, profile profiles.Profile, r
 // placeRoleWith places a role, never on an excluded computer, and only on
 // one that has the model when requireModel is set.
 func (a *App) placeRoleWith(ctx context.Context, profile profiles.Profile, role, modelID string, avoidNodeIDs, excludeNodeIDs []string, requireModel bool) (string, error) {
+	nodeID, _, err := a.placeRoleNoting(ctx, profile, role, modelID, avoidNodeIDs, excludeNodeIDs, requireModel)
+	return nodeID, err
+}
+
+// placeRoleNoting is placeRoleWith, and how a game or another program on a
+// computer's graphics card changed it (#1363).
+func (a *App) placeRoleNoting(ctx context.Context, profile profiles.Profile, role, modelID string, avoidNodeIDs, excludeNodeIDs []string, requireModel bool) (string, asidePlacement, error) {
 	if a.Nodes != nil {
 		// A chat must not wait on a full probe of every paired computer.
 		a.Nodes.RefreshPairedLivenessIfStale(ctx)
 	}
 	nodeList, err := a.Nodes.List(ctx)
 	if err != nil {
-		return "", err
+		return "", asidePlacement{}, err
 	}
 	installed, kept := a.buildInstalledMap(ctx, nodeList, modelID)
 	var noRoom map[string]bool
@@ -231,24 +238,41 @@ func (a *App) placeRoleWith(ctx context.Context, profile profiles.Profile, role,
 	}
 	candidates := scheduler.BuildCandidates(nodeList, installed, nil)
 	req := placementRequestFrom(ctx)
-	decision, err := a.Scheduler.PlaceRole(ctx, scheduler.ScoreInput{
+	aside := a.Nodes.AsideNodes()
+	input := scheduler.ScoreInput{
 		Role: role, ModelID: modelID, Profile: profile, Nodes: candidates,
 		AvoidNodeIDs:   a.rememberUnstable(profile.NodePolicy.Mode, modelID, avoidNodeIDs),
 		ExcludeNodeIDs: excludeNodeIDs,
 		RequireModel:   requireModel,
 		ActiveTasks:    a.activeWork(),
 		Training:       a.Nodes.TrainingNodes(),
+		Aside:          aside,
 		KeptRunning:    kept,
 		NoRoom:         noRoom,
 		Speeds:         &a.speeds,
 		PromptTokens:   req.promptTokens,
 		InFlightTokens: a.inFlightTokens(),
 		Previous:       req.previous,
-	})
-	if err != nil {
-		return "", err
 	}
-	return decision.NodeID, nil
+	decision, err := a.Scheduler.PlaceRole(ctx, input)
+	if err != nil {
+		return "", asidePlacement{}, err
+	}
+	var note asidePlacement
+	switch {
+	case len(aside) == 0:
+	case aside[decision.NodeID]:
+		if !kept[decision.NodeID] {
+			note.Busy = decision.NodeID
+		}
+	default:
+		// Where it would have run with the card free.
+		input.Aside = nil
+		if free, err := scheduler.Place(input); err == nil && aside[free.NodeID] {
+			note = asidePlacement{Busy: free.NodeID, Moved: true}
+		}
+	}
+	return decision.NodeID, note, nil
 }
 
 // generateOnNode streams a turn from modelID on a node. adapter applies a
@@ -539,7 +563,9 @@ func (a *App) ensureLocalModelWith(ctx context.Context, modelID string, adapters
 		return "", err
 	}
 	a.makeRoomFor(ctx, modelID)
-	a.freeGPUFor(ctx, modelID)
+	if !a.steppingAside() {
+		a.freeGPUFor(ctx, modelID)
+	}
 	loaded := a.loadingModel(modelID)
 	running, err := a.Runtimes.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
 		ModelID: modelID, ModelPath: path, Adapters: adapters, Projector: a.Models.ProjectorPath(modelID),

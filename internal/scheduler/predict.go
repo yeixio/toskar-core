@@ -40,6 +40,10 @@ func predict(in ScoreInput, out []ScoredNode) {
 	times := map[string]float64{}
 	best := 0.0
 	for _, s := range out {
+		// It measured its speeds with its graphics card (#1363).
+		if in.Aside[s.NodeID] && !in.KeptRunning[s.NodeID] {
+			continue
+		}
 		prefill, decode, ok := in.Speeds.Rate(s.NodeID, in.ModelID)
 		if !ok || prefill <= 0 || decode <= 0 {
 			continue
@@ -92,6 +96,11 @@ func cachedTokens(in ScoreInput, node string) float64 {
 func affinity(in ScoreInput, out []ScoredNode, times map[string]float64, best float64) {
 	p := in.Previous
 	if p == nil || p.NodeID == "" || p.ModelID != in.ModelID {
+		return
+	}
+	// A computer that stepped aside for a game unloaded the model, and the
+	// chat with it.
+	if in.Aside[p.NodeID] && !in.KeptRunning[p.NodeID] {
 		return
 	}
 	for i := range out {

@@ -97,3 +97,32 @@ func TestTrainingComesFromHealthProbes(t *testing.T) {
 		t.Fatalf("this computer training: %v", got)
 	}
 }
+
+// It also says when a game or another program has its graphics card (#1363).
+func TestSteppingAsideComesFromHealthProbes(t *testing.T) {
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"status":"ok","product":"Yggdrasil","stepping_aside":true}`))
+	}))
+	defer srv.Close()
+	if _, err := db.SQL.Exec(`INSERT INTO nodes (id, name, status, is_local, address) VALUES ('peer', 'PC', 'online', 0, ?)`, strings.TrimPrefix(srv.URL, "http://")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.SQL.Exec(`INSERT INTO node_trust (node_id, fingerprint) VALUES ('peer', 'fp')`); err != nil {
+		t.Fatal(err)
+	}
+	local, err := auth.LoadOrCreateIdentity(auth.NewSecretStore(dir), "local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := NewManager(db.SQL, nil, auth.NewPairingManager(db.SQL, local), "local", "Local", nil)
+	m.RefreshPairedLiveness(context.Background())
+	if got := m.AsideNodes(); !got["peer"] || got["local"] || m.TrainingNodes()["peer"] {
+		t.Fatalf("stepping aside: %v", got)
+	}
+}

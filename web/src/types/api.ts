@@ -658,6 +658,8 @@ export interface Node {
   training?: boolean
   /** How this computer last reached it: tls, or plain when its Toskar predates TLS (contract 1.15, #175). */
   encryption?: 'tls' | 'plain'
+  /** A game or another program is using its graphics card, so Toskar leaves it alone (#1363). */
+  stepping_aside?: boolean
   id: string
   name: string
   os: string
@@ -1187,6 +1189,10 @@ export interface SettingsView {
   update_check?: boolean
   /** Keep llama.cpp and reolink-cli up to date by themselves (#1564, contract 1.144). Admins only. */
   dependency_updates?: boolean
+  /** Leaves the graphics card to a game or another program while it uses it (#1363, contract 1.163). */
+  step_aside?: boolean
+  /** This computer has a graphics card it can watch, so step_aside does something. */
+  step_aside_available?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   /** Asks each linked site whether an answer's links open (#209). */
@@ -1717,6 +1723,7 @@ export interface SettingsPatch {
   quality_results?: boolean
   update_check?: boolean
   dependency_updates?: boolean
+  step_aside?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   check_links?: boolean

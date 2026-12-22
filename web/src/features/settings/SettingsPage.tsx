@@ -496,6 +496,20 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                   />
                 </div>
               )}
+              {settings?.step_aside_available ? (
+                <div className="flex items-start justify-between gap-4 border-t border-line pt-4">
+                  <div>
+                    <p className="text-sm font-medium text-ink">{t('lifecycle.stepAside')}</p>
+                    <p className="mt-0.5 text-xs text-ink-faint">{t('lifecycle.stepAsideHint')}</p>
+                  </div>
+                  <Toggle
+                    label={t('lifecycle.stepAside')}
+                    checked={settings.step_aside ?? true}
+                    disabled={busy}
+                    onChange={() => patch({ step_aside: !(settings.step_aside ?? true) })}
+                  />
+                </div>
+              ) : null}
             </section>
 
             <section className="card space-y-4">

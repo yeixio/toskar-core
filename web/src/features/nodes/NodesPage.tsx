@@ -149,6 +149,11 @@ function ComputerCard({
                 {t('card.training')}
               </span>
             ) : null}
+            {node.stepping_aside ? (
+              <span className="status-chip shrink-0 bg-warning/15 text-warning" title={t('card.asideHint')}>
+                {t('card.aside')}
+              </span>
+            ) : null}
             {/* Reached without TLS: its Toskar predates it (#175). */}
             {node.encryption === 'plain' ? (
               <span className="status-chip shrink-0 bg-warning/15 text-warning" title={t('card.plainHint', { name: node.name })}>

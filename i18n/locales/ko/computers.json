@@ -120,6 +120,8 @@
     "removeFromTeam": "팀에서 제거",
     "training": "학습 중",
     "trainingHint": "AI를 학습 중이라 모델이 있는 다른 컴퓨터로 작업을 보냅니다",
+    "aside": "사용 중",
+    "asideHint": "게임이나 다른 프로그램이 그래픽 카드를 사용 중이라 Toskar가 비워 둡니다",
     "plain": "암호화 안 됨",
     "plainHint": "{{name}}의 Toskar가 이전 버전이라 이 통신은 암호화되지 않아요. 암호화하려면 {{name}}의 Toskar를 업데이트하세요.",
     "useCode": "코드가 있나요? 코드로 승인",

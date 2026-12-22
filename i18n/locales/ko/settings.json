@@ -140,7 +140,9 @@
     "mainModelPick": "메인 모델",
     "mainModelAuto": "Auto",
     "mainModelAutoNamed": "Auto ({{model}})",
-    "mainModelOption": "{{model}} · {{size}}"
+    "mainModelOption": "{{model}} · {{size}}",
+    "stepAside": "게임할 때 비켜 주기",
+    "stepAsideHint": "게임, 동영상 편집기 또는 다른 프로그램이 이 컴퓨터의 그래픽 카드를 사용하는 동안 Toskar는 카드에서 모델을 내립니다. 그동안 다른 컴퓨터나 이 컴퓨터의 프로세서가 답합니다. 프로그램이 끝나고 몇 분이 지나면 Toskar가 카드를 다시 사용합니다. '항상 실행'으로 설정한 모델은 그대로 남습니다."
   },
   "downloads": {
     "title": "모델 다운로드",

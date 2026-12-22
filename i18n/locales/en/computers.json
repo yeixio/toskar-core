@@ -123,6 +123,8 @@
     "removeFromTeam": "Remove from team",
     "training": "Training",
     "trainingHint": "Training an AI, so work goes to other computers when they have the model",
+    "aside": "In use",
+    "asideHint": "A game or another program is using the graphics card, so Toskar leaves it alone",
     "plain": "Not encrypted",
     "plainHint": "Traffic to {{name}} isn't encrypted, because its Toskar is older. Update Toskar on {{name}} to encrypt it.",
     "useCode": "Have a code? Approve with it",

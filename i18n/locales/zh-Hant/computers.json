@@ -120,6 +120,8 @@
     "removeFromTeam": "從團隊中移除",
     "training": "訓練中",
     "trainingHint": "正在訓練 AI，因此工作會交給有該模型的其他電腦",
+    "aside": "使用中",
+    "asideHint": "遊戲或其他程式正在使用顯示卡，因此 Toskar 暫不使用它",
     "plain": "未加密",
     "plainHint": "{{name}} 上的 Toskar 版本較舊，因此與它之間的通訊未加密。請更新 {{name}} 上的 Toskar 以啟用加密。",
     "useCode": "有代碼嗎？以代碼核准",
