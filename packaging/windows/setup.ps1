@@ -42,14 +42,27 @@ function Stop-Ours {
     for ($i = 0; $i -lt 50 -and (Get-Ours).Count -gt 0; $i++) { Start-Sleep -Milliseconds 200 }
 }
 
+# The PATH with this install on it, or off it, and everything else as it was,
+# such as the empty entry a PATH ending in ; has.
+function Get-PathWith([string]$Path) {
+    $parts = $Path -split ';'
+    if ($parts -contains $Prefix) { return $Path }
+    $end = $parts.Count
+    while ($end -gt 0 -and -not $parts[$end - 1]) { $end-- }
+    (@($parts | Select-Object -First $end) + $Prefix + @($parts | Select-Object -Skip $end)) -join ';'
+}
+function Get-PathWithout([string]$Path) {
+    @($Path -split ';' | Where-Object { $_ -ne $Prefix }) -join ';'
+}
+
 function Set-UserPath([scriptblock]$Change) {
     # Read and written unexpanded, so entries such as %USERPROFILE%\bin stay.
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
     try {
         $old = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')
-        $parts = @(& $Change @($old -split ';' | Where-Object { $_ }))
-        if (($parts -join ';') -eq $old) { return }
-        $key.SetValue('Path', ($parts -join ';'), 'ExpandString')
+        $new = & $Change $old
+        if ($new -eq $old) { return }
+        $key.SetValue('Path', $new, 'ExpandString')
     } finally {
         $key.Close()
     }
@@ -65,7 +78,7 @@ try {
             if (Test-Healthy) { exit 3 }
         }
         'install' {
-            Set-UserPath { param($parts) @($parts | Where-Object { $_ -ne $Prefix }) + $Prefix }
+            Set-UserPath ${function:Get-PathWith}
             # conhost --headless runs it without a console window.
             $do = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" `
                 -Argument "--headless `"$(Join-Path $Prefix 'toskar.exe')`"" -WorkingDirectory $Prefix
@@ -87,7 +100,7 @@ try {
             foreach ($t in $Task, $OldTask) {
                 Unregister-ScheduledTask -TaskName $t -Confirm:$false -ErrorAction SilentlyContinue
             }
-            Set-UserPath { param($parts) @($parts | Where-Object { $_ -ne $Prefix }) }
+            Set-UserPath ${function:Get-PathWithout}
             # The folder from before the rename, when it's only a link here (#237).
             $old = Get-Item (Join-Path (Split-Path $Prefix) 'Yggdrasil') -ErrorAction SilentlyContinue
             if ($old -and ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { $old.Delete() }
