@@ -4,18 +4,18 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import type { ToolAccess } from '@/types/api'
 import { ShownError, shownError } from '@/components/ui/ShownError'
+import { toolAccessQuery } from './toolAccess'
 import { profileName } from '@/features/profiles/profilePresentation'
-
-const KEY = ['tool-access']
 
 /**
  * Who gets a connected source's tools (#1593): everyone, Admins only, or
  * Admins and chosen people and profiles. The others' chats don't see them.
+ * A knowledge source is one too (#1364), with its own hint.
  */
-export function ToolAccessPicker({ source, name }: { source: string; name: string }) {
+export function ToolAccessPicker({ source, name, hint }: { source: string; name: string; hint?: string }) {
   const { t } = useTranslation('tools')
   const queryClient = useQueryClient()
-  const rules = useQuery({ queryKey: KEY, queryFn: () => api.getToolAccess(), retry: false })
+  const rules = useQuery(toolAccessQuery)
   const people = useQuery({ queryKey: ['people'], queryFn: () => api.listPeople(), retry: false })
   const profiles = useQuery({ queryKey: ['profiles'], queryFn: () => api.getProfiles(), retry: false })
   const current: ToolAccess = rules.data?.[source] ?? { who: 'everyone' }
@@ -24,7 +24,7 @@ export function ToolAccessPicker({ source, name }: { source: string; name: strin
   const save = useMutation({
     mutationFn: (next: ToolAccess) => api.setToolAccess(source, next),
     onSuccess: (s) => {
-      if (s) queryClient.setQueryData(KEY, s.sources)
+      if (s) queryClient.setQueryData(toolAccessQuery.queryKey, s.sources)
       setDraft(null)
     },
   })
@@ -84,7 +84,7 @@ export function ToolAccessPicker({ source, name }: { source: string; name: strin
           ) : null}
         </div>
       ) : null}
-      <p className="text-xs text-ink-faint">{t('access.hint')}</p>
+      <p className="text-xs text-ink-faint">{hint ?? t('access.hint')}</p>
       {save.error ? <ShownError {...shownError(save.error)} className="text-xs text-danger" /> : null}
     </fieldset>
   )

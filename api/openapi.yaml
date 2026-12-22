@@ -8071,7 +8071,7 @@ paths:
   /api/v1/tools/access:
     get:
       summary: Who gets each connected source's tools (Admin)
-      description: A source not listed is everyone's. Sources are webapi:<id> and mcp:<id>.
+      description: A source not listed is everyone's. Sources are webapi:<id>, mcp:<id> and, for a knowledge source, knowledge:<id>.
       operationId: getToolAccess
       tags: [Tools]
       responses:
@@ -11443,7 +11443,7 @@ components:
       type: object
       required: [source, who]
       properties:
-        source: {type: string, description: "webapi:<id> or mcp:<id>"}
+        source: {type: string, description: "webapi:<id>, mcp:<id> or knowledge:<id>"}
         who: {type: string, enum: [everyone, admins, chosen]}
         people: {type: array, items: {type: string}}
         profiles: {type: array, items: {type: string}}

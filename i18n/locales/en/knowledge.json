@@ -89,7 +89,10 @@
     "cancel": "Cancel",
     "usedBy": "Used in chats with {{profiles}}",
     "unused": "No profile uses this yet, so Chat doesn't look in it.",
-    "useWith": "Use with {{profile}}"
+    "useWith": "Use with {{profile}}",
+    "access": "Who can use it",
+    "accessHint": "Anyone else can't see this source, and their chats don't look in it.",
+    "accessLimited": "Who can use it ✓"
   },
   "add": {
     "title": "Connect knowledge",

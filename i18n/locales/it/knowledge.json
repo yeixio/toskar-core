@@ -93,7 +93,10 @@
     "cancel": "Annulla",
     "usedBy": "Usata nelle chat con {{profiles}}",
     "unused": "Nessun profilo la usa ancora, quindi la chat non la consulta.",
-    "useWith": "Usa con {{profile}}"
+    "useWith": "Usa con {{profile}}",
+    "access": "Chi può usarla",
+    "accessHint": "Gli altri non vedono questa fonte e le loro chat non vi cercano.",
+    "accessLimited": "Chi può usarla ✓"
   },
   "add": {
     "title": "Collega conoscenza",

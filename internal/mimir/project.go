@@ -46,6 +46,7 @@ func (s *Store) visible(ctx context.Context, ids []string) ([]string, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
+	may := s.mayUse(ctx)
 	rows, err := s.db.QueryContext(ctx, `SELECT id FROM knowledge_sources WHERE id IN (`+marks(len(ids))+`) AND (project_id = '' OR project_id = ?)`,
 		append(anySlice(ids), projectFrom(ctx))...)
 	if err != nil {
@@ -65,7 +66,7 @@ func (s *Store) visible(ctx context.Context, ids []string) ([]string, error) {
 	}
 	out := []string{}
 	for _, id := range ids {
-		if ok[id] {
+		if ok[id] && may(id) {
 			out = append(out, id)
 			delete(ok, id)
 		}
@@ -227,7 +228,7 @@ func (s *Store) DeleteProjectFiles(ctx context.Context, projectID string) error 
 func (s *Store) Linkable(ctx context.Context, id string) error {
 	var projectID string
 	err := s.db.QueryRowContext(ctx, `SELECT project_id FROM knowledge_sources WHERE id = ?`, id).Scan(&projectID)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && projectID != "") {
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && (projectID != "" || !s.mayUse(ctx)(id))) {
 		return ErrNotFound
 	}
 	return err

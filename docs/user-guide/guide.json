@@ -1529,7 +1529,7 @@
         {
           "type": "image",
           "screen": "knowledge",
-          "alt": "The Knowledge page listing Trail notes, Returns policy.pdf, Household budget.xlsx, and Shop orders, each with Reindex, This computer only, and Disconnect, beside the Connect knowledge form",
+          "alt": "The Knowledge page listing Trail notes, Returns policy.pdf, Household budget.xlsx, and Shop orders, each with Who can use it, Reindex, This computer only, and Disconnect, beside the Connect knowledge form",
           "caption": "Each source says how many passages it has and which profiles' chats use it. Shop orders isn't used by any profile yet, so it offers Use with General."
         },
         {
@@ -1648,6 +1648,18 @@
         {
           "type": "paragraph",
           "text": "This computer only keeps the chats that use a source on this computer, never on a paired one ([Computers](#computers))."
+        },
+        {
+          "type": "heading",
+          "text": "Choose who can use a source"
+        },
+        {
+          "type": "paragraph",
+          "text": "Everyone who uses this Toskar can ask about a source at first. To limit one, such as the payroll folder, choose Who can use it on the source, then Admins only, or Admins and the people and profiles chosen. Choosing a profile gives the source to anyone, but only in chats with that profile."
+        },
+        {
+          "type": "paragraph",
+          "text": "Everyone else can't see the source, open its text, or search it, and their chats and automations don't look in it. That's also true for their phones, and for apps that use their API keys. Admins can always use every source."
         },
         {
           "type": "list",
