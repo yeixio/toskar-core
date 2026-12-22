@@ -54,6 +54,7 @@ var (
 		"AUTOMATION_TIMEOUT":    true,
 		// A visitor won't wait for a retry minutes later (#1340).
 		"CAMERA_SPEAKER_UNREACHABLE": true,
+		"CAMERA_GATEWAY_UNREACHABLE": true,
 		"DOOR_NOT_ANSWERED":          true,
 	}
 )

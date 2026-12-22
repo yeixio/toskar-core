@@ -103,6 +103,9 @@ func reolinkListen(ctx context.Context, cred Credential) (*Hearing, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := remoteGatewayUp(ctx, t.gateway); err != nil {
+		return nil, err
+	}
 	ensureGateway(ctx, bin, t.gateway, false)
 	dir, err := os.MkdirTemp("", "toskar-door-")
 	if err != nil {

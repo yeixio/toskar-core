@@ -514,7 +514,11 @@
     "you": "Toskar",
     "visitor": "Visiteur",
     "said": "Dit à la porte : « {{words}} »",
-    "nobodyThere": "Personne n’était sur l’image, donc rien n’a été dit à la porte."
+    "nobodyThere": "Personne n’était sur l’image, donc rien n’a été dit à la porte.",
+    "cameraSaw": "Ce que la caméra a vu : {{note}}",
+    "urgent": "Urgent : {{note}}",
+    "noSound": "Quelqu’un est passé et Toskar l’a salué, mais la caméra {{camera}} n’envoie aucun son. Activez son audio dans l’app Reolink pour que Toskar entende les visiteurs.",
+    "noSoundUnnamed": "Quelqu’un est passé et Toskar l’a salué, mais la caméra n’envoie aucun son. Activez son audio dans l’app Reolink pour que Toskar entende les visiteurs."
   },
   "animals": {
     "seen": "{{animal}} devant la caméra.",

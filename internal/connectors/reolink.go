@@ -700,9 +700,12 @@ func reolinkConnectionDevices(ctx context.Context, c *http.Client, cred Credenti
 	return out, nil
 }
 
+// reolinkUnnamed is what a camera that doesn't say its name is called.
+const reolinkUnnamed = "Reolink camera"
+
 func reolinkCamDevices(name, suffix string, states map[string]string) []Device {
 	if name == "" {
-		name = "Reolink camera"
+		name = reolinkUnnamed
 	}
 	labels := map[string]string{ReolinkPerson: "person", ReolinkVehicle: "vehicle", ReolinkAnimal: "animal",
 		ReolinkMotion: "motion", ReolinkDoorbell: "doorbell button"}

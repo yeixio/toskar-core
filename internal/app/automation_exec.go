@@ -222,11 +222,12 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 			// Then it talks with them, and the visit is the result (#667).
 			if automation.Say.Listen {
 				visit, err := e.app.talkAtDoor(ctx, automation, modelID, said)
+				out.Urgent = visit.Urgent
 				switch {
-				case visit != "" && err != nil:
-					out.Text = withOwnerNote(owner, visit+"\n\n"+conversationStopped(lang, err))
-				case visit != "":
-					out.Text = withOwnerNote(owner, visit)
+				case visit.Text != "" && err != nil:
+					out.Text = withOwnerNote(lang, owner, visit.Text+"\n\n"+conversationStopped(lang, err))
+				case visit.Text != "":
+					out.Text = withOwnerNote(lang, owner, visit.Text)
 				case err != nil:
 					runErr = doorFailed("couldn't hear the visitor", err)
 				}
@@ -277,12 +278,14 @@ func doorFailed(what string, err error) error {
 	return contracts.NewError("DOOR_NOT_ANSWERED", map[string]any{"detail": err.Error()}, wrapped)
 }
 
-// withOwnerNote puts the owner's note above a visit's transcript.
-func withOwnerNote(owner, visit string) string {
+// withOwnerNote puts the owner's note, written from the picture before
+// anyone spoke, after the visit, as what the camera saw: it isn't something
+// the visitor said (#1502).
+func withOwnerNote(lang, owner, visit string) string {
 	if owner == "" {
 		return visit
 	}
-	return owner + "\n\n" + visit
+	return visit + "\n\n" + locale.T(lang, "automations:door.cameraSaw", map[string]any{"note": owner})
 }
 
 // unopenedPage is the page an automation's prompt names that its run never

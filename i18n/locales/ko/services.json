@@ -26,6 +26,7 @@
   "helperGatewayRunning": "게이트웨이가 실행 중입니다.",
   "helperGatewayStopped": "카메라에 필요할 때 Toskar가 게이트웨이를 시작합니다.",
   "helperGatewayRemote": "게이트웨이가 다른 컴퓨터에 있습니다.",
+  "helperGatewayUnreachable": "게이트웨이 주소에서 응답이 없습니다. 이 연결의 ‘reolink-cli gateway’를 확인하거나 비워 두세요.",
   "helperInstalling": "reolink-cli 설치 중…",
   "helperInstall": "reolink-cli 설치",
   "helperFix": "해결하기",

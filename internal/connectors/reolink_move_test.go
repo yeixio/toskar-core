@@ -34,6 +34,13 @@ func TestReolinkCameraTurns(t *testing.T) {
 	m, hub := hubManager(t)
 	hub.SavePosition(4, 1, "Gate")
 	ctx := context.Background()
+	// Regression: toskar-core#1502
+	if a, b := m.CameraName(ctx, "reolink", "camera@4"), m.CameraName(ctx, "reolink", "camera"); a != "Driveway 360" || b != "Front Door" {
+		t.Fatalf("camera names %q and %q", a, b)
+	}
+	if got := m.CameraName(ctx, "homeassistant", "camera.porch"); got != "" {
+		t.Fatalf("a camera that isn't Reolink's: %q", got)
+	}
 	list, err := m.CameraMotions(ctx)
 	if err != nil || len(list) != 1 {
 		t.Fatalf("cameras that turn: %+v %v", list, err)

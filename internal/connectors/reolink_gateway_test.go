@@ -68,6 +68,20 @@ func TestReolinkRestartsAStaleGateway(t *testing.T) {
 		t.Fatalf("restarted a gateway on another computer: %q", c)
 	}
 
+	// Regression: toskar-core#1500
+	// Nothing answers at a mistyped address: said at once, before
+	// reolink-cli is run and waits on it.
+	connect("27.0.0.1:9100")
+	up.Store(false)
+	err = m.Talk(ctx, "reolink", "camera", words, ReolinkTalkRate)
+	if code, params := contracts.ErrorCode(err); code != "CAMERA_GATEWAY_UNREACHABLE" || params["address"] != "27.0.0.1:9100" {
+		t.Fatalf("a mistyped gateway: %q %v %v", code, params, err)
+	}
+	if c := calls(); c != "" {
+		t.Fatalf("ran reolink-cli with a gateway that doesn't answer: %q", c)
+	}
+	up.Store(true)
+
 	connect("127.0.0.1:9000")
 	if err := m.Talk(ctx, "reolink", "camera", words, ReolinkTalkRate); err != nil {
 		t.Fatal(err)

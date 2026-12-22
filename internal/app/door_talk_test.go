@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"math"
 	"strings"
 	"sync"
@@ -108,6 +109,7 @@ func TestDoorVisit(t *testing.T) {
 
 	// Nobody answers the greeting.
 	quiet := &visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}
+	quiet.send(0, 10)
 	v = &doorVisit{ear: quiet, talk: quiet, parts: voice.Parts{Transcriber: &scriptedEars{}, Speaker: speaker}, automation: auto, lang: "en",
 		reply: func(context.Context, []doorLine) (string, error) { t.Fatal("answered nobody"); return "", nil },
 		wait:  100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond}
@@ -469,6 +471,7 @@ type lateDoor struct{ visitDoor }
 
 func (d *lateDoor) Listen(context.Context, string, string) (*connectors.Hearing, error) {
 	go func() {
+		d.send(0, 10)                      // the street
 		time.Sleep(500 * time.Millisecond) // standing there, past the wait
 		d.send(0, 10)
 		d.send(6000, 25) // then talking
@@ -512,5 +515,65 @@ func TestDoorVisitListensWhileSomeoneIsThere(t *testing.T) {
 	gone := func(context.Context) (bool, error) { return false, nil }
 	if lines := visit(gone); len(lines) != 1 {
 		t.Fatalf("nobody seen: %+v", lines)
+	}
+}
+
+// A camera that sends no sound at all, as one with its audio off does, isn't
+// a visitor who didn't answer: the visit ends after its wait, even while
+// someone stands there, and the owner is told what to turn on.
+func TestDoorVisitWithoutSound(t *testing.T) {
+	// Regression: toskar-core#1501
+	auto := automations.Automation{Schedule: automations.Schedule{TimeZone: "UTC"},
+		Say: &automations.Say{Connector: automations.SayReolink, Device: "camera", Listen: true}}
+	door := &visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}
+	v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: &scriptedEars{}, Speaker: &fakeDoorVoice{}}, automation: auto, lang: "en",
+		reply: func(context.Context, []doorLine) (string, error) { t.Fatal("answered nobody"); return "", nil },
+		wait:  50 * time.Millisecond, longest: 5 * time.Second, echo: 10 * time.Millisecond,
+		present: func(context.Context) (bool, error) { return true, nil }}
+	start := time.Now()
+	lines, err := v.run(context.Background(), "Hello?")
+	if !errors.Is(err, errNoSound) || len(lines) != 1 {
+		t.Fatalf("no sound: %+v, %v", lines, err)
+	}
+	if took := time.Since(start); took > 3*time.Second {
+		t.Fatalf("listened to nothing for %s", took)
+	}
+	// Its preview ended without any sound.
+	closed := &visitDoor{audio: make(chan []int16), spoke: make(chan struct{}, 10)}
+	close(closed.audio)
+	v = &doorVisit{ear: closed, talk: closed, parts: v.parts, automation: auto, lang: "en", wait: time.Second, longest: time.Second}
+	if _, err := v.run(context.Background(), "Hello?"); !errors.Is(err, errNoSound) {
+		t.Fatalf("a preview without sound: %v", err)
+	}
+	if got := noSound("en", "Driveway 360"); !strings.Contains(got, "the Driveway 360 camera sends no sound") || !strings.Contains(got, "Reolink app") {
+		t.Fatalf("told %q", got)
+	}
+	if got := noSound("en", ""); !strings.Contains(got, "the camera sends no sound") {
+		t.Fatalf("told %q", got)
+	}
+}
+
+// The summary calls the camera by its own name, a threat's mark becomes
+// "Urgent" in the owner's language, and what the picture showed is said to be
+// what the camera saw, after what was heard.
+func TestDoorSummarySaysOnlyWhatWasHeard(t *testing.T) {
+	// Regression: toskar-core#1502
+	if got := summaryPlace("Driveway 360"); !strings.Contains(got, `"Driveway 360"`) {
+		t.Fatalf("the camera's name: %q", got)
+	}
+	for _, style := range []string{doorTalkStyle, doorSummaryStyle, summaryPlace("")} {
+		if strings.Contains(style, "front door") {
+			t.Errorf("every camera is a front door in %q", style)
+		}
+	}
+	note, urgent := splitUrgent("de", plainSummary("**[Urgent]** The visitor said \"I'm a burglar\"."))
+	if !urgent || note != `Dringend: The visitor said "I'm a burglar".` {
+		t.Fatalf("a threat: %v %q", urgent, note)
+	}
+	if note, urgent := splitUrgent("en", "Sam left a parcel."); urgent || note != "Sam left a parcel." {
+		t.Fatalf("a parcel: %v %q", urgent, note)
+	}
+	if got := withOwnerNote("en", "Someone petting a cat.", "Sam came by."); got != "Sam came by.\n\nWhat the camera saw: Someone petting a cat." {
+		t.Fatalf("the picture's note: %q", got)
 	}
 }
