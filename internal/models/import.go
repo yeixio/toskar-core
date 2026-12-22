@@ -402,7 +402,7 @@ func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, si
 			hasher.Write(buf[:n])
 			done += uint64(n)
 			if time.Since(last) > 250*time.Millisecond {
-				d.emitProgress(modelID, done, size)
+				d.emitProgress(modelID, "", done, size)
 				last = time.Now()
 			}
 		}
@@ -413,7 +413,7 @@ func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, si
 			return "", 0, rerr
 		}
 	}
-	d.emitProgress(modelID, done, size)
+	d.emitProgress(modelID, "", done, size)
 	if err := out.Close(); err != nil {
 		return "", 0, err
 	}

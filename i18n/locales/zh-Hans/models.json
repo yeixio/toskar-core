@@ -65,7 +65,8 @@
     "downloading": "正在下载…",
     "installing": "正在安装…",
     "installed": "已安装",
-    "progress": "{{percent}} · {{done}} / {{total}}"
+    "progress": "{{percent}} · {{done}} / {{total}}",
+    "from": "来自 {{computer}}"
   },
   "speed": {
     "measured": "实测 {{value}} tok/s",

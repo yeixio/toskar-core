@@ -182,6 +182,7 @@ export function BrowseAllPanel({
                         done: formatBytes(state.progress.bytes_downloaded),
                         total: formatBytes(state.progress.bytes_total),
                       })}
+                      {state.progress.from ? ` · ${t('install.from', { computer: state.progress.from })}` : null}
                     </span>
                   )}
                 </div>

@@ -407,6 +407,20 @@ func (c *Client) Do(ctx context.Context, method, path string, body io.Reader) (*
 	return hc.Do(req)
 }
 
+// File reads the paired computer's file with this SHA-256 from offset on
+// (#1084). The caller closes the body.
+func (c *Client) File(ctx context.Context, sum string, offset int64) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/internal/v1/files/"+url.PathEscape(sum), nil)
+	if err != nil {
+		return nil, err
+	}
+	if offset > 0 {
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
+	}
+	c.applyAuth(req)
+	return (&http.Client{Timeout: 0, Transport: c.http.Transport}).Do(req)
+}
+
 // send makes a request, asking for errors as JSON with a stable code
 // (#588); a computer from before codes answers with text.
 func (c *Client) send(req *http.Request) (*http.Response, error) {

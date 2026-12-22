@@ -160,7 +160,10 @@ export function InstalledTab({
                   {live ? (
                     <span className="text-success">{t('installedTab.runningOn', { computer: live.node_name })}</span>
                   ) : dl ? (
-                    <span>{t('installedTab.downloading', { percent: formatPercent(dl.percent / 100) })}</span>
+                    <span>
+                      {t('installedTab.downloading', { percent: formatPercent(dl.percent / 100) })}
+                      {dl.from ? ` · ${t('install.from', { computer: dl.from })}` : null}
+                    </span>
                   ) : (
                     <span>
                       {t('installedTab.installedOn', { where })}

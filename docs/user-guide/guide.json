@@ -3485,6 +3485,18 @@
         },
         {
           "type": "heading",
+          "text": "Copy models between your computers"
+        },
+        {
+          "type": "paragraph",
+          "text": "When you install a model that a joined computer on your network already has, Toskar copies it from there instead of downloading many GB again. The progress says so, such as From Office PC. If that computer goes to sleep or gets slow, the download carries on from the internet where it stopped."
+        },
+        {
+          "type": "paragraph",
+          "text": "Every copy is checked against the model's published checksum, so a damaged or changed file is never used. Only computers you've joined can copy from each other. A computer sends files more slowly while it's answering a chat. To turn this off, for copying from others and for sharing, go to Settings, Models & AI, Download models, and turn off Copy models from your other computers."
+        },
+        {
+          "type": "heading",
           "text": "Let a computer sleep until it's needed"
         },
         {

@@ -72,6 +72,10 @@ type InternalDeps struct {
 	// moves to, once an Admin here allows it (#1581).
 	Move http.Handler
 
+	// Files serves /internal/v1/files/ for paired computers that copy a
+	// model this one has, by its SHA-256 (#1084).
+	Files http.Handler
+
 	// JoinHello and Join answer the one-line join handshake (#40); they
 	// check the join token themselves.
 	JoinHello http.HandlerFunc
@@ -142,6 +146,9 @@ func NewInternalServer(deps InternalDeps) *InternalServer {
 	}
 	if deps.Media != nil {
 		api.PathPrefix("/media/").Handler(http.StripPrefix("/internal/v1", deps.Media))
+	}
+	if deps.Files != nil {
+		api.PathPrefix("/files/").Handler(http.StripPrefix("/internal/v1", deps.Files))
 	}
 	if deps.Move != nil {
 		api.PathPrefix("/move/").Handler(http.StripPrefix("/internal/v1", deps.Move))

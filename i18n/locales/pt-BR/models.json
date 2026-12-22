@@ -69,7 +69,8 @@
     "downloading": "Baixando…",
     "installing": "Instalando…",
     "installed": "Instalado",
-    "progress": "{{percent}} · {{done}} / {{total}}"
+    "progress": "{{percent}} · {{done}} / {{total}}",
+    "from": "De {{computer}}"
   },
   "speed": {
     "measured": "Medido: {{value}} tok/s",

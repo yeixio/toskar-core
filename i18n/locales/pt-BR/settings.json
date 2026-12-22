@@ -152,7 +152,9 @@
     "title": "Baixar modelos",
     "description": "Quando um perfil precisa de um modelo que ainda não está instalado.",
     "ask": "Perguntar antes",
-    "automatic": "Automático"
+    "automatic": "Automático",
+    "nearby": "Copiar modelos dos seus outros computadores",
+    "nearbyHint": "Se um computador conectado nesta rede já tem um modelo, ele é copiado de lá em vez de ser baixado de novo. Seus outros computadores também podem copiar deste. Cada cópia é conferida com o original."
   },
   "advanced": {
     "title": "Modo avançado",

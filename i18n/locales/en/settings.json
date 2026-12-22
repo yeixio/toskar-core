@@ -150,7 +150,9 @@
     "title": "Download models",
     "description": "When a profile needs a model that isn’t installed yet.",
     "ask": "Ask first",
-    "automatic": "Automatic"
+    "automatic": "Automatic",
+    "nearby": "Copy models from your other computers",
+    "nearbyHint": "When a joined computer on this network already has a model, copy it from there instead of downloading it again. Your other computers can copy from this one too. Every copy is checked against the original."
   },
   "advanced": {
     "title": "Advanced mode",

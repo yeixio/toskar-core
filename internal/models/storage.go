@@ -75,6 +75,11 @@ func (s *Storage) HasDraft(modelID string) bool {
 	return err == nil && st.Mode().IsRegular()
 }
 
+// partPath is where a split model's part is, from the part's address.
+func (s *Storage) partPath(modelID, partURL string) string {
+	return filepath.Join(s.SplitDir(modelID), partName(partURL))
+}
+
 func (s *Storage) UpsertCatalogEntry(ctx context.Context, e CatalogEntry) error {
 	caps, _ := json.Marshal(e.Capabilities)
 	src, _ := json.Marshal(e.Source)

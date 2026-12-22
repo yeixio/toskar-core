@@ -150,7 +150,9 @@
     "title": "Modelle laden",
     "description": "Wenn ein Profil ein Modell braucht, das noch nicht installiert ist.",
     "ask": "Vorher fragen",
-    "automatic": "Automatisch"
+    "automatic": "Automatisch",
+    "nearby": "Modelle von deinen anderen Computern kopieren",
+    "nearbyHint": "Hat ein verbundener Computer in diesem Netzwerk ein Modell schon, wird es von dort kopiert statt erneut heruntergeladen. Deine anderen Computer können auch von diesem kopieren. Jede Kopie wird mit dem Original abgeglichen."
   },
   "advanced": {
     "title": "Expertenmodus",

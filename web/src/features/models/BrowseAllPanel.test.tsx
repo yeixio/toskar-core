@@ -38,10 +38,10 @@ describe('BrowseAllPanel', () => {
     // Before the model list or any progress has caught up.
     expect(await screen.findByRole('button', { name: 'Downloading…' })).toBeDisabled()
 
-    const progress = { 'hf-qwen': { model_id: 'hf-qwen', percent: 40, bytes_downloaded: 2e9, bytes_total: 5e9 } as ModelDownloadProgressPayload }
+    const progress = { 'hf-qwen': { model_id: 'hf-qwen', percent: 40, bytes_downloaded: 2e9, bytes_total: 5e9, from: 'Office PC' } as ModelDownloadProgressPayload }
     rerender(<QueryClientProvider client={client}>{panel([{ id: 'hf-qwen', installed: false, status: 'downloading' } as Model], progress)}</QueryClientProvider>)
     expect(screen.getByRole('button', { name: 'Downloading…' })).toBeDisabled()
-    expect(screen.getByText(/40%/)).toBeInTheDocument()
+    expect(screen.getByText(/40%.*From Office PC/)).toBeInTheDocument()
 
     rerender(<QueryClientProvider client={client}>{panel([{ id: 'hf-qwen', installed: true, status: 'installed' } as Model], {})}</QueryClientProvider>)
     expect(screen.getByText('Installed')).toBeInTheDocument()
