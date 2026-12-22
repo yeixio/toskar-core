@@ -3,8 +3,10 @@ package simple
 import (
 	"context"
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/yeixio/toskar-core/internal/tools"
@@ -103,7 +105,81 @@ func fileContent(reply string) string {
 			return c
 		}
 	}
+	if c, ok := bareFileCall(out.Text); ok {
+		return c
+	}
 	return out.Text
+}
+
+// bareCallRe is a file's call written as plain text, with no marks around
+// it: `filesystem.write {"path":"hours.html","content":"…`.
+var bareCallRe = regexp.MustCompile(`(?s)^[\s\x60*]*(?:files\.create|filesystem\.write)[\s\x60*:(]*(\{.*)$`)
+
+var (
+	contentKeyRe = regexp.MustCompile(`"content"\s*:\s*"`)
+	// contentEndRe is what follows the quote that ends the contents: the next
+	// key or the end of the call. A quote inside the contents that the model
+	// didn't escape, as in class="x">, isn't followed by either.
+	contentEndRe = regexp.MustCompile(`^\s*(?:,\s*"\w+"\s*:|\})`)
+)
+
+// bareFileCall is the contents in a file's call the model wrote as plain
+// text, which was saved whole as the file (#1650). A call whose JSON doesn't
+// parse, such as one with real line breaks or cut short, is read as far as
+// it goes.
+func bareFileCall(text string) (string, bool) {
+	// A file's name on the line above is part of how it says it.
+	if first, rest, ok := strings.Cut(strings.TrimSpace(text), "\n"); ok && !strings.ContainsAny(strings.TrimSpace(first), " <{#") {
+		if bareCallRe.MatchString(rest) {
+			text = rest
+		}
+	}
+	m := bareCallRe.FindStringSubmatch(text)
+	if m == nil {
+		return "", false
+	}
+	var args struct {
+		Content *string `json:"content"`
+	}
+	if json.NewDecoder(strings.NewReader(m[1])).Decode(&args) == nil && args.Content != nil {
+		return *args.Content, true
+	}
+	at := contentKeyRe.FindStringIndex(m[1])
+	if at == nil {
+		return "", false
+	}
+	raw := m[1][at[1]:]
+	var b strings.Builder
+	for i := 0; i < len(raw); i++ {
+		switch c := raw[i]; {
+		case c == '"' && contentEndRe.MatchString(raw[i+1:]):
+			return b.String(), true
+		case c == '\\' && i+1 < len(raw):
+			i++
+			switch raw[i] {
+			case 'n':
+				b.WriteByte('\n')
+			case 't':
+				b.WriteByte('\t')
+			case 'r':
+			case '"', '\\', '/':
+				b.WriteByte(raw[i])
+			case 'u':
+				if n, err := strconv.ParseUint(raw[i+1:min(i+5, len(raw))], 16, 32); err == nil && i+5 <= len(raw) {
+					b.WriteRune(rune(n))
+					i += 4
+					continue
+				}
+				b.WriteString(`\u`)
+			default:
+				b.WriteByte('\\')
+				b.WriteByte(raw[i])
+			}
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String(), true
 }
 
 func fileBody(content string, table bool) string {

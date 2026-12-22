@@ -133,6 +133,13 @@ func TestFileMadeByTheModelsOwnCall(t *testing.T) {
 		`{"tool_call":{"args":{"query":"planets"},"id":"internet.search"}}`:                                          "",
 		`<tool_call>{"name":"filesystem.write","arguments":{"path":"sort.go","content":"package main"}}</tool_call>`: "package main",
 		"Planet\nMercury": "Planet\nMercury",
+		// Regression: toskar-core#1650
+		`filesystem.write {"path":"hours.html","content":"<p class=\"x\">Monday\u2013Friday</p>\n<p>8 to 6</p>"}`: "<p class=\"x\">Monday\u2013Friday</p>\n<p>8 to 6</p>",
+		"hours.html\nfilesystem.write {\"path\":\"hours.html\",\"content\":\"<p>\nMonday\\n</p>\"}":               "<p>\nMonday\n</p>",
+		`files.create({"content":"<p class="x">Monday</p>\n<p>8 to 6","name":"hours.html"})`:                      "<p class=\"x\">Monday</p>\n<p>8 to 6",
+		`filesystem.write {"path":"hours.html","content":"<h1>Hours</h1>\n<p>Mon`:                                 "<h1>Hours</h1>\n<p>Mon",
+		"filesystem.write saves a file, and takes {\"path\":\"x\"}.":                                              "filesystem.write saves a file, and takes {\"path\":\"x\"}.",
+		"notes.md\nBuy milk": "notes.md\nBuy milk",
 	} {
 		if got := fileContent(reply); got != want {
 			t.Errorf("fileContent(%q) = %q, want %q", reply, got, want)

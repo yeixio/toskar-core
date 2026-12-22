@@ -150,5 +150,6 @@ Older results stay, with their version. We don't rescale them. If saved answers 
 
 | Version | Since | What changed |
 |---|---|---|
+| 2 | December 2026 | The web page case accepts opening hours written as "Monday – Friday" or "Mon-Fri", not only "Monday to Friday" (#1650) |
 | 1 | November 2026 | The first version named, as this page describes it |
 | 0 | Before that | Results measured before versions existed. Sets and checks changed during this time, including how clips are judged (#1027), so don't treat these as one test |

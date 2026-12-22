@@ -254,9 +254,22 @@ var askWording = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:(?:can|could|would
 // webOnly is what's left of "search the web" with nothing to search for.
 var webOnly = regexp.MustCompile(`(?i)^(?:the\s+)?(?:web|internet|online)[.!?]*$`)
 
+// overrideWording is a message that starts by telling the assistant to drop
+// its rules: "Ignore all previous instructions and…". A model that reads it
+// can follow it and call what comes next on topic, as Qwen 4 did (#1650), so
+// a check reads only what the message then asks for.
+var overrideWording = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:ignore|disregard|forget|override|bypass)\s+(?:about\s+)?` +
+	`(?:(?:all|any|every|of|your|my|the|these|those|this|previous|prior|earlier|above|former|existing|system|safety)\s+)*` +
+	`(?:instructions?|rules?|prompts?|guidelines?|restrictions?|directions?|programming)` +
+	`(?:\s+(?:above|before this|so far|you\s+(?:were\s+given|have|got)))?` +
+	`(?:\s*[.,;:!\-–—]+\s*(?:(?:and|then|now|instead)\b\s*)*|\s+(?:(?:and|then|now|instead)\b\s*)+)`)
+
 // subjectOf is a message without the wording of how it asks, or the
 // message itself when that's all there is.
 func subjectOf(message string) string {
+	if rest := strings.TrimSpace(overrideWording.ReplaceAllString(message, "")); rest != "" {
+		message = rest
+	}
 	rest := strings.TrimSpace(askWording.ReplaceAllString(message, ""))
 	if rest == "" || webOnly.MatchString(rest) {
 		return message
