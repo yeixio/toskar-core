@@ -31,5 +31,28 @@
   "helperFix": "Fix it",
   "helperUpdate": "Update to {{version}}",
   "helperLicense": "Downloads reolink-cli {{version}} from Reolink and checks it. Installing it means you agree to <a>Reolink's license</a>.",
-  "animalAlerts": "Get told when it sees an animal"
+  "animalAlerts": "Get told when it sees an animal",
+  "addCamera": "Add another camera",
+  "addCameraHint": "For a camera or hub with an address of its own. The other cameras on a hub you've connected are found by themselves.",
+  "removeCamera": "Remove",
+  "confirmRemoveCamera": "Remove {{name}}? Automations that use it stop working.",
+  "confirmDisconnectCameras": "Disconnect? The cameras added beside it are removed too.",
+  "turn": {
+    "title": "Turn {{name}}",
+    "left": "Turn left",
+    "right": "Turn right",
+    "up": "Tilt up",
+    "down": "Tilt down",
+    "closer": "Zoom in",
+    "wider": "Zoom out",
+    "positionsHint": "Save where it points now, so you can come back to it here or have an automation look from there.",
+    "forget": "Remove {{name}}",
+    "confirmForget": "Remove the position {{name}} from the camera?",
+    "name": "Name, such as Gate",
+    "save": "Save position",
+    "follow": "Follow what it sees",
+    "followHint": "The camera turns by itself after a person, animal or vehicle.",
+    "looking": "Getting the picture",
+    "picture": "What {{name}} sees now"
+  }
 }

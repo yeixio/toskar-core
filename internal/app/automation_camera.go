@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/artifacts"
@@ -22,6 +24,9 @@ func (a *App) lookAtCameras(ctx context.Context, automation automations.Automati
 	if err := a.mayLook(ctx, automation); err != nil {
 		return nil, err
 	}
+	if err := a.pointCameras(ctx, automation.Cameras); err != nil {
+		return nil, err
+	}
 	var out []artifacts.Artifact
 	for _, cam := range automation.Cameras {
 		data, mime, err := a.Connectors.CameraPicture(ctx, cam.Connector, cam.Device)
@@ -38,6 +43,25 @@ func (a *App) lookAtCameras(ctx context.Context, automation automations.Automati
 		out = append(out, art)
 	}
 	return out, nil
+}
+
+// pointCameras turns the cameras that look from a saved position there
+// first (#1476), all at once, so several take no longer than one.
+func (a *App) pointCameras(ctx context.Context, cams []automations.Camera) error {
+	errs := make([]error, len(cams))
+	var wg sync.WaitGroup
+	for i, cam := range cams {
+		if cam.Position == nil {
+			continue
+		}
+		wg.Go(func() {
+			if err := a.Connectors.PointCameraAndWait(ctx, cam.Device, *cam.Position); err != nil {
+				errs[i] = fmt.Errorf("couldn't turn %s: %w", cam.Device, err)
+			}
+		})
+	}
+	wg.Wait()
+	return errors.Join(errs...)
 }
 
 // mayLook refuses an automation whose person isn't an Admin: one made by

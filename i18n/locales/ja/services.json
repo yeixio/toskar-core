@@ -31,5 +31,28 @@
   "helperFix": "修正する",
   "helperUpdate": "{{version}} に更新",
   "helperLicense": "Reolink から reolink-cli {{version}} をダウンロードして検証します。インストールすると<a>Reolink のライセンス</a>に同意したことになります。",
-  "animalAlerts": "動物が映ったら通知を受け取る"
+  "animalAlerts": "動物が映ったら通知を受け取る",
+  "addCamera": "カメラを追加",
+  "addCameraHint": "専用のアドレスを持つカメラやハブ用です。接続済みのハブにあるほかのカメラは自動で見つかります。",
+  "removeCamera": "削除",
+  "confirmRemoveCamera": "{{name}} を削除しますか？これを使うオートメーションは動かなくなります。",
+  "confirmDisconnectCameras": "接続を解除しますか？あわせて追加したカメラも削除されます。",
+  "turn": {
+    "title": "{{name}} の向きを変える",
+    "left": "左に向ける",
+    "right": "右に向ける",
+    "up": "上に向ける",
+    "down": "下に向ける",
+    "closer": "ズームイン",
+    "wider": "ズームアウト",
+    "positionsHint": "今の向きを保存すると、ここから戻したり、オートメーションがその向きで見たりできます。",
+    "forget": "{{name}} を削除",
+    "confirmForget": "カメラから位置「{{name}}」を削除しますか？",
+    "name": "名前（例: 門）",
+    "save": "位置を保存",
+    "follow": "映ったものを追いかける",
+    "followHint": "人、動物、車が映ると、カメラが自動で向きを変えて追いかけます。",
+    "looking": "画像を取得中",
+    "picture": "{{name}} に今映っているもの"
+  }
 }

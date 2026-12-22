@@ -13,6 +13,7 @@ vi.mock('@/lib/api', () => ({
     checkConnector: vi.fn(),
     installConnectorHelper: vi.fn(),
     disconnectService: vi.fn(),
+    listCameraMotions: vi.fn(async () => []),
   },
 }))
 

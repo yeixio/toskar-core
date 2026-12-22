@@ -92,6 +92,9 @@ type Status struct {
 	// Helper is a program the connection runs on this computer, and its
 	// health: reolink-cli for a Reolink camera (#1559).
 	Helper *ReolinkCLIHealth `json:"helper,omitempty"`
+	// Cameras are Reolink cameras with an address of their own beside this
+	// connection's (#1476).
+	Cameras []CameraConnection `json:"cameras,omitempty"`
 }
 
 // ErrUnknown is returned for a service id that does not exist.
@@ -113,6 +116,8 @@ type Manager struct {
 	now      func() time.Time
 	cues     map[string][]string
 	mu       sync.Mutex
+	// moving is held while a camera's saved positions change.
+	moving sync.Mutex
 }
 
 // NewManager returns a manager for services.
@@ -177,17 +182,14 @@ func (m *Manager) Connect(ctx context.Context, id string, values map[string]stri
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old, _ := m.credential(id)
-	cred := Credential{}
-	for _, f := range s.Fields() {
-		v := strings.TrimSpace(values[f.Key])
-		if v == "" && f.Secret {
-			v = old[f.Key]
-		}
-		if v == "" && !f.Optional {
-			return Status{}, fmt.Errorf("%s is required", f.Label)
-		}
-		if v != "" {
-			cred[f.Key] = v
+	cred, err := fieldValues(s, values, old)
+	if err != nil {
+		return Status{}, err
+	}
+	// The cameras beside a Reolink connection's own stay (#1476).
+	for _, k := range []string{reolinkMore, reolinkMoreLast} {
+		if id == "reolink" && old[k] != "" {
+			cred[k] = old[k]
 		}
 	}
 	account, err := s.Check(ctx, m.client, cred)
@@ -218,6 +220,25 @@ func (m *Manager) Connect(ctx context.Context, id string, values map[string]stri
 		}
 	}
 	return m.statusLocked(ctx, s)
+}
+
+// fieldValues are a service's fields as entered, with a stored secret where
+// one was left blank.
+func fieldValues(s Service, values map[string]string, old Credential) (Credential, error) {
+	cred := Credential{}
+	for _, f := range s.Fields() {
+		v := strings.TrimSpace(values[f.Key])
+		if v == "" && f.Secret {
+			v = old[f.Key]
+		}
+		if v == "" && !f.Optional {
+			return nil, fmt.Errorf("%s is required", f.Label)
+		}
+		if v != "" {
+			cred[f.Key] = v
+		}
+	}
+	return cred, nil
 }
 
 // InstallHelper installs, updates, or repairs the program a service runs on
@@ -316,6 +337,11 @@ func (m *Manager) Check(ctx context.Context, id string) (Status, error) {
 		m.now().UTC().Format(time.RFC3339Nano), status, msg, account, account, id); err != nil {
 		return Status{}, err
 	}
+	if id == "reolink" {
+		if err := m.checkExtrasLocked(ctx, s, cred); err != nil {
+			return Status{}, err
+		}
+	}
 	return m.statusLocked(ctx, s)
 }
 
@@ -355,21 +381,30 @@ func (m *Manager) statusLocked(ctx context.Context, s Service) (Status, error) {
 	st.CheckedAt, _ = time.Parse(time.RFC3339Nano, checked)
 	st.Error = errText.String
 	if cred, err := m.credential(s.ID()); err == nil {
-		st.Values = map[string]string{}
-		for _, f := range s.Fields() {
-			if v := cred[f.Key]; v != "" {
-				if f.Secret {
-					v = maskField(f.Key, v)
-				}
-				st.Values[f.Key] = v
-			}
-		}
+		st.Values = shownValues(s, cred)
 		if s.ID() == "reolink" {
 			h := reolinkCLIHealth(cred)
 			st.Helper = &h
+			for _, e := range reolinkExtras(cred) {
+				st.Cameras = append(st.Cameras, CameraConnection{ID: e.ID, Account: e.Account, Error: e.Error, Values: shownValues(s, e.Cred)})
+			}
 		}
 	}
 	return st, nil
+}
+
+// shownValues are a credential's fields as the form shows them.
+func shownValues(s Service, cred Credential) map[string]string {
+	out := map[string]string{}
+	for _, f := range s.Fields() {
+		if v := cred[f.Key]; v != "" {
+			if f.Secret {
+				v = maskField(f.Key, v)
+			}
+			out[f.Key] = v
+		}
+	}
+	return out
 }
 
 // maskField is a stored secret as the form shows it: a password only as
@@ -466,6 +501,11 @@ func secretsOnly(s Service, cred Credential) Credential {
 		if f.Secret && cred[f.Key] != "" {
 			out[f.Key] = cred[f.Key]
 		}
+		for _, e := range reolinkExtras(cred) {
+			if f.Secret && e.Cred[f.Key] != "" {
+				out[e.ID+"."+f.Key] = e.Cred[f.Key]
+			}
+		}
 	}
 	return out
 }
@@ -561,8 +601,10 @@ func (m *Manager) CameraPicture(ctx context.Context, service, device string) ([]
 	var data []byte
 	var mime string
 	if service == "reolink" {
-		cam, _ := reolinkDevice(cred, device)
-		data, mime, err = reolinkSnapshot(ctx, m.client, cam)
+		var cam Credential
+		if cam, _, err = reolinkDevice(cred, device); err == nil {
+			data, mime, err = reolinkSnapshot(ctx, m.client, cam)
+		}
 	} else {
 		data, mime, err = haCameraPicture(ctx, m.client, cred, device)
 	}

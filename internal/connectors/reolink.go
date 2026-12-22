@@ -89,22 +89,28 @@ func reolinkChannel(cred Credential) int {
 
 // reolinkDevice reads a device such as person@1: what the camera on the
 // hub's channel 1 detects (#1333). A device with no channel is the
-// connection's own camera's, as before there were more. It returns the
-// connection for that channel and the device without it.
-func reolinkDevice(cred Credential, device string) (Credential, string) {
-	name, ch, ok := strings.Cut(device, "@")
+// connection's own camera's, as before there were more. A camera with an
+// address of its own has its ID there instead, such as person@c1, or
+// person@c1.4 on a second hub (#1476). It returns the connection for that
+// camera and the device without it.
+func reolinkDevice(cred Credential, device string) (Credential, string, error) {
+	name, suffix, ok := strings.Cut(device, "@")
 	if !ok {
-		return cred, device
+		return cred, device, nil
+	}
+	cred, _, ch, err := reolinkConnection(cred, suffix)
+	if err != nil {
+		return nil, name, err
 	}
 	n, err := strconv.Atoi(ch)
 	if err != nil || n < 0 || n > 255 || n == reolinkChannel(cred) {
-		return cred, name
+		return cred, name, nil
 	}
 	out := maps.Clone(cred)
 	out["channel"] = strconv.Itoa(n)
 	// A reolink-cli camera name is the connection's own camera.
 	delete(out, "talk_camera")
-	return out, name
+	return out, name, nil
 }
 
 // reolinkHub is a connection to a Home Hub or NVR: its cameras have a
@@ -527,13 +533,17 @@ func reolinkStates(ctx context.Context, c *http.Client, cred Credential) (map[st
 // reached; the caller connects again. Devices on a hub's other channels,
 // such as person@1, are asked about with the same sign-in (#1333). A
 // camera that doesn't answer, such as one asleep, keeps its last states
-// while the others go on; only all of them failing ends the watch.
-func reolinkWatch(ctx context.Context, c *http.Client, cred Credential, devices []string, onChange func(DeviceChange)) error {
+// while the others go on; only all of them failing ends the watch. up is
+// told once the camera first answers.
+func reolinkWatch(ctx context.Context, c *http.Client, cred Credential, devices []string, up func(), onChange func(DeviceChange)) error {
 	type watched struct{ id, device string }
 	channels := map[int]Credential{}
 	byChannel := map[int][]watched{}
 	for _, id := range devices {
-		cc, device := reolinkDevice(cred, id)
+		cc, device, err := reolinkDevice(cred, id)
+		if err != nil {
+			continue
+		}
 		n := reolinkChannel(cc)
 		channels[n] = cc
 		byChannel[n] = append(byChannel[n], watched{id, device})
@@ -569,6 +579,7 @@ func reolinkWatch(ctx context.Context, c *http.Client, cred Credential, devices 
 	if err := poll(); err != nil {
 		return err
 	}
+	up()
 	tick := time.NewTicker(reolinkPoll)
 	defer tick.Stop()
 	for {
@@ -634,8 +645,25 @@ func reolinkSnapshot(ctx context.Context, c *http.Client, cred Credential) ([]by
 // camera itself, and each detection it supports. A hub has each camera
 // paired to it, by its name in the Reolink app, and those on other channels
 // than the connection's own have it in their device, such as camera@1
-// (#1333).
+// (#1333). Cameras with an address of their own follow, each connection's
+// asked at once; one that's off is left out while another answers (#1476).
 func reolinkDeviceList(ctx context.Context, c *http.Client, cred Credential) ([]Device, error) {
+	conns := reolinkConnections(cred)
+	lists, errs := make([][]Device, len(conns)), make([]error, len(conns))
+	var wg sync.WaitGroup
+	for i, conn := range conns {
+		wg.Go(func() { lists[i], errs[i] = reolinkConnectionDevices(ctx, c, conn.Cred, conn.ID) })
+	}
+	wg.Wait()
+	out := slices.Concat(lists...)
+	if len(out) == 0 {
+		return nil, errs[0]
+	}
+	return out, nil
+}
+
+// reolinkConnectionDevices are one connection's, with its ID in each device.
+func reolinkConnectionDevices(ctx context.Context, c *http.Client, cred Credential, id string) ([]Device, error) {
 	own := reolinkChannel(cred)
 	cams := reolinkCams(ctx, c, cred)
 	if !slices.ContainsFunc(cams, func(cam reolinkCam) bool { return cam.Channel == own }) {
@@ -648,9 +676,17 @@ func reolinkDeviceList(ctx context.Context, c *http.Client, cred Credential) ([]
 			continue
 		}
 		cc, suffix := cred, ""
+		if id != "" {
+			suffix = "@" + id
+		}
 		if cam.Channel != own {
-			cc, _ = reolinkDevice(cred, "camera@"+strconv.Itoa(cam.Channel))
-			suffix = "@" + strconv.Itoa(cam.Channel)
+			var err error
+			if cc, _, err = reolinkDevice(cred, "camera@"+strconv.Itoa(cam.Channel)); err != nil {
+				return nil, err
+			}
+			if suffix = "@" + strconv.Itoa(cam.Channel); id != "" {
+				suffix = "@" + id + "." + strconv.Itoa(cam.Channel)
+			}
 		}
 		states, err := reolinkStates(ctx, c, cc)
 		if err != nil {

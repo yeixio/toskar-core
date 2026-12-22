@@ -35,10 +35,24 @@ type Cam struct {
 	Channel int
 	Name    string
 	Online  bool
+	// Turns makes it a camera that pans, tilts, and follows who it sees
+	// (#1476).
+	Turns bool
+}
+
+// Position is one saved in a camera that turns.
+type Position struct {
+	ID   int
+	Name string
 }
 
 // state is what one camera sees.
-type state struct{ person, motion, doorbell, vehicle bool }
+type state struct {
+	person, motion, doorbell, vehicle bool
+	positions                         []Position
+	follows                           bool
+	moves                             []string
+}
 
 // Door is a simulated Reolink doorbell.
 type Door struct {
@@ -101,6 +115,29 @@ func (d *Door) Ring(pressed bool) {
 	d.mu.Unlock()
 }
 
+// SavePosition saves a position in the camera on channel, as the Reolink
+// app does.
+func (d *Door) SavePosition(channel, id int, name string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	s := d.at(channel)
+	s.positions = append(s.positions, Position{id, name})
+}
+
+// Moves are what the camera on channel was told: Left and Stop, or ToPos 3.
+func (d *Door) Moves(channel int) []string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return append([]string(nil), d.at(channel).moves...)
+}
+
+// Follows is whether the camera on channel follows who it sees.
+func (d *Door) Follows(channel int) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.at(channel).follows
+}
+
 // Forget drops every sign-in, as a camera that restarted does.
 func (d *Door) Forget() {
 	d.mu.Lock()
@@ -152,12 +189,21 @@ func (d *Door) serve(w http.ResponseWriter, r *http.Request) {
 				UserName string `json:"userName"`
 				Password string `json:"password"`
 			} `json:"User"`
+			Op         string `json:"op"`
+			ID         int    `json:"id"`
+			SmartTrack *int   `json:"bSmartTrack"`
+			Preset     struct {
+				Channel int    `json:"channel"`
+				Enable  int    `json:"enable"`
+				ID      int    `json:"id"`
+				Name    string `json:"name"`
+			} `json:"PtzPreset"`
 		} `json:"param"`
 	}
 	_ = json.Unmarshal(raw, &body)
 	channel := 0
 	if len(body) > 0 {
-		channel = body[0].Param.Channel
+		channel = max(body[0].Param.Channel, body[0].Param.Preset.Channel)
 	}
 	if q := r.URL.Query().Get("channel"); q != "" {
 		channel, _ = strconv.Atoi(q)
@@ -183,7 +229,31 @@ func (d *Door) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s := d.at(channel)
+	turns := slices.ContainsFunc(d.Cams, func(c Cam) bool { return c.Channel == channel && c.Turns })
 	switch cmd {
+	case "GetAbility":
+		last := 0
+		for _, c := range d.Cams {
+			last = max(last, c.Channel)
+		}
+		abilities := make([]map[string]any, last+1)
+		for i := range abilities {
+			abilities[i] = map[string]any{"ptzType": map[string]int{"permit": 0, "ver": 0}}
+		}
+		for _, c := range d.Cams {
+			if c.Turns {
+				abilities[c.Channel] = map[string]any{"ptzType": map[string]int{"permit": 7, "ver": 3},
+					"ptzPreset": map[string]int{"permit": 7, "ver": 1}, "aiTrack": map[string]int{"permit": 6, "ver": 1}}
+			}
+		}
+		reply(map[string]any{"Ability": map[string]any{"abilityChn": abilities}})
+	case "GetPtzPreset", "SetPtzPreset", "PtzCtrl", "GetAiCfg", "SetAiCfg":
+		if !turns {
+			fail(-9, "not support")
+			return
+		}
+		d.turn(cmd, s, reply, body[0].Param.Op, body[0].Param.ID, body[0].Param.SmartTrack,
+			body[0].Param.Preset.Enable, Position{body[0].Param.Preset.ID, body[0].Param.Preset.Name})
 	case "GetChannelstatus":
 		if len(d.Cams) == 0 {
 			fail(-9, "not support")
@@ -221,4 +291,36 @@ func (d *Door) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		fail(-9, "not support "+strings.ToLower(cmd))
 	}
+}
+
+// turn answers the commands of a camera that turns, held with mu.
+func (d *Door) turn(cmd string, s *state, reply func(any), op string, id int, follow *int, enable int, p Position) {
+	switch cmd {
+	case "GetPtzPreset":
+		// A camera lists the places it has room for too, not enabled.
+		list := []map[string]any{}
+		for _, p := range s.positions {
+			list = append(list, map[string]any{"enable": 1, "id": p.ID, "name": p.Name})
+		}
+		reply(map[string]any{"PtzPreset": append(list, map[string]any{"enable": 0, "id": 63, "name": "pos64"})})
+		return
+	case "SetPtzPreset":
+		s.positions = slices.DeleteFunc(s.positions, func(was Position) bool { return was.ID == p.ID })
+		if enable == 1 {
+			s.positions = append(s.positions, p)
+		}
+	case "PtzCtrl":
+		if op == "ToPos" {
+			op += " " + strconv.Itoa(id)
+		}
+		s.moves = append(s.moves, op)
+	case "GetAiCfg":
+		reply(map[string]any{"aiTrack": 1, "bSmartTrack": b(s.follows)})
+		return
+	case "SetAiCfg":
+		if follow != nil {
+			s.follows = *follow == 1
+		}
+	}
+	reply(map[string]any{"rspCode": 200})
 }

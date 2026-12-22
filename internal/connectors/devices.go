@@ -36,7 +36,7 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 	}
 	watch := func() error { return haWatch(ctx, cred, devices, onChange) }
 	if service == "reolink" {
-		watch = func() error { return reolinkWatch(ctx, m.client, cred, devices, onChange) }
+		watch = func() error { return reolinkWatchAll(ctx, m, cred, devices, onChange) }
 	}
 	if err := watch(); err != nil && ctx.Err() == nil {
 		return sanitizeErr(err, secretsOnly(s, cred))

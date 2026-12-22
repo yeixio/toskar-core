@@ -79,7 +79,10 @@ func (m *Manager) Listen(ctx context.Context, service, device string) (*Hearing,
 	if err != nil {
 		return nil, fmt.Errorf("%s is not connected. Connect it in Settings", s.Name())
 	}
-	cam, _ := reolinkDevice(cred, device)
+	cam, _, err := reolinkDevice(cred, device)
+	if err != nil {
+		return nil, err
+	}
 	h, err := reolinkListen(ctx, cam)
 	if err != nil {
 		return nil, sanitizeErr(err, secretsOnly(s, cred))
@@ -237,7 +240,10 @@ func (m *Manager) SeesSomeone(ctx context.Context, service, device string) (bool
 	if err != nil {
 		return false, fmt.Errorf("%s is not connected. Connect it in Settings", s.Name())
 	}
-	cam, _ := reolinkDevice(cred, device)
+	cam, _, err := reolinkDevice(cred, device)
+	if err != nil {
+		return false, err
+	}
 	states, err := reolinkStates(ctx, m.client, cam)
 	if err != nil {
 		return false, sanitizeErr(err, secretsOnly(s, cred))
