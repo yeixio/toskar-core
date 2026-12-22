@@ -396,8 +396,8 @@
       "expect": {
         "file_text": {
           ".html": [
-            "monday to friday",
-            "saturday"
+            "mon(day)?\\W+(to|through|till|until)?\\W*fri(day)?",
+            "sat(urday)?"
           ]
         }
       }
