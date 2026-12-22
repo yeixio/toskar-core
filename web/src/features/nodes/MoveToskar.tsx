@@ -126,7 +126,9 @@ export function MoveToskar() {
       <section className="card space-y-3 ring-1 ring-accent/40 animate-fade">
         {away.allowed ? (
           <>
-            <p className="text-sm text-ink">{t('move.allowed', { name })}</p>
+            <p className="text-sm text-ink" role="status">
+              {t(away.handing ? 'move.handing' : 'move.allowed', { name })}
+            </p>
             {stop}
           </>
         ) : (

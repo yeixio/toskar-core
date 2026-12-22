@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.175"
+  version: "1.176"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -4547,7 +4547,7 @@ paths:
           description: Needs the admin role
     post:
       summary: Move a paired computer's Toskar here (Admin)
-      description: Asks the paired computer, where an Admin has to allow it. This one then copies its models and data, and starts again as that computer's Toskar. What was here goes to a pre-restore folder. The other one sets its data aside and starts fresh. GET /move shows how far it is.
+      description: Asks the paired computer, where an Admin has to allow it. This one then copies its models and data, and starts again as that computer's Toskar. What was here goes to a pre-restore folder. The other one sets its data aside and starts fresh. GET /move shows how far it is. While its data is handed over, the other one refuses every change with 503 MOVING (contract 1.176, #1706).
       operationId: startMove
       tags: [Settings]
       requestBody:
@@ -10986,6 +10986,7 @@ components:
               $ref: "#/components/schemas/MoveComputer"
             asked_at: {type: string, format: date-time}
             allowed: {type: boolean}
+            handing: {type: boolean, description: "It is copying the chats, settings and the rest now, so nothing here can change (contract 1.176)"}
         moved:
           type: object
           description: Where this computer's Toskar went, after it moved

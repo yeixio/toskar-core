@@ -345,5 +345,6 @@
   "LIST_NAME": "Gib der Liste einen Namen, höchstens {{max}} Zeichen.",
   "LIST_FULL": "Das ist zu viel. Eine Liste fasst {{items}} Einträge, und es kann {{lists}} Listen geben.",
   "LIST_BUILTIN": "Die Einkaufsliste ist immer da und kann nicht gelöscht werden.",
-  "LIST_NOT_YOURS": "Nur wer eine Liste angelegt hat oder ein Admin kann sie löschen."
+  "LIST_NOT_YOURS": "Nur wer eine Liste angelegt hat oder ein Admin kann sie löschen.",
+  "MOVING": "Toskar zieht gerade auf {{name}} um, deshalb lässt sich hier nichts ändern. Nutze es in ein paar Minuten dort."
 }

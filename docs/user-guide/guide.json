@@ -3946,7 +3946,7 @@
             "Install Toskar on the new computer and add the two to one team, as under Add a computer on your network.",
             "On the new computer, open Settings › Computers. Open Move Toskar to this computer, choose the old one, and then choose Move here.",
             "On the old computer, open Settings › Computers and choose Allow the move.",
-            "Keep both on. Models are copied first, and you can keep chatting meanwhile. Chats, settings and the rest come last, so don't change anything on the old computer then.",
+            "Keep both on. Models are copied first, and you can keep chatting meanwhile. Chats, settings and the rest come last. The old computer first finishes the answers and automations it's working on, and then takes no changes for the few minutes that takes, so nothing is left behind.",
             "The new computer starts again as your Toskar. Sign in there as you did on the old one."
           ]
         },

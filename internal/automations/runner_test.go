@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -74,6 +75,34 @@ func TestRunnerExecutesDueOccurrenceOnce(t *testing.T) {
 	}
 	assertEvent(t, eventsCh, events.AutomationStarted)
 	assertEvent(t, eventsCh, events.AutomationCompleted)
+}
+
+// While everything is handed to another computer, what's due waits (#1706).
+func TestRunnerHolds(t *testing.T) {
+	repo := repositories.NewAutomationRepo(openAutomationDB(t).SQL)
+	ctx := context.Background()
+	now := time.Date(2026, 9, 24, 9, 0, 0, 0, time.UTC)
+	at := now.Add(-time.Minute)
+	created, err := repo.Create(ctx, automations.CreateInput{
+		ModelID: "model-a", Name: "Once", Prompt: "Look",
+		Schedule: automations.Schedule{Kind: automations.KindOnce, TimeZone: "UTC", At: &at},
+	}, now.Add(-time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	held := true
+	exec := &scriptedExec{text: "done", modelID: "model-a"}
+	runner := &automations.Runner{Store: repo, Exec: exec, Now: func() time.Time { return now }, Lease: time.Hour, Hold: func() bool { return held }}
+	if err := runner.Tick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runner.RunNow(ctx, created.ID); !errors.Is(err, automations.ErrHeld) || exec.count() != 0 || runner.Busy() {
+		t.Fatalf("held: %v, %d runs", err, exec.count())
+	}
+	held = false
+	if err := runner.Tick(ctx); err != nil || exec.count() != 1 {
+		t.Fatalf("let go: %v, %d runs", err, exec.count())
+	}
 }
 
 func TestRunnerRecordsFailureWithoutRetry(t *testing.T) {

@@ -345,5 +345,6 @@
   "LIST_NAME": "Ponle un nombre a la lista, de hasta {{max}} caracteres.",
   "LIST_FULL": "Son demasiados. Una lista admite {{items}} elementos y puede haber {{lists}} listas.",
   "LIST_BUILTIN": "La lista de la compra siempre está, así que no se puede eliminar.",
-  "LIST_NOT_YOURS": "Solo quien creó la lista, o un administrador, puede eliminarla."
+  "LIST_NOT_YOURS": "Solo quien creó la lista, o un administrador, puede eliminarla.",
+  "MOVING": "Toskar se está mudando a {{name}}, así que ahora no se puede cambiar nada aquí. Úsalo allí en unos minutos."
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -27,6 +28,31 @@ type Moves interface {
 	AnswerMove(ctx context.Context, in MoveAnswer) (MoveStatus, error)
 	// TakeBackMove makes this computer's Toskar what it was before it moved.
 	TakeBackMove(ctx context.Context) (MoveStatus, error)
+	// Change begins a change someone asked for, and done ends it. While
+	// everything here is handed to another computer it isn't ok, and to
+	// is that computer: the change would be lost (#1706).
+	Change() (done func(), to string, ok bool)
+}
+
+// moveMiddleware refuses changes while everything here is handed to another
+// computer. The move itself can still be stopped.
+func (s *Server) moveMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Live voice is a GET that goes on as a WebSocket.
+		change := unsafeMethod(r.Method) || r.Header.Get("Upgrade") != ""
+		if s.moves == nil || !change || r.URL.Path == "/api/v1/move" || strings.HasPrefix(r.URL.Path, "/api/v1/move/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		done, to, ok := s.moves.Change()
+		if !ok {
+			w.Header().Set("Retry-After", "60")
+			writeErr(w, http.StatusServiceUnavailable, "MOVING", "Toskar is moving to "+to+", so nothing can change here now. Use it there in a few minutes.", map[string]any{"name": to})
+			return
+		}
+		defer done()
+		next.ServeHTTP(w, r)
+	})
 }
 
 // MoveInput is the paired computer to move from.
@@ -81,6 +107,9 @@ type MoveAway struct {
 	To      MoveComputer `json:"to"`
 	AskedAt time.Time    `json:"asked_at"`
 	Allowed bool         `json:"allowed"`
+	// Handing says it's copying the chats, settings and the rest now, so
+	// nothing here can change.
+	Handing bool `json:"handing,omitempty"`
 }
 
 // MovedAway is where this computer's Toskar went.

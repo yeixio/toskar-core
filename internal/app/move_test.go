@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -97,6 +98,7 @@ func waitMove(t *testing.T, a *App, what string, ok func(api.MoveStatus) bool) a
 func TestMoveToANewComputer(t *testing.T) {
 	defer func(was time.Duration) { moveAskEvery = was }(moveAskEvery)
 	moveAskEvery = 20 * time.Millisecond
+	quickQuiet(t)
 	ctx := context.Background()
 	old, oldData, oldAddr := moveApp(t, "old-pc")
 	fresh, freshData, freshAddr := moveApp(t, "new-pc")
@@ -122,7 +124,7 @@ func TestMoveToANewComputer(t *testing.T) {
 	writeFile(t, filepath.Join(filepath.Dir(parts), "Large-00002-of-00002.gguf"), "second")
 	apple := filepath.Join(t.TempDir(), "Apple-4bit")
 	mlxtest.Model(t, apple)
-	writeFile(t, filepath.Join(oldData, "artifacts", "letter.txt"), "Dear Ada")
+	writeFile(t, filepath.Join(oldData, "artifacts", "letter.txt"), "Dear")
 	for id, p := range map[string]string{"big": filepath.Join(oldData, "models", "big.split", "one.gguf"), "theirs": theirs, "parts": parts, "apple": apple} {
 		if err := old.Models.Storage().UpsertCatalogEntry(ctx, models.CatalogEntry{ID: id}); err != nil {
 			t.Fatal(err)
@@ -164,11 +166,30 @@ func TestMoveToANewComputer(t *testing.T) {
 	if _, err := old.AnswerMove(ctx, api.MoveAnswer{NodeID: "someone-else", Allow: true}); err == nil {
 		t.Fatal("allowed a computer that didn't ask")
 	}
+	finish, _, ok := old.Change()
+	if !ok {
+		t.Fatal("no changes before the handover")
+	}
 	if _, err := old.AnswerMove(ctx, api.MoveAnswer{NodeID: "new-pc", Allow: true}); err != nil {
 		t.Fatal(err)
 	}
+	// A change under way is waited for, and none begins after (#1706).
+	waitMove(t, old, "the old computer hands its data over", func(s api.MoveStatus) bool { return s.Away != nil && s.Away.Handing })
+	if _, to, ok := old.Change(); ok || to != "new-pc" {
+		t.Fatalf("a change during the handover: %q %v", to, ok)
+	}
+	select {
+	case err := <-done:
+		t.Fatalf("it didn't wait for the answer under way: %v", err)
+	case <-time.After(100 * time.Millisecond):
+	}
+	writeFile(t, filepath.Join(oldData, "artifacts", "letter.txt"), "Dear Ada")
+	finish()
 	if err := <-done; err != nil {
 		t.Fatal(err)
+	}
+	if _, _, ok := old.Change(); ok {
+		t.Fatal("a change was taken after everything went")
 	}
 	// Once handed over, nothing more goes out.
 	if err := moveCall(ctx, c, http.MethodGet, "/internal/v1/move/models", nil, nil); err == nil {
@@ -249,6 +270,50 @@ func TestMoveToANewComputer(t *testing.T) {
 	if _, ok := backup.MovedAway(oldData); ok {
 		t.Error("it still says it moved")
 	}
+}
+
+// quickQuiet shortens the wait for nothing to be under way.
+func quickQuiet(t *testing.T) {
+	was := moveQuiet
+	moveQuiet = 20 * time.Millisecond
+	t.Cleanup(func() { moveQuiet = was })
+}
+
+// A computer that stops handing over takes changes again, and one whose
+// data went too long ago doesn't set it aside (#1706).
+func TestMoveLetsGo(t *testing.T) {
+	quickQuiet(t)
+	a, _ := backupApp(t)
+	a.moving.away = &api.MoveAway{To: api.MoveComputer{NodeID: "new-pc", Name: "New"}, Allowed: true}
+	if err := a.holdStill(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, to, ok := a.Change(); ok || to != "New" || !a.handingOver() {
+		t.Fatalf("held: %q %v", to, ok)
+	}
+	a.letGo()
+	done, _, ok := a.Change()
+	if !ok {
+		t.Fatal("still held after it was let go")
+	}
+	w := httptest.NewRecorder()
+	a.handleMoveDone(w, httptest.NewRequest(http.MethodPost, "/move/done", nil))
+	if w.Code != http.StatusConflict {
+		t.Fatalf("done after changes: %d", w.Code)
+	}
+	// Stopping it while an answer is under way ends the wait.
+	ended := make(chan error, 1)
+	go func() { ended <- a.holdStill(context.Background()) }()
+	for !a.handingOver() {
+		time.Sleep(time.Millisecond)
+	}
+	if _, err := a.StopMove(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-ended; err == nil || !strings.Contains(err.Error(), "stopped") {
+		t.Fatalf("stopped: %v", err)
+	}
+	done()
 }
 
 // A computer can't be told to write outside its models folder.

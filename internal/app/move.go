@@ -51,6 +51,11 @@ const (
 	moveHeardFor = time.Minute
 	// movePackFor is how long the old computer may take to pack its data.
 	movePackFor = 30 * time.Minute
+	// moveStillFor is how long the old computer waits for what it's doing
+	// to finish before it hands its data over, and moveHoldFor how long it
+	// then takes no changes while the new one gets ready.
+	moveStillFor = 10 * time.Minute
+	moveHoldFor  = 30 * time.Minute
 	// moveSpare is the free disk space left beside the models.
 	moveSpare = 5 << 30
 )
@@ -60,6 +65,9 @@ const (
 var (
 	moveAskEvery = 3 * time.Second
 	moveStall    = time.Minute
+	// moveQuiet is how long nothing may be under way before the old
+	// computer's data is taken.
+	moveQuiet = 2 * time.Second
 )
 
 // moving is this computer's part in a move, either way.
@@ -74,6 +82,10 @@ type moving struct {
 	heard   time.Time
 	until   time.Time
 	refused string
+	// held is until when nothing here may change, because it's handed to
+	// away, and changes counts the ones under way (#1706).
+	held    time.Time
+	changes int
 	// restarting is set once Toskar is about to start again.
 	restarting bool
 }
@@ -86,6 +98,9 @@ func (m *moving) asking() *api.MoveAway {
 	}
 	return m.away
 }
+
+// holding reports that nothing here may change. The caller holds mu.
+func (m *moving) holding() bool { return m.away != nil && time.Now().Before(m.held) }
 
 // end stops a move to this computer.
 func (m *moving) end() {
@@ -140,6 +155,7 @@ func (a *App) Move(ctx context.Context) (api.MoveStatus, error) {
 	}
 	if w := a.moving.asking(); w != nil {
 		away := *w
+		away.Handing = a.moving.holding()
 		out.Away = &away
 	}
 	out.Restarting = a.moving.restarting
@@ -282,6 +298,8 @@ func (a *App) moveFrom(ctx context.Context, n contracts.Node, skipModels bool) e
 
 	a.moveStep("data")
 	if err := a.copyData(ctx, c, paths); err != nil {
+		// The other computer needn't wait for this one any longer.
+		_ = moveCall(context.WithoutCancel(ctx), c, http.MethodPost, "/internal/v1/move/release", nil, nil)
 		return err
 	}
 	if err := moveCall(ctx, c, http.MethodPost, "/internal/v1/move/done", nil, nil); err != nil {
@@ -576,6 +594,11 @@ func (a *App) moveHandler() http.Handler {
 	mux.HandleFunc("POST /move/file", allowed(a.handleMoveFile))
 	mux.HandleFunc("POST /move/data", allowed(a.handleMoveData))
 	mux.HandleFunc("POST /move/done", allowed(a.handleMoveDone))
+	// The new computer couldn't use the data, so this one goes on.
+	mux.HandleFunc("POST /move/release", allowed(func(w http.ResponseWriter, _ *http.Request) {
+		a.letGo()
+		w.WriteHeader(http.StatusNoContent)
+	}))
 	return mux
 }
 
@@ -607,8 +630,8 @@ func (a *App) handleMoveAsk(w http.ResponseWriter, r *http.Request) {
 	case a.moving.refused == peer:
 		ans.Status, a.moving.refused = "refused", "" // asked again later, it's a new request
 	case cur != nil && cur.To.NodeID == peer:
-		if cur.Allowed && time.Now().Before(a.moving.until) {
-			ans.Status = "allowed"
+		if a.moving.held = (time.Time{}); cur.Allowed && time.Now().Before(a.moving.until) {
+			ans.Status = "allowed" // and a move that stopped starts over
 		} else if cur.Allowed {
 			cur.Allowed, cur.AskedAt, fresh = false, time.Now().UTC(), true
 		}
@@ -798,6 +821,17 @@ func (a *App) handleMoveData(w http.ResponseWriter, r *http.Request) {
 		peerJSONError(w, http.StatusBadRequest, "INVALID_BODY", errors.New("invalid body"))
 		return
 	}
+	// Nothing changes here from now on, so nothing is left behind (#1706).
+	sent := false
+	defer func() {
+		if !sent {
+			a.letGo()
+		}
+	}()
+	if err := a.holdStill(r.Context()); err != nil {
+		peerJSONError(w, http.StatusConflict, "PEER_FAILED", err)
+		return
+	}
 	cfg := a.Config.Get()
 	dir, err := os.MkdirTemp(cfg.DataDir, ".restore-move-*")
 	if err != nil {
@@ -821,14 +855,86 @@ func (a *App) handleMoveData(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 	a.streamMove(w, r, file)
+	sent = true
+	a.moving.mu.Lock()
+	if a.moving.holding() {
+		a.moving.held = time.Now().Add(moveHoldFor)
+	}
+	a.moving.mu.Unlock()
+}
+
+// Change begins a change someone here asked for, unless everything is being
+// handed to another computer (api.Moves).
+func (a *App) Change() (done func(), to string, ok bool) {
+	a.moving.mu.Lock()
+	defer a.moving.mu.Unlock()
+	if a.moving.holding() {
+		return nil, a.moving.away.To.Name, false
+	}
+	a.moving.changes++
+	return func() {
+		a.moving.mu.Lock()
+		a.moving.changes--
+		a.moving.mu.Unlock()
+	}, "", true
+}
+
+// handingOver reports that nothing here may change.
+func (a *App) handingOver() bool {
+	a.moving.mu.Lock()
+	defer a.moving.mu.Unlock()
+	return a.moving.holding()
+}
+
+// letGo lets things change here again.
+func (a *App) letGo() {
+	a.moving.mu.Lock()
+	a.moving.held = time.Time{}
+	a.moving.mu.Unlock()
+}
+
+// holdStill stops anything new from changing here, and waits for the
+// answers and automations under way to finish.
+func (a *App) holdStill(ctx context.Context) error {
+	a.moving.mu.Lock()
+	a.moving.held = time.Now().Add(moveAllowedFor) // handleMoveData ends it
+	a.moving.mu.Unlock()
+	still := time.Now()
+	for deadline := still.Add(moveStillFor); time.Since(still) < moveQuiet; {
+		a.moving.mu.Lock()
+		held, changes := a.moving.holding(), a.moving.changes
+		a.moving.mu.Unlock()
+		if !held {
+			return errors.New("the move was stopped on the other computer")
+		}
+		if changes > 0 || a.busy() || (a.AutomationRunner != nil && a.AutomationRunner.Busy()) {
+			still = time.Now()
+		}
+		if time.Now().After(deadline) {
+			return errors.New("the other computer is still working on an answer or an automation; stop it there, then choose Move here again")
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(moveQuiet / 4):
+		}
+	}
+	return nil
 }
 
 // handleMoveDone hears that the new computer has everything: this one sets
 // its data aside and starts fresh.
 func (a *App) handleMoveDone(w http.ResponseWriter, r *http.Request) {
 	a.moving.mu.Lock()
-	to := a.moving.away.To
+	to, held := a.moving.away.To, a.moving.holding()
+	if held {
+		a.moving.held = time.Now().Add(moveHoldFor) // until it starts again
+	}
 	a.moving.mu.Unlock()
+	if !held {
+		peerJSONError(w, http.StatusConflict, "PEER_FAILED", errors.New("it took too long, and things may have changed there since; choose Move here again"))
+		return
+	}
 	if err := backup.MoveAway(a.startDataDir, backup.Moved{To: to.Name, At: time.Now().UTC()}); err != nil {
 		peerJSONError(w, http.StatusInternalServerError, "PEER_FAILED", err)
 		return

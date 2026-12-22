@@ -77,6 +77,12 @@ describe('MoveToskar', () => {
     expect(await screen.findByText(/Moving to New Mac/)).toBeInTheDocument()
   })
 
+  it('says nothing can change while everything is handed over', async () => {
+    show({ ...idle, away: { to: { node_id: 'new', name: 'New Mac' }, asked_at: '2026-12-21T20:00:00Z', allowed: true, handing: true } })
+    expect(await screen.findByText(/Handing everything to New Mac/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled()
+  })
+
   it('offers setup on the old computer once it starts fresh, not on the new one', async () => {
     for (const [status, after, complete] of [
       [{ ...idle, restarting: true, away: { to: old, asked_at: '', allowed: true } }, { computers: [], moved: { to: 'New', at: '2026-12-21T20:00:00Z', folder: '/d/moved' } }, false],
