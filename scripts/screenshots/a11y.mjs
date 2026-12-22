@@ -24,6 +24,7 @@ const allPages = [
   '/train?ai=ai-trail',
   '/knowledge',
   '/memory',
+  '/lists',
   '/nodes',
   '/performance',
   '/diagnostics',

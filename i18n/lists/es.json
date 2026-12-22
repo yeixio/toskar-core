@@ -1,0 +1,85 @@
+{
+  "spaced": true,
+  "polite": [
+    "por favor",
+    "oye",
+    "ok",
+    "puedes",
+    "podrías",
+    "me puedes"
+  ],
+  "please": [
+    "por favor",
+    "gracias"
+  ],
+  "the": [
+    "la",
+    "mi",
+    "nuestra",
+    "la nuestra"
+  ],
+  "shopping": [
+    "lista de la compra",
+    "lista de compras",
+    "lista de las compras",
+    "lista del súper",
+    "lista del supermercado",
+    "lista del super"
+  ],
+  "list": [
+    "lista",
+    "lista de"
+  ],
+  "add": [
+    "(añade|agrega|pon|apunta|anota|mete|añadir|agregar) {item} (a|en) {the}{list}",
+    "(añade|agrega|pon|apunta|anota) (a|en) {the}{list} {item}"
+  ],
+  "done": [
+    "(quita|elimina|borra|tacha|saca|quitar) {item} de {the}{list}"
+  ],
+  "show": [
+    "qué hay en {the}{list}",
+    "que hay en {the}{list}",
+    "qué tenemos en {the}{list}",
+    "(muéstrame|enséñame|léeme|muestrame|dime|lee|muestra) {the}{list}"
+  ],
+  "clear": [
+    "(vacía|vacia|limpia) {the}{list}",
+    "(quita|borra|tacha) todo de {the}{list}"
+  ],
+  "create": [
+    "(crea|haz|empieza) una (lista compartida|nueva lista compartida) (llamada|para|de) {name}"
+  ],
+  "and": [
+    "y",
+    "e",
+    "&"
+  ],
+  "drop": [
+    "el",
+    "la",
+    "los",
+    "las",
+    "más"
+  ],
+  "keep": [
+    "sal y pimienta",
+    "aceite y vinagre"
+  ],
+  "refers": [
+    "eso",
+    "esto",
+    "esos",
+    "estos",
+    "esas",
+    "estas",
+    "todo",
+    "todo eso",
+    "todo esto",
+    "ingredientes",
+    "estos ingredientes",
+    "esos ingredientes",
+    "todos los ingredientes",
+    "resto"
+  ]
+}

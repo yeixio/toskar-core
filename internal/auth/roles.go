@@ -129,6 +129,15 @@ var memberRoutes = map[string]bool{
 	"GET /api/v1/diagnostics/report":  true,
 	"POST /api/v1/diagnostics/report": true,
 
+	// The lists every Member shares, such as the shopping list (#1364).
+	"GET /api/v1/lists":                      true,
+	"POST /api/v1/lists":                     true,
+	"DELETE /api/v1/lists/{id}":              true,
+	"POST /api/v1/lists/{id}/items":          true,
+	"PATCH /api/v1/lists/{id}/items/{item}":  true,
+	"DELETE /api/v1/lists/{id}/items/{item}": true,
+	"DELETE /api/v1/lists/{id}/done":         true,
+
 	"GET /api/v1/memory":         true,
 	"POST /api/v1/memory":        true,
 	"PATCH /api/v1/memory/{id}":  true,

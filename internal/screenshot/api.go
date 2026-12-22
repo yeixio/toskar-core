@@ -171,6 +171,9 @@ func screenshotGET(path string) (string, bool) {
 	// Who it can be shared with (#1364).
 	case path == "/api/v1/projects/proj-house/members", path == "/api/v1/projects/proj-shop/members":
 		return `[{"person_id":"person-maya","name":"Maya","access":""},{"person_id":"person-sam","name":"Sam","access":""}]`, true
+	// The shared lists (#1364).
+	case path == "/api/v1/lists":
+		return screenshotLists, true
 	case path == "/api/v1/projects/proj-shop":
 		return screenshotShopProject(), true
 	case path == "/api/v1/conversations/conv-budget/messages":
@@ -1102,3 +1105,15 @@ const screenshotVoices = `{
       {"id": "kitten:ja:hana", "name": "Hana", "engine": "kitten"}]}
   ]
 }`
+
+// screenshotLists is the shared lists: the shopping list, and one more.
+const screenshotLists = `[
+  {"id":"list-shopping","name":"Shopping","shopping":true,"can_delete":false,"created_at":"2026-09-01T17:00:00Z","items":[
+    {"id":"i1","text":"Milk","done":false,"added_by":"Maya","done_by":"","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"},
+    {"id":"i2","text":"Eggs","done":false,"added_by":"Maya","done_by":"","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"},
+    {"id":"i3","text":"Coffee beans","done":false,"added_by":"Sam","done_by":"","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"},
+    {"id":"i4","text":"Dish soap","done":true,"added_by":"Sam","done_by":"Maya","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"}]},
+  {"id":"list-cabin","name":"Cabin trip","shopping":false,"can_delete":true,"created_at":"2026-09-18T17:00:00Z","items":[
+    {"id":"i5","text":"Sleeping bags","done":false,"added_by":"Sam","done_by":"","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"},
+    {"id":"i6","text":"Rain jackets","done":false,"added_by":"Maya","done_by":"","created_at":"2026-09-20T17:00:00Z","updated_at":"2026-09-21T17:00:00Z"}]}
+]`

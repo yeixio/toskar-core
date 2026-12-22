@@ -1,0 +1,105 @@
+{
+  "spaced": true,
+  "polite": [
+    "please",
+    "hey",
+    "ok",
+    "okay",
+    "can you",
+    "could you",
+    "can you please",
+    "could you please",
+    "will you",
+    "would you"
+  ],
+  "please": [
+    "please",
+    "for me",
+    "for me please",
+    "thanks",
+    "thank you"
+  ],
+  "the": [
+    "the",
+    "my",
+    "our",
+    "the shared",
+    "our shared"
+  ],
+  "shopping": [
+    "shopping list",
+    "grocery list",
+    "groceries list",
+    "shoping list"
+  ],
+  "list": [
+    "list"
+  ],
+  "add": [
+    "(add|put) {item} (to|on|onto|in) {the}{list}",
+    "(add|put) (to|on) {the}{list} {item}"
+  ],
+  "done": [
+    "(remove|take|delete|cross|check|tick|mark) {item} (off|off of|from|off from) {the}{list}",
+    "(remove|take|cross|check|tick) off {item} (from|on) {the}{list}"
+  ],
+  "show": [
+    "(what's|what is|whats) (on|in) {the}{list}",
+    "(show|read|tell|give) me {the}{list}",
+    "(show|read|open) {the}{list}",
+    "read out {the}{list}",
+    "what do (we|i) (have|need) on {the}{list}"
+  ],
+  "clear": [
+    "(clear|empty|clear out) {the}{list}",
+    "(remove|delete|check off|cross off) everything (on|from) {the}{list}"
+  ],
+  "create": [
+    "(create|make|start|add) a (new shared|shared|shared new) list (called|named|for) {name}",
+    "(create|make|start) a shared {name} list"
+  ],
+  "and": [
+    "and",
+    "&"
+  ],
+  "drop": [
+    "some",
+    "the",
+    "more"
+  ],
+  "keep": [
+    "mac and cheese",
+    "macaroni and cheese",
+    "salt and pepper",
+    "fish and chips",
+    "half and half",
+    "peanut butter and jelly",
+    "bread and butter",
+    "oil and vinegar",
+    "rice and beans",
+    "salt and vinegar"
+  ],
+  "refers": [
+    "it",
+    "that",
+    "this",
+    "these",
+    "those",
+    "them",
+    "all of it",
+    "all of them",
+    "all of these",
+    "all of those",
+    "all this",
+    "all that",
+    "everything",
+    "ingredients",
+    "these ingredients",
+    "those ingredients",
+    "all the ingredients",
+    "all ingredients",
+    "rest",
+    "one",
+    "another"
+  ]
+}

@@ -337,5 +337,13 @@
   "MLX_NEEDS_MAC": "Dieses Modell liegt in Apples MLX-Format vor, das nur auf einem Mac mit M1-Chip oder neuer läuft. Hol dir dasselbe Modell als GGUF-Datei, um es auf diesem Computer zu nutzen.",
   "MLX_ARCHITECTURE": "Toskar kann {{architecture}}-Modelle im MLX-Format noch nicht ausführen. Hol dir dasselbe Modell stattdessen als GGUF-Datei.",
   "MLX_SANDBOXED": "Dieses Modell liegt im MLX-Format vor, das Toskar aus dem Mac App Store nicht ausführen kann. Nutze Toskar von toskar.ai oder hol dir dasselbe Modell als GGUF-Datei.",
-  "CAMERA_GATEWAY_UNREACHABLE": "Unter der Gateway-Adresse von reolink-cli, {{address}}, antwortet nichts. Prüfe „reolink-cli gateway“ in der Reolink-Verbindung unter Einstellungen › Verbindungen oder lass es leer."
+  "CAMERA_GATEWAY_UNREACHABLE": "Unter der Gateway-Adresse von reolink-cli, {{address}}, antwortet nichts. Prüfe „reolink-cli gateway“ in der Reolink-Verbindung unter Einstellungen › Verbindungen oder lass es leer.",
+  "LIST_NOT_FOUND": "Diese Liste wurde gelöscht.",
+  "LIST_ITEM_NOT_FOUND": "Das steht nicht mehr auf der Liste.",
+  "LIST_EXISTS": "Es gibt schon eine Liste mit diesem Namen.",
+  "LIST_TEXT": "Schreib etwas, höchstens {{max}} Zeichen.",
+  "LIST_NAME": "Gib der Liste einen Namen, höchstens {{max}} Zeichen.",
+  "LIST_FULL": "Das ist zu viel. Eine Liste fasst {{items}} Einträge, und es kann {{lists}} Listen geben.",
+  "LIST_BUILTIN": "Die Einkaufsliste ist immer da und kann nicht gelöscht werden.",
+  "LIST_NOT_YOURS": "Nur wer eine Liste angelegt hat oder ein Admin kann sie löschen."
 }

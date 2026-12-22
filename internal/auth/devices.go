@@ -345,6 +345,13 @@ var deviceRoutes = map[string]bool{
 	// in one (#1136); changing a project is on the computer.
 	"GET /api/v1/projects":      true,
 	"GET /api/v1/projects/{id}": true,
+	// The shared lists, such as the shopping list (#1364); making and
+	// deleting one is on the computer.
+	"GET /api/v1/lists":                      true,
+	"POST /api/v1/lists/{id}/items":          true,
+	"PATCH /api/v1/lists/{id}/items/{item}":  true,
+	"DELETE /api/v1/lists/{id}/items/{item}": true,
+	"DELETE /api/v1/lists/{id}/done":         true,
 	// Swarms (#1135): start a question swarm, and read and stop its lanes;
 	// deleting one is on the computer. The person's role still applies.
 	"GET /api/v1/swarms":            true,

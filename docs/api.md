@@ -324,6 +324,11 @@ Uploads send `text`, or `content_base64` for binary files such as `.xlsx` and `.
 | DELETE | `/projects/{id}/members/me` | Leave a project shared with the caller; their chats move out of it |
 | GET | `/projects/{id}/chats` | Every person's chats in a project the caller is in, newest first: `id`, `title`, `person_name`, `mine`, `updated_at` |
 | GET | `/projects/{id}/chats/{chat}` | One of those chats to read: `title`, `person_name`, `mine`, and `messages` with `role`, `content`, and `created_at`, without files or steps |
+| GET, POST | `/lists` | The lists every Member shares (contract 1.175, #1364): each with `items`, `shopping` for the built-in shopping list, and `can_delete`; or make one from `name` (`LIST_EXISTS` for a name there already is). Members and up, as for every route here |
+| DELETE | `/lists/{id}` | Delete a list and what's on it, for the person who made it and Admins (`LIST_NOT_YOURS`). The shopping list stays (`LIST_BUILTIN`) |
+| POST | `/lists/{id}/items` | Add `text`. What's already there is returned with 200 instead of 201, and what was checked off is put back |
+| PATCH, DELETE | `/lists/{id}/items/{item}` | Reword an item (`text`), check it off or put it back (`done`), or remove it for good |
+| DELETE | `/lists/{id}/done` | Remove every checked-off item for good |
 
 A project shared with the caller has `access` and `owner_name`, and a shared one lists its `members`. Only its maker changes it (`403 PROJECT_OWNER_ONLY`), its `folder` isn't told to anyone else, and one shared to `view` starts no chats (`403 PROJECT_VIEW_ONLY`). A chat stays its own person's: nobody else in the project can add to it, change it, or delete it. Each person's memory of the project is their own.
 

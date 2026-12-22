@@ -797,6 +797,11 @@
       ]
     },
     {
+      "id": "lists-page",
+      "path": "/lists",
+      "readyText": "Sleeping bags"
+    },
+    {
       "id": "projects-page",
       "path": "/projects/proj-house",
       "readyText": "energy-bills-2026.csv"

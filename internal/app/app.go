@@ -47,6 +47,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/join"
 	"github.com/yeixio/toskar-core/internal/license"
 	"github.com/yeixio/toskar-core/internal/linkcheck"
+	"github.com/yeixio/toskar-core/internal/lists"
 	"github.com/yeixio/toskar-core/internal/logs"
 	"github.com/yeixio/toskar-core/internal/mcp"
 	"github.com/yeixio/toskar-core/internal/mimir"
@@ -141,6 +142,8 @@ type App struct {
 	Muninn        *muninn.Store
 	// Projects keep chats together with what they share (#1136).
 	Projects *projects.Service
+	// Lists are the lists everyone shares, such as the shopping list (#1364).
+	Lists *lists.Store
 	// Swarms are several agents working at once, each in a chat (#1135).
 	Swarms *swarm.Store
 	// portKeeper keeps the router port access from anywhere uses (#456).
@@ -1290,6 +1293,8 @@ func New(opts Options) (*App, error) {
 		a.Projects.People = a.People
 	}
 	a.API.BindProjects(a.Projects)
+	a.Lists = lists.NewStore(db.SQL)
+	a.API.BindLists(a.Lists)
 	a.Swarms = swarm.NewStore(db.SQL)
 	// A swarm's agents end with Core: one left running is stopped.
 	if err := a.Swarms.FailRunning(context.Background()); err != nil {
