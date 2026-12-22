@@ -81,7 +81,7 @@
   "report": {
     "open": "Segnala",
     "title": "Segnala questo problema",
-    "body": "Arriva al team di Toskar, dove diventa una segnalazione che può correggere. Nomi, indirizzi e chiavi vengono rimossi prima, e vedi tutto prima dell'invio.",
+    "body": "Arriva al team di Toskar, così può correggere il problema. Nomi, indirizzi e chiavi vengono rimossi prima, e vedi tutto prima dell'invio.",
     "noteLabel": "Cosa stavi facendo? (facoltativo)",
     "notePlaceholder": "Ad esempio: ho chiesto il meteo di domani",
     "whatSends": "Cosa viene inviato",
@@ -94,7 +94,7 @@
     "sent": "Inviata. Grazie: il team di Toskar la esaminerà.",
     "sentAdded": "Inviata. È successo anche ad altri, e la tua si aggiunge alla loro.",
     "done": "Fatto",
-    "off": "Un amministratore ha disattivato l'invio delle segnalazioni a Toskar. Copia la segnalazione e consegnala a chi gestisce Toskar qui.",
+    "off": "L'invio delle segnalazioni a Toskar è disattivato qui. Copia la segnalazione e consegnala a chi gestisce Toskar qui.",
     "emailLabel": "Email, per una risposta (facoltativa)",
     "emailHint": "La vede solo il team di Toskar; non compare mai nella segnalazione.",
     "details": "Includi i dettagli",

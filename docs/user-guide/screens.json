@@ -1553,6 +1553,179 @@
       "path": "/models/train",
       "query": "ai=ai-trail",
       "readyText": "step 410 of 720"
+    },
+    {
+      "id": "settings",
+      "path": "/settings/models",
+      "readyText": "Data directories"
+    },
+    {
+      "id": "diagnostics-overview",
+      "path": "/settings/diagnostics",
+      "readyText": "Computer network",
+      "actions": [
+        {
+          "wait": "2 computers connected"
+        }
+      ]
+    },
+    {
+      "id": "performance-overview",
+      "path": "/settings/performance",
+      "readyText": "58.0 tok/s"
+    },
+    {
+      "id": "report-problem",
+      "path": "/settings/diagnostics",
+      "readyText": "Report a problem",
+      "actions": [
+        {
+          "click": "Report a problem"
+        },
+        {
+          "wait": "What it sends"
+        },
+        {
+          "fill": {
+            "label": "What went wrong?",
+            "text": "Answers in French stop after a sentence"
+          }
+        }
+      ],
+      "api": {
+        "/api/v1/settings": {
+          "remote_access_enabled": true,
+          "remote_access_port": 7333,
+          "remote_access_port_mapping": true,
+          "data_dir": "/Users/demo/Library/Application Support/Toskar",
+          "models_dir": "/Users/demo/Library/Application Support/Toskar/models",
+          "runtimes_dir": "/Users/demo/Library/Application Support/Toskar/runtimes",
+          "logs_dir": "/Users/demo/Library/Application Support/Toskar/logs",
+          "api_host": "127.0.0.1",
+          "api_port": 7331,
+          "lan_api_enabled": false,
+          "web_ui_enabled": true,
+          "discovery_enabled": true,
+          "node_name": "This Mac",
+          "node_id": "local",
+          "advanced_mode": true,
+          "model_lifecycle": "automatic",
+          "idle_unload_minutes": 15,
+          "keep_running_in_background": true,
+          "default_profile_id": "general-assistant",
+          "default_execution": "automatic",
+          "download_behavior": "ask",
+          "model_storage_limit_gb": 50,
+          "save_chat_history": true,
+          "save_task_history": true,
+          "nearby_downloads": true,
+          "notify_task_finish": true,
+          "notify_peer_offline": true,
+          "launch_at_login": false,
+          "problem_reports": true
+        },
+        "/api/v1/diagnostics/report": {
+          "version": "1.19.0",
+          "contract": "1.172",
+          "os": "darwin",
+          "arch": "arm64",
+          "cpu": "Apple M4 Pro",
+          "memory_gb": 48,
+          "gpus": [
+            "Apple M4 Pro"
+          ],
+          "log": [
+            "WARN model unloaded early: memory needed by another app"
+          ]
+        }
+      }
+    },
+    {
+      "id": "troubleshooting-offline",
+      "path": "/settings/diagnostics",
+      "readyText": "Computer network",
+      "api": {
+        "/api/v1/nodes": [
+          {
+            "id": "local",
+            "name": "This Mac",
+            "os": "darwin",
+            "arch": "arm64",
+            "status": "online",
+            "is_local": true,
+            "paired": true,
+            "address": "127.0.0.1:7331",
+            "hardware": {
+              "os": "darwin",
+              "arch": "arm64",
+              "cpu": {
+                "model": "Apple M4 Pro",
+                "cores": 14
+              },
+              "memory": {
+                "total_bytes": 51539607552,
+                "available_bytes": 34359738368
+              },
+              "disk": {
+                "path": "/",
+                "total_bytes": 1000000000000,
+                "available_bytes": 640000000000
+              },
+              "accelerators": [
+                {
+                  "id": "gpu0",
+                  "vendor": "Apple",
+                  "model": "M4 Pro",
+                  "kind": "integrated",
+                  "unified_memory_bytes": 51539607552
+                }
+              ]
+            }
+          },
+          {
+            "id": "studio",
+            "name": "Studio",
+            "os": "darwin",
+            "arch": "arm64",
+            "status": "offline",
+            "is_local": false,
+            "paired": true,
+            "address": "192.168.1.42:7331",
+            "hardware": {
+              "os": "darwin",
+              "arch": "arm64",
+              "cpu": {
+                "model": "Apple M2 Max",
+                "cores": 12
+              },
+              "memory": {
+                "total_bytes": 68719476736,
+                "available_bytes": 45097156608
+              },
+              "disk": {
+                "path": "/",
+                "total_bytes": 2000000000000,
+                "available_bytes": 900000000000
+              },
+              "accelerators": [
+                {
+                  "id": "gpu0",
+                  "vendor": "Apple",
+                  "model": "M2 Max",
+                  "kind": "integrated",
+                  "unified_memory_bytes": 68719476736
+                }
+              ]
+            },
+            "last_seen_at": "{{in:-2400}}"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "wait": "1 computer offline"
+        }
+      ]
     }
   ]
 }
