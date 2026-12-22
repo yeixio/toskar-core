@@ -420,9 +420,17 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | PUT | `/api-keys/{id}/permissions` | Set what requests with the key may use |
 | POST, GET, DELETE | `/devices/pairing` | Show a code a phone connects with, see whether one has, or stop ([Connecting a phone](#connecting-a-phone)) |
 | POST | `/devices/pair` | A phone exchanges the code for its own key; no key needed, local network only |
-| GET, POST | `/benchmarks` | Benchmark runs, or start one |
+| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)) |
 | GET | `/benchmarks/workloads` | The workloads a benchmark can run, including `quick`: one short prompt, to check that a model loads and answers, and how fast (#467), and `long_prompt`: a long document, new each run, to measure reading it and the wait before the answer (#1037) |
 | GET | `/benchmarks/{id}` | One benchmark. `POST /benchmarks/{id}/cancel` stops it. |
+
+#### Benchmarks with several requests at once
+
+`POST /benchmarks` with `"sweep": {"concurrency": [1, 2, 4, 8], "prompt_tokens": [512, 4096]}` measures each model with every number of requests at once and every prompt length (contract 1.167, #837). Both lists may be empty for those defaults; a list has at most 6 entries, up to 32 requests and 131072 tokens. With a sweep, an empty `workload_ids` runs no workloads. `runs` is how many rounds each combination gets.
+
+The job's `points` have a result for each combination: `tok_per_sec` is what all requests together were written at, `user_tok_per_sec` what each one was, `prompt_tok_per_sec` what the prompts together were read at, and `wait_ms` the usual wait for the first word. Only the time when as many requests as the model takes at once (`slots`, at most 4) are being written counts, so a round's start and end don't make it look slower. More requests than that wait their turn. A point without speeds has a `reason`: `window`, `load`, `failed`, or `short`. For each prompt length the model starts again with a window just long enough, and it stops afterwards, so the next chat loads it as usual.
+
+`fingerprints` has the setup behind each point and sample by id: the model file's checksum and quantization, the runtime and its version, Toskar's version (which chooses the runtime's flags), the graphics card and layers on it, the window, slots, and hardware. Compare results only when their `fingerprint` is the same.
 
 ## Chat turns
 

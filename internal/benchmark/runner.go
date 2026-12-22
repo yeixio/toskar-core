@@ -3,9 +3,12 @@ package benchmark
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -42,6 +45,19 @@ type Runner struct {
 	// Measured, when set, gets every measured sample, so placement learns
 	// this computer's speeds from benchmarks too (#836).
 	Measured func(contracts.BenchmarkSample)
+	// StartSized starts a model for a sweep (#837), with a window for each
+	// of the requests it takes at once.
+	StartSized func(ctx context.Context, modelID, modelPath string, window, slots int) (pluginapi.RunningModel, error)
+	// MaxSlots is the most requests a model takes at once; 0 for no limit.
+	MaxSlots int
+	// ModelWindow is the longest window a model has, or 0 when unknown.
+	ModelWindow func(ctx context.Context, modelID string) int
+	// Fingerprint describes the setup a model runs with; the runner fills
+	// in its ID.
+	Fingerprint func(ctx context.Context, modelID string, running pluginapi.RunningModel) contracts.BenchmarkFingerprint
+
+	// prompts counts a sweep's prompts, so that none is the same.
+	prompts atomic.Int64
 
 	mu   sync.Mutex
 	jobs map[string]*contracts.BenchmarkJob
@@ -69,7 +85,17 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	if len(req.ModelIDs) > 6 {
 		return nil, fmt.Errorf("select at most 6 models")
 	}
-	if len(req.WorkloadIDs) == 0 {
+	if req.Sweep != nil {
+		if r.StartSized == nil {
+			return nil, fmt.Errorf("this computer can't measure several requests at once")
+		}
+		sweep, err := sweepOf(*req.Sweep)
+		if err != nil {
+			return nil, err
+		}
+		req.Sweep = sweep
+	}
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -96,7 +122,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount * (1 + runs)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -120,8 +146,9 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	r.canc[job.ID] = cancel
 	r.mu.Unlock()
 
+	started := cloneJob(job)
 	go r.execute(ctx, job, workloads)
-	return cloneJob(job), nil
+	return started, nil
 }
 
 // Get returns a job snapshot.
@@ -242,16 +269,26 @@ func (r *Runner) benchmarkModel(
 		return fmt.Errorf("model %q: %w", modelID, err)
 	}
 
-	// Free VRAM/RAM between models for fairer comparisons.
-	if r.ListRunning != nil && r.StopModel != nil {
-		if running, err := r.ListRunning(ctx); err == nil {
-			for _, m := range running {
-				if m.ModelID != modelID {
-					_ = r.StopModel(ctx, m.ID)
-				}
-			}
+	if len(workloads) > 0 {
+		if err := r.runWorkloads(ctx, job, modelID, path, workloads); err != nil {
+			return err
 		}
 	}
+	if job.Request.Sweep != nil {
+		return r.sweepModel(ctx, job, modelID, path)
+	}
+	return nil
+}
+
+// runWorkloads measures a model's answers to each workload, one at a time.
+func (r *Runner) runWorkloads(
+	ctx context.Context,
+	job *contracts.BenchmarkJob,
+	modelID, path string,
+	workloads []contracts.BenchmarkWorkload,
+) error {
+	// Free VRAM/RAM between models for fairer comparisons.
+	r.stopOthers(ctx, modelID)
 
 	loadStart := time.Now()
 	running, err := r.StartModel(ctx, modelID, path)
@@ -264,6 +301,7 @@ func (r *Runner) benchmarkModel(
 	if acc := running.Acceleration; acc != nil {
 		backend, device = acc.Backend, strings.Join(acc.Devices, ", ")
 	}
+	fingerprint := r.fingerprint(ctx, job.ID, modelID, running)
 
 	for _, workload := range workloads {
 		for _, prompt := range workload.Prompts {
@@ -280,7 +318,7 @@ func (r *Runner) benchmarkModel(
 			if err != nil {
 				warmup.Error = err.Error()
 			}
-			warmup.Backend, warmup.Device = backend, device
+			warmup.Backend, warmup.Device, warmup.Fingerprint = backend, device, fingerprint
 			r.appendSample(job.ID, warmup)
 
 			for i := 1; i <= job.Request.Runs; i++ {
@@ -295,7 +333,7 @@ func (r *Runner) benchmarkModel(
 				if err != nil {
 					sample.Error = err.Error()
 				}
-				sample.Backend, sample.Device = backend, device
+				sample.Backend, sample.Device, sample.Fingerprint = backend, device, fingerprint
 				r.appendSample(job.ID, sample)
 			}
 		}
@@ -379,13 +417,7 @@ func (r *Runner) appendSample(jobID string, sample contracts.BenchmarkSample) {
 		j.Samples = append(j.Samples, sample)
 		j.Summaries = summarize(j.Samples)
 		j.Winners = pickWinners(j.Summaries)
-		j.Progress.CompletedSteps++
-		if j.Progress.TotalSteps > 0 {
-			j.Progress.Percent = (j.Progress.CompletedSteps * 100) / j.Progress.TotalSteps
-			if j.Progress.Percent > 99 && j.Status == contracts.BenchmarkRunning {
-				j.Progress.Percent = 99
-			}
-		}
+		advance(j, 1)
 	})
 }
 
@@ -424,6 +456,8 @@ func cloneJob(j *contracts.BenchmarkJob) *contracts.BenchmarkJob {
 	for k, v := range j.Winners {
 		cp.Winners[k] = v
 	}
+	cp.Points = slices.Clone(j.Points)
+	cp.Fingerprints = maps.Clone(j.Fingerprints)
 	cp.Request.ModelIDs = append([]string(nil), j.Request.ModelIDs...)
 	cp.Request.WorkloadIDs = append([]string(nil), j.Request.WorkloadIDs...)
 	if j.StartedAt != nil {

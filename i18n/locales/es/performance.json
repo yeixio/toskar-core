@@ -162,5 +162,34 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Varias personas a la vez",
+    "description": "La rapidez de las respuestas con 1, 2, 4 y 8 solicitudes al mismo tiempo, para cada persona y en conjunto.",
+    "length": "Prompt de {{tokens}} tokens",
+    "prompt": "Longitud del prompt (tokens)",
+    "atOnce": "A la vez",
+    "together": "En conjunto (tokens/s)",
+    "each": "Cada persona (tokens/s)",
+    "reading": "Lectura de prompts (tokens/s)",
+    "wait": "Espera hasta la primera palabra",
+    "best": "Se completa más trabajo con {{n}} a la vez: {{total}} tokens por segundo en conjunto, {{each}} por persona ({{length}}).",
+    "chart": "Velocidad por persona frente al conjunto, {{model}}",
+    "chartHint": "El número de cada punto indica cuántas solicitudes se ejecutaron a la vez. Más a la derecha es más rápido para cada persona; más arriba es más trabajo completado.",
+    "point": "{{length}}, {{n}} a la vez: {{total}} tokens/s en conjunto, {{each}} por persona",
+    "slots_one": "Aquí este modelo responde {{count}} solicitud a la vez. Las demás esperan su turno.",
+    "slots_many": "Aquí este modelo responde {{count}} de solicitudes a la vez. Las demás esperan su turno.",
+    "slots_other": "Aquí este modelo responde {{count}} solicitudes a la vez. Las demás esperan su turno.",
+    "setup": "Con qué se midió",
+    "setupHint": "Solo se pueden comparar resultados con el mismo código: cualquier diferencia en el archivo del modelo, el entorno de ejecución, los ajustes o el hardware da otro.",
+    "layers": "{{on}} de {{total}} capas en la tarjeta gráfica",
+    "window": "ventana de {{tokens}} tokens × {{slots}}",
+    "noGuessing": "predicción anticipada desactivada",
+    "reasons": {
+      "window": "Más largo que la ventana de este modelo",
+      "load": "El modelo no pudo iniciarse con tanto espacio",
+      "failed": "Falló una solicitud",
+      "short": "Las respuestas fueron demasiado cortas para medirlas"
+    }
   }
 }

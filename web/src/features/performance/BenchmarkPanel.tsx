@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
 import { RanOnTag } from './RanOnTag'
+import { SweepResults } from './SweepResults'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { api } from '@/lib/api'
 import { useUIStore } from '@/stores/uiStore'
@@ -20,10 +21,13 @@ import {
   metricLabels,
   modelDisplayName,
 } from './performanceFormat'
-import { formatPercent } from '@/i18n/format'
+import { formatNumber, formatPercent } from '@/i18n/format'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
+
+/** The prompt lengths a sweep can measure (#837); the long one is Advanced. */
+const SWEEP_LENGTHS = [512, 4096, 16384]
 
 const JOB_STATUSES = ['pending', 'running', 'completed', 'failed', 'cancelled', 'canceled']
 
@@ -320,7 +324,9 @@ function BenchmarkResults({
         </div>
       )}
 
-      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && (
+      <SweepResults job={job} models={models} />
+
+      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && (
         <LoadingSpinner label={job.progress.message || t('benchmark.running')} />
       )}
     </section>
@@ -334,6 +340,8 @@ export function BenchmarkPanel() {
   const [selectedModels, setSelectedModels] = useState<string[]>([])
   const [selectedWorkloads, setSelectedWorkloads] = useState<string[]>([])
   const [runsPerPrompt, setRunsPerPrompt] = useState(2)
+  const [sweep, setSweep] = useState(false)
+  const [sweepLengths, setSweepLengths] = useState([512, 4096])
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [benchError, setBenchError] = useState<Shown | null>(null)
 
@@ -396,6 +404,7 @@ export function BenchmarkPanel() {
     selectedModels.length,
     promptCount,
     runsPerPrompt,
+    sweep ? sweepLengths.length : 0,
   )
 
   const startMutation = useMutation({
@@ -404,6 +413,7 @@ export function BenchmarkPanel() {
         model_ids: selectedModels,
         workload_ids: selectedWorkloads,
         runs: runsPerPrompt,
+        ...(sweep ? { sweep: { concurrency: [1, 2, 4, 8], prompt_tokens: sweepLengths } } : {}),
       }),
     onSuccess: (job) => {
       if (job?.id) {
@@ -429,9 +439,11 @@ export function BenchmarkPanel() {
     },
   })
 
+  const workCount = selectedWorkloads.length + (sweep ? 1 : 0)
+
   const canStart =
     selectedModels.length >= 1 &&
-    selectedWorkloads.length >= 1 &&
+    workCount >= 1 &&
     !startMutation.isPending &&
     activeJob?.status !== 'running' &&
     activeJob?.status !== 'pending'
@@ -457,7 +469,7 @@ export function BenchmarkPanel() {
           <ol className="mt-4 flex flex-wrap gap-3 text-sm">
             {[
               { n: 1, label: t('benchmark.chooseModels'), done: selectedModels.length > 0 },
-              { n: 2, label: t('benchmark.chooseWorkloads'), done: selectedWorkloads.length > 0 },
+              { n: 2, label: t('benchmark.chooseWorkloads'), done: workCount > 0 },
               { n: 3, label: t('benchmark.run'), done: false },
             ].map((step) => (
               <li
@@ -514,7 +526,36 @@ export function BenchmarkPanel() {
                 onClick={() => toggleWorkload(workload.id)}
               />
             ))}
+            {workloads.length > 0 && (
+              <SelectCard
+                selected={sweep}
+                title={t('sweep.title')}
+                subtitle={t('sweep.description')}
+                onClick={() => setSweep((on) => !on)}
+              />
+            )}
           </div>
+          {sweep && advanced && (
+            <fieldset className="mt-3 text-sm text-ink-muted">
+              <legend>{t('sweep.prompt')}</legend>
+              <div className="mt-1 flex flex-wrap gap-4">
+                {SWEEP_LENGTHS.map((n) => (
+                  <label key={n} className="inline-flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sweepLengths.includes(n)}
+                      // One always stays chosen.
+                      disabled={sweepLengths.length === 1 && sweepLengths[0] === n}
+                      onChange={() =>
+                        setSweepLengths((now) => (now.includes(n) ? now.filter((x) => x !== n) : [...now, n].sort((a, b) => a - b)))
+                      }
+                    />
+                    {t('sweep.length', { tokens: formatNumber(n) })}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
         </div>
 
         <div className="space-y-3 border-t border-line/60 pt-5">
@@ -559,11 +600,11 @@ export function BenchmarkPanel() {
                 </button>
               )}
           </div>
-          {selectedModels.length > 0 && selectedWorkloads.length > 0 && (
+          {selectedModels.length > 0 && workCount > 0 && (
             <p className="text-xs text-ink-faint">
               {t('benchmark.estimate', {
                 models: t('benchmark.models', { count: selectedModels.length }),
-                workloads: t('benchmark.workloads', { count: selectedWorkloads.length }),
+                workloads: t('benchmark.workloads', { count: workCount }),
                 minutes: t('benchmark.minutes', { count: estMinutes }),
               })}
             </p>
@@ -608,7 +649,9 @@ export function BenchmarkPanel() {
                       <p className="mt-0.5 text-xs text-ink-muted">
                         {t('benchmark.jobSummary', {
                           models: t('benchmark.models', { count: job.request.model_ids.length }),
-                          workloads: t('benchmark.workloads', { count: job.request.workload_ids.length }),
+                          workloads: t('benchmark.workloads', {
+                            count: (job.request.workload_ids?.length ?? 0) + (job.request.sweep ? 1 : 0),
+                          }),
                           when: formatWhen(job.created_at),
                         })}
                       </p>

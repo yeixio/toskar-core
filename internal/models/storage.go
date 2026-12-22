@@ -207,6 +207,18 @@ func (s *Storage) IsInstalled(ctx context.Context, modelID string) (bool, string
 	return true, path, nil
 }
 
+// InstalledFile is an installed model's recorded checksum, empty until it
+// has been worked out, and its size.
+func (s *Storage) InstalledFile(ctx context.Context, modelID string) (string, uint64, error) {
+	var sum sql.NullString
+	var size sql.NullInt64
+	err := s.db.QueryRowContext(ctx, `SELECT sha256, size_bytes FROM installed_models WHERE model_id = ? AND status = 'installed'`, modelID).Scan(&sum, &size)
+	if err != nil {
+		return "", 0, err
+	}
+	return sum.String, uint64(max(0, size.Int64)), nil
+}
+
 func (s *Storage) ListInstalled(ctx context.Context) (map[string]string, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT model_id, path FROM installed_models WHERE status = 'installed'`)
 	if err != nil {

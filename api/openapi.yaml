@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.166"
+  version: "1.167"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -10899,9 +10899,84 @@ components:
     BenchmarkRequest:
       type: object
       additionalProperties: true
+      properties:
+        sweep:
+          allOf:
+            - $ref: "#/components/schemas/BenchmarkSweep"
+          description: "Also measure each model answering several requests at once (contract 1.167). With a sweep, no workload_ids means none, not all."
+    BenchmarkSweep:
+      type: object
+      description: "Measures every number of requests at once with every prompt length (contract 1.167)."
+      properties:
+        concurrency:
+          type: array
+          items: {type: integer, minimum: 1, maximum: 32}
+          maxItems: 6
+          description: "Requests at once: 1, 2, 4, and 8 when empty."
+        prompt_tokens:
+          type: array
+          items: {type: integer, minimum: 128, maximum: 131072}
+          maxItems: 6
+          description: "About how long each prompt is: 512 and 4096 when empty."
+    BenchmarkPoint:
+      type: object
+      description: "A model's speed with a number of requests at once and a prompt length (contract 1.167). Only the time when as many requests as the model takes at once are being written counts."
+      required: [model_id, prompt_tokens, concurrency, tok_per_sec, user_tok_per_sec, prompt_tok_per_sec, wait_ms]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints. Points with different ones aren't comparable."}
+        prompt_tokens: {type: integer, description: "The length asked for"}
+        measured_prompt_tokens: {type: integer, description: "The length the model counted"}
+        concurrency: {type: integer}
+        slots: {type: integer, description: "Requests the model took at once; more wait their turn"}
+        requests: {type: integer}
+        tok_per_sec: {type: number, description: "What all requests together were written at"}
+        user_tok_per_sec: {type: number, description: "What each request was written at"}
+        prompt_tok_per_sec: {type: number, description: "What all prompts together were read at"}
+        wait_ms: {type: number, description: "The usual wait for the first word"}
+        reason:
+          type: string
+          description: "Why there are no speeds: `window` (longer than the model's window), `load` (it didn't start with room for this), `failed` (a request failed), or `short` (the answers didn't overlap)."
+        error: {type: string}
+    BenchmarkFingerprint:
+      type: object
+      description: "The setup a speed was measured with (contract 1.167). Two results compare only when their ids are the same."
+      required: [id, model_id]
+      properties:
+        id: {type: string}
+        model_id: {type: string}
+        model_sha256: {type: string}
+        model_bytes: {type: integer}
+        quantization: {type: string}
+        toskar_version: {type: string}
+        runtime: {type: string}
+        runtime_version: {type: string}
+        backend: {type: string}
+        devices: {type: array, items: {type: string}}
+        layers_offloaded: {type: integer}
+        layers_total: {type: integer}
+        window: {type: integer, description: "The chat window of each slot"}
+        slots: {type: integer}
+        speculation: {type: string, description: "`off`, `draft`, or empty when the model decides itself"}
+        adapters: {type: array, items: {type: string}}
+        os: {type: string}
+        arch: {type: string}
+        processor: {type: string}
+        memory_bytes: {type: integer}
     BenchmarkJob:
       type: object
       additionalProperties: true
+      properties:
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkPoint"
+          description: "The sweep's results (contract 1.167)"
+        fingerprints:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/BenchmarkFingerprint"
+          description: "The setups its points and samples were measured with, by id (contract 1.167)"
     FolderList:
       type: object
       description: The folders in a folder on this computer (#1581).

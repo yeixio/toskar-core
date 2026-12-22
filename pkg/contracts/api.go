@@ -1569,6 +1569,95 @@ type BenchmarkRequest struct {
 	ModelIDs    []string `json:"model_ids"`
 	WorkloadIDs []string `json:"workload_ids"`
 	Runs        int      `json:"runs,omitempty"` // measured runs per prompt (default 2)
+	// Sweep, when set, also measures each model answering several requests
+	// at once (contract 1.167, #837). With a sweep, no workload_ids means
+	// none, not all.
+	Sweep *BenchmarkSweep `json:"sweep,omitempty"`
+}
+
+// BenchmarkSweep measures every number of requests at once with every prompt
+// length.
+type BenchmarkSweep struct {
+	// Concurrency is how many requests run at once: 1, 2, 4, and 8 when
+	// empty.
+	Concurrency []int `json:"concurrency,omitempty"`
+	// PromptTokens is about how long each prompt is: 512 and 4096 when
+	// empty.
+	PromptTokens []int `json:"prompt_tokens,omitempty"`
+}
+
+// Why a BenchmarkPoint has no speeds.
+const (
+	// BenchmarkPointWindow: the prompt doesn't fit the model's window.
+	BenchmarkPointWindow = "window"
+	// BenchmarkPointLoad: the model didn't start with a window that long.
+	BenchmarkPointLoad = "load"
+	// BenchmarkPointFailed: a request failed.
+	BenchmarkPointFailed = "failed"
+	// BenchmarkPointShort: the answers were too short to overlap.
+	BenchmarkPointShort = "short"
+)
+
+// BenchmarkPoint is one model's speed with a number of requests at once and
+// a prompt length (contract 1.167, #837). Speeds count only the time when as
+// many requests as the model takes at once are being answered.
+type BenchmarkPoint struct {
+	ModelID string `json:"model_id"`
+	// Fingerprint is the id of the setup it was measured with, in the job's
+	// Fingerprints. Points with different ones aren't comparable.
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// PromptTokens is the length asked for, and MeasuredPromptTokens the
+	// length the model counted.
+	PromptTokens         int `json:"prompt_tokens"`
+	MeasuredPromptTokens int `json:"measured_prompt_tokens,omitempty"`
+	Concurrency          int `json:"concurrency"`
+	// Slots is how many requests the model took at once. More requests than
+	// that wait their turn.
+	Slots    int `json:"slots,omitempty"`
+	Requests int `json:"requests,omitempty"`
+	// TokPerSec is what all requests together were written at, and
+	// UserTokPerSec what each one was.
+	TokPerSec     float64 `json:"tok_per_sec"`
+	UserTokPerSec float64 `json:"user_tok_per_sec"`
+	// PromptTokPerSec is what all prompts together were read at.
+	PromptTokPerSec float64 `json:"prompt_tok_per_sec"`
+	// WaitMs is the usual wait for a request's first word.
+	WaitMs float64 `json:"wait_ms"`
+	// Reason is why there are no speeds (BenchmarkPoint* constants), and
+	// Error what the runtime said.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// BenchmarkFingerprint is the setup a speed was measured with (contract
+// 1.167, #837). Two results compare only when every field is the same, which
+// the same ID says.
+type BenchmarkFingerprint struct {
+	ID           string `json:"id"`
+	ModelID      string `json:"model_id"`
+	ModelSHA256  string `json:"model_sha256,omitempty"`
+	ModelBytes   uint64 `json:"model_bytes,omitempty"`
+	Quantization string `json:"quantization,omitempty"`
+	// ToskarVersion is part of it because Toskar chooses the runtime's
+	// flags.
+	ToskarVersion   string   `json:"toskar_version,omitempty"`
+	Runtime         string   `json:"runtime,omitempty"`
+	RuntimeVersion  string   `json:"runtime_version,omitempty"`
+	Backend         string   `json:"backend,omitempty"`
+	Devices         []string `json:"devices,omitempty"`
+	LayersOffloaded int      `json:"layers_offloaded,omitempty"`
+	LayersTotal     int      `json:"layers_total,omitempty"`
+	// Window is the chat window of each slot.
+	Window int `json:"window,omitempty"`
+	Slots  int `json:"slots,omitempty"`
+	// Speculation is off when the model may not guess ahead, draft when a
+	// second model guesses for it, and empty when it decides itself.
+	Speculation string   `json:"speculation,omitempty"`
+	Adapters    []string `json:"adapters,omitempty"`
+	OS          string   `json:"os,omitempty"`
+	Arch        string   `json:"arch,omitempty"`
+	Processor   string   `json:"processor,omitempty"`
+	MemoryBytes uint64   `json:"memory_bytes,omitempty"`
 }
 
 // BenchmarkStatus enumerates job lifecycle.
@@ -1619,6 +1708,9 @@ type BenchmarkSample struct {
 	// guessed.
 	DraftTokens   int `json:"draft_tokens,omitempty"`
 	DraftAccepted int `json:"draft_accepted,omitempty"`
+	// Fingerprint is the id of the setup it was measured with, in the job's
+	// Fingerprints (contract 1.167, #837).
+	Fingerprint string `json:"fingerprint,omitempty"`
 }
 
 // BenchmarkModelSummary aggregates measured samples for one model × workload.
@@ -1638,17 +1730,21 @@ type BenchmarkModelSummary struct {
 
 // BenchmarkJob is a full comparison run.
 type BenchmarkJob struct {
-	ID          string                  `json:"id"`
-	Status      BenchmarkStatus         `json:"status"`
-	Request     BenchmarkRequest        `json:"request"`
-	Progress    BenchmarkProgress       `json:"progress"`
-	Samples     []BenchmarkSample       `json:"samples"`
-	Summaries   []BenchmarkModelSummary `json:"summaries"`
-	Winners     map[string]string       `json:"winners"` // workload_id -> model_id
-	Error       string                  `json:"error,omitempty"`
-	CreatedAt   time.Time               `json:"created_at"`
-	StartedAt   *time.Time              `json:"started_at,omitempty"`
-	CompletedAt *time.Time              `json:"completed_at,omitempty"`
+	ID        string                  `json:"id"`
+	Status    BenchmarkStatus         `json:"status"`
+	Request   BenchmarkRequest        `json:"request"`
+	Progress  BenchmarkProgress       `json:"progress"`
+	Samples   []BenchmarkSample       `json:"samples"`
+	Summaries []BenchmarkModelSummary `json:"summaries"`
+	Winners   map[string]string       `json:"winners"` // workload_id -> model_id
+	// Points are the sweep's results, and Fingerprints the setups its
+	// points and samples were measured with, by id (contract 1.167, #837).
+	Points       []BenchmarkPoint                `json:"points,omitempty"`
+	Fingerprints map[string]BenchmarkFingerprint `json:"fingerprints,omitempty"`
+	Error        string                          `json:"error,omitempty"`
+	CreatedAt    time.Time                       `json:"created_at"`
+	StartedAt    *time.Time                      `json:"started_at,omitempty"`
+	CompletedAt  *time.Time                      `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

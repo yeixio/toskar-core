@@ -1869,6 +1869,54 @@ export interface BenchmarkRequest {
   model_ids: string[]
   workload_ids: string[]
   runs?: number
+  sweep?: BenchmarkSweep
+}
+
+/** Several requests at once, with each prompt length (#837). */
+export interface BenchmarkSweep {
+  concurrency?: number[]
+  prompt_tokens?: number[]
+}
+
+export interface BenchmarkPoint {
+  model_id: string
+  fingerprint?: string
+  prompt_tokens: number
+  measured_prompt_tokens?: number
+  concurrency: number
+  slots?: number
+  requests?: number
+  tok_per_sec: number
+  user_tok_per_sec: number
+  prompt_tok_per_sec: number
+  wait_ms: number
+  /** Why there are no speeds: window, load, failed, or short. */
+  reason?: string
+  error?: string
+}
+
+/** The setup a speed was measured with; the same id is the same setup. */
+export interface BenchmarkFingerprint {
+  id: string
+  model_id: string
+  model_sha256?: string
+  model_bytes?: number
+  quantization?: string
+  toskar_version?: string
+  runtime?: string
+  runtime_version?: string
+  backend?: string
+  devices?: string[]
+  layers_offloaded?: number
+  layers_total?: number
+  window?: number
+  slots?: number
+  speculation?: string
+  adapters?: string[]
+  os?: string
+  arch?: string
+  processor?: string
+  memory_bytes?: number
 }
 
 export interface BenchmarkProgress {
@@ -1900,6 +1948,7 @@ export interface BenchmarkSample {
   error?: string
   backend?: string
   device?: string
+  fingerprint?: string
 }
 
 export interface BenchmarkModelSummary {
@@ -1924,6 +1973,8 @@ export interface BenchmarkJob {
   samples: BenchmarkSample[]
   summaries: BenchmarkModelSummary[]
   winners: Record<string, string>
+  points?: BenchmarkPoint[]
+  fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string
   started_at?: string

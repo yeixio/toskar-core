@@ -162,5 +162,34 @@
     "gpu": "GPU",
     "cpu": "CPU",
     "detail": "{{backend}} · {{device}}"
+  },
+  "sweep": {
+    "title": "Plusieurs personnes à la fois",
+    "description": "La vitesse des réponses avec 1, 2, 4 et 8 requêtes en même temps, pour chaque personne et au total.",
+    "length": "Prompt de {{tokens}} tokens",
+    "prompt": "Longueur du prompt (tokens)",
+    "atOnce": "À la fois",
+    "together": "Au total (tokens/s)",
+    "each": "Par personne (tokens/s)",
+    "reading": "Lecture des prompts (tokens/s)",
+    "wait": "Attente du premier mot",
+    "best": "Le plus de travail est fait avec {{n}} à la fois : {{total}} tokens par seconde au total, {{each}} par personne ({{length}}).",
+    "chart": "Vitesse par personne et au total, {{model}}",
+    "chartHint": "Le nombre à chaque point est le nombre de requêtes simultanées. Plus à droite, c’est plus rapide pour chaque personne ; plus haut, plus de travail est fait.",
+    "point": "{{length}}, {{n}} à la fois : {{total}} tokens/s au total, {{each}} par personne",
+    "slots_one": "Ici, ce modèle répond à {{count}} requête à la fois. Les autres attendent leur tour.",
+    "slots_many": "Ici, ce modèle répond à {{count}} de requêtes à la fois. Les autres attendent leur tour.",
+    "slots_other": "Ici, ce modèle répond à {{count}} requêtes à la fois. Les autres attendent leur tour.",
+    "setup": "Configuration de la mesure",
+    "setupHint": "Seuls les résultats ayant le même code sont comparables : toute différence de fichier du modèle, de moteur, de réglages ou de matériel en donne un autre.",
+    "layers": "{{on}} couches sur {{total}} sur la carte graphique",
+    "window": "fenêtre de {{tokens}} tokens × {{slots}}",
+    "noGuessing": "anticipation désactivée",
+    "reasons": {
+      "window": "Plus long que la fenêtre de ce modèle",
+      "load": "Le modèle n’a pas pu démarrer avec autant de place",
+      "failed": "Une requête a échoué",
+      "short": "Les réponses étaient trop courtes pour être mesurées"
+    }
   }
 }
