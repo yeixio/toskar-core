@@ -884,6 +884,9 @@ func New(opts Options) (*App, error) {
 		ListLogs: func(ctx context.Context) ([]logs.Entry, error) {
 			return (&logs.Store{Dir: a.Config.Get().LogsDir}).List()
 		},
+		TookPicture: func(ctx context.Context, device string) {
+			a.tookPicture(ctx, "reolink", device)
+		},
 		SendReport: a.sendReport,
 		Crashes:    opts.Crashes,
 		GetLog: func(ctx context.Context, name string, tailBytes int64) (logs.Content, error) {

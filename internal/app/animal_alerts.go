@@ -12,7 +12,6 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/connectors"
-	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/profiles"
 	"github.com/yeixio/toskar-core/internal/runtimes"
@@ -187,9 +186,7 @@ func (a *App) shots(ctx context.Context, cam automations.Camera, n int) <-chan c
 				out <- cameraShot{err: fmt.Errorf("couldn't look at %s: %w", spokenCamera(cam.Device), err)}
 				return
 			}
-			if a.Egress != nil {
-				a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(cam.Connector), "camera picture: "+cam.Device)
-			}
+			a.tookPicture(ctx, cam.Connector, cam.Device)
 			out <- cameraShot{data: data, mime: mime}
 		}
 	}()
