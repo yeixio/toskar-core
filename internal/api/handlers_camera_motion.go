@@ -39,6 +39,9 @@ func (s *Server) handleCameraPicture(w http.ResponseWriter, r *http.Request) {
 		writeConnectorErr(w, err)
 		return
 	}
+	if s.deps.TookPicture != nil {
+		s.deps.TookPicture(r.Context(), device)
+	}
 	w.Header().Set("Content-Type", mime)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")

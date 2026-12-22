@@ -33,9 +33,7 @@ func (a *App) lookAtCameras(ctx context.Context, automation automations.Automati
 		if err != nil {
 			return nil, fmt.Errorf("couldn't look at %s: %w", cam.Device, err)
 		}
-		if a.Egress != nil {
-			a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(cam.Connector), "camera picture: "+cam.Device)
-		}
+		a.tookPicture(ctx, cam.Connector, cam.Device)
 		art, err := a.saveCameraPicture(ctx, automation, cam, data, mime)
 		if err != nil {
 			return nil, err
@@ -73,6 +71,14 @@ func (a *App) mayLook(ctx context.Context, automation automations.Automation) er
 		}
 	}
 	return nil
+}
+
+// tookPicture lists a camera's picture in What left this computer: the
+// request for it goes to the camera, or its service.
+func (a *App) tookPicture(ctx context.Context, service, device string) {
+	if a.Egress != nil {
+		a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(service), "camera picture: "+device)
+	}
 }
 
 // saveCameraPicture keeps a camera's picture with its automation's files.

@@ -338,6 +338,9 @@ type Dependencies struct {
 	GPUSetup func(ctx context.Context) (contracts.GPUSetup, error)
 	ListLogs func(ctx context.Context) ([]logs.Entry, error)
 	GetLog   func(ctx context.Context, name string, tailBytes int64) (logs.Content, error)
+	// TookPicture lists a Reolink camera's picture someone looked at by hand
+	// in What left this computer (#1710).
+	TookPicture func(ctx context.Context, device string)
 	// SendReport sends a problem report on to Toskar's report service (#588).
 	SendReport SendReportFunc
 	// Crashes has the last unexpected stop (#1661); nil has none.
