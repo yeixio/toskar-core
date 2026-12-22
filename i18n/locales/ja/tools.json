@@ -261,7 +261,16 @@
     "headersHint": "（任意、1行に1つのName: value）",
     "clientId": "サインイン用クライアントID",
     "clientIdHint": "（サービスから提供された場合のみ）",
-    "keptHere": "キー、トークン、パスワード、ヘッダーはこのコンピュータに保存され、AIからは見えません。"
+    "keptHere": "キー、トークン、パスワード、ヘッダーはこのコンピュータに保存され、AIからは見えません。",
+    "redirectAddress": "登録するアドレス",
+    "copyAddress": "コピー",
+    "copied": "コピーしました",
+    "sharesApp": "{{name}} 用のアプリがすでにあります。空欄のままにすると、ここでも同じアプリを使います。",
+    "pasteBackHelp": "別のコンピューターやスマートフォンから Toskar を使っていますか？その場合、サインインの最後のページは開きません。そのページのアドレスをコピーして、ここに貼り付けてください。",
+    "pasteBack": "開かなかったページのアドレス",
+    "finishSignIn": "サインインを完了",
+    "finishing": "完了しています…",
+    "signedIn": "{{name}} にサインインしました。"
   },
   "comfyui": {
     "title": "ComfyUI",

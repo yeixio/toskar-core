@@ -13,7 +13,7 @@ Open **Tools → Add tools**. There are four ways in, and each ends the same way
 
 | Way | What you do |
 | --- | --- |
-| Gallery | Pick an entry and answer at most one or two questions: a folder, a key, or nothing. Services such as Notion, Linear, Jira and Confluence, and Sentry open a sign-in window instead. |
+| Gallery | Pick an entry and answer at most one or two questions: a folder, a key, or nothing. Services such as Notion, Linear, Jira and Confluence, and Sentry open a sign-in window instead. Google's services and Slack first need [an app of your own](#google-and-slack). |
 | Paste | Paste whatever a server's instructions say. That can be JSON for Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, or Zed, a fragment of it, one server object, a web address, a command line, or a `claude mcp add` line. Placeholders such as `<your-api-key>` or `YOUR_TOKEN_HERE` become fields to fill in. |
 | From your other apps | Servers you already set up in Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini CLI, or LM Studio on this computer. Toskar reads them from the app again when you add one, so their secrets never pass through the browser. |
 | Custom | A command to run, or a web address, with environment variables or headers. |
@@ -32,12 +32,37 @@ Nothing is stored if the server cannot be reached. The error says what to do: in
 | Browser | on this computer (`@playwright/mcp`) | Node.js, Google Chrome |
 | Brave Search | on this computer (`@brave/brave-search-mcp-server`) | Node.js, a Brave Search API key |
 | Notion, Linear, Jira & Confluence, Sentry | on the web | a sign-in |
+| Gmail, Google Calendar, Google Drive | on the web (Google's own servers) | a Google app of your own, and a sign-in |
+| Slack | on the web (Slack's own server) | a Slack app of your own, and its token |
 | GitHub (all tools) | on the web | a personal access token |
 | Context7 library docs, DeepWiki, Microsoft Learn | on the web | nothing (Context7 takes an optional key) |
 | Time zones | on this computer (`mcp-server-time`) | uv |
 | MCP test server | on this computer (`@modelcontextprotocol/server-everything`) | Node.js |
 
 An entry whose program is missing says so ("Needs uv") and links to the installer.
+
+### Google and Slack
+
+Google and Slack don't let an app register itself, so you make one in your own account, once (#190). Nobody else can use it, and Toskar has no app of its own there that could see your data.
+
+**Google** (Gmail, Google Calendar, Google Drive):
+
+1. In [Google Cloud](https://console.cloud.google.com/), choose or create a project. Enable the API of each service you want, and its MCP service. [Google's guide](https://developers.google.com/workspace/guides/configure-mcp-servers) lists them.
+2. Under **Google Auth Platform**, fill in the consent screen. While the app is in testing, add yourself as a test user.
+3. Create a client of the type **Web application**, with **Use this client for an AI-powered agent** on. Its authorized redirect URI is the address the gallery entry shows.
+4. Paste the client ID and secret into the entry, and sign in.
+
+One app does for all three. Once one entry is added, leave the ID and secret of the next one blank to use the same app. While the app is in testing, Google ends the sign-in after a week, and you sign in again from the entry's card. Publishing the app ends that.
+
+Google accepts a redirect address only if it is this computer's own or an `https` one with a public name. When you use Toskar at another address, such as `http://192.168.1.20:7331`, the entry gives `http://127.0.0.1:7331/mcp/oauth/callback`. A browser on another computer can't open that last page of the sign-in: copy its address and paste it where Toskar asks for it.
+
+**Slack**:
+
+1. Open the entry's link. It starts a Slack app with the permissions it needs filled in. Choose your workspace, then **Create**.
+2. Choose **Install to Workspace**. Your workspace may need an admin to approve it.
+3. Copy the **User OAuth Token** from **OAuth & Permissions**, and paste it into the entry.
+
+The AI sees what you can see in Slack, and what it writes there is from you, so it asks first.
 
 ## Using them
 
@@ -167,7 +192,7 @@ Keys, tokens, passwords, connection strings with a password, and every header ar
 Services that use MCP's OAuth sign-in are added by signing in in a browser window:
 
 1. Toskar finds the service's sign-in from its protected resource metadata (RFC 9728) and authorization server metadata (RFC 8414). Services from before RFC 9728 use their address's `/authorize` and `/token`.
-2. It registers itself as an app (RFC 7591), unless you gave a client ID under Custom.
+2. It registers itself as an app (RFC 7591), unless you gave a client ID, under Custom or for one of [Google's services](#google-and-slack).
 3. You sign in and choose what Toskar may use. The code is exchanged with PKCE (S256) and a resource indicator (RFC 8707).
 4. The browser returns to `/mcp/oauth/callback` on Toskar's own address. A one-time state value, valid for 15 minutes, protects it. The window closes, and the card shows the tools.
 
@@ -195,14 +220,15 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/api/v1/mcp/servers` | Tool sources, with status, tools, and masked values |
-| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, or `{"import": {"app", "name"}}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` |
+| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, or `{"import": {"app", "name"}}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
 | GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
 | POST | `/api/v1/mcp/servers/{id}/check` | Connect again and list the tools |
-| POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`), or forget it |
+| POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`, and `paste_back` when only this computer's own browser can finish it), or forget it |
+| POST | `/api/v1/mcp/sign-in/finish` | Finish a sign-in from the address the browser ended on (`{"address"}`, returns `name`) |
 | GET | `/api/v1/mcp/servers/{id}/logs` | Recent log lines |
 | GET, POST | `/api/v1/mcp/servers/{id}/prompts`, `/prompts/{name}` | List prompts, or fill one (`{"arguments"}`, returns `text`) |
 | GET | `/api/v1/mcp/servers/{id}/resources` | List resources |
-| GET | `/api/v1/mcp/gallery` | Gallery entries, with `missing` programs and `added` sources |
+| GET | `/api/v1/mcp/gallery` | Gallery entries, with `missing` programs and `added` sources. With `redirect_base`, the address your browser reaches Toskar at, an entry that needs an app of your own gets its `redirect_uri`; `shares_app` names a source whose app it can use |
 | GET | `/api/v1/mcp/import` | Servers in other apps on this computer, secrets hidden |
 | POST | `/api/v1/mcp/parse` | Read pasted text (`{"text"}`) into specs and what each still needs |
 | GET | `/api/v1/mcp/share` | The address and command other apps use |

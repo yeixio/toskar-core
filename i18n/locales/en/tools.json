@@ -264,7 +264,16 @@
     "headersHint": " (optional, one Name: value per line)",
     "clientId": "Sign-in client ID",
     "clientIdHint": " (only if the service gave you one)",
-    "keptHere": "Keys, tokens, passwords, and headers are kept on this computer, outside the AI's view."
+    "keptHere": "Keys, tokens, passwords, and headers are kept on this computer, outside the AI's view.",
+    "redirectAddress": "The address to register",
+    "copyAddress": "Copy",
+    "copied": "Copied",
+    "sharesApp": "You already have an app for {{name}}. Leave these blank to use it here too.",
+    "pasteBackHelp": "Using Toskar from another computer or a phone? The last page of the sign-in won't open there. Copy that page's address and paste it here.",
+    "pasteBack": "Address of the page that didn't open",
+    "finishSignIn": "Finish signing in",
+    "finishing": "Finishing…",
+    "signedIn": "Signed in to {{name}}."
   },
   "comfyui": {
     "title": "ComfyUI",

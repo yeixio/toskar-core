@@ -33,6 +33,7 @@ func (s *Server) mcpRoutes(api *mux.Router) {
 	api.HandleFunc("/mcp/servers/{id}/prompts", s.mcpHandler(s.handleMCPPrompts)).Methods(http.MethodGet)
 	api.HandleFunc("/mcp/servers/{id}/prompts/{name}", s.mcpHandler(s.handleMCPGetPrompt)).Methods(http.MethodPost)
 	api.HandleFunc("/mcp/servers/{id}/resources", s.mcpHandler(s.handleMCPResources)).Methods(http.MethodGet)
+	api.HandleFunc("/mcp/sign-in/finish", s.mcpHandler(s.handleFinishMCPSignIn)).Methods(http.MethodPost)
 	api.HandleFunc("/mcp/gallery", s.mcpHandler(s.handleMCPGallery)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/import", s.mcpHandler(s.handleMCPImport)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/parse", s.mcpHandler(s.handleMCPParse)).Methods(http.MethodPost)
@@ -157,7 +158,26 @@ func (s *Server) handleSignInMCP(w http.ResponseWriter, r *http.Request) {
 		writeMCPErr(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"url": link})
+	writeJSON(w, http.StatusOK, link)
+}
+
+// handleFinishMCPSignIn completes a sign-in from the address the browser
+// ended on, pasted by a person whose browser is on another computer.
+func (s *Server) handleFinishMCPSignIn(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Address string `json:"address"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
+	defer cancel()
+	name, err := s.mcp.FinishPasted(ctx, body.Address)
+	if err != nil {
+		writeMCPErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"name": name})
 }
 
 func (s *Server) handleSignOutMCP(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +237,7 @@ func (s *Server) handleMCPResources(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMCPGallery(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, s.mcp.GalleryView())
+	writeJSON(w, http.StatusOK, s.mcp.GalleryView(r.URL.Query().Get("redirect_base")))
 }
 
 // handleMCPImport lists servers set up in other apps on this computer,

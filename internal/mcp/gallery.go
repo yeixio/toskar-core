@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 )
 
@@ -24,6 +25,15 @@ type Field struct {
 	header string
 	format string
 	arg    bool
+	// oauth is "id" or "secret" for the app the person registered with
+	// the service, which its sign-in needs.
+	oauth string
+}
+
+// Link is a page a gallery entry's setup needs.
+type Link struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
 }
 
 // Preset is a gallery entry: a well-known server, set up with a few plain
@@ -38,6 +48,8 @@ type Preset struct {
 	// Setup is guidance shown before the fields, such as which token
 	// scopes to grant.
 	Setup string `json:"setup,omitempty"`
+	// Links are the pages Setup is about.
+	Links []Link `json:"links,omitempty"`
 	// SignIn means the service asks you to sign in in the browser.
 	SignIn bool `json:"sign_in,omitempty"`
 	// Remote means the server runs on the service's computers.
@@ -48,7 +60,18 @@ type Preset struct {
 	env     map[string]string
 	url     string
 	cues    []string
+
+	// scopes are what the sign-in asks for, instead of everything the
+	// service offers, and authParams what else its address needs.
+	scopes     string
+	authParams map[string]string
+	// provider is the company whose registered app the sign-in uses. Its
+	// entries share one: giving it once is enough.
+	provider string
 }
+
+// ownApp reports a service whose sign-in needs an app the person registers.
+func (p Preset) ownApp() bool { return p.provider != "" }
 
 // Categories, in gallery order.
 const (
@@ -58,6 +81,49 @@ const (
 	CatDocs  = "Developer docs"
 	CatUtil  = "Utilities"
 )
+
+const providerGoogle = "google"
+
+// googleSetup is how to register the app Google's sign-in needs. Google
+// lets no app register itself, and Toskar has none of its own there.
+const googleSetup = "Google needs an app of your own, once for all of Google's entries here. " +
+	"In Google Cloud, choose or create a project and enable the %s API and its MCP service. " +
+	"Under Google Auth Platform, fill in the consent screen, then create a client: Web application, with \"Use this client for an AI-powered agent\" on and the address below as an authorized redirect URI. " +
+	"Paste its client ID and secret here. " +
+	"While the app is in testing, add yourself as a test user; Google asks you to sign in again every week until you publish it."
+
+// googlePreset is an entry for one of Google's own MCP servers.
+func googlePreset(id, name, description, api, scopes string, cues []string) Preset {
+	var full []string
+	for _, s := range strings.Fields(scopes) {
+		full = append(full, "https://www.googleapis.com/auth/"+s)
+	}
+	return Preset{
+		ID: id, Name: name, Category: CatWork, Remote: true, SignIn: true, Description: description,
+		Homepage: "https://developers.google.com/workspace/guides/configure-mcp-servers",
+		url:      "https://" + api + "mcp.googleapis.com/mcp/v1",
+		Setup:    fmt.Sprintf(googleSetup, name),
+		Links: []Link{
+			{Label: "Google's guide", URL: "https://developers.google.com/workspace/guides/configure-mcp-servers"},
+			{Label: "Google Auth Platform", URL: "https://console.cloud.google.com/auth/clients"},
+		},
+		Fields: []Field{
+			{Key: "client_id", Label: "Client ID", Placeholder: "….apps.googleusercontent.com", oauth: "id"},
+			{Key: "client_secret", Label: "Client secret", Secret: true, Placeholder: "GOCSPX-…", oauth: "secret"},
+		},
+		cues: cues, provider: providerGoogle, scopes: strings.Join(full, " "),
+		// Without these Google's sign-in lasts an hour.
+		authParams: map[string]string{"access_type": "offline", "prompt": "consent"},
+	}
+}
+
+// slackManifest describes the Slack app the link creates: what a person can
+// do in Slack, and Slack's MCP server on.
+const slackManifest = `{"display_information":{"name":"Toskar","description":"Lets your own Toskar search, read, and write in Slack as you."},` +
+	`"oauth_config":{"scopes":{"user":["search:read.public","search:read.private","search:read.mpim","search:read.im","search:read.files","search:read.users",` +
+	`"channels:history","groups:history","mpim:history","im:history","channels:read","groups:read","mpim:read","im:read","users:read","users:read.email",` +
+	`"files:read","canvases:read","canvases:write","reactions:read","reactions:write","chat:write"]}},` +
+	`"settings":{"is_mcp_enabled":true,"token_rotation_enabled":false}}`
 
 var gallery = []Preset{
 	{
@@ -111,6 +177,29 @@ var gallery = []Preset{
 		Homepage:    "https://developers.notion.com/docs/mcp",
 		url:         "https://mcp.notion.com/mcp",
 		cues:        []string{"notion", "page", "pages", "wiki", "notes", "database"},
+	},
+	googlePreset("gmail", "Gmail", "Search and read your Gmail, and draft, send, and sort email you approve.", "gmail",
+		"gmail.readonly gmail.compose gmail.modify",
+		[]string{"gmail", "email", "emails", "e-mail", "mail", "inbox", "draft", "unread"}),
+	googlePreset("google-calendar", "Google Calendar", "See your calendars, find a free time, and create, change, and answer events.", "calendar",
+		"calendar.calendarlist.readonly calendar.events.freebusy calendar.events.readonly calendar.events",
+		[]string{"calendar", "event", "events", "meeting", "meetings", "schedule", "appointment", "free time", "agenda"}),
+	googlePreset("google-drive", "Google Drive", "Search and read your files in Google Drive, and create new ones.", "drive",
+		"drive.readonly drive.file",
+		[]string{"google drive", "drive", "google doc", "google docs", "google sheet", "spreadsheet", "shared file", "document"}),
+	{
+		ID: "slack", Name: "Slack", Category: CatWork, Remote: true,
+		Description: "Search and read your Slack channels and messages, and write ones you approve.",
+		Homepage:    "https://docs.slack.dev/ai/slack-mcp-server/",
+		url:         "https://mcp.slack.com/mcp",
+		Setup: "Create the Slack app with the link below: it's yours, and only for your workspace. " +
+			"Choose the workspace, then Create, then Install to Workspace. A workspace may need an admin to approve it. " +
+			"Then open OAuth & Permissions and copy the User OAuth Token. " +
+			"The AI sees what you can see in Slack, and what it writes is from you, so it asks first.",
+		Links: []Link{{Label: "Create the Slack app", URL: "https://api.slack.com/apps?new_app=1&manifest_json=" + url.QueryEscape(slackManifest)}},
+		Fields: []Field{{Key: "token", Label: "User OAuth Token", Secret: true, Placeholder: "xoxp-…",
+			header: "Authorization", format: "Bearer %s"}},
+		cues: []string{"slack", "channel", "channels", "dm", "direct message", "thread", "coworker", "colleague"},
 	},
 	{
 		ID: "linear", Name: "Linear", Category: CatWork, Remote: true, SignIn: true,
@@ -218,6 +307,10 @@ func (p Preset) Spec(values map[string]string) (Spec, error) {
 			return Spec{}, fmt.Errorf("%s is needed", f.Label)
 		}
 		switch {
+		case f.oauth == "id":
+			s.ClientID = v
+		case f.oauth == "secret":
+			s.ClientSecret = v
 		case f.env != "":
 			s.Env[f.env] = v
 		case f.header != "":

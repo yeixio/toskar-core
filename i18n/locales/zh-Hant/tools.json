@@ -261,7 +261,16 @@
     "headersHint": "（選填，每行一個 Name: value）",
     "clientId": "登入用戶端 ID",
     "clientIdHint": "（只有在服務提供給你時才需要）",
-    "keptHere": "金鑰、權杖、密碼和標頭都會保存在這台電腦上，AI 看不到。"
+    "keptHere": "金鑰、權杖、密碼和標頭都會保存在這台電腦上，AI 看不到。",
+    "redirectAddress": "要登記的位址",
+    "copyAddress": "複製",
+    "copied": "已複製",
+    "sharesApp": "你已經有一個用於 {{name}} 的應用程式。留空即可在這裡繼續使用它。",
+    "pasteBackHelp": "正在從另一台電腦或手機使用 Toskar？登入的最後一頁在那裡打不開。請複製該頁面的位址並貼到這裡。",
+    "pasteBack": "未能開啟的頁面的位址",
+    "finishSignIn": "完成登入",
+    "finishing": "正在完成…",
+    "signedIn": "已登入 {{name}}。"
   },
   "comfyui": {
     "title": "ComfyUI",

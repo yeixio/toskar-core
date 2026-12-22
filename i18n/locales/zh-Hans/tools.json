@@ -261,7 +261,16 @@
     "headersHint": "（可选，每行一个 Name: value）",
     "clientId": "登录客户端 ID",
     "clientIdHint": "（仅当服务向你提供了一个时）",
-    "keptHere": "密钥、令牌、密码和请求头都保存在这台电脑上，AI 看不到。"
+    "keptHere": "密钥、令牌、密码和请求头都保存在这台电脑上，AI 看不到。",
+    "redirectAddress": "要登记的地址",
+    "copyAddress": "复制",
+    "copied": "已复制",
+    "sharesApp": "你已经有一个用于 {{name}} 的应用。留空即可在这里继续使用它。",
+    "pasteBackHelp": "正在从另一台电脑或手机使用 Toskar？登录的最后一页在那里打不开。请复制该页面的地址并粘贴到这里。",
+    "pasteBack": "未能打开的页面的地址",
+    "finishSignIn": "完成登录",
+    "finishing": "正在完成…",
+    "signedIn": "已登录 {{name}}。"
   },
   "comfyui": {
     "title": "ComfyUI",

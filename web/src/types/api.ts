@@ -3284,11 +3284,17 @@ export interface MCPGalleryEntry {
   homepage?: string
   fields: MCPField[]
   setup?: string
+  /** The pages setup is about. */
+  links?: { label: string; url: string }[]
   sign_in?: boolean
   remote: boolean
   missing?: string
   /** The id of a source already added from this entry. */
   added?: string
+  /** The address to register with the service, when its sign-in needs an app of the person's own. */
+  redirect_uri?: string
+  /** The source whose app this entry can use, so its fields may stay blank. */
+  shares_app?: string
 }
 
 /** How to reach a server: a command on this computer, or a web address. */
@@ -3341,6 +3347,16 @@ export interface MCPAdded {
   server: MCPServer
   /** Set when the service needs you to sign in: open it in the browser. */
   sign_in_url?: string
+  /** MCPSignIn's. */
+  paste_back?: boolean
+}
+
+/** A sign-in under way. */
+export interface MCPSignIn {
+  /** The address to open in the browser. */
+  url: string
+  /** The service returns to an address only Toskar's own computer can open: from another one, paste it back. */
+  paste_back?: boolean
 }
 
 export interface MCPUpdate {

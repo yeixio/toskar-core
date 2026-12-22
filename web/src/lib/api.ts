@@ -60,6 +60,7 @@ import type {
   MCPAdded,
   MCPAddRequest,
   MCPGalleryEntry,
+  MCPSignIn,
   MCPImportCandidate,
   MCPLogLine,
   MCPParsed,
@@ -1750,14 +1751,16 @@ export const api = {
   checkMCPServer: (id: string) =>
     request<MCPServer>(`/api/v1/mcp/servers/${encodeURIComponent(id)}/check`, { method: 'POST' }),
 
-  /** Returns the address to open in the browser to sign in. */
+  /** Starts a sign-in: returns the address to open in the browser. */
   signInMCPServer: async (id: string) =>
-    (
-      await request<{ url: string }>(`/api/v1/mcp/servers/${encodeURIComponent(id)}/sign-in`, {
-        method: 'POST',
-        body: JSON.stringify({ redirect_base: await signInReturnAddress() }),
-      })
-    )?.url ?? '',
+    (await request<MCPSignIn>(`/api/v1/mcp/servers/${encodeURIComponent(id)}/sign-in`, {
+      method: 'POST',
+      body: JSON.stringify({ redirect_base: await signInReturnAddress() }),
+    })) ?? { url: '' },
+
+  /** Completes a sign-in with the address the browser ended on. */
+  finishMCPSignIn: async (address: string) =>
+    (await request<{ name: string }>('/api/v1/mcp/sign-in/finish', { method: 'POST', body: JSON.stringify({ address }) })) ?? { name: '' },
 
   signOutMCPServer: (id: string) =>
     request<MCPServer>(`/api/v1/mcp/servers/${encodeURIComponent(id)}/sign-out`, { method: 'POST' }),
@@ -1776,7 +1779,8 @@ export const api = {
       )
     )?.text ?? '',
 
-  mcpGallery: async () => (await request<MCPGalleryEntry[]>('/api/v1/mcp/gallery')) ?? [],
+  mcpGallery: async () =>
+    (await request<MCPGalleryEntry[]>(`/api/v1/mcp/gallery?redirect_base=${encodeURIComponent(await signInReturnAddress())}`)) ?? [],
 
   mcpImportCandidates: async () => (await request<MCPImportCandidate[]>('/api/v1/mcp/import')) ?? [],
 

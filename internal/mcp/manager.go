@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -245,6 +246,8 @@ type Added struct {
 	// SignInURL is set when the service needs you to sign in first: open
 	// it in the browser.
 	SignInURL string `json:"sign_in_url,omitempty"`
+	// PasteBack is SignInStart's.
+	PasteBack bool `json:"paste_back,omitempty"`
 }
 
 // specFor builds the spec an AddRequest describes.
@@ -255,7 +258,7 @@ func (m *Manager) specFor(req AddRequest) (Spec, error) {
 		if !ok {
 			return Spec{}, fmt.Errorf("%w %q", ErrUnknown, req.Preset)
 		}
-		return p.Spec(req.Values)
+		return p.Spec(m.withSharedApp(p, req.Values))
 	case req.Import != nil:
 		for _, f := range Discover() {
 			if f.App == req.Import.App && f.Spec.Name == req.Import.Name {
@@ -267,6 +270,39 @@ func (m *Manager) specFor(req AddRequest) (Spec, error) {
 		return req.Spec.Fill(req.Values), nil
 	}
 	return Spec{}, errors.New("choose a gallery entry, paste a server's settings, or fill in the form")
+}
+
+// withSharedApp fills in the app a provider's other source already uses,
+// when the person left it blank.
+func (m *Manager) withSharedApp(p Preset, values map[string]string) map[string]string {
+	if !p.ownApp() || strings.TrimSpace(values["client_id"]) != "" || strings.TrimSpace(values["client_secret"]) != "" {
+		return values
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	from := m.appSourceLocked(p.provider)
+	if from == nil {
+		return values
+	}
+	sec, _ := m.readSecrets(from.id)
+	out := maps.Clone(values)
+	if out == nil {
+		out = map[string]string{}
+	}
+	out["client_id"], out["client_secret"] = from.spec.ClientID, sec.ClientSecret
+	return out
+}
+
+// appSourceLocked is a source signed in with an app registered with
+// provider, the first by id, or nil.
+func (m *Manager) appSourceLocked(provider string) *server {
+	var found *server
+	for _, s := range m.servers {
+		if p, ok := presetByID(s.spec.Preset); ok && p.provider == provider && s.spec.ClientID != "" && (found == nil || s.id < found.id) {
+			found = s
+		}
+	}
+	return found
 }
 
 // Add checks a source by connecting to it and listing its tools, then
@@ -323,7 +359,7 @@ func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
 		if err != nil {
 			return Added{Server: m.view(srv)}, err
 		}
-		return Added{Server: m.view(srv), SignInURL: signIn}, nil
+		return Added{Server: m.view(srv), SignInURL: signIn.URL, PasteBack: signIn.PasteBack}, nil
 	}
 	if err != nil {
 		_ = m.secrets.Delete(secretName(id))
@@ -653,6 +689,11 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 	m.mu.Unlock()
 	m.reached(ctx, srv.spec, "connected, and listed its tools")
 	if spec.Remote() {
+		if p, _ := presetByID(spec.Preset); p.ownApp() && !sec.OAuth.SignedIn() && len(sec.Headers) == 0 {
+			// Google's servers list their tools to anyone, and refuse the
+			// first call instead.
+			return nil, &AuthRequiredError{}
+		}
 		opts := HTTPOptions{Client: m.http, Headers: spec.Headers}
 		if sec.OAuth.SignedIn() {
 			opts.Token = func(ctx context.Context) (string, error) { return m.token(ctx, srv.id) }

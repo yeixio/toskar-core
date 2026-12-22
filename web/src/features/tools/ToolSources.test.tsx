@@ -14,6 +14,7 @@ vi.mock('@/lib/api', () => ({
     checkMCPServer: vi.fn(),
     removeMCPServer: vi.fn(),
     signInMCPServer: vi.fn(),
+    finishMCPSignIn: vi.fn(),
     signOutMCPServer: vi.fn(),
     setToolEnabled: vi.fn(),
     mcpGallery: vi.fn(),
@@ -42,6 +43,20 @@ const linearGallery: MCPGalleryEntry = {
   remote: true,
   sign_in: true,
   fields: [],
+}
+
+const drive: MCPGalleryEntry = {
+  id: 'google-drive',
+  name: 'Google Drive',
+  description: 'Search and read your files.',
+  category: 'Work apps',
+  remote: true,
+  sign_in: true,
+  setup: 'Google needs an app of your own.',
+  links: [{ label: 'Google Auth Platform', url: 'https://console.cloud.google.com/auth/clients' }],
+  redirect_uri: 'http://127.0.0.1:7331/mcp/oauth/callback',
+  shares_app: 'Gmail',
+  fields: [{ key: 'client_id', label: 'Client ID', optional: true }],
 }
 
 function server(over: Partial<MCPServer>): MCPServer {
@@ -139,6 +154,42 @@ describe('ToolSources', () => {
     expect(open).toHaveBeenCalledWith('about:blank', 'toskar-sign-in', expect.any(String))
     expect(popup.location.href).toBe('https://linear.example/authorize?x=1')
     expect(await screen.findByRole('button', { name: 'Sign in to Linear' })).toBeInTheDocument()
+    open.mockRestore()
+  })
+
+  it('helps register an app, and takes the address of a page that did not open', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    vi.mocked(api.mcpGallery).mockResolvedValue([drive])
+    vi.mocked(api.addMCPServer).mockResolvedValue({
+      server: server({ id: 'google-drive', name: 'Google Drive', where: 'remote', status: 'sign_in', tools: [] }),
+      sign_in_url: 'https://accounts.example/auth',
+      paste_back: true,
+    })
+    vi.mocked(api.finishMCPSignIn).mockResolvedValue({ name: 'Google Drive' })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(await screen.findByText('Google Drive'))
+    expect(screen.getByRole('link', { name: 'Google Auth Platform' })).toHaveAttribute('href', drive.links![0].url)
+    expect(screen.getByText(drive.redirect_uri!)).toBeInTheDocument()
+    expect(screen.getByText(/You already have an app for Gmail/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in and add Google Drive' }))
+    const address = 'http://127.0.0.1:7331/mcp/oauth/callback?state=s&code=c'
+    fireEvent.change(await screen.findByLabelText("Address of the page that didn't open"), { target: { value: address } })
+    fireEvent.click(screen.getByRole('button', { name: 'Finish signing in' }))
+    expect(await screen.findByText('Signed in to Google Drive.')).toBeInTheDocument()
+    expect(api.finishMCPSignIn).toHaveBeenCalledWith(address)
+    open.mockRestore()
+  })
+
+  it('asks for the address when signing in again from another computer', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    current = [server({ id: 'gmail', name: 'Gmail', where: 'remote', status: 'sign_in', tools: [] })]
+    vi.mocked(api.signInMCPServer).mockResolvedValue({ url: 'https://accounts.example/auth', paste_back: true })
+    renderIt()
+    expect(await screen.findByText('Gmail')).toBeInTheDocument()
+    expect(screen.queryByLabelText("Address of the page that didn't open")).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Gmail' }))
+    expect(await screen.findByLabelText("Address of the page that didn't open")).toBeInTheDocument()
     open.mockRestore()
   })
 

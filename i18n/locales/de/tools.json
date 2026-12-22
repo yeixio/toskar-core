@@ -264,7 +264,16 @@
     "headersHint": " (optional, ein Name: value pro Zeile)",
     "clientId": "Client-ID für die Anmeldung",
     "clientIdHint": " (nur wenn der Dienst dir eine gegeben hat)",
-    "keptHere": "Schlüssel, Tokens, Passwörter und Header bleiben auf diesem Computer, außerhalb der Sicht der KI."
+    "keptHere": "Schlüssel, Tokens, Passwörter und Header bleiben auf diesem Computer, außerhalb der Sicht der KI.",
+    "redirectAddress": "Die Adresse zum Eintragen",
+    "copyAddress": "Kopieren",
+    "copied": "Kopiert",
+    "sharesApp": "Du hast schon eine App für {{name}}. Lass die Felder leer, um sie auch hier zu nutzen.",
+    "pasteBackHelp": "Nutzt du Toskar von einem anderen Computer oder Handy aus? Dort öffnet sich die letzte Seite der Anmeldung nicht. Kopiere die Adresse dieser Seite und füge sie hier ein.",
+    "pasteBack": "Adresse der Seite, die sich nicht geöffnet hat",
+    "finishSignIn": "Anmeldung abschließen",
+    "finishing": "Wird abgeschlossen…",
+    "signedIn": "Bei {{name}} angemeldet."
   },
   "comfyui": {
     "title": "ComfyUI",

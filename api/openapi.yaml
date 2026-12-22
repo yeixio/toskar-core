@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.167"
+  version: "1.168"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2604,7 +2604,26 @@ paths:
                   type: string
       responses:
         "200":
-          description: "{\"url\": \"...\"}"
+          description: "{\"url\": \"...\"}, with paste_back true when only a browser on Toskar's own computer can open the page the sign-in ends on (contract 1.168): send that page's address to /api/v1/mcp/sign-in/finish"
+  /api/v1/mcp/sign-in/finish:
+    post:
+      summary: Finish a sign-in with the address the browser ended on, from a browser on another computer (contract 1.168)
+      operationId: finishMCPSignIn
+      tags: [Tools]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address]
+              properties:
+                address:
+                  type: string
+      responses:
+        "200":
+          description: "{\"name\": \"...\"}, the source that is signed in"
+        "400":
+          description: The address isn't the one the sign-in ended on, or the sign-in failed
   /api/v1/mcp/servers/{id}/sign-out:
     post:
       summary: Forget the tool source's sign-in
@@ -2695,6 +2714,12 @@ paths:
       summary: Gallery entries, with programs that are missing and sources already added
       operationId: mcpGallery
       tags: [Tools]
+      parameters:
+        - name: redirect_base
+          in: query
+          description: "The address the browser reaches Toskar at, for the redirect_uri of an entry whose sign-in needs an app of your own (contract 1.168)"
+          schema:
+            type: string
       responses:
         "200":
           description: Gallery

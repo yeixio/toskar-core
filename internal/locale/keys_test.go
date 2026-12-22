@@ -45,7 +45,8 @@ func TestKeysCoreUsesAreInEnglish(t *testing.T) {
 			for _, m := range keyLiteral.FindAllStringSubmatch(src, -1) {
 				// A key that ends in "." is completed at run time, such as
 				// "notifications:categories." + category.
-				if ns, _, _ := strings.Cut(m[1], ":"); hasNamespace(english, ns) && !strings.HasSuffix(m[1], ".") {
+				// Slack's permission to write is spelled like one.
+				if ns, _, _ := strings.Cut(m[1], ":"); m[1] != "chat:write" && hasNamespace(english, ns) && !strings.HasSuffix(m[1], ".") {
 					used[m[1]] = path
 				}
 			}

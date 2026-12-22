@@ -267,7 +267,16 @@
     "headersHint": " (opcional, un Name: value por línea)",
     "clientId": "ID de cliente para iniciar sesión",
     "clientIdHint": " (solo si el servicio te dio uno)",
-    "keptHere": "Las claves, los tokens, las contraseñas y los encabezados se guardan en esta computadora, fuera de la vista de la IA."
+    "keptHere": "Las claves, los tokens, las contraseñas y los encabezados se guardan en esta computadora, fuera de la vista de la IA.",
+    "redirectAddress": "La dirección que debes registrar",
+    "copyAddress": "Copiar",
+    "copied": "Copiada",
+    "sharesApp": "Ya tienes una aplicación para {{name}}. Deja estos campos en blanco para usarla también aquí.",
+    "pasteBackHelp": "¿Usas Toskar desde otro ordenador o un móvil? Allí no se abrirá la última página del inicio de sesión. Copia la dirección de esa página y pégala aquí.",
+    "pasteBack": "Dirección de la página que no se abrió",
+    "finishSignIn": "Terminar de iniciar sesión",
+    "finishing": "Terminando…",
+    "signedIn": "Sesión iniciada en {{name}}."
   },
   "comfyui": {
     "title": "ComfyUI",

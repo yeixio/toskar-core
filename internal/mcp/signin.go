@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
 	"sync"
@@ -19,42 +20,58 @@ const CallbackPath = "/mcp/oauth/callback"
 // refresh token.
 var tokenMu sync.Mutex
 
-// SignIn starts signing in to a source's service and returns the address
-// to open in the browser.
-func (m *Manager) SignIn(ctx context.Context, id, redirectBase string) (string, error) {
+// SignInStart is a sign-in under way: the address to open in the browser.
+type SignInStart struct {
+	URL string `json:"url"`
+	// PasteBack means the service sends the browser to an address only
+	// this computer's own browser can open. Anyone else pastes the address
+	// it ended on (FinishPasted).
+	PasteBack bool `json:"paste_back,omitempty"`
+}
+
+// SignIn starts signing in to a source's service.
+func (m *Manager) SignIn(ctx context.Context, id, redirectBase string) (SignInStart, error) {
 	m.mu.Lock()
 	srv, ok := m.servers[id]
 	m.mu.Unlock()
 	if !ok {
-		return "", fmt.Errorf("%w %q", ErrUnknown, id)
+		return SignInStart{}, fmt.Errorf("%w %q", ErrUnknown, id)
 	}
 	if !srv.spec.Remote() {
-		return "", errors.New("only tool sources on the web have a sign-in")
+		return SignInStart{}, errors.New("only tool sources on the web have a sign-in")
 	}
 	return m.startSignIn(ctx, srv, redirectBase, nil)
 }
 
-func (m *Manager) startSignIn(ctx context.Context, srv *server, redirectBase string, hint *AuthRequiredError) (string, error) {
+func (m *Manager) startSignIn(ctx context.Context, srv *server, redirectBase string, hint *AuthRequiredError) (SignInStart, error) {
 	redirect, err := redirectURI(redirectBase)
 	if err != nil {
-		return "", err
+		return SignInStart{}, err
+	}
+	preset, _ := presetByID(srv.spec.Preset)
+	pasteBack := false
+	if preset.ownApp() {
+		redirect, pasteBack = registeredRedirect(redirect)
 	}
 	m.reached(ctx, srv.spec, "sign-in: asked where to sign in")
 	o, registration, err := discover(ctx, m.http, srv.spec.URL, hint)
 	if err != nil {
-		return "", fmt.Errorf("could not find where to sign in: %w", err)
+		return SignInStart{}, fmt.Errorf("could not find where to sign in: %w", err)
 	}
 	o.RedirectURI = redirect
+	if preset.scopes != "" {
+		o.Scope = preset.scopes
+	}
 	sec, _ := m.readSecrets(srv.id)
 	// Keep an earlier registration for the same address, so the service
 	// does not list Yggdrasil as a new app each time.
-	if prev := sec.OAuth; prev != nil && prev.ClientID != "" && prev.RedirectURI == redirect && prev.TokenURL == o.TokenURL {
+	if prev := sec.OAuth; srv.spec.ClientID == "" && prev != nil && prev.ClientID != "" && prev.RedirectURI == redirect && prev.TokenURL == o.TokenURL {
 		o.ClientID, o.ClientSecret = prev.ClientID, prev.ClientSecret
 	} else if err := register(ctx, m.http, o, registration, srv.spec.ClientID, sec.ClientSecret); err != nil {
-		return "", err
+		return SignInStart{}, err
 	}
 	state := randomString(32)
-	link, verifier := o.authorizeURL(state)
+	link, verifier := o.authorizeURL(state, preset.authParams)
 	m.mu.Lock()
 	for k, p := range m.signins {
 		if m.now().After(p.expires) {
@@ -64,7 +81,7 @@ func (m *Manager) startSignIn(ctx context.Context, srv *server, redirectBase str
 	m.signins[state] = &pendingSignIn{serverID: srv.id, verifier: verifier, oauth: *o, expires: m.now().Add(15 * time.Minute)}
 	srv.logs.add("info", "Waiting for you to sign in.")
 	m.mu.Unlock()
-	return link, nil
+	return SignInStart{URL: link, PasteBack: pasteBack}, nil
 }
 
 // redirectURI is the callback on the address the browser uses.
@@ -78,6 +95,57 @@ func redirectURI(base string) (string, error) {
 		return "", fmt.Errorf("%q is not Toskar's address", base)
 	}
 	return u.Scheme + "://" + u.Host + CallbackPath, nil
+}
+
+// registeredRedirect is the callback for a service that takes only the
+// addresses its app was registered with, and of those only https ones with
+// a public name, or this computer's own: Toskar's address when it is one,
+// else 127.0.0.1. moved says the browser may not reach it from where it is.
+func registeredRedirect(redirect string) (address string, moved bool) {
+	u, err := url.Parse(redirect)
+	if err != nil {
+		return redirect, false
+	}
+	host := u.Hostname()
+	if host == "localhost" || net.ParseIP(host).IsLoopback() {
+		return redirect, false
+	}
+	if u.Scheme == "https" && publicName(host) {
+		return redirect, false
+	}
+	port := u.Port()
+	if port == "" || u.Scheme == "https" {
+		port = "7331"
+	}
+	return "http://" + net.JoinHostPort("127.0.0.1", port) + CallbackPath, true
+}
+
+// publicName reports a name on the internet, not one of a home or office
+// network.
+func publicName(host string) bool {
+	if net.ParseIP(host) != nil {
+		return false
+	}
+	i := strings.LastIndex(host, ".")
+	if i < 0 {
+		return false
+	}
+	switch strings.ToLower(host[i+1:]) {
+	case "local", "lan", "home", "internal", "intranet", "corp", "private", "localdomain", "localhost", "test", "arpa":
+		return false
+	}
+	return true
+}
+
+// FinishPasted completes a sign-in with the address the browser ended on,
+// for a browser that couldn't open it.
+func (m *Manager) FinishPasted(ctx context.Context, address string) (string, error) {
+	u, err := url.Parse(strings.TrimSpace(address))
+	if err != nil || u.Path != CallbackPath || u.Query().Get("state") == "" {
+		return "", errors.New("paste the whole address of the page the sign-in ended on. It has " + CallbackPath + " in it")
+	}
+	q := u.Query()
+	return m.FinishSignIn(ctx, q.Get("state"), q.Get("code"), q.Get("error"), q.Get("error_description"))
 }
 
 // FinishSignIn completes a sign-in when the browser comes back with a
