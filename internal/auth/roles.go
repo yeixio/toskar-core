@@ -88,6 +88,11 @@ var visitorRoutes = map[string]bool{
 	"DELETE /api/v1/projects/{id}":              true,
 	"POST /api/v1/projects/{id}/files":          true,
 	"DELETE /api/v1/projects/{id}/files/{name}": true,
+	"GET /api/v1/projects/{id}/members":         true,
+	"PUT /api/v1/projects/{id}/members":         true,
+	"DELETE /api/v1/projects/{id}/members/me":   true,
+	"GET /api/v1/projects/{id}/chats":           true,
+	"GET /api/v1/projects/{id}/chats/{chat}":    true,
 	// Auto-compact, for one's own chats (#342).
 	"GET /api/v1/conversations/{id}/summary":              true,
 	"PUT /api/v1/conversations/{id}/summary":              true,

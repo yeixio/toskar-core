@@ -538,6 +538,13 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		}
 		if project != nil {
 			env.projectInstructions = project.Instructions
+			if project.Access != "" {
+				// Someone else wrote these, so what the turn does after
+				// reading them is asked about, as after reading a page
+				// (#1364).
+				env.sharedProject = true
+				env.trace.untrusted = true
+			}
 		}
 		if routeReason != "" {
 			env.trace.routed(routeReason)
@@ -1380,6 +1387,9 @@ type chatExecEnv struct {
 	// projectInstructions are the person's own for the chat's project
 	// (#1136).
 	projectInstructions string
+	// sharedProject says someone else made the project and shared it, so
+	// its instructions aren't the person's own (#1364).
+	sharedProject bool
 	// trace records sources and steps for the answer.
 	trace *turnTrace
 	// memories are the persistent memories relevant to this turn.
@@ -2084,7 +2094,11 @@ func (e *chatExecEnv) TurnInstructions(ctx context.Context, prompt string) strin
 	// their style (#1136). Files, pages, and tool results the chat reads are
 	// reference material, never added here.
 	if s := strings.TrimSpace(e.projectInstructions); s != "" {
-		parts = append(parts, projectInstructionsHeading+s)
+		heading := projectInstructionsHeading
+		if e.sharedProject {
+			heading = sharedInstructionsHeading
+		}
+		parts = append(parts, heading+s)
 	}
 	// How the person likes answers (§38): style only, never permission.
 	if e.app != nil {

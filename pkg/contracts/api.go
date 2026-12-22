@@ -1016,7 +1016,7 @@ type SwarmConflict struct {
 // Project keeps related chats together with what they share: instructions,
 // files, a folder on the Toskar computer, a default profile and model, and a
 // memory of its own (contract 1.87, #1136). It belongs to the person who
-// made it.
+// made it, who may share it (#1364).
 type Project struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -1043,6 +1043,50 @@ type Project struct {
 	// UpdatedAt is the project's last activity: a change to it, or to one of
 	// its chats.
 	UpdatedAt time.Time `json:"updated_at"`
+	// Access is what someone else's project is shared with the caller for,
+	// "view" or "chat", and empty for their own (contract 1.174, #1364).
+	Access string `json:"access,omitempty"`
+	// OwnerName is who made a project shared with the caller.
+	OwnerName string `json:"owner_name,omitempty"`
+	// Members are who the project is shared with. Everyone in a shared
+	// project reads all its chats.
+	Members []ProjectMember `json:"members,omitempty"`
+}
+
+// What a shared project lets a person do: open it and read its chats, or
+// chat in it too.
+const (
+	ProjectView     = "view"
+	ProjectChatting = "chat"
+)
+
+// ProjectMember is one person a project is shared with (contract 1.174,
+// #1364).
+type ProjectMember struct {
+	PersonID string `json:"person_id"`
+	Name     string `json:"name"`
+	// Access is "view", or "chat" for viewing and chatting. It is empty for
+	// someone the project could be shared with and isn't.
+	Access string `json:"access"`
+}
+
+// ProjectChat is one chat in a project, whoever's it is (contract 1.174).
+type ProjectChat struct {
+	ID         string `json:"id"`
+	Title      string `json:"title"`
+	PersonName string `json:"person_name"`
+	// Mine is the caller's own chat, which they can go on with. Others'
+	// are to read.
+	Mine      bool      `json:"mine"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ProjectChatView is a chat in a project, to read (contract 1.174).
+type ProjectChatView struct {
+	Title      string          `json:"title"`
+	PersonName string          `json:"person_name"`
+	Mine       bool            `json:"mine"`
+	Messages   []SharedMessage `json:"messages"`
 }
 
 // ProjectFile is one file in a project's knowledge.

@@ -12,6 +12,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ShownError, shownError } from '@/components/ui/ShownError'
+import { LeaveProject, ShareProject } from './ShareProject'
 import { KnowledgePicker } from '@/features/knowledge/KnowledgePicker'
 import { canChat } from '@/features/models/modelPresentation'
 import { profileName, sortProfilesForDisplay } from '@/features/profiles/profilePresentation'
@@ -39,6 +40,14 @@ export function ProjectPage() {
   const chats = useQuery({
     queryKey: ['conversations', 'project', id],
     queryFn: () => api.getProjectConversations(id),
+    retry: false,
+  })
+  // A shared project lists everyone's chats (#1364).
+  const shared = !!project.data?.access || (project.data?.members ?? []).length > 0
+  const everyones = useQuery({
+    queryKey: ['project', id, 'chats'],
+    queryFn: () => api.getProjectChats(id),
+    enabled: shared,
     retry: false,
   })
   // The project's swarms, so a chat that started one shows its agents' chats, folded (#1135).
@@ -78,6 +87,12 @@ export function ProjectPage() {
     )
   }
 
+  const mine = !p.access
+  const list = shared ? everyones : chats
+  const rows = shared
+    ? (everyones.data ?? []).map((c) => ({ id: c.id, title: c.title, at: c.updated_at, person: c.person_name, mine: c.mine }))
+    : (chats.data ?? []).map((c) => ({ id: c.id, title: c.title, at: c.updated_at || c.created_at, person: '', mine: true }))
+
   return (
     <div className="page-fill gap-5 overflow-y-auto p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -86,38 +101,52 @@ export function ProjectPage() {
           <Link to="/chat" className="text-xs font-medium text-ink-muted hover:text-ink hover:underline">
             {t('page.back')}
           </Link>
-          <ProjectName project={p} saving={update.isPending} onSave={(name) => update.mutateAsync({ name })} />
-          <p className="page-subtitle mt-1">{t('page.description')}</p>
+          {mine ? (
+            <ProjectName project={p} saving={update.isPending} onSave={(name) => update.mutateAsync({ name })} />
+          ) : (
+            <h1 className="page-title min-w-0 truncate">{p.name}</h1>
+          )}
+          <p className="page-subtitle mt-1">{mine ? t('page.description') : t('shared.by', { name: p.owner_name })}</p>
+          {shared ? (
+            <p className="mt-1 text-sm text-ink-muted" role="note">
+              {p.access === 'view' ? t('shared.viewOnly') : t('shared.everyoneReads')}
+            </p>
+          ) : null}
         </div>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => navigate(`/chat?new=1&project=${encodeURIComponent(p.id)}`)}
-        >
-          {t('page.newChat')}
-        </button>
+        {p.access === 'view' ? null : (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => navigate(`/chat?new=1&project=${encodeURIComponent(p.id)}`)}
+          >
+            {t('page.newChat')}
+          </button>
+        )}
       </div>
       {update.error ? <ShownError {...shownError(update.error)} role="alert" /> : null}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="min-w-0 space-y-5">
           <Card title={t('chats.title')}>
-            {chats.isError ? (
-              <LoadError compact error={chats.error} onRetry={() => void chats.refetch()} retrying={chats.isFetching} />
-            ) : chats.isLoading ? (
+            {list.isError ? (
+              <LoadError compact error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} />
+            ) : list.isLoading ? (
               <Skeleton label={t('chats.loading')} />
-            ) : (chats.data ?? []).length === 0 ? (
-              <p className="text-sm text-ink-muted">{t('chats.empty')}</p>
+            ) : rows.length === 0 ? (
+              <p className="text-sm text-ink-muted">{p.access === 'view' ? t('shared.noChats') : t('chats.empty')}</p>
             ) : (
               <ul className="-mx-2 space-y-0.5">
-                {(chats.data ?? []).map((chat) => (
+                {rows.map((chat) => (
                   <li key={chat.id}>
                     <Link
-                      to={`/chat?c=${encodeURIComponent(chat.id)}`}
+                      to={chat.mine ? `/chat?c=${encodeURIComponent(chat.id)}` : `/projects/${encodeURIComponent(p.id)}/chats/${encodeURIComponent(chat.id)}`}
                       className="flex items-baseline gap-3 rounded-lg px-2 py-1.5 text-sm text-ink hover:bg-raised"
                     >
                       <span className="min-w-0 flex-1 truncate">{chat.title || t('chats.untitled')}</span>
-                      <span className="shrink-0 text-xs text-ink-faint">{formatRelativeTime(chat.updated_at || chat.created_at)}</span>
+                      <span className="shrink-0 text-xs text-ink-faint">
+                        {chat.person ? `${chat.person} · ` : ''}
+                        {formatRelativeTime(chat.at)}
+                      </span>
                     </Link>
                     <SwarmAgents swarms={(swarms.data ?? []).filter((s) => s.conversation_id === chat.id)} />
                   </li>
@@ -125,43 +154,58 @@ export function ProjectPage() {
               </ul>
             )}
           </Card>
-          <Instructions project={p} saving={update.isPending} onSave={(instructions) => update.mutate({ instructions })} />
-          <Files project={p} />
-        </div>
-        <div className="min-w-0 space-y-5">
-          <Defaults project={p} disabled={update.isPending} onChange={(body) => update.mutate(body)} />
-          <Card title={t('memory.title')}>
-            <div className="flex items-start justify-between gap-4">
-              <p className="text-sm text-ink-muted">{t('memory.hint')}</p>
-              <Toggle
-                checked={!p.memory_off}
-                disabled={update.isPending}
-                label={t('memory.toggle')}
-                onChange={() => update.mutate({ memory_off: !p.memory_off })}
-              />
-            </div>
-          </Card>
-          {/* A folder gives the project's chats tools there, so it's an Admin's to set. */}
-          {admin ? <Folder project={p} /> : null}
-          {/* Linking knowledge is for Members and up; connecting a new source, for Admins. */}
-          {member ? (
-            <Card title={t('knowledge.title')} hint={t('knowledge.hint')}>
-              <KnowledgePicker
-                selected={p.knowledge ?? []}
-                disabled={update.isPending}
-                canConnect={admin}
-                onChange={(knowledge) => update.mutate({ knowledge })}
-              />
+          {mine ? (
+            <Instructions project={p} saving={update.isPending} onSave={(instructions) => update.mutate({ instructions })} />
+          ) : p.instructions ? (
+            <Card title={t('instructions.title')} hint={t('shared.instructionsHint', { name: p.owner_name })}>
+              <p className="whitespace-pre-wrap text-sm text-ink" dir="auto">
+                {p.instructions}
+              </p>
             </Card>
           ) : null}
-          <Card title={t('delete.title')} hint={t('delete.hint')}>
-            <button type="button" className="btn-danger" onClick={() => setDeleting(true)}>
-              {t('delete.button')}
-            </button>
-          </Card>
+          <Files project={p} />
         </div>
+        {!mine ? (
+          <div className="min-w-0 space-y-5">
+            <LeaveProject project={p} />
+          </div>
+        ) : (
+          <div className="min-w-0 space-y-5">
+            {member ? <ShareProject project={p} /> : null}
+            <Defaults project={p} disabled={update.isPending} onChange={(body) => update.mutate(body)} />
+            <Card title={t('memory.title')}>
+              <div className="flex items-start justify-between gap-4">
+                <p className="text-sm text-ink-muted">{t('memory.hint')}</p>
+                <Toggle
+                  checked={!p.memory_off}
+                  disabled={update.isPending}
+                  label={t('memory.toggle')}
+                  onChange={() => update.mutate({ memory_off: !p.memory_off })}
+                />
+              </div>
+            </Card>
+            {/* A folder gives the project's chats tools there, so it's an Admin's to set. */}
+            {admin ? <Folder project={p} /> : null}
+            {/* Linking knowledge is for Members and up; connecting a new source, for Admins. */}
+            {member ? (
+              <Card title={t('knowledge.title')} hint={t('knowledge.hint')}>
+                <KnowledgePicker
+                  selected={p.knowledge ?? []}
+                  disabled={update.isPending}
+                  canConnect={admin}
+                  onChange={(knowledge) => update.mutate({ knowledge })}
+                />
+              </Card>
+            ) : null}
+            <Card title={t('delete.title')} hint={t('delete.hint')}>
+              <button type="button" className="btn-danger" onClick={() => setDeleting(true)}>
+                {t('delete.button')}
+              </button>
+            </Card>
+          </div>
+        )}
       </div>
-      {deleting ? <DeleteProjectDialog project={p} onClose={() => setDeleting(false)} onDeleted={() => navigate('/chat')} /> : null}
+      {deleting ? <DeleteProjectDialog project={p} ownChats={chats.data?.length ?? p.chat_count} onClose={() => setDeleting(false)} onDeleted={() => navigate('/chat')} /> : null}
     </div>
   )
 }
@@ -287,15 +331,17 @@ function Files({ project }: { project: Project }) {
               <span className="min-w-0 flex-1 truncate text-ink" title={file.name}>
                 {file.name} <span className="text-xs text-ink-faint">· {formatSize(file.size)}</span>
               </span>
-              <button
-                type="button"
-                className="btn-secondary px-2 py-0.5 text-xs"
-                disabled={remove.isPending}
-                aria-label={t('files.removeName', { name: file.name })}
-                onClick={() => remove.mutate(file.name)}
-              >
-                {t('files.remove')}
-              </button>
+              {project.access ? null : (
+                <button
+                  type="button"
+                  className="btn-secondary px-2 py-0.5 text-xs"
+                  disabled={remove.isPending}
+                  aria-label={t('files.removeName', { name: file.name })}
+                  onClick={() => remove.mutate(file.name)}
+                >
+                  {t('files.remove')}
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -318,9 +364,11 @@ function Files({ project }: { project: Project }) {
           add.mutate(file)
         }}
       />
-      <button type="button" className="btn-secondary text-sm" disabled={add.isPending} onClick={() => inputRef.current?.click()}>
-        {add.isPending ? t('files.adding') : t('files.add')}
-      </button>
+      {project.access ? null : (
+        <button type="button" className="btn-secondary text-sm" disabled={add.isPending} onClick={() => inputRef.current?.click()}>
+          {add.isPending ? t('files.adding') : t('files.add')}
+        </button>
+      )}
       {tooBig ? (
         <p className="text-sm text-danger" role="alert">
           {t('files.tooBig', { name: tooBig, size: formatSize(MAX_UPLOAD_BYTES) })}
@@ -421,7 +469,18 @@ function Defaults({ project, disabled, onChange }: { project: Project; disabled:
   )
 }
 
-function DeleteProjectDialog({ project, onClose, onDeleted }: { project: Project; onClose: () => void; onDeleted: () => void }) {
+function DeleteProjectDialog({
+  project,
+  ownChats,
+  onClose,
+  onDeleted,
+}: {
+  project: Project
+  /** The person's own chats in it, the only ones that can be deleted with it. */
+  ownChats: number
+  onClose: () => void
+  onDeleted: () => void
+}) {
   const { t } = useTranslation('projects')
   const queryClient = useQueryClient()
   const ref = useDialog(true, onClose)
@@ -450,10 +509,11 @@ function DeleteProjectDialog({ project, onClose, onDeleted }: { project: Project
           </h2>
           <p className="mt-1 text-sm text-ink-muted">{deleteChats ? t('delete.bodyChats') : t('delete.body')}</p>
         </div>
-        {project.chat_count > 0 ? (
+        {(project.members ?? []).length > 0 ? <p className="text-sm text-ink-muted">{t('delete.shared')}</p> : null}
+        {ownChats > 0 ? (
           <label className="flex items-center gap-2 text-sm text-ink">
             <input type="checkbox" checked={deleteChats} onChange={(event) => setDeleteChats(event.target.checked)} />
-            {t('delete.alsoChats', { count: project.chat_count })}
+            {t('delete.alsoChats', { count: ownChats })}
           </label>
         ) : null}
         {remove.error ? <ShownError {...shownError(remove.error)} role="alert" /> : null}

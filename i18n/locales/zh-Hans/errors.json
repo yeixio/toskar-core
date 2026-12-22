@@ -294,6 +294,8 @@
   "PROJECT_FILE_NOT_FOUND": "项目中没有该文件。",
   "PROJECT_NAME_REQUIRED": "请为项目命名。",
   "PROJECT_NOT_FOUND": "该项目已被删除。",
+  "PROJECT_OWNER_ONLY": "只有创建此项目的人可以更改它。",
+  "PROJECT_VIEW_ONLY": "此项目仅供你查看，不能在其中聊天。",
   "SWARM_NOT_FOUND": "该智能体群已被删除。",
   "SWARM_RUNNING": "此智能体群仍在运行。请先停止它。",
   "RELAY_TOKEN_SHORTER": "这台电脑已有一个有效期更长的中继令牌，会继续使用它。",

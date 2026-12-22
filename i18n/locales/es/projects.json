@@ -81,6 +81,27 @@
     "alsoChats_many": "Eliminar también sus {{count}} chats",
     "alsoChats_other": "Eliminar también sus {{count}} chats",
     "cancel": "Cancelar",
-    "confirm": "Eliminar proyecto"
+    "confirm": "Eliminar proyecto",
+    "shared": "Los chats de las personas con quienes lo compartes no se eliminan. Salen del proyecto y siguen siendo suyos."
+  },
+  "share": {
+    "title": "Compartido con",
+    "hint": "Las personas que añadas pueden abrir este proyecto, leer todos sus chats y usar sus instrucciones y archivos. Solo tú puedes cambiarlo.",
+    "accessFor": "Acceso de {{name}}",
+    "none": "No compartido",
+    "view": "Puede ver",
+    "chat": "Puede ver y chatear"
+  },
+  "shared": {
+    "by": "Compartido por {{name}}",
+    "everyoneReads": "Todas las personas de este proyecto pueden leer todos sus chats, también los tuyos.",
+    "viewOnly": "Puedes leer los chats de este proyecto. Para chatear en él, pídeselo a quien lo compartió.",
+    "noChats": "Todavía no hay chats en este proyecto.",
+    "instructionsHint": "{{name}} las escribió. Tus chats en este proyecto las siguen.",
+    "leaveTitle": "Salir del proyecto",
+    "leaveHint": "No se avisará a {{name}}. Tus chats salen del proyecto y se quedan en tu historial.",
+    "leave": "Salir del proyecto",
+    "back": "Volver al proyecto",
+    "readOnly": "Chat de {{name}}, solo para leer. Solo esa persona puede continuarlo."
   }
 }

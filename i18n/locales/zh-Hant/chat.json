@@ -123,7 +123,8 @@
     "in": "在專案 <go>{{name}}</go> 中",
     "newIn": "專案 <go>{{name}}</go> 中的新聊天",
     "move": "移到專案",
-    "remove": "移出專案"
+    "remove": "移出專案",
+    "shared": "專案中的每個人都可以閱讀其中的聊天"
   },
   "moveDialog": {
     "title": "移到專案",

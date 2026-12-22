@@ -55,6 +55,14 @@ func (a *App) RemovePerson(ctx context.Context, id, transferTo string) error {
 		}
 	}
 
+	// Out of the projects others share with them (#1364). Chats they had
+	// there are deleted or given away below, and leave the projects.
+	if a.Projects != nil {
+		if err := a.Projects.Store.LeaveAll(ctx, id); err != nil {
+			return err
+		}
+	}
+
 	db := a.DB.SQL
 	if transferTo != "" {
 		tx, err := db.BeginTx(ctx, nil)

@@ -1284,7 +1284,11 @@ func New(opts Options) (*App, error) {
 		DeleteChats: func(ctx context.Context, ids []string) error {
 			_, err := a.deleteConversations(ctx, ids)
 			return err
-		}}
+		},
+		ReadChat: a.readChat}
+	if a.People != nil {
+		a.Projects.People = a.People
+	}
 	a.API.BindProjects(a.Projects)
 	a.Swarms = swarm.NewStore(db.SQL)
 	// A swarm's agents end with Core: one left running is stopped.

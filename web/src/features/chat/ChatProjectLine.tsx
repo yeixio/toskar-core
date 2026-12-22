@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 export function ChatProjectLine({
   projectId,
   name,
+  shared,
   draft,
   busy,
   onMove,
@@ -17,6 +18,8 @@ export function ChatProjectLine({
   projectId: string
   /** The project's name, once it's loaded. */
   name?: string
+  /** Others are in the project, and read its chats (#1364). */
+  shared?: boolean
   /** No chat yet: the next message starts one in the project. */
   draft?: boolean
   busy?: boolean
@@ -43,6 +46,7 @@ export function ChatProjectLine({
           />
         </span>
       </span>
+      {shared ? <span className="font-medium text-ink">{t('projectLine.shared')}</span> : null}
       {draft ? null : (
         <button type="button" className="inline-flex min-h-6 items-center text-ink-muted underline-offset-2 hover:text-ink hover:underline disabled:opacity-50" disabled={busy} onClick={onMove}>
           {t('projectLine.move')}

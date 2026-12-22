@@ -294,6 +294,8 @@
   "PROJECT_FILE_NOT_FOUND": "專案中沒有該檔案。",
   "PROJECT_NAME_REQUIRED": "請為專案命名。",
   "PROJECT_NOT_FOUND": "該專案已被刪除。",
+  "PROJECT_OWNER_ONLY": "只有建立此專案的人可以變更它。",
+  "PROJECT_VIEW_ONLY": "此專案僅供你檢視，不能在其中聊天。",
   "SWARM_NOT_FOUND": "該代理群已被移除。",
   "SWARM_RUNNING": "此代理群仍在執行。請先停止它。",
   "RELAY_TOKEN_SHORTER": "這台電腦已有一個有效期更長的中繼權杖，會繼續使用它。",

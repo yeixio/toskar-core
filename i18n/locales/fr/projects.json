@@ -81,6 +81,27 @@
     "alsoChats_many": "Supprimer aussi ses {{count}} discussions",
     "alsoChats_other": "Supprimer aussi ses {{count}} discussions",
     "cancel": "Annuler",
-    "confirm": "Supprimer le projet"
+    "confirm": "Supprimer le projet",
+    "shared": "Les discussions des personnes avec qui vous le partagez ne sont pas supprimées. Elles sortent du projet et restent les leurs."
+  },
+  "share": {
+    "title": "Partagé avec",
+    "hint": "Les personnes que vous ajoutez peuvent ouvrir ce projet, lire toutes ses discussions et utiliser ses instructions et ses fichiers. Vous seul pouvez le modifier.",
+    "accessFor": "Accès de {{name}}",
+    "none": "Non partagé",
+    "view": "Peut consulter",
+    "chat": "Peut consulter et discuter"
+  },
+  "shared": {
+    "by": "Partagé par {{name}}",
+    "everyoneReads": "Toutes les personnes de ce projet peuvent lire toutes ses discussions, les vôtres aussi.",
+    "viewOnly": "Vous pouvez lire les discussions de ce projet. Pour y discuter, demandez à la personne qui l’a partagé.",
+    "noChats": "Aucune discussion dans ce projet pour l’instant.",
+    "instructionsHint": "{{name}} les a écrites. Vos discussions dans ce projet les suivent.",
+    "leaveTitle": "Quitter le projet",
+    "leaveHint": "{{name}} n’en sera pas averti. Vos discussions sortent du projet et restent dans votre historique.",
+    "leave": "Quitter le projet",
+    "back": "Retour au projet",
+    "readOnly": "Discussion de {{name}}, en lecture seule. Seule cette personne peut la poursuivre."
   }
 }

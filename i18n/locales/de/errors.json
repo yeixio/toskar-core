@@ -294,6 +294,8 @@
   "PROJECT_FILE_NOT_FOUND": "Diese Datei ist nicht im Projekt.",
   "PROJECT_NAME_REQUIRED": "Gib dem Projekt einen Namen.",
   "PROJECT_NOT_FOUND": "Dieses Projekt wurde entfernt.",
+  "PROJECT_OWNER_ONLY": "Nur die Person, die dieses Projekt erstellt hat, kann es ändern.",
+  "PROJECT_VIEW_ONLY": "Dieses Projekt ist mit dir nur zum Ansehen geteilt, nicht zum Chatten.",
   "SWARM_NOT_FOUND": "Dieser Schwarm wurde entfernt.",
   "SWARM_RUNNING": "Dieser Schwarm läuft noch. Halte ihn zuerst an.",
   "RELAY_TOKEN_SHORTER": "Dieser Computer hat schon ein Relay-Token, das länger gilt, und behält es.",

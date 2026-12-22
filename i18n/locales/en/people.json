@@ -12,7 +12,7 @@
   "enable": "Enable",
   "disable": "Disable",
   "everyone": "Everyone",
-  "private": "Each person's chats, memories, files, and automations are private to them, the Owner's too. Models, tools, knowledge, and profiles are shared.",
+  "private": "Each person's chats, memories, files, and automations are private to them, the Owner's too. Models, tools, knowledge, and profiles are shared. A project someone shares shows its chats to the people in it.",
   "roles": {
     "owner": "Owner",
     "admin": "Admin",

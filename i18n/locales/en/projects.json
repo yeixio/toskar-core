@@ -79,6 +79,27 @@
     "alsoChats_one": "Also delete its chat",
     "alsoChats_other": "Also delete its {{count}} chats",
     "cancel": "Cancel",
-    "confirm": "Delete project"
+    "confirm": "Delete project",
+    "shared": "Chats of the people you share it with aren't deleted. They move out of the project and stay theirs."
+  },
+  "share": {
+    "title": "Shared with",
+    "hint": "People you add can open this project, read every chat in it, and use its instructions and files. Only you can change it.",
+    "accessFor": "Access for {{name}}",
+    "none": "Not shared",
+    "view": "Can view",
+    "chat": "Can view and chat"
+  },
+  "shared": {
+    "by": "Shared by {{name}}",
+    "everyoneReads": "Everyone in this project can read all its chats, yours too.",
+    "viewOnly": "You can read this project's chats. To chat in it, ask the person who shared it.",
+    "noChats": "No chats in this project yet.",
+    "instructionsHint": "{{name}} wrote these. Your chats in this project follow them.",
+    "leaveTitle": "Leave project",
+    "leaveHint": "{{name}} won't be told. Your chats move out of the project and stay in your history.",
+    "leave": "Leave project",
+    "back": "Back to the project",
+    "readOnly": "{{name}}'s chat, to read. Only they can go on with it."
   }
 }

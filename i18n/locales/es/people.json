@@ -12,7 +12,7 @@
   "enable": "Activar",
   "disable": "Desactivar",
   "everyone": "Todos",
-  "private": "Los chats, recuerdos, archivos y automatizaciones de cada persona son privados, también los del propietario. Los modelos, herramientas, conocimiento y perfiles se comparten.",
+  "private": "Los chats, recuerdos, archivos y automatizaciones de cada persona son privados, también los del propietario. Los modelos, herramientas, conocimiento y perfiles se comparten. Un proyecto compartido muestra sus chats a las personas que están en él.",
   "roles": {
     "owner": "Propietario",
     "admin": "Administrador",

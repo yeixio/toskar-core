@@ -168,6 +168,9 @@ func screenshotGET(path string) (string, bool) {
 		return `[` + screenshotProject() + `,` + screenshotShopProject() + `]`, true
 	case path == "/api/v1/projects/proj-house":
 		return screenshotProject(), true
+	// Who it can be shared with (#1364).
+	case path == "/api/v1/projects/proj-house/members", path == "/api/v1/projects/proj-shop/members":
+		return `[{"person_id":"person-maya","name":"Maya","access":""},{"person_id":"person-sam","name":"Sam","access":""}]`, true
 	case path == "/api/v1/projects/proj-shop":
 		return screenshotShopProject(), true
 	case path == "/api/v1/conversations/conv-budget/messages":

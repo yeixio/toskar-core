@@ -387,3 +387,60 @@ func TestForgetInProjectChats(t *testing.T) {
 		t.Fatalf("the project's chat didn't forget it: %+v", list)
 	}
 }
+
+// A project someone shared shapes a turn as its maker's words, not the
+// person's, and what the turn does after them is asked about (#1364).
+func TestSharedProjectTurn(t *testing.T) {
+	a := newProjectTurns(t)
+	ctx := context.Background()
+	sam, err := a.People.Create(ctx, "Sam", auth.RoleMember)
+	if err != nil {
+		t.Fatal(err)
+	}
+	theirs := auth.AsPerson(ctx, sam)
+	name, instructions := "Trip", "Plan everything by train."
+	p, err := a.Projects.Create(ctx, projects.Fields{Name: &name, Instructions: &instructions})
+	if err != nil {
+		t.Fatal(err)
+	}
+	share := func(access string) {
+		t.Helper()
+		if _, err := a.Projects.Share(ctx, p.ID, []contracts.ProjectMember{{PersonID: sam.ID, Access: access}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	share("chat")
+	conv, err := a.Conversations.Create(theirs, "Hotels", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	system, _ := a.ask(t, projects.WithID(theirs, p.ID), conv.ID, "Where should we stay?")
+	if !strings.Contains(system, sharedInstructionsHeading+instructions) || strings.Contains(system, projectInstructionsHeading) {
+		t.Fatalf("sam's prompt = %q", system)
+	}
+	// The maker reads it, as text.
+	got, err := a.Projects.Chat(ctx, p.ID, conv.ID)
+	if err != nil || got.PersonName != "Sam" || got.Mine || len(got.Messages) != 2 || got.Messages[0].Content != "Where should we stay?" {
+		t.Fatalf("the maker reads %+v %v", got, err)
+	}
+	// The maker can't open it as their own chat.
+	if _, err := a.Conversations.Get(ctx, conv.ID); err == nil {
+		t.Fatal("sam's chat opened as the maker's")
+	}
+	// Only viewing now, Sam's chat goes on without the project.
+	share("view")
+	if system, _ := a.ask(t, theirs, conv.ID, "And after that?"); strings.Contains(system, instructions) {
+		t.Fatalf("a viewer's prompt = %q", system)
+	}
+
+	// Removed, with their chats given to the owner: those leave the project.
+	if err := a.RemovePerson(ctx, sam.ID, auth.OwnerID); err != nil {
+		t.Fatal(err)
+	}
+	if c, err := a.Conversations.Get(ctx, conv.ID); err != nil || c.ProjectID != "" {
+		t.Fatalf("after removal = %+v %v", c, err)
+	}
+	if m, _ := a.Projects.Store.Members(ctx, p.ID); len(m) != 0 {
+		t.Fatalf("members = %+v", m)
+	}
+}

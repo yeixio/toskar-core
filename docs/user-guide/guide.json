@@ -1225,12 +1225,13 @@
       "kind": "task",
       "summary": "Keep the chats for one piece of work together, with the instructions, files, and memory they share.",
       "paragraphs": [
-        "A project keeps related chats together with what they share: instructions, files, a default profile and model, and a memory of its own. Use one for a piece of work you come back to, such as a kitchen remodel, a class, or a website. A project is yours; other people on the same Toskar don't see it.",
+        "A project keeps related chats together with what they share: instructions, files, a default profile and model, and a memory of its own. Use one for a piece of work you come back to, such as a kitchen remodel, a class, or a website. A project is yours; other people on the same Toskar don't see it unless you share it.",
         "In Chat, open History. Your projects are listed above your chats. Choose a project to see its chats, or New project to make one. The button beside a project opens its page. A chat in a project is also listed with your other chats, by date.",
         "A project's page lists its chats. New chat starts a chat in the project. Instructions are followed by every chat in the project, after the profile's own, so say who the answers are for or how to write them. Files you add there are searched when they help answer, and stay on this computer. Members can also link sources from Knowledge, which are searched without being copied.",
         "Profile and model set what a new chat in the project starts with; you can still change them in the chat. With Project memory on, what the project's chats learn is remembered for its other chats, not your others. Turn it off and they neither save nor read the project's memory. Your own memory still follows each chat's Memory switch. Settings › Memory lists a project's memories under its name, and Move to personal memory makes one yours everywhere.",
         "An Admin can give a project a folder on this computer. Its chats work there, as a chat with its own folder does, unless a chat chooses another. In such a chat, the folder button says From the project and the folder's name.",
         "A chat in a project says so under its title, with links to the project, Move to project, and Remove from project. To put any chat in a project, open its menu in History and choose Move to project, then pick a project or name a new one.",
+        "To share a project, choose Can view or Can view and chat beside a person's name under Shared with on its page. Everyone in a shared project can read all its chats, whoever's they are, and use its instructions and files. Only you can change the project, and each person's chats stay theirs to go on with or delete.",
         "Delete project on its page deletes its files and what it remembered. Its chats move out of it and stay in your history, unless you tick the box to delete them too.",
         "On your phone and tablet, the chat list shows your projects, and New chat in this project starts one there. The TV and the car continue a project's chats. Projects are made, changed, and deleted on the computer.",
         "In the terminal, `toskarctl projects` lists your projects, and `toskarctl chat --project` starts or continues a chat in one ([Use Toskar in the terminal](#terminal))."
@@ -1275,7 +1276,7 @@
         {
           "type": "image",
           "screen": "projects-page",
-          "alt": "The Warmer house project page, with its two chats, its instructions about a small house in a cold, wet climate, two files, the Research profile and Auto model, Project memory on, and an empty Folder field",
+          "alt": "The Warmer house project page, with its two chats, its instructions about a small house in a cold, wet climate, two files, Shared with listing Maya and Sam, the Research profile and Auto model, Project memory on, and an empty Folder field",
           "caption": "Everything the project's chats share is on one page. New chat starts a chat in it."
         },
         {
@@ -1344,6 +1345,59 @@
         {
           "type": "paragraph",
           "text": "Remove from project takes the chat out, and it stays in your history. A chat is in one project at most."
+        },
+        {
+          "type": "heading",
+          "text": "Share a project"
+        },
+        {
+          "type": "paragraph",
+          "text": "Share a trip, a renovation, or a client's work with other Members or Admins on the same Toskar. Before you do, look through its chats: the people you add can read all of them, including the ones from before."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the project's page and find Shared with.",
+            "Beside a person's name, choose Can view to let them read, or Can view and chat to let them start chats in it too.",
+            "It opens for them from Projects in History. A chat in it says Everyone in the project can read its chats, under its title."
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "In a shared project",
+            "Who"
+          ],
+          "rows": [
+            [
+              "Read every chat in it, as text without its files",
+              "Everyone in it"
+            ],
+            [
+              "Start chats that follow its instructions and search its files",
+              "You, and people who can view and chat"
+            ],
+            [
+              "Go on with a chat, rename it, or delete it",
+              "Only the person whose chat it is"
+            ],
+            [
+              "Change its name, instructions, files, or sharing, or delete it",
+              "Only you"
+            ],
+            [
+              "Work in its folder on the computer",
+              "Only you. Others aren't told where it is"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Linked Knowledge is searched only for people who may use that source ([Connect knowledge](#knowledge)). What the project's chats remember is kept for each person apart. Because someone else wrote its instructions, a chat in a project shared with you asks before it changes anything."
+        },
+        {
+          "type": "paragraph",
+          "text": "To stop sharing, choose Not shared. The person's own chats move out of the project and stay in their history. They can also choose Leave project themselves. Visitors can't be added."
         },
         {
           "type": "heading",

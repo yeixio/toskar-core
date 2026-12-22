@@ -79,6 +79,27 @@
     "alsoChats_one": "Auch seinen Chat löschen",
     "alsoChats_other": "Auch seine {{count}} Chats löschen",
     "cancel": "Abbrechen",
-    "confirm": "Projekt löschen"
+    "confirm": "Projekt löschen",
+    "shared": "Chats der Personen, mit denen du es teilst, werden nicht gelöscht. Sie verlassen das Projekt und gehören weiter ihnen."
+  },
+  "share": {
+    "title": "Geteilt mit",
+    "hint": "Personen, die du hinzufügst, können dieses Projekt öffnen, alle Chats darin lesen und seine Anweisungen und Dateien nutzen. Nur du kannst es ändern.",
+    "accessFor": "Zugriff für {{name}}",
+    "none": "Nicht geteilt",
+    "view": "Kann ansehen",
+    "chat": "Kann ansehen und chatten"
+  },
+  "shared": {
+    "by": "Geteilt von {{name}}",
+    "everyoneReads": "Alle in diesem Projekt können alle seine Chats lesen, auch deine.",
+    "viewOnly": "Du kannst die Chats dieses Projekts lesen. Um darin zu chatten, frag die Person, die es geteilt hat.",
+    "noChats": "Noch keine Chats in diesem Projekt.",
+    "instructionsHint": "{{name}} hat sie geschrieben. Deine Chats in diesem Projekt folgen ihnen.",
+    "leaveTitle": "Projekt verlassen",
+    "leaveHint": "{{name}} erfährt davon nichts. Deine Chats verlassen das Projekt und bleiben in deinem Verlauf.",
+    "leave": "Projekt verlassen",
+    "back": "Zurück zum Projekt",
+    "readOnly": "Chat von {{name}}, nur zum Lesen. Nur diese Person kann ihn fortsetzen."
   }
 }

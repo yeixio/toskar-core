@@ -80,7 +80,7 @@ Chats and their messages, memories, files, and automations are private to their 
   - `GET /api/v1/people/{id}` is one person, and `GET /api/v1/people` takes `?role=` and `?disabled=true|false`.
   - `DELETE /api/v1/people/{id}` with `{"confirm": "<their name>"}` removes someone. It revokes their keys and devices, signs them out, and deletes their chats, memories, automations, files, and notifications, or gives them to `?transfer_to=<id>`. Nobody removes themselves or the Owner, and only the Owner removes Admins. `CONFIRM_NAME` without the name; `TRANSFER_INVALID` for no such active person.
   - `GET /api/v1/people/{id}/keys` and `/devices` list someone's API keys and connected devices, and `DELETE .../keys/{key}` and `.../devices/{key}` revoke one.
-  - `GET /api/v1/people/activity` (`?person=`, `?limit=`, 100 by default) is who added, changed, disabled, removed, or reset whom, newest first. It never holds a password.
+  - `GET /api/v1/people/activity` (`?person=`, `?limit=`, 100 by default) is who added, changed, disabled, removed, or reset whom, and who shared a project with whom (`project_shared`, `project_unshared`), newest first. It never holds a password.
 - **Phones:** a phone paired with a code gets the key of the person who showed the code.
 - **Network access:** turning on `lan_api_enabled` needs someone who could connect: a person other than the Owner who isn't disabled (they sign in with a username and password, or still have a link to choose them), a connected device, an API key, trusted proxies, or an OpenID Connect provider; otherwise it answers `API_KEY_REQUIRED`. People need no API key. For Admins, `GET /api/v1/settings` counts them in `network_access` (`people`, `devices`, `keys`, `sign_in_service`; #711, contract 1.42). The app's People page (`/people`) adds people and shows their links, and `/invite/<token>` is the page a link opens.
 
@@ -320,8 +320,14 @@ Uploads send `text`, or `content_base64` for binary files such as `.xlsx` and `.
 | GET, PATCH, DELETE | `/projects/{id}` | Read, change, or delete a project. Fields left out stay as they are. `folder` is the full path of a folder on this computer, or empty for none; it needs an Admin (`ROLE_REQUIRED`) and must be a folder (`NOT_A_FOLDER`). Delete removes its files and its memories; its chats move out of it unless `?chats=delete`, which deletes them too |
 | POST | `/projects/{id}/files` | Add a file to the project's knowledge: `filename` plus `text`, or `content_base64`. A file with that name is replaced; one Toskar can't read is refused. Answers the project with its `files` |
 | DELETE | `/projects/{id}/files/{name}` | Remove a file (`PROJECT_FILE_NOT_FOUND` for one it doesn't have) |
+| GET, PUT | `/projects/{id}/members` | Sharing (contract 1.174, #1364), for the person who made the project. GET lists everyone it can be shared with (Members and up): `person_id`, `name`, and `access`, empty for none. PUT takes `members`, each with `person_id` and `access` (`view`, or `chat` for viewing and chatting), in place of who it was shared with, and answers the project. The chats of someone left out move out of it and stay theirs |
+| DELETE | `/projects/{id}/members/me` | Leave a project shared with the caller; their chats move out of it |
+| GET | `/projects/{id}/chats` | Every person's chats in a project the caller is in, newest first: `id`, `title`, `person_name`, `mine`, `updated_at` |
+| GET | `/projects/{id}/chats/{chat}` | One of those chats to read: `title`, `person_name`, `mine`, and `messages` with `role`, `content`, and `created_at`, without files or steps |
 
-Visitors and up use their own projects (contract 1.87, #1136); another person's reads as `404 PROJECT_NOT_FOUND`. A phone's key lists them (`GET /projects`, `GET /projects/{id}`) and starts chats in them; a portal's guests have none.
+A project shared with the caller has `access` and `owner_name`, and a shared one lists its `members`. Only its maker changes it (`403 PROJECT_OWNER_ONLY`), its `folder` isn't told to anyone else, and one shared to `view` starts no chats (`403 PROJECT_VIEW_ONLY`). A chat stays its own person's: nobody else in the project can add to it, change it, or delete it. Each person's memory of the project is their own.
+
+Visitors and up use their own projects (contract 1.87, #1136); another person's reads as `404 PROJECT_NOT_FOUND` unless it's shared with them. A phone's key lists them (`GET /projects`, `GET /projects/{id}`) and starts chats in them; a portal's guests have none.
 
 ### Swarms
 

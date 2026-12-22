@@ -136,8 +136,11 @@ func (s *Server) handleStartSwarm(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleListSwarms(w http.ResponseWriter, r *http.Request) {
 	projectID := r.URL.Query().Get("project_id")
-	if !s.checkProjectID(w, r, projectID) {
-		return
+	if projectID != "" && s.projects != nil {
+		if _, err := s.projects.Get(r.Context(), projectID); err != nil {
+			writeProjectErr(w, err)
+			return
+		}
 	}
 	list, err := s.swarms.List(r.Context(), projectID)
 	if err != nil {
