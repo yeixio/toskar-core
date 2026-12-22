@@ -1476,6 +1476,8 @@ export interface MemoryItem {
   language?: string
   /** The project the memory belongs to, learned in one of its chats; absent for personal memory (#1136). */
   project_id?: string
+  /** For everyone: Admins change it, and every Member's chats use it (#1364). */
+  everyone?: boolean
   created_at: string
   updated_at: string
 }

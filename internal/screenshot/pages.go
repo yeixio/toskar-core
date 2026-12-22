@@ -111,6 +111,9 @@ const screenshotMemory = `{
     {"id": "mem-6", "content": "The furnace is a 2009 gas model in the basement.", "category": "projects", "source_type": "explicit", "enabled": true, "language": "en", "project_id": "proj-house", "created_at": "2026-10-03T19:20:00Z", "updated_at": "2026-10-03T19:20:00Z"},
     {"id": "mem-7", "content": "The upstairs bedrooms are the coldest rooms.", "category": "other", "source_type": "explicit", "enabled": true, "language": "en", "project_id": "proj-house", "created_at": "2026-10-04T08:40:00Z", "updated_at": "2026-10-04T08:40:00Z"}
   ],
+  "everyone": [
+    {"id": "mem-8", "content": "The recycling goes out on Tuesday night.", "category": "other", "source_type": "manual", "enabled": true, "everyone": true, "language": "en", "created_at": "2026-10-05T18:10:00Z", "updated_at": "2026-10-05T18:10:00Z"}
+  ],
   "categories": ["identity", "preferences", "projects", "technical", "interests", "people", "other"]
 }`
 

@@ -112,5 +112,15 @@
       "accept": "Accepter",
       "dismiss": "Ignorer"
     }
+  },
+  "everyone": {
+    "heading": "Pour tout le monde",
+    "hint": "Les discussions de tous les membres peuvent les utiliser. Seul un admin peut les modifier.",
+    "hintAdmin": "Les discussions de tous les membres peuvent les utiliser, par exemple le jour des poubelles ou les horaires du bureau. Les membres les voient ici.",
+    "add": "Pour tout le monde, pas seulement pour moi",
+    "share": "Partager avec tout le monde",
+    "shareHint": "Tous les membres peuvent le voir, et leurs discussions peuvent l'utiliser.",
+    "unshare": "Le garder pour moi",
+    "unshareHint": "Les discussions des autres ne l'utilisent plus."
   }
 }

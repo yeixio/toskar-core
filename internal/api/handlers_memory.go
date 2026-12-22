@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gorilla/mux"
+	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/muninn"
 )
 
@@ -60,19 +61,33 @@ func (s *Server) handleListMemory(w http.ResponseWriter, r *http.Request) {
 		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, memoryList{Memories: items, Categories: muninn.Categories})
+	everyone, err := s.memory.ListEveryone(r.Context())
+	if err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, memoryList{Memories: items, Everyone: everyone, Categories: muninn.Categories})
 }
 
 func (s *Server) handleAddMemory(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Content  string `json:"content"`
 		Category string `json:"category"`
+		Everyone bool   `json:"everyone"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid memory", nil)
 		return
 	}
-	m, created, err := s.memory.Add(r.Context(), in.Content, in.Category, muninn.SourceManual, "")
+	ctx := r.Context()
+	if in.Everyone {
+		if !auth.PrincipalFrom(ctx).Person.Role.AtLeast(auth.RoleAdmin) {
+			writeEveryoneRefused(w)
+			return
+		}
+		ctx = muninn.ForEveryone(ctx)
+	}
+	m, created, err := s.memory.Add(ctx, in.Content, in.Category, muninn.SourceManual, "")
 	if err != nil {
 		writeMemoryErr(w, err)
 		return
@@ -84,13 +99,63 @@ func (s *Server) handleAddMemory(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, status, m)
 }
 
+// memoryOwner is the context a change to a memory runs in: the person's own,
+// or everyone's for an Admin changing a memory for everyone (#1364). It
+// answers the request itself, and returns false, for anyone else's change
+// to one.
+func (s *Server) memoryOwner(w http.ResponseWriter, r *http.Request, id string) (context.Context, bool) {
+	ctx := r.Context()
+	shared := muninn.ForEveryone(ctx)
+	if _, err := s.memory.Get(shared, id); err != nil {
+		return ctx, true
+	}
+	if !auth.PrincipalFrom(ctx).Person.Role.AtLeast(auth.RoleAdmin) {
+		writeEveryoneRefused(w)
+		return ctx, false
+	}
+	return shared, true
+}
+
+func writeEveryoneRefused(w http.ResponseWriter) {
+	writeErr(w, http.StatusForbidden, "ROLE_REQUIRED", "Only an Admin can change what Toskar remembers for everyone.", map[string]any{"role": string(auth.RoleAdmin)})
+}
+
 func (s *Server) handlePatchMemory(w http.ResponseWriter, r *http.Request) {
 	var p muninn.Patch
 	if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
 		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid memory", nil)
 		return
 	}
-	m, err := s.memory.Update(r.Context(), mux.Vars(r)["id"], p)
+	id := mux.Vars(r)["id"]
+	ctx, ok := s.memoryOwner(w, r, id)
+	if !ok {
+		return
+	}
+	if p.Everyone != nil {
+		if !auth.PrincipalFrom(r.Context()).Person.Role.AtLeast(auth.RoleAdmin) {
+			writeEveryoneRefused(w)
+			return
+		}
+		shared := ctx != r.Context()
+		var moved muninn.Memory
+		var err error
+		switch {
+		case *p.Everyone && !shared:
+			moved, err = s.memory.Share(r.Context(), id)
+			ctx = muninn.ForEveryone(r.Context())
+		case !*p.Everyone && shared:
+			moved, err = s.memory.Unshare(r.Context(), id)
+			ctx = r.Context()
+		default:
+			moved.ID = id
+		}
+		if err != nil {
+			writeMemoryErr(w, err)
+			return
+		}
+		id = moved.ID
+	}
+	m, err := s.memory.Update(ctx, id, p)
 	if err != nil {
 		writeMemoryErr(w, err)
 		return
@@ -99,7 +164,12 @@ func (s *Server) handlePatchMemory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleDeleteMemory(w http.ResponseWriter, r *http.Request) {
-	if err := s.memory.Delete(r.Context(), mux.Vars(r)["id"]); err != nil {
+	id := mux.Vars(r)["id"]
+	ctx, ok := s.memoryOwner(w, r, id)
+	if !ok {
+		return
+	}
+	if err := s.memory.Delete(ctx, id); err != nil {
 		writeMemoryErr(w, err)
 		return
 	}
@@ -108,7 +178,9 @@ func (s *Server) handleDeleteMemory(w http.ResponseWriter, r *http.Request) {
 
 // memoryList is what the assistant remembers, and the categories there are.
 type memoryList struct {
-	Memories   []muninn.Memory `json:"memories"`
+	Memories []muninn.Memory `json:"memories"`
+	// Everyone is the memory for everyone, which only Admins change (#1364).
+	Everyone   []muninn.Memory `json:"everyone"`
 	Categories []string        `json:"categories"`
 }
 

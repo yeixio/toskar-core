@@ -44,7 +44,7 @@ describe('MemoryPage', () => {
 
     fireEvent.change(screen.getByPlaceholderText('I prefer short answers with examples'), { target: { value: 'I am vegetarian' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
-    await waitFor(() => expect(api.addMemory).toHaveBeenCalledWith('I am vegetarian', undefined))
+    await waitFor(() => expect(api.addMemory).toHaveBeenCalledWith('I am vegetarian', undefined, false))
 
     // Delete is in each memory's menu.
     fireEvent.click(screen.getAllByRole('button', { name: 'More actions for this memory' })[1])
@@ -215,5 +215,31 @@ describe('MemoryPage, learning', () => {
     expect(everyone).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(everyone)
     await waitFor(() => expect(api.updateSettings).toHaveBeenCalledWith({ memory_learn_default: false }))
+  })
+})
+
+describe('MemoryPage, for everyone', () => {
+  it('lists what is for everyone apart, shares one, and adds one', async () => {
+    vi.mocked(api.listMemory).mockResolvedValue({
+      memories: [mem('1', 'The office opens at nine', 'other')],
+      everyone: [{ ...mem('2', 'The recycling goes out on Tuesday', 'other'), everyone: true }],
+      categories: ['identity', 'preferences', 'projects', 'technical', 'interests', 'people', 'other'],
+    })
+    vi.mocked(api.getSettings).mockResolvedValue({ memory_enabled: true } as SettingsView)
+    vi.mocked(api.updateMemory).mockResolvedValue(mem('1', 'The office opens at nine', 'other'))
+    vi.mocked(api.addMemory).mockClear().mockResolvedValue(mem('3', 'Lunch is at noon', 'other'))
+    wrap(<MemoryPage />)
+    const section = await screen.findByRole('region', { name: 'For everyone' })
+    expect(section).toHaveTextContent('The recycling goes out on Tuesday')
+    expect(section).not.toHaveTextContent('The office opens at nine')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'More actions for this memory' })[0])
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Share with everyone' }))
+    await waitFor(() => expect(api.updateMemory).toHaveBeenCalledWith('1', { everyone: true }))
+
+    fireEvent.change(screen.getByLabelText('Add a memory'), { target: { value: 'Lunch is at noon' } })
+    fireEvent.click(screen.getByLabelText('For everyone, not only me'))
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(api.addMemory).toHaveBeenCalledWith('Lunch is at noon', undefined, true))
   })
 })

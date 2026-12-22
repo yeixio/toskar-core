@@ -112,5 +112,15 @@
       "accept": "Aceitar",
       "dismiss": "Dispensar"
     }
+  },
+  "everyone": {
+    "heading": "Para todos",
+    "hint": "Os chats de todos os membros podem usá-los. Só um administrador pode alterá-los.",
+    "hintAdmin": "Os chats de todos os membros podem usá-los, como o dia da coleta de lixo ou o horário do escritório. Os membros os veem aqui.",
+    "add": "Para todos, não só para mim",
+    "share": "Compartilhar com todos",
+    "shareHint": "Todos os membros podem ver, e os chats deles podem usar.",
+    "unshare": "Só para mim",
+    "unshareHint": "Os chats das outras pessoas deixam de usar."
   }
 }

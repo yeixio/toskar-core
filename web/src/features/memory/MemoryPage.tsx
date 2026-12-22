@@ -54,6 +54,8 @@ export function MemoryPage() {
   const all = memory.data?.memories ?? []
   // A project's memories are listed under the project, after the person's own (#1136).
   const items = all.filter((m) => !m.project_id)
+  // What Admins saved for everyone; it isn't among the person's own (#1364).
+  const everyone = memory.data?.everyone ?? []
   const projectIDs = [...new Set(all.map((m) => m.project_id).filter((id): id is string => !!id))]
   const projects = useQuery({
     queryKey: ['projects'],
@@ -63,7 +65,7 @@ export function MemoryPage() {
   })
   const categories = memory.data?.categories ?? CATEGORIES
   const on = settings.data?.memory_enabled !== false
-  const empty = !memory.isLoading && !memory.isError && all.length === 0
+  const empty = !memory.isLoading && !memory.isError && all.length === 0 && everyone.length === 0
   const [showIntro, setShowIntro] = useState(false)
   // Text an example puts in the Add box, for the person to adjust and add.
   const [example, setExample] = useState<{ text: string } | null>(null)
@@ -129,6 +131,7 @@ export function MemoryPage() {
       <AddMemory
         categories={categories}
         example={example}
+        admin={admin}
         showExamples={empty || showIntro}
         onExample={(text) => setExample({ text })}
         onAdded={refresh}
@@ -146,12 +149,27 @@ export function MemoryPage() {
             <h2 className="label-caps">{categoryLabel(cat)}</h2>
             <ul className="space-y-2">
               {list.map((m) => (
-                <MemoryRow key={m.id} memory={m} categories={categories} onChanged={refresh} />
+                <MemoryRow key={m.id} memory={m} categories={categories} admin={admin} onChanged={refresh} />
               ))}
             </ul>
           </section>
         )
       })}
+      {everyone.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="memory-everyone">
+          <div>
+            <h2 id="memory-everyone" className="label-caps">
+              {t('everyone.heading')}
+            </h2>
+            <p className="mt-0.5 text-xs text-ink-faint">{admin ? t('everyone.hintAdmin') : t('everyone.hint')}</p>
+          </div>
+          <ul className="space-y-2">
+            {everyone.map((m) => (
+              <MemoryRow key={m.id} memory={m} categories={categories} admin={admin} onChanged={refresh} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {projectIDs.map((id) => (
         <ProjectMemories
           key={id}
@@ -159,6 +177,7 @@ export function MemoryPage() {
           projectID={id}
           memories={all.filter((m) => m.project_id === id)}
           categories={categories}
+          admin={admin}
           onChanged={refresh}
         />
       ))}
@@ -171,12 +190,14 @@ function ProjectMemories({
   projectID,
   memories,
   categories,
+  admin,
   onChanged,
 }: {
   project?: Project
   projectID: string
   memories: MemoryItem[]
   categories: MemoryCategory[]
+  admin: boolean
   onChanged: () => void
 }) {
   const { t } = useTranslation('memory')
@@ -197,7 +218,7 @@ function ProjectMemories({
       </div>
       <ul className="space-y-2">
         {memories.map((m) => (
-          <MemoryRow key={m.id} memory={m} categories={categories} onChanged={onChanged} />
+          <MemoryRow key={m.id} memory={m} categories={categories} admin={admin} onChanged={onChanged} />
         ))}
       </ul>
     </section>
@@ -209,6 +230,7 @@ const EXAMPLES = ['metric', 'short', 'language', 'shop'] as const
 function AddMemory({
   categories,
   example,
+  admin,
   showExamples,
   onExample,
   onAdded,
@@ -216,6 +238,8 @@ function AddMemory({
   categories: MemoryCategory[]
   /** Text from an example; a new object each time, so choosing one again refills the box. */
   example: { text: string } | null
+  /** An Admin may add one for everyone. */
+  admin: boolean
   showExamples: boolean
   onExample: (text: string) => void
   onAdded: () => void
@@ -224,6 +248,7 @@ function AddMemory({
   const categoryLabel = useCategoryLabel()
   const [content, setContent] = useState('')
   const [category, setCategory] = useState<MemoryCategory | ''>('')
+  const [forEveryone, setForEveryone] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!example) return
@@ -231,10 +256,11 @@ function AddMemory({
     inputRef.current?.focus()
   }, [example])
   const add = useMutation({
-    mutationFn: () => api.addMemory(content, category || undefined),
+    mutationFn: () => api.addMemory(content, category || undefined, admin && forEveryone),
     onSuccess: () => {
       setContent('')
       setCategory('')
+      setForEveryone(false)
       onAdded()
     },
   })
@@ -263,6 +289,12 @@ function AddMemory({
           {t('add.button')}
         </button>
       </div>
+      {admin ? (
+        <label className="flex w-fit items-center gap-2 text-sm text-ink">
+          <input type="checkbox" checked={forEveryone} onChange={(e) => setForEveryone(e.target.checked)} />
+          {t('everyone.add')}
+        </label>
+      ) : null}
       {showExamples ? (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-ink-faint">{t('examples.title')}</span>
@@ -278,7 +310,7 @@ function AddMemory({
   )
 }
 
-function MemoryRow({ memory, categories, onChanged }: { memory: MemoryItem; categories: MemoryCategory[]; onChanged: () => void }) {
+function MemoryRow({ memory, categories, admin, onChanged }: { memory: MemoryItem; categories: MemoryCategory[]; admin: boolean; onChanged: () => void }) {
   const { t, i18n } = useTranslation('memory')
   // A memory in another language says which: it is still found in any language.
   const otherLanguage =
@@ -356,95 +388,112 @@ function MemoryRow({ memory, categories, onChanged }: { memory: MemoryItem; cate
               ) : null}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => {
-                setDraftCategory(memory.category)
-                setDraft(memory.content)
-              }}
-            >
-              {t('row.edit')}
-            </button>
-            <div className="relative">
+          {memory.everyone && !admin ? null : (
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                className="icon-button"
-                aria-label={t('row.more')}
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setMenuOpen((open) => !open)
+                className="btn-secondary btn-sm"
+                onClick={() => {
+                  setDraftCategory(memory.category)
+                  setDraft(memory.content)
                 }}
               >
-                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden>
-                  <circle cx="3.5" cy="8" r="1.2" />
-                  <circle cx="8" cy="8" r="1.2" />
-                  <circle cx="12.5" cy="8" r="1.2" />
-                </svg>
+                {t('row.edit')}
               </button>
-              {menuOpen ? (
-                <div className="menu min-w-[12rem]" ref={menuRef} role="menu" onKeyDown={rovingKeyDown} onClick={(e) => e.stopPropagation()}>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menu-item"
-                    disabled={update.isPending}
-                    onClick={() => {
-                      setMenuOpen(false)
-                      update.mutate({ enabled: !memory.enabled })
-                    }}
-                  >
-                    {memory.enabled ? t('row.pause') : t('row.useAgain')}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={!!memory.local_only}
-                    className="menu-item"
-                    title={t('row.localOnlyHint')}
-                    disabled={update.isPending}
-                    onClick={() => {
-                      setMenuOpen(false)
-                      update.mutate({ local_only: !memory.local_only })
-                    }}
-                  >
-                    {memory.local_only ? t('row.localOnlyOn') : t('row.localOnly')}
-                  </button>
-                  {memory.project_id ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t('row.more')}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setMenuOpen((open) => !open)
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden>
+                    <circle cx="3.5" cy="8" r="1.2" />
+                    <circle cx="8" cy="8" r="1.2" />
+                    <circle cx="12.5" cy="8" r="1.2" />
+                  </svg>
+                </button>
+                {menuOpen ? (
+                  <div className="menu min-w-[12rem]" ref={menuRef} role="menu" onKeyDown={rovingKeyDown} onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       role="menuitem"
                       className="menu-item"
-                      title={t('project.toPersonalHint')}
                       disabled={update.isPending}
                       onClick={() => {
                         setMenuOpen(false)
-                        update.mutate({ project_id: '' })
+                        update.mutate({ enabled: !memory.enabled })
                       }}
                     >
-                      {t('project.toPersonal')}
+                      {memory.enabled ? t('row.pause') : t('row.useAgain')}
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menu-item menu-item-danger"
-                    disabled={remove.isPending}
-                    aria-label={t('row.deleteLabel', { content: memory.content })}
-                    onClick={() => {
-                      setMenuOpen(false)
-                      remove.mutate()
-                    }}
-                  >
-                    {t('row.delete')}
-                  </button>
-                </div>
-              ) : null}
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={!!memory.local_only}
+                      className="menu-item"
+                      title={t('row.localOnlyHint')}
+                      disabled={update.isPending}
+                      onClick={() => {
+                        setMenuOpen(false)
+                        update.mutate({ local_only: !memory.local_only })
+                      }}
+                    >
+                      {memory.local_only ? t('row.localOnlyOn') : t('row.localOnly')}
+                    </button>
+                    {admin ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="menu-item"
+                        title={memory.everyone ? t('everyone.unshareHint') : t('everyone.shareHint')}
+                        disabled={update.isPending}
+                        onClick={() => {
+                          setMenuOpen(false)
+                          update.mutate({ everyone: !memory.everyone })
+                        }}
+                      >
+                        {memory.everyone ? t('everyone.unshare') : t('everyone.share')}
+                      </button>
+                    ) : null}
+                    {memory.project_id ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="menu-item"
+                        title={t('project.toPersonalHint')}
+                        disabled={update.isPending}
+                        onClick={() => {
+                          setMenuOpen(false)
+                          update.mutate({ project_id: '' })
+                        }}
+                      >
+                        {t('project.toPersonal')}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menu-item menu-item-danger"
+                      disabled={remove.isPending}
+                      aria-label={t('row.deleteLabel', { content: memory.content })}
+                      onClick={() => {
+                        setMenuOpen(false)
+                        remove.mutate()
+                      }}
+                    >
+                      {t('row.delete')}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
       {(update.error || remove.error) && <ShownError {...shownError(update.error ?? remove.error)} className="mt-1 text-xs text-danger" />}

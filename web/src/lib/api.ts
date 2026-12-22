@@ -1447,15 +1447,16 @@ export const api = {
       `/api/v1/logs/${encodeURIComponent(name)}?tail_bytes=${tailBytes}`,
     ),
 
-  listMemory: () => request<{ memories: MemoryItem[]; categories: MemoryCategory[] }>('/api/v1/memory'),
+  listMemory: () => request<{ memories: MemoryItem[]; everyone?: MemoryItem[]; categories: MemoryCategory[] }>('/api/v1/memory'),
 
-  addMemory: (content: string, category?: MemoryCategory) =>
-    request<MemoryItem>('/api/v1/memory', { method: 'POST', body: JSON.stringify({ content, category }) }),
+  /** everyone saves it for every Member's chats; Admins only (#1364). */
+  addMemory: (content: string, category?: MemoryCategory, everyone?: boolean) =>
+    request<MemoryItem>('/api/v1/memory', { method: 'POST', body: JSON.stringify({ content, category, everyone: everyone || undefined }) }),
 
   updateMemory: (
     id: string,
     /** project_id '' moves a project's memory to personal memory; one already there is kept and returned instead. */
-    body: { content?: string; category?: MemoryCategory; enabled?: boolean; local_only?: boolean; project_id?: '' },
+    body: { content?: string; category?: MemoryCategory; enabled?: boolean; local_only?: boolean; project_id?: ''; everyone?: boolean },
   ) =>
     request<MemoryItem>(`/api/v1/memory/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
 
