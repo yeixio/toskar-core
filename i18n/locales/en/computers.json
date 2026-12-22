@@ -229,5 +229,31 @@
     "http": "Over plain HTTP, others on this network could see the code and the device's key.",
     "cancelled": "The code was cancelled after too many wrong tries.",
     "expired": "The code expired."
+  },
+  "move": {
+    "title": "Move Toskar to this computer",
+    "hint": "For a new computer: it takes over everything from one you've paired. Chats, projects, memories, people, automations, settings, saved keys and models come here, and this computer becomes that Toskar.",
+    "from": "Move from",
+    "withModels": "Copy the models too, instead of downloading them again",
+    "start": "Move here",
+    "confirm": "Move everything from {{name}} to this computer? Someone has to allow it on {{name}}. What's on this computer now is kept in a pre-restore folder, and {{name}} starts fresh with its data set aside.",
+    "asking": "Waiting for someone to allow it on {{name}}: open Toskar there, then Settings › Computers.",
+    "models": "Copying models: {{done}} of {{total}}. You can keep using both computers. If it stops, Move here goes on from where it was.",
+    "data": "Copying chats, settings and everything else. Don't change anything on {{name}} now.",
+    "restarting": "Everything is here. Toskar is starting again; this page reloads when it's back.",
+    "refused": "{{name}} didn't allow it.",
+    "stopped": "The move was stopped. Move here goes on from where it was.",
+    "failed": "The move stopped: {{error}}",
+    "stop": "Stop",
+    "askTitle": "{{name}} asks to take over from this computer",
+    "askBody": "If you allow it, everything Toskar has here goes to {{name}}: every person's chats, the settings, the saved keys and the models. This computer then starts fresh, and its data is set aside in case you want it back. Allow it only if you started this on {{name}}.",
+    "allow": "Allow the move",
+    "deny": "Don't allow",
+    "allowed": "Moving to {{name}}. Keep both computers on. This one starts fresh when everything is there.",
+    "moved": "Toskar moved from this computer to {{name}} on {{date}}. Its data is still here, in {{folder}}; delete that folder and the models folder when you no longer need them.",
+    "takeBack": "Use this computer again",
+    "confirmTakeBack": "Use this computer's Toskar again, as it was when it moved? Turn off Toskar on {{name}} first: both would run the same automations and answer the same phones.",
+    "pairFirst": "Or move everything over your own network, models included: pair this computer with the old one in Settings › Computers, then choose Move here.",
+    "openComputers": "Open Computers"
   }
 }

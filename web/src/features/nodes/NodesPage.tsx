@@ -10,6 +10,7 @@ import { useUIStore } from '@/stores/uiStore'
 import type { Model, Node, PairingSession } from '@/types/api'
 import { DeployModelsPanel } from './DeployModelsPanel'
 import { NetworkSettings } from './NetworkSettings'
+import { MoveToskar } from './MoveToskar'
 import { JoinByCommand } from './JoinByCommand'
 import { ConnectPhone } from './ConnectPhone'
 import { HowItWorks, stepIcons } from '@/components/ui/HowItWorks'
@@ -885,6 +886,8 @@ export function NodesPage() {
           </ul>
         </section>
       )}
+
+      <MoveToskar />
 
       {nodesQuery.isLoading && <Skeleton label={t('page.looking')} shape="cards" count={2} />}
 

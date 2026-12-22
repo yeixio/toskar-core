@@ -195,7 +195,9 @@
     "imagesUpdatedBody": "Toskar hat stable-diffusion.cpp {{release}} für diese Version geladen und die frühere Version entfernt. Das steht unter „Was diesen Computer verlassen hat“.",
     "researchReady": "Deine Recherche ist fertig: {{title}}",
     "researchReadyUntitled": "Deine Recherche ist fertig",
-    "researchReadyBody": "Der Bericht steht im Chat. Öffne ihn, um ihn zu lesen."
+    "researchReadyBody": "Der Bericht steht im Chat. Öffne ihn, um ihn zu lesen.",
+    "moveAsked": "{{name}} möchte diesen Computer ablösen",
+    "moveAskedBody": "Erlaube es unter Einstellungen › Computer nur, wenn du dort einen Umzug gestartet hast."
   },
   "sent": {
     "times": "{{title}} ({{count}}-mal)",

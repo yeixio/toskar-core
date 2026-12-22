@@ -23,6 +23,7 @@ import { modelOnHand, withModelOnHand } from './onHand'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { formatPercent } from '@/i18n/format'
 import { profileName } from '@/features/profiles/profilePresentation'
+import { MovedAway } from '@/features/nodes/MoveToskar'
 import { RestoreBackup } from '@/features/settings/RestoreBackup'
 
 type OnboardingStep = 'setup' | 'recommend' | 'installing' | 'ready'
@@ -354,11 +355,27 @@ export function OnboardingPage() {
               <LoadingSpinner label={t('findingDetail')} />
             </div>
           ) : null}
+          <div className="mt-6 empty:hidden">
+            <MovedAway />
+          </div>
           {/* Moving from another computer: start from its backup (#1581). */}
           <details className="card mt-6">
             <summary className="cursor-pointer text-sm font-medium text-ink">{t('restoreFromBackup')}</summary>
             <div className="mt-3">
               <RestoreBackup />
+              <div className="mt-4 border-t border-line/50 pt-3 text-sm">
+                <p className="text-ink-muted">{t('computers:move.pairFirst')}</p>
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm mt-2"
+                  onClick={() => {
+                    setOnboardingComplete(true)
+                    navigate('/settings/computers')
+                  }}
+                >
+                  {t('computers:move.openComputers')}
+                </button>
+              </div>
             </div>
           </details>
         </>

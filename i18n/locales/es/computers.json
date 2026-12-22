@@ -234,5 +234,31 @@
     "http": "Por HTTP sin cifrar, otros en esta red podrían ver el código y la clave del dispositivo.",
     "cancelled": "El código se canceló tras demasiados intentos fallidos.",
     "expired": "El código caducó."
+  },
+  "move": {
+    "title": "Mudar Toskar a este equipo",
+    "hint": "Para un equipo nuevo: se queda con todo lo de uno que hayas emparejado. Los chats, proyectos, recuerdos, personas, automatizaciones, ajustes, claves guardadas y modelos vienen aquí, y este equipo pasa a ser ese Toskar.",
+    "from": "Mudar desde",
+    "withModels": "Copiar también los modelos, en vez de descargarlos otra vez",
+    "start": "Mudar aquí",
+    "confirm": "¿Mudar todo de {{name}} a este equipo? Alguien tiene que permitirlo en {{name}}. Lo que hay ahora en este equipo se guarda en una carpeta pre-restore, y {{name}} empieza de cero con sus datos apartados.",
+    "asking": "Esperando a que alguien lo permita en {{name}}: abre Toskar allí y ve a Configuración › Computadoras.",
+    "models": "Copiando modelos: {{done}} de {{total}}. Puedes seguir usando los dos equipos. Si se detiene, «Mudar aquí» continúa donde estaba.",
+    "data": "Copiando los chats, los ajustes y todo lo demás. No cambies nada en {{name}} ahora.",
+    "restarting": "Todo está aquí. Toskar se está reiniciando; esta página se recargará cuando vuelva.",
+    "refused": "{{name}} no lo permitió.",
+    "stopped": "La mudanza se detuvo. «Mudar aquí» continúa donde estaba.",
+    "failed": "La mudanza se interrumpió: {{error}}",
+    "stop": "Detener",
+    "askTitle": "{{name}} pide ocupar el lugar de este equipo",
+    "askBody": "Si lo permites, todo lo que Toskar tiene aquí pasa a {{name}}: los chats de todas las personas, los ajustes, las claves guardadas y los modelos. Este equipo empieza después de cero, y sus datos se apartan por si los quieres recuperar. Permítelo solo si lo iniciaste en {{name}}.",
+    "allow": "Permitir la mudanza",
+    "deny": "No permitir",
+    "allowed": "Mudando a {{name}}. Deja los dos equipos encendidos. Este empieza de cero cuando todo esté allí.",
+    "moved": "Toskar se mudó de este equipo a {{name}} el {{date}}. Sus datos siguen aquí, en {{folder}}; borra esa carpeta y la de modelos cuando ya no los necesites.",
+    "takeBack": "Volver a usar este equipo",
+    "confirmTakeBack": "¿Volver a usar el Toskar de este equipo tal como estaba al mudarse? Apaga antes Toskar en {{name}}: los dos ejecutarían las mismas automatizaciones y responderían a los mismos teléfonos.",
+    "pairFirst": "O muda todo por tu propia red, con los modelos: empareja este equipo con el antiguo en Configuración › Computadoras y elige «Mudar aquí».",
+    "openComputers": "Abrir Computadoras"
   }
 }

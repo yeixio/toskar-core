@@ -234,5 +234,31 @@
     "http": "En HTTP simple, d'autres personnes sur ce réseau pourraient voir le code et la clé de l'appareil.",
     "cancelled": "Le code a été annulé après trop d'essais erronés.",
     "expired": "Le code a expiré."
+  },
+  "move": {
+    "title": "Déplacer Toskar vers cet ordinateur",
+    "hint": "Pour un nouvel ordinateur : il reprend tout d’un ordinateur que vous avez associé. Les discussions, projets, souvenirs, personnes, automatisations, réglages, clés enregistrées et modèles viennent ici, et cet ordinateur devient ce Toskar.",
+    "from": "Déplacer depuis",
+    "withModels": "Copier aussi les modèles, au lieu de les télécharger à nouveau",
+    "start": "Déplacer ici",
+    "confirm": "Tout déplacer de {{name}} vers cet ordinateur ? Quelqu’un doit l’autoriser sur {{name}}. Ce qui se trouve sur cet ordinateur est gardé dans un dossier pre-restore, et {{name}} repart de zéro avec ses données mises de côté.",
+    "asking": "En attente d’une autorisation sur {{name}} : ouvrez-y Toskar, puis Paramètres › Ordinateurs.",
+    "models": "Copie des modèles : {{done}} sur {{total}}. Vous pouvez continuer à utiliser les deux ordinateurs. En cas d’arrêt, « Déplacer ici » reprend où la copie en était.",
+    "data": "Copie des discussions, des réglages et de tout le reste. Ne changez rien sur {{name}} maintenant.",
+    "restarting": "Tout est ici. Toskar redémarre ; cette page se recharge dès qu’il est de retour.",
+    "refused": "{{name}} ne l’a pas autorisé.",
+    "stopped": "Le déplacement a été arrêté. « Déplacer ici » reprend où il en était.",
+    "failed": "Le déplacement s’est interrompu : {{error}}",
+    "stop": "Arrêter",
+    "askTitle": "{{name}} demande à remplacer cet ordinateur",
+    "askBody": "Si vous l’autorisez, tout ce que Toskar a ici passe sur {{name}} : les discussions de chaque personne, les réglages, les clés enregistrées et les modèles. Cet ordinateur repart ensuite de zéro, et ses données sont mises de côté au cas où vous voudriez les récupérer. Ne l’autorisez que si vous l’avez lancé sur {{name}}.",
+    "allow": "Autoriser le déplacement",
+    "deny": "Ne pas autoriser",
+    "allowed": "Déplacement vers {{name}}. Laissez les deux ordinateurs allumés. Celui-ci repart de zéro quand tout y est.",
+    "moved": "Toskar est passé de cet ordinateur à {{name}} le {{date}}. Ses données sont encore ici, dans {{folder}} ; supprimez ce dossier et celui des modèles quand vous n’en avez plus besoin.",
+    "takeBack": "Réutiliser cet ordinateur",
+    "confirmTakeBack": "Réutiliser le Toskar de cet ordinateur tel qu’il était lors du déplacement ? Arrêtez d’abord Toskar sur {{name}} : les deux exécuteraient les mêmes automatisations et répondraient aux mêmes téléphones.",
+    "pairFirst": "Ou déplacez tout par votre propre réseau, modèles compris : associez cet ordinateur à l’ancien dans Paramètres › Ordinateurs, puis choisissez « Déplacer ici ».",
+    "openComputers": "Ouvrir Ordinateurs"
   }
 }

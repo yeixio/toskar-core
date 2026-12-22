@@ -187,7 +187,9 @@
     "imagesUpdatedBody": "Toskar가 이 버전용 stable-diffusion.cpp {{release}}을(를) 내려받고 이전 릴리스를 삭제했습니다. '이 컴퓨터 밖으로 나간 데이터'에 기록되어 있습니다.",
     "researchReady": "조사가 끝났습니다: {{title}}",
     "researchReadyUntitled": "조사가 끝났습니다",
-    "researchReadyBody": "보고서는 채팅에 있습니다. 열어서 읽어 보세요."
+    "researchReadyBody": "보고서는 채팅에 있습니다. 열어서 읽어 보세요.",
+    "moveAsked": "{{name}}이(가) 이 컴퓨터를 이어받으려고 합니다",
+    "moveAskedBody": "그 컴퓨터에서 직접 옮기기를 시작한 경우에만 설정 › 컴퓨터에서 허용하세요."
   },
   "sent": {
     "times": "{{title}} ({{count}}회)",

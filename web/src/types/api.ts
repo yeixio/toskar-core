@@ -3637,6 +3637,32 @@ export interface RestoreStatus {
   restarting?: boolean
 }
 
+/** A paired computer, in a move (#1581). */
+export interface MoveComputer {
+  node_id: string
+  name: string
+}
+
+/** This computer's part in moving Toskar to another computer (#1581). */
+export interface MoveStatus {
+  /** The paired computers a move could come from. */
+  computers: MoveComputer[]
+  /** The last move to this computer. */
+  here?: {
+    from: MoveComputer
+    status: 'asking' | 'models' | 'data' | 'restarting' | 'refused' | 'stopped' | 'failed'
+    error?: string
+    bytes_done: number
+    bytes_total: number
+    current?: string
+  }
+  /** A paired computer that asked for everything here. */
+  away?: { to: MoveComputer; asked_at: string; allowed: boolean }
+  /** Where this computer's Toskar went, and where its data is kept here. */
+  moved?: { to: string; at: string; folder: string }
+  restarting?: boolean
+}
+
 export interface BackupStatus {
   folder: string
   default_folder: string

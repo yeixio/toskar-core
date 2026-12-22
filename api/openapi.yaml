@@ -4286,6 +4286,107 @@ paths:
                 $ref: "#/components/schemas/RestoreStatus"
         "403":
           description: Needs the admin role
+  /api/v1/move:
+    get:
+      summary: This computer's part in moving Toskar to a new computer (Admin)
+      operationId: getMove
+      tags: [Settings]
+      responses:
+        "200":
+          description: The computers a move could come from, and any move under way
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "403":
+          description: Needs the admin role
+    post:
+      summary: Move a paired computer's Toskar here (Admin)
+      description: Asks the paired computer, where an Admin has to allow it. This one then copies its models and data, and starts again as that computer's Toskar. What was here goes to a pre-restore folder. The other one sets its data aside and starts fresh. GET /move shows how far it is.
+      operationId: startMove
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveInput"
+      responses:
+        "202":
+          description: Asked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "400":
+          description: Not a paired computer, it can't be reached, or a move is already under way
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
+    delete:
+      summary: Stop a move to this computer, or take back the permission for one from it (Admin)
+      operationId: stopMove
+      tags: [Settings]
+      responses:
+        "200":
+          description: Stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "403":
+          description: Needs the admin role
+  /api/v1/move/answer:
+    post:
+      summary: Allow or refuse the paired computer that asked to take over (Admin)
+      description: Allowing gives that computer everything here, including every person's chats and the saved keys.
+      operationId: answerMove
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveAnswer"
+      responses:
+        "200":
+          description: Answered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "400":
+          description: That computer isn't asking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
+  /api/v1/move/take-back:
+    post:
+      summary: Use this computer again after its Toskar moved (Admin)
+      description: Puts the data that was set aside back and starts again with it. The computer it moved to keeps its copy.
+      operationId: takeBackMove
+      tags: [Settings]
+      responses:
+        "200":
+          description: Starting again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "400":
+          description: This computer's Toskar didn't move
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
   /api/v1/backup/upload:
     post:
       summary: Send a backup file to restore (Admin)
@@ -10138,6 +10239,63 @@ components:
       required: [path]
       properties:
         path: {type: string}
+    MoveInput:
+      type: object
+      required: [from]
+      properties:
+        from: {type: string, description: The paired computer's node ID}
+        skip_models: {type: boolean, description: Leave the models to be downloaded again}
+    MoveAnswer:
+      type: object
+      required: [node_id, allow]
+      properties:
+        node_id: {type: string}
+        allow: {type: boolean}
+    MoveComputer:
+      type: object
+      required: [node_id, name]
+      properties:
+        node_id: {type: string}
+        name: {type: string}
+    MoveStatus:
+      type: object
+      required: [computers]
+      properties:
+        computers:
+          type: array
+          description: The paired computers a move could come from
+          items:
+            $ref: "#/components/schemas/MoveComputer"
+        here:
+          type: object
+          description: The last move to this computer since Toskar started
+          required: [from, status, bytes_done, bytes_total]
+          properties:
+            from:
+              $ref: "#/components/schemas/MoveComputer"
+            status: {type: string, enum: [asking, models, data, restarting, refused, stopped, failed]}
+            error: {type: string}
+            bytes_done: {type: integer, description: Of the models}
+            bytes_total: {type: integer}
+            current: {type: string, description: The file being copied}
+        away:
+          type: object
+          description: A paired computer that asked for what this one has
+          required: [to, asked_at, allowed]
+          properties:
+            to:
+              $ref: "#/components/schemas/MoveComputer"
+            asked_at: {type: string, format: date-time}
+            allowed: {type: boolean}
+        moved:
+          type: object
+          description: Where this computer's Toskar went, after it moved
+          required: [to, at, folder]
+          properties:
+            to: {type: string}
+            at: {type: string, format: date-time}
+            folder: {type: string, description: Where its data is kept on this computer}
+        restarting: {type: boolean, description: Toskar is about to start again}
     RestoreInput:
       type: object
       required: [path, passphrase]

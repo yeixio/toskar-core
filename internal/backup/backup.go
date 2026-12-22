@@ -35,6 +35,9 @@ const Ext = ".toskarbackup"
 // Format is the manifest's format number.
 const Format = 1
 
+// dbName is the database's file name in a data folder.
+const dbName = "toskar.db"
+
 // ErrPassphrase is a wrong passphrase, or a file that isn't a backup.
 var ErrPassphrase = errors.New("the passphrase doesn't open this backup")
 
@@ -54,8 +57,10 @@ type Manifest struct {
 	CreatedAt time.Time `json:"created_at"`
 	Version   string    `json:"version"`
 	Node      string    `json:"node,omitempty"`
-	Files     int       `json:"files"`
-	Bytes     int64     `json:"bytes"`
+	// DB is the database's file name, when it isn't dbName.
+	DB    string `json:"db,omitempty"`
+	Files int    `json:"files"`
+	Bytes int64  `json:"bytes"`
 }
 
 // Options for Create.
@@ -155,6 +160,9 @@ func write(ctx context.Context, out io.Writer, opts Options, created time.Time, 
 	tw := tar.NewWriter(gz)
 
 	m := Manifest{Format: Format, CreatedAt: created, Version: opts.Version, Node: opts.Node, Files: len(entries)}
+	if base := filepath.Base(opts.DBPath); opts.DBPath != "" && base != dbName {
+		m.DB = base
+	}
 	for _, e := range entries {
 		m.Bytes += e.info.Size()
 	}
@@ -230,7 +238,7 @@ func collect(ctx context.Context, opts Options, staging string) ([]entry, error)
 		rel, _ := filepath.Rel(root, p)
 		rel = filepath.ToSlash(rel)
 		top := strings.SplitN(rel, "/", 2)[0]
-		if exclude[p] || skipped[top] || skippedPaths[rel] || strings.HasPrefix(top, "pre-restore-") || strings.HasPrefix(top, ".restore-") {
+		if exclude[p] || skipped[top] || skippedPaths[rel] || keptBack(top) {
 			if d.IsDir() {
 				return fs.SkipDir
 			}
@@ -495,9 +503,16 @@ func Stage(file, passphrase, dataDir string) (Manifest, error) {
 	if err != nil {
 		return Manifest{}, err
 	}
+	if err := nameDB(unpack, m); err != nil {
+		return Manifest{}, err
+	}
 	for top := range tops {
 		if strings.HasSuffix(top, ".db") {
-			if err := integrity(filepath.Join(unpack, top)); err != nil {
+			file := filepath.Join(unpack, top)
+			if _, err := os.Stat(file); err != nil {
+				file = filepath.Join(unpack, dbName) // nameDB's
+			}
+			if err := integrity(file); err != nil {
 				return Manifest{}, fmt.Errorf("%s in the backup is damaged: %w", top, err)
 			}
 		}
@@ -590,6 +605,25 @@ func ApplyStaged(dataDir string, now time.Time) (applied bool, aside string, err
 		aside = ""
 	}
 	return true, aside, nil
+}
+
+// nameDB gives an unpacked backup's database the name Toskar looks for. One
+// from before the rename (#237), or kept elsewhere under another name, would
+// otherwise lie beside a new install's own database, which Toskar opens.
+func nameDB(dir string, m Manifest) error {
+	if _, err := os.Stat(filepath.Join(dir, dbName)); err == nil {
+		return nil
+	}
+	for _, name := range []string{m.DB, "yggdrasil.db"} {
+		if name == "" || filepath.Base(name) != name {
+			continue
+		}
+		err := os.Rename(filepath.Join(dir, name), filepath.Join(dir, dbName))
+		if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
 }
 
 func integrity(dbPath string) error {

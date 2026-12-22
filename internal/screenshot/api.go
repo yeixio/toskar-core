@@ -148,6 +148,8 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotNodes, true
 	case path == "/api/v1/nodes/pairing/pending":
 		return `[]`, true
+	case path == "/api/v1/move":
+		return `{"computers":[{"node_id":"studio","name":"Studio"}]}`, true
 	case path == "/api/v1/settings":
 		return screenshotSettings, true
 	case path == "/api/v1/remote-access":
