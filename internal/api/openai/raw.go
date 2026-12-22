@@ -127,6 +127,9 @@ type RawRoute struct {
 	// Done ends the request's share of the computer; call it once the
 	// answer is read.
 	Done func()
+	// Endpoint is the runtime's address, for its other routes; only a model
+	// on this computer has it.
+	Endpoint string
 	// NodeID and ModelID are where it runs.
 	NodeID, ModelID string
 }
@@ -163,8 +166,9 @@ func (h *Handler) rawReady(ctx context.Context, perms auth.APIKeyPermissions, mo
 		Send: func(ctx context.Context, body []byte) (*http.Response, error) {
 			return rawSend(ctx, endpoint, body, window)
 		},
-		Done:    done,
-		ModelID: modelID,
+		Done:     done,
+		Endpoint: strings.TrimRight(endpoint, "/"),
+		ModelID:  modelID,
 	}, nil
 }
 
@@ -211,12 +215,7 @@ func rawBody(body []byte) ([]byte, error) {
 
 func rawPost(ctx context.Context, endpoint string, body []byte) (*http.Response, error) {
 	body = systemFirst(body)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(endpoint, "/")+"/v1/chat/completions", bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	return rawClient.Do(req)
+	return rawPostTo(ctx, strings.TrimRight(endpoint, "/")+"/v1/chat/completions", body)
 }
 
 // systemFirst moves every system message's text into one at the start.

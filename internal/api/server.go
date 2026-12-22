@@ -612,6 +612,8 @@ func (s *Server) routes() {
 	if s.deps.OpenAI != nil {
 		s.router.HandleFunc("/v1/models", s.deps.OpenAI.HandleModels).Methods(http.MethodGet, http.MethodOptions)
 		s.router.HandleFunc("/v1/chat/completions", s.deps.OpenAI.HandleChatCompletions).Methods(http.MethodPost, http.MethodOptions)
+		// Text completions, for editors' autocomplete (#1119).
+		s.router.HandleFunc("/v1/completions", s.deps.OpenAI.HandleCompletions).Methods(http.MethodPost, http.MethodOptions)
 		// Anthropic's Messages format, for coding agents (#843).
 		s.router.HandleFunc("/v1/messages", s.deps.OpenAI.HandleMessages).Methods(http.MethodPost, http.MethodOptions)
 		s.router.HandleFunc("/v1/messages/count_tokens", s.deps.OpenAI.HandleCountTokens).Methods(http.MethodPost, http.MethodOptions)
@@ -627,7 +629,7 @@ func (s *Server) routes() {
 		s.router.HandleFunc("/v1/messages", s.handleOpenAIChat).Methods(http.MethodPost, http.MethodOptions)
 		s.router.HandleFunc("/v1/messages/count_tokens", s.handleOpenAIChat).Methods(http.MethodPost, http.MethodOptions)
 		s.router.HandleFunc("/v1/responses", s.handleOpenAIChat).Methods(http.MethodPost, http.MethodOptions)
-		for _, path := range []string{"/v1/embeddings", "/v1/audio/transcriptions", "/v1/audio/speech"} {
+		for _, path := range []string{"/v1/completions", "/v1/embeddings", "/v1/audio/transcriptions", "/v1/audio/speech"} {
 			s.router.HandleFunc(path, s.handleOpenAIChat).Methods(http.MethodPost, http.MethodOptions)
 		}
 	}

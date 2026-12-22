@@ -208,6 +208,8 @@ type App struct {
 	// for the context gauge (#230).
 	windows sync.Map
 	shapes  sync.Map
+	// fills is whether each model file can fill in the middle (path -> bool).
+	fills sync.Map
 	// startWindows keeps the window each chat model starts with here
 	// (autoKey -> tokens, #962), worked out once from the hardware.
 	startWindows sync.Map
@@ -726,6 +728,7 @@ func New(opts Options) (*App, error) {
 		// raw:<model> drives a model on this computer directly (#843).
 		Raw:       a.rawModel,
 		RawModels: a.rawModels,
+		FillsIn:   a.fillsIn,
 		// A request with its own tools runs on the model the turn would use (#1450).
 		ToolModel: a.toolModel,
 		// swarm:<profile> (#1135): Spread for an editor agent's requests

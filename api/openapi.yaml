@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.171"
+  version: "1.172"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -3864,6 +3864,57 @@ paths:
           description: invalid_request_error, such as no input or input that is too long
         "503":
           description: SPEECH_UNAVAILABLE, with how to set speech up
+  /v1/completions:
+    post:
+      summary: OpenAI-compatible text completions, for editors' autocomplete
+      description: >-
+        Goes on from the prompt with a model on this computer, with no chat template (#1119,
+        contract 1.172). With a suffix, the model writes what belongs between prompt and suffix, when
+        its entry in /v1/models has fill_in_the_middle. Always raw: model is raw:<model id>, and the key
+        needs raw access, as on /v1/chat/completions. OpenAI's other sampling fields apply too.
+      operationId: openaiCompletions
+      tags: [OpenAI-compatible]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, prompt]
+              properties:
+                model: {type: string, description: "raw:<model id>", example: "raw:qwen2.5-coder-1.5b-q4"}
+                prompt:
+                  description: The text to go on from; a list may hold only one.
+                  oneOf:
+                    - {type: string}
+                    - {type: array, items: {type: string}, minItems: 1, maxItems: 1}
+                suffix: {type: string, description: The text after the gap}
+                max_tokens: {type: integer, minimum: 1, default: 256}
+                temperature: {type: number}
+                top_p: {type: number}
+                stop:
+                  oneOf:
+                    - {type: string}
+                    - {type: array, items: {type: string}}
+                stream: {type: boolean}
+                stream_options:
+                  type: object
+                  properties:
+                    include_usage: {type: boolean}
+      responses:
+        "200":
+          description: "The completion, or with stream a stream of them ending with data: [DONE]"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenAICompletion"
+            text/event-stream: {}
+        "400":
+          description: INVALID_REQUEST, CONTEXT_TOO_LONG, or FIM_NOT_SUPPORTED for a suffix with a model that can't fill in the middle
+        "403":
+          description: RAW_NOT_ALLOWED
+        "404":
+          description: MODEL_NOT_FOUND
   /v1/chat/completions:
     post:
       summary: OpenAI-compatible chat completions
@@ -14832,6 +14883,31 @@ components:
         id: {type: string, example: "profile:default"}
         object: {type: string, enum: [model]}
         owned_by: {type: string, description: "yggdrasil, within contract 1.x (#237)"}
+        fill_in_the_middle: {type: boolean, description: "true for a raw:<model> that takes a suffix on /v1/completions, for an editor's autocomplete (#1119, contract 1.172); left out otherwise"}
+    OpenAICompletion:
+      type: object
+      description: "An OpenAI text completion."
+      required: [id, object, created, model, choices]
+      properties:
+        id: {type: string}
+        object: {type: string, enum: [text_completion]}
+        created: {type: integer}
+        model: {type: string, description: "raw:<model id>, as asked"}
+        choices:
+          type: array
+          items:
+            type: object
+            required: [text, index]
+            properties:
+              text: {type: string}
+              index: {type: integer}
+              finish_reason: {type: string, nullable: true, description: "stop, or length at max_tokens"}
+        usage:
+          type: object
+          properties:
+            prompt_tokens: {type: integer}
+            completion_tokens: {type: integer}
+            total_tokens: {type: integer}
     OpenAIModelList:
       type: object
       required: [object, data]

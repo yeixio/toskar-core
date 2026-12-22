@@ -180,7 +180,7 @@ Editors' agents and AI features take an OpenAI-compatible endpoint, so their mod
 
 | Editor | What it prints |
 | --- | --- |
-| `continue` | A `models:` entry for `~/.continue/config.yaml`: `provider: openai`, `apiBase`, `apiKey` (from `~/.continue/.env` when `TOSKAR_API_KEY` is set), chat, edit, and apply roles, `tool_use`, and `useLegacyCompletionsEndpoint: false`, since Continue edits through `/v1/completions` otherwise. Checked in VS Code: [Continue guide](integrations/continue.md) |
+| `continue` | A `models:` entry for `~/.continue/config.yaml`: `provider: openai`, `apiBase`, `apiKey` (from `~/.continue/.env` when `TOSKAR_API_KEY` is set), chat, edit, and apply roles, `tool_use`, and `useLegacyCompletionsEndpoint: false`, since Continue edits through `/v1/completions` otherwise, without the chat format the model is made for. Checked in VS Code: [Continue guide](integrations/continue.md) |
 | `cline`, `roo-code` | The "OpenAI Compatible" provider's base URL, API key, model ID, and context window |
 | `zed` | A `language_models.openai_compatible` provider for `settings.json`, whose model's `max_tokens` is the window it runs with on Toskar |
 | `jetbrains` | AI Assistant's third-party "OpenAI-compatible" provider: URL, key, and model |

@@ -93,7 +93,7 @@ func TestRemoteListener(t *testing.T) {
 	}
 	// Raw model access (#843) is never reachable from outside, even with a
 	// device's key: those routes aren't under /api/v1 (#965).
-	for _, route := range []string{"/v1/chat/completions", "/v1/messages", "/v1/responses"} {
+	for _, route := range []string{"/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/responses"} {
 		if code, _ := call(http.MethodPost, route, "phone-key"); code != http.StatusNotFound {
 			t.Fatalf("%s from outside: %d", route, code)
 		}
