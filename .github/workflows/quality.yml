@@ -56,6 +56,11 @@ on:
         type: choice
         options: [f16, q8_0]
         default: f16
+      keep_reasoning:
+        description: 'Whether a reasoning model keeps its thinking between tool calls on the self-hosted run (#1316): off, or TOSKAR_KEEP_REASONING''s field or inline.'
+        type: choice
+        options: ["off", field, inline]
+        default: "off"
       speculation:
         description: 'Instead of the quality sets, measure speculative decoding on the self-hosted runner (#835): a JSON list of {"model": a catalog id, "draft_url": a small GGUF of its family}. Blank for the quality sets.'
         default: ""
@@ -258,6 +263,7 @@ jobs:
       GPU: ${{ vars.QUALITY_GPU }}
       # The weekly run uses llama.cpp's default cache (#962).
       KV_CACHE: ${{ inputs.kv_cache || 'f16' }}
+      KEEP_REASONING: ${{ inputs.keep_reasoning || 'off' }}
     steps:
       - name: Remove what an interrupted run left
         run: |
@@ -331,9 +337,11 @@ jobs:
             -e TOSKAR_DOWNLOAD_MIRROR \
             -e TOSKAR_INTERNAL_HOST=127.0.0.1 \
             -e TOSKAR_KV_CACHE="$KV_CACHE" \
+            -e TOSKAR_KEEP_REASONING="$KEEP_REASONING" \
             ${{ vars.QUALITY_DOCKER_FLAGS }} \
             "$NAME"
           echo "Chat models' key/value cache: $KV_CACHE" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Reasoning kept between tool calls: $KEEP_REASONING" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$GPU" = vulkan ]; then
             echo "GPUs the daemon can use:"
             docker exec "$NAME" vulkaninfo --summary 2>/dev/null | grep -E "deviceName|deviceType" || echo "::warning::No Vulkan device in the container; the run will use the CPU."
