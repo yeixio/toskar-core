@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/yeixio/toskar-core/internal/api/openai"
+	"github.com/yeixio/toskar-core/internal/gguf"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -58,4 +59,21 @@ func (a *App) rawModels(ctx context.Context) []string {
 		}
 	}
 	return ids
+}
+
+// fillsIn reports whether a model installed here can fill in the middle,
+// for an editor's autocomplete (#1119), from its file's vocabulary.
+func (a *App) fillsIn(ctx context.Context, modelID string) bool {
+	path, err := a.Models.Path(ctx, modelID)
+	if err != nil || path == "" {
+		return false
+	}
+	if v, ok := a.fills.Load(path); ok {
+		return v.(bool)
+	}
+	// A folder, as MLX models are, isn't a GGUF file: no runtime of those
+	// fills in the middle.
+	can, _ := gguf.FillsInTheMiddle(path)
+	a.fills.Store(path, can)
+	return can
 }

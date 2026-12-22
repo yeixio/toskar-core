@@ -63,6 +63,9 @@ type Handler struct {
 	// RawModels are the chat models installed on this computer, which a key
 	// with raw access sees in /v1/models as raw:<id> (#843).
 	RawModels func(ctx context.Context) []string
+	// FillsIn reports whether one of them can fill in the middle, for an
+	// editor's autocomplete (#1119).
+	FillsIn func(ctx context.Context, modelID string) bool
 	// ToolModel is the model on this computer a request with the client's
 	// own tools goes to (#1450): model when it's one installed here, else
 	// profile's, or the default profile's, assistant model, else the one used
@@ -214,7 +217,11 @@ func (h *Handler) HandleModels(w http.ResponseWriter, r *http.Request) {
 	}
 	if perms.Raw && h.RawModels != nil {
 		for _, id := range h.RawModels(r.Context()) {
-			data = append(data, map[string]any{"id": RawPrefix + id, "object": "model", "owned_by": "yggdrasil"})
+			m := map[string]any{"id": RawPrefix + id, "object": "model", "owned_by": "yggdrasil"}
+			if h.FillsIn != nil && h.FillsIn(r.Context(), id) {
+				m["fill_in_the_middle"] = true
+			}
+			data = append(data, m)
 		}
 	}
 	writeJSON(w, map[string]any{"object": "list", "data": data})

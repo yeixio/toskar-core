@@ -969,8 +969,9 @@ Implemented routes:
 | --- | --- |
 | GET | `/v1/models` |
 | POST | `/v1/chat/completions` |
+| POST | `/v1/completions` |
 
-No other `/v1` routes are registered. Embeddings, image generation, and the legacy completions API are not implemented.
+The sections below cover the others: `/v1/messages`, `/v1/responses`, `/v1/embeddings`, and `/v1/audio`. Image generation has no `/v1` route.
 
 ### `GET /v1/models`
 
@@ -1057,7 +1058,7 @@ Each API key has `permissions` that a request can only narrow:
 - `tools` is `profile` (the default), `read_only`, or `none`.
 - `placement` (true by default) lets a request choose where it runs.
 - `profile` pins the key to one profile (#345; empty by default). Every request with the key answers with that profile and its topic controls: on `/v1/chat/completions` (`model` may be only `profile:<id>`, the bare id, `auto`, or left out), over MCP, and on `POST /api/v1/chat` and `POST /api/v1/tasks` (`profile_id` may be only that profile, and `model_id` only `auto` or empty). Naming another profile or a model returns `403 PROFILE_PINNED`, and `GET /v1/models` lists only that profile. A key can be pinned only to a profile that exists; if the profile is deleted later, the key's requests fail rather than fall back to another.
-- `routes` set to `chat` makes a key that only asks (#455): it reaches `POST /v1/chat/completions` and `GET /v1/models`, which save no conversation, and `GET /api/v1/health` and `/api/v1/version`. Anything else returns `403 KEY_CHAT_ONLY`. Empty, the default, reaches whatever the key's person may.
+- `routes` set to `chat` makes a key that only asks (#455): it reaches `POST /v1/chat/completions`, `POST /v1/completions`, and `GET /v1/models`, which save no conversation, and `GET /api/v1/health` and `/api/v1/version`. Anything else returns `403 KEY_CHAT_ONLY`. Empty, the default, reaches whatever the key's person may.
 
 A key for a CI job is made with `{"name": "…", "preset": "ci"}` on `POST /api/v1/api-keys`, or **For a CI job** in Settings › API keys: chat only, with memory, knowledge, and tools `never` and `none`, and no choice of placement. What a job sends, such as an issue's text or a build log, can then neither reach a person's memories and knowledge nor make a tool do anything. `toskarctl ask` ([Command line](cli.md#ask)) works with it. `permissions` on the same request sets any other permissions from the start.
 
@@ -1100,6 +1101,19 @@ Coding agents and editors run their own tools: they send `tools`, expect `tool_c
 - **Never skipped (#965):** Toskar runs none of the agent's tools: approving them is the agent's, with its own user. Nothing Toskar keeps is added to the request, such as memories, knowledge, or anyone's chats. Raw routes aren't reachable through access from anywhere, even with a device's key, and a website in a browser on this computer is refused without a key. The model still starts only where it fits in memory. A Spread request sent to a paired computer is listed in What left this computer, and is encrypted unless the Computers page marks that computer Not encrypted.
 - **Listed:** `GET /v1/models` lists `raw:<model id>` for each chat model installed here, for a key that may use them.
 - **Many tools (#843):** an agent can send more tool definitions than a local model's window holds, such as one with MCP servers. When a raw request's tools take more than a quarter of the model's window, the model gets only the tools most likely to be wanted, within that quarter. Those are the tools the conversation already called, then those sharing the most words with the latest request, then the agent's own order. It also gets `tools_search`, which finds the rest by what they do. Toskar answers `tools_search` itself, adds up to five matching tools, and asks the model again, up to three times. The agent only sees the answer, with calls to its own tools. Such an answer isn't streamed token by token: it comes whole, in the format the request asked for, streamed or not. `usage` counts every round. Only up to 8,192 tokens of tools count toward sizing the window, so a long tool list doesn't make a request too long for the model. The same holds for `/v1/messages` and `/v1/responses`.
+
+### Text completions, for autocomplete (#1119)
+
+`POST /v1/completions` is OpenAI's older text completion, which editors use for autocomplete (contract 1.172). It's always raw: `model` is `raw:<model id>`, with the same permission and window sizing as above. The model goes on from `prompt` as it is, with no chat template.
+
+- **Fill in the middle:** with a `suffix`, the model writes what belongs between `prompt` and `suffix`. Toskar puts the model's own tokens around the two parts, through llama-server's `/infill`, which keeps the text nearest the gap when they're long. A model has to be made for it, such as Qwen 2.5 Coder: its entry in `GET /v1/models` has `"fill_in_the_middle": true`. Any other answers `400 FIM_NOT_SUPPORTED`. An editor that puts the tokens in `prompt` itself, as Continue does, sends no `suffix`, and that works too.
+- **Takes:** `prompt` (a string, or a list with one), `suffix`, `max_tokens` (256 when left out), `temperature`, `top_p`, `stop`, `seed`, `stream`, and `stream_options.include_usage`. One completion at a time: `n` and `best_of` above 1 are refused.
+- **Answers:** OpenAI's `text_completion`, with `finish_reason` `stop` or `length`, and `usage`.
+
+```bash
+curl http://127.0.0.1:7331/v1/completions -H "Content-Type: application/json" \
+  -d '{"model": "raw:qwen2.5-coder-1.5b-q4", "prompt": "func add(a, b int) int {\n\treturn ", "suffix": "\n}\n", "max_tokens": 32, "temperature": 0}'
+```
 
 ### Anthropic's Messages format (#843)
 

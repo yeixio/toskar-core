@@ -110,3 +110,50 @@ func (d *decoder) skipElements(elem uint32, n uint64) {
 		d.skip(elem, 1)
 	}
 }
+
+// fimPrefixes are how the models that fill in the middle spell the token
+// before a gap, as llama.cpp looks for them when the file doesn't name it.
+var fimPrefixes = map[string]bool{
+	"<|fim_prefix|>": true, "<fim-prefix>": true, "<fim_prefix>": true, "<｜fim▁begin｜>": true,
+	"<PRE>": true, "▁<PRE>": true, "<|code_prefix|>": true, "<|prefix|>": true, "<|plamo:fim_prefix|>": true,
+}
+
+// FillsInTheMiddle reports whether a model can write what belongs between
+// two parts of a file, as an editor's autocomplete asks (#1119): its
+// vocabulary has the token for it.
+func FillsInTheMiddle(path string) (bool, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+	d := decoder{r: bufio.NewReaderSize(f, 1<<16)}
+	if magic := d.bytes(4); string(magic) != "GGUF" {
+		if d.err != nil {
+			return false, d.err
+		}
+		return false, errors.New("not a GGUF file")
+	}
+	if version := d.u32(); version < 2 {
+		return false, fmt.Errorf("GGUF version %d is not supported", version)
+	}
+	d.u64() // tensor count
+	count := d.u64()
+	for n := uint64(0); n < count && d.err == nil; n++ {
+		key := d.str()
+		typ := d.u32()
+		switch {
+		case key == "tokenizer.ggml.fim_pre_token_id", key == "tokenizer.ggml.prefix_token_id":
+			return d.err == nil, d.err
+		case key == "tokenizer.ggml.tokens" && typ == typeArray:
+			for _, tok := range d.strings() {
+				if fimPrefixes[tok] {
+					return true, nil
+				}
+			}
+		default:
+			d.skip(typ, 0)
+		}
+	}
+	return false, d.err
+}

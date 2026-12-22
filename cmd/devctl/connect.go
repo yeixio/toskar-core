@@ -468,8 +468,9 @@ aider --model openai/raw:%s
 }
 
 // continuePrint is Continue's config.yaml model entry. Continue edits files
-// and applies code blocks through /v1/completions unless the model says it
-// has none, and Toskar has none, so the entry says so (#1061).
+// and applies code blocks through /v1/completions unless the entry says not
+// to; there the model gets no chat template, which a chat model needs, so
+// the entry says not to (#1061).
 func continuePrint(t connectTarget) string {
 	key, keyNote := t.key, ""
 	if t.keyFromEnv {
@@ -485,7 +486,7 @@ models:
     model: raw:%[1]s
     apiBase: %[2]s/v1
     apiKey: %[3]s
-    # Toskar has no /v1/completions, so edits and Apply go through chat.
+    # Edits and Apply go through chat, the format a chat model is made for.
     env:
       useLegacyCompletionsEndpoint: false
     roles:

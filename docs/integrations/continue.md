@@ -32,7 +32,7 @@
        model: raw:qwen2.5-7b-q4
        apiBase: http://127.0.0.1:7331/v1
        apiKey: toskar-local
-       # Toskar has no /v1/completions, so edits and Apply go through chat.
+       # Edits and Apply go through chat, the format a chat model is made for.
        env:
          useLegacyCompletionsEndpoint: false
        roles:
@@ -43,7 +43,7 @@
          - tool_use
    ```
 
-   On this computer no key is needed, so `toskar-local` is a stand-in. The `env` lines matter: without them, Continue's edits fail (see [If it doesn't work](#if-it-doesnt-work)).
+   On this computer no key is needed, so `toskar-local` is a stand-in. The `env` lines matter: without them, Continue sends its edits as plain text to go on from, not as a chat, and a chat model does worse at that.
 
 3. Continue reloads the file when it changes. Its model menu, under the chat box, now shows the model "on Toskar".
 
@@ -89,13 +89,40 @@ Without the key, Toskar answers `401` "authorization required". With a key that 
 - **Chat, edit, and apply** can be one model, as in the entry above. Agent mode needs one that calls tools: `toskarctl connect` picks one that does.
 - **Use `raw:<model>`.** It hands the model to Continue as it is, with Continue's own tools and instructions. With `auto` or a profile, Continue's tools reach the profile's model too, for a key that may drive models directly, but `raw:<model>` says exactly which model answers ([API](../api.md)).
 - **Check what it changes.** With Qwen 2.5 7B, it found the bug in all three tries. Once it guessed a wrong path (`src/tally.go`) until told where the file was, and its Apply once merged a snippet badly, dropping a `return`. Only the 7B was tried here; on a computer with the memory for one, a larger model is worth trying. Always read the change before you accept it.
-- **Autocomplete isn't supported yet.** Continue's tab completion needs `/v1/completions` with fill-in-the-middle, which Toskar doesn't have (#1119). Leave the `autocomplete` role off Toskar's models.
+- **Autocomplete** wants a second, small model made for it: see [Autocomplete](#autocomplete).
+
+## Autocomplete
+
+Continue's tab completion writes the code between what's before and after your cursor. That takes a model made to fill in the middle, and a small one, since it runs as you type. Toskar 1.19 or later is needed.
+
+**Not checked in a running editor yet.** This entry follows Continue's settings and how it sends completions; the rest of this guide was tested as described at the top.
+
+1. In Toskar, install Qwen 2.5 Coder 1.5B from the model store.
+2. Add a second entry under `models:` in `~/.continue/config.yaml`:
+
+   ```yaml
+     - name: Autocomplete on Toskar
+       provider: openai
+       model: raw:qwen2.5-coder-1.5b-q4
+       apiBase: http://127.0.0.1:7331/v1
+       apiKey: toskar-local
+       roles:
+         - autocomplete
+   ```
+
+   For Toskar on another computer, use its address and `apiKey: ${{ secrets.TOSKAR_API_KEY }}`, as in the chat entry.
+
+3. Type in a code file, and press Tab to take a suggestion.
+
+Leave the `autocomplete` role off your chat model. Toskar keeps both models loaded only when they fit in memory together; when they don't, it switches between them, which is slow, so turn autocomplete off on that computer.
+
+To see which installed models can do this, look for `"fill_in_the_middle": true` in `GET /v1/models`.
 
 ## If it doesn't work
 
 | What you see | What to do |
 | --- | --- |
-| Edits fail with "Failed to edit file … read it again", or Apply does nothing, and Continue's log shows `404` from `/v1/completions` | Add the `env:` lines with `useLegacyCompletionsEndpoint: false` to the model. `toskarctl connect continue` prints them |
+| Edits fail with "Failed to edit file … read it again", or Apply does nothing, and Continue's log shows `/v1/completions` | Add the `env:` lines with `useLegacyCompletionsEndpoint: false` to the model. `toskarctl connect continue` prints them |
 | `401` "authorization required" | The model is on another computer: put the key in `~/.continue/.env`, and check that `apiKey` names it |
 | `403` `RAW_NOT_ALLOWED` | Give the key **Drive models directly, for coding agents** in API Access |
 | The model asks to create a file that already exists, at a made-up path | Name the file, such as "tally.go at the top of the folder", or use a larger model |

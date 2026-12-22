@@ -103,7 +103,8 @@ func TestRawModel(t *testing.T) {
 // /v1/models lists raw:<model> only for a key with raw access (#843).
 func TestRawModelsListed(t *testing.T) {
 	h := testHandler(t)
-	h.RawModels = func(context.Context) []string { return []string{"qwen2.5-7b-q4"} }
+	h.RawModels = func(context.Context) []string { return []string{"qwen2.5-7b-q4", "coder"} }
+	h.FillsIn = func(_ context.Context, id string) bool { return id == "coder" }
 	for _, raw := range []bool{true, false} {
 		perms := auth.APIKeyPermissions{Raw: raw}
 		h.Permissions = func(r *http.Request) (auth.APIKeyPermissions, context.Context, error) { return perms, r.Context(), nil }
@@ -111,6 +112,9 @@ func TestRawModelsListed(t *testing.T) {
 		h.HandleModels(rec, httptest.NewRequest(http.MethodGet, "/v1/models", nil))
 		if listed := strings.Contains(rec.Body.String(), `"raw:qwen2.5-7b-q4"`); listed != raw {
 			t.Errorf("raw %v: listed %v: %s", raw, listed, rec.Body)
+		}
+		if n := strings.Count(rec.Body.String(), `"fill_in_the_middle":true,"id":"raw:coder"`); (n == 1) != raw || strings.Count(rec.Body.String(), "fill_in_the_middle") != n {
+			t.Errorf("raw %v: which can fill in: %s", raw, rec.Body)
 		}
 	}
 }
