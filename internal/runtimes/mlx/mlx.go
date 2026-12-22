@@ -136,7 +136,7 @@ func (r *Runtime) Install(ctx context.Context, _ pluginapi.InstallOptions) error
 		return nil
 	}
 	if r.Python == nil {
-		return errors.New("Python environments aren't available")
+		return errors.New("no Python environments are available")
 	}
 	_, err := r.Python.Ensure(ctx, Spec(), nil)
 	return err
