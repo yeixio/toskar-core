@@ -7,19 +7,27 @@ name: MoE bench
 # rig's, and they aren't ours until they're measured here.
 #
 # probe looks at the rig without downloading anything: memory, the card's
-# free memory, and whether ROCm can reach it from a container. Run it first:
-# bench downloads about 186 GB (Avalon's model and draft, 91 GiB; Unsloth's
+# free memory, and whether ROCm can reach it from a container. Run it first.
+#
+# prepare downloads about 186 GB (Avalon's model and draft, 91 GiB; Unsloth's
 # UD-IQ4_XS, 87 GiB, for stock llama.cpp, which can't read Avalon's types;
-# and ROCm's build image, 7.4 GB), kept in a volume for later runs.
+# and ROCm's build image, 7.4 GB), kept in a volume for later runs, and
+# builds both. It leaves the card alone, so Toskar can keep running.
+#
+# bench does whatever of that is missing, then measures. The card and most of
+# the memory have to be free: stop Toskar on the rig first.
 
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: probe (nothing downloaded) or bench (about 186 GB the first time).
+        description: probe (nothing downloaded), prepare (about 186 GB the first time), or bench (needs Toskar stopped on the rig).
         type: choice
-        options: [probe, bench]
+        options: [probe, prepare, bench]
         default: probe
+      memory:
+        description: Memory a server may use, its cached model file included.
+        default: 48g
       avalon_ref:
         description: Avalon's branch, tag, or commit.
         default: main
@@ -67,11 +75,11 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   bench:
-    if: inputs.step == 'bench'
+    if: inputs.step != 'probe'
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 600
     env:
-      MEMORY: ${{ vars.QUALITY_MEMORY || '32g' }}
+      MEMORY: ${{ inputs.memory }}
       AVALON_REF: ${{ inputs.avalon_ref }}
       LLAMA_REF: ${{ inputs.llama_ref }}
       ROCM_IMAGE: rocm/dev-ubuntu-24.04:7.2.4-complete
@@ -112,7 +120,20 @@ jobs:
           build avalon https://github.com/freriadoc/Avalon "$AVALON_REF"
           build llamacpp https://github.com/ggml-org/llama.cpp "$LLAMA_REF"
 
+      - name: The card is free
+        if: inputs.step == 'bench'
+        run: |
+          for d in /sys/class/drm/card*/device; do
+            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
+            used=$(($(cat "$d/mem_info_vram_used") / 1048576))
+            if [ "$used" -gt 2048 ]; then
+              echo "::error::$used MiB of the card's memory is in use. Stop Toskar on the rig, then run this again."
+              exit 1
+            fi
+          done
+
       - name: Measure
+        if: inputs.step == 'bench'
         run: |
           mkdir -p .moe
           # One server at a time, on the same card and memory: three answers
@@ -148,7 +169,7 @@ jobs:
             -md "$mtp" --spec-type draft-mtp --spec-draft-n-max 2 -ubd 256 -ctkd q8_0 -ctvd q8_0
 
       - name: Summary
-        if: always()
+        if: always() && inputs.step == 'bench'
         run: |
           [ -s .moe/results.jsonl ] || exit 0
           python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -164,7 +185,7 @@ jobs:
           EOF
 
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && inputs.step == 'bench'
         with:
           name: moe-bench
           path: .moe/
