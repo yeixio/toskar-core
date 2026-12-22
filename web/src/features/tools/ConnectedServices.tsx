@@ -210,6 +210,12 @@ function ServiceRow({ service }: { service: Connector }) {
           {t('doorbellAutomation')}
         </Link>
       )}
+      {/* Its cameras' switches for telling about animals (#1508). */}
+      {service.connected && service.id === 'reolink' && (
+        <Link to="/automations" className="ms-4 mt-2 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline">
+          {t('animalAlerts')}
+        </Link>
+      )}
       {service.connected && service.tools.length > 0 && (
         <p className="mt-2 text-xs text-ink-faint">
           {t('tools', {

@@ -34,7 +34,9 @@ type deviceTriggers struct {
 	mu  sync.Mutex
 	// last is when each automation's device trigger last ran it.
 	last map[string]time.Time
-	now  func() time.Time
+	// looking are the animal alerts whose camera is being looked at (#1508).
+	looking map[string]bool
+	now     func() time.Time
 }
 
 // watchedDevices are the devices enabled automations' device triggers name,
@@ -151,6 +153,11 @@ func (d *deviceTriggers) changed(ctx context.Context, connector string, c connec
 	}
 	for _, a := range list {
 		if !deviceMatches(*a.Trigger, connector, c) || !d.due(a.ID, a.Trigger.DeviceCooldown()) {
+			continue
+		}
+		// An animal alert looks first, and runs only for an animal (#1508).
+		if a.Alert != nil {
+			go d.watchForAnimals(ctx, a)
 			continue
 		}
 		_, err := d.app.AutomationRunner.RunWith(ctx, a.ID, automations.Found{Changed: true, Summary: deviceNote(c)})

@@ -69,6 +69,9 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 	if strings.TrimSpace(automation.ModelID) == "" {
 		return automations.Execution{}, fmt.Errorf("model is required")
 	}
+	if automation.Alert != nil {
+		return e.app.reportAnimal(ctx, automation)
+	}
 	profile, err := e.app.Profiles.Get(ctx, automation.ProfileID)
 	if err != nil {
 		return automations.Execution{}, err

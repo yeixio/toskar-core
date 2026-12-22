@@ -30,5 +30,6 @@
   "helperInstall": "reolink-cli をインストール",
   "helperFix": "修正する",
   "helperUpdate": "{{version}} に更新",
-  "helperLicense": "Reolink から reolink-cli {{version}} をダウンロードして検証します。インストールすると<a>Reolink のライセンス</a>に同意したことになります。"
+  "helperLicense": "Reolink から reolink-cli {{version}} をダウンロードして検証します。インストールすると<a>Reolink のライセンス</a>に同意したことになります。",
+  "animalAlerts": "動物が映ったら通知を受け取る"
 }

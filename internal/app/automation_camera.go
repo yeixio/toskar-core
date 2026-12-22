@@ -19,12 +19,8 @@ func (a *App) lookAtCameras(ctx context.Context, automation automations.Automati
 	if a.Connectors == nil || a.Artifacts == nil {
 		return nil, fmt.Errorf("cameras aren't available on this computer")
 	}
-	// Only an Admin's automation looks: one made by someone who is no longer
-	// an Admin stops (#667).
-	if a.People != nil && automation.PersonID != "" {
-		if p, err := a.People.Get(ctx, automation.PersonID); err != nil || !p.Role.AtLeast(auth.RoleAdmin) {
-			return nil, fmt.Errorf("looking at cameras needs an Admin's automation")
-		}
+	if err := a.mayLook(ctx, automation); err != nil {
+		return nil, err
 	}
 	var out []artifacts.Artifact
 	for _, cam := range automation.Cameras {
@@ -35,21 +31,37 @@ func (a *App) lookAtCameras(ctx context.Context, automation automations.Automati
 		if a.Egress != nil {
 			a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(cam.Connector), "camera picture: "+cam.Device)
 		}
-		ext := ".jpg"
-		if mime == "image/png" {
-			ext = ".png"
-		}
-		name := cameraName(cam.Device) + " " + time.Now().Format("2006-01-02 15.04.05") + ext
-		art, err := a.Artifacts.Save(ctx, artifacts.Input{
-			Name: name, Producer: "automation", SourceTask: "automation:" + automation.ID, Data: data,
-			Details: map[string]any{"camera": cam.Device, "connector": cam.Connector},
-		})
+		art, err := a.saveCameraPicture(ctx, automation, cam, data, mime)
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, art)
 	}
 	return out, nil
+}
+
+// mayLook refuses an automation whose person isn't an Admin: one made by
+// someone who is no longer an Admin stops looking at cameras (#667).
+func (a *App) mayLook(ctx context.Context, automation automations.Automation) error {
+	if a.People != nil && automation.PersonID != "" {
+		if p, err := a.People.Get(ctx, automation.PersonID); err != nil || !p.Role.AtLeast(auth.RoleAdmin) {
+			return fmt.Errorf("looking at cameras needs an Admin's automation")
+		}
+	}
+	return nil
+}
+
+// saveCameraPicture keeps a camera's picture with its automation's files.
+func (a *App) saveCameraPicture(ctx context.Context, automation automations.Automation, cam automations.Camera, data []byte, mime string) (artifacts.Artifact, error) {
+	ext := ".jpg"
+	if mime == "image/png" {
+		ext = ".png"
+	}
+	return a.Artifacts.Save(ctx, artifacts.Input{
+		Name:     cameraName(cam.Device) + " " + time.Now().Format("2006-01-02 15.04.05") + ext,
+		Producer: "automation", SourceTask: "automation:" + automation.ID, Data: data,
+		Details: map[string]any{"camera": cam.Device, "connector": cam.Connector},
+	})
 }
 
 // cameraName is a camera's name for its picture's file: Home Assistant's

@@ -2183,6 +2183,30 @@
         },
         {
           "type": "heading",
+          "text": "Get told when a camera sees an animal"
+        },
+        {
+          "type": "paragraph",
+          "text": "With a camera connected that notices motion, such as a Reolink camera, Toskar can tell you when a bear is in the trash. It sends a notification with what it saw, and the picture is in the alert's history."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Connect the camera in Settings, under Connected services.",
+            "Open Automations. Animal alerts lists each camera that notices motion. Turn on the camera's switch.",
+            "Choose the animals. It starts with bear, moose, and deer. Any animal tells you about all of them."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When the camera notices motion, a model on this computer that can see looks at up to three pictures, a few seconds apart. The pictures stay on this computer. If no installed model can see pictures, turning on the first switch downloads one, and Animal alerts says which and how big it is. Only an animal you chose makes a notification, and you hear once per visit: again only after the animal has been gone for 30 minutes. Your notification quiet hours apply, so turn those off if you want to hear about a bear at night."
+        },
+        {
+          "type": "paragraph",
+          "text": "Describing it works too, such as \"Tell me when the driveway camera sees a bear.\" Only an Admin can turn alerts on. A model can miss an animal that's far away or in the dark, or take one for another, so don't rely on it for safety."
+        },
+        {
+          "type": "heading",
           "text": "Hear the latest result in chat"
         },
         {

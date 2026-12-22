@@ -30,5 +30,6 @@
   "helperInstall": "Install reolink-cli",
   "helperFix": "Fix it",
   "helperUpdate": "Update to {{version}}",
-  "helperLicense": "Downloads reolink-cli {{version}} from Reolink and checks it. Installing it means you agree to <a>Reolink's license</a>."
+  "helperLicense": "Downloads reolink-cli {{version}} from Reolink and checks it. Installing it means you agree to <a>Reolink's license</a>.",
+  "animalAlerts": "Get told when it sees an animal"
 }

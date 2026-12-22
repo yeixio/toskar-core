@@ -91,6 +91,9 @@ func sameBool(a, b *bool) bool {
 // the run's values, sources, and the model's judgment. prev is nil for the
 // first success.
 func DecideRun(n Notification, cur Execution, prev *Previous) Decision {
+	if cur.NothingSeen {
+		return Decision{Reason: "no animal it's for was seen", Detail: "noAnimal"}
+	}
 	if n.Mode != NotifyOnChange {
 		var text *string
 		notified := false

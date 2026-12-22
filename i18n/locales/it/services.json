@@ -30,5 +30,6 @@
   "helperInstall": "Installa reolink-cli",
   "helperFix": "Risolvi",
   "helperUpdate": "Aggiorna a {{version}}",
-  "helperLicense": "Scarica reolink-cli {{version}} da Reolink e lo verifica. Installandolo accetti <a>la licenza di Reolink</a>."
+  "helperLicense": "Scarica reolink-cli {{version}} da Reolink e lo verifica. Installandolo accetti <a>la licenza di Reolink</a>.",
+  "animalAlerts": "Ricevi un avviso quando vede un animale"
 }

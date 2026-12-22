@@ -306,6 +306,10 @@ type App struct {
 	voiceWorker *speech.Worker
 	// frames keeps recent videos' sampled frames (#191).
 	frames frameCache
+	// animals are the visits animal alerts have told about, and
+	// animalEyes stands in for the model in tests (#1508).
+	animals    animalVisits
+	animalEyes func(ctx context.Context, shot cameraShot) (seenAnimal, error)
 	// toolNet places heavy tools on the computer that suits them, and
 	// portable are the tools it can place (Gungnir §14–16).
 	toolNet *remotetools.Network
@@ -1122,21 +1126,10 @@ func New(opts Options) (*App, error) {
 		},
 	}
 	a.API.BindAutomations(api.Dependencies{
-		ListAutomations: a.Automations.List,
-		CreateAutomation: func(ctx context.Context, in automations.CreateInput) (automations.Automation, error) {
-			in, err := a.createDefaults(ctx, in)
-			if err != nil {
-				return automations.Automation{}, err
-			}
-			created, err := a.Automations.Create(ctx, in, time.Now())
-			if err != nil {
-				return automations.Automation{}, err
-			}
-			if err := a.enableBackgroundWhenScheduled(ctx); err != nil && a.Logger != nil {
-				a.Logger.Warn("could not keep the daemon running for schedules", "error", err)
-			}
-			return created, nil
-		},
+		ListAutomations:       a.Automations.List,
+		CreateAutomation:      a.createAutomation,
+		AnimalAlerts:          a.animalAlerts,
+		SetAnimalAlert:        a.setAnimalAlert,
 		GetAutomation:         a.Automations.History,
 		ListAutomationRuns:    a.Automations.RunsPage,
 		ClearAutomationRuns:   a.clearAutomationRuns,

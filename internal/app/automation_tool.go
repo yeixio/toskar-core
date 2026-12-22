@@ -64,6 +64,14 @@ func (t *scheduleTool) Execute(ctx context.Context, args map[string]any) (map[st
 	if err != nil {
 		return nil, err
 	}
+	// The card in chat drafts tasks on a schedule. An alert starts from a
+	// camera, and has its own switch.
+	if parsed.Alert != nil {
+		return map[string]any{
+			"status": "Not set up. Alerts about animals a camera sees are turned on per camera on the Automations page, under Animal alerts. Tell the user to turn them on there.",
+			"link":   "/automations",
+		}, nil
+	}
 	schedule, err := json.Marshal(parsed.Schedule)
 	if err != nil {
 		return nil, err

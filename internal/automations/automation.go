@@ -141,6 +141,8 @@ type Automation struct {
 	// Say, when set, speaks each run's answer through a camera's speaker
 	// (#667).
 	Say *Say `json:"say,omitempty"`
+	// Alert, when set, tells about animals its camera sees (#1508).
+	Alert *Alert `json:"alert,omitempty"`
 	// WatchState is what the trigger's last check found, and
 	// LastCheckedAt when it was.
 	WatchState    []byte     `json:"-"`
@@ -217,6 +219,8 @@ type CreateInput struct {
 	Actions []Action `json:"actions,omitempty"`
 	// Say: see Automation.
 	Say *Say `json:"say,omitempty"`
+	// Alert: see Automation.
+	Alert *Alert `json:"alert,omitempty"`
 }
 
 // Patch updates the fields that are non-nil.
@@ -241,6 +245,8 @@ type Patch struct {
 	Actions *[]Action `json:"actions,omitempty"`
 	// Say: see Automation; one with no connector stops speaking.
 	Say *Say `json:"say,omitempty"`
+	// Alert: see Automation; one with no animals is for the default ones.
+	Alert *Alert `json:"alert,omitempty"`
 }
 
 // Response languages an automation can have besides a language tag.

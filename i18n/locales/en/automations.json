@@ -203,7 +203,8 @@
     "alreadyAvailable": "It was already available.",
     "inStock": "It is in stock.",
     "notSignificant": "The result was not marked significant.",
-    "significant": "The result is significant."
+    "significant": "The result is significant.",
+    "noAnimal": "No animal it watches for."
   },
   "time": {
     "notScheduled": "Not scheduled",
@@ -509,5 +510,38 @@
     "visitor": "Visitor",
     "said": "Said at the door: “{{words}}”",
     "nobodyThere": "Nobody was in the picture, so nothing was said at the door."
+  },
+  "animals": {
+    "seen": "{{animal}} on camera.",
+    "none": "No animal in the picture right now.",
+    "name": "Animals: {{camera}}",
+    "task": "Tell me when the {{camera}} camera sees one of the animals chosen in Animal alerts.",
+    "title": "Animal alerts",
+    "body": "Get a notification with a picture when a camera sees an animal. The pictures are looked at on this computer.",
+    "switch": "Tell me about animals",
+    "which": "Animals",
+    "any": "Any animal",
+    "needs": "Turning this on downloads {{name}} ({{size}}), a model that can see pictures.",
+    "downloading": "Downloading {{name}}, the model that looks at the pictures. Alerts start when it's ready.",
+    "noModel": "This computer doesn't have enough memory for a model that can see pictures.",
+    "visit": "You hear once per visit: again only after the animal has been gone for 30 minutes.",
+    "history": "See what it saw",
+    "alertFor": "Tells you about",
+    "change": "Choose the animals in Animal alerts at the top of this page.",
+    "picture": "What the camera saw",
+    "kinds": {
+      "bear": "Bear",
+      "moose": "Moose",
+      "mountain_lion": "Mountain lion",
+      "wolf": "Wolf",
+      "boar": "Wild boar",
+      "deer": "Deer",
+      "coyote": "Coyote",
+      "fox": "Fox",
+      "raccoon": "Raccoon",
+      "dog": "Dog",
+      "cat": "Cat",
+      "other": "Animal"
+    }
   }
 }

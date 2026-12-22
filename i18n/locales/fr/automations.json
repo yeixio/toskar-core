@@ -203,7 +203,8 @@
     "alreadyAvailable": "C'était déjà disponible.",
     "inStock": "C'est en stock.",
     "notSignificant": "Le résultat n'a pas été jugé important.",
-    "significant": "Le résultat est important."
+    "significant": "Le résultat est important.",
+    "noAnimal": "Aucun animal surveillé."
   },
   "time": {
     "notScheduled": "Non planifiée",
@@ -511,5 +512,38 @@
     "visitor": "Visiteur",
     "said": "Dit à la porte : « {{words}} »",
     "nobodyThere": "Personne n’était sur l’image, donc rien n’a été dit à la porte."
+  },
+  "animals": {
+    "seen": "{{animal}} devant la caméra.",
+    "none": "Aucun animal sur l’image pour le moment.",
+    "name": "Animaux : {{camera}}",
+    "task": "Préviens-moi quand la caméra {{camera}} voit un des animaux choisis dans Alertes animaux.",
+    "title": "Alertes animaux",
+    "body": "Recevez une notification avec une photo quand une caméra voit un animal. Les images sont analysées sur cet ordinateur.",
+    "switch": "Me prévenir pour les animaux",
+    "which": "Animaux",
+    "any": "Tout animal",
+    "needs": "L’activation télécharge {{name}} ({{size}}), un modèle capable de voir les images.",
+    "downloading": "Téléchargement de {{name}}, le modèle qui regarde les images. Les alertes commencent dès qu’il est prêt.",
+    "noModel": "Cet ordinateur n’a pas assez de mémoire pour un modèle capable de voir les images.",
+    "visit": "Une seule alerte par visite : la suivante arrive seulement si l’animal est parti depuis 30 minutes.",
+    "history": "Voir ce qu’elle a vu",
+    "alertFor": "Vous prévient pour",
+    "change": "Choisissez les animaux dans Alertes animaux, en haut de cette page.",
+    "picture": "Ce que la caméra a vu",
+    "kinds": {
+      "bear": "Ours",
+      "moose": "Élan",
+      "mountain_lion": "Puma",
+      "wolf": "Loup",
+      "boar": "Sanglier",
+      "deer": "Cerf",
+      "coyote": "Coyote",
+      "fox": "Renard",
+      "raccoon": "Raton laveur",
+      "dog": "Chien",
+      "cat": "Chat",
+      "other": "Animal"
+    }
   }
 }

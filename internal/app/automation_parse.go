@@ -36,16 +36,22 @@ func (a *App) parseAutomation(ctx context.Context, text, timeZone, language stri
 	if read, ok := doorRequest(text, devices, eventSchedule(timeZone), language); ok {
 		return read, nil
 	}
+	// So does one to be told about an animal a camera sees (#1508).
+	if read, ok := animalRequest(text, devices, language); ok {
+		read.Schedule.TimeZone = timeZone
+		return read, nil
+	}
 	if read, ok := a.parseWithModel(ctx, text, now, timeZone, language, devices); ok {
 		return read, nil
 	}
 	return parsed, err
 }
 
-// eventSchedule is the schedule of an automation a device starts: the
-// form's own, which nothing checks.
+// eventSchedule is the schedule of an automation a device starts: none of
+// its own. An hourly one, as it was at first, also ran it every hour with
+// nobody at the door.
 func eventSchedule(timeZone string) automations.Schedule {
-	return automations.Schedule{Kind: automations.KindInterval, TimeZone: timeZone, EverySeconds: 3600}
+	return automations.Schedule{Kind: automations.KindManual, TimeZone: timeZone}
 }
 
 // modelRequestSchema is the JSON a model fills in for a request.
@@ -141,7 +147,8 @@ Reply with only this JSON:
 	}
 	obj, _ := result.Value.(map[string]any)
 	// One a device starts needs no schedule of its own (#1341).
-	if _, ok := obj["schedule"].(map[string]any); !ok {
+	_, scheduled := obj["schedule"].(map[string]any)
+	if !scheduled {
 		if id, _ := obj["starts"].(string); id != "" {
 			obj["schedule"] = map[string]any{"kind": "interval", "every_minutes": float64(60)}
 		}
@@ -151,6 +158,9 @@ Reply with only this JSON:
 		return automations.ParsedRequest{}, false
 	}
 	read = withDevices(read, obj, devices)
+	if !scheduled && read.Trigger != nil {
+		read.Schedule = eventSchedule(timeZone)
+	}
 	read.Notes = append(read.Notes, locale.T(language, "automations:parse.byModel", nil))
 	return read, true
 }

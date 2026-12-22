@@ -2014,6 +2014,8 @@ export interface Automation {
   actions?: AutomationAction[]
   /** Speaks each run's answer through a camera's speaker (#667, contract 1.110). */
   say?: AutomationSay
+  /** The animals it tells about when its camera sees them (#1508). */
+  alert?: AutomationAlert
   /** When the trigger last checked and found nothing new. */
   last_checked_at?: string
   /** A webhook trigger has a link; making a new one shows it once. */
@@ -2055,6 +2057,8 @@ export interface AutomationRun {
   conversation_id?: string
   /** Where its result was saved, for an automation with a save folder. */
   saved_file?: string
+  /** The file with the picture its result is about, such as the bear a camera saw (#1508). */
+  picture_id?: string
 }
 
 /** An automation read from a request on the computer, to review and save (#204). */
@@ -2071,6 +2075,8 @@ export interface ParsedAutomation {
   cameras?: AutomationCamera[]
   /** Speaking at the door, for a request to greet or answer the visitor. */
   say?: AutomationSay
+  /** Animals to tell about, for a request about what a camera sees (#1508). */
+  alert?: AutomationAlert
 }
 
 /** One page of an automation's runs, newest first (#204). */
@@ -2122,6 +2128,33 @@ export interface AutomationInput {
   actions?: AutomationAction[]
   /** Where to speak each run's answer; one with no connector stops speaking. Admin only. */
   say?: AutomationSay | { connector: '' }
+  /** The animals to tell about when its camera sees them (#1508). Admin only. */
+  alert?: AutomationAlert
+}
+
+/** Animals an alert is for, such as bear, or any alone for all of them (#1508, contract 1.165). */
+export interface AutomationAlert {
+  animals: string[]
+}
+
+/** A camera that can tell about animals, and its alert (#1508). */
+export interface AnimalCamera {
+  connector: DeviceConnector
+  device: string
+  name: string
+  enabled: boolean
+  animals: string[]
+  automation_id?: string
+}
+
+/** The cameras that can tell about animals, and the model that looks at their pictures (#1508). */
+export interface AnimalAlerts {
+  cameras: AnimalCamera[]
+  /** The animals an alert can be for, besides any. */
+  animals: string[]
+  default: string[]
+  /** Turning an alert on downloads a missing model; none fits this computer when it's none. */
+  model?: { id?: string; name?: string; size_bytes?: number; state: 'ready' | 'missing' | 'downloading' | 'none' }
 }
 
 /** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell. */

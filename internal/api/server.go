@@ -269,6 +269,10 @@ type Dependencies struct {
 	PreviewAutomation func(ctx context.Context, in automations.CreateInput) (automations.Preview, error)
 	// ParseAutomation reads a request such as "every morning at 8, tell me
 	// if the price is below $500" into an automation (#204).
+	// AnimalAlerts are the cameras that can tell about animals, and
+	// SetAnimalAlert turns one's on or off (#1508).
+	AnimalAlerts         func(ctx context.Context) (contracts.AnimalAlerts, error)
+	SetAnimalAlert       func(ctx context.Context, set contracts.AnimalAlertSet) (contracts.AnimalAlerts, error)
 	ParseAutomation      func(ctx context.Context, text, timeZone, language string) (automations.ParsedRequest, error)
 	PauseAutomation      func(ctx context.Context, id string) (automations.Automation, error)
 	ResumeAutomation     func(ctx context.Context, id string) (automations.Automation, error)
@@ -482,6 +486,8 @@ func (s *Server) routes() {
 	api.HandleFunc("/tasks/{id}", s.handleGetTask).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/automations", s.handleListAutomations).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/automations", s.handleCreateAutomation).Methods(http.MethodPost)
+	api.HandleFunc("/animal-alerts", s.handleAnimalAlerts).Methods(http.MethodGet)
+	api.HandleFunc("/animal-alerts", s.handleSetAnimalAlert).Methods(http.MethodPut)
 	api.HandleFunc("/automations/preview", s.handlePreviewAutomation).Methods(http.MethodPost)
 	api.HandleFunc("/automations/parse", s.handleParseAutomation).Methods(http.MethodPost)
 	api.HandleFunc("/automations/{id}/run", s.handleRunAutomation).Methods(http.MethodPost)
@@ -828,6 +834,8 @@ func (s *Server) BindAutomations(d Dependencies) {
 	s.deps.RunHook = d.RunHook
 	s.deps.PreviewAutomation = d.PreviewAutomation
 	s.deps.ParseAutomation = d.ParseAutomation
+	s.deps.AnimalAlerts = d.AnimalAlerts
+	s.deps.SetAnimalAlert = d.SetAnimalAlert
 	s.deps.PauseAutomation = d.PauseAutomation
 	s.deps.ResumeAutomation = d.ResumeAutomation
 }

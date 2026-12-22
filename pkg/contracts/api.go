@@ -1267,6 +1267,49 @@ type AutomationDraft struct {
 	Notes []string `json:"notes,omitempty"`
 }
 
+// AnimalAlerts are the cameras that can tell about animals they see
+// (#1508, contract 1.165).
+type AnimalAlerts struct {
+	// Cameras are the connected ones that say when they notice motion.
+	Cameras []AnimalCamera `json:"cameras"`
+	// Animals are the ones an alert can be for, besides any, and Default
+	// those a new one is for.
+	Animals []string `json:"animals"`
+	Default []string `json:"default"`
+	// Model is the one that looks at the pictures. Absent with no cameras.
+	Model *AnimalModel `json:"model,omitempty"`
+}
+
+// AnimalCamera is a camera, and its alert.
+type AnimalCamera struct {
+	Connector string   `json:"connector"`
+	Device    string   `json:"device"`
+	Name      string   `json:"name"`
+	Enabled   bool     `json:"enabled"`
+	Animals   []string `json:"animals"`
+	// AutomationID is the alert's automation, once it has been turned on.
+	AutomationID string `json:"automation_id,omitempty"`
+}
+
+// AnimalModel is the model that looks for animals. State is ready, missing
+// (turning an alert on downloads it), downloading, or none, when no model
+// that can see fits this computer.
+type AnimalModel struct {
+	ID        string `json:"id,omitempty"`
+	Name      string `json:"name,omitempty"`
+	SizeBytes int64  `json:"size_bytes,omitempty"`
+	State     string `json:"state"`
+}
+
+// AnimalAlertSet turns a camera's alert on or off. Animals left out stay as
+// they are, or the default ones for a new alert.
+type AnimalAlertSet struct {
+	Connector string   `json:"connector"`
+	Device    string   `json:"device"`
+	Enabled   bool     `json:"enabled"`
+	Animals   []string `json:"animals,omitempty"`
+}
+
 // ContextUsage is how a turn used the model's context window, in tokens.
 type ContextUsage struct {
 	PromptTokens int  `json:"prompt_tokens"`

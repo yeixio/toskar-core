@@ -203,7 +203,8 @@
     "alreadyAvailable": "Já estava disponível.",
     "inStock": "Está em estoque.",
     "notSignificant": "O resultado não foi marcado como relevante.",
-    "significant": "O resultado é relevante."
+    "significant": "O resultado é relevante.",
+    "noAnimal": "Nenhum animal que ele observa."
   },
   "time": {
     "notScheduled": "Não agendada",
@@ -511,5 +512,38 @@
     "visitor": "Visitante",
     "said": "Dito na porta: “{{words}}”",
     "nobodyThere": "Não havia ninguém na imagem, então nada foi dito na porta."
+  },
+  "animals": {
+    "seen": "{{animal}} na câmera.",
+    "none": "Nenhum animal na imagem agora.",
+    "name": "Animais: {{camera}}",
+    "task": "Avise-me quando a câmera {{camera}} vir um dos animais escolhidos em Alertas de animais.",
+    "title": "Alertas de animais",
+    "body": "Receba uma notificação com uma foto quando uma câmera vir um animal. As imagens são analisadas neste computador.",
+    "switch": "Avisar sobre animais",
+    "which": "Animais",
+    "any": "Qualquer animal",
+    "needs": "Ao ativar, {{name}} ({{size}}) é baixado: um modelo que consegue ver imagens.",
+    "downloading": "Baixando {{name}}, o modelo que olha as imagens. Os alertas começam quando ele estiver pronto.",
+    "noModel": "Este computador não tem memória suficiente para um modelo que consiga ver imagens.",
+    "visit": "Você recebe um aviso por visita: outro só depois que o animal ficar 30 minutos fora.",
+    "history": "Ver o que ela viu",
+    "alertFor": "Avisa você sobre",
+    "change": "Escolha os animais em Alertas de animais, no topo desta página.",
+    "picture": "O que a câmera viu",
+    "kinds": {
+      "bear": "Urso",
+      "moose": "Alce",
+      "mountain_lion": "Onça-parda",
+      "wolf": "Lobo",
+      "boar": "Javali",
+      "deer": "Veado",
+      "coyote": "Coiote",
+      "fox": "Raposa",
+      "raccoon": "Guaxinim",
+      "dog": "Cachorro",
+      "cat": "Gato",
+      "other": "Animal"
+    }
   }
 }

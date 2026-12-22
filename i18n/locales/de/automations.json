@@ -203,7 +203,8 @@
     "alreadyAvailable": "Es war bereits verfügbar.",
     "inStock": "Es ist auf Lager.",
     "notSignificant": "Das Ergebnis wurde nicht als bedeutsam markiert.",
-    "significant": "Das Ergebnis ist bedeutsam."
+    "significant": "Das Ergebnis ist bedeutsam.",
+    "noAnimal": "Kein Tier, auf das geachtet wird."
   },
   "time": {
     "notScheduled": "Nicht geplant",
@@ -509,5 +510,38 @@
     "visitor": "Besucher",
     "said": "An der Tür gesagt: „{{words}}“",
     "nobodyThere": "Auf dem Bild war niemand zu sehen, deshalb wurde an der Tür nichts gesagt."
+  },
+  "animals": {
+    "seen": "{{animal}} vor der Kamera.",
+    "none": "Gerade ist kein Tier im Bild.",
+    "name": "Tiere: {{camera}}",
+    "task": "Sag mir Bescheid, wenn die Kamera {{camera}} eines der unter „Tieralarm“ gewählten Tiere sieht.",
+    "title": "Tieralarm",
+    "body": "Du bekommst eine Mitteilung mit Bild, wenn eine Kamera ein Tier sieht. Die Bilder werden auf diesem Computer ausgewertet.",
+    "switch": "Bei Tieren Bescheid geben",
+    "which": "Tiere",
+    "any": "Jedes Tier",
+    "needs": "Beim Einschalten wird {{name}} ({{size}}) geladen, ein Modell, das Bilder sehen kann.",
+    "downloading": "{{name}}, das Modell für die Bilder, wird geladen. Der Tieralarm beginnt, sobald es bereit ist.",
+    "noModel": "Dieser Computer hat nicht genug Speicher für ein Modell, das Bilder sehen kann.",
+    "visit": "Du hörst einmal pro Besuch davon: erst wieder, wenn das Tier 30 Minuten weg war.",
+    "history": "Ansehen, was gesehen wurde",
+    "alertFor": "Meldet dir",
+    "change": "Wähle die Tiere oben auf dieser Seite unter „Tieralarm“.",
+    "picture": "Was die Kamera gesehen hat",
+    "kinds": {
+      "bear": "Bär",
+      "moose": "Elch",
+      "mountain_lion": "Puma",
+      "wolf": "Wolf",
+      "boar": "Wildschwein",
+      "deer": "Reh",
+      "coyote": "Kojote",
+      "fox": "Fuchs",
+      "raccoon": "Waschbär",
+      "dog": "Hund",
+      "cat": "Katze",
+      "other": "Tier"
+    }
   }
 }
