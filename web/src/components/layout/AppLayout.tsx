@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { useDialog } from '@/lib/useDialog'
 import { ProBanner } from '@/components/layout/ProBanner'
+import { StopNotice } from '@/components/layout/StopNotice'
 
 // Each page's name in the window title: common:nav.<key>, and for a page of
 // Settings, its category (settings:sections.<key>).
@@ -81,6 +82,7 @@ export function AppLayout() {
           <span className="truncate font-display text-base font-semibold text-ink">{titleKey ? t(titleKey) : 'Toskar'}</span>
         </div>
         <ProBanner />
+        <StopNotice />
         <div className="page-scroll px-page-x py-5 sm:py-6">
           <PageErrorBoundary key={pathname}>
             <Outlet />

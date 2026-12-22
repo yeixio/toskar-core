@@ -34,8 +34,23 @@ const errorCode = (err: unknown) => (err as { code?: string } | null)?.code ?? '
  * ReportDialog is the review a report opens: everything it would send, and
  * Send. initialNote fills in what went wrong, such as a report the
  * assistant drafted from a chat (#1429); the person still reads and sends it.
+ * lastStop reports the last unexpected stop, with the log from before it (#1661).
  */
-export function ReportDialog({ error, code, initialNote, onClose }: { error: string; code?: string; initialNote?: string; onClose: () => void }) {
+export function ReportDialog({
+  error,
+  code,
+  initialNote,
+  lastStop = false,
+  onSent,
+  onClose,
+}: {
+  error: string
+  code?: string
+  initialNote?: string
+  lastStop?: boolean
+  onSent?: () => void
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const ref = useDialog(true, onClose)
   const { pathname } = useLocation()
@@ -44,8 +59,8 @@ export function ReportDialog({ error, code, initialNote, onClose }: { error: str
   const [details, setDetails] = useState(true)
   const [copied, setCopied] = useState(false)
   const report = useQuery({
-    queryKey: ['diagnostics', 'report'],
-    queryFn: api.getReport,
+    queryKey: ['diagnostics', 'report', lastStop],
+    queryFn: () => api.getReport(lastStop),
     retry: false,
     staleTime: 60_000,
   })
@@ -72,7 +87,9 @@ export function ReportDialog({ error, code, initialNote, onClose }: { error: str
         note: described || undefined,
         email: email.trim() || undefined,
         details,
+        ...(lastStop ? { last_stop: true } : {}),
       }),
+    onSuccess: onSent,
   })
   // Sending is off until an Admin turns it on (#1207): copy it, or give it
   // to whoever runs Toskar. Unknown until the settings arrive; the send's

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.170"
+  version: "1.171"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -3339,6 +3339,13 @@ paths:
         addresses are taken out first. Members and paired devices may call it.
       operationId: getReport
       tags: [Diagnostics]
+      parameters:
+        - name: last_stop
+          in: query
+          description: >-
+            true for the log from before Toskar last stopped unexpectedly, with a crash's trace,
+            in place of the latest warnings and errors (#1661, contract 1.171). Admins only.
+          schema: {type: boolean}
       responses:
         "200":
           description: The report
@@ -3349,7 +3356,7 @@ paths:
     post:
       summary: Send a problem report to Toskar (#588)
       description: >-
-        Body {product (core, the default, or apps), app, where, code, error, note, email, details}.
+        Body {product (core, the default, or apps), app, where, code, error, note, email, details, last_stop}.
         Core scrubs the error and note as it scrubs its own report, adds that report when details
         is true, and sends it to Toskar's report service (https://toskar.ai/api/report, or
         TOSKAR_REPORT_URL), which files it as an issue in a private repository, grouped with
@@ -3372,6 +3379,31 @@ paths:
           description: REPORT_RATE_LIMITED
         "502":
           description: REPORTS_UNAVAILABLE
+  /api/v1/diagnostics/last-stop:
+    get:
+      summary: Whether Toskar stopped unexpectedly before this start (#1661)
+      description: >-
+        stop has what the log said last, scrubbed as a report is: after a crash with its trace, or
+        after something else ended Toskar, such as the system running out of memory. It's left out
+        after a stop that was asked for, and when the computer itself restarted. On Windows only a
+        crash is noticed. It stays until it's dismissed. Admins only (contract 1.171).
+      operationId: getLastStop
+      tags: [Diagnostics]
+      responses:
+        "200":
+          description: The last unexpected stop, if any
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LastStop"
+    delete:
+      summary: Dismiss the last unexpected stop
+      description: Forgets it, once it was reported or put away. Admins only (contract 1.171).
+      operationId: dismissLastStop
+      tags: [Diagnostics]
+      responses:
+        "204":
+          description: Dismissed
   /api/v1/diagnostics/first-answers:
     get:
       summary: How long answers took to start, by app, cold or warm
@@ -13588,6 +13620,35 @@ components:
         log:
           type: array
           description: Core's last warnings and errors, scrubbed, for an Admin.
+          items: {type: string}
+    LastStop:
+      type: object
+      description: Whether Toskar stopped unexpectedly before this start.
+      properties:
+        stop:
+          $ref: "#/components/schemas/UnexpectedStop"
+    UnexpectedStop:
+      type: object
+      description: One unexpected stop. All its text is scrubbed.
+      required: [at, kind]
+      properties:
+        at:
+          type: string
+          format: date-time
+          description: When it stopped, or the last the log heard of it.
+        kind:
+          type: string
+          enum: [crashed, killed]
+          description: crashed is an error in Toskar itself; killed is a stop from outside.
+        version: {type: string, description: The Toskar that stopped.}
+        reason: {type: string, description: "A crash's first line."}
+        log:
+          type: array
+          description: The last lines before it stopped, at every level.
+          items: {type: string}
+        trace:
+          type: array
+          description: Where in Toskar it crashed.
           items: {type: string}
     EvalPrompt:
       type: object

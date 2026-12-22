@@ -108,6 +108,10 @@
     "generalLabel": "Was ist schiefgelaufen?",
     "generalPlaceholder": "Zum Beispiel: Antworten auf Französisch brechen nach einem Satz ab"
   },
+  "stopNotice": {
+    "body": "Toskar wurde unerwartet beendet ({{when}}) und ist wieder gestartet.",
+    "dismiss": "Ausblenden"
+  },
   "loadError": {
     "title": "Toskar konnte das nicht laden",
     "body": "Es hat nicht geantwortet oder mit einem Fehler geantwortet. Deine Daten sind noch da. Versuche es erneut oder sieh in der Diagnose nach, falls es wieder passiert.",

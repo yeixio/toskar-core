@@ -111,6 +111,10 @@
     "generalLabel": "Qu'est-ce qui n'a pas marché ?",
     "generalPlaceholder": "Par exemple : les réponses en français s'arrêtent après une phrase"
   },
+  "stopNotice": {
+    "body": "Toskar s'est arrêté de façon inattendue ({{when}}) et a redémarré.",
+    "dismiss": "Ignorer"
+  },
   "loadError": {
     "title": "Toskar n'a pas pu charger ceci",
     "body": "Il n'a pas répondu, ou a répondu par une erreur. Vos données sont toujours là. Réessayez, ou consultez les Diagnostics si cela se reproduit.",

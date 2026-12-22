@@ -6,10 +6,14 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 
 	"github.com/yeixio/toskar-core/internal/auth"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/diagnostics"
 	"github.com/yeixio/toskar-core/internal/logs"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -121,5 +125,55 @@ func TestSendReport(t *testing.T) {
 		if auth.RoleNeeded(method, path) != auth.RoleMember || !auth.DeviceMayReach(method, path) {
 			t.Errorf("%s isn't open to Members and their devices", route)
 		}
+	}
+}
+
+// The last unexpected stop (#1661): an Admin sees it, a report can carry
+// its log, and dismissing forgets it.
+func TestLastStop(t *testing.T) {
+	dir := t.TempDir()
+	stop := `{"at":"2026-12-22T10:00:00Z","kind":"crashed","version":"1.18.0","reason":"panic: boom","trace":["panic: boom","main.boom()"]}`
+	if err := os.WriteFile(filepath.Join(dir, "last-stop.json"), []byte(stop), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	watch, err := crashes.Start(dir, "1.19.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		watch.End()
+		_ = debug.SetCrashOutput(nil, debug.CrashOptions{})
+	})
+	srv := NewServer(Dependencies{Crashes: watch})
+	report := func(role auth.Role) string {
+		r := httptest.NewRequest(http.MethodGet, "/api/v1/diagnostics/report?last_stop=true", nil)
+		r = r.WithContext(auth.WithPrincipal(r.Context(), auth.Principal{Person: auth.Person{ID: "p", Role: role}}))
+		w := httptest.NewRecorder()
+		srv.handleReport(w, r)
+		return w.Body.String()
+	}
+	if got := report(auth.RoleAdmin); !strings.Contains(got, "main.boom()") || !strings.Contains(got, "Toskar 1.18.0 stopped unexpectedly (crashed)") {
+		t.Fatalf("admin report: %s", got)
+	}
+	if got := report(auth.RoleMember); strings.Contains(got, "boom") {
+		t.Fatalf("a Member's report has the trace: %s", got)
+	}
+	for _, m := range []string{"GET", "DELETE"} {
+		if auth.RoleNeeded(m, "/api/v1/diagnostics/last-stop") != auth.RoleAdmin {
+			t.Fatalf("%s of the last stop needs another role than Admin", m)
+		}
+	}
+	get := func() string {
+		w := httptest.NewRecorder()
+		srv.handleLastStop(w, httptest.NewRequest(http.MethodGet, "/", nil))
+		return strings.TrimSpace(w.Body.String())
+	}
+	if got := get(); !strings.Contains(got, `"reason":"panic: boom"`) {
+		t.Fatalf("last stop: %s", got)
+	}
+	w := httptest.NewRecorder()
+	srv.handleDismissLastStop(w, httptest.NewRequest(http.MethodDelete, "/", nil))
+	if w.Code != http.StatusNoContent || get() != "{}" {
+		t.Fatalf("dismiss: %d %s", w.Code, get())
 	}
 }

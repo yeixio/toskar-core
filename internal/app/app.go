@@ -33,6 +33,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/comfyui"
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/connectors"
+	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/diagnostics"
 	"github.com/yeixio/toskar-core/internal/discovery"
 	"github.com/yeixio/toskar-core/internal/diskcrypt"
@@ -267,6 +268,7 @@ type App struct {
 	// instances is where Toskars on this machine announce themselves
 	// (#602); nil announces nothing.
 	instances *instances.Registry
+	crashes   *crashes.Watch
 	// started is when this Toskar first announced itself.
 	started     time.Time
 	startedOnce sync.Once
@@ -382,6 +384,9 @@ type Options struct {
 	// Instances is the folder Toskars on this machine announce themselves
 	// in (#602); nil, as in tests, neither announces nor looks.
 	Instances *instances.Registry
+	// Crashes knows whether the last run stopped unexpectedly (#1661); nil,
+	// as in tests, never does.
+	Crashes *crashes.Watch
 }
 
 // New constructs and wires the application.
@@ -534,6 +539,7 @@ func New(opts Options) (*App, error) {
 		startDataDir:  opts.DataDir,
 		restart:       make(chan struct{}, 1),
 		instances:     opts.Instances,
+		crashes:       opts.Crashes,
 		People:        people,
 		External:      extRuntime,
 		Comfy:         newComfyUI(cfg, secrets),
@@ -879,6 +885,7 @@ func New(opts Options) (*App, error) {
 			return (&logs.Store{Dir: a.Config.Get().LogsDir}).List()
 		},
 		SendReport: a.sendReport,
+		Crashes:    opts.Crashes,
 		GetLog: func(ctx context.Context, name string, tailBytes int64) (logs.Content, error) {
 			return (&logs.Store{Dir: a.Config.Get().LogsDir}).ReadTail(name, tailBytes)
 		},
@@ -1828,6 +1835,7 @@ var ErrRestart = errors.New("toskar asked to start again")
 
 // Shutdown stops services and closes resources.
 func (a *App) Shutdown(ctx context.Context) error {
+	a.crashes.End()
 	a.moving.end()
 	if a.cancel != nil {
 		a.cancel()

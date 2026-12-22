@@ -63,6 +63,9 @@ func (r *Registry) isAlive(pid int) bool {
 	return processAlive(pid)
 }
 
+// Alive reports whether process pid runs on this computer.
+func Alive(pid int) bool { return processAlive(pid) }
+
 func (r *Registry) path(pid int) string {
 	return filepath.Join(r.Dir, strconv.Itoa(pid)+".json")
 }
