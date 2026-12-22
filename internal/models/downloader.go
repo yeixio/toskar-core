@@ -40,6 +40,10 @@ type Downloader struct {
 	// and the address, for What left this computer (#1415).
 	Fetched func(ctx context.Context, modelID, url string)
 
+	// Nearby lists the joined computers on the local network that have the
+	// file with this SHA-256, to copy it from first (#1084).
+	Nearby func(ctx context.Context, sum string) []NearbyFile
+
 	mu      sync.Mutex
 	cancels map[string]context.CancelFunc
 }
@@ -182,9 +186,22 @@ func (d *Downloader) Download(ctx context.Context, entry CatalogEntry) error {
 // (TOSKAR_DOWNLOAD_MIRROR), and from url itself when the mirror fails or
 // sends a file whose SHA-256 doesn't match.
 func (d *Downloader) fetchAny(ctx, dctx context.Context, modelID, url, wantSum, tempPath, finalPath string, base, total uint64) (string, uint64, error) {
+	if sum, n, ok := d.fetchNearby(ctx, dctx, modelID, url, wantSum, tempPath, finalPath, base, total); ok {
+		return sum, n, nil
+	}
+	if err := dctx.Err(); err != nil {
+		return "", 0, err
+	}
 	urls := dlmirror.URLs(url)
 	for i, u := range urls {
+		st, statErr := os.Stat(tempPath)
+		resumed := statErr == nil && st.Size() > 0
 		sum, n, err := d.fetch(ctx, dctx, modelID, u, wantSum, tempPath, finalPath, base, total)
+		if isChecksum(err) && resumed && dctx.Err() == nil {
+			// What was there already, such as another computer's altered
+			// copy, may be what's wrong: once more, from the start.
+			sum, n, err = d.fetch(ctx, dctx, modelID, u, wantSum, tempPath, finalPath, base, total)
+		}
 		if err == nil || dctx.Err() != nil || i == len(urls)-1 {
 			return sum, n, err
 		}
@@ -193,10 +210,33 @@ func (d *Downloader) fetchAny(ctx, dctx context.Context, modelID, url, wantSum, 
 	return "", 0, fmt.Errorf("no address to download %s from", modelID)
 }
 
-// fetch downloads url to finalPath, resuming tempPath, and checks its
-// SHA-256 when one is given. Progress counts from base toward total, so a
-// model and its projector show as one download.
+func nearbyFailed(modelID, from string, err error) {
+	slog.Warn("copying from a joined computer stopped; downloading instead", "model", modelID, "computer", from, "err", err)
+}
+
+// fetch downloads url to finalPath, as fetchFrom does.
 func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tempPath, finalPath string, base, total uint64) (string, uint64, error) {
+	open := func(offset int64) (*http.Response, error) {
+		req, err := http.NewRequestWithContext(dctx, http.MethodGet, url, nil)
+		if err != nil {
+			return nil, err
+		}
+		if d.Fetched != nil {
+			d.Fetched(ctx, modelID, url)
+		}
+		if offset > 0 {
+			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
+		}
+		return d.client.Do(req)
+	}
+	return d.fetchFrom(ctx, dctx, modelID, "", open, wantSum, tempPath, finalPath, base, total)
+}
+
+// fetchFrom writes what open reads to finalPath, resuming tempPath, and
+// checks its SHA-256 when one is given. Progress counts from base toward
+// total, so a model and its projector show as one download, and names the
+// computer it comes from, or none for the internet.
+func (d *Downloader) fetchFrom(ctx, dctx context.Context, modelID, from string, open func(offset int64) (*http.Response, error), wantSum, tempPath, finalPath string, base, total uint64) (string, uint64, error) {
 	if err := os.MkdirAll(filepath.Dir(tempPath), 0o755); err != nil {
 		return "", 0, err
 	}
@@ -205,18 +245,7 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 		offset = st.Size()
 	}
 
-	req, err := http.NewRequestWithContext(dctx, http.MethodGet, url, nil)
-	if err != nil {
-		return "", 0, err
-	}
-	if d.Fetched != nil {
-		d.Fetched(ctx, modelID, url)
-	}
-	if offset > 0 {
-		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
-	}
-
-	resp, err := d.client.Do(req)
+	resp, err := open(offset)
 	if err != nil {
 		return "", 0, err
 	}
@@ -246,11 +275,9 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 	hasher := sha256.New()
 	if offset > 0 {
 		// Hash existing partial content.
-		existing, err := os.ReadFile(tempPath)
-		if err != nil {
+		if err := hashFile(hasher, tempPath); err != nil {
 			return "", 0, err
 		}
-		hasher.Write(existing)
 	}
 
 	buf := make([]byte, 32*1024)
@@ -274,7 +301,7 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 				UPDATE downloads SET bytes_downloaded = ?, bytes_total = ?, updated_at = datetime('now') WHERE model_id = ?`,
 				base+downloaded, total, modelID)
 			if time.Since(lastEmit) > 250*time.Millisecond {
-				d.emitProgress(modelID, base+downloaded, total)
+				d.emitProgress(modelID, from, base+downloaded, total)
 				lastEmit = time.Now()
 			}
 		}
@@ -285,7 +312,7 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 			return "", 0, readErr
 		}
 	}
-	d.emitProgress(modelID, base+downloaded, total)
+	d.emitProgress(modelID, from, base+downloaded, total)
 
 	sum := hex.EncodeToString(hasher.Sum(nil))
 	if wantSum != "" && sum != wantSum {
@@ -293,7 +320,7 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 			return sum, n, nil
 		}
 		_ = os.Remove(tempPath)
-		return "", 0, fmt.Errorf("sha256 mismatch: expected %s got %s", wantSum, sum)
+		return "", 0, errChecksum{want: wantSum, got: sum}
 	}
 	if err := f.Close(); err != nil {
 		return "", 0, err
@@ -307,6 +334,18 @@ func (d *Downloader) fetch(ctx, dctx context.Context, modelID, url, wantSum, tem
 		return "", 0, err
 	}
 	return sum, downloaded, nil
+}
+
+// hashFile adds a file to h without reading it whole: a partial model can be
+// many GB.
+func hashFile(h io.Writer, path string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	_, err = io.Copy(h, f)
+	return err
 }
 
 // finishedElsewhere is whether another Toskar sharing this models folder
@@ -343,17 +382,22 @@ func (d *Downloader) Cancel(modelID string) {
 	}
 }
 
-func (d *Downloader) emitProgress(modelID string, downloaded, total uint64) {
+func (d *Downloader) emitProgress(modelID, from string, downloaded, total uint64) {
 	pct := float64(0)
 	if total > 0 {
 		pct = float64(downloaded) / float64(total) * 100
 	}
-	d.bus.Publish(events.New(events.ModelDownloadProgress, map[string]any{
+	payload := map[string]any{
 		"model_id":         modelID,
 		"bytes_downloaded": downloaded,
 		"bytes_total":      total,
 		"percent":          pct,
-	}))
+	}
+	if from != "" {
+		// The joined computer it's copied from (#1084).
+		payload["from"] = from
+	}
+	d.bus.Publish(events.New(events.ModelDownloadProgress, payload))
 }
 
 func (d *Downloader) fail(ctx context.Context, modelID, downloadID string, err error) error {

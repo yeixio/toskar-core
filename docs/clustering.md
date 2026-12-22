@@ -156,6 +156,17 @@ Stop closes the connection, which stops the work on the other computer. Each job
 
 A manual pass is written up in [two-machine-team-demo.md](two-machine-team-demo.md). Continuous integration does not run that pass on physical hardware. The Docker cluster check uses stub inference.
 
+### Copying models between computers
+
+When a computer installs a model that a joined computer on the local network already has, it copies the file from there (#1084). The setting is `nearby_downloads`, **Copy models from your other computers**, on by default; off, a computer neither copies nor shares.
+
+- **Asking:** `HEAD /internal/v1/files/{sha256}` to each online paired computer at a private or link-local address. The checksum comes from the catalog or the model's source. A model without one is always downloaded.
+- **The source is asked first** whether this person may download the model, so a license still has to be accepted.
+- **Copying:** `GET /internal/v1/files/{sha256}`, with `Range` to go on from a partial file. The finished file must match the checksum. A computer that leaves, or sends less than 1 MB a second for 10 seconds, is left for the internet, which carries on where the copy stopped.
+- **Sending:** at most two files at once and 80 MB a second, or 8 MB a second while a chat is answering. Only paired computers can ask, and only by a checksum they already know, so nobody can list the models here. Each file sent is recorded in What left this computer.
+
+Phones and tablets don't copy from a computer yet.
+
 ## Ports
 
 | Port | Bind by default | Role |

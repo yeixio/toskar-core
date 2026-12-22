@@ -1904,6 +1904,10 @@ type SettingsView struct {
 	// watch: not a Mac's.
 	StepAside          bool `json:"step_aside"`
 	StepAsideAvailable bool `json:"step_aside_available"`
+	// NearbyDownloads copies a model from a joined computer on the local
+	// network that has it, and lets those computers copy this one's
+	// (#1084, contract 1.170). On by default.
+	NearbyDownloads bool `json:"nearby_downloads"`
 	// CommunityRatings shows community model ratings, downloading the
 	// public summary once a day while models are browsed (#37).
 	CommunityRatings bool `json:"community_ratings"`

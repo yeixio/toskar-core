@@ -53,7 +53,7 @@ func moveApp(t *testing.T, id string) (a *App, data, addr string) {
 	storage := models.NewStorage(a.DB.SQL, a.Config.Get().ModelsDir)
 	a.Models = models.NewManager(&models.Catalog{}, storage, nil, nil)
 	srv := nodes.NewInternalServer(nodes.InternalDeps{
-		Config: a.Config.Get(), Identity: a.Identity, Pairing: pairing, Logger: a.Logger, Move: a.moveHandler(),
+		Config: a.Config.Get(), Identity: a.Identity, Pairing: pairing, Logger: a.Logger, Move: a.moveHandler(), Files: a.nearbyHandler(),
 	})
 	addr = ln.Addr().String()
 	go func() { _ = srv.ListenAndServe(addr) }()

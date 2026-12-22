@@ -50,6 +50,7 @@ var settingsPatchKeys = map[string]bool{
 	"save_chat_history":          true,
 	"save_task_history":          true,
 	"step_aside":                 true,
+	"nearby_downloads":           true,
 	"suggest_models":             true,
 	"thinking_sound":             true,
 	"tool_file_writes":           true,

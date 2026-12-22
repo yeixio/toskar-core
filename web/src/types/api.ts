@@ -1207,6 +1207,8 @@ export interface SettingsView {
   step_aside?: boolean
   /** This computer has a graphics card it can watch, so step_aside does something. */
   step_aside_available?: boolean
+  /** Copies models from joined computers on the local network, and shares this one's with them (#1084, contract 1.170). */
+  nearby_downloads?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   /** Asks each linked site whether an answer's links open (#209). */
@@ -1681,6 +1683,8 @@ export interface ModelDownloadProgressPayload {
   bytes_downloaded: number
   bytes_total: number
   percent: number
+  /** The joined computer it's copied from; missing from the internet (#1084, contract 1.170). */
+  from?: string
 }
 
 export interface ChatTokenPayload {
@@ -1738,6 +1742,7 @@ export interface SettingsPatch {
   update_check?: boolean
   dependency_updates?: boolean
   step_aside?: boolean
+  nearby_downloads?: boolean
   /** Reads the AI news from toskar.ai when News is opened (#750). */
   ai_news?: boolean
   check_links?: boolean

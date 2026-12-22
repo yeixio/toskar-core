@@ -152,7 +152,9 @@
     "title": "Télécharger les modèles",
     "description": "Lorsqu'un profil a besoin d'un modèle qui n'est pas encore installé.",
     "ask": "Demander d'abord",
-    "automatic": "Automatique"
+    "automatic": "Automatique",
+    "nearby": "Copier les modèles de vos autres ordinateurs",
+    "nearbyHint": "Si un ordinateur associé de ce réseau a déjà un modèle, il est copié depuis celui-ci au lieu d’être téléchargé à nouveau. Vos autres ordinateurs peuvent aussi copier depuis celui-ci. Chaque copie est comparée à l’original."
   },
   "advanced": {
     "title": "Mode avancé",

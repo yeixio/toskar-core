@@ -132,6 +132,7 @@ export function ModelCard({
               done: formatBytes(progress.bytes_downloaded),
               total: formatBytes(progress.bytes_total),
             })}
+            {progress.from ? ` · ${t('install.from', { computer: progress.from })}` : null}
           </p>
         </div>
       )}

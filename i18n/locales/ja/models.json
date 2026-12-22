@@ -65,7 +65,8 @@
     "downloading": "ダウンロード中…",
     "installing": "インストール中…",
     "installed": "インストール済み",
-    "progress": "{{percent}} · {{done}} / {{total}}"
+    "progress": "{{percent}} · {{done}} / {{total}}",
+    "from": "{{computer}} から"
   },
   "speed": {
     "measured": "実測 {{value}} tok/s",

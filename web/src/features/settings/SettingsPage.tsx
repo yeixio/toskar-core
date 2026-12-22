@@ -525,6 +525,18 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                   { id: 'automatic', label: t('downloads.automatic') },
                 ]}
               />
+              <div className="flex items-start justify-between gap-4 border-t border-line pt-4">
+                <div>
+                  <p className="text-sm font-medium text-ink">{t('downloads.nearby')}</p>
+                  <p className="mt-0.5 text-xs text-ink-faint">{t('downloads.nearbyHint')}</p>
+                </div>
+                <Toggle
+                  label={t('downloads.nearby')}
+                  checked={settings?.nearby_downloads ?? true}
+                  disabled={busy}
+                  onChange={() => patch({ nearby_downloads: !(settings?.nearby_downloads ?? true) })}
+                />
+              </div>
             </section>
 
             </>

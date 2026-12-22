@@ -284,6 +284,7 @@ function InstallButton({ row, onInstall }: { row: Row; onInstall: () => void }) 
     return (
       <span className="text-xs text-ink-muted tabular-nums">
         {row.progress ? formatPercent(row.progress.percent / 100) : t('install.downloading')}
+        {row.progress?.from ? ` · ${t('install.from', { computer: row.progress.from })}` : null}
       </span>
     )
   }

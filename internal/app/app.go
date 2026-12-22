@@ -603,6 +603,7 @@ func New(opts Options) (*App, error) {
 	a.RunLog = runlog.NewStore(db.SQL)
 	toolReg.SetObserver(a.recordToolEgress)
 	// Model files, as they're asked for (#1415).
+	downloader.Nearby = a.nearbyFiles
 	downloader.Fetched = func(ctx context.Context, modelID, url string) { a.recordFetch(ctx, url, "model "+modelID) }
 	rtMgr.OnRemote = func(ctx context.Context, host string) {
 		a.Egress.Add(ctx, egress.ExternalServer, host, "prompt and conversation")
@@ -1337,6 +1338,7 @@ func New(opts Options) (*App, error) {
 		Tools:           remotetools.Handler(a.portable, a.enterToolWork, sharedSources{a.MCP}),
 		Media:           a.mediaSetupHandler(),
 		Move:            a.moveHandler(),
+		Files:           a.nearbyHandler(),
 		TrainingActive:  a.isTraining,
 		SteppingAside:   a.steppingAside,
 		WakeCards:       a.wakeCards,
@@ -1978,6 +1980,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		DependencyUpdates:       dependencyUpdates,
 		StepAside:               a.stepsAside(ctx),
 		StepAsideAvailable:      a.canStepAside(ctx),
+		NearbyDownloads:         a.nearbyOn(ctx),
 		AINews:                  aiNews,
 		CheckLinks:              checkLinks,
 		ProblemReports:          problemReports,
@@ -2139,7 +2142,7 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			return err
 		}
 	}
-	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn, settingStepAside} {
+	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn, settingStepAside, settingNearby} {
 		if v, ok := patch[key].(bool); ok {
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err
