@@ -21,6 +21,8 @@ import (
 	"github.com/yeixio/toskar-core/internal/gjallarhorn"
 	"github.com/yeixio/toskar-core/internal/hardware"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/mlxmodel"
+	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/nodes"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -679,15 +681,57 @@ func (a *App) offerModels(ctx context.Context) (moveOffer, error) {
 			offer.Models[id] = filepath.ToSlash(rel)
 			continue
 		}
-		st, err := os.Stat(p)
-		if err != nil || !st.Mode().IsRegular() {
+		// A model split into files goes into a folder with all of them, as
+		// a download of one does (#1706), and an MLX model is a folder.
+		mlx := mlxmodel.Is(p)
+		files, folder := models.SplitFiles(p), ""
+		if mlx {
+			folder = id + ".mlx"
+			if files, err = folderFiles(p); err != nil {
+				continue
+			}
+		} else if len(files) > 1 {
+			folder = filepath.Base(a.Models.Storage().SplitDir(id))
+		}
+		var add []moveFile
+		for _, f := range files {
+			st, err := os.Stat(f)
+			if err != nil || !st.Mode().IsRegular() {
+				add = nil // without all of it, it doesn't work here either
+				break
+			}
+			name := filepath.Base(a.Models.Storage().ModelPath(id))
+			if folder != "" {
+				name = folder + "/" + filepath.Base(f)
+			}
+			add = append(add, moveFile{Name: name, Size: st.Size(), path: f})
+		}
+		if len(add) == 0 {
 			continue
 		}
-		name := filepath.Base(a.Models.Storage().ModelPath(id))
-		offer.Files = append(offer.Files, moveFile{Name: name, Size: st.Size(), path: p})
-		offer.Models[id] = name
+		offer.Files = append(offer.Files, add...)
+		if offer.Models[id] = add[0].Name; mlx {
+			offer.Models[id] = folder
+		}
 	}
 	return offer, nil
+}
+
+// folderFiles are the files right inside dir, such as an MLX model's. A
+// link counts as the file it's to.
+func folderFiles(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, e := range entries {
+		p := filepath.Join(dir, e.Name())
+		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
+			out = append(out, p)
+		}
+	}
+	return out, nil
 }
 
 func (a *App) handleMoveFile(w http.ResponseWriter, r *http.Request) {

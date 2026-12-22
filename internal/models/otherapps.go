@@ -119,6 +119,19 @@ func (m *Manager) FindOtherApps(ctx context.Context) []FoundModel {
 		if err != nil || !st.Mode().IsRegular() {
 			return
 		}
+		// A model split into files is one model, listed by its first when
+		// they're all there (#1706).
+		if splitFirstOf(path) != "" {
+			return
+		}
+		size := uint64(st.Size())
+		for _, f := range SplitFiles(path)[1:] {
+			part, err := os.Stat(f)
+			if err != nil || !part.Mode().IsRegular() {
+				return
+			}
+			size += uint64(part.Size())
+		}
 		d, err := gguf.Inspect(path)
 		if err != nil || d.Projector() {
 			return
@@ -134,7 +147,7 @@ func (m *Manager) FindOtherApps(ctx context.Context) []FoundModel {
 			params = parameterLabel(d.Parameters)
 		}
 		out = append(out, FoundModel{
-			App: app, Format: "gguf", Path: path, Name: name, SizeBytes: uint64(st.Size()),
+			App: app, Format: "gguf", Path: path, Name: name, SizeBytes: size,
 			Architecture: d.Architecture, Parameters: params, Quantization: d.Quantization,
 			ModelID: byPath[key], Projector: projector,
 		})

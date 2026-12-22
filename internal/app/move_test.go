@@ -16,6 +16,8 @@ import (
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/backup"
 	"github.com/yeixio/toskar-core/internal/config"
+	"github.com/yeixio/toskar-core/internal/mlxmodel"
+	"github.com/yeixio/toskar-core/internal/mlxmodel/mlxtest"
 	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/nodes"
 	"github.com/yeixio/toskar-core/internal/store"
@@ -114,8 +116,14 @@ func TestMoveToANewComputer(t *testing.T) {
 	writeFile(t, filepath.Join(oldData, "models", "big.split", "one.gguf"), strings.Repeat("model", 100))
 	writeFile(t, filepath.Join(oldData, "models", ".partial", "half.gguf.part"), "half")
 	writeFile(t, theirs, "another app's")
+	// And two of the other app's that are more than one file (#1706).
+	parts := filepath.Join(t.TempDir(), "Large-00001-of-00002.gguf")
+	writeFile(t, parts, "first")
+	writeFile(t, filepath.Join(filepath.Dir(parts), "Large-00002-of-00002.gguf"), "second")
+	apple := filepath.Join(t.TempDir(), "Apple-4bit")
+	mlxtest.Model(t, apple)
 	writeFile(t, filepath.Join(oldData, "artifacts", "letter.txt"), "Dear Ada")
-	for id, p := range map[string]string{"big": filepath.Join(oldData, "models", "big.split", "one.gguf"), "theirs": theirs} {
+	for id, p := range map[string]string{"big": filepath.Join(oldData, "models", "big.split", "one.gguf"), "theirs": theirs, "parts": parts, "apple": apple} {
 		if err := old.Models.Storage().UpsertCatalogEntry(ctx, models.CatalogEntry{ID: id}); err != nil {
 			t.Fatal(err)
 		}
@@ -206,6 +214,16 @@ func TestMoveToANewComputer(t *testing.T) {
 		if string(body) != want || !strings.HasPrefix(installed[id], freshData) {
 			t.Errorf("%s at %q holds %q", id, installed[id], body)
 		}
+	}
+	if got := installed["parts"]; filepath.Base(got) != "Large-00001-of-00002.gguf" || !strings.HasPrefix(got, freshData) {
+		t.Errorf("the split model is at %q", got)
+	} else if body, _ := os.ReadFile(filepath.Join(filepath.Dir(got), "Large-00002-of-00002.gguf")); string(body) != "second" {
+		t.Errorf("its second file holds %q", body)
+	}
+	if got := installed["apple"]; !strings.HasPrefix(got, freshData) || !mlxmodel.Is(got) {
+		t.Errorf("the MLX model is at %q", got)
+	} else if _, err := mlxmodel.Inspect(got); err != nil {
+		t.Errorf("the MLX model didn't come whole: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(freshData, "models", ".partial", "half.gguf.part")); err == nil {
 		t.Error("a download that wasn't whole came along")
