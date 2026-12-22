@@ -121,7 +121,15 @@ Added before 1.8.3 with `[trusted=yes]`, which turns off apt's signature check? 
 
 ### Windows
 
-The GitHub Release includes an unsigned `toskar-<version>-windows-amd64-headless.tar.gz`. A source build is below.
+Download `toskar-<version>-windows-amd64-setup.exe` from [GitHub Releases](https://github.com/yeixio/toskar-core/releases) and run it. It installs for you only, needs no administrator rights, starts Toskar now and each time you sign in, and adds `toskarctl` to your PATH. It isn't code-signed yet, so Windows may warn you: choose **More info**, then **Run anyway**. Remove it in Windows' **Installed apps**, which keeps your chats and models unless you say otherwise.
+
+Or in PowerShell, which checks the download against the release's checksums:
+
+```powershell
+irm https://github.com/yeixio/toskar-core/releases/latest/download/install.ps1 | iex
+```
+
+Silent: `toskar-<version>-windows-amd64-setup.exe /S`. A source build is below.
 
 ### Use it from other devices (optional)
 
@@ -248,7 +256,7 @@ curl http://127.0.0.1:7331/v1/chat/completions \
 | --- | --- |
 | macOS Apple Silicon and Intel | Homebrew, a darwin headless archive, or a source build |
 | Linux amd64 and arm64 | `.deb`, `.rpm`, or a source build |
-| Windows amd64 | Unsigned headless archive from the GitHub Release, or a source build |
+| Windows amd64 | Unsigned installer or headless archive from the GitHub Release, or a source build |
 
 ## Supported hardware
 

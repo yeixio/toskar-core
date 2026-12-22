@@ -126,8 +126,27 @@ jobs:
           path: ${{ runner.temp }}/quality-report.md
           if-no-files-found: ignore
 
+  # The installer this release publishes, tried on a clean Windows first.
+  windows-version:
+    needs: [version, checks]
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.strip.outputs.version }}
+    steps:
+      - id: strip
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  windows-installer:
+    needs: windows-version
+    uses: ./.github/workflows/windows-installer.yml
+    with:
+      version: ${{ needs.windows-version.outputs.version }}
+
   release:
-    needs: [version, quality]
+    needs: [version, quality, windows-installer]
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     env:
       TAG: ${{ needs.version.outputs.tag }}
@@ -182,8 +201,13 @@ jobs:
           fi
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.3
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-installer
+          path: ${{ runner.temp }}/windows-installer
       - name: Build packages
         env:
+          WINDOWS_INSTALLER: ${{ runner.temp }}/windows-installer
           VERSION: ${{ needs.version.outputs.tag }}
           # The apt repository is signed (#599); a stable release, which
           # publishes it, fails without the key rather than going unsigned.
@@ -243,6 +267,7 @@ jobs:
             dist/*.deb
             dist/*.rpm
             dist/*.tar.gz
+            dist/*.exe
             dist/SHA256SUMS.txt
             scripts/install.sh
             scripts/install.ps1
