@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/events"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -252,7 +253,7 @@ func (a *App) waitForMedia(ctx context.Context, modelID string) error {
 		return nil
 	}
 	if a.Runtimes != nil {
-		if running, err := a.Runtimes.ListRunning(ctx, "llamacpp"); err == nil {
+		if running, err := a.Runtimes.ListRunning(ctx, runtimes.Local); err == nil {
 			for _, r := range running {
 				if r.ModelID == modelID {
 					return nil

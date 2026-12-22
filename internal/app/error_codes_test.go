@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/offline"
 	"go/ast"
 	"go/parser"
@@ -88,6 +89,9 @@ func sentErrorCodes(t *testing.T, root string) map[string]string {
 	}
 	codes["MODEL_UNHEALTHY"] = "chatErrorCode"
 	codes[offline.Code] = "offline.Code"
+	for _, code := range []string{models.MLXNeedsMac, models.MLXSandboxed, models.MLXArchitecture} {
+		codes[code] = "models.mlxUnsupported"
+	}
 	return codes
 }
 

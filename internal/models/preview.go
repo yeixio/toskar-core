@@ -66,6 +66,9 @@ func (m *Manager) PreviewURL(ctx context.Context, src string) (URLPreview, error
 		p.Installed, p.InstalledAs = true, p.ModelID
 	}
 	for _, f := range m.FindOtherApps(ctx) {
+		if f.Format == "mlx" {
+			continue // a link is a GGUF file's
+		}
 		if !sameFile(f, p.Filename, sha, p.SizeBytes) {
 			continue
 		}

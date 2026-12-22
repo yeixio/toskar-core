@@ -65,6 +65,22 @@ describe('AddModelPanel (#467)', () => {
     expect(screen.getByText(/Toskar's models folder · Q4_K_M/)).toBeInTheDocument()
   })
 
+  it("lists MLX models, and says why one can't run (#72)", async () => {
+    vi.mocked(api.findModelsInOtherApps).mockResolvedValue({
+      models: [
+        { app: 'huggingface', format: 'mlx', path: '/hf/a', name: 'Qwen3-8B-4bit', size_bytes: 4e9, parameters: '8B', quantization: '4bit' },
+        { app: 'lmstudio', format: 'mlx', path: '/l/b', name: 'gpt-oss-20b-4bit', size_bytes: 1e10, architecture: 'gpt_oss', unsupported: 'MLX_ARCHITECTURE' },
+      ],
+    })
+    renderIt()
+    expect(await screen.findByText(/Hugging Face · MLX · 8B · 4bit/)).toBeInTheDocument()
+    expect(screen.getByText(/can't run gpt_oss models in the MLX format yet/)).toBeInTheDocument()
+    // Only the one that runs can be added.
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    await screen.findByText(/Added Qwen3-8B-4bit\./)
+    expect(api.importModelPath).toHaveBeenCalledWith({ path: '/hf/a', in_place: true, display_name: 'Qwen3-8B-4bit' })
+  })
+
   it('checks a model it added: loads it, asks one question, and shows the speed', async () => {
     vi.mocked(api.findModelsInOtherApps).mockResolvedValue({ models: [] })
     vi.mocked(api.startBenchmark).mockResolvedValue({ id: 'b1' } as never)

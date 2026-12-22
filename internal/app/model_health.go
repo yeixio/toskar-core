@@ -1,16 +1,19 @@
 package app
 
 import (
+	"cmp"
 	"context"
+	"slices"
 	"strings"
 	"time"
 
 	modelhealth "github.com/yeixio/toskar-core/internal/models/health"
 	"github.com/yeixio/toskar-core/internal/runtimes"
+	"github.com/yeixio/toskar-core/internal/runtimes/mlx"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
-// llamaStopper unloads the failed llama-server. StopModel interrupts, then kills if it is still running.
+// llamaStopper unloads the failed model. StopModel interrupts, then kills if it is still running.
 type llamaStopper struct {
 	rt *runtimes.Manager
 }
@@ -19,7 +22,7 @@ func (s llamaStopper) Graceful(ctx context.Context, inst modelhealth.Instance) e
 	if s.rt == nil {
 		return nil
 	}
-	return ignoreMissing(s.rt.StopModel(ctx, "llamacpp", inst.RunningModelID))
+	return ignoreMissing(s.rt.StopModel(ctx, runtimes.Local, inst.RunningModelID))
 }
 
 func (s llamaStopper) Force(ctx context.Context, inst modelhealth.Instance) error {
@@ -30,7 +33,7 @@ func (s llamaStopper) Alive(inst modelhealth.Instance) bool {
 	if s.rt == nil {
 		return false
 	}
-	running, err := s.rt.ListRunning(context.Background(), "llamacpp")
+	running, err := s.rt.ListRunning(context.Background(), runtimes.Local)
 	if err != nil {
 		return false
 	}
@@ -52,6 +55,16 @@ func ignoreMissing(err error) error {
 	return err
 }
 
+// runtimeOf is the runtime modelID runs in, for the records of its answers.
+func (a *App) runtimeOf(modelID string) string {
+	if a.Models != nil {
+		if e, ok := a.Models.Catalog().Get(modelID); ok && slices.Contains(e.Runtime, mlx.ID) {
+			return mlx.ID
+		}
+	}
+	return "llamacpp"
+}
+
 func (a *App) trackRunning(running pluginapi.RunningModel) {
 	if a.Health == nil || running.ID == "" {
 		return
@@ -64,7 +77,7 @@ func (a *App) trackRunning(running pluginapi.RunningModel) {
 		ModelID:        running.ModelID,
 		RunningModelID: running.ID,
 		NodeID:         nodeID,
-		RuntimeID:      "llamacpp",
+		RuntimeID:      cmp.Or(running.RuntimeID, "llamacpp"),
 		Endpoint:       running.Endpoint,
 	})
 }

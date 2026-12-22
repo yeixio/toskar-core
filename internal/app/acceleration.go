@@ -148,7 +148,7 @@ func (a *App) healthAcceleration(ctx context.Context) string {
 	if a.Runtimes == nil {
 		return ""
 	}
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return ""
 	}
@@ -166,7 +166,7 @@ func (a *App) localAcceleration(ctx context.Context, modelID string) *pluginapi.
 	if a.Runtimes == nil || modelID == "" {
 		return nil
 	}
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return nil
 	}

@@ -22,7 +22,8 @@ type setupRuntime struct {
 	fail      error
 }
 
-func (r *setupRuntime) ID() string { return "llamacpp" }
+func (r *setupRuntime) ID() string          { return "llamacpp" }
+func (r *setupRuntime) DisplayName() string { return "llama.cpp" }
 func (r *setupRuntime) Detect(context.Context) (pluginapi.RuntimeDetection, error) {
 	return pluginapi.RuntimeDetection{Installed: r.installed.Load()}, nil
 }
@@ -55,7 +56,7 @@ func TestStartSetsUpTheRuntime(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if err := a.ensureRuntime(context.Background(), "qwen"); err != nil {
+			if err := a.ensureRuntime(context.Background(), "qwen", ""); err != nil {
 				t.Error(err)
 			}
 		}()
@@ -64,7 +65,7 @@ func TestStartSetsUpTheRuntime(t *testing.T) {
 	if !rt.installed.Load() || rt.installs.Load() != 1 {
 		t.Fatalf("installed=%v installs=%d", rt.installed.Load(), rt.installs.Load())
 	}
-	if err := a.ensureRuntime(context.Background(), "qwen"); err != nil || rt.installs.Load() != 1 {
+	if err := a.ensureRuntime(context.Background(), "qwen", ""); err != nil || rt.installs.Load() != 1 {
 		t.Fatalf("again: %v, installs=%d", err, rt.installs.Load())
 	}
 }
@@ -75,7 +76,7 @@ func TestRuntimeSetupOutlivesTheRequest(t *testing.T) {
 	a := setupApp(rt)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := a.ensureRuntime(ctx, "qwen"); err != nil || !rt.installed.Load() {
+	if err := a.ensureRuntime(ctx, "qwen", ""); err != nil || !rt.installed.Load() {
 		t.Fatalf("err=%v installed=%v", err, rt.installed.Load())
 	}
 }
@@ -83,7 +84,7 @@ func TestRuntimeSetupOutlivesTheRequest(t *testing.T) {
 // A setup that fails says so with its own code and why.
 func TestRuntimeSetupFailureIsCoded(t *testing.T) {
 	a := setupApp(&setupRuntime{fail: errors.New("no network")})
-	err := a.ensureRuntime(context.Background(), "qwen")
+	err := a.ensureRuntime(context.Background(), "qwen", "")
 	code, details := contracts.ErrorCode(err)
 	if code != "RUNTIME_SETUP_FAILED" || details["reason"] != "no network" {
 		t.Fatalf("err = %v (%s %v)", err, code, details)

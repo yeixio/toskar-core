@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/models"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -137,7 +138,7 @@ func (a *App) runningWith(ctx context.Context, modelID string, tokens int) bool 
 	if a.Runtimes == nil {
 		return false
 	}
-	list, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	list, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return false
 	}

@@ -420,7 +420,7 @@ func (r *Runtime) StopModel(ctx context.Context, id string) error {
 	}
 	stopLlamaProcess(p.cmd, p.exited, 1500*time.Millisecond)
 	registerAdapters(p.endpoint, nil)
-	forgetControl(p.endpoint)
+	ForgetControl(p.endpoint)
 	if p.logFile != nil {
 		_ = p.logFile.Close()
 	}
@@ -536,7 +536,7 @@ func (ps *ProcessSupervisor) watch(instanceID string, p *managedProcess) {
 	}
 	ps.mu.Unlock()
 	registerAdapters(p.endpoint, nil)
-	forgetControl(p.endpoint)
+	ForgetControl(p.endpoint)
 	if p.logFile != nil {
 		_ = p.logFile.Close()
 	}

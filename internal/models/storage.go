@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/mlxmodel"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -169,7 +170,11 @@ func (s *Storage) DeleteInstalled(ctx context.Context, modelID string) error {
 	// A model used in place (#467) is another app's file, or the person's:
 	// only files in the models folder are Toskar's to delete.
 	if path != "" && s.owns(path) {
-		_ = os.Remove(path)
+		if mlxmodel.Is(path) {
+			_ = os.RemoveAll(path) // an MLX model is a folder (#72)
+		} else {
+			_ = os.Remove(path)
+		}
 	}
 	// A split model's parts are in their own folder (#1529).
 	_ = os.RemoveAll(s.SplitDir(modelID))

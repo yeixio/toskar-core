@@ -121,6 +121,8 @@ func TestFindModelsFolder(t *testing.T) {
 func isolateAppDirs(t *testing.T, home string) {
 	t.Helper()
 	t.Setenv("OLLAMA_MODELS", "")
+	t.Setenv("HF_HUB_CACHE", "")
+	t.Setenv("HF_HOME", "")
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
 	t.Setenv("LOCALAPPDATA", filepath.Join(home, "AppData", "Local"))

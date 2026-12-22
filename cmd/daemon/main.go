@@ -18,6 +18,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/instances"
 	"github.com/yeixio/toskar-core/internal/ocr"
 	"github.com/yeixio/toskar-core/internal/pyenv"
+	"github.com/yeixio/toskar-core/internal/runtimes/mlx"
 	"github.com/yeixio/toskar-core/internal/training"
 	"github.com/yeixio/toskar-core/internal/version"
 )
@@ -123,6 +124,7 @@ func printPythonEnvs() {
 		{"Training on Apple Silicon (MLX)", training.MLX{}.Environment()},
 		{"Training on NVIDIA GPUs (PyTorch)", training.PEFT{}.Environment()},
 		{"Text recognition for scanned PDFs", ocr.Spec()},
+		{"Models in the MLX format on Apple Silicon", mlx.Spec()},
 	} {
 		out = append(out, env{Name: e.spec.Name, Use: e.use, Python: pyenv.PythonVersion, Requirements: e.spec.Requirements,
 			InstallArgs: e.spec.InstallArgs, NoDeps: e.spec.Pinned, Marker: pyenv.RequirementsKey(e.spec)})

@@ -359,8 +359,8 @@
     },
     "apps": {
       "looking": "モデルを探しています…",
-      "description": "LM Studio、Ollama、llama.cpp、GPT4All がすでにダウンロードしたモデルと、Toskar のモデルフォルダに置かれたモデルファイルです。今の場所のまま使うので、容量は増えません。",
-      "none": "このコンピュータには LM Studio、Ollama、llama.cpp、GPT4All、Toskar のモデルフォルダのモデルがありません。",
+      "description": "LM Studio、Hugging Face、Ollama、llama.cpp、GPT4All がすでにダウンロードしたモデルと、Toskar のモデルフォルダに置かれたモデルファイルです。今の場所のまま使うので、容量は増えません。",
+      "none": "このコンピュータには LM Studio、Hugging Face、Ollama、llama.cpp、GPT4All、Toskar のモデルフォルダのモデルがありません。",
       "already": "追加済み",
       "toskarFolder": "Toskar のモデルフォルダ"
     },

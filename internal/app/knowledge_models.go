@@ -10,6 +10,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/events"
 	"github.com/yeixio/toskar-core/internal/mimir"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/llamacpp"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -141,7 +142,7 @@ func (k *knowledgeModels) running(ctx context.Context, modelID, mode string) str
 	if k.a.Runtimes == nil {
 		return ""
 	}
-	list, err := k.a.Runtimes.ListRunning(ctx, "llamacpp")
+	list, err := k.a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return ""
 	}
@@ -166,7 +167,7 @@ func (k *knowledgeModels) startLocal(ctx context.Context, modelID, mode string) 
 		return "", err
 	}
 	loaded := a.loadingModel(modelID)
-	running, err := a.Runtimes.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{ModelID: modelID, ModelPath: path, Mode: mode})
+	running, err := a.Runtimes.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{ModelID: modelID, ModelPath: path, Mode: mode})
 	loaded()
 	if err != nil {
 		return "", err

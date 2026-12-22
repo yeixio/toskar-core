@@ -6,8 +6,6 @@ import (
 	"os"
 	"sync"
 	"time"
-
-	"github.com/yeixio/toskar-core/internal/gguf"
 )
 
 // thinksCache is what installed files' headers say about thinking (#840),
@@ -43,7 +41,7 @@ func (c *thinksCache) file(path string) thinksFile {
 	if ok && f.size == st.Size() && f.mod.Equal(st.ModTime()) {
 		return f
 	}
-	d, err := gguf.Inspect(path)
+	d, err := inspectModel(path)
 	f = thinksFile{size: st.Size(), mod: st.ModTime(), thinks: err == nil && d.Thinks, harmony: err == nil && d.Harmony, tools: err == nil && d.Tools}
 	c.mu.Lock()
 	if c.files == nil {

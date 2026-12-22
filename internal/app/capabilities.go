@@ -7,6 +7,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/inventory"
+	"github.com/yeixio/toskar-core/internal/runtimes/mlx"
 	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
@@ -104,6 +105,10 @@ func (a *App) buildCapabilities(ctx context.Context) inventory.Snapshot {
 	if a.Runtimes != nil {
 		if list, err := a.Runtimes.List(ctx); err == nil {
 			for _, r := range list {
+				// MLX is set up only once a model needs it (#72).
+				if r.ID == mlx.ID && !r.Detection.Installed {
+					continue
+				}
 				s.Providers = append(s.Providers, inventory.Provider{ID: r.ID, Name: r.DisplayName, Kind: "runtime",
 					Status: r.Status, Healthy: r.Detection.Installed})
 			}

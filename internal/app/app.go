@@ -73,6 +73,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/external"
 	"github.com/yeixio/toskar-core/internal/runtimes/llamacpp"
+	"github.com/yeixio/toskar-core/internal/runtimes/mlx"
 	"github.com/yeixio/toskar-core/internal/scheduler"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/speech"
@@ -489,6 +490,12 @@ func New(opts Options) (*App, error) {
 		}
 	}
 	rtRegistry.Register(llamaRT)
+	// Models in Apple's MLX format, on Apple silicon (#72).
+	var mlxRT *mlx.Runtime
+	if mlx.Supported() {
+		mlxRT = mlx.New(cfg.LogsDir)
+		rtRegistry.Register(mlxRT)
+	}
 	extRuntime := external.New(external.Config{BaseURL: mustNormalizeExternal(cfg.ExternalOpenAIURL)})
 	rtRegistry.Register(extRuntime)
 	rtMgr := runtimes.NewManager(rtRegistry, db.SQL, bus, llamaClient)
@@ -575,10 +582,14 @@ func New(opts Options) (*App, error) {
 		a.noteDependency(ctx, "llamacpp", true, true, fmt.Errorf("llama.cpp %s didn't load a model that worked on %s, so Toskar went back to %s and skips %s", from, to, to, from))
 		a.Logger.Warn("llama.cpp rolled back", "from", from, "to", to)
 	}
-	llamaRT.OnProcessExit(func(instanceID, modelID string, exitCode int, stderrTail string) {
+	exited := func(instanceID, modelID string, exitCode int, stderrTail string) {
 		a.Health.ReportProcessExit(instanceID, exitCode, stderrTail)
 		a.Logger.Info("model runtime exited", "model_id", modelID, "running_model_id", instanceID, "exit_code", exitCode)
-	})
+	}
+	llamaRT.OnProcessExit(exited)
+	if mlxRT != nil {
+		mlxRT.OnProcessExit(exited)
+	}
 
 	if a.stubInference {
 		if err := modelMgr.EnsureStubModel(context.Background()); err != nil {
@@ -638,7 +649,7 @@ func New(opts Options) (*App, error) {
 	bench := benchmark.NewRunner()
 	bench.ModelPath = modelMgr.Path
 	bench.StartModel = func(ctx context.Context, modelID, modelPath string) (pluginapi.RunningModel, error) {
-		return rtMgr.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
+		return rtMgr.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
 			ModelID: modelID, ModelPath: modelPath, Adapters: a.localAdapters(ctx, modelID),
 			Projector: modelMgr.ProjectorPath(modelID), NoSpeculation: a.speculationOff(ctx, modelID),
 			Draft: a.draftPath(ctx, modelID), Context: a.startWindow(ctx, modelID),
@@ -646,7 +657,7 @@ func New(opts Options) (*App, error) {
 		})
 	}
 	bench.StartSized = func(ctx context.Context, modelID, modelPath string, window, slots int) (pluginapi.RunningModel, error) {
-		return rtMgr.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
+		return rtMgr.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
 			ModelID: modelID, ModelPath: modelPath, Adapters: a.localAdapters(ctx, modelID),
 			Projector: modelMgr.ProjectorPath(modelID), NoSpeculation: a.speculationOff(ctx, modelID),
 			Draft: a.draftPath(ctx, modelID), Context: window, Slots: slots,
@@ -665,10 +676,10 @@ func New(opts Options) (*App, error) {
 		return work.Done, err
 	}
 	bench.StopModel = func(ctx context.Context, instanceID string) error {
-		return rtMgr.StopModel(ctx, "llamacpp", instanceID)
+		return rtMgr.StopModel(ctx, runtimes.Local, instanceID)
 	}
 	bench.ListRunning = func(ctx context.Context) ([]pluginapi.RunningModel, error) {
-		return rtMgr.ListRunning(ctx, "llamacpp")
+		return rtMgr.ListRunning(ctx, runtimes.Local)
 	}
 	bench.Chat = rtMgr.Chat
 	bench.Measured = func(m contracts.BenchmarkSample) {
@@ -1190,6 +1201,15 @@ func New(opts Options) (*App, error) {
 	// Pictures in a chat completion are kept as files while its turn runs (#830).
 	openaiHandler.Pictures = a.Artifacts
 	a.python = pyenv.New(filepath.Join(cfg.RuntimesDir, "python"))
+	if mlxRT != nil {
+		mlxRT.Python = a.python
+		modelMgr.MLXUnavailable = func() string {
+			if a.python.Unavailable(mlx.Spec()) != "" {
+				return models.MLXSandboxed
+			}
+			return ""
+		}
+	}
 	a.python.Installed = func(spec pyenv.Spec) { a.pythonInstalled(context.Background(), spec) }
 	// Newer packages an update put in place stay in use (#1574).
 	a.loadPythonUpgrades(context.Background())

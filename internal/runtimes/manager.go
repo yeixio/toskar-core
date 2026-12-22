@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"slices"
 	"sync"
 
 	"github.com/yeixio/toskar-core/internal/events"
@@ -187,9 +188,49 @@ func (m *Manager) persistRuntime(ctx context.Context, id, name string, det Runti
 	return err
 }
 
-// StartModel loads a model on the given runtime.
+// Local stands for whichever runtime on this computer runs a model: by its
+// format to start it, and by where it runs after that. llama.cpp runs GGUF
+// files, and MLX its own folders on a Mac (#72).
+const Local = "local"
+
+// Loader is a runtime that runs a format of its own.
+type Loader interface {
+	// Loads reports whether the model at path is in that format.
+	Loads(path string) bool
+}
+
+// RuntimeFor is the runtime that runs the model at path.
+func (m *Manager) RuntimeFor(path string) (Runtime, error) {
+	for _, rt := range m.registry.List() {
+		if l, ok := rt.(Loader); ok && l.Loads(path) {
+			return rt, nil
+		}
+	}
+	return m.registry.Get("llamacpp")
+}
+
+// locals are the runtimes Local stands for: llama.cpp first, then those
+// with a format of their own. An external server isn't one.
+func (m *Manager) locals() []Runtime {
+	var out []Runtime
+	for _, rt := range m.registry.List() {
+		if _, ok := rt.(Loader); ok || rt.ID() == "llamacpp" {
+			out = append(out, rt)
+		}
+	}
+	return out
+}
+
+// StartModel loads a model on the given runtime, or, with Local, on the one
+// that runs its format.
 func (m *Manager) StartModel(ctx context.Context, runtimeID string, cfg ModelStartConfig) (RunningModel, error) {
-	rt, err := m.registry.Get(runtimeID)
+	var rt Runtime
+	var err error
+	if runtimeID == Local {
+		rt, err = m.RuntimeFor(cfg.ModelPath)
+	} else {
+		rt, err = m.registry.Get(runtimeID)
+	}
 	if err != nil {
 		return RunningModel{}, err
 	}
@@ -202,7 +243,7 @@ func (m *Manager) StartModel(ctx context.Context, runtimeID string, cfg ModelSta
 	}
 	m.bus.Publish(events.New(events.ModelLoadCompleted, map[string]any{
 		"model_id":   cfg.ModelID,
-		"runtime_id": runtimeID,
+		"runtime_id": rt.ID(),
 		"endpoint":   running.Endpoint,
 	}))
 	return running, nil
@@ -210,6 +251,15 @@ func (m *Manager) StartModel(ctx context.Context, runtimeID string, cfg ModelSta
 
 // StopModel unloads a running model.
 func (m *Manager) StopModel(ctx context.Context, runtimeID, instanceID string) error {
+	if runtimeID == Local {
+		for _, rt := range m.locals() {
+			running, err := rt.ListRunning(ctx)
+			if err == nil && slices.ContainsFunc(running, func(r RunningModel) bool { return r.ID == instanceID }) {
+				return rt.StopModel(ctx, instanceID)
+			}
+		}
+		return fmt.Errorf("instance %q not found", instanceID)
+	}
 	rt, err := m.registry.Get(runtimeID)
 	if err != nil {
 		return err
@@ -217,8 +267,22 @@ func (m *Manager) StopModel(ctx context.Context, runtimeID, instanceID string) e
 	return rt.StopModel(ctx, instanceID)
 }
 
-// ListRunning returns loaded model instances for a runtime.
+// ListRunning returns loaded model instances for a runtime, or, with Local,
+// for all of this computer's.
 func (m *Manager) ListRunning(ctx context.Context, runtimeID string) ([]RunningModel, error) {
+	if runtimeID == Local {
+		var out []RunningModel
+		var errs []error
+		for _, rt := range m.locals() {
+			running, err := rt.ListRunning(ctx)
+			if err != nil {
+				errs = append(errs, err)
+				continue
+			}
+			out = append(out, running...)
+		}
+		return out, errors.Join(errs...)
+	}
 	rt, err := m.registry.Get(runtimeID)
 	if err != nil {
 		return nil, err

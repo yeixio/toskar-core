@@ -334,7 +334,7 @@ func (m *Manager) ensureModelRunning(ctx context.Context, modelID string) (strin
 	if err != nil {
 		return "", err
 	}
-	running, err := m.runtimes.StartModel(ctx, "llamacpp", runtimes.ModelStartConfig{
+	running, err := m.runtimes.StartModel(ctx, runtimes.Local, runtimes.ModelStartConfig{
 		ModelID:   modelID,
 		ModelPath: path,
 	})

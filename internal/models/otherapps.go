@@ -11,15 +11,23 @@ import (
 	"strings"
 
 	"github.com/yeixio/toskar-core/internal/gguf"
+	"github.com/yeixio/toskar-core/internal/mlxmodel"
 )
 
-// FoundModel is a GGUF model another local AI app already downloaded on
-// this computer, which can be added without downloading it again (#467).
+// FoundModel is a model another local AI app already downloaded on this
+// computer, which can be added without downloading it again (#467).
 type FoundModel struct {
-	// App is lmstudio, ollama, llamacpp, or gpt4all; toskar is a file put
-	// in Toskar's own models folder by hand (#763).
+	// App is lmstudio, ollama, llamacpp, gpt4all, or huggingface, whose
+	// cache mlx-lm downloads to; toskar is a file put in Toskar's own models
+	// folder by hand (#763).
 	App string `json:"app"`
-	// Path is the file; an Ollama model is its blob, named by digest.
+	// Format is gguf, or mlx for a model in Apple's format (#72).
+	Format string `json:"format"`
+	// Unsupported is why the model can't run on this computer, as an error
+	// code such as MLX_NEEDS_MAC; empty when it can.
+	Unsupported string `json:"unsupported,omitempty"`
+	// Path is the file, or an MLX model's folder; an Ollama model is its
+	// blob, named by digest.
 	Path string `json:"path"`
 	// Name is what the app calls it (Ollama's model:tag), or the header's
 	// name, or the file's.
@@ -81,7 +89,7 @@ func otherAppDirs(home, goos string, env func(string) string) []appDir {
 	return dirs
 }
 
-// FindOtherApps lists the GGUF models other local AI apps keep on this
+// FindOtherApps lists the GGUF and MLX models other local AI apps keep on this
 // computer, and files put in Toskar's own models folder by hand that
 // aren't models yet (#763). It only reads: headers, and Ollama's
 // manifests. A file that isn't a whole model, or is a vision projector, is
@@ -126,10 +134,32 @@ func (m *Manager) FindOtherApps(ctx context.Context) []FoundModel {
 			params = parameterLabel(d.Parameters)
 		}
 		out = append(out, FoundModel{
-			App: app, Path: path, Name: name, SizeBytes: uint64(st.Size()),
+			App: app, Format: "gguf", Path: path, Name: name, SizeBytes: uint64(st.Size()),
 			Architecture: d.Architecture, Parameters: params, Quantization: d.Quantization,
 			ModelID: byPath[key], Projector: projector,
 		})
+	}
+	// addMLX adds the folder dir when it holds a whole MLX model.
+	addMLX := func(app, dir string) bool {
+		key := canonical(dir)
+		if seen[key] || ctx.Err() != nil {
+			return seen[key]
+		}
+		raw, err := mlxmodel.Inspect(dir)
+		if err != nil {
+			return false
+		}
+		seen[key] = true
+		// Toskar's own models are already listed on the Models page.
+		if app == "toskar" && byPath[key] != "" {
+			return true
+		}
+		d := mlxDetails(raw)
+		out = append(out, FoundModel{
+			App: app, Format: "mlx", Unsupported: m.mlxUnsupported(d.Architecture), Path: dir, Name: d.Name, SizeBytes: raw.SizeBytes,
+			Architecture: d.Architecture, Parameters: headerParameters(d), Quantization: d.Quantization, ModelID: byPath[key],
+		})
+		return true
 	}
 	dirs := otherAppDirs(home, runtime.GOOS, os.Getenv)
 	if folder := m.storage.ModelsDir(); folder != "" {
@@ -157,6 +187,9 @@ func (m *Manager) FindOtherApps(ctx context.Context) []FoundModel {
 			if e.IsDir() && dir.app == "toskar" && filepath.Dir(path) == dir.dir && mediaModelFolders[e.Name()] {
 				return fs.SkipDir
 			}
+			if e.IsDir() && path != dir.dir && mlxmodel.Is(path) && addMLX(dir.app, path) {
+				return fs.SkipDir
+			}
 			if !e.IsDir() && strings.EqualFold(filepath.Ext(path), ".gguf") && !strings.Contains(strings.ToLower(e.Name()), "mmproj") {
 				// Toskar's own models are already listed on the Models page.
 				if dir.app == "toskar" && byPath[canonical(path)] != "" {
@@ -166,6 +199,9 @@ func (m *Manager) FindOtherApps(ctx context.Context) []FoundModel {
 			}
 			return nil
 		})
+	}
+	for _, dir := range huggingFaceSnapshots(huggingFaceCache(home, os.Getenv)) {
+		addMLX("huggingface", dir)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].App != out[j].App {

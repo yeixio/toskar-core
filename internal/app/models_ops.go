@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/models"
+	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -60,7 +61,7 @@ func (a *App) localRunningViews(ctx context.Context) ([]contracts.RunningModelVi
 	if a.Runtimes == nil {
 		return nil, nil
 	}
-	running, err := a.Runtimes.ListRunning(ctx, "llamacpp")
+	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
 	if err != nil {
 		return nil, err
 	}
@@ -215,11 +216,11 @@ func (a *App) startModelLocal(ctx context.Context, modelID string) (contracts.Ru
 	if err := a.waitForMedia(ctx, modelID); err != nil {
 		return fail(err)
 	}
-	if err := a.ensureRuntime(ctx, modelID); err != nil {
+	if err := a.ensureRuntime(ctx, modelID, path); err != nil {
 		return fail(err)
 	}
 	loaded := a.loadingModel(modelID)
-	running, err := a.Runtimes.StartModel(ctx, "llamacpp", pluginapi.ModelStartConfig{
+	running, err := a.Runtimes.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
 		ModelID: modelID, ModelPath: path, Adapters: a.localAdapters(ctx, modelID),
 		Projector: a.Models.ProjectorPath(modelID), NoSpeculation: a.speculationOff(ctx, modelID),
 		Draft: a.draftPath(ctx, modelID), Context: a.startWindow(ctx, modelID),
@@ -250,7 +251,7 @@ func (a *App) stopModelLocal(ctx context.Context, instanceID string) error {
 	if a.Health != nil {
 		a.Health.MarkIntentional(instanceID)
 	}
-	return a.Runtimes.StopModel(ctx, "llamacpp", instanceID)
+	return a.Runtimes.StopModel(ctx, runtimes.Local, instanceID)
 }
 
 func (a *App) startModel(ctx context.Context, modelID, nodeID string) (contracts.RunningModelView, error) {
