@@ -110,5 +110,15 @@
       "accept": "Accept",
       "dismiss": "Dismiss"
     }
+  },
+  "everyone": {
+    "heading": "For everyone",
+    "hint": "Every Member's chats can use these. Only an Admin can change them.",
+    "hintAdmin": "Every Member's chats can use these, such as when the bins go out or what the office hours are. Members see them here.",
+    "add": "For everyone, not only me",
+    "share": "Share with everyone",
+    "shareHint": "Every Member can see it, and their chats can use it.",
+    "unshare": "Make it mine only",
+    "unshareHint": "Other people's chats stop using it."
   }
 }

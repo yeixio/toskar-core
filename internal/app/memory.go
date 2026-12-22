@@ -79,6 +79,8 @@ func (a *App) handleMemoryCommand(ctx context.Context, conversationID, message, 
 		switch {
 		case err != nil:
 			reply = "I couldn't look through my memories: " + err.Error() + "."
+		case !ok && a.everyoneRemembers(ctx, cmd.Text):
+			reply = "That one is remembered for everyone. An Admin can remove it on the Memory page."
 		case !ok:
 			reply = "I couldn't find a memory like that. The Memory page lists everything I remember."
 		default:
@@ -124,6 +126,16 @@ func (a *App) replyDirectly(ctx context.Context, conversationID, message, reply 
 	return ch
 }
 
+// everyoneRemembers reports whether text names a memory for everyone, which
+// "Forget that …" doesn't remove (#1364).
+func (a *App) everyoneRemembers(ctx context.Context, text string) bool {
+	if list, err := a.Muninn.ListEveryone(ctx); err != nil || len(list) == 0 {
+		return false
+	}
+	_, ok, err := a.Muninn.Find(muninn.ForEveryone(ctx), text, "")
+	return err == nil && ok
+}
+
 func (a *App) describeMemories(ctx context.Context, on bool, projectID string) string {
 	all, err := a.Muninn.List(ctx)
 	if err != nil {
@@ -136,11 +148,21 @@ func (a *App) describeMemories(ctx context.Context, on bool, projectID string) s
 			enabled = append(enabled, m)
 		}
 	}
-	if len(enabled) == 0 {
+	var everyones []muninn.Memory
+	if list, err := a.Muninn.ListEveryone(ctx); err == nil {
+		for _, m := range list {
+			if m.Enabled {
+				everyones = append(everyones, m)
+			}
+		}
+	}
+	if len(enabled) == 0 && len(everyones) == 0 {
 		return "I don't remember anything yet. Say “Remember that …” and I'll keep it for future chats."
 	}
 	var b strings.Builder
-	b.WriteString("Here's what I remember:\n\n")
+	if len(enabled) > 0 {
+		b.WriteString("Here's what I remember:\n\n")
+	}
 	for i, m := range enabled {
 		if i == 15 {
 			fmt.Fprintf(&b, "\n…and %d more on the Memory page.", len(enabled)-15)
@@ -148,10 +170,27 @@ func (a *App) describeMemories(ctx context.Context, on bool, projectID string) s
 		}
 		b.WriteString("- " + m.Content + "\n")
 	}
+	if len(everyones) > 0 {
+		if len(enabled) > 0 {
+			b.WriteString("\n")
+		}
+		b.WriteString("Here's what I remember for everyone:\n\n")
+		for i, m := range everyones {
+			if i == 15 {
+				fmt.Fprintf(&b, "\n…and %d more on the Memory page.\n", len(everyones)-15)
+				break
+			}
+			b.WriteString("- " + m.Content + "\n")
+		}
+	}
 	if !on {
 		b.WriteString("\nMemory is off for this chat, so I'm not using these here.")
 	}
-	b.WriteString("\nYou can edit or remove any of these on the Memory page.")
+	if len(everyones) > 0 {
+		b.WriteString("\nYou can edit or remove your own on the Memory page. Admins can change what's for everyone.")
+	} else {
+		b.WriteString("\nYou can edit or remove any of these on the Memory page.")
+	}
 	return b.String()
 }
 

@@ -110,5 +110,15 @@
       "accept": "Übernehmen",
       "dismiss": "Verwerfen"
     }
+  },
+  "everyone": {
+    "heading": "Für alle",
+    "hint": "Die Chats aller Mitglieder können sie nutzen. Nur ein Admin kann sie ändern.",
+    "hintAdmin": "Die Chats aller Mitglieder können sie nutzen, etwa wann der Müll abgeholt wird oder wie die Bürozeiten sind. Mitglieder sehen sie hier.",
+    "add": "Für alle, nicht nur für mich",
+    "share": "Mit allen teilen",
+    "shareHint": "Jedes Mitglied kann sie sehen, und ihre Chats können sie nutzen.",
+    "unshare": "Nur für mich",
+    "unshareHint": "Die Chats anderer Personen nutzen sie nicht mehr."
   }
 }

@@ -122,3 +122,23 @@ func TestMemoriesReachInstructionsAndSources(t *testing.T) {
 		t.Fatalf("meta = %+v", meta)
 	}
 }
+
+// "What do you remember?" tells a Member what's for everyone apart from
+// their own, and "Forget" leaves it to an Admin (#1364).
+func TestMemoryForEveryoneInChat(t *testing.T) {
+	a, conv := memoryApp(t)
+	ctx := context.Background()
+	if _, _, err := a.Muninn.Add(muninn.ForEveryone(ctx), "The recycling goes out on Tuesday", "", muninn.SourceManual, ""); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := reply(t, a, conv, "What do you remember?")
+	if !strings.HasPrefix(got, "Here's what I remember for everyone:") || !strings.Contains(got, "- The recycling goes out on Tuesday") {
+		t.Fatalf("list = %q", got)
+	}
+	if got, _ := reply(t, a, conv, "Forget that the recycling goes out on Tuesday"); !strings.Contains(got, "remembered for everyone") {
+		t.Fatalf("forget = %q", got)
+	}
+	if all, _ := a.Muninn.ListEveryone(ctx); len(all) != 1 {
+		t.Fatalf("after forget = %+v", all)
+	}
+}

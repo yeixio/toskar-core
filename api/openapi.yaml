@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.172"
+  version: "1.173"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -7031,6 +7031,9 @@ paths:
                   type: string
                 category:
                   type: string
+                everyone:
+                  type: boolean
+                  description: Save it for everyone; Admins only (contract 1.173, #1364).
               required: [content]
       responses:
         "201":
@@ -7047,6 +7050,12 @@ paths:
                 $ref: "#/components/schemas/Memory"
         "400":
           description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Not an Admin, for a memory for everyone
           content:
             application/json:
               schema:
@@ -7223,6 +7232,9 @@ paths:
                 project_id:
                   type: string
                   description: 'Empty moves a project''s memory to the person''s own (contract 1.87, #1136). One the person already has is kept instead, and that one is returned. A memory can''t be moved into a project.'
+                everyone:
+                  type: boolean
+                  description: 'True shares the memory with everyone, and false makes it the Admin''s own (contract 1.173, #1364). One already there is kept instead, and that one is returned. Admins only, as is any change to a memory for everyone.'
       responses:
         "200":
           description: Memory
@@ -7232,6 +7244,12 @@ paths:
                 $ref: "#/components/schemas/Memory"
         "400":
           description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Not an Admin, for a memory for everyone
           content:
             application/json:
               schema:
@@ -7255,6 +7273,12 @@ paths:
       responses:
         "204":
           description: Deleted
+        "403":
+          description: Not an Admin, for a memory for everyone
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "404":
           description: Not found
           content:
@@ -11638,6 +11662,7 @@ components:
         local_only: {type: boolean, description: '`local_only` keeps the memory on this computer: work that uses it is never sent to a paired computer (§63).'}
         language: {type: string, description: 'The language the memory is written in, as a BCP 47 tag detected on this computer (multilingual spec §18), or "" when it is too short to tell. A memory is found in any language; this says which one its text is in.'}
         project_id: {type: string, description: 'The project the memory belongs to, learned in one of its chats, or "" for the person''s own memory (#1136).'}
+        everyone: {type: boolean, description: 'A memory for everyone, which Admins write and every Member''s chats use (#1364, contract 1.173).'}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
     KnowledgeSource:
@@ -14686,10 +14711,14 @@ components:
     MemoryList:
       type: object
       description: What the assistant remembers, and the categories there are.
-      required: [categories, memories]
+      required: [categories, everyone, memories]
       properties:
         memories:
           type: array
+          items: {$ref: '#/components/schemas/Memory'}
+        everyone:
+          type: array
+          description: The memory for everyone, which only Admins change (#1364, contract 1.173).
           items: {$ref: '#/components/schemas/Memory'}
         categories:
           type: array

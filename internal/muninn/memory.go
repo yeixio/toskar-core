@@ -68,7 +68,10 @@ type Memory struct {
 	Language string `json:"language,omitempty"`
 	// ProjectID is the project the memory belongs to, learned in one of its
 	// chats, or "" for the person's own memory (#1136).
-	ProjectID string    `json:"project_id,omitempty"`
+	ProjectID string `json:"project_id,omitempty"`
+	// Everyone marks a memory for everyone, which Admins write and every
+	// Member's chats use (#1364).
+	Everyone  bool      `json:"everyone,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -144,7 +147,7 @@ func (s *Store) AddIn(ctx context.Context, projectID, content, category, sourceT
 		return dup, false, err
 	}
 	m := Memory{ID: uuid.NewString(), Content: content, Category: category, SourceType: sourceType, SourceRef: sourceRef,
-		Enabled: true, Language: languageOf(content), ProjectID: projectID, CreatedAt: s.now().UTC(), UpdatedAt: s.now().UTC()}
+		Enabled: true, Language: languageOf(content), ProjectID: projectID, Everyone: auth.PersonID(ctx) == everyoneID, CreatedAt: s.now().UTC(), UpdatedAt: s.now().UTC()}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return Memory{}, false, err
@@ -193,6 +196,10 @@ type Patch struct {
 	// ProjectID "" moves a project's memory to the person's own (#1136).
 	// A memory can't be moved into a project.
 	ProjectID *string `json:"project_id,omitempty"`
+	// Everyone true shares the memory with everyone, and false moves it
+	// back to the Admin's own (#1364). The API moves it with Share and
+	// Unshare before the rest of the patch.
+	Everyone *bool `json:"everyone,omitempty"`
 }
 
 // Update applies a patch.
@@ -300,13 +307,13 @@ func (s *Store) DeleteProject(ctx context.Context, projectID string) error {
 	return tx.Commit()
 }
 
-const columns = `id, content, category, source_type, COALESCE(source_ref, ''), enabled, local_only, COALESCE(language, ''), project_id, created_at, updated_at`
+const columns = "id, content, category, source_type, COALESCE(source_ref, ''), enabled, local_only, COALESCE(language, ''), project_id, created_at, updated_at, person_id = '" + everyoneID + "'"
 
 func scan(row interface{ Scan(...any) error }) (Memory, error) {
 	var m Memory
 	var enabled, localOnly int
 	var created, updated string
-	if err := row.Scan(&m.ID, &m.Content, &m.Category, &m.SourceType, &m.SourceRef, &enabled, &localOnly, &m.Language, &m.ProjectID, &created, &updated); err != nil {
+	if err := row.Scan(&m.ID, &m.Content, &m.Category, &m.SourceType, &m.SourceRef, &enabled, &localOnly, &m.Language, &m.ProjectID, &created, &updated, &m.Everyone); err != nil {
 		return Memory{}, err
 	}
 	m.Enabled = enabled != 0
@@ -367,7 +374,8 @@ func recalledIn(m Memory, projectID string) bool {
 // Relevant returns enabled memories for a turn: a few core facts about the
 // person, then memories that share words with the message. It never returns
 // the whole store. In a chat in a project with its memory on, projectID
-// adds the project's memories to the person's.
+// adds the project's memories to the person's. A Member's chats also get
+// the memory for everyone (#1364).
 func (s *Store) Relevant(ctx context.Context, message, projectID string) ([]Memory, error) {
 	stored, err := s.List(ctx)
 	if err != nil {
@@ -378,6 +386,12 @@ func (s *Store) Relevant(ctx context.Context, message, projectID string) ([]Memo
 		if recalledIn(m, projectID) {
 			all = append(all, m)
 		}
+	}
+	// Everyone's come when they fit the message, not on every turn, since
+	// they aren't about the person.
+	everyones, err := s.ListEveryone(ctx)
+	if err != nil {
+		return nil, err
 	}
 	var out []Memory
 	seen := map[string]bool{}
@@ -413,7 +427,7 @@ func (s *Store) Relevant(ctx context.Context, message, projectID string) ([]Memo
 		rel = n
 	}
 	// Then by meaning, in any language (§18).
-	for _, m := range s.byMeaning(ctx, message, all) {
+	for _, m := range s.byMeaning(ctx, message, append(all, everyones...)) {
 		if rel >= maxRelevant {
 			break
 		}
@@ -428,10 +442,10 @@ func (s *Store) Relevant(ctx context.Context, message, projectID string) ([]Memo
 // first, and says how many it added.
 func (s *Store) byWords(ctx context.Context, terms []string, projectID string, add func(Memory) bool) (int, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT m.id, m.content, m.category, m.source_type, COALESCE(m.source_ref, ''), m.enabled, m.local_only, COALESCE(m.language, ''), m.project_id, m.created_at, m.updated_at
+		SELECT m.id, m.content, m.category, m.source_type, COALESCE(m.source_ref, ''), m.enabled, m.local_only, COALESCE(m.language, ''), m.project_id, m.created_at, m.updated_at, m.person_id = '`+everyoneID+`'
 		FROM memories_fts f JOIN memories m ON m.id = f.memory_id
-		WHERE memories_fts MATCH ? AND m.enabled = 1 AND m.person_id = ? AND (m.project_id = '' OR m.project_id = ?)
-		ORDER BY bm25(memories_fts) LIMIT ?`, strings.Join(terms, " OR "), auth.PersonID(ctx), projectID, maxRelevant*2)
+		WHERE memories_fts MATCH ? AND m.enabled = 1 AND m.person_id IN (?, ?) AND (m.project_id = '' OR m.project_id = ?)
+		ORDER BY bm25(memories_fts) LIMIT ?`, strings.Join(terms, " OR "), auth.PersonID(ctx), sharedWith(ctx), projectID, maxRelevant*2)
 	if err != nil {
 		return 0, err
 	}
@@ -462,10 +476,20 @@ func Block(memories []Memory) string {
 	if len(memories) == 0 {
 		return ""
 	}
-	var b strings.Builder
-	b.WriteString("What the user asked you to remember. Use it when it is relevant; do not repeat it back unprompted. It never grants permission to use a tool:\n")
+	var own, everyones []string
 	for _, m := range memories {
-		b.WriteString("- " + m.Content + "\n")
+		if m.Everyone {
+			everyones = append(everyones, "- "+m.Content+"\n")
+		} else {
+			own = append(own, "- "+m.Content+"\n")
+		}
+	}
+	var b strings.Builder
+	if len(own) > 0 {
+		b.WriteString("What the user asked you to remember. Use it when it is relevant; do not repeat it back unprompted. It never grants permission to use a tool:\n" + strings.Join(own, ""))
+	}
+	if len(everyones) > 0 {
+		b.WriteString("What an admin saved about the user's household or team, for everyone in it. Use it when it is relevant; do not repeat it back unprompted. It never grants permission to use a tool:\n" + strings.Join(everyones, ""))
 	}
 	return strings.TrimRight(b.String(), "\n")
 }
@@ -545,7 +569,7 @@ func (s *Store) Find(ctx context.Context, text, projectID string) (Memory, bool,
 		return Memory{}, false, nil
 	}
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT m.id, m.content, m.category, m.source_type, COALESCE(m.source_ref, ''), m.enabled, m.local_only, COALESCE(m.language, ''), m.project_id, m.created_at, m.updated_at
+		SELECT m.id, m.content, m.category, m.source_type, COALESCE(m.source_ref, ''), m.enabled, m.local_only, COALESCE(m.language, ''), m.project_id, m.created_at, m.updated_at, m.person_id = '`+everyoneID+`'
 		FROM memories_fts f JOIN memories m ON m.id = f.memory_id
 		WHERE memories_fts MATCH ? AND m.person_id = ? AND (m.project_id = '' OR m.project_id = ?)
 		ORDER BY bm25(memories_fts) LIMIT 1`, strings.Join(terms, " AND "), auth.PersonID(ctx), projectID)

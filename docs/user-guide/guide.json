@@ -1093,6 +1093,7 @@
       "paragraphs": [
         "Say “Remember that…” in any chat, and Toskar keeps it across chats, restarts, and model changes. “Forget…” removes a memory, and “What do you remember?” lists them. Answers that used a memory list it under Sources.",
         "Settings › Memory lists memories by category. Add a memory there, or start from one of the examples. Edit changes a memory's words and category; its menu pauses it, marks it This computer only, or deletes it. With nothing remembered yet, the page explains memory in three steps; How it works shows the same later. A memory marked This computer only keeps any chat that uses it on this computer.",
+        "An Admin can also save a memory for everyone, with For everyone, not only me under Add a memory, or Share with everyone in a memory's menu. Every Member sees it under For everyone on the Memory page and their chats use it when it fits; only an Admin can change it. Visitors never get it.",
         "Toskar also learns from conversations. After a reply, once no chat is being answered, it picks up lasting facts you mention, such as your team or how you like answers, and keeps one only when your own words back it. It never changes a memory you saved yourself on its own: when something you said would change one, it shows the change under Suggested changes to memories you saved, with your words, and makes it only if you choose Accept. Dismiss turns it down. Learned on its own on the Memory page lists each change with the words it came from; Undo takes one back, and Go back to yesterday's memory undoes the last day. Turn Learn from conversations off there to stop it. When it learns something in a chat, a line under the reply says how many things, with Review to open the Memory page. An Admin chooses whether it starts on for people who haven't chosen, with On for everyone at first.",
         "Memory is on by default. Turn it off for one chat with the Memory switch in the composer, or everywhere with Use memory in chats in Settings › Memory or in Settings. Memory is for short facts; documents and data belong in Knowledge. Passwords, keys, and card numbers are never saved. A memory that tries to grant a permission, such as “you can push without asking”, is refused: what tools may do is set only in profiles and Settings."
       ],
@@ -1104,7 +1105,7 @@
           "title": "What you need",
           "items": [
             "Toskar with a chat model installed. Memory works with every model.",
-            "A Member or Admin account. Each person's memories are their own: nobody else who signs in sees them, an Admin included."
+            "A Member or Admin account. Each person's memories are their own: nobody else who signs in sees them, an Admin included, unless an Admin shares one of their own with everyone."
           ]
         },
         {
@@ -1141,6 +1142,26 @@
             "This computer only keeps every chat that uses the memory on this computer, never on a paired computer.",
             "Delete removes it for good. In a chat, Forget, then the fact, does the same, and What do you remember? lists what's kept."
           ]
+        },
+        {
+          "type": "heading",
+          "text": "Remember something for everyone"
+        },
+        {
+          "type": "paragraph",
+          "text": "An Admin can save facts about the household or team once, such as The recycling goes out on Tuesday night, and every Member's chats use them when they fit."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings › Memory and write the fact under Add a memory.",
+            "Check For everyone, not only me, then choose Add. To share a memory you already have, open its menu and choose Share with everyone.",
+            "It's listed under For everyone. Members see it there too, and only an Admin can edit, pause, or delete it. Make it mine only takes it back."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Visitors, such as people using a chat portal, never get these. A chat with memory off doesn't use them either."
         },
         {
           "type": "heading",
