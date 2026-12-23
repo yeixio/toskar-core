@@ -249,7 +249,7 @@ func importEntry(req ImportRequest, d gguf.Details, filename string, size uint64
 	id := strings.TrimSpace(req.ID)
 	if id == "" {
 		base := name
-		if d.Quantization != "" && !strings.Contains(strings.ToUpper(base), d.Quantization) {
+		if d.Quantization != "" && !strings.Contains(strings.ToUpper(base), strings.ToUpper(d.Quantization)) {
 			base += "-" + d.Quantization
 		}
 		id = deriveIDFromURL("", base+".gguf", "")

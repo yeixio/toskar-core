@@ -72,6 +72,10 @@ func TestMLXModels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Its folder names the bits already, so its ID has them once.
+	if n := strings.Count(added.ID, "4bit"); n != 1 {
+		t.Errorf("ID = %q", added.ID)
+	}
 	e, _ := m.Catalog().Get(added.ID)
 	if added.Copying || !slices.Equal(e.Runtime, []string{"mlx"}) || e.Source.Format != "mlx" || e.Context != 40960 || !e.Capabilities.ToolCalling || !e.Capabilities.Thinks {
 		t.Fatalf("added %+v as %+v", added, e)

@@ -267,7 +267,9 @@ var rules = []rule{
 		}},
 	{"video_generation", "Make videos", regexp.MustCompile(`(?i)\b(generat|creat|make|render|animat|produc)\w*\b.*\b(videos?|clips?|animations?|movies?|footage)\b`),
 		func(s Snapshot) (bool, []string, string) {
-			v := toolsWhere(s, toolID("video."))
+			// Cutting a clip needs no model, so it doesn't make one (#1311).
+			makes := toolID("video.")
+			v := toolsWhere(s, func(t Tool) bool { return makes(t) && t.ID != "video.edit" })
 			if len(v) > 0 {
 				return true, v, "A clip of a few seconds takes several minutes."
 			}

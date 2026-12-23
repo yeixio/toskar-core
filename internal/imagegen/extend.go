@@ -53,7 +53,7 @@ func findClip(ctx context.Context, store *artifacts.Store, ref string) (artifact
 		}
 	}
 	if ref == "" {
-		return artifacts.Artifact{}, nil, errors.New("there's no clip in this chat to continue")
+		return artifacts.Artifact{}, nil, errors.New("there's no clip in this chat")
 	}
 	return artifacts.Artifact{}, nil, fmt.Errorf("no clip named %q in this chat", ref)
 }
