@@ -108,6 +108,9 @@ type RunningModel struct {
 	Projector string `json:"projector,omitempty"`
 	// Draft is the draft model it was started with, if any.
 	Draft string `json:"draft,omitempty"`
+	// Guesses is what it guesses ahead with (#835, #1337): GuessDraft,
+	// GuessMTP, or GuessChat, or empty when it doesn't guess.
+	Guesses string `json:"guesses,omitempty"`
 	// Context is the chat window it was started with (#962); 0 for
 	// embedding and reranking, or when the runtime doesn't say.
 	Context int `json:"context,omitempty"`
@@ -124,6 +127,13 @@ type RunningModel struct {
 	// another program was using it (#1363).
 	OnProcessor bool `json:"on_processor,omitempty"`
 }
+
+// What a model guesses its next tokens with (RunningModel.Guesses).
+const (
+	GuessDraft = "draft" // a small draft model, and the chat
+	GuessMTP   = "mtp"   // the model's own prediction head, and the chat
+	GuessChat  = "chat"  // text already in the chat
+)
 
 // Acceleration is where a loaded model runs: the backend and devices the
 // runtime used, and how much of the model it put on them.

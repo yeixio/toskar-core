@@ -1976,6 +1976,25 @@ export interface BenchmarkRequest {
   runs?: number
   sweep?: BenchmarkSweep
   session?: BenchmarkSession
+  /** Also measure each model with guessing ahead on and off (#1337). */
+  guessing?: boolean
+}
+
+/** A model's speed at one kind of writing, guessing ahead or not (#1337). */
+export interface BenchmarkGuess {
+  model_id: string
+  fingerprint?: string
+  /** new_text, edit_text, or edit_code; empty when nothing was measured. */
+  task?: string
+  guessing: boolean
+  /** What it guessed with: draft, mtp, or chat. */
+  with?: string
+  tok_per_sec: number
+  draft_tokens?: number
+  draft_accepted?: number
+  /** Why there is no speed: no_guessing, or as for BenchmarkPoint. */
+  reason?: string
+  error?: string
 }
 
 /** One conversation that grows message by message (#1337). */
@@ -2100,6 +2119,7 @@ export interface BenchmarkJob {
   winners: Record<string, string>
   points?: BenchmarkPoint[]
   turns?: BenchmarkTurn[]
+  guesses?: BenchmarkGuess[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string

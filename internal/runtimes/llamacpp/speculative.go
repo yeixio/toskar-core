@@ -39,6 +39,19 @@ func speculativeArgs(cfg pluginapi.ModelStartConfig, supported, mtp bool) []stri
 	return []string{"--spec-type", speculativeType}
 }
 
+// guesses names what speculativeArgs' flags make a model guess with.
+func guesses(cfg pluginapi.ModelStartConfig, supported, mtp bool) string {
+	switch {
+	case !speculates(cfg, supported):
+		return ""
+	case cfg.Draft != "":
+		return pluginapi.GuessDraft
+	case mtp:
+		return pluginapi.GuessMTP
+	}
+	return pluginapi.GuessChat
+}
+
 // mtpType is llama-server's speculation with the model's own multi-token
 // prediction head (#956): Qwen 3.8's -mtp files carry one, so the model
 // guesses its next tokens itself and checks them, with no draft model.

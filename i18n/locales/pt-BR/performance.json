@@ -189,7 +189,8 @@
       "window": "Maior que a janela deste modelo",
       "load": "O modelo não conseguiu iniciar com tanto espaço",
       "failed": "Uma solicitação falhou",
-      "short": "As respostas foram curtas demais para medir"
+      "short": "As respostas foram curtas demais para medir",
+      "no_guessing": "Este modelo não adivinha adiante neste computador, então não há o que comparar."
     }
   },
   "session": {
@@ -204,5 +205,26 @@
     "remembered": "Lembrados (tokens)",
     "message": "Mensagem",
     "every": "Todas as mensagens"
+  },
+  "guessing": {
+    "title": "Adivinhar adiante, ligado e desligado",
+    "description": "As mesmas respostas adivinhando e sem adivinhar as próximas palavras: texto novo, uma carta corrigida e código alterado.",
+    "tasks": {
+      "new_text": "Escrever algo novo",
+      "edit_text": "Corrigir uma carta",
+      "edit_code": "Alterar código"
+    },
+    "on": "Adivinhando",
+    "off": "Sem adivinhar",
+    "faster": "{{percent}} mais rápido adivinhando",
+    "slower": "{{percent}} mais lento adivinhando",
+    "same": "Praticamente igual",
+    "kept": "Ele manteve {{share}} dos palpites.",
+    "with": {
+      "draft": "Ele adivinha com um segundo modelo pequeno e a partir do chat.",
+      "mtp": "Ele adivinha com uma parte do modelo feita para isso e a partir do chat.",
+      "chat": "Ele adivinha a partir do texto que já está no chat."
+    },
+    "tip": "Este modelo costuma ser mais rápido sem adivinhar. Com o modo avançado ligado, desative Adivinhar adiante no menu “Mais ações” dele na página Modelos."
   }
 }

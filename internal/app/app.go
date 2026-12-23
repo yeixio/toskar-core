@@ -679,6 +679,14 @@ func New(opts Options) (*App, error) {
 			Draft: a.draftPath(ctx, modelID), Context: window, Slots: slots,
 		})
 	}
+	// Both ways of the guessing test ignore the model's own choice (#1337).
+	bench.StartGuessing = func(ctx context.Context, modelID, modelPath string, window int, guess bool) (pluginapi.RunningModel, error) {
+		return rtMgr.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
+			ModelID: modelID, ModelPath: modelPath, Adapters: a.localAdapters(ctx, modelID),
+			Projector: modelMgr.ProjectorPath(modelID), NoSpeculation: !guess,
+			Draft: a.draftPath(ctx, modelID), Context: window, Slots: 1,
+		})
+	}
 	bench.MaxSlots = llamacpp.MaxSlots
 	bench.ModelWindow = func(_ context.Context, modelID string) int {
 		if entry, ok := modelMgr.Catalog().Get(modelID); ok {

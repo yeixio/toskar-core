@@ -304,14 +304,18 @@ func (r *Runner) request(ctx context.Context, endpoint string, lines int) answer
 
 // ask sends a conversation and times the answer.
 func (r *Runner) ask(ctx context.Context, endpoint string, messages []pluginapi.ChatMessage) answer {
-	a := answer{sent: time.Now()}
-	ch, err := r.Chat(ctx, pluginapi.ChatRequest{
+	return r.send(ctx, pluginapi.ChatRequest{
 		ModelEndpoint: endpoint,
 		Messages:      messages,
-		Stream:        true,
 		MaxTokens:     sweepAnswer,
 		Temperature:   0.2,
 	})
+}
+
+func (r *Runner) send(ctx context.Context, req pluginapi.ChatRequest) answer {
+	req.Stream = true
+	a := answer{sent: time.Now()}
+	ch, err := r.Chat(ctx, req)
 	if err != nil {
 		a.err = err
 		return a

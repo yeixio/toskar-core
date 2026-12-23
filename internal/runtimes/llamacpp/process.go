@@ -53,6 +53,7 @@ type managedProcess struct {
 	mode      string
 	projector string
 	draft     string
+	guesses   string
 	// context is the chat window it was started with; 0 for embedding
 	// and reranking.
 	context int
@@ -224,7 +225,8 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 	} else {
 		args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path), gpuReserve())...)
 	}
-	args = append(args, speculativeArgs(cfg, supported, usesMTP(ctx, cfg, supported, det.Path))...)
+	mtp := usesMTP(ctx, cfg, supported, det.Path)
+	args = append(args, speculativeArgs(cfg, supported, mtp)...)
 	for _, a := range cfg.Adapters {
 		args = append(args, "--lora", a.Path)
 	}
@@ -260,6 +262,7 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 		mode:        cfg.Mode,
 		projector:   cfg.Projector,
 		draft:       wantDraft,
+		guesses:     guesses(cfg, supported, mtp),
 		context:     chatContext(cfg),
 		slots:       chatSlots(cfg),
 		onProcessor: onProcessor,
@@ -308,6 +311,7 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 		Mode:         cfg.Mode,
 		Projector:    cfg.Projector,
 		Draft:        wantDraft,
+		Guesses:      guesses(cfg, supported, mtp),
 		Acceleration: acc,
 		OnProcessor:  onProcessor,
 	}, nil
@@ -451,6 +455,7 @@ func (r *Runtime) ListRunning(ctx context.Context) ([]pluginapi.RunningModel, er
 			Mode:         p.mode,
 			Projector:    p.projector,
 			Draft:        p.draft,
+			Guesses:      p.guesses,
 			Context:      p.context,
 			Slots:        p.slots,
 			Acceleration: p.acceleration,

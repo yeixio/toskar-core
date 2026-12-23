@@ -180,7 +180,8 @@
       "window": "Länger als das Fenster dieses Modells",
       "load": "Das Modell konnte mit so viel Platz nicht starten",
       "failed": "Eine Anfrage ist fehlgeschlagen",
-      "short": "Die Antworten waren zu kurz zum Messen"
+      "short": "Die Antworten waren zu kurz zum Messen",
+      "no_guessing": "Dieses Modell rät auf diesem Computer nicht voraus, es gibt also nichts zu vergleichen."
     }
   },
   "session": {
@@ -195,5 +196,26 @@
     "remembered": "Gemerkt (Tokens)",
     "message": "Nachricht",
     "every": "Alle Nachrichten"
+  },
+  "guessing": {
+    "title": "Vorausraten, an und aus",
+    "description": "Dieselben Antworten mit und ohne Raten der nächsten Wörter: neuer Text, ein korrigierter Brief und geänderter Code.",
+    "tasks": {
+      "new_text": "Etwas Neues schreiben",
+      "edit_text": "Einen Brief korrigieren",
+      "edit_code": "Code ändern"
+    },
+    "on": "Vorausraten an",
+    "off": "Vorausraten aus",
+    "faster": "{{percent}} schneller mit Vorausraten",
+    "slower": "{{percent}} langsamer mit Vorausraten",
+    "same": "Etwa gleich",
+    "kept": "Es hat {{share}} seiner Vermutungen behalten.",
+    "with": {
+      "draft": "Es rät mit einem kleinen zweiten Modell und aus dem Chat.",
+      "mtp": "Es rät mit einem eigens dafür gemachten Teil des Modells und aus dem Chat.",
+      "chat": "Es rät aus Text, der schon im Chat steht."
+    },
+    "tip": "Dieses Modell ist ohne Vorausraten meist schneller. Schalte im Expertenmodus Vorausraten im Menü „Weitere Aktionen“ des Modells auf der Seite Modelle aus."
   }
 }

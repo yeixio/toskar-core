@@ -189,7 +189,8 @@
       "window": "Plus long que la fenêtre de ce modèle",
       "load": "Le modèle n’a pas pu démarrer avec autant de place",
       "failed": "Une requête a échoué",
-      "short": "Les réponses étaient trop courtes pour être mesurées"
+      "short": "Les réponses étaient trop courtes pour être mesurées",
+      "no_guessing": "Ce modèle ne devine pas à l’avance sur cet ordinateur, il n’y a donc rien à comparer."
     }
   },
   "session": {
@@ -204,5 +205,26 @@
     "remembered": "Retenus (jetons)",
     "message": "Message",
     "every": "Tous les messages"
+  },
+  "guessing": {
+    "title": "Deviner à l’avance, avec et sans",
+    "description": "Les mêmes réponses en devinant ou non les mots suivants : un texte nouveau, une lettre corrigée et du code modifié.",
+    "tasks": {
+      "new_text": "Écrire un texte nouveau",
+      "edit_text": "Corriger une lettre",
+      "edit_code": "Modifier du code"
+    },
+    "on": "En devinant",
+    "off": "Sans deviner",
+    "faster": "{{percent}} plus rapide en devinant",
+    "slower": "{{percent}} plus lent en devinant",
+    "same": "À peu près pareil",
+    "kept": "Il a gardé {{share}} de ses suppositions.",
+    "with": {
+      "draft": "Il devine avec un petit second modèle et à partir du chat.",
+      "mtp": "Il devine avec une partie du modèle faite pour cela et à partir du chat.",
+      "chat": "Il devine à partir du texte déjà présent dans le chat."
+    },
+    "tip": "Ce modèle est le plus souvent plus rapide sans deviner. En mode avancé, désactivez Deviner à l’avance dans son menu « Autres actions » de la page Modèles."
   }
 }

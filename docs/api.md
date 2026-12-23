@@ -436,9 +436,15 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | PUT | `/api-keys/{id}/permissions` | Set what requests with the key may use |
 | POST, GET, DELETE | `/devices/pairing` | Show a code a phone connects with, see whether one has, or stop ([Connecting a phone](#connecting-a-phone)) |
 | POST | `/devices/pair` | A phone exchanges the code for its own key; no key needed, local network only |
-| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), and `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)) |
+| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)), and `guessing` each model with guessing ahead on and off ([Benchmarks of guessing ahead](#benchmarks-of-guessing-ahead)) |
 | GET | `/benchmarks/workloads` | The workloads a benchmark can run, including `quick`: one short prompt, to check that a model loads and answers, and how fast (#467), and `long_prompt`: a long document, new each run, to measure reading it and the wait before the answer (#1037) |
 | GET | `/benchmarks/{id}` | One benchmark. `POST /benchmarks/{id}/cancel` stops it. |
+
+#### Benchmarks of guessing ahead
+
+`POST /benchmarks` with `"guessing": true` starts each model twice, once guessing ahead (speculative decoding) and once not, whatever is chosen for it on the Models page, and writes the same answers both ways (contract 1.181, #1337). There are three tasks: `new_text`, where little can be guessed, `edit_text`, a pasted letter to correct, and `edit_code`, pasted code to change. `runs` is how many answers each task has, up to 3, each from a text of its own, so that the model can't guess from its earlier answer. Answers have up to 384 tokens, without thinking and at temperature 0. An empty `workload_ids` runs no workloads.
+
+The job's `guesses` have one entry per model, task, and way: `guessing` (on or off), `with` (what it guessed with: `draft`, `mtp`, or `chat`), `tok_per_sec`, and with guessing on, `draft_tokens` and `draft_accepted`. A model that doesn't guess ahead on this computer, such as one that sees pictures or one that MLX runs, has a single entry with the reason `no_guessing`. A chat of the person's goes first, and the way it interrupted is measured again.
 
 #### Benchmarks of a long chat
 

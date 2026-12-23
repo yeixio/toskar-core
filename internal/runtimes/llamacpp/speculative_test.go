@@ -58,6 +58,29 @@ func TestSpeculativeArgsWithDraft(t *testing.T) {
 	}
 }
 
+// What a running model says it guesses with is what its flags say.
+func TestGuessesMatchTheFlags(t *testing.T) {
+	plain := pluginapi.ModelStartConfig{ModelPath: "m.gguf"}
+	draft := pluginapi.ModelStartConfig{ModelPath: "m.gguf", Draft: "d.gguf"}
+	off := pluginapi.ModelStartConfig{ModelPath: "m.gguf", Draft: "d.gguf", NoSpeculation: true}
+	for _, c := range []struct {
+		cfg            pluginapi.ModelStartConfig
+		supported, mtp bool
+		want           string
+	}{
+		{plain, true, false, pluginapi.GuessChat},
+		{plain, true, true, pluginapi.GuessMTP},
+		{plain, false, false, ""},
+		{draft, true, false, pluginapi.GuessDraft},
+		{off, true, false, ""},
+	} {
+		got := guesses(c.cfg, c.supported, c.mtp)
+		if got != c.want || (got == "") != (speculativeArgs(c.cfg, c.supported, c.mtp) == nil) {
+			t.Errorf("%+v guesses with %q, want %q", c, got, c.want)
+		}
+	}
+}
+
 // Support is read from the binary's help once, and again after an update.
 func TestSupportsSpeculationAsksOncePerBinary(t *testing.T) {
 	bin := filepath.Join(t.TempDir(), "llama-server")

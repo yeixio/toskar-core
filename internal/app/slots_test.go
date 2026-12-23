@@ -178,16 +178,17 @@ func TestBenchmarkFingerprint(t *testing.T) {
 	if err := st.SetSHA256(ctx, "small", "abc123"); err != nil {
 		t.Fatal(err)
 	}
-	f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small", RuntimeID: "llamacpp", Context: 1024, Slots: 4,
+	f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small", RuntimeID: "llamacpp", Context: 1024, Slots: 4, Guesses: pluginapi.GuessChat,
 		Acceleration: &pluginapi.Acceleration{Backend: "cuda", Devices: []string{"RTX"}, LayersOffloaded: 20, LayersTotal: 49}})
 	if f.ModelSHA256 != "abc123" || f.ModelBytes != 4 || f.Quantization != "Q4_K_M" || f.Backend != "cuda" ||
 		f.LayersOffloaded != 20 || f.Window != 1024 || f.Slots != 4 || f.MemoryBytes != 64<<30 || f.ToskarVersion == "" || f.Speculation != "" {
 		t.Errorf("fingerprint %+v", f)
 	}
-	if err := a.setModelSpeculation(ctx, "small", SpeculationOff); err != nil {
-		t.Fatal(err)
-	}
+	// How it runs counts, not what was chosen for it (#1337).
 	if f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small"}); f.Speculation != "off" || f.Runtime != "llamacpp" {
+		t.Errorf("fingerprint %+v", f)
+	}
+	if f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small", Guesses: pluginapi.GuessDraft}); f.Speculation != "draft" {
 		t.Errorf("fingerprint %+v", f)
 	}
 }

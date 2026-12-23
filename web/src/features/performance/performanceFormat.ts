@@ -110,8 +110,10 @@ export function estimateBenchmarkMinutes(
   sweepLengths: number[] = [],
   /** Messages of a long chat (#1337), or 0 without one. */
   sessionTurns = 0,
+  /** Each model with guessing ahead on and off (#1337). */
+  guessing = false,
 ): number {
-  if (modelCount < 1 || promptCount + sweepLengths.length + sessionTurns < 1) return 0
+  if (modelCount < 1 || (promptCount + sweepLengths.length + sessionTurns < 1 && !guessing)) return 0
   const runs = Math.max(1, runsPerPrompt)
   // A length is a warm-up, then each run with 1, 2, 4, and 8 at once.
   const steps = promptCount * (1 + runs) + sweepLengths.length * (1 + 4 * runs)
@@ -120,8 +122,11 @@ export function estimateBenchmarkMinutes(
   const reading = sweepLengths.reduce((all, tokens) => all + (tokens * (1 + 15 * runs)) / 1000, 0)
   // A message of the long chat is an answer of 128 tokens.
   const chat = sessionTurns ? 15 + sessionTurns * 5 : 0
+  // Both ways write up to three answers, of up to 384 tokens, to each of
+  // three tasks.
+  const guesses = guessing ? 2 * (15 + 3 * Math.min(runs, 3) * 10) : 0
   // ~10–14s per measured step including load/unload overhead
-  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat)) / 60))
+  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat + guesses)) / 60))
 }
 
 export function memoryUsePercent(total?: number, available?: number): number | null {

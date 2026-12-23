@@ -7918,6 +7918,14 @@
           "text": "Choose A long chat under Choose workloads. It has one conversation of 24 messages with each model, and shows how fast answers were written, and how long the first word took, at the start and at the end. A little slower as the chat grows is normal. A wait that grows a lot means the model reads the whole chat again at each message. Every message lists them all, with how much of the chat the model remembered."
         },
         {
+          "type": "heading",
+          "text": "Does guessing ahead help a model?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Most models guess their next words and check several at once, which makes some answers faster. Choose Guessing ahead, on and off under Choose workloads to see how much. Each model writes something new, corrects a letter, and changes some code, first with guessing and then without. Answers that repeat what's already in the chat usually gain the most, and new text gains little. If a model is faster without it, turn on Advanced mode and turn off Guess ahead in that model's More actions menu on the Models page. Models that can see pictures don't guess ahead yet, so there is nothing to compare for them."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."
