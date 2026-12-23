@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
+import { GuessingResults } from './GuessingResults'
 import { RanOnTag } from './RanOnTag'
 import { SessionResults } from './SessionResults'
 import { SweepResults } from './SweepResults'
@@ -330,8 +331,9 @@ function BenchmarkResults({
 
       <SweepResults job={job} models={models} />
       <SessionResults job={job} models={models} />
+      <GuessingResults job={job} models={models} />
 
-      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && (
+      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && !job.guesses?.length && (
         <LoadingSpinner label={job.progress.message || t('benchmark.running')} />
       )}
     </section>
@@ -347,6 +349,7 @@ export function BenchmarkPanel() {
   const [runsPerPrompt, setRunsPerPrompt] = useState(2)
   const [sweep, setSweep] = useState(false)
   const [session, setSession] = useState(false)
+  const [guessing, setGuessing] = useState(false)
   const [sweepLengths, setSweepLengths] = useState(SWEEP_LENGTHS)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [benchError, setBenchError] = useState<Shown | null>(null)
@@ -412,6 +415,7 @@ export function BenchmarkPanel() {
     runsPerPrompt,
     sweep ? sweepLengths : [],
     session ? SESSION_TURNS : 0,
+    guessing,
   )
 
   const startMutation = useMutation({
@@ -422,6 +426,7 @@ export function BenchmarkPanel() {
         runs: runsPerPrompt,
         ...(sweep ? { sweep: { concurrency: [1, 2, 4, 8], prompt_tokens: sweepLengths } } : {}),
         ...(session ? { session: { turns: SESSION_TURNS } } : {}),
+        ...(guessing ? { guessing } : {}),
       }),
     onSuccess: (job) => {
       if (job?.id) {
@@ -447,7 +452,7 @@ export function BenchmarkPanel() {
     },
   })
 
-  const workCount = selectedWorkloads.length + (sweep ? 1 : 0) + (session ? 1 : 0)
+  const workCount = selectedWorkloads.length + (sweep ? 1 : 0) + (session ? 1 : 0) + (guessing ? 1 : 0)
 
   const canStart =
     selectedModels.length >= 1 &&
@@ -548,6 +553,14 @@ export function BenchmarkPanel() {
                 title={t('session.title')}
                 subtitle={t('session.description', { n: formatNumber(SESSION_TURNS) })}
                 onClick={() => setSession((on) => !on)}
+              />
+            )}
+            {workloads.length > 0 && (
+              <SelectCard
+                selected={guessing}
+                title={t('guessing.title')}
+                subtitle={t('guessing.description')}
+                onClick={() => setGuessing((on) => !on)}
               />
             )}
           </div>
@@ -666,7 +679,11 @@ export function BenchmarkPanel() {
                         {t('benchmark.jobSummary', {
                           models: t('benchmark.models', { count: job.request.model_ids.length }),
                           workloads: t('benchmark.workloads', {
-                            count: (job.request.workload_ids?.length ?? 0) + (job.request.sweep ? 1 : 0) + (job.request.session ? 1 : 0),
+                            count:
+                              (job.request.workload_ids?.length ?? 0) +
+                              (job.request.sweep ? 1 : 0) +
+                              (job.request.session ? 1 : 0) +
+                              (job.request.guessing ? 1 : 0),
                           }),
                           when: formatWhen(job.created_at),
                         })}

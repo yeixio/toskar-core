@@ -189,7 +189,8 @@
       "window": "Più lungo della finestra di questo modello",
       "load": "Il modello non è riuscito ad avviarsi con così tanto spazio",
       "failed": "Una richiesta non è riuscita",
-      "short": "Le risposte erano troppo brevi per misurarle"
+      "short": "Le risposte erano troppo brevi per misurarle",
+      "no_guessing": "Questo modello non indovina in anticipo su questo computer, quindi non c’è nulla da confrontare."
     }
   },
   "session": {
@@ -204,5 +205,26 @@
     "remembered": "Ricordati (token)",
     "message": "Messaggio",
     "every": "Tutti i messaggi"
+  },
+  "guessing": {
+    "title": "Indovinare in anticipo, sì e no",
+    "description": "Le stesse risposte indovinando e senza indovinare le parole successive: testo nuovo, una lettera corretta e codice modificato.",
+    "tasks": {
+      "new_text": "Scrivere qualcosa di nuovo",
+      "edit_text": "Correggere una lettera",
+      "edit_code": "Modificare codice"
+    },
+    "on": "Indovinando",
+    "off": "Senza indovinare",
+    "faster": "{{percent}} più veloce indovinando",
+    "slower": "{{percent}} più lento indovinando",
+    "same": "Più o meno uguale",
+    "kept": "Ha mantenuto il {{share}} delle sue ipotesi.",
+    "with": {
+      "draft": "Indovina con un piccolo secondo modello e dalla chat.",
+      "mtp": "Indovina con una parte del modello fatta apposta e dalla chat.",
+      "chat": "Indovina dal testo già presente nella chat."
+    },
+    "tip": "Questo modello è per lo più più veloce senza indovinare. Con la modalità avanzata attiva, disattiva Indovina in anticipo nel suo menu «Altre azioni» nella pagina Modelli."
   }
 }

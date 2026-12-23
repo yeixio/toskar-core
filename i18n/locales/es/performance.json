@@ -189,7 +189,8 @@
       "window": "Más largo que la ventana de este modelo",
       "load": "El modelo no pudo iniciarse con tanto espacio",
       "failed": "Falló una solicitud",
-      "short": "Las respuestas fueron demasiado cortas para medirlas"
+      "short": "Las respuestas fueron demasiado cortas para medirlas",
+      "no_guessing": "Este modelo no adivina por adelantado en este ordenador, así que no hay nada que comparar."
     }
   },
   "session": {
@@ -204,5 +205,26 @@
     "remembered": "Recordado (tokens)",
     "message": "Mensaje",
     "every": "Todos los mensajes"
+  },
+  "guessing": {
+    "title": "Adivinar por adelantado, sí y no",
+    "description": "Las mismas respuestas adivinando y sin adivinar las siguientes palabras: texto nuevo, una carta corregida y código cambiado.",
+    "tasks": {
+      "new_text": "Escribir algo nuevo",
+      "edit_text": "Corregir una carta",
+      "edit_code": "Cambiar código"
+    },
+    "on": "Adivinando",
+    "off": "Sin adivinar",
+    "faster": "{{percent}} más rápido adivinando",
+    "slower": "{{percent}} más lento adivinando",
+    "same": "Más o menos igual",
+    "kept": "Conservó el {{share}} de sus suposiciones.",
+    "with": {
+      "draft": "Adivina con un segundo modelo pequeño y a partir del chat.",
+      "mtp": "Adivina con una parte del modelo hecha para eso y a partir del chat.",
+      "chat": "Adivina a partir del texto que ya está en el chat."
+    },
+    "tip": "Este modelo suele ser más rápido sin adivinar. Con el modo avanzado activado, desactiva Adivinar por adelantado en su menú «Más acciones» de la página Modelos."
   }
 }

@@ -1666,6 +1666,10 @@ type BenchmarkRequest struct {
 	// Session, when set, also measures each model through one long chat
 	// (contract 1.180, #1337). As with a sweep, no workload_ids means none.
 	Session *BenchmarkSession `json:"session,omitempty"`
+	// Guessing also measures each model with guessing ahead (speculative
+	// decoding) on and off (contract 1.181, #1337). As with a sweep, no
+	// workload_ids means none.
+	Guessing bool `json:"guessing,omitempty"`
 }
 
 // BenchmarkSession is one conversation that grows message by message.
@@ -1695,7 +1699,44 @@ const (
 	BenchmarkPointFailed = "failed"
 	// BenchmarkPointShort: the answers were too short to overlap.
 	BenchmarkPointShort = "short"
+	// BenchmarkPointNoGuessing: the model doesn't guess ahead here, so there
+	// is nothing to compare (contract 1.181).
+	BenchmarkPointNoGuessing = "no_guessing"
 )
+
+// What a BenchmarkGuess wrote.
+const (
+	// BenchmarkGuessNew is new text, where little can be guessed.
+	BenchmarkGuessNew = "new_text"
+	// BenchmarkGuessEdit is a pasted letter written again, corrected.
+	BenchmarkGuessEdit = "edit_text"
+	// BenchmarkGuessCode is pasted code written again with a change.
+	BenchmarkGuessCode = "edit_code"
+)
+
+// BenchmarkGuess is one model's speed at one kind of writing, with guessing
+// ahead on or off (contract 1.181, #1337).
+type BenchmarkGuess struct {
+	ModelID     string `json:"model_id"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// Task is a BenchmarkGuess* constant; empty when the model wasn't
+	// measured at all.
+	Task string `json:"task,omitempty"`
+	// Guessing is whether it guessed ahead, and With what with: draft (a
+	// small second model), mtp (the model's own prediction head), or chat
+	// (text already in the chat).
+	Guessing bool   `json:"guessing"`
+	With     string `json:"with,omitempty"`
+	// TokPerSec is what the answers were written at.
+	TokPerSec float64 `json:"tok_per_sec"`
+	// DraftTokens are the tokens it guessed, and DraftAccepted the ones it
+	// kept.
+	DraftTokens   int `json:"draft_tokens,omitempty"`
+	DraftAccepted int `json:"draft_accepted,omitempty"`
+	// Reason and Error are as for BenchmarkPoint.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
 
 // BenchmarkPoint is one model's speed with a number of requests at once and
 // a prompt length (contract 1.167, #837). Speeds count only the time when as
@@ -1769,8 +1810,9 @@ type BenchmarkFingerprint struct {
 	// Window is the chat window of each slot.
 	Window int `json:"window,omitempty"`
 	Slots  int `json:"slots,omitempty"`
-	// Speculation is off when the model may not guess ahead, draft when a
-	// second model guesses for it, and empty when it decides itself.
+	// Speculation is off when the model doesn't guess ahead, draft when a
+	// second model guesses for it, mtp when its own prediction head does,
+	// and empty when it guesses from the chat alone.
 	Speculation string   `json:"speculation,omitempty"`
 	Adapters    []string `json:"adapters,omitempty"`
 	OS          string   `json:"os,omitempty"`
@@ -1862,11 +1904,14 @@ type BenchmarkJob struct {
 	Fingerprints map[string]BenchmarkFingerprint `json:"fingerprints,omitempty"`
 	// Turns are the long chat's results, in order (contract 1.180, #1337). A
 	// chat that would pass the model's window has fewer than asked for.
-	Turns       []BenchmarkTurn `json:"turns,omitempty"`
-	Error       string          `json:"error,omitempty"`
-	CreatedAt   time.Time       `json:"created_at"`
-	StartedAt   *time.Time      `json:"started_at,omitempty"`
-	CompletedAt *time.Time      `json:"completed_at,omitempty"`
+	Turns []BenchmarkTurn `json:"turns,omitempty"`
+	// Guesses are the speeds with guessing ahead on and off (contract
+	// 1.181, #1337).
+	Guesses     []BenchmarkGuess `json:"guesses,omitempty"`
+	Error       string           `json:"error,omitempty"`
+	CreatedAt   time.Time        `json:"created_at"`
+	StartedAt   *time.Time       `json:"started_at,omitempty"`
+	CompletedAt *time.Time       `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

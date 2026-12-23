@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.180"
+  version: "1.181"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -11632,6 +11632,22 @@ components:
           allOf:
             - $ref: "#/components/schemas/BenchmarkSession"
           description: "Also measure each model through one long chat (contract 1.180). As with a sweep, no workload_ids means none."
+        guessing: {type: boolean, description: "Also measure each model with guessing ahead (speculative decoding) on and off (contract 1.181). As with a sweep, no workload_ids means none."}
+    BenchmarkGuess:
+      type: object
+      description: "A model's speed at one kind of writing, with guessing ahead on or off (contract 1.181)."
+      required: [model_id, guessing, tok_per_sec]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints"}
+        task: {type: string, description: "`new_text`, `edit_text` (a pasted letter, corrected), or `edit_code` (pasted code, changed); empty when the model wasn't measured"}
+        guessing: {type: boolean, description: "Whether it guessed ahead"}
+        with: {type: string, description: "What it guessed with: `draft` (a small second model), `mtp` (the model's own prediction head), or `chat` (text already in the chat)"}
+        tok_per_sec: {type: number, description: "What the answers were written at"}
+        draft_tokens: {type: integer, description: "Tokens it guessed"}
+        draft_accepted: {type: integer, description: "Guessed tokens it kept"}
+        reason: {type: string, description: "Why there is no speed: `no_guessing` (the model doesn't guess ahead here), `window`, `load`, `failed`, or `short`"}
+        error: {type: string}
     BenchmarkSession:
       type: object
       description: "One conversation that grows message by message (contract 1.180)."
@@ -11704,7 +11720,7 @@ components:
         layers_total: {type: integer}
         window: {type: integer, description: "The chat window of each slot"}
         slots: {type: integer}
-        speculation: {type: string, description: "`off`, `draft`, or empty when the model decides itself"}
+        speculation: {type: string, description: "`off` when the model doesn't guess ahead, `draft` or `mtp` when a second model or its own prediction head guesses, or empty when it guesses from the chat alone"}
         adapters: {type: array, items: {type: string}}
         os: {type: string}
         arch: {type: string}
@@ -11724,6 +11740,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkTurn"
           description: "The long chat's results, in order (contract 1.180). A chat that would pass the model's window has fewer than asked for."
+        guesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkGuess"
+          description: "The speeds with guessing ahead on and off (contract 1.181)"
         fingerprints:
           type: object
           additionalProperties:

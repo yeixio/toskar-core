@@ -180,7 +180,8 @@
       "window": "Longer than this model's window",
       "load": "The model couldn't start with room for this",
       "failed": "A request failed",
-      "short": "The answers were too short to measure"
+      "short": "The answers were too short to measure",
+      "no_guessing": "This model doesn't guess ahead on this computer, so there is nothing to compare."
     }
   },
   "session": {
@@ -195,5 +196,26 @@
     "remembered": "Remembered (tokens)",
     "message": "Message",
     "every": "Every message"
+  },
+  "guessing": {
+    "title": "Guessing ahead, on and off",
+    "description": "The same answers with and without guessing the next words: new text, a corrected letter, and changed code.",
+    "tasks": {
+      "new_text": "Writing something new",
+      "edit_text": "Correcting a letter",
+      "edit_code": "Changing code"
+    },
+    "on": "Guessing on",
+    "off": "Guessing off",
+    "faster": "{{percent}} faster with guessing",
+    "slower": "{{percent}} slower with guessing",
+    "same": "About the same",
+    "kept": "It kept {{share}} of its guesses.",
+    "with": {
+      "draft": "It guesses with a small second model, and from the chat.",
+      "mtp": "It guesses with a part of the model made for it, and from the chat.",
+      "chat": "It guesses from text already in the chat."
+    },
+    "tip": "This model is mostly faster without guessing. With Advanced mode on, turn off Guess ahead in its More actions menu on the Models page."
   }
 }

@@ -37,11 +37,13 @@ func (a *App) benchmarkFingerprint(ctx context.Context, modelID string, running 
 		f.Backend, f.Devices = acc.Backend, acc.Devices
 		f.LayersOffloaded, f.LayersTotal = acc.LayersOffloaded, acc.LayersTotal
 	}
-	switch {
-	case running.Draft != "":
-		f.Speculation = "draft"
-	case a.speculationOff(ctx, modelID):
+	switch running.Guesses {
+	case "":
 		f.Speculation = SpeculationOff
+	case pluginapi.GuessChat:
+		// Empty, as it was before there was anything else.
+	default:
+		f.Speculation = running.Guesses
 	}
 	if hw, ok := a.steadyHardware(ctx); ok {
 		f.OS, f.Arch, f.Processor, f.MemoryBytes = hw.OS, hw.Arch, hw.CPU.Model, hw.Memory.TotalBytes
