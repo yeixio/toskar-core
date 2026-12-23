@@ -429,6 +429,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · {{cache}} GB expert cache",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
+      "pinned": "Pinned",
       "today": "Today",
       "yesterday": "Yesterday",
       "week": "Previous 7 days",
@@ -529,7 +530,55 @@
     "ranOnComputer": "{{model}} on {{computer}}",
     "inMessages": "In messages",
     "shareChat": "Share chat",
-    "exportYou": "You"
+    "exportYou": "You",
+    "latest": "Latest",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "moveToProject": "Move to project…",
+    "removeFromProject": "Remove from project",
+    "choices": "Choose an answer",
+    "chart": {
+      "label": "Chart",
+      "showTable": "Show as a table",
+      "showChart": "Show as a chart"
+    },
+    "reportDraft": {
+      "heading": "Report drafted from this chat",
+      "review": "Review and send",
+      "notSent": "Nothing is sent until you press Send."
+    },
+    "learnedReview": "Review",
+    "learned_one": "Toskar learned {{count}} thing from this chat.",
+    "learned_other": "Toskar learned {{count}} things from this chat.",
+    "toolTrace": {
+      "completed": "Completed",
+      "completedIn": "Completed in {{ms}} ms",
+      "failed": "{{tool}} failed",
+      "retry": "Retry",
+      "traceFailed": "Failed",
+      "used_one": "Used {{count}} tool",
+      "used_other": "Used {{count}} tools"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "Explain a topic",
+        "prompt": "Explain what a mutex is in two short paragraphs."
+      },
+      "code": {
+        "label": "Help me code",
+        "prompt": "Help me write a clean Go function that retries an HTTP request with backoff."
+      },
+      "plan": {
+        "label": "Plan something",
+        "prompt": "Help me outline a weekend trip itinerary in three short sections."
+      }
+    },
+    "compact": {
+      "explain": "Long chats are compacted: older messages are sent to the model as a summary, and every message is still saved.",
+      "newChat": "New chat from summary",
+      "verbatim": "Keep this chat verbatim",
+      "verbatimHint": "Auto-compact stays off for this chat; the gauge warns as it fills."
+    }
   },
   "effort": {
     "title": "Effort",
@@ -550,6 +599,10 @@
     "thorough": {
       "label": "Thorough",
       "hint": "Reads more pages, uses the largest model that fits, and checks figures twice."
+    },
+    "research": {
+      "label": "Research",
+      "hint": "Splits the question into several, searches and reads many pages for each, and writes a report with numbered sources. Takes a few minutes."
     }
   },
   "thinking": {
@@ -760,7 +813,9 @@
     "rows": {
       "instructions": "Instructions and memory",
       "conversation": "Conversation",
-      "webResults": "Web results"
+      "webResults": "Web results",
+      "tools": "Tools",
+      "toolResults": "Tool results"
     },
     "nearFull": "Nearly full: as the chat grows, its oldest messages are sent as a summary. Start a new chat for a fresh window.",
     "summarized_one": "The oldest message was sent as a summary so the conversation fits. Every message is still saved.",
@@ -1565,5 +1620,115 @@
     "notice": "Voice mode is on",
     "using": "Sound: {{name}}",
     "unavailable": "This version of the app can't do voice mode. Update it from the store."
+  },
+  "research": {
+    "sources": {
+      "title": "Look in",
+      "both": "Web and knowledge",
+      "web": "Web",
+      "knowledge": "Your knowledge"
+    },
+    "planFirst": "Show the plan first",
+    "plan": {
+      "title": "Research plan",
+      "hint": "Change, add, or remove questions, then start the research.",
+      "question": "Question {{number}}",
+      "remove": "Remove question {{number}}",
+      "add": "Add a question",
+      "start": "Start research"
+    }
+  },
+  "automationDraft": {
+    "label": "Automation to confirm",
+    "when": "When",
+    "task": "Task",
+    "notify": "Notify",
+    "hint": "Nothing runs until you create it.",
+    "create": "Create automation",
+    "creating": "Creating…",
+    "created": "Created",
+    "open": "Open in Automations",
+    "failed": "Could not create the automation.",
+    "schedule": {
+      "onceAt": "Once at {{when}}",
+      "once": "Once",
+      "daily": "Every day at {{time}}",
+      "weekly": "Every {{day}} at {{time}}",
+      "scheduled": "Scheduled",
+      "onInterval": "On an interval",
+      "everyDay": "Every day",
+      "days": "Every {{count}} days",
+      "everyHour": "Every hour",
+      "hours": "Every {{count}} hours",
+      "everyMinute": "Every minute",
+      "minutes": "Every {{count}} minutes",
+      "seconds": "Every {{count}} seconds",
+      "weekdaysOnly": "Weekdays at {{time}}",
+      "weekends": "Weekends at {{time}}",
+      "weeklyDays": "Every {{days}} at {{time}}",
+      "monthly": "Monthly on day {{day}} at {{time}}",
+      "cron": "Custom schedule: {{cron}}",
+      "manual": "Only when started"
+    },
+    "notifyWhen": {
+      "none": "Store the result only",
+      "change": "Notify when the result changes",
+      "always": "Notify every time",
+      "condition": "Notify on a condition",
+      "priceAbove": "Notify when the price is above {{amount}}",
+      "priceBelow": "Notify when the price is below {{amount}}",
+      "available": "Notify when it becomes available",
+      "significant": "Notify when the result is significant"
+    },
+    "weekdays": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
+  },
+  "swarm": {
+    "label": "Swarm",
+    "modes": {
+      "split": "Split",
+      "race": "Race"
+    },
+    "agent": "Agent {{n}}",
+    "anAgent": "An agent",
+    "agentPart": "Agent {{n}}: {{part}}",
+    "status": {
+      "queued": "Queued",
+      "running": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "out_of_budget": "Out of budget"
+    },
+    "winner": "Chosen",
+    "steps": "Latest steps",
+    "stop": "Stop",
+    "stopAgent": "Stop {{agent}}",
+    "open": "Open",
+    "openAgent": "Open the chat for {{agent}}",
+    "merging": "Merging the agents' work…",
+    "mergingAgent": "Merging agent {{n}}'s changes…",
+    "conflict": "Agent {{n}}'s changes conflict in {{files}}, so they weren't merged. They're kept on {{branch}}.",
+    "stoppedAll": "The swarm was stopped.",
+    "failedAll": "The swarm couldn't finish.",
+    "branch": "Result on branch {{branch}}",
+    "checksPassed": "The project's checks passed.",
+    "checksFailed": "The project's checks failed.",
+    "applied": "Applied to your folder as uncommitted changes.",
+    "notApplied": "Not applied to your folder. To use it, merge {{branch}} with Git.",
+    "approvals": "Agents' questions",
+    "allowAgent": "Allow for this agent",
+    "allowAgentHint": "Allow for this agent covers only {{agent}}. The other agents still ask.",
+    "working_one": "{{mode}} · {{count}} agent working",
+    "working_other": "{{mode}} · {{count}} agents working",
+    "worked_one": "{{mode}} · worked with {{count}} agent",
+    "worked_other": "{{mode}} · worked with {{count}} agents"
   }
 }

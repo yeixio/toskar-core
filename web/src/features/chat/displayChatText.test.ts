@@ -41,4 +41,13 @@ describe('displayChatText', () => {
   it('collapses double spaces in the middle of a line', () => {
     expect(displayChatText('Juneau  is \t cloudy.')).toBe('Juneau is cloudy.')
   })
+
+  it('keeps two code blocks with nothing between them', () => {
+    const raw = '```js\na\n```\n```\nb\n```'
+    expect(displayChatText(raw)).toBe(raw)
+  })
+
+  it('drops a code block a removed tool call left empty', () => {
+    expect(displayChatText('Hi\n```json\n\n```\nthere')).toBe('Hi\nthere')
+  })
 })

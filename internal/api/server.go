@@ -498,6 +498,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/chat/tool-results", s.handleClientToolResult).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/messages", s.handleConversationMessages).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/turn", s.handleChatTurn).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/conversations/{id}/automation-drafts/{draft_id}", s.handleCreateDraftedAutomation).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/browser", s.handleBrowserView).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/browser", s.handleCloseBrowser).Methods(http.MethodDelete)
 	api.HandleFunc("/conversations/{id}/browser/take-over", s.handleTakeOverBrowser).Methods(http.MethodPost)

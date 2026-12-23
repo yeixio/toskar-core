@@ -21,13 +21,35 @@ export function displayChatText(content: string): string {
     }
     out = `${out.slice(0, start)} ${out.slice(end)}`
   }
-  const cleaned = out
-    .replace(/```(?:json|JSON)?\s*```/g, '')
+  const cleaned = dropEmptyFences(out)
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/(\S)[ \t]{2,}/g, '$1 ')
     .trim()
   return cleaned
+}
+
+/**
+ * Drops code blocks a removed tool call left empty. Reads the fences in
+ * pairs, so the end of one block and the start of the next, with nothing
+ * between them, stay.
+ */
+function dropEmptyFences(text: string): string {
+  const out: string[] = []
+  let open = -1
+  for (const line of text.split('\n')) {
+    if (open < 0 && /^\s*```(?:json)?\s*```\s*$/i.test(line)) continue
+    out.push(line)
+    if (!/^\s*```[^`]*$/.test(line)) continue
+    if (open < 0) {
+      open = out.length - 1
+      continue
+    }
+    if (!/^\s*```\s*$/.test(line)) continue
+    if (/^\s*```(?:json)?\s*$/i.test(out[open]) && out.slice(open + 1, -1).every((l) => !l.trim())) out.length = open
+    open = -1
+  }
+  return out.join('\n')
 }
 
 /** Turn inline " - [title](url)" runs into Markdown lists the model forgot to break. */

@@ -56,6 +56,65 @@ func (s *Server) handleCreateAutomation(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusCreated, created)
 }
 
+// handleCreateDraftedAutomation makes the automation an answer drafted, as
+// it was drafted: the request names it and can't change it. A phone's key
+// may do this and not POST /automations, so it schedules only what a chat
+// showed the person (contract 1.185). Creating a draft again returns the
+// automation it already made.
+func (s *Server) handleCreateDraftedAutomation(w http.ResponseWriter, r *http.Request) {
+	if s.refuseLocked(w) {
+		return
+	}
+	if s.deps.CreateAutomation == nil || s.deps.ListMessages == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Automations are not available.", nil)
+		return
+	}
+	chat, id := mux.Vars(r)["id"], mux.Vars(r)["draft_id"]
+	// Only this person's own chats have messages to find it in.
+	messages, err := s.deps.ListMessages(r.Context(), chat)
+	if err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "MESSAGES_LIST_FAILED", err)
+		return
+	}
+	draft := draftIn(messages, id)
+	if draft == nil {
+		writeErr(w, http.StatusNotFound, "NOT_FOUND", "this chat has no such automation draft", nil)
+		return
+	}
+	in := automations.CreateInput{
+		Name:             draft.Name,
+		Prompt:           draft.Prompt,
+		ProfileID:        draft.ProfileID,
+		ModelID:          "auto",
+		ResponseLanguage: "account",
+		ConversationID:   chat,
+		DraftID:          draft.ID,
+	}
+	if in.ProfileID == "" {
+		in.ProfileID = "general-assistant"
+	}
+	if err := errors.Join(json.Unmarshal(draft.Schedule, &in.Schedule), json.Unmarshal(draft.Notification, &in.Notification)); err != nil {
+		writeErr(w, http.StatusBadRequest, "BAD_REQUEST", "invalid automation", nil)
+		return
+	}
+	created, err := s.deps.CreateAutomation(r.Context(), in)
+	if err != nil {
+		writeAutomationErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, created)
+}
+
+// draftIn is the automation draft with this id in a chat's answers, or nil.
+func draftIn(messages []contracts.Message, id string) *contracts.AutomationDraft {
+	for _, m := range messages {
+		if m.Role == "assistant" && m.Meta != nil && m.Meta.Automation != nil && m.Meta.Automation.ID == id {
+			return m.Meta.Automation
+		}
+	}
+	return nil
+}
+
 func (s *Server) handleGetAutomation(w http.ResponseWriter, r *http.Request) {
 	if s.deps.GetAutomation == nil {
 		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Automations are not available.", nil)

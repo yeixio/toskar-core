@@ -431,6 +431,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · cache degli esperti da {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
+      "pinned": "Fissate",
       "today": "Oggi",
       "yesterday": "Ieri",
       "week": "Ultimi 7 giorni",
@@ -534,7 +535,57 @@
     "ranOnComputer": "{{model}} su {{computer}}",
     "inMessages": "Nei messaggi",
     "shareChat": "Condividi chat",
-    "exportYou": "Tu"
+    "exportYou": "Tu",
+    "latest": "Più recente",
+    "pin": "Fissa",
+    "unpin": "Non fissare più",
+    "moveToProject": "Sposta in un progetto…",
+    "removeFromProject": "Togli dal progetto",
+    "choices": "Scegli una risposta",
+    "chart": {
+      "label": "Grafico",
+      "showTable": "Mostra come tabella",
+      "showChart": "Mostra come grafico"
+    },
+    "reportDraft": {
+      "heading": "Segnalazione preparata da questa chat",
+      "review": "Controlla e invia",
+      "notSent": "Non viene inviato nulla finché non premi Invia."
+    },
+    "learnedReview": "Rivedi",
+    "learned_one": "Toskar ha imparato {{count}} cosa da questa chat.",
+    "learned_many": "Toskar ha imparato {{count}} cose da questa chat.",
+    "learned_other": "Toskar ha imparato {{count}} cose da questa chat.",
+    "toolTrace": {
+      "completed": "Completato",
+      "completedIn": "Completato in {{ms}} ms",
+      "failed": "{{tool}} non riuscito",
+      "retry": "Riprova",
+      "traceFailed": "Non riuscito",
+      "used_one": "Usato {{count}} strumento",
+      "used_many": "Usati {{count}} strumenti",
+      "used_other": "Usati {{count}} strumenti"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "Spiega un argomento",
+        "prompt": "Spiega cos'è un mutex in due brevi paragrafi."
+      },
+      "code": {
+        "label": "Aiutami a programmare",
+        "prompt": "Aiutami a scrivere una funzione Go pulita che ripete una richiesta HTTP con backoff."
+      },
+      "plan": {
+        "label": "Organizza qualcosa",
+        "prompt": "Aiutami a delineare l'itinerario di un viaggio nel weekend in tre brevi sezioni."
+      }
+    },
+    "compact": {
+      "explain": "Le chat lunghe vengono compattate: i messaggi più vecchi arrivano al modello come riassunto e ogni messaggio resta salvato.",
+      "newChat": "Nuova chat dal riassunto",
+      "verbatim": "Mantieni questa chat parola per parola",
+      "verbatimHint": "La compattazione resta disattivata per questa chat; l'indicatore avvisa quando si riempie."
+    }
   },
   "effort": {
     "title": "Impegno",
@@ -555,6 +606,10 @@
     "thorough": {
       "label": "Approfondito",
       "hint": "Legge più pagine, usa il modello più grande che ci sta e controlla i dati due volte."
+    },
+    "research": {
+      "label": "Ricerca",
+      "hint": "Divide la domanda in più domande, cerca e legge molte pagine per ciascuna e scrive un report con fonti numerate. Richiede qualche minuto."
     }
   },
   "thinking": {
@@ -1307,7 +1362,9 @@
     "rows": {
       "conversation": "Conversazione",
       "instructions": "Istruzioni e memoria",
-      "webResults": "Risultati web"
+      "webResults": "Risultati web",
+      "tools": "Strumenti",
+      "toolResults": "Risultati degli strumenti"
     },
     "nearFull": "Quasi pieno: man mano che la chat cresce, i messaggi più vecchi vengono inviati come riassunto. Inizia una nuova chat per una finestra nuova.",
     "summarized_one": "Il messaggio più vecchio è stato inviato come riassunto per far stare la conversazione nel contesto. Tutti i messaggi restano salvati.",
@@ -1586,5 +1643,117 @@
     "notice": "La modalità vocale è attiva",
     "using": "Audio: {{name}}",
     "unavailable": "Questa versione dell’app non ha la modalità vocale. Aggiornala dallo store."
+  },
+  "research": {
+    "sources": {
+      "title": "Cerca in",
+      "both": "Web e conoscenze",
+      "web": "Web",
+      "knowledge": "Le tue conoscenze"
+    },
+    "planFirst": "Mostra prima il piano",
+    "plan": {
+      "title": "Piano di ricerca",
+      "hint": "Modifica, aggiungi o togli domande, poi avvia la ricerca.",
+      "question": "Domanda {{number}}",
+      "remove": "Togli la domanda {{number}}",
+      "add": "Aggiungi una domanda",
+      "start": "Avvia la ricerca"
+    }
+  },
+  "automationDraft": {
+    "label": "Automazione da confermare",
+    "when": "Quando",
+    "task": "Attività",
+    "notify": "Notifica",
+    "hint": "Non viene eseguito nulla finché non la crei.",
+    "create": "Crea automazione",
+    "creating": "Creazione…",
+    "created": "Creata",
+    "open": "Apri in Automazioni",
+    "failed": "Impossibile creare l’automazione.",
+    "schedule": {
+      "onceAt": "Una volta, {{when}}",
+      "once": "Una volta",
+      "daily": "Ogni giorno alle {{time}}",
+      "weekly": "Ogni {{day}} alle {{time}}",
+      "scheduled": "Pianificata",
+      "onInterval": "A intervalli",
+      "everyDay": "Ogni giorno",
+      "days": "Ogni {{count}} giorni",
+      "everyHour": "Ogni ora",
+      "hours": "Ogni {{count}} ore",
+      "everyMinute": "Ogni minuto",
+      "minutes": "Ogni {{count}} minuti",
+      "seconds": "Ogni {{count}} secondi",
+      "weekdaysOnly": "Nei giorni feriali alle {{time}}",
+      "weekends": "Nel fine settimana alle {{time}}",
+      "weeklyDays": "Ogni {{days}} alle {{time}}",
+      "monthly": "Ogni mese il giorno {{day}} alle {{time}}",
+      "cron": "Pianificazione personalizzata: {{cron}}",
+      "manual": "Solo quando avviata"
+    },
+    "notifyWhen": {
+      "none": "Salva solo il risultato",
+      "change": "Avvisa quando il risultato cambia",
+      "always": "Avvisa ogni volta",
+      "condition": "Avvisa a una condizione",
+      "priceAbove": "Avvisa quando il prezzo è superiore a {{amount}}",
+      "priceBelow": "Avvisa quando il prezzo è inferiore a {{amount}}",
+      "available": "Avvisa quando diventa disponibile",
+      "significant": "Avvisa quando il risultato è significativo"
+    },
+    "weekdays": {
+      "0": "domenica",
+      "1": "lunedì",
+      "2": "martedì",
+      "3": "mercoledì",
+      "4": "giovedì",
+      "5": "venerdì",
+      "6": "sabato"
+    }
+  },
+  "swarm": {
+    "label": "Sciame",
+    "modes": {
+      "split": "Dividi",
+      "race": "Gara"
+    },
+    "agent": "Agente {{n}}",
+    "anAgent": "Un agente",
+    "agentPart": "Agente {{n}}: {{part}}",
+    "status": {
+      "queued": "In coda",
+      "running": "Al lavoro",
+      "done": "Fatto",
+      "failed": "Non riuscito",
+      "stopped": "Interrotto",
+      "out_of_budget": "Budget esaurito"
+    },
+    "winner": "Scelto",
+    "steps": "Ultimi passaggi",
+    "stop": "Interrompi",
+    "stopAgent": "Interrompi {{agent}}",
+    "open": "Apri",
+    "openAgent": "Apri la chat di {{agent}}",
+    "merging": "Unione del lavoro degli agenti…",
+    "mergingAgent": "Unione delle modifiche dell'agente {{n}}…",
+    "conflict": "Le modifiche dell'agente {{n}} sono in conflitto in {{files}}, quindi non sono state unite. Restano su {{branch}}.",
+    "stoppedAll": "Lo sciame è stato interrotto.",
+    "failedAll": "Lo sciame non è riuscito a finire.",
+    "branch": "Risultato sul branch {{branch}}",
+    "checksPassed": "I controlli del progetto sono passati.",
+    "checksFailed": "I controlli del progetto non sono passati.",
+    "applied": "Applicato alla tua cartella come modifiche non salvate in un commit.",
+    "notApplied": "Non applicato alla tua cartella. Per usarlo, unisci {{branch}} con Git.",
+    "approvals": "Domande degli agenti",
+    "allowAgent": "Consenti per questo agente",
+    "allowAgentHint": "«Consenti per questo agente» vale solo per {{agent}}. Gli altri agenti continuano a chiedere.",
+    "working_one": "{{mode}} · {{count}} agente al lavoro",
+    "working_many": "{{mode}} · {{count}} agenti al lavoro",
+    "working_other": "{{mode}} · {{count}} agenti al lavoro",
+    "worked_one": "{{mode}} · ha lavorato con {{count}} agente",
+    "worked_many": "{{mode}} · ha lavorato con {{count}} agenti",
+    "worked_other": "{{mode}} · ha lavorato con {{count}} agenti"
   }
 }
