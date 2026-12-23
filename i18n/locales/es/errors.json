@@ -346,5 +346,9 @@
   "LIST_FULL": "Son demasiados. Una lista admite {{items}} elementos y puede haber {{lists}} listas.",
   "LIST_BUILTIN": "La lista de la compra siempre está, así que no se puede eliminar.",
   "LIST_NOT_YOURS": "Solo quien creó la lista, o un administrador, puede eliminarla.",
-  "MOVING": "Toskar se está mudando a {{name}}, así que ahora no se puede cambiar nada aquí. Úsalo allí en unos minutos."
+  "MOVING": "Toskar se está mudando a {{name}}, así que ahora no se puede cambiar nada aquí. Úsalo allí en unos minutos.",
+  "BROWSER_NOT_OPEN": "Ya no hay ninguna página abierta en el navegador de este chat.",
+  "BROWSER_NOT_TAKEN_OVER": "Toma el control de la página antes de usarla.",
+  "BROWSER_INPUT_FAILED": "La página no lo aceptó. Inténtalo de nuevo.",
+  "BROWSER_UNAVAILABLE": "El navegador no está disponible aquí."
 }

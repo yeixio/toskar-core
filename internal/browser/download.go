@@ -55,7 +55,7 @@ func (m *Manager) Download(ctx context.Context, key, raw string) (string, []byte
 	}
 	var cookies []*network.Cookie
 	var agent string
-	_ = m.run(ctx, key, 15*time.Second, func(ctx context.Context) error {
+	_ = m.run(ctx, key, step{doing: DoingRead}, 15*time.Second, func(ctx context.Context) error {
 		_ = chromedp.Run(ctx, chromedp.Evaluate(`navigator.userAgent`, &agent))
 		return chromedp.Run(ctx, chromedp.ActionFunc(func(ctx context.Context) error {
 			var err error

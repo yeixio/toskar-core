@@ -346,5 +346,9 @@
   "LIST_FULL": "太多了。一個清單最多 {{items}} 項，最多 {{lists}} 個清單。",
   "LIST_BUILTIN": "購物清單始終存在，無法刪除。",
   "LIST_NOT_YOURS": "只有建立清單的人或管理員才能刪除它。",
-  "MOVING": "Toskar 正在搬到 {{name}}，所以現在這裡無法做任何變更。請過幾分鐘在那台電腦上使用。"
+  "MOVING": "Toskar 正在搬到 {{name}}，所以現在這裡無法做任何變更。請過幾分鐘在那台電腦上使用。",
+  "BROWSER_NOT_OPEN": "此聊天的瀏覽器中已沒有開啟的頁面。",
+  "BROWSER_NOT_TAKEN_OVER": "請先接手頁面再使用。",
+  "BROWSER_INPUT_FAILED": "頁面沒有接受該操作。請再試一次。",
+  "BROWSER_UNAVAILABLE": "此處無法使用瀏覽器。"
 }

@@ -755,6 +755,8 @@
     "browserTyped": "在 {{page}} 中輸入了內容",
     "browserDownloaded": "下載了 {{name}}",
     "browserScreenshot": "擷取了頁面截圖",
+    "browserHandedBack": "你操作了 {{page}} 並交還",
+    "browserNotTaken": "請你接手 {{page}}，隨後自行繼續",
     "placesNear": "查詢了 {{near}} 附近的 {{query}}",
     "placesSearch": "在地圖上查詢了「{{query}}」",
     "placeDetails": "查詢了一個地點的詳細資訊",
@@ -958,5 +960,29 @@
     "remove": "刪除問題 {{number}}",
     "add": "新增問題",
     "start": "開始研究"
+  },
+  "browser": {
+    "title": "Toskar 的瀏覽器",
+    "idle": "Toskar 的瀏覽器已開啟。",
+    "opening": "正在開啟 {{site}}",
+    "clickingOn": "正在點擊「{{target}}」",
+    "clicking": "正在點擊頁面",
+    "typing": "正在頁面上輸入",
+    "reading": "正在閱讀頁面",
+    "asked": "Toskar 需要你：{{what}}",
+    "askedYours": "頁面由你操作。Toskar 需要你：{{what}}",
+    "yours": "頁面由你操作。Toskar 會等你交還。",
+    "takeOver": "接手",
+    "handBack": "交還",
+    "decline": "暫時不要",
+    "stop": "停止",
+    "stopHint": "結束回答並關閉瀏覽器，其中的登入也會清除",
+    "back": "上一頁",
+    "reload": "重新載入",
+    "hide": "隱藏頁面",
+    "show": "顯示頁面",
+    "picture": "Toskar 所在的頁面：{{page}}",
+    "control": "頁面：{{page}}。像在頁面上一樣在這裡點擊和輸入。",
+    "controlHint": "像在頁面上一樣在圖片上點擊和輸入。Toskar 不會看到或保存你輸入的內容，但在你交還後會閱讀頁面。按 Shift+Esc 離開圖片。"
   }
 }

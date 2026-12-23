@@ -39,7 +39,11 @@ func refArg(args map[string]any) (int, error) {
 }
 
 func view(s Snapshot) map[string]any {
-	return map[string]any{"url": s.URL, "title": s.Title, "text": s.Text, "elements": s.Elements, "note": pageNote}
+	out := map[string]any{"url": s.URL, "title": s.Title, "text": s.Text, "elements": s.Elements, "note": pageNote}
+	if s.PersonUsed {
+		out["not_done"] = "The user took over and used the page meanwhile, so this step was not done. This is the page now; go on from here."
+	}
+	return out
 }
 
 // tool is what every browser tool shares.
@@ -176,6 +180,34 @@ func (t ScreenshotTool) Execute(ctx context.Context, args map[string]any) (map[s
 		"note": "The screenshot is attached to your answer for the user to see."}, nil
 }
 
+// HandoverTool is browser.handover.
+type HandoverTool struct{ tool }
+
+func (HandoverTool) ID() string          { return "browser.handover" }
+func (HandoverTool) DisplayName() string { return "Ask You to Take Over" }
+func (HandoverTool) Description() string {
+	return "Ask the user to do something on the open page themselves"
+}
+func (t HandoverTool) Execute(ctx context.Context, args map[string]any) (map[string]any, error) {
+	what := str(args, "reason")
+	if what == "" {
+		return nil, fmt.Errorf("say what the user should do on the page")
+	}
+	if r := []rune(what); len(r) > 200 {
+		what = string(r[:200]) + "…"
+	}
+	s, done, err := t.M.Ask(ctx, key(ctx), what)
+	if err != nil {
+		return nil, err
+	}
+	out := view(s)
+	out["handed_back"] = done
+	if !done {
+		out["not_done"] = "The user chose not to do this. Go on without it, or say what can't be done."
+	}
+	return out, nil
+}
+
 // CloseTool is browser.close.
 type CloseTool struct{ tool }
 
@@ -189,5 +221,5 @@ func (t CloseTool) Execute(ctx context.Context, _ map[string]any) (map[string]an
 // Tools returns every browser tool.
 func Tools(m *Manager, store *artifacts.Store) []tools.Tool {
 	t := tool{M: m}
-	return []tools.Tool{OpenTool{t}, ClickTool{t}, TypeTool{t}, ExtractTool{t}, DownloadTool{t, store}, ScreenshotTool{t, store}, CloseTool{t}}
+	return []tools.Tool{OpenTool{t}, ClickTool{t}, TypeTool{t}, ExtractTool{t}, DownloadTool{t, store}, ScreenshotTool{t, store}, HandoverTool{t}, CloseTool{t}}
 }

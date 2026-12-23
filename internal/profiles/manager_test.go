@@ -211,6 +211,35 @@ func TestCustomProfilesGainLocalTools(t *testing.T) {
 		}
 	}
 
+	// One that opens pages can ask someone to take over (#1370); this one
+	// can't, and one that turned it off stays without.
+	if _, ok := policy["browser.handover"]; ok {
+		t.Errorf("browser.handover was added without a browser")
+	}
+	for policy, want := range map[string]string{"allow": "allow", "deny": ""} {
+		p, err := mgr.Create(ctx, profiles.Profile{Name: "Browses " + policy, OrchestratorID: "simple", Roles: []contracts.ModelRole{{Role: "assistant"}},
+			Tools: []contracts.ToolPolicy{{ToolID: "browser.open", Policy: policy}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := mgr.EnsurePresets(ctx); err != nil {
+			t.Fatal(err)
+		}
+		got, err := mgr.Get(ctx, p.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		has := ""
+		for _, tool := range got.Tools {
+			if tool.ToolID == "browser.handover" {
+				has = tool.Policy
+			}
+		}
+		if has != want {
+			t.Errorf("browser.open %s: browser.handover %q, want %q", policy, has, want)
+		}
+	}
+
 	// A profile with no tools is one with none, and stays so.
 	none, err := mgr.Create(ctx, profiles.Profile{Name: "Plain", OrchestratorID: "simple", Roles: []contracts.ModelRole{{Role: "assistant"}}})
 	if err != nil {

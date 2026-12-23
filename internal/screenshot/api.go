@@ -196,6 +196,8 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotTaskSwarmMessages, true
 	case path == "/api/v1/swarms/swarm-tests":
 		return screenshotTaskSwarm, true
+	case strings.HasPrefix(path, "/api/v1/conversations/") && strings.HasSuffix(path, "/browser"):
+		return `{"open":false,"version":0,"taken_over":false}`, true
 	case strings.HasPrefix(path, "/api/v1/conversations/") && strings.HasSuffix(path, "/messages"):
 		return screenshotMessages, true
 	case path == "/api/v1/api-keys":

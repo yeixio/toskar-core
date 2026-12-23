@@ -346,5 +346,9 @@
   "LIST_FULL": "Sono troppi. Una lista contiene {{items}} elementi e possono esserci {{lists}} liste.",
   "LIST_BUILTIN": "La lista della spesa c'è sempre, quindi non si può eliminare.",
   "LIST_NOT_YOURS": "Solo chi ha creato una lista, o un admin, può eliminarla.",
-  "MOVING": "Toskar si sta spostando su {{name}}, quindi ora qui non si può cambiare nulla. Usalo lì tra qualche minuto."
+  "MOVING": "Toskar si sta spostando su {{name}}, quindi ora qui non si può cambiare nulla. Usalo lì tra qualche minuto.",
+  "BROWSER_NOT_OPEN": "Nel browser di questa chat non è più aperta alcuna pagina.",
+  "BROWSER_NOT_TAKEN_OVER": "Prendi il controllo della pagina prima di usarla.",
+  "BROWSER_INPUT_FAILED": "La pagina non l'ha accettato. Riprova.",
+  "BROWSER_UNAVAILABLE": "Il browser non è disponibile qui."
 }

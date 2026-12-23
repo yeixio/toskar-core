@@ -346,5 +346,9 @@
   "LIST_FULL": "太多了。一个清单最多 {{items}} 项，最多 {{lists}} 个清单。",
   "LIST_BUILTIN": "购物清单始终存在，无法删除。",
   "LIST_NOT_YOURS": "只有创建清单的人或管理员才能删除它。",
-  "MOVING": "Toskar 正在搬到 {{name}}，所以现在这里无法做任何更改。请过几分钟在那台电脑上使用。"
+  "MOVING": "Toskar 正在搬到 {{name}}，所以现在这里无法做任何更改。请过几分钟在那台电脑上使用。",
+  "BROWSER_NOT_OPEN": "此聊天的浏览器中已没有打开的页面。",
+  "BROWSER_NOT_TAKEN_OVER": "请先接管页面再使用。",
+  "BROWSER_INPUT_FAILED": "页面没有接受该操作。请重试。",
+  "BROWSER_UNAVAILABLE": "此处无法使用浏览器。"
 }

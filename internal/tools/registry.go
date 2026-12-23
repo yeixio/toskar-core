@@ -263,6 +263,12 @@ func (r *Registry) Execute(ctx context.Context, toolID string, args map[string]a
 	if policy == PolicyAskEachTime {
 		meta = mergeMeta(meta, map[string]any{"always_asks": true, "after_outside": true})
 	}
+	// Asking someone to take over a page needs someone there (#1370).
+	if toolID == "browser.handover" && nobodyToAsk(meta) {
+		err := fmt.Errorf("tool %q: nobody is here to take over: %w", toolID, ErrNeedsApproval)
+		r.audit(ctx, toolID, RunDenied, "", recordOf(args), time.Time{}, err, meta)
+		return nil, err
+	}
 	if needsPrompt {
 		decision, err := r.requestApproval(ctx, toolID, args, reason, meta)
 		if err != nil {

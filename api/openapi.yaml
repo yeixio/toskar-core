@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.176"
+  version: "1.177"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -5945,6 +5945,107 @@ paths:
                 $ref: "#/components/schemas/ChatTurn"
         "404":
           description: No such chat for this person
+  /api/v1/conversations/{id}/browser:
+    get:
+      summary: What the chat's browser shows, live
+      description: "For watching Toskar in its browser (contract 1.177, #1370). With after, the version last seen, it waits up to 20 seconds for something newer, so ask again and again to follow it. A picture comes only when it's newer than after."
+      operationId: getChatBrowser
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: after, in: query, schema: {type: integer, format: int64}}
+      responses:
+        "200":
+          description: What the browser shows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrowserView"
+        "404":
+          description: No such chat for this person
+    delete:
+      summary: Stop the turn and close the chat's browser
+      description: "Forgets the page and its sign-ins (contract 1.177)."
+      operationId: closeChatBrowser
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "204":
+          description: Done
+        "404":
+          description: No such chat for this person
+  /api/v1/conversations/{id}/browser/take-over:
+    post:
+      summary: Take over the page
+      description: "Toskar finishes the step it is on, then waits until the page is handed back (contract 1.177)."
+      operationId: takeOverChatBrowser
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: What the browser shows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrowserView"
+        "404":
+          description: No such chat for this person
+        "403":
+          description: The web is turned off for this person (CAPABILITY_OFF)
+        "409":
+          description: No page is open (BROWSER_NOT_OPEN), or the person doesn't have it (BROWSER_NOT_TAKEN_OVER)
+  /api/v1/conversations/{id}/browser/hand-back:
+    post:
+      summary: Hand the page back to Toskar
+      description: "Toskar reads the page again and goes on. It also answers browser.handover, the tool Toskar asks for help with (contract 1.177)."
+      operationId: handBackChatBrowser
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                done: {type: boolean, default: true, description: "False when the person didn't do what Toskar asked"}
+      responses:
+        "200":
+          description: What the browser shows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrowserView"
+        "404":
+          description: No such chat for this person
+        "403":
+          description: The web is turned off for this person (CAPABILITY_OFF)
+        "409":
+          description: No page is open (BROWSER_NOT_OPEN), or the person doesn't have it (BROWSER_NOT_TAKEN_OVER)
+  /api/v1/conversations/{id}/browser/input:
+    post:
+      summary: Click and type on a page taken over
+      description: "In order, on the page itself. What is typed is neither kept nor logged (contract 1.177)."
+      operationId: sendChatBrowserInput
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrowserInputRequest"
+      responses:
+        "204":
+          description: Done
+        "404":
+          description: No such chat for this person
+        "403":
+          description: The web is turned off for this person (CAPABILITY_OFF)
+        "409":
+          description: No page is open (BROWSER_NOT_OPEN), or the person doesn't have it (BROWSER_NOT_TAKEN_OVER)
   /api/v1/conversations/{id}/artifacts:
     get:
       summary: Files attached to or made in a conversation
@@ -11655,6 +11756,46 @@ components:
         node_id:
           type: string
       required: [source_url]
+    BrowserView:
+      type: object
+      description: What a chat's browser shows (contract 1.177, #1370).
+      required: [open, version, taken_over]
+      properties:
+        open: {type: boolean}
+        version: {type: integer, format: int64, description: Grows with each change}
+        url: {type: string}
+        title: {type: string}
+        doing: {type: string, enum: [opening, clicking, typing, reading], description: What Toskar is doing there; left out between steps}
+        target: {type: string, description: "What it does it to: a site, or a button's text"}
+        asked: {type: string, description: What Toskar asks the person to take over for}
+        taken_over: {type: boolean, description: The person has the page and Toskar waits}
+        frame: {type: string, format: byte, description: "A JPEG picture of the page, when it's newer than after"}
+        width: {type: number, description: "The page's width, which clicks are measured in"}
+        height: {type: number}
+    BrowserInput:
+      type: object
+      description: One thing a person did on a page they took over (contract 1.177).
+      required: [type]
+      properties:
+        type: {type: string, enum: [move, down, up, wheel, keydown, keyup, text, back, reload]}
+        x: {type: number}
+        y: {type: number}
+        button: {type: string, enum: [left, middle, right]}
+        clicks: {type: integer, format: int64}
+        dx: {type: number}
+        dy: {type: number}
+        key: {type: string}
+        code: {type: string}
+        key_code: {type: integer, format: int64}
+        text: {type: string, description: What a key types, or the text to put in}
+        modifiers: {type: integer, format: int64, description: "Alt 1, Ctrl 2, Meta 4, and Shift 8, added up"}
+    BrowserInputRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          items: {$ref: "#/components/schemas/BrowserInput"}
     ChatTurn:
       type: object
       required: [running]

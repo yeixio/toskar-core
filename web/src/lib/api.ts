@@ -2,6 +2,8 @@ import type {
   ModelURLPreview,
   FirstAnswers,
   PromptCache,
+  BrowserInput,
+  BrowserView,
   ChatTurn,
   ConversationSummary,
   Capabilities,
@@ -1315,6 +1317,20 @@ export const api = {
       return { running: false }
     }
   },
+
+  /** What the chat's browser shows; with after, once there's something newer (#1370). */
+  browserView: (id: string, after: number, signal?: AbortSignal) =>
+    request<BrowserView>(`/api/v1/conversations/${encodeURIComponent(id)}/browser?after=${after}`, { signal }),
+  takeOverBrowser: (id: string) =>
+    request<BrowserView>(`/api/v1/conversations/${encodeURIComponent(id)}/browser/take-over`, { method: 'POST' }),
+  handBackBrowser: (id: string, done: boolean) =>
+    request<BrowserView>(`/api/v1/conversations/${encodeURIComponent(id)}/browser/hand-back`, {
+      method: 'POST',
+      body: JSON.stringify({ done }),
+    }),
+  browserInput: (id: string, events: BrowserInput[]) =>
+    request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser/input`, { method: 'POST', body: JSON.stringify({ events }) }),
+  closeBrowser: (id: string) => request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser`, { method: 'DELETE' }),
 
   getConversationSummary: async (id: string): Promise<ConversationSummary | null> => {
     try {

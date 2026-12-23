@@ -209,6 +209,15 @@ func localContained(policies []contracts.ToolPolicy) []contracts.ToolPolicy {
 	return out
 }
 
+func usesBrowser(policies []contracts.ToolPolicy) bool {
+	for _, p := range policies {
+		if tools.Canonical(p.ToolID) == "browser.open" {
+			return p.Policy != tools.PolicyDeny
+		}
+	}
+	return false
+}
+
 // mergeBuiltinTools adds newly shipped tools without changing policies the user already saved.
 func (m *Manager) mergeBuiltinTools(ctx context.Context) error {
 	byID := map[string]Profile{}
@@ -231,6 +240,10 @@ func (m *Manager) mergeBuiltinTools(ctx context.Context) error {
 			// Toskar's store, such as making pictures, are added at their
 			// default; one turned off is saved as deny and stays off.
 			merged := tools.MergeMissingTools(existing.Tools, localContained(generalToolPolicies()))
+			// Asking for someone to take over goes with opening pages (#1370).
+			if usesBrowser(existing.Tools) {
+				merged = tools.MergeMissingTools(merged, []contracts.ToolPolicy{{ToolID: "browser.handover", Policy: tools.PolicyAllow}})
+			}
 			if samePolicies(merged, existing.Tools) {
 				continue
 			}

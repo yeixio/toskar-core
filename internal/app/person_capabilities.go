@@ -21,7 +21,7 @@ import (
 var capabilityTools = map[auth.Capability][]string{
 	// news.read reads toskar.ai, so it's web too.
 	auth.CapWeb: {"internet.search", "internet.open", "news.read", "places.search", "places.details", "maps.route", "maps.distance",
-		"browser.open", "browser.extract", "browser.screenshot", "browser.close", "browser.click", "browser.type", "browser.download"},
+		"browser.open", "browser.extract", "browser.screenshot", "browser.handover", "browser.close", "browser.click", "browser.type", "browser.download"},
 	auth.CapMakePictures: {"image.generate", "image.edit", "comfyui.run"},
 	auth.CapMakeVideo:    {"video.generate", "video.extend", "video.shots"},
 	auth.CapVoice:        {"speech.transcribe", "speech.synthesize"},

@@ -45,7 +45,9 @@ import { ChatProjectLine } from './ChatProjectLine'
 import { MoveToProjectDialog } from '@/features/projects/MoveToProjectDialog'
 import { NewProjectDialog } from '@/features/projects/NewProjectDialog'
 import { TaskModelHint } from './TaskModelHint'
+import { BrowserPanel } from './BrowserPanel'
 import { CommandOutput } from './CommandOutput'
+import { useBrowserView } from './useBrowserView'
 import { addOutput, folderName } from './outputText'
 import { AnswerActions, EditAction, VersionSwitch } from './MessageActions'
 import { ReadAloudButton, SystemReadAloudButton } from './ReadAloud'
@@ -951,13 +953,14 @@ export function ChatPage() {
   // The event stream is opened once. Its handler reads the current chat,
   // model locations, and completion handler from this ref; depending on
   // them reopened the stream on nearly every render and dropped events.
-  const eventContext = useRef({ selectedId, handleChatComplete, modelLocations, swarmEvent: chatSwarms.onEvent })
-  eventContext.current = { selectedId, handleChatComplete, modelLocations, swarmEvent: chatSwarms.onEvent }
+  const browser = useBrowserView(selectedId ?? null)
+  const eventContext = useRef({ selectedId, handleChatComplete, modelLocations, swarmEvent: chatSwarms.onEvent, browserStep: browser.expect })
+  eventContext.current = { selectedId, handleChatComplete, modelLocations, swarmEvent: chatSwarms.onEvent, browserStep: browser.expect }
 
   useEffect(() => {
     const unsubscribe = subscribeEvents({
       onEvent: (event) => {
-        const { selectedId, handleChatComplete, modelLocations, swarmEvent } = eventContext.current
+        const { selectedId, handleChatComplete, modelLocations, swarmEvent, browserStep } = eventContext.current
         // A swarm's lanes, and its agents' questions (#1135).
         swarmEvent(event)
         const eventChat = event.payload?.conversation_id as string | undefined
@@ -1008,6 +1011,7 @@ export function ChatPage() {
           if (!inView) return
           setCommandOutput('')
           const toolId = event.payload?.tool_id as string | undefined
+          if (toolId?.startsWith('browser.')) browserStep()
           const summary = event.payload?.summary as string | undefined
           setStatusMessage(toolProgress(toolId, summary, mediaSlowRef.current))
           const kind = mediaKindOf(toolId)
@@ -1718,6 +1722,14 @@ export function ChatPage() {
     if (selectedId) {
       queryClient.invalidateQueries({ queryKey: ['messages', selectedId] })
     }
+  }
+
+  // Ends the reply, and closes the page with its sign-ins (#1370).
+  const stopBrowser = () => {
+    if (!selectedId) return
+    handleStop()
+    browser.setView({ open: false, version: 0, taken_over: false })
+    void api.closeBrowser(selectedId).catch(() => undefined)
   }
 
   // A swarm's lanes (#1135): each agent's computer and model by name, and
@@ -2833,6 +2845,9 @@ export function ChatPage() {
                 <div className="mb-3 px-1">
                   <CommandOutput text={commandOutput} />
                 </div>
+              ) : null}
+              {selectedId && browser.view.open ? (
+                <BrowserPanel key={selectedId} conversationId={selectedId} view={browser.view} onView={browser.setView} onStop={stopBrowser} />
               ) : null}
               {watching ? <p className="mb-2 px-1 text-xs text-ink-muted">{t('task.elsewhere')}</p> : null}
               {admin && selectedConversation?.project ? (

@@ -63,8 +63,9 @@ var timeouts = map[string]time.Duration{
 	CapSpeech: 15 * time.Minute,
 	// An image on a slow computer; the image's own limit stops it sooner.
 	CapImage: 25 * time.Minute,
-	// A page action waits for the page to settle; its own limit is 45 seconds.
-	CapBrowser: 90 * time.Second,
+	// A page action's own limit is 45 seconds, but it waits first while a
+	// person has the page, to sign in for example (#1370).
+	CapBrowser: 35 * time.Minute,
 	// A clip on a slow computer; its own limit stops it sooner.
 	CapVideo: 80 * time.Minute,
 	// A request the words can't read is read by a model.
