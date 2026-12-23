@@ -436,9 +436,15 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | PUT | `/api-keys/{id}/permissions` | Set what requests with the key may use |
 | POST, GET, DELETE | `/devices/pairing` | Show a code a phone connects with, see whether one has, or stop ([Connecting a phone](#connecting-a-phone)) |
 | POST | `/devices/pair` | A phone exchanges the code for its own key; no key needed, local network only |
-| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)) |
+| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), and `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)) |
 | GET | `/benchmarks/workloads` | The workloads a benchmark can run, including `quick`: one short prompt, to check that a model loads and answers, and how fast (#467), and `long_prompt`: a long document, new each run, to measure reading it and the wait before the answer (#1037) |
 | GET | `/benchmarks/{id}` | One benchmark. `POST /benchmarks/{id}/cancel` stops it. |
+
+#### Benchmarks of a long chat
+
+`POST /benchmarks` with `"session": {"turns": 24}` has one conversation with each model and measures every message (contract 1.180, #1337): whether it keeps its speed as the chat grows, and whether the wait stays short because it remembers what it read. `turns` is 4 to 100. Each message adds eight lines of a log and a question, and the answer, up to 128 tokens, stays in the chat without its thinking. The chat gets its own window, long enough for all of it or the model's longest. A chat that would pass the window ends there, with fewer `turns` in the job. With a session, an empty `workload_ids` runs no workloads, and `runs` doesn't apply.
+
+The job's `turns` have, for each message, `prompt_tokens` (the whole chat so far), `cached_tokens` (how many of those the model remembered, when the runtime says), `tok_per_sec`, and `wait_ms`. A message without speeds has a `reason`, as a point does, and the chat ends at one that failed. A chat of the person's goes first, and the long chat then starts again from its first message.
 
 #### Benchmarks with several requests at once
 

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
 import { RanOnTag } from './RanOnTag'
+import { SessionResults } from './SessionResults'
 import { SweepResults } from './SweepResults'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { api } from '@/lib/api'
@@ -28,6 +29,9 @@ import { Skeleton } from '@/components/ui/Skeleton'
 
 /** The prompt lengths a sweep can measure (#837), all chosen at first. */
 const SWEEP_LENGTHS = [512, 4096, 16384]
+
+/** How many messages the long chat has (#1337). */
+const SESSION_TURNS = 24
 
 const JOB_STATUSES = ['pending', 'running', 'completed', 'failed', 'cancelled', 'canceled']
 
@@ -325,8 +329,9 @@ function BenchmarkResults({
       )}
 
       <SweepResults job={job} models={models} />
+      <SessionResults job={job} models={models} />
 
-      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && (
+      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && (
         <LoadingSpinner label={job.progress.message || t('benchmark.running')} />
       )}
     </section>
@@ -341,6 +346,7 @@ export function BenchmarkPanel() {
   const [selectedWorkloads, setSelectedWorkloads] = useState<string[]>([])
   const [runsPerPrompt, setRunsPerPrompt] = useState(2)
   const [sweep, setSweep] = useState(false)
+  const [session, setSession] = useState(false)
   const [sweepLengths, setSweepLengths] = useState(SWEEP_LENGTHS)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [benchError, setBenchError] = useState<Shown | null>(null)
@@ -405,6 +411,7 @@ export function BenchmarkPanel() {
     promptCount,
     runsPerPrompt,
     sweep ? sweepLengths : [],
+    session ? SESSION_TURNS : 0,
   )
 
   const startMutation = useMutation({
@@ -414,6 +421,7 @@ export function BenchmarkPanel() {
         workload_ids: selectedWorkloads,
         runs: runsPerPrompt,
         ...(sweep ? { sweep: { concurrency: [1, 2, 4, 8], prompt_tokens: sweepLengths } } : {}),
+        ...(session ? { session: { turns: SESSION_TURNS } } : {}),
       }),
     onSuccess: (job) => {
       if (job?.id) {
@@ -439,7 +447,7 @@ export function BenchmarkPanel() {
     },
   })
 
-  const workCount = selectedWorkloads.length + (sweep ? 1 : 0)
+  const workCount = selectedWorkloads.length + (sweep ? 1 : 0) + (session ? 1 : 0)
 
   const canStart =
     selectedModels.length >= 1 &&
@@ -532,6 +540,14 @@ export function BenchmarkPanel() {
                 title={t('sweep.title')}
                 subtitle={t('sweep.description')}
                 onClick={() => setSweep((on) => !on)}
+              />
+            )}
+            {workloads.length > 0 && (
+              <SelectCard
+                selected={session}
+                title={t('session.title')}
+                subtitle={t('session.description', { n: formatNumber(SESSION_TURNS) })}
+                onClick={() => setSession((on) => !on)}
               />
             )}
           </div>
@@ -650,7 +666,7 @@ export function BenchmarkPanel() {
                         {t('benchmark.jobSummary', {
                           models: t('benchmark.models', { count: job.request.model_ids.length }),
                           workloads: t('benchmark.workloads', {
-                            count: (job.request.workload_ids?.length ?? 0) + (job.request.sweep ? 1 : 0),
+                            count: (job.request.workload_ids?.length ?? 0) + (job.request.sweep ? 1 : 0) + (job.request.session ? 1 : 0),
                           }),
                           when: formatWhen(job.created_at),
                         })}

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.179"
+  version: "1.180"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -11625,6 +11625,29 @@ components:
           allOf:
             - $ref: "#/components/schemas/BenchmarkSweep"
           description: "Also measure each model answering several requests at once (contract 1.167). With a sweep, no workload_ids means none, not all."
+        session:
+          allOf:
+            - $ref: "#/components/schemas/BenchmarkSession"
+          description: "Also measure each model through one long chat (contract 1.180). As with a sweep, no workload_ids means none."
+    BenchmarkSession:
+      type: object
+      description: "One conversation that grows message by message (contract 1.180)."
+      properties:
+        turns: {type: integer, minimum: 4, maximum: 100, description: "Messages the person sends; 24 when left out"}
+    BenchmarkTurn:
+      type: object
+      description: "One message of a long chat (contract 1.180)."
+      required: [model_id, turn, prompt_tokens, tok_per_sec, wait_ms]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints"}
+        turn: {type: integer, description: "The message's place in the chat, from 1"}
+        prompt_tokens: {type: integer, description: "The whole chat so far"}
+        cached_tokens: {type: integer, description: "How many of them the model remembered instead of reading again, when the runtime says"}
+        tok_per_sec: {type: number, description: "What the answer was written at"}
+        wait_ms: {type: number, description: "The wait for its first word"}
+        reason: {type: string, description: "Why there are no speeds: `window`, `load`, `failed`, or `short`"}
+        error: {type: string}
     BenchmarkSweep:
       type: object
       description: "Measures every number of requests at once with every prompt length (contract 1.167)."
@@ -11693,6 +11716,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkPoint"
           description: "The sweep's results (contract 1.167)"
+        turns:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkTurn"
+          description: "The long chat's results, in order (contract 1.180). A chat that would pass the model's window has fewer than asked for."
         fingerprints:
           type: object
           additionalProperties:

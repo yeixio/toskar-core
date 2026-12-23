@@ -1662,6 +1662,15 @@ type BenchmarkRequest struct {
 	// at once (contract 1.167, #837). With a sweep, no workload_ids means
 	// none, not all.
 	Sweep *BenchmarkSweep `json:"sweep,omitempty"`
+	// Session, when set, also measures each model through one long chat
+	// (contract 1.180, #1337). As with a sweep, no workload_ids means none.
+	Session *BenchmarkSession `json:"session,omitempty"`
+}
+
+// BenchmarkSession is one conversation that grows message by message.
+type BenchmarkSession struct {
+	// Turns is how many messages the person sends: 24 when 0, 4 to 100.
+	Turns int `json:"turns,omitempty"`
 }
 
 // BenchmarkSweep measures every number of requests at once with every prompt
@@ -1714,6 +1723,26 @@ type BenchmarkPoint struct {
 	WaitMs float64 `json:"wait_ms"`
 	// Reason is why there are no speeds (BenchmarkPoint* constants), and
 	// Error what the runtime said.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// BenchmarkTurn is one message of a long chat (contract 1.180, #1337).
+type BenchmarkTurn struct {
+	ModelID     string `json:"model_id"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// Turn is the message's place in the chat, from 1.
+	Turn int `json:"turn"`
+	// PromptTokens is the whole chat so far, and CachedTokens how many of
+	// them the model remembered instead of reading again, when the runtime
+	// says.
+	PromptTokens int `json:"prompt_tokens"`
+	CachedTokens int `json:"cached_tokens,omitempty"`
+	// TokPerSec is what the answer was written at, and WaitMs the wait for
+	// its first word.
+	TokPerSec float64 `json:"tok_per_sec"`
+	WaitMs    float64 `json:"wait_ms"`
+	// Reason and Error are as for BenchmarkPoint.
 	Reason string `json:"reason,omitempty"`
 	Error  string `json:"error,omitempty"`
 }
@@ -1830,10 +1859,13 @@ type BenchmarkJob struct {
 	// points and samples were measured with, by id (contract 1.167, #837).
 	Points       []BenchmarkPoint                `json:"points,omitempty"`
 	Fingerprints map[string]BenchmarkFingerprint `json:"fingerprints,omitempty"`
-	Error        string                          `json:"error,omitempty"`
-	CreatedAt    time.Time                       `json:"created_at"`
-	StartedAt    *time.Time                      `json:"started_at,omitempty"`
-	CompletedAt  *time.Time                      `json:"completed_at,omitempty"`
+	// Turns are the long chat's results, in order (contract 1.180, #1337). A
+	// chat that would pass the model's window has fewer than asked for.
+	Turns       []BenchmarkTurn `json:"turns,omitempty"`
+	Error       string          `json:"error,omitempty"`
+	CreatedAt   time.Time       `json:"created_at"`
+	StartedAt   *time.Time      `json:"started_at,omitempty"`
+	CompletedAt *time.Time      `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

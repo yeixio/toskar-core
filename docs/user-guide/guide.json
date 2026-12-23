@@ -7898,6 +7898,14 @@
           "text": "On the Benchmarks tab, choose your models, then Several people at once under Choose workloads. It measures each model with 1, 2, 4, and 8 requests at the same time: how fast each person's answer is, how fast all of them are together, and how long the first word takes. In the chart, further right is faster for each person, and higher is more work done."
         },
         {
+          "type": "heading",
+          "text": "Does a model stay fast in a long chat?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose A long chat under Choose workloads. It has one conversation of 24 messages with each model, and shows how fast answers were written, and how long the first word took, at the start and at the end. A little slower as the chat grows is normal. A wait that grows a lot means the model reads the whole chat again at each message. Every message lists them all, with how much of the chat the model remembered."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."

@@ -265,7 +265,20 @@ type answer struct {
 	// prompt and tokens are what the model counted.
 	prompt, tokens int
 	metrics        *pluginapi.GenerationMetrics
-	err            error
+	// text is what it wrote, without its thinking.
+	text string
+	err  error
+}
+
+// speed is how many tokens a second it was written at, from its first word,
+// or 0 when it was too short to tell.
+func (a answer) speed() float64 {
+	took := a.pieces[len(a.pieces)-1].Sub(a.pieces[0]).Seconds()
+	if took <= 0 {
+		return 0
+	}
+	perPiece := float64(a.tokens) / float64(len(a.pieces))
+	return perPiece * float64(len(a.pieces)-1) / took
 }
 
 // round sends n requests together, each with a prompt the model hasn't seen,
@@ -286,10 +299,15 @@ func (r *Runner) request(ctx context.Context, endpoint string, lines int) answer
 	// cache.
 	text := fmt.Sprintf("Log %d of %s.\n", n, time.Now().Format(time.RFC3339Nano)) + shippingLines(lines) +
 		"\nWrite a detailed report of at least 500 words about these shipments."
+	return r.ask(ctx, endpoint, []pluginapi.ChatMessage{{Role: "user", Content: text}})
+}
+
+// ask sends a conversation and times the answer.
+func (r *Runner) ask(ctx context.Context, endpoint string, messages []pluginapi.ChatMessage) answer {
 	a := answer{sent: time.Now()}
 	ch, err := r.Chat(ctx, pluginapi.ChatRequest{
 		ModelEndpoint: endpoint,
-		Messages:      []pluginapi.ChatMessage{{Role: "user", Content: text}},
+		Messages:      messages,
 		Stream:        true,
 		MaxTokens:     sweepAnswer,
 		Temperature:   0.2,
@@ -298,7 +316,9 @@ func (r *Runner) request(ctx context.Context, endpoint string, lines int) answer
 		a.err = err
 		return a
 	}
+	var text strings.Builder
 	for chunk := range ch {
+		text.WriteString(chunk.Content)
 		if chunk.Error != "" && a.err == nil {
 			a.err = fmt.Errorf("%s", chunk.Error)
 		}
@@ -312,6 +332,7 @@ func (r *Runner) request(ctx context.Context, endpoint string, lines int) answer
 	if a.err == nil && len(a.pieces) == 0 {
 		a.err = fmt.Errorf("the model wrote nothing")
 	}
+	a.text = text.String()
 	a.tokens = len(a.pieces)
 	if m := a.metrics; m != nil {
 		a.prompt = m.PromptTokens
@@ -342,9 +363,8 @@ func pointOf(rounds [][]answer, busy int) contracts.BenchmarkPoint {
 			}
 			waits = append(waits, a.pieces[0].Sub(a.sent).Seconds()*1000)
 			prompts = append(prompts, float64(a.prompt))
-			if took := a.pieces[len(a.pieces)-1].Sub(a.pieces[0]).Seconds(); took > 0 {
-				perPiece := float64(a.tokens) / float64(len(a.pieces))
-				each = append(each, perPiece*float64(len(a.pieces)-1)/took)
+			if speed := a.speed(); speed > 0 {
+				each = append(each, speed)
 			}
 		}
 		if p.Reason != "" {

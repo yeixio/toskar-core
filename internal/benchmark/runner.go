@@ -119,7 +119,17 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		}
 		req.Sweep = sweep
 	}
-	if len(req.WorkloadIDs) == 0 && req.Sweep == nil {
+	if req.Session != nil {
+		if r.StartSized == nil {
+			return nil, fmt.Errorf("this computer can't measure a long chat")
+		}
+		session, err := sessionOf(*req.Session)
+		if err != nil {
+			return nil, err
+		}
+		req.Session = session
+	}
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -146,7 +156,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -292,7 +302,12 @@ func (r *Runner) benchmarkModel(
 		}
 	}
 	if job.Request.Sweep != nil {
-		return r.sweepModel(ctx, job, modelID, path, &turn)
+		if err := r.sweepModel(ctx, job, modelID, path, &turn); err != nil {
+			return err
+		}
+	}
+	if job.Request.Session != nil {
+		return r.sessionModel(ctx, job, modelID, path, &turn)
 	}
 	return nil
 }
@@ -482,6 +497,7 @@ func cloneJob(j *contracts.BenchmarkJob) *contracts.BenchmarkJob {
 		cp.Winners[k] = v
 	}
 	cp.Points = slices.Clone(j.Points)
+	cp.Turns = slices.Clone(j.Turns)
 	cp.Fingerprints = maps.Clone(j.Fingerprints)
 	cp.Request.ModelIDs = append([]string(nil), j.Request.ModelIDs...)
 	cp.Request.WorkloadIDs = append([]string(nil), j.Request.WorkloadIDs...)

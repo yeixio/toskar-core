@@ -191,5 +191,18 @@
       "failed": "Une requête a échoué",
       "short": "Les réponses étaient trop courtes pour être mesurées"
     }
+  },
+  "session": {
+    "title": "Une longue discussion",
+    "description": "Une conversation de {{n}} messages : le modèle garde-t-il sa vitesse et son premier mot rapide quand la discussion s'allonge ?",
+    "summary": "Au message {{n}}, avec {{tokens}} jetons dans la discussion, l'écriture est passée de {{first}} à {{last}} jetons par seconde, et l'attente du premier mot de {{firstWait}} à {{lastWait}}.",
+    "full": "La discussion s'est arrêtée au message {{n}}, car une plus longue ne tiendrait pas dans la fenêtre de ce modèle.",
+    "chart": "Vitesse d'écriture quand la discussion s'allonge, {{model}}",
+    "point": "Message {{n}}, {{tokens}} jetons dans la discussion : {{speed}} jetons/s, premier mot après {{wait}}",
+    "size": "Discussion jusqu'ici (jetons)",
+    "speed": "Écriture (jetons/s)",
+    "remembered": "Retenus (jetons)",
+    "message": "Message",
+    "every": "Tous les messages"
   }
 }

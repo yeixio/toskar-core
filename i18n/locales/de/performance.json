@@ -182,5 +182,18 @@
       "failed": "Eine Anfrage ist fehlgeschlagen",
       "short": "Die Antworten waren zu kurz zum Messen"
     }
+  },
+  "session": {
+    "title": "Ein langer Chat",
+    "description": "Ein Gespräch mit {{n}} Nachrichten: ob das Modell sein Tempo und sein schnelles erstes Wort behält, wenn der Chat wächst.",
+    "summary": "Bis Nachricht {{n}}, mit {{tokens}} Tokens im Chat, ging das Schreibtempo von {{first}} auf {{last}} Tokens pro Sekunde und die Wartezeit auf das erste Wort von {{firstWait}} auf {{lastWait}}.",
+    "full": "Der Chat endete bei Nachricht {{n}}, weil ein längerer nicht in das Fenster dieses Modells passt.",
+    "chart": "Schreibtempo bei wachsendem Chat, {{model}}",
+    "point": "Nachricht {{n}}, {{tokens}} Tokens im Chat: {{speed}} Tokens/s, erstes Wort nach {{wait}}",
+    "size": "Chat bisher (Tokens)",
+    "speed": "Schreiben (Tokens/s)",
+    "remembered": "Gemerkt (Tokens)",
+    "message": "Nachricht",
+    "every": "Alle Nachrichten"
   }
 }
