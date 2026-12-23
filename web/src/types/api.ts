@@ -2412,8 +2412,8 @@ export interface AnimalAlerts {
   model?: { id?: string; name?: string; size_bytes?: number; state: 'ready' | 'missing' | 'downloading' | 'none' }
 }
 
-/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell. */
-export type DeviceConnector = 'homeassistant' | 'reolink'
+/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person. */
+export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate'
 
 /** A connected service's camera (#667): device is the camera as that service names it, such as Home Assistant's camera.driveway. */
 export interface AutomationCamera {

@@ -21,13 +21,13 @@ type DeviceChange struct {
 
 // WatchDevices tells onChange of each state change of devices, as it
 // happens, until ctx ends or the connection drops; the caller connects
-// again. Home Assistant is the first service with devices to watch.
+// again.
 func (m *Manager) WatchDevices(ctx context.Context, service string, devices []string, onChange func(DeviceChange)) error {
 	s, err := m.service(service)
 	if err != nil {
 		return err
 	}
-	if service != "homeassistant" && service != "reolink" {
+	if service != "homeassistant" && service != "reolink" && service != "frigate" {
 		return fmt.Errorf("%s has no devices to watch", s.Name())
 	}
 	cred, err := m.credential(service)
@@ -35,8 +35,11 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 		return fmt.Errorf("%s is not connected. Connect it in Settings", s.Name())
 	}
 	watch := func() error { return haWatch(ctx, cred, devices, onChange) }
-	if service == "reolink" {
+	switch service {
+	case "reolink":
 		watch = func() error { return reolinkWatchAll(ctx, m, cred, devices, onChange) }
+	case "frigate":
+		watch = func() error { return frigateWatch(ctx, m.client, cred, devices, onChange) }
 	}
 	if err := watch(); err != nil && ctx.Err() == nil {
 		return sanitizeErr(err, secretsOnly(s, cred))

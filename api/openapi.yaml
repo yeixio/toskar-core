@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.185"
+  version: "1.186"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -12674,8 +12674,8 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
         cameras:
@@ -12686,8 +12686,8 @@ components:
             description: 'One an automation looks at as each run starts (#667): a connected service''s camera, whose picture is then shown to a model that can see, like a photo attached in chat. Device is the camera as that service names it; Home Assistant''s are the first, such as camera.driveway.'
             required: [connector, device]
             properties:
-              connector: {type: string, enum: [homeassistant, reolink]}
-              device: {type: string, description: 'The camera as that service names it, such as Home Assistant''s camera.driveway, or Reolink''s camera, and camera@4 for the one on its hub''s channel 4 (#1333)'}
+              connector: {type: string, enum: [homeassistant, reolink, frigate]}
+              device: {type: string, description: 'The camera as that service names it, such as Home Assistant''s camera.driveway, or Reolink''s camera, and camera@4 for the one on its hub''s channel 4 (#1333), or Frigate''s driveway (#1309, contract 1.186)'}
               position: {type: integer, description: 'The position saved in a Reolink camera that turns, where it points before its picture is taken (#1476, contract 1.166)'}
         say:
           type: object
@@ -12748,8 +12748,8 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
         cameras:

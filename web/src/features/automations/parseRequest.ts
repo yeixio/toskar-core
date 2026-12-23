@@ -73,7 +73,7 @@ export function whenLabel(item: { schedule: AutomationSchedule; trigger?: Automa
   if (trigger?.kind === 'device') {
     const device = names[trigger.device ?? ''] ?? trigger.device ?? ''
     // A doorbell's button: "When someone rings Front Door" (#1341).
-    if (isRing(trigger.device) && !trigger.to) return i18n.t('automations:trigger.ring', { door: doorName(device) })
+    if (isRing(trigger.device, trigger.connector) && !trigger.to) return i18n.t('automations:trigger.ring', { door: doorName(device) })
     return trigger.to ? i18n.t('automations:trigger.deviceTo', { device, to: trigger.to }) : i18n.t('automations:trigger.device', { device })
   }
   if (trigger?.kind === 'after') {

@@ -134,3 +134,31 @@ func TestReolinkDevices(t *testing.T) {
 		t.Fatal("a Reolink camera named like Home Assistant's was accepted")
 	}
 }
+
+// A Frigate trigger is what it sees in a camera or zone, by Frigate's own
+// name, and its camera is that name alone (#1309).
+func TestFrigateDevices(t *testing.T) {
+	for _, d := range []string{"driveway/person", "front_steps/traffic light", "Back-Yard/motion"} {
+		tr := &Trigger{Kind: TriggerDevice, Connector: CameraFrigate, Device: d, To: "on"}
+		if err := tr.Validate(); err != nil {
+			t.Errorf("%s: %v", d, err)
+		}
+	}
+	for _, d := range []string{"", "driveway", "/person", "driveway/", "a/b/c", "../api/person", "drive way/person", "driveway/person?x"} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: CameraFrigate, Device: d}).Validate(); err == nil {
+			t.Errorf("the trigger %q was accepted", d)
+		}
+	}
+	if err := ValidateCameras([]Camera{{Connector: CameraFrigate, Device: "driveway"}}); err != nil {
+		t.Error(err)
+	}
+	for _, d := range []string{"", "driveway/person", "..", "a b", "a?b"} {
+		if err := ValidateCameras([]Camera{{Connector: CameraFrigate, Device: d}}); err == nil {
+			t.Errorf("the camera %q was accepted", d)
+		}
+	}
+	// Someone seen by a camera named doorbell didn't press one.
+	if Rang(&Trigger{Kind: TriggerDevice, Connector: CameraFrigate, Device: "doorbell/person"}) {
+		t.Error("a person seen counts as a ring")
+	}
+}

@@ -34,14 +34,16 @@ export const IDEAS: Idea[] = [
 ]
 
 /** Whether a device is a doorbell's button: someone pressed it (#1339, #1341). */
-export function isRing(device: string | undefined): boolean {
+export function isRing(device: string | undefined, connector?: string): boolean {
+  // Someone seen by a Frigate camera named doorbell didn't press one (#1309).
+  if (connector === 'frigate') return false
   const d = (device ?? '').toLowerCase()
   return d.includes('doorbell') || d.includes('visitor')
 }
 
 /** The doorbell button and the camera beside it, among the connected devices. */
 export function doorbellOf(devices: Device[]): { ring: Device; camera?: Device } | null {
-  const ring = devices.find((d) => d.kind !== 'camera' && isRing(d.device))
+  const ring = devices.find((d) => d.kind !== 'camera' && isRing(d.device, d.connector))
   if (!ring) return null
   // A Reolink doorbell's own camera is on its hub channel, such as camera@4 for doorbell@4 (#1333).
   const channel = ring.connector === 'reolink' && ring.device.includes('@') ? ring.device.slice(ring.device.indexOf('@')) : ''

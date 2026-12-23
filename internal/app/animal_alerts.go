@@ -330,7 +330,7 @@ func (a *App) reportAnimal(ctx context.Context, automation automations.Automatio
 }
 
 // motionOf is the sensor that says a camera notices motion: a Reolink
-// camera's own, or the Home Assistant one named after it, such as
+// camera's own, a Frigate camera's, or the Home Assistant one named after it, such as
 // binary_sensor.driveway_motion for camera.driveway_fluent.
 func motionOf(devices []connectors.Device, cam connectors.Device) (connectors.Device, bool) {
 	for _, d := range devices {
@@ -341,6 +341,12 @@ func motionOf(devices []connectors.Device, cam connectors.Device) (connectors.De
 			_, ch, _ := strings.Cut(cam.Device, "@")
 			kind, dch, _ := strings.Cut(d.Device, "@")
 			if kind == connectors.ReolinkMotion && ch == dch {
+				return d, true
+			}
+			continue
+		}
+		if cam.Connector == automations.CameraFrigate {
+			if d.Device == cam.Device+"/"+connectors.FrigateMotion {
 				return d, true
 			}
 			continue

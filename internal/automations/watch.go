@@ -112,6 +112,11 @@ func (t *Trigger) Validate() error {
 			if !ReolinkDevice(t.Device, "person", "vehicle", "animal", "motion", "doorbell") {
 				return errors.New("a Reolink camera's device is person, vehicle, animal, motion, or doorbell, with @1 for a hub's channel 1")
 			}
+		case CameraFrigate:
+			// What Frigate sees in a camera or zone (#1309).
+			if !frigateDevice(t.Device, true) {
+				return errors.New("a Frigate device is a camera or zone and what it sees there, such as driveway/person")
+			}
 		default:
 			return fmt.Errorf("unsupported device connector %q", t.Connector)
 		}

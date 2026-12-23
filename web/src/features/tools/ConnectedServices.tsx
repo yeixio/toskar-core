@@ -142,7 +142,7 @@ function ServiceRow({ service }: { service: Connector }) {
         </Link>
       )}
       {/* Its cameras' switches for telling about animals (#1508). */}
-      {service.connected && service.id === 'reolink' && (
+      {service.connected && (service.id === 'reolink' || service.id === 'frigate') && (
         <Link to="/automations" className="ms-4 mt-2 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline">
           {t('animalAlerts')}
         </Link>

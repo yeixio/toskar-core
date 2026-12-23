@@ -134,7 +134,7 @@ func Spoken(answer string) string {
 // so someone is there even when the picture shows no one (#1339), such as
 // Reolink's doorbell or Home Assistant's binary_sensor.front_door_visitor.
 func Rang(t *Trigger) bool {
-	if t == nil || t.Kind != TriggerDevice {
+	if t == nil || t.Kind != TriggerDevice || t.Connector == CameraFrigate { // someone seen by a camera named doorbell didn't press one
 		return false
 	}
 	d := strings.ToLower(t.Device)

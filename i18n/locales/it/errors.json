@@ -351,5 +351,7 @@
   "BROWSER_NOT_TAKEN_OVER": "Prendi il controllo della pagina prima di usarla.",
   "BROWSER_INPUT_FAILED": "La pagina non l'ha accettato. Riprova.",
   "BROWSER_UNAVAILABLE": "Il browser non è disponibile qui.",
-  "TONE_BROWSER_ONLY": "Attiva questo tono in Impostazioni › Personalizzazione, in un browser web."
+  "TONE_BROWSER_ONLY": "Attiva questo tono in Impostazioni › Personalizzazione, in un browser web.",
+  "FRIGATE_UNREACHABLE": "Toskar non è riuscito a raggiungere Frigate a quell'indirizzo. Controlla l'indirizzo, ad esempio 192.168.1.20:8971, e che Frigate sia in esecuzione.",
+  "FRIGATE_SIGN_IN": "Frigate non ha accettato l'accesso. Controlla il nome utente e la password."
 }

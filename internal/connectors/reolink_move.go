@@ -234,7 +234,8 @@ func (m *Manager) StepCamera(ctx context.Context, device, direction string) erro
 	stop, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	stopped := move(stop, "Stop")
-	if moved != nil {
+	// A caller who left before the camera answered isn't a failed start.
+	if moved != nil && ctx.Err() == nil {
 		return clean(moved)
 	}
 	return clean(stopped)

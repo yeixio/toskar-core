@@ -585,13 +585,13 @@ func (m *Manager) ServiceName(id string) string {
 
 // CameraPicture is a connected service's camera's picture now (#667): its
 // bytes and type: a Home Assistant camera, or a Reolink one, such as
-// camera@1 on a hub's channel 1 (#1333).
+// camera@1 on a hub's channel 1 (#1333), or one in Frigate (#1309).
 func (m *Manager) CameraPicture(ctx context.Context, service, device string) ([]byte, string, error) {
 	s, err := m.service(service)
 	if err != nil {
 		return nil, "", err
 	}
-	if service != "homeassistant" && service != "reolink" {
+	if service != "homeassistant" && service != "reolink" && service != "frigate" {
 		return nil, "", fmt.Errorf("%s has no cameras", s.Name())
 	}
 	cred, err := m.credential(service)
@@ -600,12 +600,15 @@ func (m *Manager) CameraPicture(ctx context.Context, service, device string) ([]
 	}
 	var data []byte
 	var mime string
-	if service == "reolink" {
+	switch service {
+	case "reolink":
 		var cam Credential
 		if cam, _, err = reolinkDevice(cred, device); err == nil {
 			data, mime, err = reolinkSnapshot(ctx, m.client, cam)
 		}
-	} else {
+	case "frigate":
+		data, mime, err = frigatePicture(ctx, m.client, cred, device)
+	default:
 		data, mime, err = haCameraPicture(ctx, m.client, cred, device)
 	}
 	if err != nil {

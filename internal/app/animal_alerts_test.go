@@ -205,8 +205,9 @@ func TestMotionOf(t *testing.T) {
 		{Connector: "reolink", Device: "camera@4", Kind: "camera", Name: "Driveway 360"}, {Connector: "reolink", Device: "motion@4", Kind: "sensor"},
 		{Connector: "homeassistant", Device: "camera.back_yard_fluent", Kind: "camera", Name: "Back yard"}, {Connector: "homeassistant", Device: "binary_sensor.back_yard_motion", Kind: "sensor"},
 		{Connector: "homeassistant", Device: "camera.garage", Kind: "camera", Name: "Garage"},
+		{Connector: "frigate", Device: "shed", Kind: "camera", Name: "Shed"}, {Connector: "frigate", Device: "yard/motion", Kind: "sensor"}, {Connector: "frigate", Device: "shed/person", Kind: "sensor"}, {Connector: "frigate", Device: "shed/motion", Kind: "sensor"},
 	}
-	for id, want := range map[string]string{"reolink:camera": "motion", "reolink:camera@4": "motion@4", "homeassistant:camera.back_yard_fluent": "binary_sensor.back_yard_motion", "homeassistant:camera.garage": ""} {
+	for id, want := range map[string]string{"reolink:camera": "motion", "reolink:camera@4": "motion@4", "homeassistant:camera.back_yard_fluent": "binary_sensor.back_yard_motion", "homeassistant:camera.garage": "", "frigate:shed": "shed/motion"} {
 		cam, _ := deviceByID(devices, id)
 		if m, _ := motionOf(devices, cam); m.Device != want {
 			t.Errorf("%s: %q, want %q", id, m.Device, want)

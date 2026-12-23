@@ -351,5 +351,7 @@
   "BROWSER_NOT_TAKEN_OVER": "사용하기 전에 페이지를 직접 조작으로 전환하세요.",
   "BROWSER_INPUT_FAILED": "페이지가 받아들이지 않았습니다. 다시 시도하세요.",
   "BROWSER_UNAVAILABLE": "여기에서는 브라우저를 사용할 수 없습니다.",
-  "TONE_BROWSER_ONLY": "이 말투는 웹 브라우저의 설정 › 맞춤 설정에서 켜세요."
+  "TONE_BROWSER_ONLY": "이 말투는 웹 브라우저의 설정 › 맞춤 설정에서 켜세요.",
+  "FRIGATE_UNREACHABLE": "그 주소에서 Frigate에 연결하지 못했어요. 주소(예: 192.168.1.20:8971)와 Frigate가 실행 중인지 확인하세요.",
+  "FRIGATE_SIGN_IN": "Frigate에 로그인하지 못했어요. 사용자 이름과 비밀번호를 확인하세요."
 }
