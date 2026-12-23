@@ -30,8 +30,6 @@ var (
 	// several subjects at once.
 	compareRe   = regexp.MustCompile(`(?i)^(?:please\s+|can you\s+|could you\s+|help me\s+)?(compare|comparing|research|look into|look up|evaluate|review|summarize|find out about|tell me about)\s+(.+?)(?:\s+(?:for|on|by|in terms of|regarding|when it comes to|with respect to)\s+(.+?))?[.?!]*$`)
 	itemSplitRe = regexp.MustCompile(`(?i)\s*(?:,\s*(?:and|or)?\s*|\s+and\s+|\s+or\s+|\s+vs\.?\s+|\s+versus\s+)\s*`)
-	// stepSplitRe splits "do A, then B, then C" and numbered lists.
-	stepSplitRe = regexp.MustCompile(`(?i)(?:[,;]?\s*\b(?:and then|then|after that|afterwards|next|finally)\b[,:]?\s*|;\s*|\n\s*(?:\d+[.)]|[-*])\s+)`)
 	webVerbRe   = regexp.MustCompile(`(?i)\b(find|research|compare|comparison|versus|vs|look up|search|prices?|reviews?|latest|current|specs?|benchmarks?)\b`)
 )
 
@@ -49,13 +47,7 @@ func MakePlan(message string) (Plan, bool) {
 	needsWeb := tools.MessageNeedsLiveWeb(msg) || webVerbRe.MatchString(msg)
 
 	// A sequence of different steps: each builds on the last.
-	var steps []string
-	for _, part := range stepSplitRe.Split(msg, -1) {
-		part = strings.Trim(strings.TrimSpace(part), ",.;:")
-		if len(strings.Fields(part)) >= 2 {
-			steps = append(steps, part)
-		}
-	}
+	steps := sequence(msg)
 	// Two quick questions on one line are answered together, not as a plan
 	// of steps (#1346): "What is 17 times 23? Then say what model you are."
 	// Work to do in order, such as an outline then a schedule, has no

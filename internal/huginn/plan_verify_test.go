@@ -19,7 +19,7 @@ func TestMakePlan(t *testing.T) {
 		{"Find three NAS drives, then compare price per TB, then create a spreadsheet",
 			Plan{Steps: []string{"Find three NAS drives", "compare price per TB", "create a spreadsheet"}, NeedsWeb: true}, true},
 		{"Plan my week:\n1. Draft the report\n2. Book flights\n3. Email the team about Friday", Plan{
-			Steps: []string{"Plan my week", "Draft the report", "Book flights", "Email the team about Friday"}}, true},
+			Steps: []string{"Draft the report", "Book flights", "Email the team about Friday"}}, true},
 		{"What is DNS?", Plan{}, false},
 		// Regression: toskar-core#1346. Two quick questions aren't a plan.
 		{"What is 17 times 23? Then say what model you are.", Plan{}, false},
@@ -30,6 +30,44 @@ func TestMakePlan(t *testing.T) {
 		got, ok := MakePlan(c.msg)
 		if ok != c.ok || !reflect.DeepEqual(got, c.want) {
 			t.Errorf("MakePlan(%q) = %+v %v, want %+v %v", c.msg, got, ok, c.want, c.ok)
+		}
+	}
+}
+
+// A list that says what the result should look like isn't work to do in
+// order, and "then" or "next" inside a sentence doesn't start a new part.
+func TestMakePlanLeavesRequirementsAlone(t *testing.T) {
+	for _, msg := range []string{
+		"Write 40 fake link previews for a gag site.\n\nTone: dark and deadpan. No puns.\n\nFor each card give:\n- Title: under 60 characters\n- Description: under 120 characters, adds a second joke\n- Picture: one simple cartoon scene\n- Rating: Safe for kids, General humor, or Adult\n\nMix: 8 Safe for kids, 14 General humor, 18 Adult.",
+		"Write a product page with:\n1. Title: under 60 characters\n2. Body text: two paragraphs",
+		"Write a cover letter.\n- Friendly tone\n- No more than 200 words\n- Mention my degree",
+		"Write a poem about the sea.\n- Use short lines\n- No rhymes at all",
+		"Help me prepare for my next review meeting with the design team",
+		"Tell me what happens next in the story of the fox and the sailor",
+		"Explain why the build passed back then and why it fails today",
+		"If the build fails, then restart the build server for me",
+	} {
+		if got, ok := MakePlan(msg); ok {
+			t.Errorf("MakePlan(%q) = %+v, want no plan", msg, got)
+		}
+	}
+}
+
+func TestMakePlanKeepsTasks(t *testing.T) {
+	cases := []struct {
+		msg   string
+		steps []string
+	}{
+		{"- Summarize the report\n- Draft an email to the team\n- Suggest a title", []string{"Summarize the report", "Draft an email to the team", "Suggest a title"}},
+		{"Write a blog post about kayaks.\n1. Suggest three titles\n2. Translate it to Spanish", []string{"Write a blog post about kayaks", "Suggest three titles", "Translate it to Spanish"}},
+		{"1. Draft the plan\n   for the garden\n   - Beds: four\n2. List the plants", []string{"Draft the plan for the garden", "List the plants"}},
+		{"1. Entwirf den Bericht\n2. Buche die Flüge", []string{"Entwirf den Bericht", "Buche die Flüge"}},
+		{"Write a product blurb.\n- Title: short\n- Tone: warm\n\nThen translate it to French", []string{"Write a product blurb. - Title: short - Tone: warm", "translate it to French"}},
+		{"Outline a talk on bees. Next, write the opening. Finally, suggest a title.", []string{"Outline a talk on bees", "write the opening", "suggest a title"}},
+	}
+	for _, c := range cases {
+		if got, ok := MakePlan(c.msg); !ok || !reflect.DeepEqual(got.Steps, c.steps) {
+			t.Errorf("MakePlan(%q) = %q %v, want %q", c.msg, got.Steps, ok, c.steps)
 		}
 	}
 }
