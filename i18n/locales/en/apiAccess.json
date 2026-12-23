@@ -335,9 +335,10 @@
   },
   "ollamaPort": {
     "title": "Ollama's port",
-    "description": "Some apps that speak Ollama's API only look for it on port 11434. Turn this on and Toskar answers there too, on this computer only. An app that lets you enter an address can use {{address}} instead.",
+    "description": "Some apps that speak Ollama's API only look for it on port 11434. Turn this on and Toskar answers there too. Other devices can use it while Local network access is on. An app that lets you enter an address can use {{address}} instead.",
     "label": "Answer on Ollama's port",
     "listening": "Answering Ollama's API at http://localhost:11434.",
+    "network": "Other devices can use {{address}} with an API key.",
     "inUse": "Another program, probably Ollama, is using port 11434. Quit it, then turn this on again.",
     "failed": "Toskar couldn't listen on port 11434: {{error}}"
   }

@@ -8,6 +8,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/clienttools"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -1442,8 +1443,16 @@ func (a *App) openAIPermissions(r *http.Request) (auth.APIKeyPermissions, contex
 }
 
 func (a *App) authorizeControlRequest(r *http.Request) error {
-	if !config.ListensBeyondLoopback(a.Config.Get().APIHost) || auth.FromThisComputer(r) {
+	if auth.FromThisComputer(r) {
 		return nil
+	}
+	if !config.ListensBeyondLoopback(a.Config.Get().APIHost) {
+		// Bound to loopback, so nothing needs a key, but a device's
+		// connection from before network access was turned off does.
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		if ip := net.ParseIP(host); err != nil || ip == nil || ip.IsLoopback() {
+			return nil
+		}
 	}
 	token, err := auth.BearerToken(r)
 	if err != nil {
@@ -2410,6 +2419,7 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			})
 			return fmt.Errorf("change local network access: %w", err)
 		}
+		a.ollamaPortFollows()
 		if !discoveryTouched {
 			// The discovery record says whether the API answers on the network.
 			a.restartAdvertiser()
@@ -2474,6 +2484,7 @@ func (a *App) enableLANForPhone(ctx context.Context) error {
 			_ = a.Config.Update(func(c *config.Config) { c.LANAPIEnabled, c.APIHost = before.LANAPIEnabled, before.APIHost })
 			return fmt.Errorf("turn on local network access: %w", err)
 		}
+		a.ollamaPortFollows()
 	}
 	a.restartAdvertiser()
 	return nil

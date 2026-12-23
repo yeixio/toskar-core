@@ -7,11 +7,12 @@ import { api } from '@/lib/api'
 import { Toggle } from './Toggle'
 
 /**
- * Ollama's port (#1396): Ollama's API on port 11434 too, on this computer
- * only, for apps that look for Ollama there and can't be told another
- * address. Off until turned on; Toskar never takes the port from Ollama.
+ * Ollama's port (#1396): Ollama's API on port 11434 too, for apps that look
+ * for Ollama there and can't be told another address. Off until turned on;
+ * Toskar never takes the port from Ollama. With local network access on,
+ * networkHost is where other devices reach it, with a key (#1463).
  */
-export function OllamaPortCard() {
+export function OllamaPortCard({ networkHost }: { networkHost?: string }) {
   const { t } = useTranslation('apiAccess')
   const queryClient = useQueryClient()
   const [error, setError] = useState<Shown | null>(null)
@@ -38,6 +39,9 @@ export function OllamaPortCard() {
         <Toggle label={t('ollamaPort.label')} checked={on} busy={save.isPending} disabled={save.isPending} onChange={() => save.mutate(!on)} />
       </div>
       {on && data.ollama_port_listening ? <p className="text-sm text-success">{t('ollamaPort.listening')}</p> : null}
+      {on && data.ollama_port_listening && networkHost ? (
+        <p className="text-sm text-ink-muted">{t('ollamaPort.network', { address: `http://${networkHost}:11434` })}</p>
+      ) : null}
       {on && data.ollama_port_error ? (
         <p className="text-sm text-warning">
           {data.ollama_port_error === 'in_use' ? t('ollamaPort.inUse') : t('ollamaPort.failed', { error: data.ollama_port_error })}

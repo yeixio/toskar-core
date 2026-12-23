@@ -339,9 +339,10 @@
   },
   "ollamaPort": {
     "title": "Port d'Ollama",
-    "description": "Certaines apps qui utilisent l'API d'Ollama ne la cherchent que sur le port 11434. Activez ceci et Toskar y répond aussi, sur cet ordinateur uniquement. Une app qui permet de saisir une adresse peut utiliser {{address}} à la place.",
+    "description": "Certaines apps qui utilisent l'API d'Ollama ne la cherchent que sur le port 11434. Activez ceci et Toskar y répond aussi. Les autres appareils peuvent l'utiliser tant que l'accès au réseau local est activé. Une app qui permet de saisir une adresse peut utiliser {{address}} à la place.",
     "label": "Répondre sur le port d'Ollama",
     "listening": "Toskar répond à l'API d'Ollama sur http://localhost:11434.",
+    "network": "Les autres appareils peuvent utiliser {{address}} avec une clé API.",
     "inUse": "Un autre programme, sans doute Ollama, utilise le port 11434. Quittez-le, puis réactivez ceci.",
     "failed": "Toskar n'a pas pu écouter sur le port 11434 : {{error}}"
   }

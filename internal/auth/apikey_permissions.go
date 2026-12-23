@@ -78,6 +78,8 @@ var chatRoutes = map[string]bool{
 	"POST /v1/audio/transcriptions": true,
 	"POST /v1/audio/speech":         true,
 	// Ollama's API asks the same way (#1356); managing models isn't asking.
+	// A pull downloads nothing: it says which models there are (#1463).
+	"POST /api/pull":       true,
 	"GET /api/tags":        true,
 	"GET /api/ps":          true,
 	"GET /api/version":     true,

@@ -60,6 +60,7 @@ func TestChatOnlyRoutes(t *testing.T) {
 	for route, want := range map[string]bool{
 		"POST /v1/chat/completions": true, "GET /v1/models": true, "GET /api/v1/health": true,
 		"OPTIONS /api/v1/settings": true, "GET /api/v1/models": false, "POST /api/v1/chat": false, "POST /mcp": false,
+		"POST /api/pull": true, "POST /api/create": false, "DELETE /api/delete": false,
 	} {
 		method, path, _ := strings.Cut(route, " ")
 		if auth.ChatKeyMayReach(method, path) != want {

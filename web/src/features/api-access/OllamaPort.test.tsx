@@ -11,10 +11,10 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
-const show = () =>
+const show = (networkHost?: string) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <OllamaPortCard />
+      <OllamaPortCard networkHost={networkHost} />
     </QueryClientProvider>,
   )
 
@@ -36,5 +36,15 @@ describe("OllamaPortCard (#1396)", () => {
     vi.mocked(api.getSettings).mockResolvedValue({ ollama_port_enabled: true, ollama_port_listening: false, ollama_port_error: 'in_use' } as never)
     show()
     expect(await screen.findByText(/probably Ollama, is using port 11434/)).toBeInTheDocument()
+  })
+
+  it('gives the address for other devices while network access is on (#1463)', async () => {
+    vi.mocked(api.getSettings).mockResolvedValue({ ollama_port_enabled: true, ollama_port_listening: true } as never)
+    const { unmount } = show('192.168.1.20')
+    expect(await screen.findByText('Other devices can use http://192.168.1.20:11434 with an API key.')).toBeInTheDocument()
+    unmount()
+    show()
+    expect(await screen.findByText(/Answering Ollama's API/)).toBeInTheDocument()
+    expect(screen.queryByText(/Other devices can use http/)).toBeNull()
   })
 })

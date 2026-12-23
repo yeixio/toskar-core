@@ -18,7 +18,7 @@
    - Home Assistant in Docker on the same computer: `http://host.docker.internal:7331`. On Linux without Docker Desktop, start the container with `--add-host host.docker.internal:host-gateway`.
    - Home Assistant on another device, such as a Pi: the address that **Settings › Network access** shows once **Local network access** is on, such as `http://192.168.1.20:7331`.
 3. **API key:** leave it empty on the same computer. From another device, make a key in **Settings › API keys** and paste it here.
-4. Choose a model. The list starts with Toskar's, marked "(downloaded)": `auto`, a `profile:` for each profile, and `raw:` models. **Choose one of these.** Below them, Home Assistant adds Ollama's own library, such as `aya` or `bakllava`. Toskar manages its models itself, so picking one of those fails to download, and the assistant isn't made.
+4. Choose a model. The list starts with Toskar's, marked "(downloaded)": `auto`, a `profile:` for each profile, and `raw:` models. **Choose one of these.** Below them, Home Assistant adds Ollama's own library, such as `aya` or `bakllava`. Toskar manages its models itself, so picking one of those ends with "Model downloading failed". Home Assistant's log then lists the names you can pick.
 5. Under the model's options, set **Control Home Assistant** to **Assist**, so the model can use your devices.
 
 ## Talk to your home
@@ -39,7 +39,8 @@ For device control, the model calls Home Assistant's tools, and Home Assistant r
 
 Ollama is usually at port 11434, and an app may only look there. **Settings › API keys › Answer on Ollama's port** makes Toskar answer there too, at `http://localhost:11434`. Quit Ollama itself first, if it's running.
 
-- It answers on this computer only (`127.0.0.1`), so Home Assistant in Docker on this computer can use `http://host.docker.internal:11434`, but a Pi can't. From another device, use Toskar's own address, as above.
+- Home Assistant in Docker on this computer can use `http://host.docker.internal:11434`.
+- From Toskar 1.19, another device such as a Pi can use this computer's address, such as `http://192.168.1.20:11434`, while **Local network access** is on in **Settings › Network access**. It needs an API key, as Toskar's own address does. Before 1.19 the port answers this computer only.
 - Toskar's own address works the same way, so most setups don't need this.
 
 ## If it doesn't work
@@ -47,10 +48,10 @@ Ollama is usually at port 11434, and an app may only look there. **Settings › 
 | What you see | What to do |
 | --- | --- |
 | "Invalid authentication" when adding the integration | Toskar turned the address away. Check that it's 1.15 or later and the URL is `host.docker.internal`, or add a key from **Settings › API keys** |
-| "Unexpected error while downloading model", or the assistant has no agent | You picked a model from Ollama's library. Delete the entry and add it again, choosing one marked "(downloaded)" |
+| "Model downloading failed", or the assistant has no agent | You picked a model from Ollama's library. Add the assistant again, choosing one marked "(downloaded)" |
 | Assist answers with text such as `intent__HassTurnOn name: Kitchen light` and nothing changes | The model's tools didn't reach it. Use `raw:<model>`, or a key with **Drive models directly** |
 | Assist says it can't control a device | Expose the device in **Settings › Voice assistants › Expose**. Some kinds, such as input booleans (helpers), aren't exposed by default |
-| Connection refused from a Pi on port 11434 | Toskar's Ollama port is for this computer only. Use port 7331 with a key and **Local network access** on |
+| Connection refused from a Pi on port 11434 | Turn on **Local network access** in **Settings › Network access**, and use a key. Before Toskar 1.19 that port is for its own computer only: use port 7331 instead |
 
 ## A light to try it with
 
