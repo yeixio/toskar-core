@@ -439,6 +439,7 @@ func (s *Server) routes() {
 	s.router.Use(s.corsMiddleware)
 	s.router.Use(s.contractMiddleware)
 	s.router.Use(s.logMiddleware)
+	s.router.Use(s.moveMiddleware)
 
 	s.router.HandleFunc("/about", s.handleSourceOffer).Methods(http.MethodGet, http.MethodOptions)
 	s.router.HandleFunc("/source", s.handleSourceOffer).Methods(http.MethodGet, http.MethodOptions)

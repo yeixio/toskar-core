@@ -10,7 +10,7 @@ vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
   return {
     ...actual,
-    api: { ...actual.api, getMove: vi.fn(), startMove: vi.fn(), stopMove: vi.fn(), answerMove: vi.fn(), takeBackMove: vi.fn() },
+    api: { ...actual.api, getMove: vi.fn(), startMove: vi.fn(), stopMove: vi.fn(), answerMove: vi.fn(), takeBackMove: vi.fn(), deleteMovedModels: vi.fn() },
   }
 })
 
@@ -75,6 +75,26 @@ describe('MoveToskar', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Allow the move' }))
     await waitFor(() => expect(api.answerMove).toHaveBeenCalledWith('new', true))
     expect(await screen.findByText(/Moving to New Mac/)).toBeInTheDocument()
+  })
+
+  it('deletes the models left behind, once confirmed', async () => {
+    const moved = { to: 'New', at: '2026-12-21T20:00:00Z', folder: '/d/moved', models_bytes: 4_000_000_000 }
+    vi.mocked(api.deleteMovedModels).mockResolvedValue({ computers: [], moved: { ...moved, models_bytes: 0 } })
+    show({ computers: [], moved })
+    vi.mocked(window.confirm).mockReturnValueOnce(false)
+    const button = await screen.findByRole('button', { name: /Delete the models left here/ })
+    fireEvent.click(button)
+    expect(api.deleteMovedModels).not.toHaveBeenCalled()
+    fireEvent.click(button)
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Delete the models left here/ })).toBeNull())
+    expect(api.deleteMovedModels).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Use this computer again' })).toBeInTheDocument()
+  })
+
+  it('says nothing can change while everything is handed over', async () => {
+    show({ ...idle, away: { to: { node_id: 'new', name: 'New Mac' }, asked_at: '2026-12-21T20:00:00Z', allowed: true, handing: true } })
+    expect(await screen.findByText(/Handing everything to New Mac/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled()
   })
 
   it('offers setup on the old computer once it starts fresh, not on the new one', async () => {

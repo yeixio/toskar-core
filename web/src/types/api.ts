@@ -3826,9 +3826,10 @@ export interface MoveStatus {
     current?: string
   }
   /** A paired computer that asked for everything here. */
-  away?: { to: MoveComputer; asked_at: string; allowed: boolean }
+  away?: { to: MoveComputer; asked_at: string; allowed: boolean; handing?: boolean }
   /** Where this computer's Toskar went, and where its data is kept here. */
-  moved?: { to: string; at: string; folder: string }
+  /** models_bytes is the size of the models it copied that are still here (#1706). */
+  moved?: { to: string; at: string; folder: string; models_bytes?: number }
   restarting?: boolean
 }
 

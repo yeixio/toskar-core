@@ -920,6 +920,8 @@ export const api = {
   answerMove: (nodeId: string, allow: boolean) =>
     request<MoveStatus>('/api/v1/move/answer', { method: 'POST', body: JSON.stringify({ node_id: nodeId, allow }) }),
   takeBackMove: () => request<MoveStatus>('/api/v1/move/take-back', { method: 'POST' }),
+  /** Deletes the models the new computer copied from this one (#1706). */
+  deleteMovedModels: () => request<MoveStatus>('/api/v1/move/models', { method: 'DELETE' }),
   /** Sends a backup file from this browser; restore it by the path it returns. */
   uploadBackup: (file: Blob) =>
     request<{ path: string }>('/api/v1/backup/upload', {

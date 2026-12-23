@@ -100,6 +100,21 @@ func (m *Manager) importChecked(ctx context.Context, req ImportRequest, path str
 	if !st.Mode().IsRegular() {
 		return Imported{}, contracts.Errorf("MODEL_FILE_INVALID", map[string]any{"detail": "not a file"}, "%s is not a file", req.Path)
 	}
+	// A model split into files needs every one of them (#1706).
+	files, size := []string{path}, uint64(st.Size())
+	if !uploaded {
+		if first := splitFirstOf(path); first != "" {
+			return Imported{}, contracts.Errorf("MODEL_FILE_INVALID", map[string]any{"detail": "add " + first + " instead, the first of its files"}, "this is one part of a model; add %s instead", first)
+		}
+		files = SplitFiles(path)
+		for _, f := range files[1:] {
+			part, err := os.Stat(f)
+			if err != nil || !part.Mode().IsRegular() {
+				return Imported{}, contracts.Errorf("MODEL_FILE_INVALID", map[string]any{"detail": filepath.Base(f) + " is missing beside it"}, "%s is missing beside this file", filepath.Base(f))
+			}
+			size += uint64(part.Size())
+		}
+	}
 	details, err := gguf.Inspect(path)
 	if err != nil {
 		return Imported{}, contracts.Errorf("MODEL_FILE_INVALID", map[string]any{"detail": err.Error()}, "this isn't a model Toskar can use: %v", err)
@@ -107,13 +122,13 @@ func (m *Manager) importChecked(ctx context.Context, req ImportRequest, path str
 	if details.Projector() {
 		return Imported{}, contracts.Errorf("MODEL_FILE_PROJECTOR", nil, "this is a vision projector, which helps a model see pictures; add the model it belongs to")
 	}
-	entry := importEntry(req, details, filepath.Base(path), uint64(st.Size()))
+	entry := importEntry(req, details, filepath.Base(path), size)
 	// A copy of a catalog model, such as one another Toskar downloaded,
 	// is that model: installed under its ID, with its name and abilities,
 	// so it isn't offered for download again.
 	match, matched := CatalogEntry{}, false
 	if strings.TrimSpace(req.ID) == "" {
-		match, matched = m.catalogMatch(ctx, details, path, uint64(st.Size()))
+		match, matched = m.catalogMatch(ctx, details, path, size)
 	}
 	if matched {
 		entry = match
@@ -151,7 +166,7 @@ func (m *Manager) importChecked(ctx context.Context, req ImportRequest, path str
 			return out, err
 		}
 	case req.InPlace:
-		if err := m.storage.MarkInstalled(ctx, entry.ID, path, "", uint64(st.Size())); err != nil {
+		if err := m.storage.MarkInstalled(ctx, entry.ID, path, "", size); err != nil {
 			return out, err
 		}
 		// Reading 20 GB to hash it takes a while; the model works meanwhile.
@@ -161,7 +176,7 @@ func (m *Manager) importChecked(ctx context.Context, req ImportRequest, path str
 			}
 		}(entry.ID)
 	default:
-		if err := m.downloader.checkSpace(ctx, uint64(st.Size())); err != nil {
+		if err := m.downloader.checkSpace(ctx, size); err != nil {
 			return out, err
 		}
 		m.mu.Lock()
@@ -174,7 +189,7 @@ func (m *Manager) importChecked(ctx context.Context, req ImportRequest, path str
 				delete(m.downloading, entry.ID)
 				m.mu.Unlock()
 			}()
-			_ = m.downloader.CopyIn(context.Background(), entry.ID, path, uint64(st.Size()))
+			_ = m.downloader.CopyIn(context.Background(), entry.ID, files, size)
 		}()
 	}
 	return out, nil
@@ -337,7 +352,7 @@ func (d *Downloader) checkSpace(ctx context.Context, need uint64) error {
 
 // CopyIn copies a file into the models folder as modelID, hashing it on
 // the way, with the progress events a download sends.
-func (d *Downloader) CopyIn(ctx context.Context, modelID, src string, size uint64) error {
+func (d *Downloader) CopyIn(ctx context.Context, modelID string, files []string, size uint64) error {
 	downloadID := uuid.NewString()
 	temp := d.storage.TempPath(modelID)
 	final := d.storage.ModelPath(modelID)
@@ -356,15 +371,36 @@ func (d *Downloader) CopyIn(ctx context.Context, modelID, src string, size uint6
 		delete(d.cancels, modelID)
 		d.mu.Unlock()
 	}()
-	sum, n, err := d.copyFile(cctx, modelID, src, temp, size)
-	if err != nil {
-		_ = os.Remove(temp)
-		return d.fail(ctx, modelID, downloadID, err)
+	split := len(files) > 1
+	if split {
+		if err := os.MkdirAll(d.storage.SplitDir(modelID), 0o755); err != nil {
+			return d.fail(ctx, modelID, downloadID, err)
+		}
 	}
-	if err := os.Rename(temp, final); err != nil {
-		return d.fail(ctx, modelID, downloadID, err)
+	// The first file last, so a split model counts only once it's whole.
+	var sum string
+	var done uint64
+	for i := len(files) - 1; i >= 0; i-- {
+		to := final
+		if split {
+			to = filepath.Join(d.storage.SplitDir(modelID), filepath.Base(files[i]))
+		}
+		var n uint64
+		var err error
+		if sum, n, err = d.copyFile(cctx, modelID, files[i], temp, done, size); err == nil {
+			err = os.Rename(temp, to)
+		}
+		if err != nil {
+			_ = os.Remove(temp)
+			if split {
+				_ = os.RemoveAll(d.storage.SplitDir(modelID))
+			}
+			return d.fail(ctx, modelID, downloadID, err)
+		}
+		done += n
+		final = to
 	}
-	if err := d.storage.MarkInstalled(ctx, modelID, final, sum, n); err != nil {
+	if err := d.storage.MarkInstalled(ctx, modelID, final, sum, done); err != nil {
 		return d.fail(ctx, modelID, downloadID, err)
 	}
 	_, _ = d.db.ExecContext(ctx, `UPDATE downloads SET status = 'completed', updated_at = datetime('now') WHERE model_id = ?`, modelID)
@@ -372,7 +408,7 @@ func (d *Downloader) CopyIn(ctx context.Context, modelID, src string, size uint6
 	return nil
 }
 
-func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, size uint64) (string, uint64, error) {
+func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, before, size uint64) (string, uint64, error) {
 	if err := os.MkdirAll(filepath.Dir(temp), 0o755); err != nil {
 		return "", 0, err
 	}
@@ -402,7 +438,7 @@ func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, si
 			hasher.Write(buf[:n])
 			done += uint64(n)
 			if time.Since(last) > 250*time.Millisecond {
-				d.emitProgress(modelID, "", done, size)
+				d.emitProgress(modelID, "", before+done, size)
 				last = time.Now()
 			}
 		}
@@ -413,7 +449,7 @@ func (d *Downloader) copyFile(ctx context.Context, modelID, src, temp string, si
 			return "", 0, rerr
 		}
 	}
-	d.emitProgress(modelID, "", done, size)
+	d.emitProgress(modelID, "", before+done, size)
 	if err := out.Close(); err != nil {
 		return "", 0, err
 	}

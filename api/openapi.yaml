@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.175"
+  version: "1.176"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -4547,7 +4547,7 @@ paths:
           description: Needs the admin role
     post:
       summary: Move a paired computer's Toskar here (Admin)
-      description: Asks the paired computer, where an Admin has to allow it. This one then copies its models and data, and starts again as that computer's Toskar. What was here goes to a pre-restore folder. The other one sets its data aside and starts fresh. GET /move shows how far it is.
+      description: Asks the paired computer, where an Admin has to allow it. This one then copies its models and data, and starts again as that computer's Toskar. What was here goes to a pre-restore folder. The other one sets its data aside and starts fresh. GET /move shows how far it is. While its data is handed over, the other one refuses every change with 503 MOVING (contract 1.176, #1706).
       operationId: startMove
       tags: [Settings]
       requestBody:
@@ -4605,6 +4605,27 @@ paths:
                 $ref: "#/components/schemas/MoveStatus"
         "400":
           description: That computer isn't asking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
+  /api/v1/move/models:
+    delete:
+      summary: Delete the models left on the computer Toskar moved from (Admin)
+      description: Deletes the model files the new computer copied, when they are still here as they were and no model installed here now uses them. Nothing else in the models folder is touched (contract 1.176, #1706).
+      operationId: deleteMovedModels
+      tags: [Settings]
+      responses:
+        "200":
+          description: They are gone
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "400":
+          description: This computer's Toskar didn't move, or a file couldn't be deleted
           content:
             application/json:
               schema:
@@ -10986,6 +11007,7 @@ components:
               $ref: "#/components/schemas/MoveComputer"
             asked_at: {type: string, format: date-time}
             allowed: {type: boolean}
+            handing: {type: boolean, description: "It is copying the chats, settings and the rest now, so nothing here can change (contract 1.176)"}
         moved:
           type: object
           description: Where this computer's Toskar went, after it moved
@@ -10994,6 +11016,7 @@ components:
             to: {type: string}
             at: {type: string, format: date-time}
             folder: {type: string, description: Where its data is kept on this computer}
+            models_bytes: {type: integer, description: "The size of the models it copied that are still here and not in use (contract 1.176)"}
         restarting: {type: boolean, description: Toskar is about to start again}
     RestoreInput:
       type: object

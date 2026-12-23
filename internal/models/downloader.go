@@ -449,3 +449,34 @@ func SplitParts(rawURL string) []string {
 	}
 	return out
 }
+
+var splitLater = regexp.MustCompile(`^(.*)-(\d{5})-of-(\d{5})\.gguf$`)
+
+// splitFirstOf is the name of a split model's first file, for one of its
+// later ones, or "".
+func splitFirstOf(file string) string {
+	m := splitLater.FindStringSubmatch(filepath.Base(file))
+	if m == nil || m[2] == "00001" || m[2] == "00000" {
+		return ""
+	}
+	return m[1] + "-00001-of-" + m[3] + ".gguf"
+}
+
+// SplitFiles are the files of a split model on this computer, from the
+// first's path: the first, then the rest beside it, as llama.cpp reads
+// them. Any other file is alone. They may not all be there.
+func SplitFiles(first string) []string {
+	out := []string{first}
+	m := splitFirst.FindStringSubmatch(filepath.Base(first))
+	if m == nil {
+		return out
+	}
+	count, err := strconv.Atoi(m[2])
+	if err != nil || count > 999 {
+		return out
+	}
+	for i := 2; i <= count; i++ {
+		out = append(out, filepath.Join(filepath.Dir(first), fmt.Sprintf("%s-%05d-of-%s.gguf", m[1], i, m[2])))
+	}
+	return out
+}

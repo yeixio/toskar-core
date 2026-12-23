@@ -1171,6 +1171,7 @@ func New(opts Options) (*App, error) {
 		Logger: logger,
 		Post:   a.postAutomationResult,
 		Watch:  triggerWatcher{},
+		Hold:   a.handingOver,
 		Pause: func(ctx context.Context, id string) error {
 			enabled := false
 			_, err := a.Automations.Update(auth.WithSystem(ctx), id, automations.Patch{Enabled: &enabled}, time.Now())

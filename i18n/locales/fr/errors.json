@@ -345,5 +345,6 @@
   "LIST_NAME": "Donnez un nom à la liste, {{max}} caractères au plus.",
   "LIST_FULL": "C'est trop. Une liste contient {{items}} éléments, et il peut y avoir {{lists}} listes.",
   "LIST_BUILTIN": "La liste de courses est toujours là, elle ne peut pas être supprimée.",
-  "LIST_NOT_YOURS": "Seule la personne qui a créé une liste, ou un admin, peut la supprimer."
+  "LIST_NOT_YOURS": "Seule la personne qui a créé une liste, ou un admin, peut la supprimer.",
+  "MOVING": "Toskar est en cours de déplacement vers {{name}}, rien ne peut donc changer ici pour le moment. Utilisez-le là-bas dans quelques minutes."
 }

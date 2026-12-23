@@ -29,6 +29,9 @@ const (
 // ErrRunning means the automation already has a run in progress.
 var ErrRunning = contracts.NewError("AUTOMATION_RUNNING", nil, errors.New("this automation is already running"))
 
+// ErrHeld means nothing new may start for now (Runner.Hold).
+var ErrHeld = errors.New("automations wait while Toskar moves to another computer")
+
 // ErrRunInProgress refuses to delete a run that may still be working (#1335).
 var ErrRunInProgress = contracts.NewError("AUTOMATION_RUN_IN_PROGRESS", nil, errors.New("this run hasn't finished, so it can't be deleted yet"))
 
@@ -92,6 +95,9 @@ type Runner struct {
 	// Post adds a result to the chat an automation was made from, when it
 	// notifies, so the person can reply to it there (#204).
 	Post func(ctx context.Context, automation Automation, run Run, text string) error
+	// Hold reports that nothing new may start, as while everything here is
+	// handed to a new computer (#1706). What's due waits.
+	Hold func() bool
 
 	mu       sync.Mutex
 	inflight map[string]bool
@@ -153,6 +159,9 @@ func (r *Runner) tick(ctx context.Context, wait bool) error {
 	if r.Exec == nil {
 		return errors.New("automation executor is required")
 	}
+	if r.held() {
+		return nil
+	}
 	now := r.now()
 	if err := r.Store.RefreshNextRuns(ctx, now); err != nil {
 		return err
@@ -182,6 +191,9 @@ func (r *Runner) tick(ctx context.Context, wait bool) error {
 				return
 			}
 			defer r.release()
+			if r.held() {
+				return // still due when it's let go
+			}
 			if err := r.runOne(ctx, automation); err != nil {
 				if wait {
 					errsMu.Lock()
@@ -211,13 +223,31 @@ func (r *Runner) tick(ctx context.Context, wait bool) error {
 // paused automation stays paused afterward. When the scheduled occurrence
 // is already due, that occurrence is the one that runs.
 func (r *Runner) RunNow(ctx context.Context, id string) (Run, error) {
-	return r.start(ctx, id, nil)
+	return r.startUnheld(ctx, id, nil)
 }
 
 // RunWith starts one occurrence now, telling it what started it, such as a
 // webhook's request (#204). It returns as RunNow does.
 func (r *Runner) RunWith(ctx context.Context, id string, found Found) (Run, error) {
-	return r.start(ctx, id, &checked{found: found})
+	return r.startUnheld(ctx, id, &checked{found: found})
+}
+
+func (r *Runner) held() bool { return r.Hold != nil && r.Hold() }
+
+// Busy reports whether any automation is running.
+func (r *Runner) Busy() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.inflight) > 0
+}
+
+// startUnheld is start, unless nothing new may start. An automation that
+// follows one already running goes through start, so what began finishes.
+func (r *Runner) startUnheld(ctx context.Context, id string, check *checked) (Run, error) {
+	if r.held() {
+		return Run{}, ErrHeld
+	}
+	return r.start(ctx, id, check)
 }
 
 func (r *Runner) start(ctx context.Context, id string, check *checked) (Run, error) {
@@ -471,7 +501,7 @@ func (r *Runner) follow(ctx context.Context, automation Automation, result Execu
 			continue
 		}
 		found := Found{Changed: true, Chain: chain + 1, Summary: followNote(automation.Name, text)}
-		if _, err := r.RunWith(ctx, next.ID, found); err != nil && r.Logger != nil {
+		if _, err := r.start(ctx, next.ID, &checked{found: found}); err != nil && r.Logger != nil {
 			r.Logger.Warn("start the automation that follows", "automation", next.Name, "after", automation.Name, "error", err)
 		}
 	}

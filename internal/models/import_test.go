@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -287,5 +288,83 @@ func TestImportReadsToolSupport(t *testing.T) {
 	// A catalog model isn't second-guessed by its file.
 	if m.TemplateTakesTools(ctx, "qwen2.5-7b-q4") {
 		t.Error("a catalog model's capabilities come from the catalog")
+	}
+}
+
+// A model split into files comes in whole, or is refused (#1706).
+func TestImportSplitModel(t *testing.T) {
+	ctx := context.Background()
+	m, storage, dir := importManager(t)
+	from := filepath.Join(dir, "elsewhere")
+	first := gguftest.Write(t, from, "Big-Q4_K_M-00001-of-00003.gguf", gguftest.Options{Name: "Big"})
+	st, err := os.Stat(first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, third := filepath.Join(from, "Big-Q4_K_M-00002-of-00003.gguf"), filepath.Join(from, "Big-Q4_K_M-00003-of-00003.gguf")
+	if err := os.WriteFile(second, []byte("second"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ImportFile(ctx, ImportRequest{Path: first}); err == nil || !strings.Contains(err.Error(), "00003-of-00003.gguf is missing") {
+		t.Fatalf("without its third file: %v", err)
+	}
+	if err := os.WriteFile(third, []byte("third"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ImportFile(ctx, ImportRequest{Path: second}); err == nil || !strings.Contains(err.Error(), "00001-of-00003.gguf instead") {
+		t.Fatalf("its second file on its own: %v", err)
+	}
+	got, err := m.ImportFile(ctx, ImportRequest{Path: first})
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := waitInstalled(t, storage, got.ID)
+	if at != filepath.Join(storage.SplitDir(got.ID), filepath.Base(first)) {
+		t.Fatalf("copied to %s", at)
+	}
+	for _, f := range SplitFiles(at) {
+		want, _ := os.ReadFile(filepath.Join(from, filepath.Base(f)))
+		if body, err := os.ReadFile(f); err != nil || string(body) != string(want) {
+			t.Fatalf("%s: %q, %v", f, body, err)
+		}
+	}
+	entry, _ := m.catalog.Get(got.ID)
+	if want := uint64(st.Size()) + uint64(len("second")+len("third")); entry.SizeBytes != want {
+		t.Fatalf("size %d, want %d", entry.SizeBytes, want)
+	}
+	if err := m.Delete(ctx, got.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(storage.SplitDir(got.ID)); !os.IsNotExist(err) {
+		t.Fatalf("its files stayed: %v", err)
+	}
+	if _, err := os.Stat(third); err != nil {
+		t.Fatalf("the person's own file: %v", err)
+	}
+}
+
+// Another app's split model is listed once, at its whole size, and not
+// at all while a file is missing (#1706).
+func TestFindSplitModelInOtherApp(t *testing.T) {
+	m, _, dir := importManager(t)
+	home := filepath.Join(dir, "home")
+	m.Home = home
+	isolateAppDirs(t, home)
+	lm := filepath.Join(home, ".lmstudio", "models", "someone", "Big-GGUF")
+	first := gguftest.Write(t, lm, "Big-Q4_K_M-00001-of-00002.gguf", gguftest.Options{Name: "Big"})
+	if found := m.FindOtherApps(context.Background()); len(found) != 0 {
+		t.Fatalf("with a file missing: %+v", found)
+	}
+	second := gguftest.Write(t, lm, "Big-Q4_K_M-00002-of-00002.gguf", gguftest.Options{Name: "Big"})
+	var want uint64
+	for _, f := range []string{first, second} {
+		st, err := os.Stat(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want += uint64(st.Size())
+	}
+	if found := m.FindOtherApps(context.Background()); len(found) != 1 || found[0].Path != first || found[0].SizeBytes != want {
+		t.Fatalf("found %+v, want %s at %d bytes", found, first, want)
 	}
 }

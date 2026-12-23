@@ -345,5 +345,6 @@
   "LIST_NAME": "Give the list a name, up to {{max}} characters.",
   "LIST_FULL": "That's too many. A list holds {{items}} items, and there can be {{lists}} lists.",
   "LIST_BUILTIN": "The shopping list is always there, so it can't be deleted.",
-  "LIST_NOT_YOURS": "Only the person who made a list, or an Admin, can delete it."
+  "LIST_NOT_YOURS": "Only the person who made a list, or an Admin, can delete it.",
+  "MOVING": "Toskar is moving to {{name}}, so nothing can change here now. Use it there in a few minutes."
 }
