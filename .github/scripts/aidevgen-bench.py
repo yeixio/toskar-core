@@ -5,12 +5,17 @@ Runs inside the container aidevgen-bench.yml starts, which has no network.
 Every case starts its own llama-server, answers the same prompts at
 temperature 0, and stops it. The cases run in turn, forward and then
 backward, so a computer that slows down or speeds up on the way touches them
-all. Results go to stdout as JSON lines, and everything else to stderr.
+all. In the first round each also answers the
+reasoning set (tests/quality/reasoning.json), scored as reasoning_test.go
+scores it. Results go to stdout as JSON lines, and everything else to stderr.
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -21,6 +26,7 @@ STOCK = os.environ.get("STOCK", "/opt/llamacpp/llama-server")
 AIDEVGEN = os.environ.get("AIDEVGEN", "/opt/aidevgen/llama-server")
 MODELS = os.environ.get("MODELS", "/models")
 LOG = os.environ.get("SERVER_LOG", "/tmp/server.log")
+REASONING = os.environ.get("REASONING", "/reasoning.json")
 
 TOSKAR = f"{MODELS}/toskar/Qwen4-35B-A3B-Q4_K_M.gguf"
 MANGO = f"{MODELS}/mango/Mango-Qwen4-35B-A3B-00001-of-00002.gguf"
@@ -42,21 +48,22 @@ LONG = "".join(
 def cases(device, threads, cache_mib):
     """The cases to run: a name, the server, and its arguments."""
     same = ["-c", "8192", "-np", "1", "--jinja", "-t", str(threads), "--cache-ram", "0"]
-    # aidevgen's own settings, from its docs/usage.md.
+    # aidevgen's own settings, from its launcher and docs/usage.md. The new
+    # head only guesses, and the model checks each guess, so exact keeps the
+    # model's answers. Balanced, the launcher's default except on NVIDIA
+    # cards, runs 5 of the model's 8 experts for each token, so answers differ.
     theirs = ["-ot", "per_layer_token_embd.weight=CPU", "-lm", "none", "--lazy-mode", "off", "-nr"]
-    # What its launcher adds by itself since v1.2.2. The balanced profile runs
-    # 5 of the model's 8 experts for each token, so answers differ.
-    folder = os.path.dirname(MANGO if device == "cpu" else CHERRY)
-    launcher = ["--dld-profile", "balanced", "--mtp-override", os.path.join(folder, HEAD)]
+    head = ["--mtp-override", os.path.join(os.path.dirname(MANGO if device == "cpu" else CHERRY), HEAD)]
+    exact, lossy = [*head, "--dld-profile", "exact"], [*head, "--dld-profile", "balanced"]
     if device == "cpu":
         cpu = [*same, "-dev", "none", "-ngl", "0"]
-        mtp = ["--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", "1", "--spec-draft-p-min", "0"]
+        mtp = ["--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0"]
         vocab = ["--spec-draft-vocab", os.path.join(os.path.dirname(AIDEVGEN), "draft_vocab_65536.txt")]
         return [
             ("llama.cpp, Toskar's model as Toskar runs it", STOCK, ["-m", TOSKAR, *cpu]),
             ("llama.cpp, Mango, guessing ahead", STOCK, ["-m", MANGO, *cpu, *theirs, *mtp]),
-            ("aidevgen, Mango, exact", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab]),
-            ("aidevgen, Mango, its launcher's defaults", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab, *launcher]),
+            ("aidevgen, Mango, exact", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab, *exact]),
+            ("aidevgen, Mango, lossy (balanced)", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab, *lossy]),
         ]
     card = [*same, "-dev", "Vulkan0"]
     cache = ["-ngl", "99", "-cmoe", "--moe-cache-mib", str(cache_mib), "--moe-cache-cpu-share", "0", "-fa", "on", "-ub", "1024"]
@@ -65,13 +72,79 @@ def cases(device, threads, cache_mib):
         ("llama.cpp, Toskar's model as Toskar runs it", STOCK, ["-m", TOSKAR, *card]),
         ("llama.cpp, Toskar's model, expert cache", STOCK, ["-m", TOSKAR, *card, *cache, "-lm", "none"]),
         ("llama.cpp, Cherry, expert cache, guessing ahead", STOCK, ["-m", CHERRY, *card, *cache, *theirs, *mtp]),
-        ("aidevgen, Cherry, exact", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp]),
-        ("aidevgen, Cherry, its launcher's defaults", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp, *launcher]),
+        ("aidevgen, Cherry, exact", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp, *exact]),
+        ("aidevgen, Cherry, lossy (balanced)", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp, *lossy]),
     ]
 
 
 def note(*words):
     print(*words, file=sys.stderr, flush=True)
+
+
+def available_kib():
+    with open("/proc/meminfo") as f:
+        return next(int(line.split()[1]) for line in f if line.startswith("MemAvailable"))
+
+
+def card_bytes():
+    """Memory in use on the biggest AMD card, or 0 without one."""
+    cards = []
+    for path in glob.glob("/sys/class/drm/card*/device/mem_info_vram_total"):
+        with open(path) as total, open(path.replace("total", "used")) as used:
+            cards.append((int(total.read()), int(used.read())))
+    return max(cards)[1] if cards else 0
+
+
+class Memory(threading.Thread):
+    """The most memory a server takes, in GiB, sampled twice a second.
+
+    ram is the larger of the server's own resident memory, model file pages
+    included, and what the computer had less of, which counts memory the
+    graphics driver pins for the card.
+    """
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.pid, self.done = None, threading.Event()
+        self.before, self.card_before = available_kib(), card_bytes()
+        self.ram = self.card = 0
+
+    def run(self):
+        while not self.done.wait(0.5):
+            resident = 0
+            try:
+                with open(f"/proc/{self.pid}/status") as f:
+                    resident = next((int(line.split()[1]) for line in f if line.startswith("VmRSS")), 0)
+            except OSError:
+                pass
+            self.ram = max(self.ram, resident, self.before - available_kib())
+            self.card = max(self.card, card_bytes() - self.card_before)
+
+    def result(self):
+        self.done.set()
+        self.join()
+        return {"ram_gib": round(self.ram / 2**20, 1), "card_gib": round(self.card / 2**30, 1)}
+
+
+def right(case, answer):
+    """Whether an answer to a reasoning case is right, as reasoning_test.go has it."""
+    marks = list(re.finditer(r"final answer\s*[:：]?", answer, re.I))
+    final = answer[marks[-1].end():].strip(" *_:").strip() if marks else (answer.strip().split("\n") or [""])[-1].strip()
+    at = re.search(case["answer"], final, re.I)
+    wrong = case.get("wrong") and re.search(case["wrong"], final, re.I)
+    return bool(at) and not (wrong and wrong.start() < at.start())
+
+
+def reasoning():
+    """How many of the reasoning set's questions come out right."""
+    with open(REASONING) as f:
+        questions = json.load(f)["cases"]
+    missed = []
+    for q in questions:
+        text, _ = ask(q["message"] + "\n\nGive your final answer on the last line, as: Final answer: …", 1000)
+        if not right(q, text):
+            missed.append(q["id"])
+    return {"right": len(questions) - len(missed), "of": len(questions), "missed": missed}
 
 
 def ask(prompt, tokens):
@@ -103,8 +176,11 @@ def wait(server, seconds):
 def run(device, round_, name, server, args):
     note(f"== {device}, round {round_}: {name}")
     row = {"device": device, "round": round_, "case": name}
+    memory = Memory()
     with open(LOG, "w") as log:
         p = subprocess.Popen([server, *args, "--host", "127.0.0.1", "--port", str(PORT)], stdout=log, stderr=log)
+        memory.pid = p.pid
+        memory.start()
         try:
             started = time.time()
             if not wait(p, 1200):
@@ -116,12 +192,16 @@ def run(device, round_, name, server, args):
                 print(json.dumps({**row, "prompt": kind, "tokens": t["predicted_n"], "write": t["predicted_per_second"], "text": text}), flush=True)
             _, t = ask(LONG, 16)
             print(json.dumps({**row, "prompt": "long", "tokens": t["prompt_n"], "read": t["prompt_per_second"]}), flush=True)
+            print(json.dumps({**row, "prompt": "memory", **memory.result()}), flush=True)
+            if round_ == 1:
+                print(json.dumps({**row, "prompt": "reasoning", **reasoning()}), flush=True)
         except Exception as e:  # one case failing leaves the others to run
             note(f"failed: {e}")
             with open(LOG) as f:
                 note("".join(f.readlines()[-40:]))
             print(json.dumps({**row, "failed": str(e)}), flush=True)
         finally:
+            memory.done.set()
             p.terminate()
             try:
                 p.wait(60)
@@ -143,26 +223,31 @@ def summary(path):
         mine = [r for r in rows if r["device"] == device]
         names = dict.fromkeys(r["case"] for r in mine)
         print(f"\n### {'Processor only' if device == 'cpu' else 'Graphics card (Vulkan)'}\n")
-        print("| Setup | Writes, tokens/s | Each round | Reads, tokens/s | Loads, s | Same answers in both rounds |")
-        print("| --- | --- | --- | --- | --- | --- |")
+        print("| Setup | Writes, tokens/s | Each round | Reads, tokens/s | Memory, GiB | Card memory, GiB | Reasoning, right | Loads, s | Same text as llama.cpp |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        first = {}  # each setup's answers in its first round
+        for r in mine:
+            if "text" in r:
+                first.setdefault(r["case"], {}).setdefault(r["prompt"], r["text"])
         for name in names:
             of = [r for r in mine if r["case"] == name]
             good = [r for r in of if "write" in r]
             if not good:
-                print(f"| {name} | failed | | | | |")
+                print(f"| {name} | failed | | | | | | | |")
                 continue
             rounds = {}
             for r in good:
                 rounds.setdefault(r["round"], []).append(r["write"])
-            texts = {}
-            for r in good:
-                texts.setdefault(r["prompt"], []).append(r["text"])
-            pairs = [t for t in texts.values() if len(t) > 1]
-            same = f"{sum(len(set(t)) == 1 for t in pairs)} of {len(pairs)}" if pairs else "-"
             reads = [r["read"] for r in of if "read" in r]
+            used = [r for r in of if "ram_gib" in r]
+            score = next((f"{r['right']} of {r['of']}" for r in of if "right" in r), "-")
+            # Stock llama.cpp with the same model file.
+            stock = next((n for n in first if n.startswith("llama.cpp") and name.startswith("aidevgen") and name.split(", ")[1] in n), None)
+            same = f"{sum(first[stock].get(k) == v for k, v in first[name].items())} of {len(first[name])}" if stock else "-"
             failed = " (a round failed)" if any("failed" in r for r in of) else ""
             print(f"| {name}{failed} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
-                  f"| {f'{mean(reads):.0f}' if reads else '-'} | {mean([r['load_seconds'] for r in good]):.0f} | {same} |")
+                  f"| {f'{mean(reads):.0f}' if reads else '-'} | {max((r['ram_gib'] for r in used), default=0):.1f} "
+                  f"| {max((r['card_gib'] for r in used), default=0):.1f} | {score} | {mean([r['load_seconds'] for r in good]):.0f} | {same} |")
 
 
 if __name__ == "__main__":

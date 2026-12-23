@@ -47,14 +47,14 @@ env:
 jobs:
   bench:
     runs-on: [self-hosted, toskar-models]
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       STEP: ${{ inputs.step }}
       ROUNDS: ${{ inputs.rounds }}
       THREADS: ${{ inputs.threads }}
       LLAMA_REF: ${{ inputs.llama_ref }}
-      AIDEVGEN_REF: v1.2.2
-      AIDEVGEN_SHA256: 534186325dd026f48bb1eb2f75d5fcc5d12e6b325584a06091e2ad03d33528e2
+      AIDEVGEN_REF: v1.2.3prod
+      AIDEVGEN_SHA256: 6cd57402fc7ecea1f4641da61584943d1f62e057720b0e0ce2ab8d8c1a1e6802
       NAME: toskar-aidevgen-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -112,7 +112,7 @@ jobs:
           RUN curl -fsSL --retry 3 -o /tmp/a.tgz "https://github.com/aiddevgen-dev/aidevgen-engine/releases/download/$AIDEVGEN_REF/aidevgen-linux-x64.tar.gz" \
            && echo "$AIDEVGEN_SHA256  /tmp/a.tgz" | sha256sum -c - \
            && mkdir /opt/aidevgen && tar xzf /tmp/a.tgz -C /opt/aidevgen --strip-components=1 --no-same-owner \
-           && rm /tmp/a.tgz /opt/aidevgen/libcu* /opt/aidevgen/libggml-cuda.so
+           && rm -f /tmp/a.tgz /opt/aidevgen/libcu* /opt/aidevgen/libggml-cuda.so
           DOCKERFILE
 
       - name: Download the models
@@ -138,7 +138,8 @@ jobs:
             device=$1; shift
             docker run --rm --name "$NAME" --network none --cap-drop ALL --security-opt no-new-privileges \
               --memory 48g --memory-swap 48g --oom-score-adj 1000 --pids-limit 4096 \
-              -v "$VOLUME":/models:ro -v "$PWD/.github/scripts/aidevgen-bench.py:/bench.py:ro" "$@" \
+              -v "$VOLUME":/models:ro -v "$PWD/.github/scripts/aidevgen-bench.py:/bench.py:ro" \
+              -v "$PWD/tests/quality/reasoning.json:/reasoning.json:ro" "$@" \
               "$NAME" python3 /bench.py "$device" "$THREADS" "$CACHE_MIB" "$ROUNDS" | tee -a .bench/results.jsonl
           }
           if [ "$STEP" != gpu ]; then measure cpu; fi
@@ -150,10 +151,10 @@ jobs:
           [ -s .bench/results.jsonl ] || exit 0
           {
             echo
-            echo "$THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each."
+            echo "$THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
             python3 .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
             echo
-            echo "\"Its launcher's defaults\" runs fewer of the model's experts, so its answers can be worse as well as faster."
+            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
