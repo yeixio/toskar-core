@@ -194,7 +194,9 @@
       "no_card": "Este modelo no se ejecuta aquí en una tarjeta gráfica, o no se puede repartir, así que no hay nada que comparar.",
       "no_tools": "Este modelo no puede usar herramientas",
       "no_pictures": "Este modelo no puede ver imágenes"
-    }
+    },
+    "energy": "Energía (Wh por 1000 tokens)",
+    "energyHint": "La energía es lo que gastó la tarjeta gráfica, también en reposo. El resto del ordenador no se cuenta."
   },
   "session": {
     "title": "Un chat largo",

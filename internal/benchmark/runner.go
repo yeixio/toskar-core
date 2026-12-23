@@ -85,6 +85,9 @@ type Runner struct {
 	// Shape makes a request as a chat would for a model: its chat template
 	// may have no system role, or want the tools beside the messages.
 	Shape func(ctx context.Context, modelID string, req pluginapi.ChatRequest) pluginapi.ChatRequest
+	// CardWatts, when set, is what this computer's graphics cards draw now,
+	// or false when none says (#1337).
+	CardWatts func(ctx context.Context) (float64, bool)
 	// MaxSlots is the most requests a model takes at once; 0 for no limit.
 	MaxSlots int
 	// ModelWindow is the longest window a model has, or 0 when unknown.
