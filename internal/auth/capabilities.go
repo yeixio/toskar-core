@@ -44,11 +44,15 @@ const (
 	// network (#1585): off for Members and Visitors until an Admin allows
 	// it.
 	CapShareChats Capability = "share_chats"
+	// CapCrudeTone is choosing the unhinged tone for one's own answers
+	// (#1368): off for Members and Visitors, who may be children, until an
+	// Admin allows it.
+	CapCrudeTone Capability = "crude_tone"
 )
 
 // AllCapabilities is every capability, in the order the app shows them.
 var AllCapabilities = []Capability{CapFiles, CapPicturesIn, CapMakePictures, CapMakeVideo, CapVoice, CapWeb,
-	CapKnowledge, CapKnowledgeAdd, CapAutomations, CapChangingTools, CapChooseModel, CapRemoteAccess, CapShareChats}
+	CapKnowledge, CapKnowledgeAdd, CapAutomations, CapChangingTools, CapChooseModel, CapRemoteAccess, CapShareChats, CapCrudeTone}
 
 // Valid reports a known capability.
 func (c Capability) Valid() bool {
@@ -74,7 +78,7 @@ func (c Capabilities) Allows(cap Capability) bool {
 // everything, Members everything but tools that change things, and
 // Visitors chat, the web, and pictures in, without files, making pictures
 // or video, automations, or adding to Knowledge. Only the Owner and Admins
-// share chats.
+// share chats, or may choose the unhinged tone.
 func DefaultCapabilities(role Role) Capabilities {
 	out := Capabilities{}
 	for _, c := range AllCapabilities {
@@ -84,8 +88,9 @@ func DefaultCapabilities(role Role) Capabilities {
 	case RoleMember:
 		out[CapChangingTools] = false
 		out[CapShareChats] = false
+		out[CapCrudeTone] = false
 	case RoleVisitor:
-		for _, c := range []Capability{CapFiles, CapMakePictures, CapMakeVideo, CapAutomations, CapKnowledgeAdd, CapChangingTools, CapShareChats} {
+		for _, c := range []Capability{CapFiles, CapMakePictures, CapMakeVideo, CapAutomations, CapKnowledgeAdd, CapChangingTools, CapShareChats, CapCrudeTone} {
 			out[c] = false
 		}
 	}

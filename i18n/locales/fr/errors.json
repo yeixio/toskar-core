@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "Aucune page n'est plus ouverte dans le navigateur de cette discussion.",
   "BROWSER_NOT_TAKEN_OVER": "Prenez la main sur la page avant de l'utiliser.",
   "BROWSER_INPUT_FAILED": "La page ne l'a pas accepté. Réessayez.",
-  "BROWSER_UNAVAILABLE": "Le navigateur n'est pas disponible ici."
+  "BROWSER_UNAVAILABLE": "Le navigateur n'est pas disponible ici.",
+  "TONE_BROWSER_ONLY": "Activez ce ton dans Paramètres › Personnalisation, dans un navigateur web."
 }

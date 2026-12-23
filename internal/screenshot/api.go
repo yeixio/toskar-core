@@ -119,11 +119,11 @@ func screenshotGET(path string) (string, bool) {
 		return `{"visitors_7":12,"conversations_7":15,"messages_7":48,"visitors_30":41,"conversations_30":57,"messages_30":190}`, true
 	// What each role may use (#589): Members without video, as an Admin might set it.
 	case path == "/api/v1/roles/capabilities":
-		all := `["files","pictures_in","make_pictures","make_video","voice","web","knowledge","knowledge_add","automations","changing_tools","choose_model","remote_access"]`
-		every := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":true,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":true,"choose_model":true,"remote_access":true}`
-		member := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":false,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":false,"choose_model":true,"remote_access":true}`
-		memberDefault := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":true,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":false,"choose_model":true,"remote_access":true}`
-		visitor := `{"files":false,"pictures_in":true,"make_pictures":false,"make_video":false,"voice":true,"web":true,"knowledge":true,"knowledge_add":false,"automations":false,"changing_tools":false,"choose_model":true,"remote_access":true}`
+		all := `["files","pictures_in","make_pictures","make_video","voice","web","knowledge","knowledge_add","automations","changing_tools","choose_model","remote_access","share_chats","crude_tone"]`
+		every := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":true,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":true,"choose_model":true,"remote_access":true,"share_chats":true,"crude_tone":true}`
+		member := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":false,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":false,"choose_model":true,"remote_access":true,"share_chats":false,"crude_tone":false}`
+		memberDefault := `{"files":true,"pictures_in":true,"make_pictures":true,"make_video":true,"voice":true,"web":true,"knowledge":true,"knowledge_add":true,"automations":true,"changing_tools":false,"choose_model":true,"remote_access":true,"share_chats":false,"crude_tone":false}`
+		visitor := `{"files":false,"pictures_in":true,"make_pictures":false,"make_video":false,"voice":true,"web":true,"knowledge":true,"knowledge_add":false,"automations":false,"changing_tools":false,"choose_model":true,"remote_access":true,"share_chats":false,"crude_tone":false}`
 		return `{"capabilities":` + all + `,"roles":{"owner":` + every + `,"admin":` + every + `,"member":` + member + `,"visitor":` + visitor + `},` +
 			`"defaults":{"owner":` + every + `,"admin":` + every + `,"member":` + memberDefault + `,"visitor":` + visitor + `}}`, true
 	case path == "/api/v1/profile-pins":

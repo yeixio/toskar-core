@@ -2105,7 +2105,7 @@ func (e *chatExecEnv) TurnInstructions(ctx context.Context, prompt string) strin
 	// How the person likes answers (§38): style only, never permission.
 	if e.app != nil {
 		// Not for strangers: the owner's style and location are theirs (#667).
-		if block := e.app.personalBlock(ctx); block != "" && !public {
+		if block := e.app.personalBlock(ctx, e.sharedProject); block != "" && !public {
 			parts = append(parts, block)
 		}
 		// The language to answer in (multilingual spec §11), from the

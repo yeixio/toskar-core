@@ -54,7 +54,8 @@
       "label": "Tone",
       "friendly": "Friendly",
       "neutral": "Neutral",
-      "direct": "Direct"
+      "direct": "Direct",
+      "unhinged": "Unhinged"
     },
     "format": {
       "label": "Format",
@@ -65,6 +66,13 @@
       "label": "Units",
       "metric": "Metric",
       "imperial": "Imperial"
+    },
+    "unhinged": {
+      "title": "Crude answers, just for you?",
+      "body": "Unhinged swears, roasts, and mocks, for fun. It changes how Toskar talks to you, not what it may do. It stays out of shared projects, automations, and anything written for someone else.",
+      "confirm": "I'm an adult, use it",
+      "cancel": "Keep my tone",
+      "hint": "Some models refuse or tone it down. Models described as uncensored take to it best."
     },
     "noPreference": "No preference",
     "aboutYou": "About you",

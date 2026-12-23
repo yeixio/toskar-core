@@ -54,7 +54,8 @@
       "label": "語氣",
       "friendly": "親切",
       "neutral": "中性",
-      "direct": "直接"
+      "direct": "直接",
+      "unhinged": "放飛自我"
     },
     "format": {
       "label": "格式",
@@ -65,6 +66,13 @@
       "label": "單位",
       "metric": "公制",
       "imperial": "英制"
+    },
+    "unhinged": {
+      "title": "只對你使用粗俗的回答？",
+      "body": "「放飛自我」會罵髒話、調侃和挖苦，純屬好玩。它只改變 Toskar 對你說話的方式，不改變它能做的事。共享專案、自動化以及寫給別人的內容中不會使用。",
+      "confirm": "我已成年，使用",
+      "cancel": "保持我的語氣",
+      "hint": "有些模型會拒絕或收斂。被描述為無審查的模型效果最好。"
     },
     "noPreference": "沒有偏好",
     "aboutYou": "關於你",

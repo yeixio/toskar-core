@@ -54,7 +54,8 @@
       "label": "Tom",
       "friendly": "Amigável",
       "neutral": "Neutro",
-      "direct": "Direto"
+      "direct": "Direto",
+      "unhinged": "Sem filtro"
     },
     "format": {
       "label": "Formato",
@@ -65,6 +66,13 @@
       "label": "Unidades",
       "metric": "Métrico",
       "imperial": "Imperial"
+    },
+    "unhinged": {
+      "title": "Respostas grosseiras, só para você?",
+      "body": "Sem filtro xinga, zoa e debocha, por diversão. Muda como o Toskar fala com você, não o que ele pode fazer. Fica fora de projetos compartilhados, automações e de tudo que é escrito para outra pessoa.",
+      "confirm": "Sou maior de idade, usar",
+      "cancel": "Manter meu tom",
+      "hint": "Alguns modelos recusam ou suavizam. Os descritos como sem censura se saem melhor."
     },
     "noPreference": "Sem preferência",
     "aboutYou": "Sobre você",

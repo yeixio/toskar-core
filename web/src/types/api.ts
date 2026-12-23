@@ -1641,6 +1641,7 @@ export type Capability =
   | 'choose_model'
   | 'remote_access'
   | 'share_chats'
+  | 'crude_tone'
 
 /** Capability to allowed; a missing one is allowed. */
 export type Capabilities = Partial<Record<Capability, boolean>>
@@ -3046,7 +3047,7 @@ export interface ConnectorHelper {
 /** How the person likes answers (spec §38). Style only: it never changes what tools may do. */
 export interface PersonalStyle {
   length?: '' | 'brief' | 'balanced' | 'detailed'
-  tone?: '' | 'friendly' | 'neutral' | 'direct'
+  tone?: '' | 'friendly' | 'neutral' | 'direct' | 'unhinged'
   format?: '' | 'prose' | 'lists'
   units?: '' | 'metric' | 'imperial'
   about_me?: string

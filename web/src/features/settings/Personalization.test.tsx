@@ -8,6 +8,10 @@ vi.mock('@/lib/api', () => ({
   api: { getPersonalStyle: vi.fn(), setPersonalStyle: vi.fn() },
 }))
 
+const may = vi.hoisted(() => ({ crude: true, desktop: false }))
+vi.mock('@/lib/capabilities', () => ({ useCapabilities: () => ({ allows: () => may.crude }) }))
+vi.mock('@/lib/desktopBridge', async (original) => ({ ...(await original<object>()), isDesktopShell: () => may.desktop }))
+
 function renderIt() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -51,5 +55,31 @@ describe('Personalization', () => {
     fireEvent.change(location, { target: { value: 'Juneau, AK' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.setPersonalStyle).toHaveBeenCalledWith({ units: 'metric', location: 'Juneau, AK' }))
+  })
+
+  it('turns the unhinged tone on only once an adult confirms (#1368)', async () => {
+    Object.assign(may, { crude: true, desktop: false })
+    renderIt()
+    const tone = await screen.findByLabelText('Tone')
+    await waitFor(() => expect(screen.getByLabelText('Units')).toHaveValue('metric'))
+    fireEvent.change(tone, { target: { value: 'unhinged' } })
+    expect(tone).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: 'Keep my tone' }))
+    expect(screen.queryByText(/Crude answers/)).not.toBeInTheDocument()
+    fireEvent.change(tone, { target: { value: 'unhinged' } })
+    fireEvent.click(screen.getByRole('button', { name: "I'm an adult, use it" }))
+    expect(tone).toHaveValue('unhinged')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.setPersonalStyle).toHaveBeenCalledWith({ units: 'metric', tone: 'unhinged' }))
+  })
+
+  it("doesn't offer it in the desktop app, or to someone an Admin hasn't allowed", async () => {
+    for (const state of [{ crude: true, desktop: true }, { crude: false, desktop: false }]) {
+      Object.assign(may, state)
+      const { unmount } = renderIt()
+      await screen.findByLabelText('Tone')
+      expect(screen.queryByRole('option', { name: 'Unhinged' })).not.toBeInTheDocument()
+      unmount()
+    }
   })
 })

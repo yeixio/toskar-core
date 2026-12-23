@@ -140,7 +140,8 @@
       "changing_tools": "Strumenti che modificano",
       "choose_model": "Scegliere il modello",
       "remote_access": "Fuori casa",
-      "share_chats": "Condividere chat"
+      "share_chats": "Condividere chat",
+      "crude_tone": "Tono senza freni"
     },
     "hints": {
       "files": "Allegare documenti, fogli di calcolo, PDF e codice",
@@ -155,7 +156,8 @@
       "changing_tools": "Comandi, scrittura di file e azioni MCP e plugin",
       "choose_model": "Scegliere il modello a mano; altrimenti Auto",
       "remote_access": "Usare i dispositivi associati fuori casa",
-      "share_chats": "Condividere una chat come pagina di sola lettura sulla rete di casa"
+      "share_chats": "Condividere una chat come pagina di sola lettura sulla rete di casa",
+      "crude_tone": "Scegliere risposte volgari e con parolacce per le proprie chat"
     }
   }
 }

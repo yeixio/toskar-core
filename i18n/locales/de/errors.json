@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "Im Browser dieses Chats ist keine Seite mehr offen.",
   "BROWSER_NOT_TAKEN_OVER": "Übernimm die Seite, bevor du sie bedienst.",
   "BROWSER_INPUT_FAILED": "Die Seite hat das nicht angenommen. Versuche es noch einmal.",
-  "BROWSER_UNAVAILABLE": "Der Browser ist hier nicht verfügbar."
+  "BROWSER_UNAVAILABLE": "Der Browser ist hier nicht verfügbar.",
+  "TONE_BROWSER_ONLY": "Schalte diesen Ton in einem Webbrowser unter Einstellungen › Personalisierung ein."
 }

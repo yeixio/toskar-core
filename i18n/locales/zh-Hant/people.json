@@ -139,7 +139,8 @@
       "changing_tools": "會變更內容的工具",
       "choose_model": "選擇模型",
       "remote_access": "外出時",
-      "share_chats": "分享聊天"
+      "share_chats": "分享聊天",
+      "crude_tone": "放飛自我語氣"
     },
     "hints": {
       "files": "附加文件、試算表、PDF 和程式碼",
@@ -154,7 +155,8 @@
       "changing_tools": "指令、寫入檔案以及 MCP 和外掛操作",
       "choose_model": "手動選擇模型；否則使用 Auto",
       "remote_access": "外出時使用已配對的裝置",
-      "share_chats": "在家用網路上將聊天分享為唯讀頁面"
+      "share_chats": "在家用網路上將聊天分享為唯讀頁面",
+      "crude_tone": "為自己的聊天選擇帶髒話的粗俗回答"
     }
   }
 }

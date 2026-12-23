@@ -3,10 +3,12 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"strings"
 
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/personal"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // personalKey is the setting that holds how the person likes answers.
@@ -22,7 +24,21 @@ func (a *App) PersonalStyle(ctx context.Context) (personal.Style, error) {
 	if err := json.Unmarshal([]byte(raw), &s); err != nil {
 		return personal.Style{}, nil
 	}
+	if s.Tone == personal.ToneUnhinged && !a.mayBeUnhinged(ctx) {
+		s.Tone = ""
+	}
 	return s, nil
+}
+
+// mayBeUnhinged says the unhinged tone is this person's own choice (#1368),
+// not the Owner's they start from, and that an Admin allows it.
+func (a *App) mayBeUnhinged(ctx context.Context) bool {
+	if own := personalSettingKey(ctx, personalKey); own != personalKey {
+		if _, ok, err := a.Settings.Get(ctx, own); err != nil || !ok {
+			return false
+		}
+	}
+	return a.personCapabilities(ctx).Allows(auth.CapCrudeTone)
 }
 
 // SetPersonalStyle checks and saves a style. It is kept apart from tool
@@ -32,11 +48,33 @@ func (a *App) SetPersonalStyle(ctx context.Context, s personal.Style) (personal.
 	if err != nil {
 		return personal.Style{}, err
 	}
+	if s.Tone == personal.ToneUnhinged {
+		if err := a.mayTurnUnhinged(ctx); err != nil {
+			return personal.Style{}, err
+		}
+	}
 	raw, err := json.Marshal(s)
 	if err != nil {
 		return personal.Style{}, err
 	}
 	return s, a.setPersonal(ctx, personalKey, string(raw))
+}
+
+// mayTurnUnhinged refuses the unhinged tone to someone an Admin didn't allow
+// it, and from a phone, tablet, or other app with a key: those say nothing
+// about it, as their stores' age ratings expect, and only keep it once it's
+// on.
+func (a *App) mayTurnUnhinged(ctx context.Context) error {
+	if !a.personCapabilities(ctx).Allows(auth.CapCrudeTone) {
+		return a.capabilityOff(ctx, auth.CapCrudeTone)
+	}
+	if auth.PrincipalFrom(ctx).Via != auth.ViaAPIKey {
+		return nil
+	}
+	if now, err := a.PersonalStyle(ctx); err == nil && now.Tone == personal.ToneUnhinged {
+		return nil
+	}
+	return contracts.Errorf("TONE_BROWSER_ONLY", nil, "turn this tone on in Settings › Personalization, in a web browser")
 }
 
 // Each person keeps their own App language, assistant language, and
@@ -94,11 +132,16 @@ func (a *App) setPersonal(ctx context.Context, key, value string) error {
 	return a.Settings.Set(ctx, personalSettingKey(ctx, key), value)
 }
 
-// personalBlock is the style as instructions for a turn, or "".
-func (a *App) personalBlock(ctx context.Context) string {
+// personalBlock is the style as instructions for a turn, or "". Where others
+// read or hear the answers, in a shared project or an automation's
+// notification, the unhinged tone stays out (#1368).
+func (a *App) personalBlock(ctx context.Context, shared bool) string {
 	s, err := a.PersonalStyle(ctx)
 	if err != nil {
 		return ""
+	}
+	if s.Tone == personal.ToneUnhinged && (shared || strings.HasPrefix(auth.PrincipalFrom(ctx).Via, auth.ViaSystem)) {
+		s.Tone = ""
 	}
 	return s.Block()
 }

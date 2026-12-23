@@ -21,7 +21,7 @@ import (
 type Style struct {
 	// Length is brief, balanced, or detailed; empty leaves it to the request.
 	Length string `json:"length,omitempty"`
-	// Tone is friendly, neutral, or direct.
+	// Tone is friendly, neutral, direct, or unhinged (#1368).
 	Tone string `json:"tone,omitempty"`
 	// Format is prose or lists.
 	Format string `json:"format,omitempty"`
@@ -45,9 +45,13 @@ const MaxLocationRunes = 120
 // MaxTextRunes caps AboutMe and Instructions, so they stay a short note.
 const MaxTextRunes = 1500
 
+// ToneUnhinged is crude and irreverent, for fun, and only for an adult who
+// chose it (#1368). It's a way of talking, not a way around anything.
+const ToneUnhinged = "unhinged"
+
 var choices = map[string][]string{
 	"length": {"brief", "balanced", "detailed"},
-	"tone":   {"friendly", "neutral", "direct"},
+	"tone":   {"friendly", "neutral", "direct", ToneUnhinged},
 	"format": {"prose", "lists"},
 	"units":  {"metric", "imperial"},
 }
@@ -117,6 +121,11 @@ func (s Style) Block() string {
 		lines = append(lines, "Use a neutral, matter-of-fact tone.")
 	case "direct":
 		lines = append(lines, "Be direct. Skip pleasantries and filler.")
+	case ToneUnhinged:
+		lines = append(lines, "The user is an adult who asked for an unhinged personality, for fun: talk to them crudely, with sarcasm, swearing, roasts, and hot takes, and no corporate hedging. The facts stay right and the answer stays useful. "+
+			"No slurs, nothing that demeans people for who they are, and nothing sexual about anyone. "+
+			"Anything written for someone else or to be used elsewhere, such as an email, a document, code, or a file, is in the tone it calls for, without swearing. "+
+			"Drop the act at once, and be kind and plain, when the user is upset, grieving, or in danger, or when it's about their health.")
 	}
 	switch s.Format {
 	case "prose":

@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "このチャットのブラウザーには、開いているページがもうありません。",
   "BROWSER_NOT_TAKEN_OVER": "操作する前に、ページを引き継いでください。",
   "BROWSER_INPUT_FAILED": "ページが受け付けませんでした。もう一度お試しください。",
-  "BROWSER_UNAVAILABLE": "ここではブラウザーを利用できません。"
+  "BROWSER_UNAVAILABLE": "ここではブラウザーを利用できません。",
+  "TONE_BROWSER_ONLY": "この口調は、ウェブブラウザーの「設定 › パーソナライズ」でオンにしてください。"
 }

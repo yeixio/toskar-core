@@ -139,7 +139,8 @@
       "changing_tools": "Tools that change things",
       "choose_model": "Choosing a model",
       "remote_access": "Away from home",
-      "share_chats": "Sharing chats"
+      "share_chats": "Sharing chats",
+      "crude_tone": "Unhinged tone"
     },
     "hints": {
       "files": "Attach documents, spreadsheets, PDFs, and code",
@@ -154,7 +155,8 @@
       "changing_tools": "Commands, file writes, and MCP and plugin actions",
       "choose_model": "Pick a model by hand; otherwise Auto",
       "remote_access": "Use paired devices away from home",
-      "share_chats": "Share a chat as a read-only page on the home network"
+      "share_chats": "Share a chat as a read-only page on the home network",
+      "crude_tone": "Choose crude, swearing answers for their own chats"
     }
   }
 }

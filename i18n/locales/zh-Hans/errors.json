@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "此聊天的浏览器中已没有打开的页面。",
   "BROWSER_NOT_TAKEN_OVER": "请先接管页面再使用。",
   "BROWSER_INPUT_FAILED": "页面没有接受该操作。请重试。",
-  "BROWSER_UNAVAILABLE": "此处无法使用浏览器。"
+  "BROWSER_UNAVAILABLE": "此处无法使用浏览器。",
+  "TONE_BROWSER_ONLY": "请在网页浏览器的“设置 › 个性化”中开启此语气。"
 }

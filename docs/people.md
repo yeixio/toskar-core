@@ -22,6 +22,8 @@ Each role has capabilities. These are the defaults:
 | Tools that change things | ✓ | ✓ | | |
 | Choosing a model | ✓ | ✓ | ✓ | ✓ |
 | Away from home | ✓ | ✓ | ✓ | ✓ |
+| Sharing chats | ✓ | ✓ | | |
+| Unhinged tone | ✓ | ✓ | | |
 
 - **Where:** Settings › People. **What people may use** has a switch for each capability and role, with a dot where it differs from the default. Under each person, **What they may use** sets their Allow or Block.
 - **Changing a role:** an Admin changes what Members and Visitors may use. Only the Owner changes what Admins may use. The Owner always has everything, so nobody can lock them out.
@@ -47,6 +49,7 @@ Their API keys and paired devices act as them, so the same applies through `/v1`
 - **Choosing a model** (`choose_model`): picking a model by hand. Without it, every chat uses Auto.
 - **Away from home** (`remote_access`): using paired devices away from home, through access from anywhere.
 - **Sharing chats** (`share_chats`): sharing a chat as a read-only page on the home network (History › Share on your network). Off for Members and Visitors until an Admin allows it.
+- **Unhinged tone** (`crude_tone`): choosing the crude, swearing tone in Personalization for their own chats. Off for Members and Visitors, who may be children, until an Admin allows it. Taking it away also stops it for someone who has it on.
 
 ## The API
 
