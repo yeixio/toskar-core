@@ -310,7 +310,13 @@
       "image": "Bild",
       "width": "Breite",
       "height": "Höhe"
-    }
+    },
+    "useFor": "Verwenden für",
+    "useForNamed": "Verwenden für: {{name}}",
+    "useForAsked": "Nur wenn ein Chat danach fragt",
+    "useForPictures": "Neue Bilder",
+    "useForClips": "Neue Clips",
+    "useForHint": "Ein Workflow für neue Bilder oder Clips erstellt sie in jedem Chat anstelle der integrierten Engine. Ist ComfyUI aus, erstellt sie die integrierte Engine und die Antwort sagt es."
   },
   "webApis": {
     "title": "Web-APIs",

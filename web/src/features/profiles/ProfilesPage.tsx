@@ -14,6 +14,7 @@ import { KnowledgePicker } from '@/features/knowledge/KnowledgePicker'
 import { TOOL_CATALOG, defaultToolsFrom } from './editorTools'
 import { CAPABILITIES, capabilityDescription, capabilityEnabled, capabilityLabel, setCapability } from './capabilities'
 import { computerSelectionLabel, createStartOptions, filterProfiles, isBuiltInProfile, defaultProfileIdOf, freeProfileName, isTeamProfile, MODEL_ROLES, purposeIcon, purposeLabel, roleDisplayName, roleHelp, roleHint, sortProfilesForDisplay, STRATEGY_VALUES, strategyLabel, strategyOption, type StrategyValue, toolChipPreview, toolSummary, type CreateStartFrom, type ProfileFilter, profileName } from './profilePresentation'
+import { MediaMakers } from './MediaMakers'
 import { OrchestrationControls, cleanOrchestration } from './OrchestrationControls'
 import { SwarmControls } from './SwarmControls'
 import { TopicsEditor } from './TopicsEditor'
@@ -1020,6 +1021,7 @@ function AdvancedEditor({
               <OrchestrationControls value={orchestration} onChange={setOrchestration} disabled={saving} only={['deliberate']} />
             )}
             <OrchestrationControls value={orchestration} onChange={setOrchestration} disabled={saving} only={['media_quality']} />
+            <MediaMakers value={orchestration} onChange={setOrchestration} disabled={saving} />
             {advancedMode && (
               <OrchestrationControls value={orchestration} onChange={setOrchestration} disabled={saving} only={ORCHESTRATION_KEYS} />
             )}

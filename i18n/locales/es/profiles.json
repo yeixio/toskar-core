@@ -403,6 +403,14 @@
       "help": "Dos borradores más responden cada pregunta por separado; si sus respuestas finales difieren, se revisan entre sí y un juez escribe la respuesta. Más lento; ideal para matemáticas y razonamiento.",
       "default": "Desactivado",
       "always": "Siempre"
+    },
+    "media_maker": {
+      "pictures": "Las imágenes nuevas se hacen con",
+      "clips": "Los clips nuevos se hacen con",
+      "help": "Un flujo de ComfyUI o el motor integrado. Las automatizaciones con este perfil también lo siguen.",
+      "default": "Lo que eligió el administrador en Herramientas",
+      "built_in": "El motor integrado",
+      "workflow": "ComfyUI: {{name}}"
     }
   },
   "topics": {

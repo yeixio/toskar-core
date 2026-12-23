@@ -49,6 +49,7 @@ import type {
   JoinToken,
   JoinTokenCreated,
   ComfyUIStatus,
+  ComfyUse,
   ComfyWorkflow,
   ComfyWorkflowInputs,
   ExternalServerInfo,
@@ -1754,6 +1755,10 @@ export const api = {
 
   saveComfyWorkflow: (body: { name: string; description?: string; graph: unknown; inputs?: ComfyWorkflowInputs }) =>
     request<ComfyWorkflow>('/api/v1/comfyui/workflows', { method: 'POST', body: JSON.stringify(body) }),
+
+  /** What a workflow is used for: new pictures, new clips, or only by name. */
+  useComfyWorkflow: (name: string, use: ComfyUse) =>
+    request<ComfyWorkflow>(`/api/v1/comfyui/workflows/${encodeURIComponent(name)}`, { method: 'PATCH', body: JSON.stringify({ use_for: use }) }),
 
   deleteComfyWorkflow: (name: string) => request<null>(`/api/v1/comfyui/workflows/${encodeURIComponent(name)}`, { method: 'DELETE' }),
 

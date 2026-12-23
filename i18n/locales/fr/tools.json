@@ -313,7 +313,13 @@
       "image": "image",
       "width": "largeur",
       "height": "hauteur"
-    }
+    },
+    "useFor": "Utiliser pour",
+    "useForNamed": "Utiliser pour: {{name}}",
+    "useForAsked": "Seulement quand une discussion le demande",
+    "useForPictures": "Nouvelles images",
+    "useForClips": "Nouveaux clips",
+    "useForHint": "Un workflow utilisé pour les nouvelles images ou les nouveaux clips les crée dans toutes les discussions, à la place du moteur intégré. Si ComfyUI est arrêté, le moteur intégré les crée et la réponse le dit."
   },
   "webApis": {
     "title": "API web",

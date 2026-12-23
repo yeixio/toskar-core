@@ -313,7 +313,13 @@
       "image": "imagem",
       "width": "largura",
       "height": "altura"
-    }
+    },
+    "useFor": "Usar para",
+    "useForNamed": "Usar para: {{name}}",
+    "useForAsked": "Só quando uma conversa pedir",
+    "useForPictures": "Novas imagens",
+    "useForClips": "Novos clipes",
+    "useForHint": "Um fluxo usado para novas imagens ou clipes os cria em todas as conversas, no lugar do mecanismo integrado. Se o ComfyUI estiver desligado, o mecanismo integrado os cria e a resposta avisa."
   },
   "webApis": {
     "title": "APIs web",

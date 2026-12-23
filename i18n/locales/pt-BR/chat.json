@@ -715,7 +715,9 @@
       "noFolder": "Um agente: um enxame trabalha em uma tarefa dentro de uma pasta, e esta tarefa não tem nenhuma.",
       "notGit": "Não é uma pasta do Git: os agentes trabalharam nela um depois do outro.",
       "raceNeedsGit": "Um agente: uma corrida em uma tarefa precisa de uma pasta do Git, para que cada agente tenha sua própria cópia."
-    }
+    },
+    "comfyOff": "O ComfyUI não respondeu, então o mecanismo integrado criou isto no lugar do fluxo {{workflow}}.",
+    "comfyFailed": "O fluxo {{workflow}} falhou no ComfyUI, então o mecanismo integrado criou isto."
   },
   "steps": {
     "autoChose": "Automático escolheu {{model}} para {{kind}}",

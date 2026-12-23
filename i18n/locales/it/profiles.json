@@ -403,6 +403,14 @@
       "help": "Altre due bozze rispondono separatamente a ogni domanda; se le risposte finali differiscono, si controllano a vicenda e un giudice scrive la risposta. Più lento, ideale per matematica e ragionamento.",
       "default": "Disattivato",
       "always": "Sempre"
+    },
+    "media_maker": {
+      "pictures": "Le nuove immagini sono create con",
+      "clips": "Le nuove clip sono create con",
+      "help": "Un workflow di ComfyUI o il motore integrato. Lo seguono anche le automazioni che usano questo profilo.",
+      "default": "La scelta dell'amministratore in Strumenti",
+      "built_in": "Il motore integrato",
+      "workflow": "ComfyUI: {{name}}"
     }
   },
   "topics": {

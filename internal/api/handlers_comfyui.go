@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -20,6 +21,7 @@ type ComfyUIs interface {
 	ComfyWorkflows(ctx context.Context) ([]ComfyWorkflow, error)
 	DetectComfyWorkflow(ctx context.Context, graph json.RawMessage) (comfyui.Inputs, error)
 	SaveComfyWorkflow(ctx context.Context, in ComfyWorkflowInput) (ComfyWorkflow, error)
+	UseComfyWorkflow(ctx context.Context, name, use string) (ComfyWorkflow, error)
 	DeleteComfyWorkflow(ctx context.Context, name string) error
 }
 
@@ -46,6 +48,9 @@ type ComfyWorkflow struct {
 	Description string         `json:"description,omitempty"`
 	Inputs      comfyui.Inputs `json:"inputs"`
 	Nodes       int            `json:"nodes"`
+	// UseFor is pictures or clips when new ones are made with it in place
+	// of the built-in engine (#1308); empty runs it only by name.
+	UseFor string `json:"use_for,omitempty"`
 }
 
 // ComfyWorkflowInput saves one. Without inputs, they are detected.
@@ -54,6 +59,7 @@ type ComfyWorkflowInput struct {
 	Description string          `json:"description,omitempty"`
 	Graph       json.RawMessage `json:"graph"`
 	Inputs      *comfyui.Inputs `json:"inputs,omitempty"`
+	UseFor      string          `json:"use_for,omitempty"`
 }
 
 // BindComfyUI attaches the ComfyUI routes.
@@ -74,6 +80,7 @@ func (s *Server) comfyuiRoutes(api *mux.Router) {
 	api.HandleFunc("/comfyui/workflows", h(s.handleListComfyWorkflows)).Methods(http.MethodGet)
 	api.HandleFunc("/comfyui/workflows", h(s.handleSaveComfyWorkflow)).Methods(http.MethodPost)
 	api.HandleFunc("/comfyui/workflows/detect", h(s.handleDetectComfyWorkflow)).Methods(http.MethodPost)
+	api.HandleFunc("/comfyui/workflows/{name}", h(s.handleUseComfyWorkflow)).Methods(http.MethodPatch)
 	api.HandleFunc("/comfyui/workflows/{name}", h(s.handleDeleteComfyWorkflow)).Methods(http.MethodDelete)
 }
 
@@ -135,6 +142,26 @@ func (s *Server) handleSaveComfyWorkflow(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	out, err := s.comfyui.SaveComfyWorkflow(r.Context(), in)
+	if err != nil {
+		writeErrFrom(w, http.StatusBadRequest, "COMFYUI_BAD_WORKFLOW", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleUseComfyWorkflow(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		UseFor *string `json:"use_for"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&in); err != nil || in.UseFor == nil {
+		writeErr(w, http.StatusBadRequest, "COMFYUI_BAD_WORKFLOW", "The body must be {\"use_for\"}: pictures, clips, or empty.", nil)
+		return
+	}
+	out, err := s.comfyui.UseComfyWorkflow(r.Context(), mux.Vars(r)["name"], *in.UseFor)
+	if errors.Is(err, comfyui.ErrNoWorkflow) {
+		writeErrFrom(w, http.StatusNotFound, "NOT_FOUND", err)
+		return
+	}
 	if err != nil {
 		writeErrFrom(w, http.StatusBadRequest, "COMFYUI_BAD_WORKFLOW", err)
 		return

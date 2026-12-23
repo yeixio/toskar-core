@@ -307,7 +307,13 @@
       "image": "圖片",
       "width": "寬度",
       "height": "高度"
-    }
+    },
+    "useFor": "用於",
+    "useForNamed": "用於: {{name}}",
+    "useForAsked": "僅在聊天要求時",
+    "useForPictures": "新圖片",
+    "useForClips": "新短片",
+    "useForHint": "用於新圖片或短片的工作流程會在所有聊天中取代內建引擎製作。如果 ComfyUI 已關閉，則由內建引擎製作，並在回答中說明。"
   },
   "webApis": {
     "title": "Web API",

@@ -32,6 +32,10 @@ func WithProgress(ctx context.Context, report func(Progress)) context.Context {
 	return context.WithValue(ctx, progressKey{}, report)
 }
 
+// ProgressFrom is what ctx's caller gave WithProgress, or nil, for pictures
+// and clips made by something other than this package.
+func ProgressFrom(ctx context.Context) func(Progress) { return progressFrom(ctx) }
+
 func progressFrom(ctx context.Context) func(Progress) {
 	report, _ := ctx.Value(progressKey{}).(func(Progress))
 	return report

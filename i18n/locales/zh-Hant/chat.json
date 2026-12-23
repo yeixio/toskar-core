@@ -671,7 +671,9 @@
       "noFolder": "單一代理：代理群在資料夾中處理工作，而此工作沒有資料夾。",
       "notGit": "不是 Git 資料夾：代理在其中依序工作。",
       "raceNeedsGit": "單一代理：工作競賽需要 Git 資料夾，這樣每個代理都有自己的副本。"
-    }
+    },
+    "comfyOff": "ComfyUI 沒有回應，因此由內建引擎代替工作流程 {{workflow}} 製作。",
+    "comfyFailed": "工作流程 {{workflow}} 在 ComfyUI 中失敗，因此由內建引擎製作。"
   },
   "steps": {
     "autoChose": "「自動」為{{kind}}選擇了 {{model}}",

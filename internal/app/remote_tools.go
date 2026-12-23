@@ -30,6 +30,14 @@ func (a *App) registerPortable(p remotetools.Portable) {
 	a.Tools.Register(a.toolNet.Proxy(p))
 }
 
+// registerMaker registers a tool that makes new pictures or clips, which a
+// ComfyUI workflow can do in its place. Paired computers that send a job
+// here get the built-in engine.
+func (a *App) registerMaker(p remotetools.Portable, use string) {
+	a.portable = append(a.portable, p)
+	a.Tools.Register(&mediaMaker{Proxy: a.toolNet.Proxy(p), app: a, use: use})
+}
+
 // toolPeers lists the paired computers that may run tools.
 func (a *App) toolPeers(ctx context.Context) []remotetools.Peer {
 	if a.Nodes == nil {

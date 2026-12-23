@@ -112,6 +112,18 @@ func (c *Client) do(ctx context.Context, method, path, contentType string, body 
 	return resp, nil
 }
 
+// Answers reports whether ComfyUI is there, without waiting long for one
+// that's off.
+func (c *Client) Answers(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	resp, err := c.do(ctx, http.MethodGet, "/system_stats", "", nil)
+	if err != nil {
+		return err
+	}
+	return resp.Body.Close()
+}
+
 func (c *Client) getJSON(ctx context.Context, path string, out any) error {
 	resp, err := c.do(ctx, http.MethodGet, path, "", nil)
 	if err != nil {
@@ -237,12 +249,16 @@ func randomID() string {
 }
 
 // Run queues a workflow in ComfyUI's API format, waits for it, and returns
-// the files it made.
-func (c *Client) Run(ctx context.Context, graph map[string]any) ([]Output, error) {
-	body, err := json.Marshal(map[string]any{"prompt": graph, "client_id": "toskar-" + randomID()})
+// the files it made. report, when given, is told how far it has got.
+func (c *Client) Run(ctx context.Context, graph map[string]any, report func(Progress)) ([]Output, error) {
+	clientID := "toskar-" + randomID()
+	body, err := json.Marshal(map[string]any{"prompt": graph, "client_id": clientID})
 	if err != nil {
 		return nil, err
 	}
+	// Listening starts before the workflow is queued, so no step is missed.
+	stop := c.watch(ctx, clientID, report)
+	defer stop()
 	resp, err := c.do(ctx, http.MethodPost, "/prompt", "application/json", bytes.NewReader(body))
 	if err != nil {
 		return nil, err
@@ -368,7 +384,7 @@ type Picture struct {
 
 // RunWorkflow uploads the picture if there is one, fills the workflow's
 // inputs, and runs it. It returns the files and the seed it used.
-func (c *Client) RunWorkflow(ctx context.Context, w Workflow, v Values, pic *Picture) ([]Output, int64, error) {
+func (c *Client) RunWorkflow(ctx context.Context, w Workflow, v Values, pic *Picture, report func(Progress)) ([]Output, int64, error) {
 	if pic != nil {
 		if w.Inputs.Image == nil {
 			return nil, 0, fmt.Errorf("the %s workflow doesn't take a picture", w.Name)
@@ -383,6 +399,6 @@ func (c *Client) RunWorkflow(ctx context.Context, w Workflow, v Values, pic *Pic
 	if err != nil {
 		return nil, 0, err
 	}
-	files, err := c.Run(ctx, graph)
+	files, err := c.Run(ctx, graph, report)
 	return files, seed, err
 }

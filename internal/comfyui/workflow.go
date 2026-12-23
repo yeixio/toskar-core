@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -38,6 +39,33 @@ type Workflow struct {
 	Description string          `json:"description,omitempty"`
 	Graph       json.RawMessage `json:"graph"`
 	Inputs      Inputs          `json:"inputs"`
+	// UseFor makes it what new pictures or clips are made with, in place
+	// of the built-in engine (#1308); empty runs it only by name.
+	UseFor string `json:"use_for,omitempty"`
+}
+
+// What a workflow can be used for. One workflow at most has each.
+const (
+	ForPictures = "pictures"
+	ForClips    = "clips"
+)
+
+// CanMake is whether the workflow can stand in for the built-in engine:
+// it's given a description, so it has to take one.
+func (w Workflow) CanMake() bool { return w.Inputs.Prompt != nil }
+
+// checkUse refuses a use the workflow can't have.
+func (w Workflow) checkUse() error {
+	switch w.UseFor {
+	case "":
+		return nil
+	case ForPictures, ForClips:
+		if !w.CanMake() {
+			return fmt.Errorf("the %s workflow doesn't take a prompt, so it can't make new %s", w.Name, w.UseFor)
+		}
+		return nil
+	}
+	return fmt.Errorf("use_for must be empty, %s, or %s", ForPictures, ForClips)
 }
 
 var nameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
@@ -364,7 +392,8 @@ func (s *Store) Get(name string) (Workflow, bool, error) {
 	return Workflow{}, false, nil
 }
 
-// Save adds a workflow or replaces the one with its name.
+// Save adds a workflow or replaces the one with its name. A replaced one
+// keeps what it's used for, unless w says otherwise.
 func (s *Store) Save(w Workflow) error {
 	if err := w.Check(); err != nil {
 		return err
@@ -379,9 +408,49 @@ func (s *Store) Save(w Workflow) error {
 	for _, old := range list {
 		if old.Name != w.Name {
 			out = append(out, old)
+		} else if w.UseFor == "" && w.CanMake() {
+			w.UseFor = old.UseFor
 		}
 	}
-	return s.write(append(out, w))
+	if err := w.checkUse(); err != nil {
+		return err
+	}
+	return s.write(append(only(out, w.UseFor), w))
+}
+
+// ErrNoWorkflow is a name that isn't saved.
+var ErrNoWorkflow = errors.New("no saved ComfyUI workflow has that name")
+
+// Use sets what a workflow is used for. Another one with that use loses it.
+func (s *Store) Use(name, use string) (Workflow, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	list, err := s.read()
+	if err != nil {
+		return Workflow{}, err
+	}
+	i := slices.IndexFunc(list, func(w Workflow) bool { return w.Name == name })
+	if i < 0 {
+		return Workflow{}, ErrNoWorkflow
+	}
+	w := list[i]
+	w.UseFor = use
+	if err := w.checkUse(); err != nil {
+		return Workflow{}, err
+	}
+	list = only(list, use)
+	list[i] = w
+	return w, s.write(list)
+}
+
+// only takes a use from the workflows that have it, before another gets it.
+func only(list []Workflow, use string) []Workflow {
+	for i := range list {
+		if use != "" && list[i].UseFor == use {
+			list[i].UseFor = ""
+		}
+	}
+	return list
 }
 
 // Delete removes a workflow; a name it doesn't have is not an error.

@@ -1322,14 +1322,14 @@ func New(opts Options) (*App, error) {
 	images := &imagegen.Engine{Setup: a.Images, WorkDir: filepath.Join(cfg.DataDir, "image-jobs"), Room: a.mediaRoom, Logger: logger}
 	a.imageEngine = images
 	a.loadImagesRelease(context.Background())
-	a.registerPortable(&imagegen.GenerateTool{Engine: images, Store: a.Artifacts})
+	a.registerMaker(&imagegen.GenerateTool{Engine: images, Store: a.Artifacts}, comfyui.ForPictures)
 	a.registerPortable(&imagegen.EditTool{Engine: images, Store: a.Artifacts})
 	a.registerPlaces(cfg)
 	a.registerBrowser(cfg)
 	a.API.BindImages(a.Images)
 	a.Video = a.newVideoSetup(cfg)
 	videos := &imagegen.Engine{Setup: a.Video, WorkDir: filepath.Join(cfg.DataDir, "video-jobs"), What: "video generation", Room: a.mediaRoom, Logger: logger}
-	a.registerPortable(&imagegen.VideoTool{Engine: videos, Store: a.Artifacts})
+	a.registerMaker(&imagegen.VideoTool{Engine: videos, Store: a.Artifacts}, comfyui.ForClips)
 	a.registerPortable(&imagegen.ExtendTool{Engine: videos, Store: a.Artifacts})
 	a.registerPortable(&imagegen.ShotsTool{Engine: videos, Store: a.Artifacts})
 	a.videoEngine = videos

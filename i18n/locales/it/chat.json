@@ -715,7 +715,9 @@
       "noFolder": "Un solo agente: uno sciame lavora su un'attività in una cartella, e questa attività non ne ha.",
       "notGit": "Non è una cartella Git: gli agenti ci hanno lavorato uno dopo l'altro.",
       "raceNeedsGit": "Un solo agente: una gara su un'attività richiede una cartella Git, così ogni agente ha la sua copia."
-    }
+    },
+    "comfyOff": "ComfyUI non ha risposto, quindi questo è stato creato dal motore integrato invece che dal workflow {{workflow}}.",
+    "comfyFailed": "Il workflow {{workflow}} non è riuscito in ComfyUI, quindi questo è stato creato dal motore integrato."
   },
   "steps": {
     "autoChose": "Automatico ha scelto {{model}} per {{kind}}",

@@ -22,6 +22,7 @@ import (
 func fakeComfy(t *testing.T) *httptest.Server {
 	t.Helper()
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /system_stats", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, `{}`) })
 	mux.HandleFunc("POST /upload/image", func(w http.ResponseWriter, r *http.Request) {
 		_, head, _ := r.FormFile("image")
 		_ = json.NewEncoder(w).Encode(map[string]string{"name": head.Filename})

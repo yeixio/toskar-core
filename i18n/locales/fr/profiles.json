@@ -403,6 +403,14 @@
       "help": "Deux brouillons de plus répondent séparément à chaque question ; si leurs réponses finales diffèrent, ils se vérifient mutuellement et un arbitre rédige la réponse. Plus lent, idéal pour les maths et le raisonnement.",
       "default": "Désactivé",
       "always": "Toujours"
+    },
+    "media_maker": {
+      "pictures": "Les nouvelles images sont créées avec",
+      "clips": "Les nouveaux clips sont créés avec",
+      "help": "Un workflow ComfyUI ou le moteur intégré. Les automatisations qui utilisent ce profil le suivent aussi.",
+      "default": "Le choix de l'administrateur dans Outils",
+      "built_in": "Le moteur intégré",
+      "workflow": "ComfyUI : {{name}}"
     }
   },
   "topics": {

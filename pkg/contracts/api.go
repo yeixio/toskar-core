@@ -759,6 +759,12 @@ const (
 	TopicsEnforce = "enforce"
 )
 
+// What makes a profile's new pictures and clips (#1308).
+const (
+	MakerBuiltIn = "built_in"
+	MakerComfyUI = "comfyui:"
+)
+
 // OrchestrationPolicy is a profile's advanced controls (spec §40, §56).
 // Every field is optional; empty keeps the default, which follows the
 // effort a chat chooses.
@@ -799,6 +805,11 @@ type OrchestrationPolicy struct {
 	// request doesn't ask for one: fast, balanced, or best (#549). Empty
 	// uses the model set up as the computer's picture or clip model.
 	MediaQuality string `json:"media_quality,omitempty"`
+	// PictureMaker and ClipMaker are what makes new pictures and clips
+	// (#1308): built_in, or comfyui: and the name of a saved ComfyUI
+	// workflow. Empty is the Admin's choice for everyone.
+	PictureMaker string `json:"picture_maker,omitempty"`
+	ClipMaker    string `json:"clip_maker,omitempty"`
 	// Fallback is off to show a failure instead of quietly answering on
 	// another model.
 	Fallback string `json:"fallback,omitempty"`
