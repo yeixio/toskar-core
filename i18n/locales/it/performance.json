@@ -191,5 +191,18 @@
       "failed": "Una richiesta non è riuscita",
       "short": "Le risposte erano troppo brevi per misurarle"
     }
+  },
+  "session": {
+    "title": "Una chat lunga",
+    "description": "Una conversazione di {{n}} messaggi: se il modello mantiene la velocità e la prima parola rapida man mano che la chat cresce.",
+    "summary": "Al messaggio {{n}}, con {{tokens}} token nella chat, la scrittura è passata da {{first}} a {{last}} token al secondo e l'attesa della prima parola da {{firstWait}} a {{lastWait}}.",
+    "full": "La chat è finita al messaggio {{n}}, perché una più lunga non entrerebbe nella finestra di questo modello.",
+    "chart": "Velocità di scrittura man mano che la chat cresce, {{model}}",
+    "point": "Messaggio {{n}}, {{tokens}} token nella chat: {{speed}} token/s, prima parola dopo {{wait}}",
+    "size": "Chat finora (token)",
+    "speed": "Scrittura (token/s)",
+    "remembered": "Ricordati (token)",
+    "message": "Messaggio",
+    "every": "Tutti i messaggi"
   }
 }

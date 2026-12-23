@@ -1972,6 +1972,26 @@ export interface BenchmarkRequest {
   workload_ids: string[]
   runs?: number
   sweep?: BenchmarkSweep
+  session?: BenchmarkSession
+}
+
+/** One conversation that grows message by message (#1337). */
+export interface BenchmarkSession {
+  turns?: number
+}
+
+export interface BenchmarkTurn {
+  model_id: string
+  fingerprint?: string
+  turn: number
+  /** The whole chat so far, and how much of it the model remembered. */
+  prompt_tokens: number
+  cached_tokens?: number
+  tok_per_sec: number
+  wait_ms: number
+  /** Why there are no speeds, as for BenchmarkPoint. */
+  reason?: string
+  error?: string
 }
 
 /** Several requests at once, with each prompt length (#837). */
@@ -2076,6 +2096,7 @@ export interface BenchmarkJob {
   summaries: BenchmarkModelSummary[]
   winners: Record<string, string>
   points?: BenchmarkPoint[]
+  turns?: BenchmarkTurn[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string

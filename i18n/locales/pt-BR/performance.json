@@ -191,5 +191,18 @@
       "failed": "Uma solicitação falhou",
       "short": "As respostas foram curtas demais para medir"
     }
+  },
+  "session": {
+    "title": "Uma conversa longa",
+    "description": "Uma conversa de {{n}} mensagens: se o modelo mantém a velocidade e a primeira palavra rápida conforme a conversa cresce.",
+    "summary": "Na mensagem {{n}}, com {{tokens}} tokens na conversa, a escrita foi de {{first}} para {{last}} tokens por segundo, e a espera pela primeira palavra, de {{firstWait}} para {{lastWait}}.",
+    "full": "A conversa terminou na mensagem {{n}}, porque uma mais longa não caberia na janela deste modelo.",
+    "chart": "Velocidade de escrita conforme a conversa cresce, {{model}}",
+    "point": "Mensagem {{n}}, {{tokens}} tokens na conversa: {{speed}} tokens/s, primeira palavra após {{wait}}",
+    "size": "Conversa até aqui (tokens)",
+    "speed": "Escrita (tokens/s)",
+    "remembered": "Lembrados (tokens)",
+    "message": "Mensagem",
+    "every": "Todas as mensagens"
   }
 }

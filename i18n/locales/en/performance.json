@@ -182,5 +182,18 @@
       "failed": "A request failed",
       "short": "The answers were too short to measure"
     }
+  },
+  "session": {
+    "title": "A long chat",
+    "description": "One conversation of {{n}} messages: whether the model keeps its speed, and its quick first word, as the chat grows.",
+    "summary": "By message {{n}}, with {{tokens}} tokens in the chat, writing went from {{first}} to {{last}} tokens a second, and the wait for the first word from {{firstWait}} to {{lastWait}}.",
+    "full": "The chat ended at message {{n}}, because a longer one wouldn't fit this model's window.",
+    "chart": "Writing speed as the chat grows, {{model}}",
+    "point": "Message {{n}}, {{tokens}} tokens in the chat: {{speed}} tokens/s, first word after {{wait}}",
+    "size": "Chat so far (tokens)",
+    "speed": "Writing (tokens/s)",
+    "remembered": "Remembered (tokens)",
+    "message": "Message",
+    "every": "Every message"
   }
 }
