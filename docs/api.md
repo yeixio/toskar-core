@@ -360,7 +360,7 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | GET, POST | `/training/ais/{id}/examples` | Examples with their flags, or add one. `PATCH`/`DELETE /training/ais/{id}/examples/{eid}` |
 | GET | `/training/ais/{id}/plan` | What trains, what stays connected, and the training fit per computer |
 | POST | `/training/ais/{id}/train` | Start a training job; an optional `{"node_id": "..."}` picks the computer |
-| GET | `/training/jobs` | Training jobs. `GET /training/jobs/{id}` returns one; `POST /training/jobs/{id}/cancel` cancels it. |
+| GET | `/training/jobs` | Training jobs. `progress.paused` is set while a run waits for another program to be done with the graphics card (#1705). `GET /training/jobs/{id}` returns one; `POST /training/jobs/{id}/cancel` cancels it. |
 | PUT | `/training/ais/{id}/test-prompts` | Replace the test set |
 | POST | `/training/ais/{id}/revisions/{n}/evaluate` | Compare base and specialized answers |
 | POST | `/training/ais/{id}/revisions/{n}/deploy` | Deploy an evaluated revision. `POST /training/ais/{id}/undeploy` |
@@ -1222,5 +1222,5 @@ The same report tags what each model produced, so a GPU reply can be told from a
 | --- | --- | --- |
 | Linux | `/proc/stat`, `/proc/meminfo` | AMD: the kernel's `gpu_busy_percent`, `mem_info_vram_*`, and hwmon temperature and power. Intel: hwmon where exposed. NVIDIA: `nvidia-smi` |
 | macOS | `top`, `vm_stat` | `ioreg` (busy %, and on Apple silicon the shared memory the GPU is using). Temperature and power need root, so they are left out |
-| Windows | `typeperf`, `GlobalMemoryStatusEx` | Windows' GPU counters (busy %, dedicated memory). NVIDIA: `nvidia-smi`, which also gives temperature and power |
+| Windows | Performance counters (`pdh.dll`, by their English names, so any system language works), `GlobalMemoryStatusEx` | Windows' GPU counters (busy %, dedicated memory). NVIDIA: `nvidia-smi`, which also gives temperature and power |
 

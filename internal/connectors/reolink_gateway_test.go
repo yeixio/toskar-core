@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/yeixio/toskar-core/internal/connectors/reolinktest"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -94,12 +95,22 @@ func TestReolinkRestartsAStaleGateway(t *testing.T) {
 
 	// Nothing listening: it's started before talking.
 	up.Store(false)
+	talked, watched := make(chan struct{}), make(chan struct{})
 	go func() {
+		defer close(watched)
 		for !strings.Contains(string(must(os.ReadFile(filepath.Join(dir, "calls")))), "gateway start") {
+			select {
+			case <-talked:
+				return
+			case <-time.After(time.Millisecond):
+			}
 		}
 		up.Store(true)
 	}()
-	if err := m.Talk(ctx, "reolink", "camera", words, ReolinkTalkRate); err != nil {
+	err = m.Talk(ctx, "reolink", "camera", words, ReolinkTalkRate)
+	close(talked)
+	<-watched
+	if err != nil {
 		t.Fatal(err)
 	}
 	if c := calls(); !strings.HasPrefix(c, "gateway start --addr 127.0.0.1:9000\n--gateway-addr") {

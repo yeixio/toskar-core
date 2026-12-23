@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/mimir"
@@ -72,7 +73,10 @@ type Deps struct {
 	// Admit, when set, waits until chat, automations, and benchmarks are
 	// done with this computer, then holds it for training until Done (§60).
 	// Models are unloaded only after that.
-	Admit        func(ctx context.Context, name string, waiting func(reason string)) (Hold, error)
+	Admit func(ctx context.Context, name string, waiting func(reason string)) (Hold, error)
+	// StepAside, when set, reports whether another program has this
+	// computer's graphics card, so a run pauses until it's done (#1705).
+	StepAside    func() bool
 	Generate     GenerateFunc
 	Conversation func(ctx context.Context, id string) ([]contracts.Message, error)
 	Logger       *slog.Logger
@@ -100,6 +104,8 @@ type Service struct {
 
 	// slot allows one training run at a time on this computer.
 	slot chan struct{}
+	// paused is set while the run in slot leaves the graphics card alone.
+	paused atomic.Bool
 
 	mu      sync.Mutex
 	cancels map[string]context.CancelFunc
@@ -127,6 +133,10 @@ func NewService(d Deps) *Service {
 	return &Service{d: d, slot: make(chan struct{}, 1), cancels: map[string]context.CancelFunc{}, evaluating: map[string][]Revision{}, remote: map[string]*remoteRun{}, questions: map[string][]string{},
 		exports: map[string]*exportRun{}}
 }
+
+// Paused reports whether the run on this computer has paused and left the
+// graphics card to another program.
+func (s *Service) Paused() bool { return s.paused.Load() }
 
 // Wait blocks until running jobs and evaluations return. Used in tests and at shutdown.
 func (s *Service) Wait() { s.wg.Wait() }
@@ -1146,7 +1156,10 @@ func (s *Service) execute(ctx context.Context, spec execSpec, setState func(Stat
 		defer hold.Done()
 		inner := progress
 		progress = func(p Progress) {
-			if p.RemainingSec != nil {
+			if p.Paused {
+				// Nobody knows how long a game goes on.
+				hold.SetRemaining(-1)
+			} else if p.RemainingSec != nil {
 				hold.SetRemaining(time.Duration(*p.RemainingSec) * time.Second)
 			}
 			inner(p)
@@ -1161,6 +1174,7 @@ func (s *Service) execute(ctx context.Context, spec execSpec, setState func(Stat
 	if s.d.Downloaded != nil && !BaseWeightsCached(s.d.HFHome, spec.repo) {
 		s.d.Downloaded(ctx, "huggingface.co", "training base weights: "+spec.repo)
 	}
+	defer s.paused.Store(false)
 	return spec.trainer.Run(ctx, RunSpec{
 		Python:       python,
 		Env:          append(s.d.Python.Env(), "HF_HOME="+s.d.HFHome, "HF_HUB_DISABLE_TELEMETRY=1", "TOKENIZERS_PARALLELISM=false"),
@@ -1171,7 +1185,9 @@ func (s *Service) execute(ctx context.Context, spec execSpec, setState func(Stat
 		DataDir:      spec.dataDir,
 		AdapterOut:   spec.adapterOut,
 		LogPath:      spec.logPath,
+		Pause:        s.d.StepAside,
 	}, func(u Update) {
+		s.paused.Store(u.Progress.Paused)
 		p := u.Progress
 		p.Detail = u.Detail
 		progress(p)
@@ -1247,6 +1263,10 @@ func (s *Service) runJob(ctx context.Context, job Job, ai SpecializedAI, info mo
 	progress := func(p Progress) {
 		if p.Iters == 0 {
 			p.Iters, p.Epochs = job.Progress.Iters, job.Progress.Epochs
+		}
+		if p.Paused != job.Progress.Paused {
+			// Nothing follows for as long as it's paused, so save it now.
+			lastSave = time.Time{}
 		}
 		job.Progress = p
 	}

@@ -68,13 +68,23 @@ func TestIoregAndTop(t *testing.T) {
 	}
 }
 
-func TestTypeperf(t *testing.T) {
-	out := `
-"(PDH-CSV 4.0)","\\PC\Processor(_Total)\% Processor Time","\\PC\GPU Engine(pid_1234_luid_0x00000000_0x0000D1A2_phys_0_eng_0_engtype_3D)\Utilization Percentage","\\PC\GPU Engine(pid_99_luid_0x00000000_0x0000D1A2_phys_0_eng_0_engtype_3D)\Utilization Percentage","\\PC\GPU Engine(pid_99_luid_0x00000000_0x0000D1A2_phys_0_eng_1_engtype_Copy)\Utilization Percentage","\\PC\GPU Adapter Memory(luid_0x00000000_0x0000D1A2_phys_0)\Dedicated Usage"
-"10/05/2026 20:00:00.000","12.5","40.0","25.5","90.0","4294967296"
-`
-	values := parseTypeperf(out)
-	if !near(values[`\\PC\Processor(_Total)\% Processor Time`], 12.5) {
+func TestWindowsGPUs(t *testing.T) {
+	values := map[string]float64{}
+	for path, byInstance := range map[string]map[string]float64{
+		`\GPU Engine(*)\Utilization Percentage`: {
+			"pid_1234_luid_0x00000000_0x0000D1A2_phys_0_eng_0_engtype_3D": 40,
+			"pid_99_luid_0x00000000_0x0000D1A2_phys_0_eng_0_engtype_3D":   25.5,
+			"pid_99_luid_0x00000000_0x0000D1A2_phys_0_eng_1_engtype_Copy": 90,
+		},
+		`\GPU Adapter Memory(*)\Dedicated Usage`: {"luid_0x00000000_0x0000D1A2_phys_0": 4294967296},
+		// Not a counter with instances.
+		`\Memory\Available Bytes`: {"": 1},
+	} {
+		for name, v := range counterNames(path, byInstance) {
+			values[name] = v
+		}
+	}
+	if len(values) != 4 || values[`\GPU Adapter Memory(luid_0x00000000_0x0000D1A2_phys_0)\Dedicated Usage`] != 4294967296 {
 		t.Fatalf("values: %v", values)
 	}
 	gpus := windowsGPUs(values, map[string]string{"0x00000000_0x0000D1A2": "AMD Radeon RX 7900 XTX"})

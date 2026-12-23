@@ -40,6 +40,7 @@ func (a *App) newTrainingService() *training.Service {
 		},
 		UnloadLocalModels: a.unloadLocalModels,
 		Admit:             a.admitTraining,
+		StepAside:         a.steppingAside,
 		Generate:          a.generateOnce,
 		Conversation:      a.Conversations.ListMessages,
 		Logger:            a.Logger,

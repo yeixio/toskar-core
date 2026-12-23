@@ -323,6 +323,7 @@
     "failed": "{{error}} Les fichiers temporaires ont été supprimés. Le modèle de base n'a pas été modifié.",
     "failedDefault": "L'entraînement a échoué.",
     "cancelled": "Annulé. Les fichiers temporaires ont été supprimés.",
+    "paused": "En pause pendant qu’un autre programme utilise la carte graphique",
     "step": "étape {{iter}} sur {{iters}}",
     "downloaded": "{{done}} téléchargés sur {{total}}",
     "elapsed": "Écoulé",

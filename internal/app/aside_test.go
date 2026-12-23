@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/runtimes"
+	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/telemetry"
+	"github.com/yeixio/toskar-core/internal/training"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -172,5 +174,38 @@ func TestStepAsideUnloads(t *testing.T) {
 	a.wg.Wait()
 	if a.steppingAside() {
 		t.Fatal("stepped aside with the setting off")
+	}
+}
+
+// A game that starts during training is noticed when the graphics driver
+// tells programs apart, and training may go on after it (#1705).
+func TestStepAsideDuringTraining(t *testing.T) {
+	a, _, _ := pictureApp(t, false)
+	ctx := context.Background()
+	reg := runtimes.NewRegistry()
+	reg.Register(&stoppingRuntime{})
+	a.Runtimes = runtimes.NewManager(reg, nil, nil, nil)
+	a.Share = share.New(0)
+	a.Training = training.NewService(training.Deps{})
+	w, err := a.Share.Enter(ctx, share.Training, "Tire shop", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Done()
+	using := game
+	a.othersReader = func(context.Context) (telemetry.Others, bool) { return using, true }
+	a.checkOthers(ctx, asideAfter)
+	if a.steppingAside() {
+		t.Fatal("training's own work counted as a game")
+	}
+	using.Apart = true
+	a.checkOthers(ctx, asideAfter)
+	if !a.steppingAside() {
+		t.Fatal("a game during training wasn't noticed")
+	}
+	using = telemetry.Others{MemoryBytes: 1 << 30, Apart: true}
+	a.checkOthers(ctx, asideGone)
+	if a.steppingAside() {
+		t.Fatal("didn't come back for training to go on")
 	}
 }

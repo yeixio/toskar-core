@@ -323,6 +323,7 @@
     "failed": "{{error}} I file temporanei sono stati rimossi. Il modello di base non è stato modificato.",
     "failedDefault": "Addestramento non riuscito.",
     "cancelled": "Annullato. I file temporanei sono stati rimossi.",
+    "paused": "In pausa mentre un altro programma usa la scheda grafica",
     "step": "passo {{iter}} di {{iters}}",
     "downloaded": "Scaricati {{done}} di {{total}}",
     "elapsed": "Trascorso",

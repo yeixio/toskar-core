@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -24,13 +25,15 @@ func ReadOthers(ctx context.Context, own []int) (Others, bool) {
 	mine := family(parents, own)
 	ours := func(pid int) bool { return mine[pid] || names[pid] == serverName }
 	if exe, err := exec.LookPath("nvidia-smi"); err == nil {
-		cards, err := run(ctx, exe, "--query-gpu=uuid,utilization.gpu,memory.used,memory.total", "--format=csv,noheader,nounits")
+		cards, err := run(ctx, exe, "--query-gpu=uuid,utilization.gpu,memory.used,memory.total,index", "--format=csv,noheader,nounits")
 		if err == nil {
 			apps, err := run(ctx, exe, "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits")
 			if err != nil {
 				return Others{}, false
 			}
-			return nvidiaOthers(parseNvidiaCards(cards), apps, ours)
+			// The driver doesn't tell programs apart on every card.
+			pmon, _ := run(ctx, exe, "pmon", "-c", "1", "-s", "u")
+			return nvidiaOthers(parseNvidiaCards(cards), apps, pmon, ours)
 		}
 	}
 	var pids []int
@@ -39,7 +42,12 @@ func ReadOthers(ctx context.Context, own []int) (Others, bool) {
 			pids = append(pids, pid)
 		}
 	}
-	return amdOthers("/sys", "/proc", pids)
+	amd, amdMemory := amdCard("/sys")
+	// An AMD processor's own graphics can sit beside an Intel card.
+	if card, ok := intelCard("/sys", regionsOf); ok && card.total > amdMemory {
+		return intelOthers(ctx, card, "/proc", pids)
+	}
+	return amdOthers(amd, "/sys", "/proc", pids)
 }
 
 // linuxProcesses are each process's parent and name.
@@ -77,33 +85,39 @@ func linuxProcesses(proc string) (parents map[int]int, names map[int]string) {
 	return parents, names
 }
 
-// amdOthers is the AMD card with the most memory less what pids hold there.
-// It's false when a model server's share can't be read, as another
-// person's can't.
-func amdOthers(sys, proc string, pids []int) (Others, bool) {
-	number := func(path string) (uint64, bool) {
-		raw, err := os.ReadFile(path)
-		if err != nil {
-			return 0, false
-		}
-		n, err := strconv.ParseUint(strings.TrimSpace(string(raw)), 10, 64)
-		return n, err == nil
+// readNumber is the number a file holds.
+func readNumber(path string) (uint64, bool) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return 0, false
 	}
+	n, err := strconv.ParseUint(strings.TrimSpace(string(raw)), 10, 64)
+	return n, err == nil
+}
+
+// amdCard is the AMD card with the most memory, and how much it has, or "".
+func amdCard(sys string) (dev string, total uint64) {
 	devices, _ := filepath.Glob(filepath.Join(sys, "class", "drm", "card*", "device"))
-	dev, total := "", uint64(0)
 	for _, d := range devices {
 		if !drmCardRe.MatchString(filepath.Base(filepath.Dir(d))) {
 			continue
 		}
-		if n, ok := number(filepath.Join(d, "mem_info_vram_total")); ok && n > total {
+		if n, ok := readNumber(filepath.Join(d, "mem_info_vram_total")); ok && n > total {
 			dev, total = d, n
 		}
 	}
+	return dev, total
+}
+
+// amdOthers is what the AMD card dev has in use less what pids hold there.
+// It's false when a model server's share can't be read, as another
+// person's can't.
+func amdOthers(dev, sys, proc string, pids []int) (Others, bool) {
 	if dev == "" {
 		return Others{}, false
 	}
-	used, ok1 := number(filepath.Join(dev, "mem_info_vram_used"))
-	busy, ok2 := number(filepath.Join(dev, "gpu_busy_percent"))
+	used, ok1 := readNumber(filepath.Join(dev, "mem_info_vram_used"))
+	busy, ok2 := readNumber(filepath.Join(dev, "gpu_busy_percent"))
 	target, err := filepath.EvalSymlinks(dev)
 	if !ok1 || !ok2 || err != nil {
 		return Others{}, false
@@ -115,7 +129,7 @@ func amdOthers(sys, proc string, pids []int) (Others, bool) {
 		drawn, readable := fdinfoVRAM(proc, pid, slot)
 		computed, listed := uint64(0), false
 		if kfd != "" {
-			computed, listed = number(filepath.Join(sys, "class", "kfd", "kfd", "proc", strconv.Itoa(pid), "vram_"+kfd))
+			computed, listed = readNumber(filepath.Join(sys, "class", "kfd", "kfd", "proc", strconv.Itoa(pid), "vram_"+kfd))
 		}
 		if !readable && !listed {
 			return Others{}, false
@@ -158,6 +172,10 @@ func kfdID(sys, slot string) string {
 	return ""
 }
 
+// cardMemoryRe is what a process holds of a card's own memory: "vram" by
+// AMD's driver, "vram0" by Intel's xe, and "local0" by its i915.
+var cardMemoryRe = regexp.MustCompile(`^drm-(?:memory|resident)-((?:vram|local)\d*)$`)
+
 // fdinfoVRAM is the memory process pid holds on the card in slot, from what
 // the kernel says of its open graphics files; false when they can't be
 // read.
@@ -176,7 +194,8 @@ func fdinfoVRAM(proc string, pid int, slot string) (uint64, bool) {
 			continue
 		}
 		var device, client string
-		var memory uint64
+		// A region is named twice where a driver gives its old name too.
+		regions := map[string]uint64{}
 		for _, line := range strings.Split(string(raw), "\n") {
 			name, value, ok := strings.Cut(line, ":")
 			if !ok {
@@ -188,8 +207,10 @@ func fdinfoVRAM(proc string, pid int, slot string) (uint64, bool) {
 				device = value
 			case "drm-client-id":
 				client = value
-			case "drm-memory-vram", "drm-resident-vram":
-				memory = max(memory, drmBytes(value))
+			default:
+				if m := cardMemoryRe.FindStringSubmatch(name); m != nil {
+					regions[m[1]] = max(regions[m[1]], drmBytes(value))
+				}
 			}
 		}
 		// One opening of the card can have several file descriptors.
@@ -197,7 +218,9 @@ func fdinfoVRAM(proc string, pid int, slot string) (uint64, bool) {
 			continue
 		}
 		seen[client] = true
-		total += memory
+		for _, n := range regions {
+			total += n
+		}
 	}
 	return total, true
 }

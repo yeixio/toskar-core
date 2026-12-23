@@ -323,6 +323,7 @@
     "failed": "{{error}} Os arquivos temporários foram removidos. O modelo base não foi alterado.",
     "failedDefault": "O treinamento falhou.",
     "cancelled": "Cancelado. Os arquivos temporários foram removidos.",
+    "paused": "Em pausa enquanto outro programa usa a placa de vídeo",
     "step": "passo {{iter}} de {{iters}}",
     "downloaded": "{{done}} de {{total}} baixados",
     "elapsed": "Decorrido",

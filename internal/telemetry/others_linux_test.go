@@ -57,7 +57,11 @@ func TestAMDOthers(t *testing.T) {
 		"8/fdinfo/0": "pos:\t0\n",
 	})
 	// 20 GiB in use, 8 by the model and 4 by the voice through ROCm.
-	got, ok := amdOthers(sys, proc, []int{7, 8})
+	dev, total := amdCard(sys)
+	if total != 25753026560 {
+		t.Errorf("card with %d bytes", total)
+	}
+	got, ok := amdOthers(dev, sys, proc, []int{7, 8})
 	if !ok || got.MemoryBytes != 8<<30 || got.BusyPercent != 64 {
 		t.Errorf("others = %+v, %v; want 8 GiB and 64%%", got, ok)
 	}
@@ -65,7 +69,7 @@ func TestAMDOthers(t *testing.T) {
 	if parents[7] != 5 || names[7] != "llama-server" || names[8] != "python3 (voice)" {
 		t.Errorf("processes = %v, %v", parents, names)
 	}
-	if _, ok := amdOthers(t.TempDir(), proc, nil); ok {
+	if _, ok := amdOthers("", sys, proc, nil); ok {
 		t.Error("no card read as known")
 	}
 }

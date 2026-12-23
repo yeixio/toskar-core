@@ -2658,6 +2658,8 @@ export interface TrainingProgress {
   download_bytes?: number
   download_total?: number
   remaining_sec?: number
+  /** The run waits for another program to be done with the graphics card. */
+  paused?: boolean
   detail?: string
 }
 
