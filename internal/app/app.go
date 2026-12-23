@@ -1332,6 +1332,7 @@ func New(opts Options) (*App, error) {
 	a.registerMaker(&imagegen.VideoTool{Engine: videos, Store: a.Artifacts}, comfyui.ForClips)
 	a.registerPortable(&imagegen.ExtendTool{Engine: videos, Store: a.Artifacts})
 	a.registerPortable(&imagegen.ShotsTool{Engine: videos, Store: a.Artifacts})
+	a.Tools.Register(&imagegen.ClipEditTool{Store: a.Artifacts})
 	a.videoEngine = videos
 	a.Tools.Register(&comfyTool{app: a})
 	a.API.BindVideo(a.Video)

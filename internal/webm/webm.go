@@ -1,5 +1,6 @@
-// Package webm reads and joins the WebM clips video.generate makes (#155):
-// the last frame of a clip, to continue it from, and two clips as one.
+// Package webm reads, joins, and edits the WebM clips video.generate makes
+// (#155, #1311): the last frame of a clip, to continue it from, two clips as
+// one, and a clip cut, sped up, slowed down, or played backwards.
 // It knows the little of WebM those need: one VP8 video track, in
 // SimpleBlocks, without lacing. ffmpeg isn't bundled, so this is ours.
 package webm
@@ -341,54 +342,11 @@ func (c *Clip) Seconds() float64 {
 // Join plays b after a, as one clip. When b starts from a's last frame,
 // as a continued clip does, that frame is shown once.
 func Join(a, b *Clip, continued bool) ([]byte, error) {
-	if a.Codec != b.Codec || a.Width != b.Width || a.Height != b.Height {
-		return nil, fmt.Errorf("the clips differ: %s %dx%d and %s %dx%d", a.Codec, a.Width, a.Height, b.Codec, b.Width, b.Height)
+	joined, err := a.Append(b, continued)
+	if err != nil {
+		return nil, err
 	}
-	if a.Scale != b.Scale {
-		return nil, errors.New("the clips keep time differently")
-	}
-	frames := append([]Frame(nil), a.Frames...)
-	last := a.Frames[len(a.Frames)-1].Time
-	rest, shift := b.Frames, last+a.step()-b.Frames[0].Time
-	if continued && len(rest) > 1 {
-		rest, shift = rest[1:], last-b.Frames[0].Time
-	}
-	for _, f := range rest {
-		f.Time += shift
-		frames = append(frames, f)
-	}
-	start := frames[0].Time
-	end := frames[len(frames)-1].Time + b.step()
-
-	var seg bytes.Buffer
-	var info bytes.Buffer
-	for _, x := range a.info {
-		info.Write(x)
-	}
-	var dur [8]byte
-	binary.BigEndian.PutUint64(dur[:], math.Float64bits(float64(end-start)))
-	writeElement(&info, idDuration, dur[:])
-	writeElement(&seg, idInfo, info.Bytes())
-	seg.Write(a.tracks)
-	for _, f := range frames {
-		var cluster bytes.Buffer
-		writeElement(&cluster, idTimecode, uintBytes(uint64(f.Time-start)))
-		var block bytes.Buffer
-		block.Write(vintBytes(a.Track))
-		block.Write([]byte{0, 0})
-		flags := byte(0)
-		if f.Keyframe {
-			flags = 0x80
-		}
-		block.WriteByte(flags)
-		block.Write(f.Data)
-		writeElement(&cluster, idSimpleBlock, block.Bytes())
-		writeElement(&seg, idCluster, cluster.Bytes())
-	}
-	var out bytes.Buffer
-	out.Write(a.Header)
-	writeElement(&out, idSegment, seg.Bytes())
-	return out.Bytes(), nil
+	return joined.Bytes(), nil
 }
 
 func writeElement(buf *bytes.Buffer, id uint32, body []byte) {

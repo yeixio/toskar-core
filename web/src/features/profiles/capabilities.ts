@@ -66,6 +66,7 @@ export const CAPABILITIES: {
       { id: 'video.extend', on: 'allow' },
       // A longer video takes hours, so the person sees its shots first (#790).
       { id: 'video.shots', on: 'ask' },
+      { id: 'video.edit', on: 'allow' },
     ],
   },
   {

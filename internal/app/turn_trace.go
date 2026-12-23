@@ -553,7 +553,7 @@ func (t *turnTrace) produced(toolID string, result map[string]any) {
 			size = int64(v)
 		}
 		ref := contracts.FileRef{ID: id, Name: name, Kind: kind, Size: size, Producer: "assistant"}
-		media := toolID == "image.generate" || toolID == "image.edit" || toolID == "video.generate" || toolID == "video.extend" || toolID == "video.shots"
+		media := toolID == "image.generate" || toolID == "image.edit" || toolID == "video.generate" || toolID == "video.extend" || toolID == "video.shots" || toolID == "video.edit"
 		if media {
 			// How it was made goes with it (#553).
 			if d := imagegen.Details(m); len(d) > 0 {

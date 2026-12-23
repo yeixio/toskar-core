@@ -511,3 +511,22 @@ func TestShotsCue(t *testing.T) {
 		}
 	}
 }
+
+// Cutting a clip, or changing how it plays, offers video.edit and doesn't
+// make a new clip; asking for a new clip doesn't offer it (#1311).
+func TestRecutCue(t *testing.T) {
+	avail := []string{"video.generate", "video.extend", "video.edit"}
+	for _, msg := range []string{"Make the clip slower", "Trim this video to the first 2 seconds", "Play that clip backwards", "Speed the video up", "Slow it down in the clip, please: slow the clip down",
+		"Can you loop the clip three times?", "Join the two clips", "Combine these videos into one", "Keep only the last second of the video", "Play my video at half speed",
+		"Mach das Video langsamer", "Schneide den Clip auf 2 Sekunden", "Recorta el video", "Coupe la vidéo après 2 secondes", "Rallenta il video", "Corte o vídeo"} {
+		got := ToolsFor(Chat, msg, avail)
+		if !slices.Contains(got, "video.edit") || slices.Contains(got, "video.generate") {
+			t.Errorf("%q: %v", msg, got)
+		}
+	}
+	for _, msg := range []string{"Make a slow-motion video of the ocean", "Make a video of a train going faster and faster", "Make a clip of a loop of rope", "Cut the essay to 200 words", "Erstelle ein Video von einem Zug", "Join the meeting"} {
+		if got := ToolsFor(Chat, msg, avail); slices.Contains(got, "video.edit") {
+			t.Errorf("%q offered video.edit: %v", msg, got)
+		}
+	}
+}

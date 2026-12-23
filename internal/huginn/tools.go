@@ -25,7 +25,9 @@ var toolGroups = map[string][]string{
 	// extend continues a clip in the chat (#155).
 	"extend": {"video.extend"},
 	// shots makes a longer video as a series of shots (#790).
-	"shots":   {"video.shots"},
+	"shots": {"video.shots"},
+	// recut cuts, slows, reverses, or joins clips in the chat (#1311).
+	"recut":   {"video.edit"},
 	"browse":  {"browser.open", "browser.click", "browser.type", "browser.extract", "browser.download", "browser.screenshot", "browser.handover", "browser.close"},
 	"places":  {"places.search", "places.details", "maps.route", "maps.distance"},
 	"retouch": {"image.edit"},
@@ -82,6 +84,12 @@ var (
 	cueFrames = regexp.MustCompile(`(?i)\bframes? of\b`)
 	// A clip that's already there: this video, the attached clip.
 	cueClipThere = regexp.MustCompile(`(?i)\b(this|that|these|those|the|my|your|attached)( \w+){0,2} (videos?|clips?|movies?|footage|gifs?)\b`)
+	// The same in the other languages whose letters cueFilm reads: das Video,
+	// este clip, la vidéo, questo video.
+	cueClipThereElse = regexp.MustCompile(`(?i)(^|\s)(das|der|den|dieses|diesen|mein(en)?|el|este|ese|mi|la|le|les|cette|ce|ma|mon|il|questo|quel|mio|o|esse|meu|os|los|las|die) (clips?|v[ií]d[eé]os?)($|[\s.,;:!?])`)
+	// Cutting a clip, or changing how it plays (#1311).
+	cueRecut     = regexp.MustCompile(`(?i)\b(trim\w*|cut|shorten|shorter|slow(er)?( \w+){0,2} down|slower|slow[- ]?mo(tion)?|speed( \w+){0,3} up|faster|(half|double|twice)( the)? speed|reversed?|in reverse|backwards?|loop(ed|s|ing)?|boomerang|repeat|join|combine|merge|stitch|splice|(keep|remove|drop|delete)( only| just)?( the)? (first|last))\b`)
+	cueRecutElse = regexp.MustCompile(`(?i)(^|\s)(k[uü]rz\w*|schneid\w*|langsamer|schneller|r[uü]ckw[aä]rts|wiederhol\w*|verbind\w*|rec[oó]rt\w*|c[oó]rt[ae]\w*|ralent\w*|aceler\w*|m[aá]s (lento|r[aá]pido)|al rev[eé]s|rep[ií]te\w*|une|coupe\w*|raccourci\w*|acc[eé]l[eè]r\w*|[aà] l'envers|r[eé]p[eè]te\w*|taglia\w*|accorcia\w*|rallenta\w*|accelera\w*|al contrario|ripeti\w*|unisci\w*|mais (lento|r[aá]pido)|desaceler\w*|ao contr[aá]rio|repita|junte)($|[\s.,;:!?])`)
 	// A question, by its first word.
 	cueQuestion = regexp.MustCompile(`(?i)^\W*(do|does|did|is|are|was|were|has|have|what|what's|whats|which|who|where|when|why|how|should|will)\b`)
 	// Asks to make one, even in a question: "Can you make a video?", "Do a clip of rain".
@@ -91,6 +99,14 @@ var (
 	cueSchedule = regexp.MustCompile(`(?i)\b(remind me|automat(e|ion|ions)|recurring|on a schedule|schedule (a|an|this|that|it|the) (task|job|check|summary|report|reminder))\b`)
 	cueWeb      = regexp.MustCompile(`(?i)(\b(search|web|online|internet|look up|website|url|links?|news|latest)\b|https?://)`)
 )
+
+// AsksToRecut reports a message about cutting a clip that's already there, or
+// changing how it plays: "make the clip slower", "keep the last two seconds
+// of this video". It isn't a request for a new clip.
+func AsksToRecut(message string) bool {
+	return cueRecut.MatchString(message) && cueClipThere.MatchString(message) ||
+		cueRecutElse.MatchString(message) && cueClipThereElse.MatchString(message)
+}
 
 // ToolsFor picks the tools worth offering for a request (spec §16): the
 // groups its kind needs, plus any the message asks for, limited to the
@@ -104,7 +120,7 @@ var (
 // to make one.
 func AsksForClip(message string) bool {
 	switch {
-	case !cueFilm.MatchString(message), cueFrames.MatchString(message):
+	case !cueFilm.MatchString(message), cueFrames.MatchString(message), AsksToRecut(message):
 		return false
 	case cueClipMake.MatchString(message):
 		return true
@@ -163,6 +179,9 @@ func ToolsFor(k Kind, message string, available []string) []string {
 	}
 	if cueExtend.MatchString(message) && cueFilm.MatchString(message) {
 		want["extend"] = true
+	}
+	if AsksToRecut(message) {
+		want["recut"] = true
 	}
 	if cueShots.MatchString(message) && AsksForClip(message) {
 		want["shots"] = true

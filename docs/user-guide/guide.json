@@ -3558,6 +3558,10 @@
           "text": "Ask for something longer, such as \"a 1-minute video of a day at the beach\", and Toskar plans it as a series of shots of up to 5 seconds, at most 24. Before anything is made, you see each shot and about how long it takes on this computer, going by the last clip it made, and you choose Allow or Deny. Each shot starts from the last frame of the one before, and a line about the look is added to every shot so faces, clothes, and colors stay closer. While it runs, the chat says which shot it's on. Stop ends it. If a shot fails partway, the shots made so far are kept as one video, and you can continue it from there."
         },
         {
+          "type": "paragraph",
+          "text": "To change a clip you have, say how: \"keep the first 2 seconds of the clip\", \"play the clip backwards\", \"make the video slower\", \"loop the clip 3 times\", or \"join the two clips\". It takes a moment, works without a clip model, and gives you a new clip beside the old one. It changes how a clip plays, not what it shows, and clips must be the same size to be joined."
+        },
+        {
           "type": "table",
           "columns": [
             "Setting",
