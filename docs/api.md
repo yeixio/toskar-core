@@ -436,9 +436,15 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | PUT | `/api-keys/{id}/permissions` | Set what requests with the key may use |
 | POST, GET, DELETE | `/devices/pairing` | Show a code a phone connects with, see whether one has, or stop ([Connecting a phone](#connecting-a-phone)) |
 | POST | `/devices/pair` | A phone exchanges the code for its own key; no key needed, local network only |
-| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)), `guessing` each model with guessing ahead on and off ([Benchmarks of guessing ahead](#benchmarks-of-guessing-ahead)), and `offload` each model partly on the graphics card ([Benchmarks of a split model](#benchmarks-of-a-split-model)) |
+| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)), `guessing` each model with guessing ahead on and off ([Benchmarks of guessing ahead](#benchmarks-of-guessing-ahead)), `offload` each model partly on the graphics card ([Benchmarks of a split model](#benchmarks-of-a-split-model)), and `extras` what tools and a picture add to a question ([Benchmarks with tools and pictures](#benchmarks-with-tools-and-pictures)) |
 | GET | `/benchmarks/workloads` | The workloads a benchmark can run, including `quick`: one short prompt, to check that a model loads and answers, and how fast (#467), and `long_prompt`: a long document, new each run, to measure reading it and the wait before the answer (#1037) |
 | GET | `/benchmarks/{id}` | One benchmark. `POST /benchmarks/{id}/cancel` stops it. |
+
+#### Benchmarks with tools and pictures
+
+`POST /benchmarks` with `"extras": true` shows how much longer the first word takes when a question comes with more to read (contract 1.183, #1337). Each run is a chat of two messages that shares nothing with an earlier one: a question on its own, a question with the tools of the General profile as a chat gives them to the model, and a question with a picture of 1024 by 768 that Toskar draws. No tool runs. An empty `workload_ids` runs no workloads.
+
+The job's `extras` have one entry per model and kind (`with`: `plain`, `tools`, or `picture`): `prompt_tokens` read before the first answer, `wait_ms` for its first word, `next_wait_ms` for the chat's next message, when the model remembers what it read, and `tok_per_sec`. A kind the model can't do has the reason `no_tools` or `no_pictures`, and tools that don't fit its window the reason `window`.
 
 #### Benchmarks of a split model
 

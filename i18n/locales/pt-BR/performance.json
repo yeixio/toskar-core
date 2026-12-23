@@ -191,7 +191,9 @@
       "failed": "Uma solicitação falhou",
       "short": "As respostas foram curtas demais para medir",
       "no_guessing": "Este modelo não adivinha adiante neste computador, então não há o que comparar.",
-      "no_card": "Este modelo não roda aqui em uma placa de vídeo, ou não pode ser dividido, então não há o que comparar."
+      "no_card": "Este modelo não roda aqui em uma placa de vídeo, ou não pode ser dividido, então não há o que comparar.",
+      "no_tools": "Este modelo não pode usar ferramentas",
+      "no_pictures": "Este modelo não pode ver imagens"
     }
   },
   "session": {
@@ -234,5 +236,19 @@
     "none": "Tudo no processador",
     "detail": "Lê {{speed}} tokens/s, primeira palavra após {{wait}}",
     "memory": "{{size}} na placa"
+  },
+  "extras": {
+    "title": "Ferramentas e imagens",
+    "description": "Quanto tempo a mais leva a primeira palavra quando uma pergunta vem com as ferramentas do Toskar ou com uma imagem.",
+    "kinds": {
+      "plain": "Só a pergunta",
+      "tools": "Com as ferramentas do Toskar",
+      "picture": "Com uma imagem"
+    },
+    "asked": "Perguntado",
+    "read": "Lido antes (tokens)",
+    "first": "Primeira palavra",
+    "next": "Primeira palavra, próxima mensagem",
+    "hint": "A próxima mensagem é mais rápida porque o modelo se lembra do que leu. Um novo chat com as mesmas ferramentas costuma ser também."
   }
 }

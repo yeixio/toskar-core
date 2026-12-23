@@ -191,7 +191,9 @@
       "failed": "Una richiesta non è riuscita",
       "short": "Le risposte erano troppo brevi per misurarle",
       "no_guessing": "Questo modello non indovina in anticipo su questo computer, quindi non c’è nulla da confrontare.",
-      "no_card": "Questo modello qui non gira su una scheda grafica, o non si può dividere, quindi non c’è nulla da confrontare."
+      "no_card": "Questo modello qui non gira su una scheda grafica, o non si può dividere, quindi non c’è nulla da confrontare.",
+      "no_tools": "Questo modello non può usare strumenti",
+      "no_pictures": "Questo modello non può vedere le immagini"
     }
   },
   "session": {
@@ -234,5 +236,19 @@
     "none": "Tutto sul processore",
     "detail": "Legge {{speed}} token/s, prima parola dopo {{wait}}",
     "memory": "{{size}} sulla scheda"
+  },
+  "extras": {
+    "title": "Strumenti e immagini",
+    "description": "Quanto tempo in più richiede la prima parola quando una domanda arriva con gli strumenti di Toskar o con un’immagine.",
+    "kinds": {
+      "plain": "Solo la domanda",
+      "tools": "Con gli strumenti di Toskar",
+      "picture": "Con un’immagine"
+    },
+    "asked": "Richiesta",
+    "read": "Letto prima (token)",
+    "first": "Prima parola",
+    "next": "Prima parola, messaggio successivo",
+    "hint": "Il messaggio successivo è più rapido perché il modello ricorda ciò che ha letto. Spesso lo è anche una nuova chat con gli stessi strumenti."
   }
 }

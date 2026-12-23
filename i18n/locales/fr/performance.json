@@ -191,7 +191,9 @@
       "failed": "Une requête a échoué",
       "short": "Les réponses étaient trop courtes pour être mesurées",
       "no_guessing": "Ce modèle ne devine pas à l’avance sur cet ordinateur, il n’y a donc rien à comparer.",
-      "no_card": "Ce modèle ne s’exécute pas ici sur une carte graphique, ou ne peut pas être réparti, il n’y a donc rien à comparer."
+      "no_card": "Ce modèle ne s’exécute pas ici sur une carte graphique, ou ne peut pas être réparti, il n’y a donc rien à comparer.",
+      "no_tools": "Ce modèle ne peut pas appeler d’outils",
+      "no_pictures": "Ce modèle ne peut pas voir les images"
     }
   },
   "session": {
@@ -234,5 +236,19 @@
     "none": "Tout sur le processeur",
     "detail": "Lit {{speed}} jetons/s, premier mot après {{wait}}",
     "memory": "{{size}} sur la carte"
+  },
+  "extras": {
+    "title": "Outils et images",
+    "description": "Combien de temps en plus prend le premier mot quand une question arrive avec les outils de Toskar ou avec une image.",
+    "kinds": {
+      "plain": "La question seule",
+      "tools": "Avec les outils de Toskar",
+      "picture": "Avec une image"
+    },
+    "asked": "Demande",
+    "read": "Lu d’abord (jetons)",
+    "first": "Premier mot",
+    "next": "Premier mot, message suivant",
+    "hint": "Le message suivant est plus rapide parce que le modèle se souvient de ce qu’il a lu. Un nouveau chat avec les mêmes outils l’est souvent aussi."
   }
 }

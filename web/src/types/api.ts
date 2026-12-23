@@ -1980,6 +1980,24 @@ export interface BenchmarkRequest {
   guessing?: boolean
   /** Also measure each model partly on the graphics card (#1337). */
   offload?: boolean
+  /** Also measure what tools, and a picture, add to a question (#1337). */
+  extras?: boolean
+}
+
+/** A model's answer to a question alone, with tools, or with a picture (#1337). */
+export interface BenchmarkExtra {
+  model_id: string
+  fingerprint?: string
+  /** plain, tools, or picture; empty when nothing was measured. */
+  with?: string
+  prompt_tokens?: number
+  wait_ms: number
+  /** The wait after the chat's next message. */
+  next_wait_ms: number
+  tok_per_sec: number
+  /** Why there are no speeds: no_tools, no_pictures, or as for BenchmarkPoint. */
+  reason?: string
+  error?: string
 }
 
 /** A model's speed with part of it on the graphics card (#1337). */
@@ -2139,6 +2157,7 @@ export interface BenchmarkJob {
   turns?: BenchmarkTurn[]
   guesses?: BenchmarkGuess[]
   offloads?: BenchmarkOffload[]
+  extras?: BenchmarkExtra[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string

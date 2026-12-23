@@ -7934,6 +7934,14 @@
           "text": "Then part of it runs on the processor, which is slower. Choose Partly on the graphics card under Choose workloads to see how much. Each model runs with as much on the card as fits, then with three quarters, half, and a quarter of that, and last on the processor alone. Speed often drops a lot with the first part that leaves the card, so a smaller model that fits completely can be the better choice. The last ones take a while with a large model."
         },
         {
+          "type": "heading",
+          "text": "Do tools and pictures make a model slower?"
+        },
+        {
+          "type": "paragraph",
+          "text": "They give it more to read before its first word. Choose Tools and pictures under Choose workloads to see how much longer that takes: for a question alone, with the tools Toskar offers in a chat, and with a picture. The next message in the same chat is usually much quicker, because the model remembers what it read. If tools make a model slow to start, turn off the ones you don't need on the Tools page."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."

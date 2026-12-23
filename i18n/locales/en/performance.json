@@ -182,7 +182,9 @@
       "failed": "A request failed",
       "short": "The answers were too short to measure",
       "no_guessing": "This model doesn't guess ahead on this computer, so there is nothing to compare.",
-      "no_card": "This model doesn't run on a graphics card here, or can't be split, so there is nothing to compare."
+      "no_card": "This model doesn't run on a graphics card here, or can't be split, so there is nothing to compare.",
+      "no_tools": "This model can't call tools",
+      "no_pictures": "This model can't see pictures"
     }
   },
   "session": {
@@ -225,5 +227,19 @@
     "none": "All on the processor",
     "detail": "Reads {{speed}} tokens/s, first word after {{wait}}",
     "memory": "{{size}} on the card"
+  },
+  "extras": {
+    "title": "Tools and pictures",
+    "description": "How much longer the first word takes when a question comes with Toskar's tools, or with a picture.",
+    "kinds": {
+      "plain": "The question alone",
+      "tools": "With Toskar's tools",
+      "picture": "With a picture"
+    },
+    "asked": "Asked",
+    "read": "Read first (tokens)",
+    "first": "First word",
+    "next": "First word, next message",
+    "hint": "The next message is quicker because the model remembers what it has read. A new chat with the same tools often is too."
   }
 }
