@@ -86,6 +86,8 @@ type moving struct {
 	// away, and changes counts the ones under way (#1706).
 	held    time.Time
 	changes int
+	// copied are the models the computer in away was given to copy.
+	copied []backup.MovedFile
 	// restarting is set once Toskar is about to start again.
 	restarting bool
 }
@@ -146,6 +148,11 @@ func (a *App) Move(ctx context.Context) (api.MoveStatus, error) {
 	}
 	if m, ok := backup.MovedAway(a.startDataDir); ok {
 		out.Moved = &api.MovedAway{To: m.To, At: m.At, Folder: filepath.Join(a.startDataDir, m.Folder)}
+		if keep, err := a.modelsInUse(ctx, m.ModelsDir); err == nil {
+			for _, f := range m.LeftModels(keep) {
+				out.Moved.ModelsBytes += f.Size
+			}
+		}
 	}
 	a.moving.mu.Lock()
 	defer a.moving.mu.Unlock()
@@ -203,6 +210,60 @@ func (a *App) TakeBackMove(ctx context.Context) (api.MoveStatus, error) {
 	}
 	a.restartAfterMove()
 	return a.Move(ctx)
+}
+
+// DeleteMovedModels deletes the models that were copied to the new computer
+// and are still here (#1706).
+func (a *App) DeleteMovedModels(ctx context.Context) (api.MoveStatus, error) {
+	m, _ := backup.MovedAway(a.startDataDir)
+	keep, err := a.modelsInUse(ctx, m.ModelsDir)
+	if err != nil {
+		return api.MoveStatus{}, err
+	}
+	if err := backup.DeleteLeftModels(a.startDataDir, keep); err != nil {
+		return api.MoveStatus{}, err
+	}
+	a.Logger.Info("deleted the models left from a move", "to", m.To)
+	return a.Move(ctx)
+}
+
+// modelsInUse reports the files in dir that belong to a model installed
+// here now, by their names in it: the model's own, and those named after
+// it, such as what lets it see pictures.
+func (a *App) modelsInUse(ctx context.Context, dir string) (func(name string) bool, error) {
+	if a.Models == nil {
+		return func(string) bool { return false }, nil
+	}
+	installed, err := a.Models.Storage().ListInstalled(ctx)
+	if err != nil {
+		return nil, err
+	}
+	real := func(p string) string {
+		if r, err := filepath.EvalSymlinks(p); err == nil {
+			return r
+		}
+		return p
+	}
+	dir = real(dir)
+	tops := map[string]bool{}
+	for _, p := range installed {
+		if rel, err := filepath.Rel(dir, real(p)); err == nil && filepath.IsLocal(rel) {
+			top, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
+			tops[top] = true
+		}
+	}
+	return func(name string) bool {
+		top, _, _ := strings.Cut(name, "/")
+		if tops[top] {
+			return true
+		}
+		for id := range installed {
+			if strings.HasPrefix(top, id) {
+				return true
+			}
+		}
+		return false
+	}, nil
 }
 
 func (a *App) restartAfterMove() {
@@ -589,6 +650,17 @@ func (a *App) moveHandler() http.Handler {
 			peerJSONError(w, http.StatusInternalServerError, "PEER_FAILED", err)
 			return
 		}
+		root := a.Config.Get().ModelsDir
+		var copied []backup.MovedFile
+		for _, f := range offer.Files {
+			// Not another app's.
+			if p, err := filepath.EvalSymlinks(filepath.Join(root, filepath.FromSlash(f.Name))); err == nil && p == f.path {
+				copied = append(copied, backup.MovedFile{Name: f.Name, Size: f.Size})
+			}
+		}
+		a.moving.mu.Lock()
+		a.moving.copied = copied
+		a.moving.mu.Unlock()
 		writeJSONStatus(w, http.StatusOK, offer)
 	}))
 	mux.HandleFunc("POST /move/file", allowed(a.handleMoveFile))
@@ -630,7 +702,7 @@ func (a *App) handleMoveAsk(w http.ResponseWriter, r *http.Request) {
 	case a.moving.refused == peer:
 		ans.Status, a.moving.refused = "refused", "" // asked again later, it's a new request
 	case cur != nil && cur.To.NodeID == peer:
-		if a.moving.held = (time.Time{}); cur.Allowed && time.Now().Before(a.moving.until) {
+		if a.moving.held, a.moving.copied = (time.Time{}), nil; cur.Allowed && time.Now().Before(a.moving.until) {
 			ans.Status = "allowed" // and a move that stopped starts over
 		} else if cur.Allowed {
 			cur.Allowed, cur.AskedAt, fresh = false, time.Now().UTC(), true
@@ -926,7 +998,7 @@ func (a *App) holdStill(ctx context.Context) error {
 // its data aside and starts fresh.
 func (a *App) handleMoveDone(w http.ResponseWriter, r *http.Request) {
 	a.moving.mu.Lock()
-	to, held := a.moving.away.To, a.moving.holding()
+	to, held, copied := a.moving.away.To, a.moving.holding(), a.moving.copied
 	if held {
 		a.moving.held = time.Now().Add(moveHoldFor) // until it starts again
 	}
@@ -935,7 +1007,7 @@ func (a *App) handleMoveDone(w http.ResponseWriter, r *http.Request) {
 		peerJSONError(w, http.StatusConflict, "PEER_FAILED", errors.New("it took too long, and things may have changed there since; choose Move here again"))
 		return
 	}
-	if err := backup.MoveAway(a.startDataDir, backup.Moved{To: to.Name, At: time.Now().UTC()}); err != nil {
+	if err := backup.MoveAway(a.startDataDir, backup.Moved{To: to.Name, At: time.Now().UTC(), ModelsDir: a.Config.Get().ModelsDir, Models: copied}); err != nil {
 		peerJSONError(w, http.StatusInternalServerError, "PEER_FAILED", err)
 		return
 	}

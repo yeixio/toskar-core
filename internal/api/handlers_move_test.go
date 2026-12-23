@@ -24,7 +24,8 @@ func (m *heldMoves) StopMove(context.Context) (MoveStatus, error) { return noMov
 func (m *heldMoves) AnswerMove(context.Context, MoveAnswer) (MoveStatus, error) {
 	return noMove, nil
 }
-func (m *heldMoves) TakeBackMove(context.Context) (MoveStatus, error) { return noMove, nil }
+func (m *heldMoves) TakeBackMove(context.Context) (MoveStatus, error)      { return noMove, nil }
+func (m *heldMoves) DeleteMovedModels(context.Context) (MoveStatus, error) { return noMove, nil }
 func (m *heldMoves) Change() (func(), string, bool) {
 	if m.held {
 		return nil, "New PC", false

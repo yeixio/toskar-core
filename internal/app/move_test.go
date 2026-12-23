@@ -257,6 +257,58 @@ func TestMoveToANewComputer(t *testing.T) {
 		t.Errorf("it's still paired with itself: %d %v", known, err)
 	}
 
+	// The old one, fresh now, can delete the models it handed over: not
+	// another app's, not a file nobody copied, and not one in use again
+	// (#1706).
+	mine := filepath.Join(oldData, "models")
+	if old.DB, err = store.Open(filepath.Join(oldData, "toskar.db")); err != nil {
+		t.Fatal(err)
+	}
+	old.Models = models.NewManager(&models.Catalog{}, models.NewStorage(old.DB.SQL, mine), nil, nil)
+	writeFile(t, filepath.Join(mine, "own.gguf"), "added since")
+	left := func() int64 {
+		t.Helper()
+		st, err := old.Move(ctx)
+		if err != nil || st.Moved == nil {
+			t.Fatalf("%+v %v", st, err)
+		}
+		return st.Moved.ModelsBytes
+	}
+	if got := left(); got != 500 {
+		t.Fatalf("%d bytes of models left", got)
+	}
+	big := filepath.Join(mine, "big.split", "one.gguf")
+	if err := old.Models.Storage().UpsertCatalogEntry(ctx, models.CatalogEntry{ID: "big"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := old.Models.Storage().MarkInstalled(ctx, "big", big, "", 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.DeleteMovedModels(ctx); err != nil || left() != 0 {
+		t.Fatalf("one in use again: %v", err)
+	}
+	if _, err := os.Stat(big); err != nil {
+		t.Fatalf("a model in use was deleted: %v", err)
+	}
+	if _, err := old.DB.SQL.Exec(`DELETE FROM installed_models`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.DeleteMovedModels(ctx); err != nil || left() != 0 {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Dir(big)); !os.IsNotExist(err) {
+		t.Fatalf("the model stayed: %v", err)
+	}
+	for _, p := range []string{theirs, parts, filepath.Join(mine, "own.gguf"), filepath.Join(mine, ".partial", "half.gguf.part")} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("%s: %v", p, err)
+		}
+	}
+	_ = old.DB.Close()
+	for _, f := range []string{"toskar.db", "toskar.db-wal", "toskar.db-shm"} {
+		_ = os.Remove(filepath.Join(oldData, f))
+	}
+
 	// The old one can have it back.
 	if err := backup.TakeBack(oldData); err != nil {
 		t.Fatal(err)

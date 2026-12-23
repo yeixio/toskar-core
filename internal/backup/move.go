@@ -40,6 +40,54 @@ type Moved struct {
 	To     string    `json:"to"`
 	At     time.Time `json:"at"`
 	Folder string    `json:"folder,omitempty"`
+	// ModelsDir is where its models are here, and Models the ones the new
+	// computer copied from it (#1706).
+	ModelsDir string      `json:"models_dir,omitempty"`
+	Models    []MovedFile `json:"models,omitempty"`
+}
+
+// MovedFile is a file of a model that was copied to the new computer.
+type MovedFile struct {
+	// Name is within the models folder, slash-separated.
+	Name string `json:"name"`
+	Size int64  `json:"size"`
+}
+
+// LeftModels are the copied models' files that are still here as they were.
+// keep leaves out one that's in use again, by its name.
+func (m Moved) LeftModels(keep func(name string) bool) []MovedFile {
+	var out []MovedFile
+	for _, f := range m.Models {
+		p := filepath.FromSlash(f.Name)
+		if m.ModelsDir == "" || !filepath.IsLocal(p) || keep(f.Name) {
+			continue
+		}
+		if st, err := os.Lstat(filepath.Join(m.ModelsDir, p)); err == nil && st.Mode().IsRegular() && st.Size() == f.Size {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// DeleteLeftModels deletes what LeftModels lists, and the folders in the
+// models folder that this empties.
+func DeleteLeftModels(dataDir string, keep func(name string) bool) error {
+	m, ok := MovedAway(dataDir)
+	if !ok {
+		return errors.New("nothing was moved from this computer")
+	}
+	for _, f := range m.LeftModels(keep) {
+		p := filepath.FromSlash(f.Name)
+		if err := os.Remove(filepath.Join(m.ModelsDir, p)); err != nil {
+			return err
+		}
+		for dir := filepath.Dir(p); dir != "."; dir = filepath.Dir(dir) {
+			if os.Remove(filepath.Join(m.ModelsDir, dir)) != nil {
+				break // something else is in it
+			}
+		}
+	}
+	return nil
 }
 
 // MoveAway asks for this computer's data to be set aside at the next start.

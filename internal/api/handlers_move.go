@@ -28,6 +28,9 @@ type Moves interface {
 	AnswerMove(ctx context.Context, in MoveAnswer) (MoveStatus, error)
 	// TakeBackMove makes this computer's Toskar what it was before it moved.
 	TakeBackMove(ctx context.Context) (MoveStatus, error)
+	// DeleteMovedModels deletes the models this computer still has from
+	// before it moved.
+	DeleteMovedModels(ctx context.Context) (MoveStatus, error)
 	// Change begins a change someone asked for, and done ends it. While
 	// everything here is handed to another computer it isn't ok, and to
 	// is that computer: the change would be lost (#1706).
@@ -118,6 +121,9 @@ type MovedAway struct {
 	At time.Time `json:"at"`
 	// Folder is where its data is kept on this computer.
 	Folder string `json:"folder"`
+	// ModelsBytes is the size of the models it copied that are still here
+	// and not in use (#1706).
+	ModelsBytes int64 `json:"models_bytes,omitempty"`
 }
 
 // BindMoves attaches the move routes.
@@ -159,6 +165,9 @@ func (s *Server) moveRoutes(api *mux.Router) {
 		}
 		return s.moves.AnswerMove(r.Context(), in)
 	})).Methods(http.MethodPost)
+	api.HandleFunc("/move/models", h(http.StatusOK, func(r *http.Request) (MoveStatus, error) {
+		return s.moves.DeleteMovedModels(r.Context())
+	})).Methods(http.MethodDelete)
 	api.HandleFunc("/move/take-back", h(http.StatusOK, func(r *http.Request) (MoveStatus, error) {
 		return s.moves.TakeBackMove(r.Context())
 	})).Methods(http.MethodPost)

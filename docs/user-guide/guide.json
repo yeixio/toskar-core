@@ -3952,7 +3952,7 @@
         },
         {
           "type": "paragraph",
-          "text": "If the copying stops, such as when a computer goes to sleep, Move here goes on from where it was. The old computer starts fresh, with its data set aside in a folder that its Computers page names. When the new one has everything you need, delete that folder and the old models. To go back, turn off Toskar on the new computer and choose Use this computer again on the old one. Anything you changed on the new one in between stays there."
+          "text": "If the copying stops, such as when a computer goes to sleep, Move here goes on from where it was. The old computer starts fresh, with its data set aside in a folder that its Computers page names. When the new one has everything you need, delete that folder, and choose Delete the models left here to free the space the old models take. To go back, turn off Toskar on the new computer and choose Use this computer again on the old one. Anything you changed on the new one in between stays there."
         },
         {
           "type": "paragraph",

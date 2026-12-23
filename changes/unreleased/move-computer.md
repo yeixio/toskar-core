@@ -5,7 +5,8 @@
   one: chats, projects, memories, people, automations, settings, saved keys
   and models all come over. The old computer starts fresh, and its data is set
   aside in case you want it back (#1581). It takes no changes for the few
-  minutes its data takes to copy, so nothing is left behind (#1706).
+  minutes its data takes to copy, so nothing is left behind,
+  and it can delete the models it handed over (#1706).
 
 ### Fixed
 

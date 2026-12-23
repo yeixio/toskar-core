@@ -4611,6 +4611,27 @@ paths:
                 $ref: "#/components/schemas/Error"
         "403":
           description: Needs the admin role
+  /api/v1/move/models:
+    delete:
+      summary: Delete the models left on the computer Toskar moved from (Admin)
+      description: Deletes the model files the new computer copied, when they are still here as they were and no model installed here now uses them. Nothing else in the models folder is touched (contract 1.176, #1706).
+      operationId: deleteMovedModels
+      tags: [Settings]
+      responses:
+        "200":
+          description: They are gone
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveStatus"
+        "400":
+          description: This computer's Toskar didn't move, or a file couldn't be deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Needs the admin role
   /api/v1/move/take-back:
     post:
       summary: Use this computer again after its Toskar moved (Admin)
@@ -10995,6 +11016,7 @@ components:
             to: {type: string}
             at: {type: string, format: date-time}
             folder: {type: string, description: Where its data is kept on this computer}
+            models_bytes: {type: integer, description: "The size of the models it copied that are still here and not in use (contract 1.176)"}
         restarting: {type: boolean, description: Toskar is about to start again}
     RestoreInput:
       type: object
