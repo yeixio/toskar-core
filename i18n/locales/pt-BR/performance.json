@@ -194,7 +194,9 @@
       "no_card": "Este modelo não roda aqui em uma placa de vídeo, ou não pode ser dividido, então não há o que comparar.",
       "no_tools": "Este modelo não pode usar ferramentas",
       "no_pictures": "Este modelo não pode ver imagens"
-    }
+    },
+    "energy": "Energia (Wh por 1.000 tokens)",
+    "energyHint": "A energia é o que a placa de vídeo gastou, também em repouso. O resto do computador não é contado."
   },
   "session": {
     "title": "Uma conversa longa",

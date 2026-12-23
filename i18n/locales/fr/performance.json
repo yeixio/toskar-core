@@ -194,7 +194,9 @@
       "no_card": "Ce modèle ne s’exécute pas ici sur une carte graphique, ou ne peut pas être réparti, il n’y a donc rien à comparer.",
       "no_tools": "Ce modèle ne peut pas appeler d’outils",
       "no_pictures": "Ce modèle ne peut pas voir les images"
-    }
+    },
+    "energy": "Énergie (Wh pour 1 000 jetons)",
+    "energyHint": "L’énergie est celle de la carte graphique, y compris au repos. Le reste de l’ordinateur n’est pas compté."
   },
   "session": {
     "title": "Une longue discussion",

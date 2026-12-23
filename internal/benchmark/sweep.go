@@ -206,10 +206,12 @@ func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, m
 	for len(left.counts) > 0 {
 		n := left.counts[0]
 		var rounds [][]answer
+		var used energy
 		for i := 1; i <= job.Request.Runs; i++ {
 			r.say(job.ID, modelID, "measuring", fmt.Sprintf("Measuring %s / %d tokens, %d at once (run %d/%d)",
 				modelID, length, n, i, job.Request.Runs))
-			round := r.round(reqCtx, running.Endpoint, lines, n)
+			var round []answer
+			took := r.metered(reqCtx, func() { round = r.round(reqCtx, running.Endpoint, lines, n) })
 			if err := ctx.Err(); err != nil {
 				return err
 			}
@@ -219,10 +221,12 @@ func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, m
 				return nil
 			}
 			rounds = append(rounds, round)
+			used = append(used, took)
 			r.step(job.ID, 1)
 		}
 		p := pointOf(rounds, min(n, running.Slots))
 		p.ModelID, p.Fingerprint, p.PromptTokens, p.Concurrency, p.Slots = modelID, fingerprint, length, n, running.Slots
+		p.CardWatts, p.CardJoulesPerToken = used.of(rounds)
 		r.addPoint(job.ID, p)
 		if n == 1 {
 			r.learn(modelID, rounds)

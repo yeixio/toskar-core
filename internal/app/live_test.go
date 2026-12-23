@@ -5,6 +5,8 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // This computer's figures come first, named, with empty history before the
@@ -26,5 +28,16 @@ func TestLiveAllStartsWithThisComputer(t *testing.T) {
 	}
 	if all[0].Recent == nil || all[0].Day == nil {
 		t.Error("history should be empty lists, not null")
+	}
+}
+
+// Two cards' draw is added up; a card that doesn't say isn't counted as 0 W.
+func TestCardWatts(t *testing.T) {
+	a, b := 120.0, 80.5
+	if w, ok := cardWatts(contracts.LiveSample{GPUs: []contracts.GPUSample{{PowerWatts: &a}, {}, {PowerWatts: &b}}}); !ok || w != 200.5 {
+		t.Errorf("%v %v", w, ok)
+	}
+	if w, ok := cardWatts(contracts.LiveSample{GPUs: []contracts.GPUSample{{}}}); ok || w != 0 {
+		t.Errorf("no card says: %v %v", w, ok)
 	}
 }

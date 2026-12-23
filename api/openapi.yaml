@@ -11746,6 +11746,8 @@ components:
         user_tok_per_sec: {type: number, description: "What each request was written at"}
         prompt_tok_per_sec: {type: number, description: "What all prompts together were read at"}
         wait_ms: {type: number, description: "The usual wait for the first word"}
+        card_watts: {type: number, description: "What the graphics cards drew on average, idle draw included (contract 1.184); left out when none says"}
+        card_joules_per_token: {type: number, description: "The energy the graphics cards took for each token written, reading the prompts included (contract 1.184)"}
         reason:
           type: string
           description: "Why there are no speeds: `window` (longer than the model's window), `load` (it didn't start with room for this), `failed` (a request failed), or `short` (the answers didn't overlap)."

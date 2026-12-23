@@ -7923,7 +7923,7 @@
         },
         {
           "type": "paragraph",
-          "text": "On the Benchmarks tab, choose your models, then Several people at once under Choose workloads. It measures each model with 1, 2, 4, and 8 requests at the same time: how fast each person's answer is, how fast all of them are together, and how long the first word takes. In the chart, further right is faster for each person, and higher is more work done."
+          "text": "On the Benchmarks tab, choose your models, then Several people at once under Choose workloads. It measures each model with 1, 2, 4, and 8 requests at the same time: how fast each person's answer is, how fast all of them are together, and how long the first word takes. In the chart, further right is faster for each person, and higher is more work done. On NVIDIA cards, and on AMD cards under Linux, the table also shows the energy the graphics card used for 1,000 tokens, which often falls when it answers several people at once."
         },
         {
           "type": "heading",

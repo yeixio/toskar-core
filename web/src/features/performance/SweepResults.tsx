@@ -103,6 +103,9 @@ function SweepChart({ lines, label }: { lines: Line[]; label: string }) {
 /** The palette has four; a sweep the page starts has at most three lines. */
 const color = (k: number) => (k < 4 ? `var(--chart-${k + 1})` : 'var(--color-ink-faint)')
 
+/** Joules for a token as watt hours for a thousand, as on a power bill. */
+const wattHours = (joules: number) => (joules * 1000) / 3600
+
 /** What a point was measured with, for people who compare runs. */
 function Setup({ f }: { f: BenchmarkFingerprint }) {
   const { t } = useTranslation('performance')
@@ -136,6 +139,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
   const setups = [...new Set(points.map((p) => p.fingerprint).filter(Boolean))]
     .map((id) => job.fingerprints?.[id as string])
     .filter((f): f is BenchmarkFingerprint => Boolean(f))
+  const metered = points.some((p) => p.card_joules_per_token)
   const lengthName = (n: number) => t('sweep.length', { tokens: formatNumber(n) })
   return (
     <div className="space-y-3">
@@ -174,6 +178,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
               <th className="px-3 py-2 text-end font-medium">{t('sweep.each')}</th>
               <th className="px-3 py-2 text-end font-medium">{t('sweep.reading')}</th>
               <th className="px-3 py-2 text-end font-medium">{t('sweep.wait')}</th>
+              {metered ? <th className="px-3 py-2 text-end font-medium">{t('sweep.energy')}</th> : null}
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -183,7 +188,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
                   <td className="px-3 py-2 tabular-nums text-ink">{formatNumber(p.prompt_tokens)}</td>
                   <td className="px-3 py-2 text-end tabular-nums">{formatNumber(p.concurrency)}</td>
                   {p.reason ? (
-                    <td className="px-3 py-2 text-ink-muted" colSpan={4}>
+                    <td className="px-3 py-2 text-ink-muted" colSpan={metered ? 5 : 4}>
                       {t(`sweep.reasons.${p.reason}`, { defaultValue: t('sweep.reasons.failed') })}
                       {advanced && p.error ? <span className="block text-xs text-ink-faint">{p.error}</span> : null}
                     </td>
@@ -193,6 +198,11 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
                       <td className="px-3 py-2 text-end tabular-nums">{formatRate(p.user_tok_per_sec)}</td>
                       <td className="px-3 py-2 text-end tabular-nums">{formatRate(p.prompt_tok_per_sec)}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{formatMs(p.wait_ms)}</td>
+                      {metered ? (
+                        <td className="px-3 py-2 text-end tabular-nums">
+                          {p.card_joules_per_token ? formatNumber(wattHours(p.card_joules_per_token), { maximumFractionDigits: 2 }) : '—'}
+                        </td>
+                      ) : null}
                     </>
                   )}
                 </tr>
@@ -201,6 +211,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
           </tbody>
         </table>
       </div>
+      {metered ? <p className="text-xs text-ink-muted">{t('sweep.energyHint')}</p> : null}
       {slots ? <p className="text-xs text-ink-muted">{t('sweep.slots', { count: slots })}</p> : null}
       {advanced && setups.length > 0 ? (
         <details className="text-xs text-ink-muted">

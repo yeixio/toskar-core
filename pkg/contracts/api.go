@@ -1778,6 +1778,12 @@ type BenchmarkPoint struct {
 	PromptTokPerSec float64 `json:"prompt_tok_per_sec"`
 	// WaitMs is the usual wait for a request's first word.
 	WaitMs float64 `json:"wait_ms"`
+	// CardWatts is what the graphics cards drew on average, idle draw
+	// included, and CardJoulesPerToken the energy they took for each token
+	// written, reading the prompts included (contract 1.184, #1337). Both
+	// are 0 when no card says; the rest of the computer isn't counted.
+	CardWatts          float64 `json:"card_watts,omitempty"`
+	CardJoulesPerToken float64 `json:"card_joules_per_token,omitempty"`
 	// Reason is why there are no speeds (BenchmarkPoint* constants), and
 	// Error what the runtime said.
 	Reason string `json:"reason,omitempty"`
