@@ -1,6 +1,6 @@
 ### Changed
 
-- The user guide's last two short pages are full ones: What Toskar does, with
-  when it's a good fit and when it isn't, and Long chats and auto-compact, with
-  how to read and correct a chat's summary. Every page now has screenshots or
-  tested examples (#882).
+- The user guide has two new pages: Languages and translation, and Web search,
+  research, and AI news (#900, #902). Its last two short pages, What Toskar does
+  and Long chats and auto-compact, are full ones now. Every page has
+  screenshots or tested examples.
