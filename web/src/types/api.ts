@@ -1798,6 +1798,11 @@ export interface ToolRequestedPayload {
   cant_undo?: boolean
   /** It asks because the chat just read something from outside. */
   after_outside?: boolean
+  /** Where in Toskar's browser it would click or type, and on what (#1370). */
+  page_site?: string
+  page_target?: string
+  /** The site allow_session would allow, for what doesn't buy, send, post, or delete. */
+  allow_site?: string
   /** A swarm agent's question: its swarm, and which agent asks, such as "Agent 2: tests" (#1135). */
   swarm_id?: string
   agent?: string

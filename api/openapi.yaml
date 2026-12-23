@@ -8705,7 +8705,7 @@ paths:
                   type: boolean
                 allow_session:
                   type: boolean
-                  description: Allow for the rest of the session
+                  description: Allow for the rest of the chat; a click or typing in Toskar's browser, for its site alone (#1370)
               required: [request_id]
       responses:
         "200":

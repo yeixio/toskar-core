@@ -105,6 +105,25 @@ func (t TypeTool) Execute(ctx context.Context, args map[string]any) (map[string]
 	return view(s), nil
 }
 
+// OnSite says where a click would land, so it can be allowed for a site.
+func (t ClickTool) OnSite(ctx context.Context, args map[string]any) tools.OnSite {
+	ref, err := refArg(args)
+	if err != nil {
+		return tools.OnSite{}
+	}
+	return tools.OnSite(t.M.Look(ctx, key(ctx), ref, false, false))
+}
+
+// OnSite is ClickTool's, for typing.
+func (t TypeTool) OnSite(ctx context.Context, args map[string]any) tools.OnSite {
+	ref, err := refArg(args)
+	if err != nil {
+		return tools.OnSite{}
+	}
+	submit, _ := args["submit"].(bool)
+	return tools.OnSite(t.M.Look(ctx, key(ctx), ref, true, submit))
+}
+
 // ExtractTool is browser.extract.
 type ExtractTool struct{ tool }
 

@@ -381,3 +381,78 @@ func TestHandoverNeedsSomeone(t *testing.T) {
 		t.Errorf("in a chat: %v", err)
 	}
 }
+
+type siteStub struct {
+	stubTool
+	on *OnSite
+}
+
+func (s siteStub) OnSite(context.Context, map[string]any) OnSite { return *s.on }
+
+// A yes for a site covers that site in that chat, and nothing that may buy,
+// send, post, or delete (#1370).
+func TestAllowASite(t *testing.T) {
+	on := &OnSite{Site: "shop.example", Target: "Pots"}
+	bus := events.NewBus(8)
+	r := &Registry{
+		tools:   map[string]Tool{"browser.click": siteStub{stubTool{id: "browser.click"}, on}},
+		policy:  NewPolicyEngine(),
+		bus:     bus,
+		pending: map[string]*PendingCall{},
+	}
+	subID, ch := bus.Subscribe()
+	defer bus.Unsubscribe(subID)
+	// click runs one and says yes with "allow for this chat" when it asks.
+	click := func(chat string) (asked map[string]any) {
+		t.Helper()
+		done := make(chan error, 1)
+		go func() {
+			_, err := r.Execute(context.Background(), "browser.click", map[string]any{"ref": float64(1)}, PolicyAskEachTime, "r", map[string]any{"conversation_id": chat})
+			done <- err
+		}()
+		for {
+			select {
+			case evt := <-ch:
+				if evt.Type == events.ToolRequested {
+					asked = evt.Payload
+					if err := r.Decide(asked["request_id"].(string), true, true); err != nil {
+						t.Fatal(err)
+					}
+				}
+			case err := <-done:
+				if err != nil {
+					t.Fatal(err)
+				}
+				return asked
+			case <-time.After(5 * time.Second):
+				t.Fatal("stuck")
+			}
+		}
+	}
+	if p := click("c1"); p == nil || p["allow_site"] != "shop.example" || p["page_target"] != "Pots" {
+		t.Fatalf("first click: %v", p)
+	}
+	if p := click("c1"); p != nil {
+		t.Errorf("asked again on an allowed site: %v", p)
+	}
+	on.Asks = true
+	for range 2 {
+		if p := click("c1"); p == nil || p["allow_site"] != nil || p["page_site"] != "shop.example" {
+			t.Errorf("one that may buy: %v", p)
+		}
+	}
+	on.Asks = false
+	if p := click("c2"); p == nil {
+		t.Error("a yes in one chat reached another")
+	}
+	on.Site = "other.example"
+	if p := click("c1"); p == nil {
+		t.Error("a yes for one site reached another")
+	}
+	on.Site = ""
+	for range 2 {
+		if p := click("c1"); p == nil || p["allow_site"] != nil {
+			t.Errorf("one whose site isn't known: %v", p)
+		}
+	}
+}

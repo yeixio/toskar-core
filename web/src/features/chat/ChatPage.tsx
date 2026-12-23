@@ -194,6 +194,14 @@ function promptFor(payload: ToolRequestedPayload): PendingToolPrompt {
     alwaysAsks: payload.always_asks,
     cantUndo: payload.cant_undo,
     afterOutside: payload.after_outside,
+    page: payload.page_site
+      ? {
+          site: payload.page_site,
+          target: payload.page_target,
+          text: typeof payload.args?.text === 'string' ? payload.args.text : undefined,
+          allowSite: payload.allow_site,
+        }
+      : undefined,
     ...(payload.tool_id === 'video.shots'
       ? {
           shots: shotsFrom(payload.args),
