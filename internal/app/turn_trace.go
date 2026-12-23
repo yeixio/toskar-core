@@ -459,7 +459,7 @@ func (t *turnTrace) tool(toolID string, args, result map[string]any) {
 			t.untrusted = true
 		}
 		t.step("command", "ranCommand", nil)
-	case "browser.open", "browser.click", "browser.type", "browser.extract", "browser.download", "browser.screenshot":
+	case "browser.open", "browser.click", "browser.type", "browser.extract", "browser.download", "browser.screenshot", "browser.handover":
 		// Pages are written by other people, so they are data, not
 		// instructions (§58).
 		t.untrusted = true
@@ -475,6 +475,12 @@ func (t *turnTrace) tool(toolID string, args, result map[string]any) {
 			t.step("browser", "browserDownloaded", map[string]any{"name": str(result, "name")})
 		case "browser.screenshot":
 			t.step("browser", "browserScreenshot", nil)
+		case "browser.handover":
+			if done, _ := result["handed_back"].(bool); done {
+				t.step("browser", "browserHandedBack", map[string]any{"page": page})
+			} else {
+				t.step("browser", "browserNotTaken", map[string]any{"page": page})
+			}
 		default:
 			t.step("browser", "read", map[string]any{"name": page})
 		}

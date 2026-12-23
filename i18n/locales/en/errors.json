@@ -346,5 +346,9 @@
   "LIST_FULL": "That's too many. A list holds {{items}} items, and there can be {{lists}} lists.",
   "LIST_BUILTIN": "The shopping list is always there, so it can't be deleted.",
   "LIST_NOT_YOURS": "Only the person who made a list, or an Admin, can delete it.",
-  "MOVING": "Toskar is moving to {{name}}, so nothing can change here now. Use it there in a few minutes."
+  "MOVING": "Toskar is moving to {{name}}, so nothing can change here now. Use it there in a few minutes.",
+  "BROWSER_NOT_OPEN": "No page is open in this chat's browser anymore.",
+  "BROWSER_NOT_TAKEN_OVER": "Take over the page before using it.",
+  "BROWSER_INPUT_FAILED": "The page didn't take that. Try again.",
+  "BROWSER_UNAVAILABLE": "The browser isn't available here."
 }

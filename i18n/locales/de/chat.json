@@ -789,6 +789,8 @@
     "browserTyped": "In {{page}} getippt",
     "browserDownloaded": "{{name}} geladen",
     "browserScreenshot": "Einen Screenshot der Seite gemacht",
+    "browserHandedBack": "Du hast {{page}} bedient und zurückgegeben",
+    "browserNotTaken": "Bat dich, {{page}} zu übernehmen, und machte ohne weiter",
     "placesNear": "{{query}} in der Nähe von {{near}} gesucht",
     "placesSearch": "„{{query}}“ auf der Karte gesucht",
     "placeDetails": "Details zu einem Ort nachgeschlagen",
@@ -1005,5 +1007,29 @@
     "remove": "Frage {{number}} entfernen",
     "add": "Frage hinzufügen",
     "start": "Recherche starten"
+  },
+  "browser": {
+    "title": "Toskars Browser",
+    "idle": "Toskars Browser ist offen.",
+    "opening": "Öffnet {{site}}",
+    "clickingOn": "Klickt auf „{{target}}“",
+    "clicking": "Klickt auf der Seite",
+    "typing": "Tippt auf der Seite",
+    "reading": "Liest die Seite",
+    "asked": "Toskar braucht dich: {{what}}",
+    "askedYours": "Du hast die Seite. Toskar braucht dich für: {{what}}",
+    "yours": "Du hast die Seite. Toskar wartet, bis du sie zurückgibst.",
+    "takeOver": "Übernehmen",
+    "handBack": "Zurückgeben",
+    "decline": "Jetzt nicht",
+    "stop": "Stopp",
+    "stopHint": "Beendet die Antwort und schließt den Browser samt Anmeldungen",
+    "back": "Zurück",
+    "reload": "Neu laden",
+    "hide": "Seite ausblenden",
+    "show": "Seite zeigen",
+    "picture": "Die Seite, auf der Toskar ist: {{page}}",
+    "control": "Seite: {{page}}. Klicke und tippe hier wie auf der Seite selbst.",
+    "controlHint": "Klicke und tippe auf dem Bild wie auf der Seite selbst. Toskar sieht und behält nicht, was du tippst, liest aber die Seite, sobald du sie zurückgibst. Umschalt+Esc verlässt das Bild."
   }
 }

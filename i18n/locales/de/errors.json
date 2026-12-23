@@ -346,5 +346,9 @@
   "LIST_FULL": "Das ist zu viel. Eine Liste fasst {{items}} Einträge, und es kann {{lists}} Listen geben.",
   "LIST_BUILTIN": "Die Einkaufsliste ist immer da und kann nicht gelöscht werden.",
   "LIST_NOT_YOURS": "Nur wer eine Liste angelegt hat oder ein Admin kann sie löschen.",
-  "MOVING": "Toskar zieht gerade auf {{name}} um, deshalb lässt sich hier nichts ändern. Nutze es in ein paar Minuten dort."
+  "MOVING": "Toskar zieht gerade auf {{name}} um, deshalb lässt sich hier nichts ändern. Nutze es in ein paar Minuten dort.",
+  "BROWSER_NOT_OPEN": "Im Browser dieses Chats ist keine Seite mehr offen.",
+  "BROWSER_NOT_TAKEN_OVER": "Übernimm die Seite, bevor du sie bedienst.",
+  "BROWSER_INPUT_FAILED": "Die Seite hat das nicht angenommen. Versuche es noch einmal.",
+  "BROWSER_UNAVAILABLE": "Der Browser ist hier nicht verfügbar."
 }

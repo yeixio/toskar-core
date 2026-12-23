@@ -30,6 +30,9 @@ type Snapshot struct {
 	Title    string    `json:"title"`
 	Text     string    `json:"text"`
 	Elements []Element `json:"elements"`
+	// PersonUsed is set when a person used the page meanwhile, so the step
+	// asked for wasn't done.
+	PersonUsed bool `json:"-"`
 }
 
 // snapshotJS numbers the visible things to act on and reads the page's
@@ -92,21 +95,44 @@ func settle(ctx context.Context) {
 func refSelector(ref int) string { return fmt.Sprintf(`[data-ygg-ref="%d"]`, ref) }
 
 // run does an action in a chat's browser, one at a time, within a time
-// limit.
-func (m *Manager) run(ctx context.Context, key string, limit time.Duration, fn func(ctx context.Context) error) error {
+// limit. It waits first while a person has the page.
+func (m *Manager) run(ctx context.Context, key string, now step, limit time.Duration, fn func(ctx context.Context) error) error {
 	s, err := m.get(key)
 	if err != nil {
 		return err
 	}
-	s.mu.Lock()
+	waited := false
+	for {
+		waited = waited || s.live.person() != nil
+		if err := s.waitForPerson(ctx); err != nil {
+			return err
+		}
+		s.mu.Lock()
+		if s.live.person() == nil {
+			break
+		}
+		// Taken over just now.
+		s.mu.Unlock()
+	}
 	defer s.mu.Unlock()
+	if s.ctx.Err() != nil {
+		return errors.New("the browser was closed")
+	}
+	s.live.change(func() {
+		// A step that waited was planned for the page before, even when
+		// another has read it since.
+		s.live.touched = s.live.touched || waited
+		s.live.view.Doing, s.live.view.Target = now.doing, now.target
+	})
+	defer s.live.change(func() { s.live.view.Doing, s.live.view.Target = "", "" })
 	actx, cancel := context.WithTimeout(s.ctx, limit)
 	defer cancel()
 	// Stop with the turn.
 	stop := context.AfterFunc(ctx, cancel)
 	defer stop()
 	err = fn(actx)
-	s.lastUsed = time.Now()
+	s.touch()
+	s.where()
 	// The other sites the page loaded from meanwhile (#1426), by the page's
 	// address without its query, which can carry a token.
 	page, host := current(actx), ""
@@ -130,7 +156,10 @@ func (m *Manager) Open(ctx context.Context, key, raw string) (Snapshot, error) {
 		return Snapshot{}, err
 	}
 	var snap Snapshot
-	err := m.run(ctx, key, 45*time.Second, func(ctx context.Context) error {
+	err := m.run(ctx, key, step{DoingOpen, siteOf(raw)}, 45*time.Second, func(ctx context.Context) error {
+		if s, ok := m.open(key); ok {
+			s.live.takeTouched()
+		}
 		m.opened(ctx, raw)
 		if err := chromedp.Run(ctx, chromedp.Navigate(raw)); err != nil {
 			return fmt.Errorf("the page could not be opened: %w", err)
@@ -177,10 +206,15 @@ func element(ctx context.Context, ref int) (Element, error) {
 // Click clicks an element and returns the page after.
 func (m *Manager) Click(ctx context.Context, key string, ref int) (Snapshot, error) {
 	var snap Snapshot
-	err := m.run(ctx, key, 45*time.Second, func(ctx context.Context) error {
-		if _, err := element(ctx, ref); err != nil {
+	err := m.run(ctx, key, step{doing: DoingClick}, 45*time.Second, func(ctx context.Context) error {
+		if used, err := m.usedByPerson(ctx, key, &snap); used {
 			return err
 		}
+		el, err := element(ctx, ref)
+		if err != nil {
+			return err
+		}
+		m.aimAt(key, el.Label)
 		before := current(ctx)
 		if err := chromedp.Run(ctx, chromedp.Click(refSelector(ref), chromedp.ByQuery, chromedp.NodeVisible)); err != nil {
 			return fmt.Errorf("the click did not work: %w", err)
@@ -189,20 +223,42 @@ func (m *Manager) Click(ctx context.Context, key string, ref int) (Snapshot, err
 		if after := current(ctx); after != before {
 			m.opened(ctx, after)
 		}
-		var err error
 		snap, err = m.snapshot(ctx)
 		return err
 	})
 	return snap, err
 }
 
+// aimAt names what a step acts on, for whoever watches.
+func (m *Manager) aimAt(key, label string) {
+	if s, ok := m.open(key); ok {
+		s.live.change(func() { s.live.view.Target = label })
+	}
+}
+
+// usedByPerson reads the page instead of acting on it when a person has
+// used it since Toskar last looked: its refs may mean something else now.
+func (m *Manager) usedByPerson(ctx context.Context, key string, snap *Snapshot) (bool, error) {
+	s, ok := m.open(key)
+	if !ok || !s.live.takeTouched() {
+		return false, nil
+	}
+	var err error
+	*snap, err = m.snapshot(ctx)
+	snap.PersonUsed = true
+	return true, err
+}
+
 // ErrSensitive is typing into a password, payment, or one-time-code field.
-var ErrSensitive = errors.New("that field asks for a password, payment details, or a code; Toskar never types those. Ask the user to enter it themselves")
+var ErrSensitive = errors.New("that field asks for a password, payment details, or a code; Toskar never types those. Ask the user to take over the page with browser.handover and enter it themselves")
 
 // Type types into a field; submit presses Enter after.
 func (m *Manager) Type(ctx context.Context, key string, ref int, text string, submit bool) (Snapshot, error) {
 	var snap Snapshot
-	err := m.run(ctx, key, 45*time.Second, func(ctx context.Context) error {
+	err := m.run(ctx, key, step{doing: DoingType}, 45*time.Second, func(ctx context.Context) error {
+		if used, err := m.usedByPerson(ctx, key, &snap); used {
+			return err
+		}
 		var sensitive bool
 		js := fmt.Sprintf(`(() => { const e = document.querySelector('%s'); if (!e) return null;
 		  const t = (e.getAttribute('type') || '').toLowerCase(); const ac = (e.getAttribute('autocomplete') || '').toLowerCase();
@@ -244,7 +300,7 @@ func (m *Manager) Type(ctx context.Context, key string, ref int, text string, su
 // Extract reads more of the page: its whole text, its links, or its tables.
 func (m *Manager) Extract(ctx context.Context, key, what string) (map[string]any, error) {
 	var out map[string]any
-	err := m.run(ctx, key, 30*time.Second, func(ctx context.Context) error {
+	err := m.run(ctx, key, step{doing: DoingRead}, 30*time.Second, func(ctx context.Context) error {
 		js := `(() => ({ url: location.href, title: document.title, text: document.body ? document.body.innerText.trim() : '' }))()`
 		switch what {
 		case "links":
@@ -272,7 +328,7 @@ func (m *Manager) Extract(ctx context.Context, key, what string) (map[string]any
 func (m *Manager) Screenshot(ctx context.Context, key string) ([]byte, string, error) {
 	var buf []byte
 	var loc string
-	err := m.run(ctx, key, 30*time.Second, func(ctx context.Context) error {
+	err := m.run(ctx, key, step{doing: DoingRead}, 30*time.Second, func(ctx context.Context) error {
 		loc = current(ctx)
 		return chromedp.Run(ctx, chromedp.CaptureScreenshot(&buf))
 	})
@@ -283,7 +339,7 @@ func (m *Manager) Screenshot(ctx context.Context, key string) ([]byte, string, e
 // it, so a download keeps the session.
 func (m *Manager) Link(ctx context.Context, key string, ref int) (string, error) {
 	var href string
-	err := m.run(ctx, key, 15*time.Second, func(ctx context.Context) error {
+	err := m.run(ctx, key, step{doing: DoingRead}, 15*time.Second, func(ctx context.Context) error {
 		el, err := element(ctx, ref)
 		if err != nil {
 			return err

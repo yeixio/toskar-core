@@ -789,6 +789,8 @@
     "browserTyped": "Typed into {{page}}",
     "browserDownloaded": "Downloaded {{name}}",
     "browserScreenshot": "Took a screenshot of the page",
+    "browserHandedBack": "You used {{page}} and handed it back",
+    "browserNotTaken": "Asked you to take over {{page}}, and went on without",
     "placesNear": "Looked up {{query}} near {{near}}",
     "placesSearch": "Looked up “{{query}}” on the map",
     "placeDetails": "Looked up a place's details",
@@ -1005,5 +1007,29 @@
     "remove": "Remove question {{number}}",
     "add": "Add a question",
     "start": "Start research"
+  },
+  "browser": {
+    "title": "Toskar's browser",
+    "idle": "Toskar's browser is open.",
+    "opening": "Opening {{site}}",
+    "clickingOn": "Clicking “{{target}}”",
+    "clicking": "Clicking on the page",
+    "typing": "Typing on the page",
+    "reading": "Reading the page",
+    "asked": "Toskar needs you: {{what}}",
+    "askedYours": "You have the page. Toskar needs you to: {{what}}",
+    "yours": "You have the page. Toskar waits until you hand it back.",
+    "takeOver": "Take over",
+    "handBack": "Hand back",
+    "decline": "Not now",
+    "stop": "Stop",
+    "stopHint": "Ends the reply and closes the browser, with its sign-ins",
+    "back": "Back",
+    "reload": "Reload",
+    "hide": "Hide page",
+    "show": "Show page",
+    "picture": "The page Toskar is on: {{page}}",
+    "control": "Page: {{page}}. Click and type here as on the page itself.",
+    "controlHint": "Click and type on the picture as on the page itself. Toskar doesn't see or keep what you type, but reads the page once you hand it back. Shift+Esc leaves the picture."
   }
 }

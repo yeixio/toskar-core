@@ -364,3 +364,20 @@ func TestWaitingAndDecided(t *testing.T) {
 		t.Errorf("event = %+v", evt)
 	}
 }
+
+// Nobody can take over a page for an automation (#1370).
+func TestHandoverNeedsSomeone(t *testing.T) {
+	r := &Registry{
+		tools:   map[string]Tool{"browser.handover": stubTool{id: "browser.handover"}},
+		policy:  NewPolicyEngine(),
+		bus:     events.NewBus(8),
+		pending: map[string]*PendingCall{},
+	}
+	args := map[string]any{"reason": "Sign in"}
+	if _, err := r.Execute(context.Background(), "browser.handover", args, PolicyAllow, "r", map[string]any{"automation_id": "a1"}); !errors.Is(err, ErrNeedsApproval) {
+		t.Errorf("in an automation: %v", err)
+	}
+	if _, err := r.Execute(context.Background(), "browser.handover", args, PolicyAllow, "r", map[string]any{}); err != nil {
+		t.Errorf("in a chat: %v", err)
+	}
+}

@@ -866,6 +866,40 @@ export interface ChatTurn {
   waiting?: ToolRequestedPayload[]
 }
 
+/** What a chat's browser shows, for watching Toskar in it (#1370). */
+export interface BrowserView {
+  open: boolean
+  /** Grows with each change; ask with it to wait for the next. */
+  version: number
+  url?: string
+  title?: string
+  doing?: 'opening' | 'clicking' | 'typing' | 'reading'
+  target?: string
+  /** What Toskar asks the person to take over for. */
+  asked?: string
+  taken_over: boolean
+  /** A JPEG in base64, when there's a newer one. */
+  frame?: string
+  width?: number
+  height?: number
+}
+
+/** One thing a person did on a page they took over. */
+export interface BrowserInput {
+  type: 'move' | 'down' | 'up' | 'wheel' | 'keydown' | 'keyup' | 'text' | 'back' | 'reload'
+  x?: number
+  y?: number
+  button?: string
+  clicks?: number
+  dx?: number
+  dy?: number
+  key?: string
+  code?: string
+  key_code?: number
+  text?: string
+  modifiers?: number
+}
+
 /** What the model sees in place of a long chat's older messages (#342); every message stays saved. */
 export interface ConversationSummary {
   conversation_id: string

@@ -755,6 +755,8 @@
     "browserTyped": "{{page}}に入力しました",
     "browserDownloaded": "{{name}}をダウンロードしました",
     "browserScreenshot": "ページのスクリーンショットを撮りました",
+    "browserHandedBack": "{{page}}を操作して返しました",
+    "browserNotTaken": "{{page}}の操作をお願いし、そのまま続けました",
     "placesNear": "{{near}}周辺の{{query}}を調べました",
     "placesSearch": "地図で「{{query}}」を調べました",
     "placeDetails": "場所の詳細を調べました",
@@ -958,5 +960,29 @@
     "remove": "質問 {{number}} を削除",
     "add": "質問を追加",
     "start": "調査を始める"
+  },
+  "browser": {
+    "title": "Toskarのブラウザー",
+    "idle": "Toskarのブラウザーが開いています。",
+    "opening": "{{site}}を開いています",
+    "clickingOn": "「{{target}}」をクリックしています",
+    "clicking": "ページをクリックしています",
+    "typing": "ページに入力しています",
+    "reading": "ページを読んでいます",
+    "asked": "Toskarからのお願い：{{what}}",
+    "askedYours": "ページを操作できます。Toskarからのお願い：{{what}}",
+    "yours": "ページを操作できます。Toskarは返されるまで待ちます。",
+    "takeOver": "操作を引き継ぐ",
+    "handBack": "Toskarに返す",
+    "decline": "今はしない",
+    "stop": "停止",
+    "stopHint": "返答を終え、サインインも含めてブラウザーを閉じます",
+    "back": "戻る",
+    "reload": "再読み込み",
+    "hide": "ページを隠す",
+    "show": "ページを表示",
+    "picture": "Toskarが開いているページ：{{page}}",
+    "control": "ページ：{{page}}。実際のページと同じように、ここでクリックや入力ができます。",
+    "controlHint": "実際のページと同じように、画像の上でクリックや入力ができます。Toskarは入力内容を見たり保存したりしませんが、返されたあとにページを読みます。Shift+Escで画像から離れます。"
   }
 }

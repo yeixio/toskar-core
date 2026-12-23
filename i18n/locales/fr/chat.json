@@ -823,6 +823,8 @@
     "browserTyped": "J'ai saisi du texte dans {{page}}",
     "browserDownloaded": "J'ai téléchargé {{name}}",
     "browserScreenshot": "J'ai pris une capture d'écran de la page",
+    "browserHandedBack": "Vous avez utilisé {{page}} et rendu la main",
+    "browserNotTaken": "Vous a demandé de prendre la main sur {{page}}, puis a continué sans",
     "placesNear": "J'ai cherché {{query}} près de {{near}}",
     "placesSearch": "J'ai cherché « {{query}} » sur la carte",
     "placeDetails": "J'ai consulté les détails d'un lieu",
@@ -1053,5 +1055,29 @@
     "remove": "Supprimer la question {{number}}",
     "add": "Ajouter une question",
     "start": "Lancer la recherche"
+  },
+  "browser": {
+    "title": "Navigateur de Toskar",
+    "idle": "Le navigateur de Toskar est ouvert.",
+    "opening": "Ouverture de {{site}}",
+    "clickingOn": "Clic sur « {{target}} »",
+    "clicking": "Clic sur la page",
+    "typing": "Saisie sur la page",
+    "reading": "Lecture de la page",
+    "asked": "Toskar a besoin de vous : {{what}}",
+    "askedYours": "Vous avez la page. Toskar a besoin de vous pour : {{what}}",
+    "yours": "Vous avez la page. Toskar attend que vous la rendiez.",
+    "takeOver": "Prendre la main",
+    "handBack": "Rendre la main",
+    "decline": "Pas maintenant",
+    "stop": "Arrêter",
+    "stopHint": "Termine la réponse et ferme le navigateur, avec ses connexions",
+    "back": "Retour",
+    "reload": "Recharger",
+    "hide": "Masquer la page",
+    "show": "Afficher la page",
+    "picture": "La page où se trouve Toskar : {{page}}",
+    "control": "Page : {{page}}. Cliquez et tapez ici comme sur la page elle-même.",
+    "controlHint": "Cliquez et tapez sur l'image comme sur la page elle-même. Toskar ne voit pas et ne garde pas ce que vous tapez, mais lit la page une fois que vous la rendez. Maj+Échap quitte l'image."
   }
 }

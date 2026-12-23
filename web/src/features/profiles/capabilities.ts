@@ -26,6 +26,7 @@ export const CAPABILITIES: {
       { id: 'browser.open', on: 'allow' },
       { id: 'browser.extract', on: 'allow' },
       { id: 'browser.screenshot', on: 'allow' },
+      { id: 'browser.handover', on: 'allow' },
       { id: 'browser.close', on: 'allow' },
       { id: 'browser.click', on: 'ask' },
       { id: 'browser.type', on: 'ask' },

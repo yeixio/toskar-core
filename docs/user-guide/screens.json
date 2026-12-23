@@ -1396,6 +1396,10 @@
                 "policy": "allow"
               },
               {
+                "tool_id": "browser.handover",
+                "policy": "allow"
+              },
+              {
                 "tool_id": "browser.close",
                 "policy": "allow"
               },

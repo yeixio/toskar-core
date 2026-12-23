@@ -26,7 +26,7 @@ var toolGroups = map[string][]string{
 	"extend": {"video.extend"},
 	// shots makes a longer video as a series of shots (#790).
 	"shots":   {"video.shots"},
-	"browse":  {"browser.open", "browser.click", "browser.type", "browser.extract", "browser.download", "browser.screenshot", "browser.close"},
+	"browse":  {"browser.open", "browser.click", "browser.type", "browser.extract", "browser.download", "browser.screenshot", "browser.handover", "browser.close"},
 	"places":  {"places.search", "places.details", "maps.route", "maps.distance"},
 	"retouch": {"image.edit"},
 	"shell":   {"terminal"},

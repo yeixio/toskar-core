@@ -1029,6 +1029,11 @@ func New(opts Options) (*App, error) {
 		EnableLANForPhone:    a.enableLANForPhone,
 		StopChat:             a.StopChatFor,
 		ChatTurn:             a.ChatTurn,
+		BrowserView:          a.BrowserView,
+		TakeOverBrowser:      a.TakeOverBrowser,
+		HandBackBrowser:      a.HandBackBrowser,
+		BrowserInput:         a.BrowserInput,
+		CloseBrowser:         a.CloseBrowser,
 		Chat: func(w http.ResponseWriter, r *http.Request, conversationID, profileID, modelID, message string, stream bool, execution string) error {
 			return a.HandleHTTPChat(w, r, conversationID, profileID, modelID, message, stream, execution)
 		},

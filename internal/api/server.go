@@ -245,7 +245,14 @@ type Dependencies struct {
 	// whether one was running. Another person's reads as not running.
 	StopChat func(ctx context.Context, conversationID string) bool
 	// ChatTurn is what a chat's running turn has done so far (#1017).
-	ChatTurn           func(ctx context.Context, conversationID string) (contracts.ChatTurn, error)
+	ChatTurn func(ctx context.Context, conversationID string) (contracts.ChatTurn, error)
+	// The chat's browser: watched, taken over, used, handed back, and closed
+	// by its person (#1370).
+	BrowserView        func(ctx context.Context, conversationID string, after int64, wait time.Duration) (contracts.BrowserView, error)
+	TakeOverBrowser    func(ctx context.Context, conversationID string) (contracts.BrowserView, error)
+	HandBackBrowser    func(ctx context.Context, conversationID string, done bool) (contracts.BrowserView, error)
+	BrowserInput       func(ctx context.Context, conversationID string, events []contracts.BrowserInput) error
+	CloseBrowser       func(ctx context.Context, conversationID string) error
 	ListTasks          func(ctx context.Context) ([]contracts.Task, error)
 	CreateTask         func(ctx context.Context, profileID, conversationID, prompt string) (contracts.Task, error)
 	GetTask            func(ctx context.Context, id string) (contracts.Task, error)
@@ -491,6 +498,11 @@ func (s *Server) routes() {
 	api.HandleFunc("/chat/tool-results", s.handleClientToolResult).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/messages", s.handleConversationMessages).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/turn", s.handleChatTurn).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/conversations/{id}/browser", s.handleBrowserView).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/conversations/{id}/browser", s.handleCloseBrowser).Methods(http.MethodDelete)
+	api.HandleFunc("/conversations/{id}/browser/take-over", s.handleTakeOverBrowser).Methods(http.MethodPost)
+	api.HandleFunc("/conversations/{id}/browser/hand-back", s.handleHandBackBrowser).Methods(http.MethodPost)
+	api.HandleFunc("/conversations/{id}/browser/input", s.handleBrowserInput).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/messages/{mid}/shown", s.handleShowVersion).Methods(http.MethodPut)
 	api.HandleFunc("/tasks", s.handleListTasks).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/tasks", s.handleCreateTask).Methods(http.MethodPost)
