@@ -337,5 +337,13 @@
   "MLX_NEEDS_MAC": "このモデルは Apple の MLX 形式で、M1 以降のチップを搭載した Mac でのみ動作します。このコンピュータで使うには、同じモデルの GGUF ファイルを入手してください。",
   "MLX_ARCHITECTURE": "Toskar は MLX 形式の {{architecture}} モデルをまだ実行できません。代わりに同じモデルの GGUF ファイルを入手してください。",
   "MLX_SANDBOXED": "このモデルは MLX 形式で、Mac App Store 版の Toskar では実行できません。toskar.ai の Toskar を使うか、同じモデルの GGUF ファイルを入手してください。",
-  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli のゲートウェイのアドレス {{address}} から応答がありません。「設定 › 接続」の Reolink 接続で「reolink-cli gateway」を確認するか、空欄にしてください。"
+  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli のゲートウェイのアドレス {{address}} から応答がありません。「設定 › 接続」の Reolink 接続で「reolink-cli gateway」を確認するか、空欄にしてください。",
+  "LIST_NOT_FOUND": "そのリストは削除されました。",
+  "LIST_ITEM_NOT_FOUND": "その項目はもうリストにありません。",
+  "LIST_EXISTS": "その名前のリストはすでにあります。",
+  "LIST_TEXT": "{{max}}文字以内で入力してください。",
+  "LIST_NAME": "リストに{{max}}文字以内の名前を付けてください。",
+  "LIST_FULL": "多すぎます。1つのリストに{{items}}項目、リストは{{lists}}個までです。",
+  "LIST_BUILTIN": "買い物リストは常にあるため、削除できません。",
+  "LIST_NOT_YOURS": "リストを削除できるのは、作った人か管理者だけです。"
 }

@@ -1,0 +1,84 @@
+{
+  "spaced": true,
+  "polite": [
+    "per favore",
+    "ehi",
+    "ok",
+    "puoi",
+    "potresti"
+  ],
+  "please": [
+    "per favore",
+    "grazie"
+  ],
+  "the": [
+    "la",
+    "mia",
+    "la mia",
+    "nostra",
+    "la nostra"
+  ],
+  "shopping": [
+    "lista della spesa",
+    "lista spesa"
+  ],
+  "list": [
+    "lista",
+    "lista di",
+    "lista per"
+  ],
+  "add": [
+    "(aggiungi|metti|scrivi|segna|aggiungere) {item} (alla|nella|sulla|a|in|su) {the}{list}",
+    "(aggiungi|metti|segna) (alla|nella|sulla) {the}{list} {item}"
+  ],
+  "done": [
+    "(togli|rimuovi|cancella|elimina|depenna|leva) {item} (dalla|da) {the}{list}"
+  ],
+  "show": [
+    "(cosa c'è|che cosa c'è|cosa ce|cosa abbiamo) (nella|sulla|in|su) {the}{list}",
+    "(mostrami|leggimi|dimmi|mostra|leggi) {the}{list}"
+  ],
+  "clear": [
+    "(svuota|pulisci) {the}{list}",
+    "(togli|cancella) tutto (dalla|da) {the}{list}"
+  ],
+  "create": [
+    "(crea|fai|inizia) una (lista condivisa|nuova lista condivisa) (chiamata|per) {name}"
+  ],
+  "and": [
+    "e",
+    "ed",
+    "&"
+  ],
+  "drop": [
+    "il",
+    "lo",
+    "la",
+    "i",
+    "gli",
+    "le",
+    "l'",
+    "del",
+    "dello",
+    "della",
+    "dei",
+    "delle",
+    "un po' di"
+  ],
+  "keep": [
+    "sale e pepe",
+    "olio e aceto"
+  ],
+  "refers": [
+    "questo",
+    "quello",
+    "questi",
+    "quelli",
+    "tutto",
+    "tutto questo",
+    "ingredienti",
+    "questi ingredienti",
+    "tutti gli ingredienti",
+    "resto"
+  ]
+}

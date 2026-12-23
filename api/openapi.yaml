@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.174"
+  version: "1.175"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -27,6 +27,8 @@ tags:
     description: "What the assistant remembers, and how it writes to you."
   - name: Projects
     description: "Chats kept together with their instructions, files, folder, default profile and model, and memory."
+  - name: Lists
+    description: "Lists every Member shares, such as the shopping list."
   - name: Swarms
     description: "Several agents working at once on one request, each in a chat of its own."
   - name: Profiles
@@ -7004,6 +7006,270 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/lists:
+    get:
+      summary: The shared lists
+      description: Every list with its items, the shopping list first. Every Member and up reads and changes all of them (contract 1.175, #1364). In a chat, "add milk to the shopping list" does the same.
+      operationId: listSharedLists
+      tags: [Lists]
+      responses:
+        "200":
+          description: Lists
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SharedList"
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Make a shared list
+      operationId: createSharedList
+      tags: [Lists]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  description: Up to 60 characters. Packing and Packing list are the same name.
+      responses:
+        "201":
+          description: The list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedList"
+        "400":
+          description: LIST_NAME for no name, or one that is too long
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: LIST_EXISTS, or LIST_FULL when there are 50 lists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/lists/{id}:
+    delete:
+      summary: Delete a shared list and what is on it
+      description: For the person who made it, and Admins.
+      operationId: deleteSharedList
+      tags: [Lists]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: LIST_NOT_YOURS, or ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: LIST_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: LIST_BUILTIN for the shopping list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/lists/{id}/items:
+    post:
+      summary: Add to a shared list
+      description: What is already on the list is returned instead, and what was checked off is put back.
+      operationId: addSharedListItem
+      tags: [Lists]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  description: Up to 200 characters.
+      responses:
+        "201":
+          description: Added, or put back
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedListItem"
+        "200":
+          description: Already on the list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedListItem"
+        "400":
+          description: LIST_TEXT for nothing, or too much
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: LIST_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: LIST_FULL when it holds 500 items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/lists/{id}/items/{item}:
+    patch:
+      summary: Reword an item, check it off, or put it back
+      operationId: updateSharedListItem
+      tags: [Lists]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: item
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: Up to 200 characters.
+                done:
+                  type: boolean
+                  description: True checks it off.
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedListItem"
+        "400":
+          description: LIST_TEXT for nothing, or too much
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: LIST_NOT_FOUND or LIST_ITEM_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      summary: Remove an item for good
+      operationId: removeSharedListItem
+      tags: [Lists]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: item
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: LIST_ITEM_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/lists/{id}/done:
+    delete:
+      summary: Remove every checked-off item for good
+      operationId: removeDoneSharedListItems
+      tags: [Lists]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: LIST_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/memory:
     get:
       summary: Memories and the categories they can have
@@ -11517,6 +11783,32 @@ components:
           type: array
           description: Who the project is shared with. Everyone in a shared project reads all its chats.
           items: {$ref: "#/components/schemas/ProjectMember"}
+    SharedList:
+      type: object
+      description: 'A list every Member can read and change (contract 1.175, #1364).'
+      required: [can_delete, created_at, id, items, name, shopping]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        shopping: {type: boolean, description: 'The built-in shopping list, which clients name in the App language and which can''t be deleted.'}
+        can_delete: {type: boolean, description: 'True for the person who made it, and for an Admin.'}
+        items:
+          type: array
+          description: 'Items still to do first, then what was checked off.'
+          items: {$ref: "#/components/schemas/SharedListItem"}
+        created_at: {type: string, format: date-time}
+    SharedListItem:
+      type: object
+      description: One thing on a shared list.
+      required: [added_by, created_at, done, done_by, id, text, updated_at]
+      properties:
+        id: {type: string}
+        text: {type: string}
+        done: {type: boolean}
+        added_by: {type: string, description: 'The person''s name, empty for someone who is no longer on this Toskar.'}
+        done_by: {type: string, description: Who checked it off.}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
     ProjectMember:
       type: object
       description: One person a project is shared with (contract 1.174, #1364).

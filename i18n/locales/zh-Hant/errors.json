@@ -337,5 +337,13 @@
   "MLX_NEEDS_MAC": "此模型採用 Apple 的 MLX 格式，只能在配備 M1 或更新晶片的 Mac 上執行。要在這台電腦上使用，請取得同一模型的 GGUF 檔案。",
   "MLX_ARCHITECTURE": "Toskar 暫時無法執行 MLX 格式的 {{architecture}} 模型。請改用同一模型的 GGUF 檔案。",
   "MLX_SANDBOXED": "此模型採用 MLX 格式，來自 Mac App Store 的 Toskar 無法執行。請使用 toskar.ai 提供的 Toskar，或取得同一模型的 GGUF 檔案。",
-  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli 的閘道位址 {{address}} 沒有回應。請在「設定 › 連線」的 Reolink 連線中檢查「reolink-cli gateway」，或將其留空。"
+  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli 的閘道位址 {{address}} 沒有回應。請在「設定 › 連線」的 Reolink 連線中檢查「reolink-cli gateway」，或將其留空。",
+  "LIST_NOT_FOUND": "該清單已被刪除。",
+  "LIST_ITEM_NOT_FOUND": "該項目已不在清單中。",
+  "LIST_EXISTS": "已有同名清單。",
+  "LIST_TEXT": "請輸入內容，最多 {{max}} 個字元。",
+  "LIST_NAME": "請為清單命名，最多 {{max}} 個字元。",
+  "LIST_FULL": "太多了。一個清單最多 {{items}} 項，最多 {{lists}} 個清單。",
+  "LIST_BUILTIN": "購物清單始終存在，無法刪除。",
+  "LIST_NOT_YOURS": "只有建立清單的人或管理員才能刪除它。"
 }

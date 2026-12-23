@@ -45,9 +45,9 @@ function knowledgeStatus(sources: { status: string }[]): { key: string; count: n
 /** A nav entry: the rune, then the label in the UI language. */
 function NavItem({ to, label }: { to: string; label: string }) {
   const realm = realms[to]
-  // A project's page belongs to Chat (#1136).
+  // A project's page and the shared lists belong to Chat (#1136, #1364).
   const { pathname } = useLocation()
-  const alsoActive = to === '/chat' && pathname.startsWith('/projects/')
+  const alsoActive = to === '/chat' && (pathname.startsWith('/projects/') || pathname === '/lists')
   return (
     <NavLink
       to={to}

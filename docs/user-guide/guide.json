@@ -1511,7 +1511,7 @@
           "type": "list",
           "title": "Limits",
           "items": [
-            "A project belongs to the person who made it. Sharing a project with others isn't available yet.",
+            "Only the person who made a project can change it or share it.",
             "A chat is in one project at most.",
             "A project's folder is used only by chats on the web, desktop, and terminal, and only for an Admin.",
             "A memory can move from a project to your own memory, but not into a project."
@@ -1554,6 +1554,138 @@
             "knowledge",
             "terminal",
             "api"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "title": "Shared lists",
+      "kind": "task",
+      "summary": "Keep a shopping list, and any other list, that everyone on the same Toskar adds to by asking.",
+      "paragraphs": [
+        "Say “Add milk to the shopping list” in any chat, by typing or by voice, and it's there for everyone. “What's on the shopping list?” reads it out, and “Take milk off the shopping list” checks milk off. Toskar does this itself, so it works with every model.",
+        "Every Member and Admin on the same Toskar sees all the shared lists and can change them. Visitors can't.",
+        "Shared lists, at the top of Chat's History, shows each list with who added what. Check things off there, put them back, or make a new list."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A Member or Admin account ([People](#people)). On a Toskar you use alone, the lists are simply yours.",
+            "Nothing else. No model is needed for a shared list."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Ask in a chat"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In any chat, say Add milk, eggs and bread to the shopping list. Toskar answers with what it added.",
+            "At the shop, ask What's on the shopping list?",
+            "Say Take milk off the shopping list, or check it off on the Shared lists page."
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Say",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "Add milk and eggs to the shopping list",
+              "Each goes on the list. One that's already there isn't added twice"
+            ],
+            [
+              "What's on the shopping list?",
+              "Toskar reads out what's still to get"
+            ],
+            [
+              "Take milk off the shopping list",
+              "Milk is checked off. If two things fit, such as oat milk and soy milk, Toskar asks you to say which"
+            ],
+            [
+              "Clear the shopping list",
+              "Everything is checked off"
+            ],
+            [
+              "Create a shared list called Packing",
+              "A new list. Then say Add sunscreen to the packing list"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The same requests work in each language Toskar speaks, such as “Setz Milch auf die Einkaufsliste”, and the answer comes in that language. They work wherever you chat with this Toskar, such as on your phone, in the car, or on the TV."
+        },
+        {
+          "type": "heading",
+          "text": "See and change the lists"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Chat, choose History, then Shared lists at the top.",
+            "Write something under a list's name and choose Add, or check a thing off.",
+            "To make another list, write its name under New list and choose Make list."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "lists-page",
+          "alt": "The Shared lists page. Shopping has milk, eggs, and coffee beans, each with who added it, and dish soap under Checked off. A second list, Cabin trip, has sleeping bags and rain jackets",
+          "caption": "Each list says who added a thing and who checked it off."
+        },
+        {
+          "type": "paragraph",
+          "text": "Checked-off things stay below the list, so you can put one back by clearing its box. Remove checked-off items deletes them for good. The person who made a list, or an Admin, can delete it; the shopping list is always there."
+        },
+        {
+          "type": "list",
+          "title": "Limits",
+          "items": [
+            "Say each thing by its name. Toskar can't yet add “these ingredients” from an answer, and asks you to name them.",
+            "In a chat where the assistant wrote you a shopping list, “the shopping list” means that one, and the assistant answers. Start a new chat, or use the Shared lists page.",
+            "Every list is shared with every Member. For notes of your own, use Memory ([Memory](#memory)) or a project ([Projects](#projects)).",
+            "The Shared lists page is in the web and desktop app. On a phone, tablet, TV, or in the car, ask in a chat."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "The assistant writes a new list instead of adding to the shared one",
+              "Name the list as in the table above, with nothing else in the message"
+            ],
+            [
+              "Toskar says it couldn't tell which item you mean",
+              "Say it as it's written on the list"
+            ],
+            [
+              "Shared lists isn't in History",
+              "Your account is a Visitor. An Admin can change that on the People page"
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "chat",
+            "memory",
+            "projects",
+            "people"
           ]
         }
       ]

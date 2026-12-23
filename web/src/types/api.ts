@@ -805,6 +805,29 @@ export interface Project {
 /** View a shared project and read its chats, or chat in it too. */
 export type ProjectAccess = 'view' | 'chat'
 
+export interface SharedListItem {
+  id: string
+  text: string
+  done: boolean
+  /** People's names, empty for someone no longer on this Toskar. */
+  added_by: string
+  done_by: string
+  created_at: string
+  updated_at: string
+}
+
+/** A list every Member can read and change (#1364). */
+export interface SharedList {
+  id: string
+  name: string
+  /** The built-in shopping list, named in the App language. */
+  shopping: boolean
+  can_delete: boolean
+  /** Items still to do first, then what was checked off. */
+  items: SharedListItem[]
+  created_at: string
+}
+
 export interface ProjectMember {
   person_id: string
   name: string

@@ -1,0 +1,90 @@
+{
+  "spaced": true,
+  "polite": [
+    "bitte",
+    "hey",
+    "ok",
+    "okay",
+    "kannst du",
+    "kannst du bitte",
+    "könntest du",
+    "könntest du bitte"
+  ],
+  "please": [
+    "bitte",
+    "danke"
+  ],
+  "the": [
+    "die",
+    "meine",
+    "unsere",
+    "der",
+    "meiner",
+    "unserer",
+    "die gemeinsame",
+    "unsere gemeinsame"
+  ],
+  "shopping": [
+    "einkaufsliste",
+    "einkaufszettel",
+    "shoppingliste"
+  ],
+  "list": [
+    "liste"
+  ],
+  "add": [
+    "(setz|setze|schreib|schreibe|pack|packe|tu) {item} (auf|in) {the}{list}",
+    "(füge|füg) {item} (zu|zur) {the}{list} hinzu",
+    "{item} (auf|zu|zur) {the}{list} (setzen|schreiben|packen|hinzufügen)",
+    "(setz|setze|schreib|schreibe) (auf|in) {the}{list} {item}"
+  ],
+  "done": [
+    "(streich|streiche|nimm|lösch|lösche|entferne) {item} von {the}{list}",
+    "{item} von {the}{list} (streichen|nehmen|löschen|entfernen)",
+    "(hake|hak) {item} (auf|von) {the}{list} ab"
+  ],
+  "show": [
+    "was steht (auf|in) {the}{list}",
+    "was ist auf {the}{list}",
+    "(zeig|zeige|lies) mir {the}{list}",
+    "(zeig|zeige|lies) mir {the}{list} vor",
+    "(zeig|zeige|öffne) {the}{list}",
+    "lies {the}{list} vor"
+  ],
+  "clear": [
+    "(leere|leer) {the}{list}",
+    "{the}{list} leeren",
+    "(streich|streiche|lösche) alles von {the}{list}"
+  ],
+  "create": [
+    "(erstelle|mach|mache|leg|lege) eine (gemeinsame|neue gemeinsame) liste (namens|für) {name}",
+    "(erstelle|mach|mache) eine (gemeinsame|neue gemeinsame) liste {name}"
+  ],
+  "and": [
+    "und",
+    "&"
+  ],
+  "drop": [
+    "die",
+    "den",
+    "das",
+    "etwas",
+    "noch"
+  ],
+  "keep": [
+    "salz und pfeffer",
+    "essig und öl"
+  ],
+  "refers": [
+    "es",
+    "das",
+    "dies",
+    "diese",
+    "sie",
+    "alles",
+    "zutaten",
+    "diese zutaten",
+    "alle zutaten",
+    "rest"
+  ]
+}

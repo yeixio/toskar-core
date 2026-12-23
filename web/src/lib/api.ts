@@ -181,6 +181,8 @@ import type {
   ProjectChatView,
   ProjectInput,
   ProjectMember,
+  SharedList,
+  SharedListItem,
   PortalUsage,
   VoicePersonaInput,
   VoicePersonas,
@@ -1272,6 +1274,21 @@ export const api = {
     (await request<ProjectChat[]>(`/api/v1/projects/${encodeURIComponent(id)}/chats`)) ?? [],
   getProjectChat: (id: string, chatId: string) =>
     request<ProjectChatView>(`/api/v1/projects/${encodeURIComponent(id)}/chats/${encodeURIComponent(chatId)}`),
+  /** The lists every Member shares, such as the shopping list (#1364). */
+  listSharedLists: async () => (await request<SharedList[]>('/api/v1/lists')) ?? [],
+  createSharedList: (name: string) => request<SharedList>('/api/v1/lists', { method: 'POST', body: JSON.stringify({ name }) }),
+  deleteSharedList: (id: string) => request<null>(`/api/v1/lists/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  addToSharedList: (id: string, text: string) =>
+    request<SharedListItem>(`/api/v1/lists/${encodeURIComponent(id)}/items`, { method: 'POST', body: JSON.stringify({ text }) }),
+  /** Rewords an item, checks it off, or puts it back. */
+  updateSharedListItem: (id: string, itemId: string, patch: { text?: string; done?: boolean }) =>
+    request<SharedListItem>(`/api/v1/lists/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  removeFromSharedList: (id: string, itemId: string) =>
+    request<null>(`/api/v1/lists/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}`, { method: 'DELETE' }),
+  removeDoneFromSharedList: (id: string) => request<null>(`/api/v1/lists/${encodeURIComponent(id)}/done`, { method: 'DELETE' }),
   /** Adds a file to a project's knowledge, replacing one with the same name. */
   addProjectFile: (id: string, upload: Upload) =>
     request<Project>(`/api/v1/projects/${encodeURIComponent(id)}/files`, {

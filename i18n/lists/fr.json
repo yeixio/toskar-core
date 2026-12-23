@@ -1,0 +1,84 @@
+{
+  "spaced": true,
+  "polite": [
+    "s'il te plaît",
+    "s'il vous plaît",
+    "stp",
+    "ok",
+    "peux-tu",
+    "tu peux",
+    "pouvez-vous",
+    "est-ce que tu peux"
+  ],
+  "please": [
+    "s'il te plaît",
+    "s'il vous plaît",
+    "stp",
+    "svp",
+    "merci"
+  ],
+  "the": [
+    "la",
+    "ma",
+    "notre",
+    "les",
+    "mes"
+  ],
+  "shopping": [
+    "liste de courses",
+    "liste des courses",
+    "liste d'épicerie"
+  ],
+  "list": [
+    "liste",
+    "liste de",
+    "liste des"
+  ],
+  "add": [
+    "(ajoute|ajoutez|mets|mettez|note|ajouter|mettre) {item} (à|a|sur|dans) {the}{list}",
+    "(ajoute|ajoutez|mets) (à|sur) {the}{list} {item}"
+  ],
+  "done": [
+    "(enlève|enleve|retire|supprime|raye|coche|enlever|retirer|barre) {item} (de|sur) {the}{list}"
+  ],
+  "show": [
+    "(qu'est-ce qu'il y a|qu'y a-t-il|il y a quoi|quoi) (sur|dans) {the}{list}",
+    "(montre-moi|montre|lis-moi|lis|affiche|dis-moi) {the}{list}"
+  ],
+  "clear": [
+    "(vide|videz) {the}{list}",
+    "(enlève|retire|raye) tout de {the}{list}"
+  ],
+  "create": [
+    "(crée|cree|fais|commence) une (liste partagée|nouvelle liste partagée|liste partagee) (appelée|nommée|pour) {name}"
+  ],
+  "and": [
+    "et",
+    "&"
+  ],
+  "drop": [
+    "du",
+    "de la",
+    "des",
+    "de l'",
+    "le",
+    "la",
+    "les",
+    "un peu de"
+  ],
+  "keep": [
+    "sel et poivre",
+    "sel et du poivre"
+  ],
+  "refers": [
+    "ça",
+    "cela",
+    "ceci",
+    "tout",
+    "tout ça",
+    "ingrédients",
+    "ces ingrédients",
+    "tous les ingrédients",
+    "reste"
+  ]
+}

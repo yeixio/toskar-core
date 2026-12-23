@@ -1943,6 +1943,7 @@ export function ChatPage() {
       projects={projectsQuery.isSuccess ? projectsQuery.data : undefined}
       onOpenProject={(id) => navigate(`/projects/${encodeURIComponent(id)}`)}
       onNewProject={() => setNewProjectOpen(true)}
+      onOpenLists={member ? () => navigate('/lists') : undefined}
       onMoveToProject={setMovingChat}
       onShare={allows('share_chats') ? setSharingChat : undefined}
       onToggleDrawerPinned={() => {

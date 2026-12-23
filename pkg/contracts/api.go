@@ -1060,6 +1060,40 @@ const (
 	ProjectChatting = "chat"
 )
 
+// SharedList is a list every Member can read and change, such as the
+// shopping list (contract 1.175, #1364).
+type SharedList struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Shopping marks the built-in shopping list, which clients name in the
+	// App language and which can't be deleted.
+	Shopping bool `json:"shopping"`
+	// CanDelete is true for the person who made it, and for an Admin.
+	CanDelete bool `json:"can_delete"`
+	// Items still to do come first, then what was checked off.
+	Items     []SharedListItem `json:"items"`
+	CreatedAt time.Time        `json:"created_at"`
+}
+
+// SharedListItem is one thing on a shared list.
+type SharedListItem struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+	Done bool   `json:"done"`
+	// AddedBy and DoneBy are people's names, empty for someone who is no
+	// longer on this Toskar.
+	AddedBy   string    `json:"added_by"`
+	DoneBy    string    `json:"done_by"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// SharedListItemPatch rewords an item, checks it off, or puts it back.
+type SharedListItemPatch struct {
+	Text *string `json:"text,omitempty"`
+	Done *bool   `json:"done,omitempty"`
+}
+
 // ProjectMember is one person a project is shared with (contract 1.174,
 // #1364).
 type ProjectMember struct {

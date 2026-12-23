@@ -21,8 +21,11 @@ i18n/
   lookups/<language>.json   the words that offer chat the AI news or an automation's
                             latest result, such as "what's in my briefing"
                             (format: lookups/README.md)
+  lists/<language>.json     the words that change a shared list from chat, such as
+                            "add milk to the shopping list" (format: lists/README.md)
     memory.json             the Memory page
     projects.json           a project's page, and making one
+    lists.json              the Shared lists page, and what chat says about a list
     models.json             the Models page and what Chat says about a model
     computers.json          the Computers page
     performance.json        the Performance page

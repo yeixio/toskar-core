@@ -97,6 +97,8 @@ var specTypes = map[string]any{
 	"ProjectChat":          contracts.ProjectChat{},
 	"ProjectChatView":      contracts.ProjectChatView{},
 	"SharedMessage":        contracts.SharedMessage{},
+	"SharedList":           contracts.SharedList{},
+	"SharedListItem":       contracts.SharedListItem{},
 	"Swarm":                contracts.Swarm{},
 	"SwarmAgent":           contracts.SwarmAgent{},
 	"SwarmBudget":          contracts.SwarmBudget{},

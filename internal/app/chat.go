@@ -186,6 +186,8 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		// Fall through: "Remember …" is an ordinary message for this caller.
 	} else if ch, ok := a.handleMemoryCommand(ctx, conversationID, message, memoryProject); ok {
 		return ch, nil
+	} else if ch, ok := a.handleListCommand(ctx, conversationID, message, len(artifacts.AttachmentsFrom(ctx)) > 0); ok {
+		return ch, nil
 	}
 	profile, err := a.Profiles.Get(ctx, profileID)
 	if err != nil {

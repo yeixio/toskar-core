@@ -35,6 +35,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/features"
 	"github.com/yeixio/toskar-core/internal/gjallarhorn"
 	"github.com/yeixio/toskar-core/internal/imagegen"
+	"github.com/yeixio/toskar-core/internal/lists"
 	"github.com/yeixio/toskar-core/internal/logs"
 	"github.com/yeixio/toskar-core/internal/mcp"
 	"github.com/yeixio/toskar-core/internal/models"
@@ -378,6 +379,7 @@ type Server struct {
 
 	knowledge   KnowledgeService
 	projects    ProjectService
+	lists       *lists.Store
 	swarms      SwarmService
 	memory      *muninn.Store
 	learning    Learning
@@ -561,6 +563,7 @@ func (s *Server) routes() {
 	s.knowledgeRoutes(api)
 	s.meaningsRoutes(api)
 	s.projectRoutes(api)
+	s.listRoutes(api)
 	s.swarmRoutes(api)
 	s.memoryRoutes(api)
 	s.artifactRoutes(api)

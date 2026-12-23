@@ -337,5 +337,13 @@
   "MLX_NEEDS_MAC": "이 모델은 Apple의 MLX 형식이며 M1 이상 칩이 있는 Mac에서만 실행됩니다. 이 컴퓨터에서 쓰려면 같은 모델의 GGUF 파일을 받으세요.",
   "MLX_ARCHITECTURE": "Toskar는 아직 MLX 형식의 {{architecture}} 모델을 실행할 수 없습니다. 대신 같은 모델의 GGUF 파일을 받으세요.",
   "MLX_SANDBOXED": "이 모델은 MLX 형식이라 Mac App Store에서 받은 Toskar로는 실행할 수 없습니다. toskar.ai의 Toskar를 사용하거나 같은 모델의 GGUF 파일을 받으세요.",
-  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli의 게이트웨이 주소 {{address}}에서 응답이 없습니다. 설정 › 연결의 Reolink 연결에서 ‘reolink-cli gateway’를 확인하거나 비워 두세요."
+  "CAMERA_GATEWAY_UNREACHABLE": "reolink-cli의 게이트웨이 주소 {{address}}에서 응답이 없습니다. 설정 › 연결의 Reolink 연결에서 ‘reolink-cli gateway’를 확인하거나 비워 두세요.",
+  "LIST_NOT_FOUND": "그 목록은 삭제됐어요.",
+  "LIST_ITEM_NOT_FOUND": "그 항목은 더 이상 목록에 없어요.",
+  "LIST_EXISTS": "같은 이름의 목록이 이미 있어요.",
+  "LIST_TEXT": "{{max}}자 이내로 입력하세요.",
+  "LIST_NAME": "목록 이름을 {{max}}자 이내로 지정하세요.",
+  "LIST_FULL": "너무 많아요. 목록 하나에 {{items}}개 항목, 목록은 {{lists}}개까지 돼요.",
+  "LIST_BUILTIN": "장보기 목록은 항상 있으므로 삭제할 수 없어요.",
+  "LIST_NOT_YOURS": "목록을 만든 사람이나 관리자만 삭제할 수 있어요."
 }

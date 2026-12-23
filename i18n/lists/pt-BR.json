@@ -1,0 +1,82 @@
+{
+  "spaced": true,
+  "polite": [
+    "por favor",
+    "ei",
+    "ok",
+    "você pode",
+    "voce pode",
+    "pode",
+    "poderia"
+  ],
+  "please": [
+    "por favor",
+    "obrigado",
+    "obrigada"
+  ],
+  "the": [
+    "a",
+    "minha",
+    "a minha",
+    "nossa",
+    "a nossa"
+  ],
+  "shopping": [
+    "lista de compras",
+    "lista do mercado",
+    "lista do supermercado",
+    "lista de mercado"
+  ],
+  "list": [
+    "lista",
+    "lista de"
+  ],
+  "add": [
+    "(adiciona|adicione|coloca|coloque|põe|ponha|bota|bote|anota|anote|inclui|inclua|acrescenta|acrescente) {item} (à|a|na|em|para) {the}{list}",
+    "(adiciona|adicione|coloca|coloque|põe|anota|anote) (à|na) {the}{list} {item}"
+  ],
+  "done": [
+    "(tira|tire|remove|remova|risca|risque|apaga|apague|exclui|exclua) {item} (da|de) {the}{list}"
+  ],
+  "show": [
+    "(o que tem|o que há|o que está|que tem) (na|em) {the}{list}",
+    "(mostra|mostre|leia|lê|me mostra|me mostre|me diga) {the}{list}"
+  ],
+  "clear": [
+    "(limpa|limpe|esvazia|esvazie) {the}{list}",
+    "(tira|tire|risca|apaga|apague) tudo da {the}{list}"
+  ],
+  "create": [
+    "(cria|crie|faz|faça) uma (lista compartilhada|nova lista compartilhada) (chamada|para|de) {name}"
+  ],
+  "and": [
+    "e",
+    "&"
+  ],
+  "drop": [
+    "o",
+    "a",
+    "os",
+    "as",
+    "mais",
+    "um pouco de"
+  ],
+  "keep": [
+    "sal e pimenta",
+    "arroz e feijão",
+    "azeite e vinagre"
+  ],
+  "refers": [
+    "isso",
+    "isto",
+    "esses",
+    "estes",
+    "tudo",
+    "tudo isso",
+    "ingredientes",
+    "esses ingredientes",
+    "estes ingredientes",
+    "todos os ingredientes",
+    "resto"
+  ]
+}
