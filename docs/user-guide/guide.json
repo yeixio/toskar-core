@@ -7,6 +7,152 @@
         "Toskar runs AI models on computers you already own. Toskar Pro is the packaged app for your computer, and Toskar the app for your phone, tablet, watch, and TV. Toskar Core is the open-source engine behind them: a daemon, a local web UI, and an HTTP API. You do not need a hosted model account, and your chats, files, and knowledge stay on your computers unless you use a feature that goes online.",
         "Chat answers with sources you can check, remembers what you ask it to, and looks things up on the web when a question needs current information. It reads files you attach and makes documents and spreadsheets you ask for. Knowledge connects your own files, folders, databases, and web APIs, so answers use current prices, stock, and policies without retraining. Automations run prompts on a schedule. Train builds a specialized AI for one job. Computers lets several of your machines share the work.",
         "This Core release publishes headless archives, a Windows installer, Linux deb and rpm packages, and a Homebrew formula, which aren't code-signed. Toskar Pro, the app, comes from the Mac App Store and the Microsoft Store, and the Toskar app for phones, tablets, and TVs from their app stores."
+      ],
+      "kind": "concept",
+      "summary": "Toskar is an AI assistant that runs on a computer you own. See what it can do, which app is for which device, and what stays private.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Most AI assistants work like a phone line to someone else's computer: you send your question away, and the answer comes back. Toskar is more like an assistant who works in your own office. The AI itself, called a model, is a file on your computer. Your questions, files, and answers don't have to leave the building."
+        },
+        {
+          "type": "image",
+          "screen": "chat",
+          "src": "docs/user-guide/images/chat.png",
+          "alt": "A chat planning a hike loop: two questions, the answers, and Sources under the last answer listing trail notes and a memory",
+          "caption": "A chat with Toskar. The answer used trail notes and a memory, and says so under Sources."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "To",
+            "Use"
+          ],
+          "rows": [
+            [
+              "Ask a question, or have something written, explained, or translated",
+              "[Chat](#chat)"
+            ],
+            [
+              "Look something up on the web, with sources to check",
+              "[Web search and research](#web). It searches when a question needs current information."
+            ],
+            [
+              "Work with a document, spreadsheet, picture, or recording",
+              "[Chat](#chat): attach the file"
+            ],
+            [
+              "Get answers from your own files, folders, and databases",
+              "[Knowledge](#knowledge)"
+            ],
+            [
+              "Keep a longer piece of work together, or share it with others",
+              "[Projects](#projects)"
+            ],
+            [
+              "Have something done every morning, or when something changes",
+              "[Automations](#automations)"
+            ],
+            [
+              "Talk instead of typing",
+              "[Voice](#voice)"
+            ],
+            [
+              "Make pictures and clips",
+              "[Pictures, clips, speech, and vision](#media)"
+            ],
+            [
+              "Teach a small AI one job, from your own examples",
+              "[Train](#train)"
+            ],
+            [
+              "Let your customers or visitors ask questions",
+              "[Portals](#portals)"
+            ],
+            [
+              "Use Toskar from another app or a script",
+              "[The API](#api)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Which app is which"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Name",
+            "What it is"
+          ],
+          "rows": [
+            [
+              "Toskar Pro",
+              "The app for a Mac or Windows computer, from its app store. The AI runs on that computer."
+            ],
+            [
+              "Toskar",
+              "The app for your phone, tablet, watch, and TV. It uses the AI on your computer."
+            ],
+            [
+              "Toskar Core",
+              "The free, open-source engine inside them. Install it on its own for a server, for Linux, or to use Toskar in a web browser without the app."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "[Install and start your first chat](#install) says how to get each one. Several people can use the same Toskar, each with their own chats, and [several computers](#computers) can share the work."
+        },
+        {
+          "type": "heading",
+          "text": "When it's a good fit"
+        },
+        {
+          "type": "list",
+          "title": "Toskar helps when",
+          "items": [
+            "Your questions or files are private, such as patient notes, accounts, or family matters.",
+            "You want answers from your own documents and data.",
+            "You'd rather not pay for each person or each question.",
+            "You need it to work without internet. Chats do, once a model is installed."
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Think again when",
+          "items": [
+            "Your computer has little memory. It runs small models, which make more mistakes. [Install](#install) lists what fits how much memory.",
+            "You need the very best answer to a hard question. The largest models online are still stronger than one that fits a home computer.",
+            "The computer is often off. Your phone and your automations need it on."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What leaves your computer"
+        },
+        {
+          "type": "paragraph",
+          "text": "Chats, files, and memories stay on your computers unless you use something that goes online. A web search sends the search words. A service you connect gets what you ask of it. [Privacy](#privacy) lists every kind, and Toskar shows you what left and when."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "An AI can be wrong and sound sure. Check the sources before you act on an answer about health, money, or the law."
+        },
+        {
+          "type": "related",
+          "sections": [
+            "install",
+            "chat",
+            "knowledge",
+            "privacy"
+          ]
+        }
       ]
     },
     {
@@ -806,8 +952,171 @@
       "paragraphs": [
         "A model can read only so much at once: its context window. When a chat grows long, Toskar's auto-compact sends the older messages to the model as a summary, and the newest ones word for word. Every message stays saved, and the summary is rebuilt from the original messages, not from an earlier summary.",
         "How big the window is depends on the model and your computer. A token is about three quarters of a word. Toskar starts each model with 8,192 tokens, or with 16,384 or 32,768 when it still fits your computer's memory with plenty to spare and stays on the graphics card, and never more than the model was made for. So a small model on a computer with lots of memory reads about four times as much at once, and a large model that only just fits keeps 8,192, the most it had in Toskar 1.11 and earlier. A bigger window holds memory while the model runs, and Models counts it in each model's memory estimate. The ring beside Send shows the window of the model that's running.",
-        "Auto-compact starts when a chat fills about half the model's window, after an answer, without delaying it. Settings › Chat sets when: Early (40%), Normal (50%), or Late (70%). When one long message or a big lookup wouldn't fit, Toskar compacts first and says \"Compacting earlier messages…\", instead of leaving the oldest messages out.",
+        "Auto-compact starts when a chat fills about half the model's window, after an answer, without delaying it. Settings › Chats & history sets when: Early (40%), Normal (50%), or Late (70%). When one long message or a big lookup wouldn't fit, Toskar compacts first and says \"Compacting earlier messages…\", instead of leaving the oldest messages out.",
         "The context gauge under a chat says when its older messages are a summary. From there you can read the summary and correct it (later summaries keep your corrections), compact now, for example before pasting something long, start a new chat that begins with the summary, or keep the chat verbatim, which turns auto-compact off for that chat only."
+      ],
+      "kind": "task",
+      "summary": "Keep a long chat going: see how full it is, read and correct the summary Toskar makes of older messages, or start fresh from it.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A model can only read so much at once, like someone with a desk of a fixed size. That desk is its context window, and it's measured in tokens, about three quarters of a word each. When a long chat would no longer fit, Toskar writes a summary of the older messages and puts that on the desk instead. That's auto-compact. Every message stays saved, and you can still scroll up and read them all."
+        },
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A chat with a few messages in it.",
+            "The chat's model installed, since it also writes the summary."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "See how full a chat is"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Look at the ring beside Send. The number is how much of the model's window the last answer used.",
+            "Choose the ring to see what takes the room: instructions, tools, the conversation, and tool results.",
+            "Read the line about older messages, if there is one. It says how many were sent as a summary."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "chat-context",
+          "src": "docs/user-guide/images/chat-context.png",
+          "alt": "The Context usage panel open over a chat: 62% full, 5.1K of 8.2K tokens, with rows for instructions, tools, conversation, and tool results, the 14 oldest messages sent as a summary, and the Auto-compact buttons",
+          "caption": "The ring's panel. The 14 oldest messages of this chat went to the model as a summary."
+        },
+        {
+          "type": "heading",
+          "text": "Read and correct the summary"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the ring, then View summary.",
+            "Choose Edit if something is wrong or missing, such as a number or a decision.",
+            "Change the text and choose Save. Later summaries keep your corrections."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "chat-summary",
+          "src": "docs/user-guide/images/chat-summary.png",
+          "alt": "The Summary of the earlier conversation window, with a short summary of a hiking plan and the buttons Edit and Close",
+          "caption": "What the model is told in place of the older messages. Edit corrects it."
+        },
+        {
+          "type": "heading",
+          "text": "Choose what happens to a long chat"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Choose",
+            "When"
+          ],
+          "rows": [
+            [
+              "Compact now",
+              "You're about to paste something long, and want the room first."
+            ],
+            [
+              "New chat from summary",
+              "The chat has moved on to something new. The new chat begins with the summary, and the old one stays as it is."
+            ],
+            [
+              "Keep this chat verbatim",
+              "Every word matters, such as when you edit a text together. Auto-compact stays off for this chat only."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "A chat kept verbatim still has to fit. Once it's longer than the window, the model no longer sees its oldest messages, and there's no summary in their place."
+        },
+        {
+          "type": "heading",
+          "text": "When auto-compact starts"
+        },
+        {
+          "type": "paragraph",
+          "text": "It starts after an answer, so you don't wait for it. An Admin sets how full a chat gets first, in Settings › Chats & history, under When auto-compact starts."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Starts when the chat fills"
+          ],
+          "rows": [
+            [
+              "Early",
+              "40% of the window"
+            ],
+            [
+              "Normal, unless you change it",
+              "50% of the window"
+            ],
+            [
+              "Late",
+              "70% of the window"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When one long message or a big look-up wouldn't fit, Toskar compacts before it answers instead, and says Compacting earlier messages…. That answer takes longer to start."
+        },
+        {
+          "type": "heading",
+          "text": "How big the window is"
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar picks a size when it starts a model: 8,192 tokens, or 16,384 or 32,768 when that fits your computer's memory with plenty to spare. It never picks more than the model was made for. A bigger window remembers more of the chat word for word, and holds more memory while the model runs. [Choose and manage models](#models) says how to set it yourself."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "The answer forgot something you said early on",
+              "Open View summary. If it isn't there, choose Edit and add it, or say it again in the chat."
+            ],
+            [
+              "This chat is too short to compact",
+              "There's nothing older to summarize yet. Keep going."
+            ],
+            [
+              "The ring is nearly full in a short chat",
+              "Look at what takes the room. A long attachment or many tools can fill a small window. Use a model with a bigger window, or start a new chat."
+            ],
+            [
+              "Answers start slowly in a long chat",
+              "See [Why do answers in a long chat start slowly?](#long-chats)"
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "chat",
+            "long-chats",
+            "models",
+            "memory"
+          ]
+        }
       ]
     },
     {
@@ -927,6 +1236,188 @@
             "profiles",
             "thinking-off",
             "models"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "title": "Web search, research, and AI news",
+      "kind": "task",
+      "summary": "Get answers from the web with sources, have Toskar research a question and write a report, and read the AI news.",
+      "paragraphs": [
+        "A model knows only what it learned when it was made. For anything newer, such as today's prices, Toskar searches the web, reads a page or more, and answers from them with links to check.",
+        "Research goes further: it splits a question into several, reads many pages, and writes a report with numbered sources. AI news is a short daily list of new models and announcements, off until an Admin turns it on."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "An installed model, and internet access.",
+            "A profile that allows web search. General Assistant does, unless someone changed it."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Ask about something current"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Chat and ask, such as “What does the ferry from Juneau to Haines cost this summer?”.",
+            "Wait a moment longer than usual while Toskar searches and reads.",
+            "Open the links under Sources, and check that they say what the answer says."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar searches when a question needs current information. If it answers from memory and you want it to look, say so: “Search the web for this.”"
+        },
+        {
+          "type": "heading",
+          "text": "Research a question"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In Chat, open the chat's options and set Effort to Research.",
+            "Choose where to look under Look in: Web and knowledge, Web, or Your knowledge.",
+            "Leave Show the plan first ticked to see the questions before it starts, or untick it to begin right away.",
+            "Ask your question. With the plan first, change, add, or remove questions, and choose Start research.",
+            "Read the report. The numbers in square brackets match the list of sources at the end."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "research-options",
+          "src": "docs/user-guide/images/research-options.png",
+          "alt": "The chat's options with Effort set to Research, Look in set to Web and knowledge, and Show the plan first beside it",
+          "caption": "Look in and Show the plan first appear once Effort is Research."
+        },
+        {
+          "type": "image",
+          "screen": "research-report",
+          "src": "docs/user-guide/images/research-report.png",
+          "alt": "A research report on heat pump water heaters: a short summary, two findings with numbers in square brackets, one marked not confirmed, and a list of three numbered sources",
+          "caption": "A report. One figure came from a single page, so it's marked not confirmed."
+        },
+        {
+          "type": "paragraph",
+          "text": "Research takes a few minutes, and longer on a slow computer. You can close the page: it keeps going, and Toskar notifies you when the report is ready. Stop ends it. Your choice of effort is remembered, so set it back afterward."
+        },
+        {
+          "type": "paragraph",
+          "text": "In a terminal, `toskarctl research \"your question\" --out report.md` does the same and saves the report as a file."
+        },
+        {
+          "type": "heading",
+          "text": "Read the AI news"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose News in the sidebar.",
+            "The first time, an Admin chooses Turn on AI news.",
+            "Choose a headline to open where it came from. A model that Toskar can run shows how well it fits this computer, and an Admin can install it from there."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "news",
+          "src": "docs/user-guide/images/news.png",
+          "alt": "The AI news page with two days of items: a new open model marked Installed, a runtime release, and an announcement",
+          "caption": "Each item has a line or two and its source. The first model is on this computer already."
+        },
+        {
+          "type": "paragraph",
+          "text": "The list is updated every morning on toskar.ai. AI writes the summaries, so go by the source for anything that matters. To turn it off, an Admin uses Show AI news at the bottom of the page."
+        },
+        {
+          "type": "heading",
+          "text": "What leaves this computer"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "When you",
+            "What is sent"
+          ],
+          "rows": [
+            [
+              "Search the web",
+              "The search words, to DuckDuckGo. The model writes them from your question, so a name in your question can be in them."
+            ],
+            [
+              "Get an answer from a page",
+              "A request for that page, to the site it's on"
+            ],
+            [
+              "Open News",
+              "A request for the list, to toskar.ai, at most every six hours. Nothing about you or your computer."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Your chat, your files, and the answer stay here. Settings › Privacy & security lists each search and page under What left this computer."
+        },
+        {
+          "type": "heading",
+          "text": "Turn web search off"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Profiles & Orchestration, and choose Edit on the profile.",
+            "Open Tools, and turn off Internet. That also ends look-ups of places and directions.",
+            "Choose Save profile."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "To decide for each search instead, turn on Advanced mode in Settings. Then set Web search to Ask each time, in the same place under Per-tool permissions."
+        },
+        {
+          "type": "paragraph",
+          "text": "With Internet off, research uses only your files and knowledge, and says so. To keep a profile to certain sites instead, use Web search only on, among its [topic rules](#profiles)."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "The answer is out of date",
+              "Ask it to search the web. If it can't, the chat's profile has web search off."
+            ],
+            [
+              "The answer doesn't match its source",
+              "Go by the source, and ask again with Effort on Thorough, which reads more pages."
+            ],
+            [
+              "Research says it used only your knowledge",
+              "Web search is off for this profile, or Look in is set to Your knowledge."
+            ],
+            [
+              "The news is from another day",
+              "toskar.ai couldn't be reached, so the page shows the last list it got. Try again later."
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "careful-answers",
+            "knowledge",
+            "privacy",
+            "chat"
           ]
         }
       ]
@@ -3343,6 +3834,159 @@
             "The first answer is slow: speech and the voice are loading. Later answers start much sooner.",
             "Voice isn't in Settings: only an Admin sees it.",
             "A voice you chose isn't used: it was removed, or it can't read right now. Toskar uses the language's automatic voice instead."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Languages and translation",
+      "kind": "task",
+      "summary": "Use Toskar in your language, choose the language answers are written in, and translate text and files.",
+      "paragraphs": [
+        "Toskar's menus and buttons come in ten languages: English, German, Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean, and Simplified and Traditional Chinese. App language, on the General page of Settings, changes them, and starts as your device's language.",
+        "Answers come in the language you write in, which can be another one than the menus. Ask for a different language in a message, or choose one under Assistant language. Toskar works out what language a message is in on your computer, and sends nothing anywhere to do it."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "Toskar with an installed model. Most recent models write the larger languages well, and some write many more. [Choose and manage models](#models) says how to look for one that's good at yours."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Change the language of the app"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings, then General.",
+            "Under App language, choose your language. The page changes at once.",
+            "To go back, choose System default, which follows each device's own language."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "language-settings",
+          "src": "docs/user-guide/images/language-settings.png",
+          "alt": "The General page of Settings, with App language set to System default (English) and Assistant language set to Auto-detect",
+          "caption": "App language is for menus and buttons. Assistant language is for answers."
+        },
+        {
+          "type": "paragraph",
+          "text": "The choice is yours alone. Other people who use this Toskar choose their own. Every language but English is translated by a machine for now, so some wording may read oddly, and the page says so."
+        },
+        {
+          "type": "heading",
+          "text": "Choose the language answers are written in"
+        },
+        {
+          "type": "paragraph",
+          "text": "You usually don't need to choose. Write in Spanish and the answer is in Spanish, even when the menus are in English. For a message too short to tell, such as “ok”, Toskar goes by what you wrote before in the chat, then by your App language."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Assistant language",
+            "Answers are in"
+          ],
+          "rows": [
+            [
+              "Auto-detect, unless you change it",
+              "The language you write in"
+            ],
+            [
+              "Same as the App language",
+              "The language of the menus, whatever you write in"
+            ],
+            [
+              "A language from the list",
+              "That language, whatever you write in"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "A request in a message always wins, for that answer. Write “Answer in German”, or ask in German itself: “Antworte auf Deutsch”."
+        },
+        {
+          "type": "heading",
+          "text": "Translate"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Chat and say what to translate into which language, such as “Translate this into French, for a customer:”.",
+            "Paste the text after it, or attach the file.",
+            "Ask for changes the way you'd ask a person: “more formal”, or “keep the product names in English”."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "language-answer",
+          "src": "docs/user-guide/images/language-answer.png",
+          "alt": "A chat that asks for a note to a guest in Japanese, with the Japanese text and a line in English about its tone",
+          "caption": "A translation, with a note on its tone. Ask for a change in the same chat."
+        },
+        {
+          "type": "paragraph",
+          "text": "On your phone, select text in another app and choose Ask Toskar, then Translate. From the text menu, Replace puts the translation in place of what you selected. [Use Toskar on your phone](#phone) covers it."
+        },
+        {
+          "type": "paragraph",
+          "text": "The text stays on your computer: your own model translates it, not a website."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "Have a person who knows both languages check anything that matters, such as a contract or a dose. Small models make more mistakes, above all in languages they saw little of."
+        },
+        {
+          "type": "heading",
+          "text": "Talk in your language"
+        },
+        {
+          "type": "paragraph",
+          "text": "Voice mode hears which language you speak and answers in it. If a turn sounds like a different language from the one you've been speaking, it asks before it switches. Not every language has a voice yet. [Talk with Toskar out loud](#voice) says how to add one."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "Answers come in the wrong language",
+              "Check Assistant language in Settings › General. With Auto-detect, write a full sentence, or say which language you want."
+            ],
+            [
+              "Answers in your language are clumsy, or mix in English",
+              "Use a model that's better at it. Toskar may suggest one under an answer, and Models has shelves and ratings by language."
+            ],
+            [
+              "Some of the app is still in English",
+              "That part isn't translated yet. It shows in English until it is."
+            ],
+            [
+              "Voice mode answers in another language",
+              "There's no voice for yours on this computer yet. The answer says so, and what would add one."
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "chat",
+            "voice",
+            "models",
+            "settings"
           ]
         }
       ]
