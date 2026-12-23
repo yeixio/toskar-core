@@ -90,6 +90,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/topiclog"
 	"github.com/yeixio/toskar-core/internal/training"
 	"github.com/yeixio/toskar-core/internal/updates"
+	"github.com/yeixio/toskar-core/internal/usage"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/internal/webfixtures"
 	"github.com/yeixio/toskar-core/internal/webtools"
@@ -184,6 +185,8 @@ type App struct {
 	License *license.Keeper
 	// RunLog keeps each request's run trace (§35).
 	RunLog *runlog.Store
+	// Usage counts requests each day, with nothing they said (#344).
+	Usage *usage.Store
 	// Caches lists every cache and its policy (§36).
 	Caches *cache.Registry
 	// External is the OpenAI-compatible server whose models can be chosen
@@ -621,6 +624,7 @@ func New(opts Options) (*App, error) {
 	// as they run, and chats sent to servers elsewhere (§63).
 	a.Egress = egress.New(db.SQL)
 	a.RunLog = runlog.NewStore(db.SQL)
+	a.Usage = usage.New(db.SQL)
 	toolReg.SetObserver(a.recordToolEgress)
 	// Model files, as they're asked for (#1415).
 	downloader.Nearby = a.nearbyFiles

@@ -52,7 +52,7 @@ func (e automationExecutor) Execute(ctx context.Context, automation automations.
 		err = runErr
 	}
 	if e.app != nil && e.app.RunLog != nil {
-		if saveErr := e.app.RunLog.Save(context.WithoutCancel(ctx), run.Finish(status, runErr)); saveErr != nil && e.app.Logger != nil {
+		if saveErr := e.app.saveRun(context.WithoutCancel(ctx), run.Finish(status, runErr)); saveErr != nil && e.app.Logger != nil {
 			e.app.Logger.Warn("save automation run", "automation", automation.Name, "error", saveErr)
 		}
 	}
