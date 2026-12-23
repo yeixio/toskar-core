@@ -693,7 +693,9 @@
       "noFolder": "One agent: a swarm works on a task in a folder, and this task has none.",
       "notGit": "Not a Git folder: the agents worked one after another in it.",
       "raceNeedsGit": "One agent: a race on a task needs a Git folder, so each agent has its own copy."
-    }
+    },
+    "comfyOff": "ComfyUI didn't answer, so the built-in engine made this instead of the {{workflow}} workflow.",
+    "comfyFailed": "The {{workflow}} workflow failed in ComfyUI, so the built-in engine made this."
   },
   "steps": {
     "autoChose": "Auto chose {{model}} for {{kind}}",

@@ -307,7 +307,13 @@
       "image": "画像",
       "width": "幅",
       "height": "高さ"
-    }
+    },
+    "useFor": "用途",
+    "useForNamed": "用途: {{name}}",
+    "useForAsked": "チャットで指定されたときだけ",
+    "useForPictures": "新しい画像",
+    "useForClips": "新しいクリップ",
+    "useForHint": "新しい画像やクリップに使うワークフローは、すべてのチャットで内蔵エンジンの代わりに作成します。ComfyUI が停止しているときは内蔵エンジンが作成し、回答でお知らせします。"
   },
   "webApis": {
     "title": "Web API",

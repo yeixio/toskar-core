@@ -715,7 +715,9 @@
       "noFolder": "Un agente: un enjambre trabaja en una tarea dentro de una carpeta, y esta tarea no tiene ninguna.",
       "notGit": "No es una carpeta de Git: los agentes trabajaron en ella uno tras otro.",
       "raceNeedsGit": "Un agente: una carrera en una tarea necesita una carpeta de Git, para que cada agente tenga su propia copia."
-    }
+    },
+    "comfyOff": "ComfyUI no respondió, así que esto lo hizo el motor integrado en lugar del flujo {{workflow}}.",
+    "comfyFailed": "El flujo {{workflow}} falló en ComfyUI, así que esto lo hizo el motor integrado."
   },
   "steps": {
     "autoChose": "Automático eligió {{model}} para {{kind}}",

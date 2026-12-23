@@ -307,7 +307,13 @@
       "image": "이미지",
       "width": "너비",
       "height": "높이"
-    }
+    },
+    "useFor": "용도",
+    "useForNamed": "용도: {{name}}",
+    "useForAsked": "채팅에서 요청할 때만",
+    "useForPictures": "새 이미지",
+    "useForClips": "새 클립",
+    "useForHint": "새 이미지이나 클립에 쓰는 워크플로는 모든 채팅에서 내장 엔진 대신 만듭니다. ComfyUI가 꺼져 있으면 내장 엔진이 만들고 답변에 알려 줍니다."
   },
   "webApis": {
     "title": "웹 API",

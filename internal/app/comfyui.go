@@ -83,7 +83,7 @@ func (a *App) SetComfyUI(ctx context.Context, in api.ComfyUIInput) (api.ComfyUIS
 func comfyView(w comfyui.Workflow) api.ComfyWorkflow {
 	var graph map[string]json.RawMessage
 	_ = json.Unmarshal(w.Graph, &graph)
-	return api.ComfyWorkflow{Name: w.Name, Description: w.Description, Inputs: w.Inputs, Nodes: len(graph)}
+	return api.ComfyWorkflow{Name: w.Name, Description: w.Description, Inputs: w.Inputs, Nodes: len(graph), UseFor: w.UseFor}
 }
 
 // ComfyWorkflows lists the saved workflows.
@@ -112,7 +112,7 @@ func (a *App) DetectComfyWorkflow(_ context.Context, graph json.RawMessage) (com
 // SaveComfyWorkflow saves a workflow under a clean name, detecting its
 // inputs when none are given.
 func (a *App) SaveComfyWorkflow(_ context.Context, in api.ComfyWorkflowInput) (api.ComfyWorkflow, error) {
-	w := comfyui.Workflow{Name: comfyui.CleanName(in.Name), Description: strings.TrimSpace(in.Description), Graph: in.Graph}
+	w := comfyui.Workflow{Name: comfyui.CleanName(in.Name), Description: strings.TrimSpace(in.Description), Graph: in.Graph, UseFor: in.UseFor}
 	if in.Inputs != nil {
 		w.Inputs = *in.Inputs
 	} else {
@@ -126,6 +126,19 @@ func (a *App) SaveComfyWorkflow(_ context.Context, in api.ComfyWorkflowInput) (a
 		return api.ComfyWorkflow{}, contracts.Errorf("COMFYUI_BAD_WORKFLOW", nil, "the workflow needs a prompt or a picture input, so a chat can tell it what to make")
 	}
 	if err := a.ComfyFlows.Save(w); err != nil {
+		return api.ComfyWorkflow{}, contracts.NewError("COMFYUI_BAD_WORKFLOW", nil, err)
+	}
+	return comfyView(w), nil
+}
+
+// UseComfyWorkflow sets what a workflow is used for: new pictures, new
+// clips, or only when it's asked for by name.
+func (a *App) UseComfyWorkflow(_ context.Context, name, use string) (api.ComfyWorkflow, error) {
+	w, err := a.ComfyFlows.Use(comfyui.CleanName(name), use)
+	if errors.Is(err, comfyui.ErrNoWorkflow) {
+		return api.ComfyWorkflow{}, contracts.NewError("NOT_FOUND", nil, err)
+	}
+	if err != nil {
 		return api.ComfyWorkflow{}, contracts.NewError("COMFYUI_BAD_WORKFLOW", nil, err)
 	}
 	return comfyView(w), nil
@@ -218,25 +231,15 @@ func (t *comfyTool) Execute(ctx context.Context, args map[string]any) (map[strin
 	v := comfyui.Values{Prompt: strings.TrimSpace(prompt), Negative: strings.TrimSpace(negative), Seed: int64(numArg(args["seed"])),
 		Width: int(numArg(args["width"])), Height: int(numArg(args["height"]))}
 	var pic *comfyui.Picture
-	from := ""
 	if ref, _ := args["file"].(string); strings.TrimSpace(ref) != "" {
 		a, data, err := imagegen.FindImage(ctx, t.app.Artifacts, strings.TrimSpace(ref))
 		if err != nil {
 			return nil, err
 		}
-		pic, from = &comfyui.Picture{Name: a.Name, Data: data}, a.Name
+		pic = &comfyui.Picture{Name: a.Name, Data: data}
 	}
-	if remote {
-		what := "prompt for the " + w.Name + " workflow"
-		if pic != nil {
-			what = "picture " + from + " and " + what
-		}
-		t.app.Egress.Add(ctx, egress.ComfyUI, host, what)
-	}
-	rctx, cancel := context.WithTimeout(ctx, comfyRunFor)
-	defer cancel()
 	start := time.Now()
-	files, seed, err := t.app.Comfy.RunWorkflow(rctx, w, v, pic)
+	files, seed, err := t.app.runComfy(ctx, w, v, pic)
 	if err != nil {
 		return nil, err
 	}
@@ -263,6 +266,39 @@ func (t *comfyTool) Execute(ctx context.Context, args map[string]any) (map[strin
 	result["files"] = saved
 	result["note"] = "The files are attached to your answer, where they are shown. Do not describe them as if you can see them."
 	return result, nil
+}
+
+// comfyNeed is the memory a workflow on this computer is given room for.
+// ComfyUI doesn't say what one takes; this is about what a picture model
+// and its text encoder do.
+const comfyNeed = 12 << 30
+
+// runComfy runs a workflow for a chat: what it sends to another computer
+// is recorded, a run on this one gets the graphics memory first, and its
+// progress is the chat's.
+func (a *App) runComfy(ctx context.Context, w comfyui.Workflow, v comfyui.Values, pic *comfyui.Picture) ([]comfyui.Output, int64, error) {
+	if host := a.Comfy.Host(); !localHost(host) {
+		what := "prompt for the " + w.Name + " workflow"
+		if pic != nil {
+			what = "picture " + pic.Name + " and " + what
+		}
+		a.Egress.Add(ctx, egress.ComfyUI, host, what)
+	} else {
+		release, err := a.mediaRoom(ctx, comfyNeed, "picture")
+		if err != nil {
+			return nil, 0, err
+		}
+		defer release()
+	}
+	ctx, cancel := context.WithTimeout(ctx, comfyRunFor)
+	defer cancel()
+	var report func(comfyui.Progress)
+	if to := imagegen.ProgressFrom(ctx); to != nil {
+		report = func(p comfyui.Progress) {
+			to(imagegen.Progress{Stage: p.Stage, Step: p.Step, Steps: p.Steps, SecondsLeft: p.SecondsLeft})
+		}
+	}
+	return a.Comfy.RunWorkflow(ctx, w, v, pic, report)
 }
 
 // offline is whether the chat's profile keeps work on this computer.

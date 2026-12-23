@@ -310,7 +310,13 @@
       "image": "picture",
       "width": "width",
       "height": "height"
-    }
+    },
+    "useFor": "Use it for",
+    "useForNamed": "Use it for: {{name}}",
+    "useForAsked": "Only when a chat asks for it",
+    "useForPictures": "New pictures",
+    "useForClips": "New clips",
+    "useForHint": "A workflow used for new pictures or clips makes them in every chat, in place of the built-in engine. If ComfyUI is off, the built-in engine makes them and the answer says so."
   },
   "webApis": {
     "title": "Web APIs",

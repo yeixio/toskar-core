@@ -13,6 +13,7 @@ vi.mock('@/lib/api', () => ({
     detectComfyWorkflow: vi.fn(),
     saveComfyWorkflow: vi.fn(),
     deleteComfyWorkflow: vi.fn(),
+    useComfyWorkflow: vi.fn(),
   },
 }))
 
@@ -93,5 +94,18 @@ describe('ComfyUICard', () => {
     expect(await screen.findByText('picture (node 1)')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Remove upscale' }))
     await waitFor(() => expect(api.deleteComfyWorkflow).toHaveBeenCalledWith('upscale'))
+  })
+
+  it('uses a workflow for new pictures, when it takes a prompt', async () => {
+    vi.mocked(api.getComfyUI).mockResolvedValue({ base_url: 'http://127.0.0.1:8188', has_token: false })
+    vi.mocked(api.listComfyWorkflows).mockResolvedValue([
+      { name: 'upscale', inputs: { image: { node: '1', field: 'image' } }, nodes: 4 },
+      { name: 'watercolor', inputs: { prompt: { node: '6', field: 'text' } }, nodes: 9 },
+    ])
+    vi.mocked(api.useComfyWorkflow).mockResolvedValue({ name: 'watercolor', inputs: {}, nodes: 9, use_for: 'pictures' })
+    renderIt()
+    fireEvent.change(await screen.findByLabelText('Use it for: watercolor'), { target: { value: 'pictures' } })
+    await waitFor(() => expect(api.useComfyWorkflow).toHaveBeenCalledWith('watercolor', 'pictures'))
+    expect(screen.queryByLabelText('Use it for: upscale')).not.toBeInTheDocument()
   })
 })

@@ -206,7 +206,7 @@ func TestRunWorkflow(t *testing.T) {
 	graph := fixture(t, "txt2img.json")
 	in, _ := Detect(graph)
 	w := Workflow{Name: "pictures", Graph: graph, Inputs: in}
-	files, seed, err := c.RunWorkflow(context.Background(), w, Values{Prompt: "a red fox", Seed: 42, Width: 700, Height: 400}, nil)
+	files, seed, err := c.RunWorkflow(context.Background(), w, Values{Prompt: "a red fox", Seed: 42, Width: 700, Height: 400}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +221,7 @@ func TestRunWorkflow(t *testing.T) {
 		t.Errorf("size = %v x %v", inputs("5")["width"], inputs("5")["height"])
 	}
 	// No seed picks a new one.
-	_, seed, err = c.RunWorkflow(context.Background(), w, Values{Prompt: "a fox"}, nil)
+	_, seed, err = c.RunWorkflow(context.Background(), w, Values{Prompt: "a fox"}, nil, nil)
 	if err != nil || seed <= 0 {
 		t.Fatalf("new seed %d, %v", seed, err)
 	}
@@ -233,13 +233,13 @@ func TestRunWorkflowUploadsPicture(t *testing.T) {
 	graph := fixture(t, "upscale.json")
 	in, _ := Detect(graph)
 	w := Workflow{Name: "upscale", Graph: graph, Inputs: in}
-	if _, _, err := c.RunWorkflow(context.Background(), w, Values{}, nil); err == nil || !strings.Contains(err.Error(), "needs a picture") {
+	if _, _, err := c.RunWorkflow(context.Background(), w, Values{}, nil, nil); err == nil || !strings.Contains(err.Error(), "needs a picture") {
 		t.Fatalf("no picture: %v", err)
 	}
-	if _, _, err := c.RunWorkflow(context.Background(), w, Values{Prompt: "x"}, &Picture{Name: "cat.png", Data: []byte("png")}); err == nil || !strings.Contains(err.Error(), "prompt") {
+	if _, _, err := c.RunWorkflow(context.Background(), w, Values{Prompt: "x"}, &Picture{Name: "cat.png", Data: []byte("png")}, nil); err == nil || !strings.Contains(err.Error(), "prompt") {
 		t.Fatalf("prompt to a workflow without one: %v", err)
 	}
-	if _, _, err := c.RunWorkflow(context.Background(), w, Values{}, &Picture{Name: "cat.png", Data: []byte("png")}); err != nil {
+	if _, _, err := c.RunWorkflow(context.Background(), w, Values{}, &Picture{Name: "cat.png", Data: []byte("png")}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if len(f.uploads) != 2 || !strings.HasSuffix(f.uploads[1], "-cat.png") {
@@ -252,7 +252,7 @@ func TestRunWorkflowUploadsPicture(t *testing.T) {
 
 func TestRunFails(t *testing.T) {
 	c := setup(t, &fake{fail: true}, "")
-	if _, err := c.Run(context.Background(), map[string]any{}); err == nil || !strings.Contains(err.Error(), "CUDA out of memory") {
+	if _, err := c.Run(context.Background(), map[string]any{}, nil); err == nil || !strings.Contains(err.Error(), "CUDA out of memory") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -262,7 +262,7 @@ func TestRunCancelInterrupts(t *testing.T) {
 	c := setup(t, f, "")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
 	defer cancel()
-	if _, err := c.Run(ctx, map[string]any{}); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := c.Run(ctx, map[string]any{}, nil); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("err = %v", err)
 	}
 	f.mu.Lock()

@@ -3670,7 +3670,7 @@
         },
         {
           "type": "paragraph",
-          "text": "If you already run ComfyUI, here or on another computer, an Admin can connect it and save its workflows, such as an upscale or pictures in a set style. Chats run them with the ComfyUI Workflow tool, and what they make is attached to the answer like Toskar's own pictures and clips. The built-in models stay the default."
+          "text": "If you already run ComfyUI, here or on another computer, an Admin can connect it and save its workflows, such as an upscale or pictures in a set style. Chats run them with the ComfyUI Workflow tool, and what they make is attached to the answer like Toskar's own pictures and clips. The built-in models stay the default until you choose a workflow for new pictures or clips."
         },
         {
           "type": "steps",
@@ -3680,6 +3680,16 @@
             "Under Workflows, choose the exported file. Toskar finds its prompt, negative prompt, seed, picture, and size inputs and shows them. Give it a short name, such as upscale, and say what it does, then choose Add workflow.",
             "In a chat, ask for it by what it does, such as \"Upscale the picture with my ComfyUI\" or \"Use the watercolor workflow: a lighthouse at dusk\"."
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "To have every chat use a workflow, set Use it for on it to New pictures or New clips. Then \"a watercolor of a lighthouse at dusk\" runs the workflow without naming it, and shows its steps and the time left. A profile can use another workflow, or the built-in engine, under New pictures are made with in Settings › Profiles, and automations that use the profile follow it. If ComfyUI is off, or the workflow fails, Toskar's built-in engine makes the picture or clip, and the answer says so."
+        },
+        {
+          "type": "image",
+          "screen": "comfyui-workflows",
+          "alt": "Workflows on the ComfyUI card: upscale, and watercolor with Use it for set to New pictures",
+          "caption": "The watercolor workflow makes new pictures in every chat; upscale takes a picture, so it runs when a chat asks for it."
         },
         {
           "type": "paragraph",

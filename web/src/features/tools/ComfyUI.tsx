@@ -3,7 +3,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { useRole } from '@/lib/role'
-import type { ComfyWorkflowInputs } from '@/types/api'
+import type { ComfyUse, ComfyWorkflowInputs } from '@/types/api'
 import { ShownError, shownError, type Shown } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
 
@@ -127,6 +127,14 @@ function Workflows() {
     void queryClient.invalidateQueries({ queryKey: ['tools'] })
   }
   const remove = useMutation({ mutationFn: (n: string) => api.deleteComfyWorkflow(n), onSuccess: refresh, onError: (err) => setError(shownError(err)) })
+  const use = useMutation({
+    mutationFn: ({ name: n, to }: { name: string; to: ComfyUse }) => api.useComfyWorkflow(n, to),
+    onSuccess: () => {
+      setError(null)
+      refresh()
+    },
+    onError: (err) => setError(shownError(err)),
+  })
   const save = useMutation({
     mutationFn: () => api.saveComfyWorkflow({ name: name.trim(), description: description.trim() || undefined, graph, inputs: found ?? undefined }),
     onSuccess: () => {
@@ -174,6 +182,23 @@ function Workflows() {
               <p className="font-medium">{w.name}</p>
               {w.description ? <p className="text-ink-muted">{w.description}</p> : null}
               <p className="text-xs text-ink-faint">{inputList(w.inputs, t)}</p>
+              {/* Only one that takes a description can make what a chat describes. */}
+              {w.inputs.prompt ? (
+                <label className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-ink-muted">{t('comfyui.useFor')}</span>
+                  <select
+                    className="field py-1 text-xs"
+                    aria-label={t('comfyui.useForNamed', { name: w.name })}
+                    value={w.use_for ?? ''}
+                    disabled={use.isPending}
+                    onChange={(e) => use.mutate({ name: w.name, to: e.target.value as ComfyUse })}
+                  >
+                    <option value="">{t('comfyui.useForAsked')}</option>
+                    <option value="pictures">{t('comfyui.useForPictures')}</option>
+                    <option value="clips">{t('comfyui.useForClips')}</option>
+                  </select>
+                </label>
+              ) : null}
             </div>
             <button
               type="button"
@@ -187,6 +212,7 @@ function Workflows() {
           </li>
         ))}
       </ul>
+      {list.some((w) => w.inputs.prompt) ? <p className="text-xs text-ink-faint">{t('comfyui.useForHint')}</p> : null}
       <form className="space-y-3" onSubmit={submit}>
         <div className="text-sm">
           <label className="block">

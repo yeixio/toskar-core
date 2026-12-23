@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.178"
+  version: "1.179"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -4747,6 +4747,7 @@ paths:
                 description: {type: string}
                 graph: {type: object, additionalProperties: true}
                 inputs: {$ref: "#/components/schemas/ComfyWorkflowInputs"}
+                use_for: {type: string, enum: ["", pictures, clips], description: Left out or empty, a replaced workflow keeps its use}
       responses:
         "200":
           description: Saved
@@ -4784,6 +4785,35 @@ paths:
         "403":
           description: Needs the admin role
   /api/v1/comfyui/workflows/{name}:
+    patch:
+      summary: Use a ComfyUI workflow for new pictures or clips (Admin)
+      description: The workflow then makes image.generate's pictures or video.generate's clips in place of the built-in engine, unless a profile chooses otherwise. Another workflow with that use loses it. Empty runs it only by name. The workflow must take a prompt.
+      operationId: useComfyWorkflow
+      tags: [Tools]
+      parameters:
+        - {name: name, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [use_for]
+              properties:
+                use_for: {type: string, enum: ["", pictures, clips]}
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComfyWorkflow"
+        "400":
+          description: The workflow takes no prompt, or the use isn't one
+        "403":
+          description: Needs the admin role
+        "404":
+          description: No workflow has that name
     delete:
       summary: Remove a saved ComfyUI workflow (Admin)
       operationId: deleteComfyWorkflow
@@ -11217,6 +11247,7 @@ components:
         description: {type: string}
         inputs: {$ref: "#/components/schemas/ComfyWorkflowInputs"}
         nodes: {type: integer}
+        use_for: {type: string, enum: [pictures, clips], description: What new ones are made with it; absent when it runs only by name}
     ExternalServer:
       type: object
       properties:

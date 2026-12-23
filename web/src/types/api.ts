@@ -571,6 +571,9 @@ export interface OrchestrationPolicy {
   deliberate?: '' | 'never' | 'always' | 'auto'
   /** The quality pictures and clips are made at when a request doesn't ask: fast, balanced, or best (#549). */
   media_quality?: '' | 'fast' | 'balanced' | 'best'
+  /** built_in, or comfyui: and a saved workflow's name; unset is the Admin's choice (#1308). */
+  picture_maker?: string
+  clip_maker?: string
   retries?: number
   timeout_seconds?: number
   /** How the swarm strategy works: its mode, its models, and its budgets (#1135, contract 1.88). */
@@ -3075,11 +3078,15 @@ export interface ComfyWorkflowInputs {
 }
 
 /** A saved ComfyUI workflow, without its graph. */
+export type ComfyUse = '' | 'pictures' | 'clips'
+
 export interface ComfyWorkflow {
   name: string
   description?: string
   inputs: ComfyWorkflowInputs
   nodes: number
+  /** What new pictures or clips are made with; unset runs only by name (#1308). */
+  use_for?: ComfyUse
 }
 
 /** What a check of the connected ComfyUI found. */

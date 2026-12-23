@@ -401,6 +401,14 @@
       "help": "Zwei weitere Entwürfe beantworten jede Frage getrennt; weichen ihre Endantworten ab, prüfen sie sich gegenseitig und ein Prüfer schreibt die Antwort. Langsamer, am besten für Mathematik und logisches Denken.",
       "default": "Aus",
       "always": "Immer"
+    },
+    "media_maker": {
+      "pictures": "Neue Bilder werden erstellt mit",
+      "clips": "Neue Clips werden erstellt mit",
+      "help": "Ein ComfyUI-Workflow oder die integrierte Engine. Automatisierungen mit diesem Profil richten sich auch danach.",
+      "default": "Wie unter „Werkzeuge“ vom Admin gewählt",
+      "built_in": "Integrierte Engine",
+      "workflow": "ComfyUI: {{name}}"
     }
   },
   "topics": {

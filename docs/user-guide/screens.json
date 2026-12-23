@@ -1170,6 +1170,7 @@
       "query": "c=conv-lighthouse",
       "readyText": "Step 5 of 8"
     },
+    {"id": "comfyui-workflows", "path": "/settings/tools", "query": "tab=media", "readyText": "Image generation", "api": {"/api/v1/comfyui": {"base_url": "http://127.0.0.1:8188", "has_token": false, "info": {"version": "0.3.40", "devices": [{"name": "NVIDIA GeForce RTX 4090", "type": "cuda", "vram_total": 24000000000, "vram_free": 20000000000}], "models": {"checkpoints": ["sdxl.safetensors", "flux1-dev.safetensors"], "loras": ["watercolor.safetensors"]}, "node_types": 812}}, "/api/v1/comfyui/workflows": {"workflows": [{"name": "upscale", "description": "Makes a picture four times larger", "inputs": {"image": {"node": "1", "field": "image"}}, "nodes": 4}, {"name": "watercolor", "description": "Pictures in a loose watercolor style", "inputs": {"prompt": {"node": "6", "field": "text"}, "seed": {"node": "3", "field": "seed"}, "width": {"node": "5", "field": "width"}, "height": {"node": "5", "field": "height"}}, "nodes": 9, "use_for": "pictures"}]}}, "actions": [{"scroll": "Workflows"}]},
     {
       "id": "media-setup",
       "path": "/settings/tools",

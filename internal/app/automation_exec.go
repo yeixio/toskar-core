@@ -435,6 +435,7 @@ func (e *automationEnv) ExecuteTool(ctx context.Context, toolID string, args map
 	if err != nil {
 		return nil, err
 	}
+	ctx = withMediaTurn(ctx, e.base.profile, e.base.keepsLocal())
 	result, err := e.base.app.Tools.Execute(ctx, toolID, args, policy, "scheduled automation", map[string]any{
 		"automation_id": e.base.taskID,
 	})

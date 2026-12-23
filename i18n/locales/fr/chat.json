@@ -715,7 +715,9 @@
       "noFolder": "Un seul agent : un essaim travaille sur une tâche dans un dossier, et cette tâche n'en a pas.",
       "notGit": "Pas un dossier Git : les agents y ont travaillé l'un après l'autre.",
       "raceNeedsGit": "Un seul agent : une course sur une tâche a besoin d'un dossier Git, pour que chaque agent ait sa propre copie."
-    }
+    },
+    "comfyOff": "ComfyUI n'a pas répondu : le moteur intégré a créé ceci à la place du workflow {{workflow}}.",
+    "comfyFailed": "Le workflow {{workflow}} a échoué dans ComfyUI : le moteur intégré a créé ceci."
   },
   "steps": {
     "autoChose": "Auto a choisi {{model}} pour {{kind}}",

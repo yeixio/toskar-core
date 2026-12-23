@@ -313,7 +313,13 @@
       "image": "imagen",
       "width": "ancho",
       "height": "alto"
-    }
+    },
+    "useFor": "Usar para",
+    "useForNamed": "Usar para: {{name}}",
+    "useForAsked": "Solo cuando un chat lo pida",
+    "useForPictures": "Imágenes nuevas",
+    "useForClips": "Clips nuevos",
+    "useForHint": "Un flujo usado para imágenes o clips nuevos los hace en todos los chats, en lugar del motor integrado. Si ComfyUI está apagado, los hace el motor integrado y la respuesta lo dice."
   },
   "webApis": {
     "title": "API web",

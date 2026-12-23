@@ -220,6 +220,19 @@ func finish(ctx context.Context, store *artifacts.Store, out remotetools.Output)
 	return res, nil
 }
 
+// FileName names a made picture or clip for the request, as the built-in
+// engine does: the name asked for, or the prompt's first words.
+func FileName(name, prompt, ext string) string {
+	if !nameable(name) {
+		name = ""
+	}
+	name = artifacts.CleanName(strings.TrimSpace(name))
+	if name == "" || name == "file" {
+		name = nameFrom(prompt)
+	}
+	return strings.TrimSuffix(name, filepath.Ext(name)) + ext
+}
+
 // nameable reports text fit for a file name. A model can write its tool call
 // into a name or a prompt, and {"tool_call":{"id":"video.generate" isn't one.
 func nameable(s string) bool { return !strings.ContainsAny(s, `{}"`) }

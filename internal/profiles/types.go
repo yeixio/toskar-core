@@ -113,6 +113,15 @@ func ValidateOrchestration(o contracts.OrchestrationPolicy) error {
 		}
 		return nil
 	}
+	// A workflow that isn't saved any more is no error: the Admin's choice
+	// makes it then.
+	maker := func(field, v string) error {
+		name, ok := strings.CutPrefix(v, contracts.MakerComfyUI)
+		if v == "" || v == contracts.MakerBuiltIn || (ok && name != "" && len(name) <= 40) {
+			return nil
+		}
+		return ErrInvalidProfile(fmt.Sprintf("orchestration.%s must be %s, or %s and a workflow's name", field, contracts.MakerBuiltIn, contracts.MakerComfyUI))
+	}
 	for _, err := range []error{
 		choice("effort", o.Effort, "fast", "balanced", "thorough"),
 		choice("strategy", o.Strategy, StrategySingle, StrategyPlanned, StrategyTeam, StrategySwarm),
@@ -123,6 +132,8 @@ func ValidateOrchestration(o contracts.OrchestrationPolicy) error {
 		choice("fallback", o.Fallback, "off"),
 		choice("deliberate", o.Deliberate, "never", "always", "auto"),
 		choice("media_quality", o.MediaQuality, "fast", "balanced", "best"),
+		maker("picture_maker", o.PictureMaker),
+		maker("clip_maker", o.ClipMaker),
 		between("max_workers", o.MaxWorkers, 2, 8),
 		between("max_tool_calls", o.MaxToolCalls, 1, 50),
 		between("retries", o.Retries, 1, 3),

@@ -401,6 +401,14 @@
       "help": "Two more drafts answer each question separately; when their final answers differ, they check each other and a judge writes the answer. Slower, and best for math and reasoning.",
       "default": "Off",
       "always": "Always"
+    },
+    "media_maker": {
+      "pictures": "New pictures are made with",
+      "clips": "New clips are made with",
+      "help": "A ComfyUI workflow, or the built-in engine. Automations that use this profile follow it too.",
+      "default": "The Admin's choice in Tools",
+      "built_in": "The built-in engine",
+      "workflow": "ComfyUI: {{name}}"
     }
   },
   "topics": {

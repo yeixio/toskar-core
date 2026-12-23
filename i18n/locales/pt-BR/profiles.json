@@ -403,6 +403,14 @@
       "help": "Mais dois rascunhos respondem cada pergunta separadamente; se as respostas finais forem diferentes, eles se verificam e um juiz escreve a resposta. Mais lento; ideal para matemática e raciocínio.",
       "default": "Desativado",
       "always": "Sempre"
+    },
+    "media_maker": {
+      "pictures": "Novas imagens são criadas com",
+      "clips": "Novos clipes são criados com",
+      "help": "Um fluxo do ComfyUI ou o mecanismo integrado. As automações que usam este perfil também seguem isso.",
+      "default": "A escolha do administrador em Ferramentas",
+      "built_in": "O mecanismo integrado",
+      "workflow": "ComfyUI: {{name}}"
     }
   },
   "topics": {

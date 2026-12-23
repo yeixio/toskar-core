@@ -671,7 +671,9 @@
       "noFolder": "单个智能体：智能体群在文件夹中处理任务，而此任务没有文件夹。",
       "notGit": "不是 Git 文件夹：智能体在其中依次工作。",
       "raceNeedsGit": "单个智能体：任务竞赛需要 Git 文件夹，这样每个智能体都有自己的副本。"
-    }
+    },
+    "comfyOff": "ComfyUI 没有响应，因此由内置引擎代替工作流 {{workflow}} 制作。",
+    "comfyFailed": "工作流 {{workflow}} 在 ComfyUI 中失败，因此由内置引擎制作。"
   },
   "steps": {
     "autoChose": "“自动”为{{kind}}选择了 {{model}}",

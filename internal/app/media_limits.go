@@ -13,13 +13,19 @@ import (
 // was made smaller or shorter than asked (#529), from the tool's
 // "limited" result; "" when it's what was asked.
 func mediaLimitNotice(lang, toolID string, result map[string]any) string {
-	limited, _ := result["limited"].(map[string]any)
-	if len(limited) == 0 {
-		return ""
+	var parts []string
+	// ComfyUI was to make it, and the built-in engine did (#1308).
+	if reason, _ := result["comfyui_fallback"].(string); reason != "" {
+		workflow, _ := result["workflow"].(string)
+		key := "chat:notices.comfyFailed"
+		if reason == "off" {
+			key = "chat:notices.comfyOff"
+		}
+		parts = append(parts, locale.T(lang, key, map[string]any{"workflow": workflow}))
 	}
+	limited, _ := result["limited"].(map[string]any)
 	id := tools.Canonical(toolID)
 	clip := id == "video.generate" || id == "video.extend" || id == "video.shots"
-	var parts []string
 	if asked, ok := num(limited["asked_seconds"]); ok && clip {
 		made, _ := num(limited["made_seconds"])
 		most, _ := num(limited["max_seconds"])

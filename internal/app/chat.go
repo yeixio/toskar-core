@@ -1700,7 +1700,10 @@ func (e *chatExecEnv) Generate(ctx context.Context, role string, messages []plug
 
 func (e *chatExecEnv) ExecuteTool(ctx context.Context, toolID string, args map[string]any) (map[string]any, error) {
 	// A clip asked for longer than one clip is made as shots (#1382).
-	toolID, args, longer := asLongerVideo(e.profile, e.turnPrompt, toolID, args)
+	var longer map[string]any
+	if !e.app.clipsOnlyByComfy(e.profile) {
+		toolID, args, longer = asLongerVideo(e.profile, e.turnPrompt, toolID, args)
+	}
 	policy := publicPolicy(e.profile, toolID, effectivePolicy(tools.PolicyForProfile(e.profile, toolID), toolID, e.trace != nil && e.trace.sawUntrusted()))
 	meta := map[string]any{}
 	if e.conversationID != "" {
@@ -1732,6 +1735,7 @@ func (e *chatExecEnv) ExecuteTool(ctx context.Context, toolID string, args map[s
 		e.progress(events.ToolFailed, map[string]any{"tool_id": toolID, "error": err.Error()})
 		return nil, err
 	}
+	ctx = withMediaTurn(ctx, e.profile, e.keepsLocal())
 	args = withMediaQuality(e.profile.Orchestration.MediaQuality, toolID, args)
 	// A clip length the person asked for, whatever the model passed (#789).
 	args = withAskedLength(e.turnPrompt, toolID, args)
@@ -1791,7 +1795,7 @@ func (e *chatExecEnv) Emit(eventType string, payload map[string]any) {
 	// app says so while it waits.
 	if eventType == "chat.making_media" && e.app != nil {
 		kind, _ := payload["kind"].(string)
-		if e.app.mediaSlow(kind) {
+		if e.app.mediaSlow(kind) && !e.app.madeByComfy(e.profile, kind) {
 			payload["slow"] = true
 		}
 	}
