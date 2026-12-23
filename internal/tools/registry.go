@@ -242,6 +242,23 @@ func (r *Registry) Execute(ctx context.Context, toolID string, args map[string]a
 		// Allowed for this chat by an earlier answer.
 		approval = ApprovedSession
 	}
+	// A click or typing is allowed for a site, not everywhere (#1370): that
+	// yes counts even after the page was read, and never for what may buy,
+	// send, post, or delete.
+	siteTool, bySite := t.(SiteTool)
+	var on OnSite
+	if bySite && needsPrompt {
+		on = siteTool.OnSite(ctx, args)
+		if on.Site != "" && !on.Asks && r.policy.allowedIn(scope, siteScope(on.Site)) {
+			allowed, needsPrompt = true, false
+			approval = ApprovedSession
+		} else {
+			meta = mergeMeta(meta, map[string]any{"page_site": on.Site, "page_target": on.Target, "always_asks": true})
+			if on.Site != "" && !on.Asks && scope != "" && !nobodyToAsk(meta) {
+				meta = mergeMeta(meta, map[string]any{"allow_site": on.Site})
+			}
+		}
+	}
 	// What a command does decides over any earlier yes (#1017): a command
 	// that can't be undone, or can't be read, asks each time, and with nobody
 	// to ask it doesn't run.
@@ -281,7 +298,14 @@ func (r *Registry) Execute(ctx context.Context, toolID string, args map[string]a
 			return nil, err
 		}
 		approval = ApprovedByYou
-		if decision.AllowSession && policy != PolicyAskEachTime && !always.AlwaysAsks() {
+		switch {
+		case !decision.AllowSession:
+		case bySite:
+			if on.Site != "" && !on.Asks {
+				r.policy.AllowSession(scope, siteScope(on.Site))
+				approval = ApprovedSession
+			}
+		case policy != PolicyAskEachTime && !always.AlwaysAsks():
 			r.policy.AllowSession(scope, toolID)
 			approval = ApprovedSession
 		}
@@ -409,6 +433,22 @@ func changesInTask(ctx context.Context, toolID string, args map[string]any) bool
 	def, ok := Lookup(toolID)
 	return ok && def.Risk == RiskWrite && toolID != "code.execute"
 }
+
+// OnSite is where on the web a call would act: the site, what it's called
+// there, and whether it asks each time, as it may buy, send, post, or delete.
+type OnSite struct {
+	Site   string
+	Target string
+	Asks   bool
+}
+
+// SiteTool is a tool that's allowed for a site at a time.
+type SiteTool interface {
+	OnSite(ctx context.Context, args map[string]any) OnSite
+}
+
+// siteScope is a site among what a chat allows. No tool's id has a space.
+func siteScope(site string) string { return "site " + site }
 
 // nobodyToAsk reports a call with no one there to answer: an automation, or
 // the settings page's test of a tool.

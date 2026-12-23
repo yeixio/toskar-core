@@ -29,6 +29,22 @@ describe('ToolPermissionPrompt', () => {
     expect(screen.getByText('Run a command')).toBeInTheDocument()
   })
 
+  it('names what it would click, and offers the site for the chat (#1370)', () => {
+    const page = { site: 'shop.example', target: 'Add to cart', allowSite: 'shop.example' }
+    const onDecide = renderIt({ ...base, toolId: 'browser.click', alwaysAsks: true, afterOutside: true, page })
+    expect(screen.getByText('Click “Add to cart” on shop.example')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Allow for session' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Allow on shop.example for this chat' }))
+    expect(onDecide).toHaveBeenCalledWith(true, true)
+  })
+
+  it("doesn't offer the site for what may buy or send (#1370)", () => {
+    renderIt({ ...base, toolId: 'browser.type', alwaysAsks: true, page: { site: 'shop.example', target: 'Message', text: 'Hi' } })
+    expect(screen.getByText('Type “Hi” into “Message” on shop.example')).toBeInTheDocument()
+    expect(screen.getByText(/may buy, send, post, or delete/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /for this chat/ })).not.toBeInTheDocument()
+  })
+
   it("shows the exact command that can't be undone, and offers no allow for session (#1017)", () => {
     const onDecide = renderIt({ ...base, command: 'rm -rf build', alwaysAsks: true, cantUndo: true })
     expect(screen.getByText('rm -rf build')).toBeInTheDocument()

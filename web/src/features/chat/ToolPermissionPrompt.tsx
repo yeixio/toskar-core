@@ -12,6 +12,8 @@ export type PendingToolPrompt = {
   alwaysAsks?: boolean
   cantUndo?: boolean
   afterOutside?: boolean
+  /** What it would click or type into on a page, and the site that can be allowed for the chat (#1370). */
+  page?: { site: string; target?: string; text?: string; allowSite?: string }
   /** A longer video's shots, its length, and about how long it takes here (#790). */
   shots?: { prompt: string; seconds: number }[]
   style?: string
@@ -72,10 +74,21 @@ export function ToolPermissionPrompt({
         </div>
       ) : tool.alwaysAsks && tool.command ? (
         <pre className="log-panel max-h-40 whitespace-pre-wrap break-words">{tool.command}</pre>
+      ) : tool.page ? (
+        <p className="break-words text-sm text-ink" dir="auto">
+          {t(tool.page.text === undefined ? 'tools.pageClick' : 'tools.pageType', {
+            target: tool.page.target || t('tools.pageUnknown'),
+            site: tool.page.site,
+            text: tool.page.text,
+          })}
+        </p>
       ) : (
         <p className="break-words text-sm text-ink">{tool.argsSummary}</p>
       )}
-      {tool.alwaysAsks && (
+      {tool.page ? (
+        <p className="text-sm text-ink-muted">{t(tool.page.allowSite ? 'tools.siteHint' : 'tools.siteAlways')}</p>
+      ) : null}
+      {tool.alwaysAsks && !tool.page && (
         <p className={tool.cantUndo ? 'text-sm font-medium text-danger' : 'text-sm text-ink-muted'}>
           {t(tool.cantUndo ? 'tools.cantUndo' : tool.afterOutside ? 'tools.afterOutside' : 'tools.alwaysAsks')}
         </p>
@@ -97,6 +110,11 @@ export function ToolPermissionPrompt({
         >
           {t('tools.allowOnce')}
         </button>
+        {tool.page?.allowSite ? (
+          <button type="button" className="btn-secondary" disabled={deciding} onClick={() => onDecide(true, true)}>
+            {t('tools.allowSite', { site: tool.page.allowSite })}
+          </button>
+        ) : null}
         {!tool.alwaysAsks && (
           <button
             type="button"
