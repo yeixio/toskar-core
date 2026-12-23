@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "이 채팅의 브라우저에 열린 페이지가 더 이상 없습니다.",
   "BROWSER_NOT_TAKEN_OVER": "사용하기 전에 페이지를 직접 조작으로 전환하세요.",
   "BROWSER_INPUT_FAILED": "페이지가 받아들이지 않았습니다. 다시 시도하세요.",
-  "BROWSER_UNAVAILABLE": "여기에서는 브라우저를 사용할 수 없습니다."
+  "BROWSER_UNAVAILABLE": "여기에서는 브라우저를 사용할 수 없습니다.",
+  "TONE_BROWSER_ONLY": "이 말투는 웹 브라우저의 설정 › 맞춤 설정에서 켜세요."
 }

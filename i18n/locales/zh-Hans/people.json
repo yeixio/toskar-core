@@ -139,7 +139,8 @@
       "changing_tools": "会更改内容的工具",
       "choose_model": "选择模型",
       "remote_access": "外出时",
-      "share_chats": "共享聊天"
+      "share_chats": "共享聊天",
+      "crude_tone": "放飞自我语气"
     },
     "hints": {
       "files": "附加文档、表格、PDF 和代码",
@@ -154,7 +155,8 @@
       "changing_tools": "命令、写入文件以及 MCP 和插件操作",
       "choose_model": "手动选择模型；否则使用 Auto",
       "remote_access": "外出时使用已配对的设备",
-      "share_chats": "在家庭网络上将聊天共享为只读页面"
+      "share_chats": "在家庭网络上将聊天共享为只读页面",
+      "crude_tone": "为自己的聊天选择带脏话的粗俗回答"
     }
   }
 }

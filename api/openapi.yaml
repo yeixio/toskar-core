@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.177"
+  version: "1.178"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -503,7 +503,7 @@ paths:
           application/json:
             schema:
               type: object
-              description: Capability ids (files, pictures_in, make_pictures, make_video, voice, web, knowledge, knowledge_add, automations, changing_tools, choose_model, remote_access, share_chats) to true (allowed) or false.
+              description: Capability ids (files, pictures_in, make_pictures, make_video, voice, web, knowledge, knowledge_add, automations, changing_tools, choose_model, remote_access, share_chats, crude_tone) to true (allowed) or false.
               additionalProperties:
                 type: boolean
       responses:
@@ -11037,7 +11037,8 @@ components:
           enum: [brief, balanced, detailed]
         tone:
           type: string
-          enum: [friendly, neutral, direct]
+          enum: [friendly, neutral, direct, unhinged]
+          description: unhinged is crude, for an adult's own chats. It needs the crude_tone capability, and an API key or paired device can't turn it on (403 CAPABILITY_OFF, 400 TONE_BROWSER_ONLY; contract 1.178, #1368).
         format:
           type: string
           enum: [prose, lists]

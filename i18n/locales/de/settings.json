@@ -54,7 +54,8 @@
       "label": "Tonfall",
       "friendly": "Freundlich",
       "neutral": "Neutral",
-      "direct": "Direkt"
+      "direct": "Direkt",
+      "unhinged": "Enthemmt"
     },
     "format": {
       "label": "Format",
@@ -65,6 +66,13 @@
       "label": "Einheiten",
       "metric": "Metrisch",
       "imperial": "Imperial"
+    },
+    "unhinged": {
+      "title": "Derbe Antworten, nur für dich?",
+      "body": "Enthemmt flucht, lästert und spottet, aus Spaß. Es ändert, wie Toskar mit dir redet, nicht, was es darf. In geteilten Projekten, Automatisierungen und allem, was für andere geschrieben ist, bleibt es aus.",
+      "confirm": "Ich bin erwachsen, verwenden",
+      "cancel": "Meinen Ton behalten",
+      "hint": "Manche Modelle weigern sich oder mildern es ab. Am besten klappt es mit Modellen, die als unzensiert beschrieben sind."
     },
     "noPreference": "Keine Vorliebe",
     "aboutYou": "Über dich",

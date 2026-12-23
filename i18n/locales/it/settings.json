@@ -54,7 +54,8 @@
       "label": "Tono",
       "friendly": "Amichevole",
       "neutral": "Neutro",
-      "direct": "Diretto"
+      "direct": "Diretto",
+      "unhinged": "Senza freni"
     },
     "format": {
       "label": "Formato",
@@ -65,6 +66,13 @@
       "label": "Unità",
       "metric": "Metriche",
       "imperial": "Imperiali"
+    },
+    "unhinged": {
+      "title": "Risposte volgari, solo per te?",
+      "body": "Senza freni impreca, prende in giro e fa sarcasmo, per divertimento. Cambia il modo in cui Toskar ti parla, non ciò che può fare. Resta fuori da progetti condivisi, automazioni e tutto ciò che è scritto per altri.",
+      "confirm": "Sono maggiorenne, usalo",
+      "cancel": "Mantieni il mio tono",
+      "hint": "Alcuni modelli si rifiutano o lo attenuano. Quelli descritti come senza censura rendono meglio."
     },
     "noPreference": "Nessuna preferenza",
     "aboutYou": "Su di te",

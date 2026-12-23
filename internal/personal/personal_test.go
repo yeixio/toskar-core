@@ -120,3 +120,17 @@ func TestLocationBlockFromDevice(t *testing.T) {
 		t.Fatal("a question that doesn't need it got it")
 	}
 }
+
+// The unhinged tone changes how Toskar talks, within limits (#1368).
+func TestUnhingedTone(t *testing.T) {
+	s, err := Style{Tone: " Unhinged "}.Clean()
+	if err != nil || s.Tone != ToneUnhinged {
+		t.Fatalf("clean: %+v, %v", s, err)
+	}
+	block := s.Block()
+	for _, want := range []string{"swearing", "No slurs", "someone else", "in danger", "never grant permission"} {
+		if !strings.Contains(block, want) {
+			t.Errorf("the block lacks %q:\n%s", want, block)
+		}
+	}
+}

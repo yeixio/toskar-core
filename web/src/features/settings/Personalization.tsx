@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
+import { useCapabilities } from '@/lib/capabilities'
+import { isDesktopShell } from '@/lib/desktopBridge'
 import type { PersonalStyle } from '@/types/api'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
@@ -28,6 +30,12 @@ export function Personalization() {
   const [draft, setDraft] = useState<PersonalStyle>({})
   const [error, setError] = useState<Shown | null>(null)
   const [saved, setSaved] = useState(false)
+  const { allows } = useCapabilities()
+  // The unhinged tone is turned on in a web browser only: the store apps
+  // don't offer it (#1368). Once on, it can be seen and changed anywhere.
+  const unhingedOn = query.data?.tone === 'unhinged'
+  const offersUnhinged = unhingedOn || (allows('crude_tone') && !isDesktopShell())
+  const [asksAdult, setAsksAdult] = useState(false)
 
   useEffect(() => {
     if (query.data) setDraft(query.data)
@@ -45,6 +53,12 @@ export function Personalization() {
       setError(shownOr(err, t('personalization.saveFailed')))
     },
   })
+
+  const choose = (key: (typeof SELECTS)[number]['key'], value: string) => {
+    const asks = key === 'tone' && value === 'unhinged' && !unhingedOn
+    if (key === 'tone') setAsksAdult(asks)
+    if (!asks) set({ [key]: value } as PersonalStyle)
+  }
 
   const set = (patch: PersonalStyle) => {
     setSaved(false)
@@ -67,7 +81,7 @@ export function Personalization() {
             <select
               className="field mt-1 w-full"
               value={draft[s.key] ?? ''}
-              onChange={(e) => set({ [s.key]: e.target.value } as PersonalStyle)}
+              onChange={(e) => choose(s.key, e.target.value)}
             >
               <option value="">{t('personalization.noPreference')}</option>
               {s.options.map((value) => (
@@ -75,10 +89,35 @@ export function Personalization() {
                   {t(`personalization.${s.key}.${value}`)}
                 </option>
               ))}
+              {s.key === 'tone' && offersUnhinged ? <option value="unhinged">{t('personalization.tone.unhinged')}</option> : null}
             </select>
           </label>
         ))}
       </div>
+      {asksAdult ? (
+        <div role="group" aria-labelledby="unhinged-title" className="space-y-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
+          <p id="unhinged-title" className="text-sm font-medium text-ink">
+            {t('personalization.unhinged.title')}
+          </p>
+          <p className="text-sm text-ink-muted">{t('personalization.unhinged.body')}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              onClick={() => {
+                setAsksAdult(false)
+                set({ tone: 'unhinged' })
+              }}
+            >
+              {t('personalization.unhinged.confirm')}
+            </button>
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setAsksAdult(false)}>
+              {t('personalization.unhinged.cancel')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {draft.tone === 'unhinged' ? <p className="text-xs text-ink-faint">{t('personalization.unhinged.hint')}</p> : null}
       <label className="block text-sm">
         <span className="text-ink-muted">{t('personalization.aboutYou')}</span>
         <textarea

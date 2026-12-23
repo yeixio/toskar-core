@@ -54,7 +54,8 @@
       "label": "Tono",
       "friendly": "Amigable",
       "neutral": "Neutral",
-      "direct": "Directo"
+      "direct": "Directo",
+      "unhinged": "Desatado"
     },
     "format": {
       "label": "Formato",
@@ -65,6 +66,13 @@
       "label": "Unidades",
       "metric": "Métricas",
       "imperial": "Imperiales"
+    },
+    "unhinged": {
+      "title": "¿Respuestas groseras, solo para ti?",
+      "body": "Desatado dice palabrotas, se mete contigo y se burla, por diversión. Cambia cómo te habla Toskar, no lo que puede hacer. No se usa en proyectos compartidos, automatizaciones ni en nada escrito para otra persona.",
+      "confirm": "Soy mayor de edad, usarlo",
+      "cancel": "Mantener mi tono",
+      "hint": "Algunos modelos se niegan o lo suavizan. Los descritos como sin censura son los que mejor lo hacen."
     },
     "noPreference": "Sin preferencia",
     "aboutYou": "Sobre ti",

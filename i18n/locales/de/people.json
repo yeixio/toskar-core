@@ -139,7 +139,8 @@
       "changing_tools": "Werkzeuge, die etwas ändern",
       "choose_model": "Modell wählen",
       "remote_access": "Unterwegs",
-      "share_chats": "Chats teilen"
+      "share_chats": "Chats teilen",
+      "crude_tone": "Enthemmter Ton"
     },
     "hints": {
       "files": "Dokumente, Tabellen, PDFs und Code anhängen",
@@ -154,7 +155,8 @@
       "changing_tools": "Befehle, Dateien schreiben, MCP- und Plugin-Aktionen",
       "choose_model": "Modell selbst wählen; sonst Auto",
       "remote_access": "Gekoppelte Geräte unterwegs nutzen",
-      "share_chats": "Einen Chat als Nur-Lese-Seite im Heimnetz teilen"
+      "share_chats": "Einen Chat als Nur-Lese-Seite im Heimnetz teilen",
+      "crude_tone": "Derbe Antworten mit Flüchen für die eigenen Chats wählen"
     }
   }
 }

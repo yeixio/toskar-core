@@ -350,5 +350,6 @@
   "BROWSER_NOT_OPEN": "Nel browser di questa chat non è più aperta alcuna pagina.",
   "BROWSER_NOT_TAKEN_OVER": "Prendi il controllo della pagina prima di usarla.",
   "BROWSER_INPUT_FAILED": "La pagina non l'ha accettato. Riprova.",
-  "BROWSER_UNAVAILABLE": "Il browser non è disponibile qui."
+  "BROWSER_UNAVAILABLE": "Il browser non è disponibile qui.",
+  "TONE_BROWSER_ONLY": "Attiva questo tono in Impostazioni › Personalizzazione, in un browser web."
 }

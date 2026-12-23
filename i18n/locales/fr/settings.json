@@ -54,7 +54,8 @@
       "label": "Ton",
       "friendly": "Amical",
       "neutral": "Neutre",
-      "direct": "Direct"
+      "direct": "Direct",
+      "unhinged": "Déchaîné"
     },
     "format": {
       "label": "Format",
@@ -65,6 +66,13 @@
       "label": "Unités",
       "metric": "Métriques",
       "imperial": "Impériales"
+    },
+    "unhinged": {
+      "title": "Des réponses crues, rien que pour vous ?",
+      "body": "Déchaîné jure, taquine et se moque, pour rire. Cela change la façon dont Toskar vous parle, pas ce qu'il peut faire. Ce ton reste absent des projets partagés, des automatisations et de tout ce qui est écrit pour quelqu'un d'autre.",
+      "confirm": "Je suis majeur, l'utiliser",
+      "cancel": "Garder mon ton",
+      "hint": "Certains modèles refusent ou l'adoucissent. Ceux décrits comme non censurés s'y prêtent le mieux."
     },
     "noPreference": "Aucune préférence",
     "aboutYou": "À propos de vous",
