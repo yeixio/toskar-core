@@ -20,7 +20,8 @@ import (
 // someone's gaming PC. When a game, a video editor, or another program
 // works the card, Toskar unloads its models from it, answers from another
 // computer or the processor, and takes the card back once the other program
-// is done. A model marked Always running stays.
+// is done. A model marked Always running stays. Training pauses meanwhile
+// (#1705).
 
 // asideSupported is where telemetry.ReadOthers can tell programs apart.
 const asideSupported = runtime.GOOS == "linux" || runtime.GOOS == "windows"
@@ -136,7 +137,7 @@ func (a *App) watchOthers(ctx context.Context) {
 	last := time.Now()
 	for {
 		wait := asideCheckIdle
-		if a.steppingAside() || a.modelsLoaded(ctx) {
+		if a.steppingAside() || a.modelsLoaded(ctx) || a.isTraining() {
 			wait = asideCheckBusy
 		}
 		select {
@@ -169,6 +170,11 @@ func (a *App) checkOthers(ctx context.Context, dt time.Duration) {
 		// before stays so until it ends.
 	default:
 		others, ok := a.readOthers(ctx)
+		// A game that starts during training is noticed where the graphics
+		// driver tells whose work is whose.
+		if a.isTraining() && !a.Training.Paused() && !others.Apart {
+			break
+		}
 		if ok && a.aside.observe(others, dt) {
 			if a.steppingAside() {
 				if a.Logger != nil {
@@ -195,11 +201,11 @@ func (a *App) readOthers(ctx context.Context) (telemetry.Others, bool) {
 	return telemetry.ReadOthers(ctx, own)
 }
 
-// usingCard reports whether Toskar is working the graphics card now: a
-// model on it is writing or loading, a picture or clip is being made, or an
-// AI is training.
+// usingCard reports whether Toskar is working the graphics card now, other
+// than by training: a model on it is writing or loading, or a picture or
+// clip is being made.
 func (a *App) usingCard(ctx context.Context) bool {
-	if _, _, making := a.media.running(); making || a.isTraining() {
+	if _, _, making := a.media.running(); making {
 		return true
 	}
 	running, err := a.Runtimes.ListRunning(ctx, runtimes.Local)
@@ -269,6 +275,10 @@ func (a *App) cameBack(ctx context.Context) {
 		a.Logger.Info("the graphics card is free again")
 	}
 	a.settleAside(ctx)
+	if a.isTraining() {
+		// Paused training goes on, and has the card first.
+		return
+	}
 	a.wg.Add(1)
 	go func() {
 		defer a.wg.Done()

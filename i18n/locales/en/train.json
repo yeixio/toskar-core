@@ -319,6 +319,7 @@
     "failed": "{{error}} Temporary files were removed. The base model was not changed.",
     "failedDefault": "Training failed.",
     "cancelled": "Cancelled. Temporary files were removed.",
+    "paused": "Paused while another program uses the graphics card",
     "step": "step {{iter}} of {{iters}}",
     "downloaded": "Downloaded {{done}} of {{total}}",
     "elapsed": "Elapsed",

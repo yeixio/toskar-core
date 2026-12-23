@@ -196,36 +196,8 @@ func parseVMStatUsed(text string) (uint64, bool) {
 	return pages * page, seen
 }
 
-// parseTypeperf reads `typeperf -sc 1 <counters>`: a CSV header naming
-// each counter, then one row of values.
-func parseTypeperf(text string) map[string]float64 {
-	var rows [][]string
-	for _, line := range strings.Split(text, "\n") {
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, `"`) {
-			continue
-		}
-		var cells []string
-		for _, c := range strings.Split(line, `","`) {
-			cells = append(cells, strings.Trim(c, `"`))
-		}
-		rows = append(rows, cells)
-	}
-	out := map[string]float64{}
-	if len(rows) < 2 {
-		return out
-	}
-	header, values := rows[0], rows[1]
-	for i := 1; i < len(header) && i < len(values); i++ {
-		if v, err := strconv.ParseFloat(strings.TrimSpace(values[i]), 64); err == nil {
-			out[header[i]] = v
-		}
-	}
-	return out
-}
-
-// windowsGPUs sums typeperf's per-engine and per-adapter GPU counters into
-// one busy % and one dedicated memory figure per adapter (luid).
+// windowsGPUs sums Windows' per-engine and per-adapter GPU counters into one
+// busy % and one dedicated memory figure per adapter (luid).
 func windowsGPUs(values map[string]float64, names map[string]string) []contracts.GPUSample {
 	luidRe := regexp.MustCompile(`luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)`)
 	busy := map[string]float64{}

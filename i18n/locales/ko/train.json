@@ -315,6 +315,7 @@
     "failed": "{{error}} 임시 파일을 삭제했어요. 기본 모델은 변경되지 않았어요.",
     "failedDefault": "학습에 실패했어요.",
     "cancelled": "취소했어요. 임시 파일을 삭제했어요.",
+    "paused": "다른 프로그램이 그래픽 카드를 사용하는 동안 일시 중지됨",
     "step": "{{iters}}단계 중 {{iter}}단계",
     "downloaded": "{{total}} 중 {{done}} 다운로드됨",
     "elapsed": "경과 시간",

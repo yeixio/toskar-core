@@ -323,6 +323,7 @@
     "failed": "{{error}} Se eliminaron los archivos temporales. El modelo base no cambió.",
     "failedDefault": "Falló el entrenamiento.",
     "cancelled": "Cancelado. Se eliminaron los archivos temporales.",
+    "paused": "En pausa mientras otro programa usa la tarjeta gráfica",
     "step": "paso {{iter}} de {{iters}}",
     "downloaded": "Descargado: {{done}} de {{total}}",
     "elapsed": "Transcurrido",

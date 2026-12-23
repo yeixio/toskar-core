@@ -319,6 +319,7 @@
     "failed": "{{error}} Temporäre Dateien wurden entfernt. Das Basismodell wurde nicht verändert.",
     "failedDefault": "Training fehlgeschlagen.",
     "cancelled": "Abgebrochen. Temporäre Dateien wurden entfernt.",
+    "paused": "Pausiert, solange ein anderes Programm die Grafikkarte nutzt",
     "step": "Schritt {{iter}} von {{iters}}",
     "downloaded": "{{done}} von {{total}} geladen",
     "elapsed": "Vergangen",

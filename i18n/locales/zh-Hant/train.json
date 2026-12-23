@@ -315,6 +315,7 @@
     "failed": "{{error}} 暫存檔案已移除。基礎模型沒有變更。",
     "failedDefault": "訓練失敗。",
     "cancelled": "已取消。暫存檔案已移除。",
+    "paused": "另一個程式正在使用顯示卡，訓練已暫停",
     "step": "第 {{iter}} / {{iters}} 步",
     "downloaded": "已下載 {{done}} / {{total}}",
     "elapsed": "已經過",

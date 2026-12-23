@@ -10,10 +10,12 @@ import (
 // graphics card (#1363): the card with the most memory, when it has several.
 type Others struct {
 	MemoryBytes uint64
-	// BusyPercent is how busy the card is. On Linux that includes Toskar's
-	// own work, which the kernel doesn't tell apart, so it says something
-	// about other programs only while Toskar's models are idle.
+	// BusyPercent is how busy the card is.
 	BusyPercent float64
+	// Apart is set when BusyPercent leaves out Toskar's own work. Otherwise
+	// it says something about other programs only while Toskar leaves the
+	// card alone.
+	Apart bool
 }
 
 // serverName is the program that runs Toskar's models. One Toskar didn't
@@ -45,13 +47,13 @@ func family(parents map[int]int, roots []int) map[int]bool {
 }
 
 var (
-	// "\\pc\GPU Process Memory(pid_1234_luid_0x0_0xD1E4_phys_0)\Dedicated Usage"
+	// "\GPU Process Memory(pid_1234_luid_0x0_0xD1E4_phys_0)\Dedicated Usage"
 	processMemoryRe = regexp.MustCompile(`\\GPU Process Memory\(pid_(\d+)_luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)_[^)]*\)\\Dedicated Usage$`)
-	// "\\pc\GPU Engine(pid_1234_luid_0x0_0xD1E4_phys_0_eng_0_engtype_3D)\Utilization Percentage"
-	processEngineRe = regexp.MustCompile(`\\GPU Engine\(pid_(\d+)_luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)_phys_\d+_eng_(\d+)_[^)]*\)\\Utilization Percentage$`)
+	// "\GPU Engine(pid_1234_luid_0x0_0xD1E4_phys_0_eng_0_engtype_3D)\Utilization Percentage"
+	processEngineRe = regexp.MustCompile(`\\GPU Engine\(pid_(\d+)_luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)_phys_\d+_eng_(\d+)_engtype_(?:3D|VideoEncode)\)\\Utilization Percentage$`)
 )
 
-// windowsOthers reads typeperf's per-process GPU counters: on the adapter
+// windowsOthers reads Windows' per-process GPU counters: on the adapter
 // where programs that aren't Toskar's hold the most memory, how much they
 // hold, and how busy they keep its busiest engine, as Task Manager counts
 // it.
@@ -89,13 +91,13 @@ func windowsOthers(values map[string]float64, own map[int]bool) (Others, bool) {
 	for _, v := range engines[most] {
 		busy = max(busy, v)
 	}
-	return Others{MemoryBytes: uint64(memory[most]), BusyPercent: min(busy, 100)}, true
+	return Others{MemoryBytes: uint64(memory[most]), BusyPercent: min(busy, 100), Apart: true}, true
 }
 
 // nvidiaCard is one line of `nvidia-smi --query-gpu=uuid,utilization.gpu,
-// memory.used,memory.total`.
+// memory.used,memory.total,index`.
 type nvidiaCard struct {
-	uuid        string
+	uuid, index string
 	busy        float64
 	used, total uint64
 }
@@ -104,7 +106,7 @@ func parseNvidiaCards(text string) []nvidiaCard {
 	var out []nvidiaCard
 	for _, line := range strings.Split(text, "\n") {
 		f := strings.Split(line, ",")
-		if len(f) != 4 {
+		if len(f) != 5 {
 			continue
 		}
 		busy, err1 := strconv.ParseFloat(strings.TrimSpace(f[1]), 64)
@@ -113,7 +115,7 @@ func parseNvidiaCards(text string) []nvidiaCard {
 		if err1 != nil || err2 != nil || err3 != nil {
 			continue
 		}
-		out = append(out, nvidiaCard{uuid: strings.TrimSpace(f[0]), busy: busy, used: used << 20, total: total << 20})
+		out = append(out, nvidiaCard{uuid: strings.TrimSpace(f[0]), index: strings.TrimSpace(f[4]), busy: busy, used: used << 20, total: total << 20})
 	}
 	return out
 }
@@ -121,8 +123,9 @@ func parseNvidiaCards(text string) []nvidiaCard {
 // nvidiaOthers is the NVIDIA card with the most memory less what ours hold
 // there. apps is `nvidia-smi --query-compute-apps=gpu_uuid,pid,
 // used_memory`, which lists model servers but not games. It's false when
-// what one of ours holds isn't known.
-func nvidiaOthers(cards []nvidiaCard, apps string, ours func(pid int) bool) (Others, bool) {
+// what one of ours holds isn't known. pmon is `nvidia-smi pmon -c 1 -s u`,
+// how busy each program keeps each card, or "" where it can't be read.
+func nvidiaOthers(cards []nvidiaCard, apps, pmon string, ours func(pid int) bool) (Others, bool) {
 	if len(cards) == 0 {
 		return Others{}, false
 	}
@@ -148,5 +151,51 @@ func nvidiaOthers(cards []nvidiaCard, apps string, ours func(pid int) bool) (Oth
 		}
 		held += mib << 20
 	}
-	return Others{MemoryBytes: card.used - min(held, card.used), BusyPercent: card.busy}, true
+	o := Others{MemoryBytes: card.used - min(held, card.used), BusyPercent: card.busy}
+	if busy, ok := pmonOthers(pmon, card.index, ours); ok {
+		o.BusyPercent, o.Apart = busy, true
+	}
+	return o, true
+}
+
+// pmonOthers adds up how busy programs that aren't ours keep the card with
+// index, from nvidia-smi's pmon table. Its first line names the columns:
+//
+//	# gpu         pid   type     sm    mem    enc    dec    command
+//	# Idx           #    C/G      %      %      %      %    name
+//	    0       4242      G     71     12      -      -    game.x86_64
+func pmonOthers(text, index string, ours func(pid int) bool) (float64, bool) {
+	gpu, pid, sm := -1, -1, -1
+	busy, seen := 0.0, false
+	for _, line := range strings.Split(text, "\n") {
+		if head, ok := strings.CutPrefix(line, "#"); ok {
+			if sm < 0 {
+				for i, name := range strings.Fields(head) {
+					switch name {
+					case "gpu":
+						gpu = i
+					case "pid":
+						pid = i
+					case "sm":
+						sm = i
+					}
+				}
+			}
+			continue
+		}
+		f := strings.Fields(line)
+		if gpu < 0 || pid < 0 || sm < 0 || len(f) <= max(gpu, pid, sm) || f[gpu] != index {
+			continue
+		}
+		// A card nobody uses has one line of dashes.
+		seen = true
+		n, err := strconv.Atoi(f[pid])
+		if err != nil || ours(n) {
+			continue
+		}
+		if v, err := strconv.ParseFloat(f[sm], 64); err == nil {
+			busy += v
+		}
+	}
+	return min(busy, 100), seen
 }

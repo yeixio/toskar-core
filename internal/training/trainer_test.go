@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -95,6 +96,47 @@ func TestRunScriptWithoutAdapterFails(t *testing.T) {
 	script := writeScript(t, spec.WorkDir, "exit 0\n")
 	if _, err := runScript(context.Background(), spec, []string{script}, func(Update) {}); err == nil {
 		t.Fatal("a trainer that wrote no adapter must fail")
+	}
+}
+
+// A run pauses while another program has the graphics card, and says so.
+func TestRunScriptPauses(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell script trainer")
+	}
+	was := pauseCheck
+	pauseCheck = 10 * time.Millisecond
+	t.Cleanup(func() { pauseCheck = was })
+	spec := fakeSpec(t)
+	script := writeScript(t, spec.WorkDir, `
+echo '@@ygg {"event":"stage","stage":"training","detail":"Training"}'
+echo '@@ygg {"event":"progress","iter":5,"iters":10,"train_loss":1.25,"tokens_per_sec":900}'
+while [ ! -e pause ]; do sleep 0.02; done
+echo '@@ygg {"event":"paused","paused":true}'
+while [ -e pause ]; do sleep 0.02; done
+echo '@@ygg {"event":"paused","paused":false}'
+echo '@@ygg {"event":"done","adapter":"`+spec.AdapterOut+`"}'
+`)
+	var gaming atomic.Bool
+	spec.Pause = gaming.Load
+	var updates []Update
+	_, err := runScript(context.Background(), spec, []string{script}, func(u Update) {
+		updates = append(updates, u)
+		// The game starts once training is under way, and ends once it paused.
+		gaming.Store(u.Progress.Iter == 5 && !u.Progress.Paused)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(updates) != 4 {
+		t.Fatalf("updates = %+v", updates)
+	}
+	paused, after := updates[2], updates[3]
+	if !paused.Progress.Paused || paused.State != StateTraining || paused.Detail != PausedDetail || paused.Progress.Iter != 5 || paused.Progress.TokensPerSec != 0 {
+		t.Errorf("paused = %+v", paused)
+	}
+	if after.Progress.Paused || after.Detail != "Training" || after.State != StateTraining {
+		t.Errorf("after = %+v", after)
 	}
 }
 

@@ -315,6 +315,7 @@
     "failed": "{{error}} 临时文件已删除。基础模型未被更改。",
     "failedDefault": "训练失败。",
     "cancelled": "已取消。临时文件已删除。",
+    "paused": "其他程序正在使用显卡，训练已暂停",
     "step": "第 {{iter}} 步，共 {{iters}} 步",
     "downloaded": "已下载 {{done}}/{{total}}",
     "elapsed": "已用时间",

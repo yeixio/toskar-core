@@ -60,6 +60,7 @@ function JobCard({ job, now }: { job: TrainingJob; now: number }) {
   const p = job.progress
   const terminal = isTerminal(job.state)
   const currentIndex = jobStages.indexOf(job.state)
+  const step = p.paused ? t('train.paused') : p.detail || stateLabel(job.state)
   const downloading = job.state === 'loading_model' && (p.download_total ?? 0) > 0 && (p.download_bytes ?? 0) < (p.download_total ?? 0)
 
   return (
@@ -122,7 +123,7 @@ function JobCard({ job, now }: { job: TrainingJob; now: number }) {
       {!terminal && (
         <div className="space-y-1">
           <div className="flex justify-between text-xs text-ink-muted">
-            <span>{p.detail || stateLabel(job.state)}</span>
+            <span>{step}</span>
             {p.iters ? (
               <span className="tabular-nums">{t('train.step', { iter: p.iter ?? 0, iters: p.iters })}</span>
             ) : null}
@@ -130,7 +131,7 @@ function JobCard({ job, now }: { job: TrainingJob; now: number }) {
           <div
             className="h-2 overflow-hidden rounded-full bg-raised"
             role="progressbar"
-            aria-label={p.detail || stateLabel(job.state)}
+            aria-label={step}
             aria-valuenow={jobPercent(job)}
             aria-valuemin={0}
             aria-valuemax={100}

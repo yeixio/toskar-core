@@ -132,7 +132,18 @@ How it tells other programs from its own:
 | System | Memory | Use |
 | --- | --- | --- |
 | Windows | The per-process GPU counters, less Toskar and the programs it started | The same, for 3D and video encoding |
-| Linux, NVIDIA | The card's total from `nvidia-smi`, less Toskar's model servers | The card's total |
+| Linux, NVIDIA | The card's total from `nvidia-smi`, less Toskar's model servers | Each program's from `nvidia-smi pmon`, or the card's total where the driver doesn't tell them apart |
 | Linux, AMD | The card's total from the kernel, less what Toskar's processes hold | The card's total |
+| Linux, Intel (cards with their own memory) | See below | How much of the time the card is awake |
 
-Linux doesn't say whose work keeps the card busy, so while Toskar itself is answering on the card, making a picture or clip, or training, nothing changes. A `llama-server` that isn't this Toskar's counts as another Toskar, not as a program to step aside for. When its memory can't be read, Toskar doesn't step aside. Windows names its counters in the system's language, and Toskar reads the English names, so on a Windows in another language it doesn't step aside. Intel cards on Linux aren't covered.
+While Toskar itself is answering on the card, or making a picture or clip, nothing changes. A `llama-server` that isn't this Toskar's counts as another Toskar, not as a program to step aside for. When its memory can't be read, Toskar doesn't step aside.
+
+**Training pauses** while Toskar steps aside, on the PyTorch trainer (NVIDIA). It finishes the step it's on, moves the model to the computer's memory, and frees the card's. It goes on from there once Toskar comes back and the card has room again, and `progress.paused` says so meanwhile. On Linux, a game that starts during training is noticed only where `nvidia-smi pmon` works. Otherwise the card's total can't be told from the training's own work.
+
+**Intel cards on Linux** need a driver that says how long the card sleeps: `xe`, or `i915`. The kernel says how much of the card's memory is in use only to a program with the `CAP_PERFMON` capability. Without it, Toskar adds up what the programs of its own user hold, which covers a Toskar you start yourself, but not the `toskar` service, which runs as a user of its own. To let the service see it, run:
+
+```bash
+sudo mkdir -p /etc/systemd/system/toskar.service.d && printf '[Service]\nAmbientCapabilities=CAP_PERFMON\n' | sudo tee /etc/systemd/system/toskar.service.d/perfmon.conf && sudo systemctl daemon-reload && sudo systemctl restart toskar
+```
+
+`CAP_PERFMON` also lets Toskar, and the programs it starts, read other performance figures of the whole computer, so the service doesn't have it unless you add it.

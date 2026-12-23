@@ -13,8 +13,7 @@ import (
 // ReadOthers reads what programs other than the processes own, and those
 // they started, do with this computer's graphics card, from Windows'
 // per-process counters, which cover every card and need no admin rights.
-// It's false where that can't be told, such as on a Windows whose counters
-// have names in another language.
+// It's false where that can't be told.
 func ReadOthers(ctx context.Context, own []int) (Others, bool) {
 	parents, names, err := windowsProcesses()
 	if err != nil {
@@ -26,14 +25,13 @@ func ReadOthers(ctx context.Context, own []int) (Others, bool) {
 			mine[pid] = true
 		}
 	}
-	out, err := run(ctx, "typeperf", "-sc", "1",
+	values, err := readCounters(ctx,
 		`\GPU Process Memory(*)\Dedicated Usage`,
-		`\GPU Engine(*engtype_3D)\Utilization Percentage`,
-		`\GPU Engine(*engtype_VideoEncode)\Utilization Percentage`)
+		`\GPU Engine(*)\Utilization Percentage`)
 	if err != nil {
 		return Others{}, false
 	}
-	return windowsOthers(parseTypeperf(out), mine)
+	return windowsOthers(values, mine)
 }
 
 // windowsProcesses are each process's parent and program name.

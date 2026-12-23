@@ -47,6 +47,9 @@ type RunSpec struct {
 	// AdapterOut is where the GGUF adapter is written.
 	AdapterOut string
 	LogPath    string
+	// Pause, when set, reports whether the run should leave the graphics
+	// card alone for now. Trainers that can't pause ignore it.
+	Pause func() bool
 }
 
 // Update is a progress report from a backend.
@@ -186,6 +189,7 @@ func (PEFT) Run(ctx context.Context, spec RunSpec, update func(Update)) (RunResu
 		"adapter_out":  spec.AdapterOut,
 		"hyper":        spec.Hyper,
 		"device":       "auto",
+		"pause_file":   pauseFile(spec),
 	}
 	cfgPath := filepath.Join(spec.WorkDir, "config.json")
 	raw, _ := json.MarshalIndent(cfg, "", "  ")
@@ -263,10 +267,43 @@ type scriptEvent struct {
 	Total         int64    `json:"total"`
 	Adapter       string   `json:"adapter"`
 	Seconds       float64  `json:"seconds"`
+	Paused        bool     `json:"paused"`
 	TensorsExport int      `json:"tensors"`
 }
 
 const eventPrefix = "@@ygg "
+
+// pauseFile tells a trainer script to leave the graphics card alone for as
+// long as it exists. A file works the same on every system, and lets the
+// script give the card's memory back, which stopping its process wouldn't.
+func pauseFile(spec RunSpec) string { return filepath.Join(spec.WorkDir, "pause") }
+
+// pauseCheck is how often spec.Pause is asked.
+var pauseCheck = time.Second
+
+// keepPauseFile makes and removes the pause file as spec.Pause says, until
+// done is closed.
+func keepPauseFile(spec RunSpec, done <-chan struct{}) {
+	path := pauseFile(spec)
+	tick := time.NewTicker(pauseCheck)
+	defer tick.Stop()
+	for {
+		// Written each time, so one that failed is tried again.
+		if spec.Pause() {
+			_ = os.WriteFile(path, nil, 0o644)
+		} else {
+			_ = os.Remove(path)
+		}
+		select {
+		case <-done:
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// PausedDetail is a paused run's current step.
+const PausedDetail = "Paused while another program uses the graphics card"
 
 // runScript runs a trainer script, turns its event lines into updates, and
 // stops the whole process group when ctx ends.
@@ -299,8 +336,13 @@ func runScript(ctx context.Context, spec RunSpec, argv []string, update func(Upd
 		}
 	}()
 
+	if spec.Pause != nil {
+		go keepPauseFile(spec, stopped)
+	}
+
 	var res RunResult
 	var scriptErr string
+	state, detail := StateLoading, ""
 	var prog Progress
 	var rate *rateTracker
 	sc := bufio.NewScanner(stdout)
@@ -317,7 +359,16 @@ func runScript(ctx context.Context, spec RunSpec, argv []string, update func(Upd
 		}
 		switch ev.Event {
 		case "stage":
-			update(Update{State: State(ev.Stage), Detail: ev.Detail, Progress: prog})
+			state, detail = State(ev.Stage), ev.Detail
+			update(Update{State: state, Detail: detail, Progress: prog})
+		case "paused":
+			// The rate is measured afresh once it goes on.
+			prog.Paused, prog.RemainingSec, prog.TokensPerSec, rate = ev.Paused, nil, 0, nil
+			shown := detail
+			if ev.Paused {
+				shown = PausedDetail
+			}
+			update(Update{State: state, Detail: shown, Progress: prog})
 		case "download":
 			prog.DownloadBytes, prog.DownloadTotal = ev.Bytes, ev.Total
 			update(Update{State: StateLoading, Detail: "Downloading base weights", Progress: prog})

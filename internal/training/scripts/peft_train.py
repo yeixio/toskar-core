@@ -9,10 +9,15 @@ It trains on an NVIDIA GPU with CUDA. QLoRA loads the base weights in 4-bit
 with bitsandbytes, which needs CUDA. On a computer without CUDA it falls back
 to Apple's MPS or the CPU, which is slow and meant for testing.
 
+While the file "pause_file" names exists, another program has the graphics
+card: training stops after its current step, moves to the computer's memory,
+and goes on where it was once the file is gone and there is room again.
+
 Stages: loading_model (download and load weights), training, exporting (write
 the adapter as a GGUF LoRA that llama-server loads next to the base GGUF).
 """
 
+import gc
 import json
 import math
 import os
@@ -87,6 +92,54 @@ def peak_memory_gb(torch, device):
     if device == "mps":
         return torch.mps.driver_allocated_memory() / 1e9
     return None
+
+
+class Pause:
+    """Leaves the graphics card to another program while a file exists."""
+
+    def __init__(self, path, interval=1.0):
+        self.path = path
+        self.interval = interval
+
+    def wanted(self):
+        return bool(self.path) and os.path.exists(self.path)
+
+    def wait(self, torch=None, device="", tensors=lambda: []):
+        """Wait while a pause is wanted, with tensors() in the computer's own
+        memory. Returns the seconds it took."""
+        if not self.wanted():
+            return 0.0
+        started = time.time()
+        cuda = device == "cuda"
+        need = torch.cuda.max_memory_allocated() if cuda else 0
+        homes = [(t, t.device) for t in tensors()]
+        self.leave(torch, cuda, homes)
+        emit(event="paused", paused=True)
+        while True:
+            while self.wanted():
+                time.sleep(self.interval)
+            # A program that left the card quiet can still hold its memory.
+            if cuda and torch.cuda.mem_get_info()[0] < need:
+                time.sleep(5 * self.interval)
+                continue
+            try:
+                for t, home in homes:
+                    t.data = t.data.to(home)
+                break
+            except RuntimeError as exc:  # out of memory after all
+                if not cuda or not isinstance(exc, torch.cuda.OutOfMemoryError):
+                    raise
+                self.leave(torch, cuda, homes)
+                time.sleep(5 * self.interval)
+        emit(event="paused", paused=False)
+        return time.time() - started
+
+    def leave(self, torch, cuda, homes):
+        for t, _ in homes:
+            t.data = t.data.to("cpu")
+        if cuda:
+            gc.collect()
+            torch.cuda.empty_cache()
 
 
 def load_examples(path, tokenizer, max_len):
@@ -184,9 +237,11 @@ def main():
     with open(sys.argv[1]) as f:
         cfg = json.load(f)
     h = cfg["hyper"]
+    pause = Pause(cfg.get("pause_file"))
 
     emit(event="stage", stage="loading_model", detail="Downloading base weights")
     model_dir = download(cfg["repo"])
+    pause.wait()
 
     emit(event="stage", stage="loading_model", detail="Loading the model")
     import torch
@@ -274,12 +329,22 @@ def main():
         model.train()
         return sum(losses) / len(losses)
 
+    def on_card():
+        """Everything training keeps on the card between two steps."""
+        yield from model.parameters()
+        yield from model.buffers()
+        for state in optimizer.state.values():
+            yield from (v for v in state.values() if torch.is_tensor(v))
+
     emit(event="stage", stage="training", detail="Training")
     model.train()
     started = time.time()
     window_loss, window_tokens, window_start, window_steps = 0.0, 0, time.time(), 0
     last_train, last_val = None, None
     for it in range(1, iters + 1):
+        paused = pause.wait(torch, device, on_card)
+        started += paused
+        window_start += paused
         ids, labels, mask, tokens = next(stream)
         loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
         loss.backward()

@@ -237,6 +237,9 @@ type Progress struct {
 	DownloadTotal int64    `json:"download_total,omitempty"`
 	// RemainingSec is set once the rate is steady enough to trust.
 	RemainingSec *int `json:"remaining_sec,omitempty"`
+	// Paused is set while the run waits for another program to be done with
+	// the graphics card (#1705).
+	Paused bool `json:"paused,omitempty"`
 	// Detail is a short human sentence for the current step.
 	Detail string `json:"detail,omitempty"`
 }
