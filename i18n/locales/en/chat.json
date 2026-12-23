@@ -65,7 +65,9 @@
     "chooseRunOn": "Choose <strong>Run on</strong> before sending (Settings → Run chats on).",
     "external": " · external",
     "researchSources": "Look in",
-    "planFirst": "Show the plan first"
+    "planFirst": "Show the plan first",
+    "waitForModel": "Wait for this model",
+    "waitForModelHint": "If it can't answer now, wait for it and try again instead of using another model. Stop ends the wait."
   },
   "effort": {
     "auto": {
@@ -216,6 +218,8 @@
     "loadingRoleOn": "Loading {{role}} on {{computer}}…",
     "loadingModelOn": "Loading model on {{computer}}…",
     "waking": "Waking {{computer}}…",
+    "waitingForModel": "Waiting for room to run {{model}}…",
+    "waitingBehind": "Waiting for {{behind}} to finish so {{model}} can answer…",
     "loadingNamedOn": "Loading {{model}} on {{computer}}…",
     "loadingNamedOnAbout": "Loading {{model}} on {{computer}}, about {{time}}…",
     "loadingModel": "Loading model…",
@@ -461,6 +465,7 @@
     "retry": "Retry",
     "chooseOther": "Use another assistant/model",
     "makeRoom": "Stop {{name}} for this answer",
+    "keepTrying": "Wait and keep trying",
     "details": "Details",
     "hideDetails": "Hide details",
     "reason": "Reason: {{value}}",
@@ -737,6 +742,7 @@
     "asideModel": "Used {{model}} because a game or another program is using this computer's graphics card",
     "asideMoved": "{{busy}} is busy with a game or another program, so {{computer}} answered",
     "woke": "Woke {{computer}} to answer",
+    "waitedForModel": "Waited for {{model}} instead of using another model",
     "didntWake": "{{computer}} didn't wake up",
     "asideProcessor": "A game or another program is using the graphics card on {{busy}}, so its processor answered. This can take longer.",
     "leftUnderMinute": "Less than a minute left.",

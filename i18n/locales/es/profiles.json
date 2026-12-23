@@ -367,8 +367,10 @@
     },
     "fallback": {
       "label": "Respaldo",
-      "help": "Responde con otro modelo cuando falla el elegido.",
-      "off": "Mostrar el error"
+      "help": "Qué hacer cuando el modelo elegido no puede responder.",
+      "default": "Usar otro modelo",
+      "off": "Mostrar el error",
+      "wait": "Esperar al modelo elegido"
     },
     "max_workers": {
       "label": "Trabajadores",

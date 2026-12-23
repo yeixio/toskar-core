@@ -39,3 +39,24 @@ func TestMakeRoomNeedsAnAdmin(t *testing.T) {
 		t.Fatalf("a plain chat: %d, make room %v", code, makeRoom)
 	}
 }
+
+// Anyone who chats may keep a turn to the model it names.
+func TestChatWaitsForItsModel(t *testing.T) {
+	var waits bool
+	srv := NewServer(Dependencies{
+		Chat: func(w http.ResponseWriter, r *http.Request, _, _, _, _ string, _ bool, _ string) error {
+			waits = turnopts.WaitForModelFrom(r.Context())
+			return nil
+		},
+	})
+	for body, want := range map[string]bool{
+		`{"message":"hi","model_id":"m","wait_for_model":true}`: true,
+		`{"message":"hi","model_id":"m"}`:                       false,
+	} {
+		r := httptest.NewRequest(http.MethodPost, "/api/v1/chat", strings.NewReader(body))
+		srv.handleChat(httptest.NewRecorder(), r)
+		if waits != want {
+			t.Fatalf("%s: waits %v, want %v", body, waits, want)
+		}
+	}
+}

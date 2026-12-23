@@ -205,6 +205,9 @@
     "researchReady": "Votre recherche est prête : {{title}}",
     "researchReadyUntitled": "Votre recherche est prête",
     "researchReadyBody": "Le rapport est dans la conversation. Ouvrez-la pour le lire.",
+    "answerReady": "Votre réponse est prête : {{title}}",
+    "answerReadyUntitled": "Votre réponse est prête",
+    "answerReadyBody": "Le modèle que vous attendiez a répondu. Ouvrez la conversation pour lire la réponse.",
     "moveAsked": "{{name}} demande à remplacer cet ordinateur",
     "moveAskedBody": "Ne l’autorisez dans Paramètres › Ordinateurs que si vous y avez lancé un déplacement."
   },

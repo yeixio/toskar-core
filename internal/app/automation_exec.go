@@ -177,7 +177,12 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 	defer env.releaseModels()
 	e.app.warmDoor(ctx, automation)
 
-	stream, err := orch.Run(ctx, contracts.Task{
+	runCtx := ctx
+	if waitsForModel(ctx, profile, "") && automation.Say == nil {
+		// Someone at a door can't wait; any other run can.
+		runCtx = withRoomWaiter(ctx, env.base.noteModelWait)
+	}
+	stream, err := orch.Run(runCtx, contracts.Task{
 		ID:        automation.ID,
 		ProfileID: profile.ID,
 		// The task with its condition's instruction, which the server adds

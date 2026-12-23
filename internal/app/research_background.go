@@ -31,8 +31,13 @@ func (a *App) researchReadyNotice(ctx context.Context, conversationID, title str
 		SourceID:   conversationID,
 		Category:   gjallarhorn.CategoryAutomation,
 		Severity:   gjallarhorn.SeveritySuccess,
-		Link:       "/chat?c=" + url.QueryEscape(conversationID),
+		Link:       chatLink(conversationID),
 		Message:    m,
 		Channels:   []string{"desktop"},
 	})
+}
+
+// chatLink opens a chat in the web app.
+func chatLink(conversationID string) string {
+	return "/chat?c=" + url.QueryEscape(conversationID)
 }

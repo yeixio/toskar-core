@@ -367,8 +367,10 @@
     },
     "fallback": {
       "label": "Riserva",
-      "help": "Rispondi con un altro modello quando quello scelto non riesce.",
-      "off": "Mostra invece l'errore"
+      "help": "Cosa fare quando il modello scelto non può rispondere.",
+      "default": "Usa un altro modello",
+      "off": "Mostra invece l'errore",
+      "wait": "Aspetta il modello scelto"
     },
     "max_workers": {
       "label": "Esecutori",

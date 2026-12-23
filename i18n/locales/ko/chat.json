@@ -65,7 +65,9 @@
     "chooseRunOn": "보내기 전에 <strong>실행 위치</strong>를 선택하세요(설정 → 채팅 실행 위치).",
     "external": " · 외부",
     "researchSources": "찾을 곳",
-    "planFirst": "계획 먼저 보기"
+    "planFirst": "계획 먼저 보기",
+    "waitForModel": "이 모델 기다리기",
+    "waitForModelHint": "지금 답할 수 없으면 다른 모델을 쓰지 않고 기다렸다가 다시 시도해요. 중지하면 기다리기를 끝내요."
   },
   "effort": {
     "auto": {
@@ -213,6 +215,8 @@
     "loadingRoleOn": "{{computer}}에서 {{role}} 불러오는 중…",
     "loadingModelOn": "{{computer}}에서 모델을 불러오는 중…",
     "waking": "{{computer}} 깨우는 중…",
+    "waitingForModel": "{{model}} 실행 공간을 기다리는 중…",
+    "waitingBehind": "{{model}}이(가) 답할 수 있도록 {{behind}}이(가) 끝나기를 기다리는 중…",
     "loadingNamedOn": "{{computer}}에서 {{model}}을(를) 불러오는 중…",
     "loadingNamedOnAbout": "{{computer}}에서 {{model}}을(를) 불러오는 중, 약 {{time}}…",
     "loadingModel": "모델을 불러오는 중…",
@@ -448,6 +452,7 @@
     "retry": "다시 시도",
     "chooseOther": "다른 어시스턴트/모델 사용",
     "makeRoom": "이 답변을 위해 {{name}} 중지",
+    "keepTrying": "기다리며 계속 시도",
     "details": "세부 정보",
     "hideDetails": "세부 정보 숨기기",
     "reason": "이유: {{value}}",
@@ -715,6 +720,7 @@
     "asideModel": "게임이나 다른 프로그램이 이 컴퓨터의 그래픽 카드를 사용 중이라 {{model}} 모델을 사용했습니다",
     "asideMoved": "{{busy}}에서 게임이나 다른 프로그램을 사용 중이라 {{computer}}에서 답했습니다",
     "woke": "답변하려고 {{computer}} 컴퓨터를 깨웠습니다",
+    "waitedForModel": "다른 모델을 쓰지 않고 {{model}}을(를) 기다렸습니다",
     "didntWake": "{{computer}} 컴퓨터가 깨어나지 않았습니다",
     "asideProcessor": "게임이나 다른 프로그램이 {{busy}}의 그래픽 카드를 사용 중이라 프로세서로 답했습니다. 시간이 더 걸릴 수 있습니다.",
     "leftUnderMinute": "1분도 안 남았어요.",

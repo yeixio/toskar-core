@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/yeixio/toskar-core/internal/events"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // A chat model that starts while other models fill the graphics card is
@@ -30,6 +30,8 @@ type gpuModel struct {
 	LastUsed int64 // unix nanoseconds; 0 when never used
 	// Stays is a model that mustn't be unloaded for room.
 	Stays bool
+	// Pinned is a model kept running, which stays even when it's idle.
+	Pinned bool
 }
 
 // gpuUnloads picks the models to unload so a model needing need bytes
@@ -83,26 +85,44 @@ func (a *App) dedicatedVRAM(ctx context.Context) uint64 {
 // freeGPUFor unloads the idle models holding the graphics card so modelID
 // starts on it rather than on the CPU.
 func (a *App) freeGPUFor(ctx context.Context, modelID string) {
-	if a.Runtimes == nil || a.stubInference || a.Models == nil || a.hw == nil {
+	running, need, vram, ok := a.gpuModelsBeside(ctx, modelID)
+	if !ok {
 		return
+	}
+	for _, m := range gpuUnloads(running, need, vram) {
+		a.unloadForRoom(ctx, m, modelID)
+	}
+}
+
+// gpuModelsBeside is the models running on this computer, what modelID
+// needs, and the graphics card's memory. ok is false when there's nothing
+// to make room for: modelID is loaded, or its size or the card is unknown.
+func (a *App) gpuModelsBeside(ctx context.Context, modelID string) (running []gpuModel, need, vram uint64, ok bool) {
+	if a.Runtimes == nil || a.stubInference || a.Models == nil || a.hw == nil {
+		return nil, 0, 0, false
 	}
 	views, err := a.localRunningViews(ctx)
 	if err != nil || len(views) == 0 {
-		return
+		return nil, 0, 0, false
 	}
 	for _, v := range views {
 		if v.ModelID == modelID {
-			return
+			return nil, 0, 0, false
 		}
 	}
 	m, err := a.Models.Get(ctx, modelID)
 	if err != nil || m.MemoryNeeded == 0 {
-		return
+		return nil, 0, 0, false
 	}
-	vram := a.dedicatedVRAM(ctx)
+	vram = a.dedicatedVRAM(ctx)
 	if vram == 0 {
-		return
+		return nil, 0, 0, false
 	}
+	return a.gpuModels(ctx, views), m.MemoryNeeded, vram, true
+}
+
+// gpuModels is the running models as freeing the graphics card sees them.
+func (a *App) gpuModels(ctx context.Context, views []contracts.RunningModelView) []gpuModel {
 	pinned := a.alwaysRunningList(ctx)
 	var generating map[string]bool
 	if a.Health != nil {
@@ -110,30 +130,15 @@ func (a *App) freeGPUFor(ctx context.Context, modelID string) {
 	}
 	running := make([]gpuModel, 0, len(views))
 	for _, v := range views {
-		g := gpuModel{InstanceID: v.InstanceID, ModelID: v.ModelID}
+		g := gpuModel{InstanceID: v.InstanceID, ModelID: v.ModelID, Pinned: slices.Contains(pinned, v.ModelID)}
 		if v.Acceleration != nil {
 			g.GPU = v.Acceleration.GPUMemoryBytes
 		}
 		if v.LastUsedAt != nil {
 			g.LastUsed = v.LastUsedAt.UnixNano()
 		}
-		g.Stays = slices.Contains(pinned, v.ModelID) || generating[v.ModelID] || a.loadingNow(v.ModelID)
+		g.Stays = g.Pinned || generating[v.ModelID] || a.loadingNow(v.ModelID)
 		running = append(running, g)
 	}
-	for _, s := range gpuUnloads(running, m.MemoryNeeded, vram) {
-		if err := a.stopModelLocal(ctx, s.InstanceID); err != nil {
-			if a.Logger != nil {
-				a.Logger.Warn("unload for room on the graphics card", "model_id", s.ModelID, "for", modelID, "error", err)
-			}
-			continue
-		}
-		if a.Logger != nil {
-			a.Logger.Info("unloaded a model for room on the graphics card", "model", s.ModelID, "for", modelID, "gpu_bytes", s.GPU)
-		}
-		if a.Bus != nil {
-			a.Bus.Publish(events.New(events.ModelUnloaded, map[string]any{
-				"model_id": s.ModelID, "instance_id": s.InstanceID, "reason": "gpu_room",
-			}))
-		}
-	}
+	return running
 }

@@ -188,6 +188,9 @@
     "researchReady": "你的研究已完成：{{title}}",
     "researchReadyUntitled": "你的研究已完成",
     "researchReadyBody": "报告在聊天中，打开即可阅读。",
+    "answerReady": "你的回答已准备好：{{title}}",
+    "answerReadyUntitled": "你的回答已准备好",
+    "answerReadyBody": "你等待的模型已作出回答，打开聊天即可阅读。",
     "moveAsked": "{{name}} 请求接管这台电脑",
     "moveAskedBody": "只有在你从那台电脑上发起搬迁时，才在设置 › 电脑中允许。"
   },

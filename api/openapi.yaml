@@ -5653,6 +5653,9 @@ paths:
                 make_room:
                   type: boolean
                   description: "Stop the models kept running on this computer when this answer's model doesn't fit beside them (contract 1.98, #966). They load again once that model is unloaded. Needs the admin role. Offered after a model_health failure that names kept_running_model_id."
+                wait_for_model:
+                  type: boolean
+                  description: "Keep the turn to model_id (contract 1.180). When it can't answer now, such as while other answers hold the graphics card, the turn waits, up to an hour, and tries it again instead of answering with another model; chat.waiting_for_model events say so. In a saved chat it goes on when the connection closes, until POST /api/v1/chat/stop. Ignored with auto."
                 client_tools:
                   type: array
                   maxItems: 32

@@ -50,6 +50,8 @@ export const KNOWN_EVENT_TYPES = [
   'chat.making_media',
   // A sleeping computer being woken to answer (#1362).
   'chat.waking',
+  // The turn waits for its model instead of using another one.
+  'chat.waiting_for_model',
   // A long turn compacting earlier messages first (#342).
   'chat.compacting',
   // A reasoning model thinking before it answers (#701).

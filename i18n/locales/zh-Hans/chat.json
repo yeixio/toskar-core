@@ -65,7 +65,9 @@
     "chooseRunOn": "发送前请选择<strong>运行位置</strong>（设置 → 聊天运行位置）。",
     "external": " · 外部",
     "researchSources": "查找范围",
-    "planFirst": "先显示计划"
+    "planFirst": "先显示计划",
+    "waitForModel": "等待此模型",
+    "waitForModelHint": "如果它现在无法回答，就等待并重试，而不改用其他模型。点击停止可结束等待。"
   },
   "effort": {
     "auto": {
@@ -213,6 +215,8 @@
     "loadingRoleOn": "正在 {{computer}} 上加载 {{role}}…",
     "loadingModelOn": "正在 {{computer}} 上加载模型…",
     "waking": "正在唤醒 {{computer}}…",
+    "waitingForModel": "正在等待运行 {{model}} 所需的空间…",
+    "waitingBehind": "正在等待 {{behind}} 完成，以便 {{model}} 回答…",
     "loadingNamedOn": "正在 {{computer}} 上加载 {{model}}…",
     "loadingNamedOnAbout": "正在 {{computer}} 上加载 {{model}}，约 {{time}}…",
     "loadingModel": "正在加载模型…",
@@ -448,6 +452,7 @@
     "retry": "重试",
     "chooseOther": "使用其他助手/模型",
     "makeRoom": "为此回答停止{{name}}",
+    "keepTrying": "等待并继续重试",
     "details": "详情",
     "hideDetails": "隐藏详情",
     "reason": "原因：{{value}}",
@@ -715,6 +720,7 @@
     "asideModel": "由于游戏或其他程序正在使用这台电脑的显卡，已改用 {{model}}",
     "asideMoved": "{{busy}} 正在运行游戏或其他程序，因此由 {{computer}} 回答",
     "woke": "已唤醒 {{computer}} 来回答",
+    "waitedForModel": "已等待 {{model}}，未改用其他模型",
     "didntWake": "{{computer}} 没有醒来",
     "asideProcessor": "游戏或其他程序正在使用 {{busy}} 的显卡，因此由它的处理器回答，可能需要更长时间。",
     "leftUnderMinute": "剩余不到 1 分钟。",

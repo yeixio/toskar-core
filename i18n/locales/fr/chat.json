@@ -65,7 +65,9 @@
     "chooseRunOn": "Choisissez <strong>Exécuter sur</strong> avant d'envoyer (Paramètres → Exécuter les discussions sur).",
     "external": " · externe",
     "researchSources": "Chercher dans",
-    "planFirst": "Montrer le plan d'abord"
+    "planFirst": "Montrer le plan d'abord",
+    "waitForModel": "Attendre ce modèle",
+    "waitForModelHint": "S'il ne peut pas répondre maintenant, l'attendre et réessayer au lieu d'utiliser un autre modèle. Arrêter met fin à l'attente."
   },
   "effort": {
     "auto": {
@@ -219,6 +221,8 @@
     "loadingRoleOn": "Chargement de {{role}} sur {{computer}}…",
     "loadingModelOn": "Chargement du modèle sur {{computer}}…",
     "waking": "Réveil de {{computer}}…",
+    "waitingForModel": "En attente de place pour lancer {{model}}…",
+    "waitingBehind": "En attente de la fin de {{behind}} pour que {{model}} réponde…",
     "loadingNamedOn": "Chargement de {{model}} sur {{computer}}…",
     "loadingNamedOnAbout": "Chargement de {{model}} sur {{computer}}, environ {{time}}…",
     "loadingModel": "Chargement du modèle…",
@@ -474,6 +478,7 @@
     "retry": "Réessayer",
     "chooseOther": "Utiliser un autre assistant ou modèle",
     "makeRoom": "Arrêter {{name}} pour cette réponse",
+    "keepTrying": "Attendre et continuer d'essayer",
     "details": "Détails",
     "hideDetails": "Masquer les détails",
     "reason": "Raison : {{value}}",
@@ -759,6 +764,7 @@
     "asideModel": "{{model}} a été utilisé, car un jeu ou un autre programme utilise la carte graphique de cet ordinateur",
     "asideMoved": "{{busy}} est occupé par un jeu ou un autre programme, donc {{computer}} a répondu",
     "woke": "{{computer}} a été réveillé pour répondre",
+    "waitedForModel": "{{model}} a été attendu au lieu d'utiliser un autre modèle",
     "didntWake": "{{computer}} ne s'est pas réveillé",
     "asideProcessor": "Un jeu ou un autre programme utilise la carte graphique de {{busy}}, donc son processeur a répondu. Cela peut prendre plus de temps.",
     "leftUnderMinute": "Moins d'une minute restante.",

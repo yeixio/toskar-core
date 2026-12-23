@@ -161,6 +161,21 @@ func MakeRoomFrom(ctx context.Context) bool {
 	return on
 }
 
+type waitForModelKey struct{}
+
+// WithWaitForModel keeps the turn to the model it names: when that model
+// can't answer now, such as for lack of memory, the turn waits and tries it
+// again rather than answer with another one.
+func WithWaitForModel(ctx context.Context) context.Context {
+	return context.WithValue(ctx, waitForModelKey{}, true)
+}
+
+// WaitForModelFrom says the turn waits for the model it names.
+func WaitForModelFrom(ctx context.Context) bool {
+	on, _ := ctx.Value(waitForModelKey{}).(bool)
+	return on
+}
+
 type projectKey struct{}
 
 // WithProject sets the folder a turn works in: where its commands run, and

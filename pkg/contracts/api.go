@@ -811,7 +811,8 @@ type OrchestrationPolicy struct {
 	PictureMaker string `json:"picture_maker,omitempty"`
 	ClipMaker    string `json:"clip_maker,omitempty"`
 	// Fallback is off to show a failure instead of quietly answering on
-	// another model.
+	// another model, or wait to wait for the model and try it again
+	// (contract 1.180).
 	Fallback string `json:"fallback,omitempty"`
 	// FallbackModels are tried in order when the answering model fails,
 	// before Yggdrasil picks another installed model.

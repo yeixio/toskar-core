@@ -188,6 +188,9 @@
     "researchReady": "調査が完了しました：{{title}}",
     "researchReadyUntitled": "調査が完了しました",
     "researchReadyBody": "レポートはチャットにあります。開いてお読みください。",
+    "answerReady": "回答ができました：{{title}}",
+    "answerReadyUntitled": "回答ができました",
+    "answerReadyBody": "待っていたモデルが回答しました。チャットを開いてお読みください。",
     "moveAsked": "{{name}} がこのコンピュータの引き継ぎを求めています",
     "moveAskedBody": "そちらで自分が引っ越しを始めた場合だけ、設定 › コンピュータで許可してください。"
   },

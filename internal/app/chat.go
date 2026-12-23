@@ -250,6 +250,8 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	// What the request was, for offering a better-fitting model (#707).
 	offerKind, offerLang, offerWeak := huginn.Classify(message), "", false
 	auto := modelID == huginn.AutoModelID
+	// The person would rather wait for this model than have another answer.
+	waits := waitsForModel(ctx, profile, modelID)
 	if auto {
 		// A specialized AI trained for exactly this answers first (§61).
 		if id, reason, ok := a.chooseSpecialist(ctx, message); ok {
@@ -271,7 +273,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 				routeNotice = a.languageWeakNotice(ctx, choice.Model, lang)
 			}
 		}
-	} else if fromDevice(runlog.OriginFrom(ctx)) {
+	} else if !waits && fromDevice(runlog.OriginFrom(ctx)) {
 		// Another device's own model never pushes the main model out of
 		// memory: the main model answers instead (#1490).
 		if id, reason, ok := a.mainInsteadOf(ctx, appLang, modelID); ok {
@@ -336,7 +338,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		profile = withoutTools(profile)
 		execution = "local"
 	}
-	if execution == "automatic" && a.Models != nil && routeReason == "" && special == nil {
+	if execution == "automatic" && !waits && a.Models != nil && routeReason == "" && special == nil {
 		installed, listErr := a.Models.List(ctx)
 		if listErr == nil {
 			if next, _ := routeToolCapableModel(execution, message, modelID, installed); next != "" && next != modelID {
@@ -442,8 +444,9 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	}
 
 	// Deep research keeps going when the page that asked closes (#1583):
-	// only Stop ends it, and the person is told when the report is ready.
-	asked, background := ctx, researchInBackground(ctx, conversationID)
+	// only Stop ends it, and the person is told when the report is ready. So
+	// does a turn that waits for its model.
+	asked, background := ctx, keepsGoing(ctx, conversationID, waits)
 	if background {
 		ctx = context.WithoutCancel(ctx)
 	}
@@ -612,6 +615,11 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		// Quiet retries when the model fails before showing or changing
 		// anything (spec §14, §26): first the same model on another
 		// computer, then another model, up to the profile's retry count.
+		// A turn that waits for its model tries that one again instead.
+		var patience modelPatience
+		if waits {
+			ctx = withRoomWaiter(ctx, env.noteModelWait)
+		}
 		maxRetries := profile.Orchestration.Retries
 		if maxRetries == 0 {
 			maxRetries = 1
@@ -663,7 +671,9 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 							}(eventsCh)
 							break
 						}
-						if exactModel(ctx) {
+						if waits {
+							// Tried again below.
+						} else if exactModel(ctx) {
 							a.Logger.Warn("named model failed; not trying another, since the request named it", "model", failedID, "error", evt.Error)
 						} else if next, step, notice, ok := a.fallback(ctx, env.trace.lang, failedID, evt.Error, profile.Orchestration.FallbackModels); ok {
 							run.Retried()
@@ -686,6 +696,31 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 								for range rest {
 								}
 							}(eventsCh)
+							break
+						}
+					}
+					if waits && recoverable(ctx, evt.Error, full, env) {
+						failedID := firstNonEmpty(env.modelID(), modelID)
+						if pause, ok := patience.next(evt.Error, a.fitsAlone(ctx, failedID), time.Now()); ok {
+							run.Retried()
+							a.Logger.Warn("chat model failed; waiting to try it again", "model", failedID, "in", pause, "error", evt.Error)
+							go func(rest <-chan pluginapi.OrchestrationEvent) {
+								for range rest {
+								}
+							}(eventsCh)
+							if modelhealth.OutOfMemory(evt.Error) && env.ranLocally() {
+								a.unloadIdleFor(ctx, failedID)
+							}
+							env.noteModelWait("waiting", failedID, nil)
+							if !pauseFor(ctx, pause) {
+								a.keepStopped(ctx, env, conversationID, full)
+								ch <- pluginapi.ChatChunk{Done: true}
+								return
+							}
+							env.noteModelWait("done", failedID, nil)
+							env.tryAgain()
+							metrics, roleSteps, contextUsage = nil, nil, nil
+							retry = true
 							break
 						}
 					}
@@ -862,7 +897,11 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 				msgID = msg.ID
 			}
 			if background && asked.Err() != nil && ctx.Err() == nil {
-				a.researchReadyNotice(ctx, conversationID, convTitle)
+				if researchInBackground(ctx, conversationID) {
+					a.researchReadyNotice(ctx, conversationID, convTitle)
+				} else if env.waitedForModel() {
+					a.answerReadyNotice(ctx, conversationID, convTitle)
+				}
 			}
 			// Asking each linked site waits on none of them (#209).
 			if msgID != "" && a.mayCheckLinks(ctx, profile, env.keepsLocal()) {
@@ -1406,6 +1445,8 @@ type chatExecEnv struct {
 	// excluded are computers the turn no longer uses, because the model
 	// failed there (§20, Execution).
 	excluded []string
+	// waited is set once the turn had to wait for its model.
+	waited bool
 	// localOnly is set once the turn uses a memory or knowledge source
 	// marked this computer only, so it is never sent elsewhere (§63).
 	localOnly   bool

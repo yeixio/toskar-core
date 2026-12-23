@@ -65,7 +65,9 @@
     "chooseRunOn": "Scegli <strong>Esegui su</strong> prima di inviare (Impostazioni → Esegui le chat su).",
     "external": " · esterno",
     "researchSources": "Cerca in",
-    "planFirst": "Mostra prima il piano"
+    "planFirst": "Mostra prima il piano",
+    "waitForModel": "Aspetta questo modello",
+    "waitForModelHint": "Se ora non può rispondere, aspetta e riprova invece di usare un altro modello. Ferma interrompe l'attesa."
   },
   "effort": {
     "auto": {
@@ -219,6 +221,8 @@
     "loadingRoleOn": "Caricamento di {{role}} su {{computer}}…",
     "loadingModelOn": "Caricamento del modello su {{computer}}…",
     "waking": "Riattivazione di {{computer}}…",
+    "waitingForModel": "In attesa di spazio per eseguire {{model}}…",
+    "waitingBehind": "In attesa che {{behind}} finisca perché {{model}} possa rispondere…",
     "loadingNamedOn": "Caricamento di {{model}} su {{computer}}…",
     "loadingNamedOnAbout": "Caricamento di {{model}} su {{computer}}, circa {{time}}…",
     "loadingModel": "Caricamento del modello…",
@@ -474,6 +478,7 @@
     "retry": "Riprova",
     "chooseOther": "Usa un altro assistente/modello",
     "makeRoom": "Ferma {{name}} per questa risposta",
+    "keepTrying": "Aspetta e continua a provare",
     "details": "Dettagli",
     "hideDetails": "Nascondi dettagli",
     "reason": "Motivo: {{value}}",
@@ -759,6 +764,7 @@
     "asideModel": "Usato {{model}} perché un gioco o un altro programma sta usando la scheda grafica di questo computer",
     "asideMoved": "{{busy}} è occupato con un gioco o un altro programma, quindi ha risposto {{computer}}",
     "woke": "{{computer}} riattivato per rispondere",
+    "waitedForModel": "Si è atteso {{model}} invece di usare un altro modello",
     "didntWake": "{{computer}} non si è riattivato",
     "asideProcessor": "Un gioco o un altro programma sta usando la scheda grafica di {{busy}}, quindi ha risposto il suo processore. Può richiedere più tempo.",
     "leftUnderMinute": "Manca meno di un minuto.",

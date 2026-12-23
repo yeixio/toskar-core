@@ -101,6 +101,16 @@ const ANSWERS_FIRST_THINKING_KEY = 'toskar.chat.thinking.answers_first'
 // Their names and hints are chat:thinking.<id> in the catalog.
 const THINKINGS: Thinking[] = ['on', 'off']
 
+const WAIT_FOR_MODEL_KEY = 'toskar.chat.wait_for_model'
+
+function savedWaitForModel(): boolean {
+  try {
+    return localStorage.getItem(WAIT_FOR_MODEL_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
 function savedThinking(key: string, fallback: Thinking): Thinking {
   try {
     const saved = localStorage.getItem(key)
@@ -324,6 +334,7 @@ export function ChatPage() {
   const [answerFirstThinking, setAnswerFirstThinking] = useState<Thinking>(() =>
     savedThinking(ANSWERS_FIRST_THINKING_KEY, 'off'),
   )
+  const [waitChosen, setWaitChosen] = useState(savedWaitForModel)
   // Files added to the composer for the next message.
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([])
   // A swarm asked for the next message only (#1135).
@@ -678,6 +689,19 @@ export function ChatPage() {
   }
   const activeProfile =
     sortedProfiles.find((p) => p.id === profileIdForChat) ?? null
+  // Waiting for a model is a choice once the chat names one; a profile can
+  // make it for every chat.
+  const canWaitForModel = !!modelIdForChat && !isAuto
+  const profileWaits = activeProfile?.orchestration?.fallback === 'wait'
+  const waitsForModel = profileWaits || (canWaitForModel && waitChosen)
+  const chooseWait = (on: boolean) => {
+    setWaitChosen(on)
+    try {
+      localStorage.setItem(WAIT_FOR_MODEL_KEY, on ? 'on' : 'off')
+    } catch {
+      // Remembering the choice is a convenience; the chat works without it.
+    }
+  }
   const terminalAllowed = activeProfile?.tools?.find((tool) => tool.tool_id === 'terminal')?.policy !== 'deny'
   const internetAllowed =
     activeProfile?.tools == null
@@ -1203,6 +1227,16 @@ export function ChatPage() {
           const computer = event.payload?.node_name as string | undefined
           setStatusMessage(event.payload?.state === 'waking' && computer ? t('status.waking', { computer }) : t('status.generating'))
         }
+        // The chosen model can't answer yet, and the turn waits for it.
+        if (event.type === 'chat.waiting_for_model') {
+          const conversationId = event.payload?.conversation_id as string | undefined
+          if (conversationId && conversationId !== selectedId && conversationId !== streamingConvRef.current) return
+          const model = (event.payload?.model_name as string | undefined) ?? ''
+          const behind = (event.payload?.behind as string[] | undefined) ?? []
+          if (event.payload?.state !== 'waiting') setStatusMessage(t('status.generating'))
+          else if (behind.length > 0) setStatusMessage(t('status.waitingBehind', { model, behind: behind.join(', ') }))
+          else setStatusMessage(t('status.waitingForModel', { model }))
+        }
         if (event.type === 'chat.lookup') {
           const conversationId = event.payload?.conversation_id as string | undefined
           if (conversationId && conversationId !== selectedId && conversationId !== streamingConvRef.current) return
@@ -1449,7 +1483,7 @@ export function ChatPage() {
    */
   const sendMessage = async (
     overrideText?: string,
-    branch?: { retryOf?: string; editOf?: string; modelId?: string; makeRoom?: boolean },
+    branch?: { retryOf?: string; editOf?: string; modelId?: string; makeRoom?: boolean; wait?: boolean },
     resendFiles?: FileRef[],
     researchPlan?: string[],
   ) => {
@@ -1590,6 +1624,7 @@ export function ChatPage() {
           retry_of: branch?.retryOf,
           edit_of: branch?.editOf,
           make_room: branch?.makeRoom || undefined,
+          wait_for_model: (modelId !== AUTO_MODEL_ID && (branch?.wait || waitChosen)) || undefined,
           swarm: sentSwarm,
         },
         signal: controller.signal,
@@ -1920,10 +1955,17 @@ export function ChatPage() {
     sortedProfiles.find((p) => p.id === profileIdForChat)?.name,
     effort !== 'auto' ? t(`effort.${effort}.label`) : '',
     !needsRunOn && runMode === 'local' ? t('composer.thisComputer') : '',
+    canWaitForModel && waitsForModel ? t('composer.waitForModel') : '',
     settingsQuery.data?.memory_enabled !== false && memoryOff ? t('memory.off') : '',
   ]
     .filter(Boolean)
     .join(' · ')
+
+  const keepTrying = () => {
+    setModelFailure(null)
+    setResponseInterrupted(false)
+    void sendMessage(lastUserMessageRef.current, { wait: true })
+  }
 
   const historyDrawer = (
     <ChatHistoryDrawer
@@ -2258,6 +2300,17 @@ export function ChatPage() {
                         </option>
                       ))}
                     </select>
+                  </label>
+                ) : null}
+                {canWaitForModel ? (
+                  <label className="composer-select" title={t('composer.waitForModelHint')}>
+                    <span className="composer-select-label">{t('composer.waitForModel')}</span>
+                    <input
+                      type="checkbox"
+                      checked={waitsForModel}
+                      disabled={isSending || profileWaits}
+                      onChange={(event) => chooseWait(event.target.checked)}
+                    />
                   </label>
                 ) : null}
                 {member ? (
@@ -2791,6 +2844,7 @@ export function ChatPage() {
                           }
                         : undefined
                     }
+                    onKeepTrying={canWaitForModel && !waitsForModel ? keepTrying : undefined}
                   />
                 ) : null}
                 {sendError && (
@@ -2901,6 +2955,7 @@ export function ChatPage() {
                           }
                         : undefined
                     }
+                    onKeepTrying={canWaitForModel && !waitsForModel ? keepTrying : undefined}
                   />
                 </div>
               ) : null}

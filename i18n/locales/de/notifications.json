@@ -196,6 +196,9 @@
     "researchReady": "Deine Recherche ist fertig: {{title}}",
     "researchReadyUntitled": "Deine Recherche ist fertig",
     "researchReadyBody": "Der Bericht steht im Chat. Öffne ihn, um ihn zu lesen.",
+    "answerReady": "Deine Antwort ist fertig: {{title}}",
+    "answerReadyUntitled": "Deine Antwort ist fertig",
+    "answerReadyBody": "Das Modell, auf das du gewartet hast, hat geantwortet. Öffne den Chat, um die Antwort zu lesen.",
     "moveAsked": "{{name}} möchte diesen Computer ablösen",
     "moveAskedBody": "Erlaube es unter Einstellungen › Computer nur, wenn du dort einen Umzug gestartet hast."
   },

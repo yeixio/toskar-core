@@ -39,6 +39,16 @@ describe('ModelFailureNotice', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  it('offers to keep trying the same model when the chat names one', () => {
+    const failure = { kind: 'model_health' as const, reason: 'oom', message: 'Out of memory.' }
+    const onKeepTrying = vi.fn()
+    const { rerender } = render(<ModelFailureNotice failure={failure} advanced={false} onRetry={() => {}} onChooseModel={() => {}} onKeepTrying={onKeepTrying} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Wait and keep trying' }))
+    expect(onKeepTrying).toHaveBeenCalledOnce()
+    rerender(<ModelFailureNotice failure={failure} advanced={false} onRetry={() => {}} onChooseModel={() => {}} />)
+    expect(screen.queryByRole('button', { name: 'Wait and keep trying' })).not.toBeInTheDocument()
+  })
+
   // A model kept running that holds the memory can be stopped for the
   // answer, by an Admin; others only see what holds it (#966).
   it('offers an Admin to stop the model kept running for this answer', () => {

@@ -205,6 +205,9 @@
     "researchReady": "Sua pesquisa está pronta: {{title}}",
     "researchReadyUntitled": "Sua pesquisa está pronta",
     "researchReadyBody": "O relatório está no chat. Abra-o para ler.",
+    "answerReady": "Sua resposta está pronta: {{title}}",
+    "answerReadyUntitled": "Sua resposta está pronta",
+    "answerReadyBody": "O modelo que você esperava respondeu. Abra o chat para ler a resposta.",
     "moveAsked": "{{name}} pede para assumir o lugar deste computador",
     "moveAskedBody": "Só permita em Configurações › Computadores se você começou uma mudança lá."
   },

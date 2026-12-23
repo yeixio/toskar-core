@@ -65,7 +65,9 @@
     "chooseRunOn": "送信する前に<strong>実行場所</strong>を選んでください（設定 → チャットの実行場所）。",
     "external": "・外部",
     "researchSources": "調べる場所",
-    "planFirst": "先にプランを表示"
+    "planFirst": "先にプランを表示",
+    "waitForModel": "このモデルを待つ",
+    "waitForModelHint": "今回答できない場合は、別のモデルを使わずに待って再試行します。停止すると待機を終了します。"
   },
   "effort": {
     "auto": {
@@ -213,6 +215,8 @@
     "loadingRoleOn": "{{computer}}で{{role}}を読み込んでいます…",
     "loadingModelOn": "{{computer}}でモデルを読み込んでいます…",
     "waking": "{{computer}}のスリープを解除しています…",
+    "waitingForModel": "{{model}}を実行する空きを待っています…",
+    "waitingBehind": "{{model}}が回答できるよう、{{behind}}の終了を待っています…",
     "loadingNamedOn": "{{computer}}で{{model}}を読み込んでいます…",
     "loadingNamedOnAbout": "{{computer}}で{{model}}を読み込んでいます（約 {{time}}）…",
     "loadingModel": "モデルを読み込んでいます…",
@@ -448,6 +452,7 @@
     "retry": "再試行",
     "chooseOther": "別のアシスタント／モデルを使う",
     "makeRoom": "この回答のために{{name}}を停止",
+    "keepTrying": "待って再試行を続ける",
     "details": "詳細",
     "hideDetails": "詳細を隠す",
     "reason": "理由：{{value}}",
@@ -715,6 +720,7 @@
     "asideModel": "ゲームなどのプログラムがこのコンピュータのグラフィックカードを使用中のため、{{model}}を使いました",
     "asideMoved": "{{busy}}はゲームなどのプログラムで使用中のため、{{computer}}が回答しました",
     "woke": "回答のために{{computer}}のスリープを解除しました",
+    "waitedForModel": "別のモデルを使わずに{{model}}を待ちました",
     "didntWake": "{{computer}}のスリープを解除できませんでした",
     "asideProcessor": "ゲームなどのプログラムが{{busy}}のグラフィックカードを使用中のため、プロセッサが回答しました。時間がかかることがあります。",
     "leftUnderMinute": "残り1分未満です。",

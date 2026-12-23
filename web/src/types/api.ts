@@ -565,7 +565,8 @@ export interface OrchestrationPolicy {
   max_tool_calls?: number
   memory?: '' | 'off'
   context_share?: number
-  fallback?: '' | 'off'
+  /** off shows the failure; wait waits for the model and tries it again (contract 1.180). */
+  fallback?: '' | 'off' | 'wait'
   fallback_models?: string[]
   /** Whether answers are drafted independently and compared (#459). */
   deliberate?: '' | 'never' | 'always' | 'auto'
@@ -1381,6 +1382,8 @@ export interface ChatRequest {
   swarm?: SwarmMode
   /** Stop the models kept running here if this answer's model doesn't fit beside them (#966, contract 1.98); Admins. */
   make_room?: boolean
+  /** Wait for model_id and try it again rather than answer with another model (contract 1.180). */
+  wait_for_model?: boolean
 }
 
 export interface StopChatResponse {

@@ -598,6 +598,9 @@ func (a *App) ensureLocalModelWith(ctx context.Context, modelID string, adapters
 		return "", err
 	}
 	a.makeRoomFor(ctx, modelID)
+	if err := a.waitForRoom(ctx, modelID); err != nil {
+		return "", err
+	}
 	if !a.steppingAside() {
 		a.freeGPUFor(ctx, modelID)
 	}
@@ -749,6 +752,12 @@ func (a *App) stubGenerate(modelID string, messages []pluginapi.ChatMessage) <-c
 	ch := make(chan pluginapi.ChatChunk, 2)
 	go func() {
 		defer close(ch)
+		if a.StubError != nil {
+			if msg := a.StubError(modelID); msg != "" {
+				ch <- pluginapi.ChatChunk{Error: msg, Done: true}
+				return
+			}
+		}
 		content := fmt.Sprintf("stub reply from %s (%s) model=%s", cfg.NodeName, cfg.NodeID, modelID)
 		if a.StubReply != nil {
 			content = a.StubReply(modelID, messages)
