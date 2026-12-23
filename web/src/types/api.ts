@@ -1978,6 +1978,24 @@ export interface BenchmarkRequest {
   session?: BenchmarkSession
   /** Also measure each model with guessing ahead on and off (#1337). */
   guessing?: boolean
+  /** Also measure each model partly on the graphics card (#1337). */
+  offload?: boolean
+}
+
+/** A model's speed with part of it on the graphics card (#1337). */
+export interface BenchmarkOffload {
+  model_id: string
+  fingerprint?: string
+  /** Layers on the card, of layers_total. */
+  layers: number
+  layers_total?: number
+  gpu_memory_bytes?: number
+  tok_per_sec: number
+  prompt_tok_per_sec: number
+  wait_ms: number
+  /** Why there are no speeds: no_card, or as for BenchmarkPoint. */
+  reason?: string
+  error?: string
 }
 
 /** A model's speed at one kind of writing, guessing ahead or not (#1337). */
@@ -2120,6 +2138,7 @@ export interface BenchmarkJob {
   points?: BenchmarkPoint[]
   turns?: BenchmarkTurn[]
   guesses?: BenchmarkGuess[]
+  offloads?: BenchmarkOffload[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string

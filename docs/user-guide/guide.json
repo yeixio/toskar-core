@@ -7926,6 +7926,14 @@
           "text": "Most models guess their next words and check several at once, which makes some answers faster. Choose Guessing ahead, on and off under Choose workloads to see how much. Each model writes something new, corrects a letter, and changes some code, first with guessing and then without. Answers that repeat what's already in the chat usually gain the most, and new text gains little. If a model is faster without it, turn on Advanced mode and turn off Guess ahead in that model's More actions menu on the Models page. Models that can see pictures don't guess ahead yet, so there is nothing to compare for them."
         },
         {
+          "type": "heading",
+          "text": "What if a model doesn't fit the graphics card?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Then part of it runs on the processor, which is slower. Choose Partly on the graphics card under Choose workloads to see how much. Each model runs with as much on the card as fits, then with three quarters, half, and a quarter of that, and last on the processor alone. Speed often drops a lot with the first part that leaves the card, so a smaller model that fits completely can be the better choice. The last ones take a while with a large model."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."

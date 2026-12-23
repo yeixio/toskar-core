@@ -54,46 +54,31 @@ func (r *Runner) guessingModel(ctx context.Context, job *contracts.BenchmarkJob,
 		}
 	}
 	for _, guess := range []bool{true, false} {
-		for {
-			if err := r.again(ctx, job, modelID, turn); err != nil {
-				return err
-			}
-			r.say(job.ID, modelID, "loading", "Loading "+modelID)
-			r.stopOthers(ctx, "")
-			running, err := r.StartGuessing(ctx, modelID, path, window, guess)
-			if err != nil {
-				if ctx.Err() != nil {
-					return ctx.Err()
+		more, err := r.oneWay(ctx, job, modelID, turn, way{
+			steps: perWay,
+			start: func() (pluginapi.RunningModel, error) { return r.StartGuessing(ctx, modelID, path, window, guess) },
+			usable: func(running pluginapi.RunningModel) bool {
+				if !guess || running.Guesses != "" {
+					return true
 				}
-				if turn.overtaken() {
-					continue
-				}
-				r.addGuess(job.ID, contracts.BenchmarkGuess{ModelID: modelID, Guessing: guess, Reason: contracts.BenchmarkPointLoad, Error: err.Error()})
-				r.step(job.ID, perWay)
-				break
-			}
-			if guess && running.Guesses == "" {
-				r.stop(ctx, running.ID)
 				r.addGuess(job.ID, contracts.BenchmarkGuess{ModelID: modelID, Guessing: true, Reason: contracts.BenchmarkPointNoGuessing})
 				r.step(job.ID, 2*perWay)
-				return nil
-			}
-			steps, err := r.guessing(ctx, job, modelID, running, turn)
-			if err == nil && turn.overtaken() && steps < perWay {
-				// The chat may be using the model, so it isn't stopped here.
-				r.step(job.ID, -steps)
-				r.patch(job.ID, func(j *contracts.BenchmarkJob) {
-					j.Guesses = slices.DeleteFunc(j.Guesses, func(g contracts.BenchmarkGuess) bool {
-						return g.ModelID == modelID && g.Guessing == guess
-					})
+				return false
+			},
+			measure: func(running pluginapi.RunningModel) (int, error) {
+				return r.guessing(ctx, job, modelID, running, turn)
+			},
+			failed: func(err error) {
+				r.addGuess(job.ID, contracts.BenchmarkGuess{ModelID: modelID, Guessing: guess, Reason: contracts.BenchmarkPointLoad, Error: err.Error()})
+			},
+			forget: func(j *contracts.BenchmarkJob) {
+				j.Guesses = slices.DeleteFunc(j.Guesses, func(g contracts.BenchmarkGuess) bool {
+					return g.ModelID == modelID && g.Guessing == guess
 				})
-				continue
-			}
-			r.stop(ctx, running.ID)
-			if err != nil {
-				return err
-			}
-			break
+			},
+		})
+		if err != nil || !more {
+			return err
 		}
 	}
 	return nil
@@ -102,15 +87,8 @@ func (r *Runner) guessingModel(ctx context.Context, job *contracts.BenchmarkJob,
 // guessing runs every task on a model that is running, and returns how many
 // steps it counted. It ends early, without an error, when a chat overtakes it.
 func (r *Runner) guessing(ctx context.Context, job *contracts.BenchmarkJob, modelID string, running pluginapi.RunningModel, turn *Turn) (int, error) {
-	reqCtx, cancel := context.WithCancel(ctx)
+	reqCtx, cancel := untilOvertaken(ctx, turn)
 	defer cancel()
-	go func(overtaken <-chan struct{}) {
-		select {
-		case <-overtaken:
-			cancel()
-		case <-reqCtx.Done():
-		}
-	}(turn.Overtaken)
 
 	steps := 0
 	step := func() {

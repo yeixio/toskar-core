@@ -75,6 +75,10 @@ type Runner struct {
 	// StartGuessing starts a model for one request at a time that guesses
 	// ahead, or doesn't, whatever the person chose for it (#1337).
 	StartGuessing func(ctx context.Context, modelID, modelPath string, window int, guess bool) (pluginapi.RunningModel, error)
+	// StartSplit starts a model for one request at a time with that many of
+	// its layers on the graphics card, as pluginapi.ModelStartConfig.GPULayers
+	// counts them (#1337).
+	StartSplit func(ctx context.Context, modelID, modelPath string, window, layers int) (pluginapi.RunningModel, error)
 	// MaxSlots is the most requests a model takes at once; 0 for no limit.
 	MaxSlots int
 	// ModelWindow is the longest window a model has, or 0 when unknown.
@@ -135,7 +139,10 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	if req.Guessing && r.StartGuessing == nil {
 		return nil, fmt.Errorf("this computer can't measure guessing ahead")
 	}
-	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing {
+	if req.Offload && r.StartSplit == nil {
+		return nil, fmt.Errorf("this computer can't measure a model partly on a graphics card")
+	}
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -162,7 +169,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -318,7 +325,12 @@ func (r *Runner) benchmarkModel(
 		}
 	}
 	if job.Request.Guessing {
-		return r.guessingModel(ctx, job, modelID, path, &turn)
+		if err := r.guessingModel(ctx, job, modelID, path, &turn); err != nil {
+			return err
+		}
+	}
+	if job.Request.Offload {
+		return r.offloadModel(ctx, job, modelID, path, &turn)
 	}
 	return nil
 }
@@ -510,6 +522,7 @@ func cloneJob(j *contracts.BenchmarkJob) *contracts.BenchmarkJob {
 	cp.Points = slices.Clone(j.Points)
 	cp.Turns = slices.Clone(j.Turns)
 	cp.Guesses = slices.Clone(j.Guesses)
+	cp.Offloads = slices.Clone(j.Offloads)
 	cp.Fingerprints = maps.Clone(j.Fingerprints)
 	cp.Request.ModelIDs = append([]string(nil), j.Request.ModelIDs...)
 	cp.Request.WorkloadIDs = append([]string(nil), j.Request.WorkloadIDs...)

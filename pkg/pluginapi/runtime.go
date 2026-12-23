@@ -60,7 +60,9 @@ type ModelStartConfig struct {
 	// Slots is how many requests a chat model answers at once (#1135),
 	// each with the whole Context: 1 for one at a time, or 0 to take a
 	// running instance as it is and start one with 1.
-	Slots     int `json:"slots,omitempty"`
+	Slots int `json:"slots,omitempty"`
+	// GPULayers is how many of the model's layers go on the graphics card: 0
+	// for as many as fit, or NoGPULayers for the processor alone.
 	GPULayers int `json:"gpu_layers,omitempty"`
 	Port      int `json:"port,omitempty"`
 	// Adapters are LoRA adapters loaded next to the base weights. They are
@@ -127,6 +129,9 @@ type RunningModel struct {
 	// another program was using it (#1363).
 	OnProcessor bool `json:"on_processor,omitempty"`
 }
+
+// NoGPULayers starts a model on the processor (ModelStartConfig.GPULayers).
+const NoGPULayers = -1
 
 // What a model guesses its next tokens with (RunningModel.Guesses).
 const (

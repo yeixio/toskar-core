@@ -190,7 +190,8 @@
       "load": "Il modello non è riuscito ad avviarsi con così tanto spazio",
       "failed": "Una richiesta non è riuscita",
       "short": "Le risposte erano troppo brevi per misurarle",
-      "no_guessing": "Questo modello non indovina in anticipo su questo computer, quindi non c’è nulla da confrontare."
+      "no_guessing": "Questo modello non indovina in anticipo su questo computer, quindi non c’è nulla da confrontare.",
+      "no_card": "Questo modello qui non gira su una scheda grafica, o non si può dividere, quindi non c’è nulla da confrontare."
     }
   },
   "session": {
@@ -226,5 +227,12 @@
       "chat": "Indovina dal testo già presente nella chat."
     },
     "tip": "Questo modello è per lo più più veloce senza indovinare. Con la modalità avanzata attiva, disattiva Indovina in anticipo nel suo menu «Altre azioni» nella pagina Modelli."
+  },
+  "offload": {
+    "title": "In parte sulla scheda grafica",
+    "description": "Quanto costa eseguire parte di un modello sul processore: sulla scheda grafica tutto ciò che ci sta, poi sempre meno e infine niente.",
+    "none": "Tutto sul processore",
+    "detail": "Legge {{speed}} token/s, prima parola dopo {{wait}}",
+    "memory": "{{size}} sulla scheda"
   }
 }

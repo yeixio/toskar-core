@@ -220,7 +220,7 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 	}
 
 	args := startArgs(cfg, port)
-	if onProcessor {
+	if onProcessor || cfg.GPULayers == pluginapi.NoGPULayers {
 		args = append(args, processorArgs(cfg)...)
 	} else {
 		args = append(args, gpuLayerArgs(cfg.GPULayers, supportsFit(ctx, det.Path), gpuReserve())...)
