@@ -2070,6 +2070,9 @@ export interface BenchmarkPoint {
   user_tok_per_sec: number
   prompt_tok_per_sec: number
   wait_ms: number
+  /** What the graphics cards drew, and for each token written, when they say. */
+  card_watts?: number
+  card_joules_per_token?: number
   /** Why there are no speeds: window, load, failed, or short. */
   reason?: string
   error?: string

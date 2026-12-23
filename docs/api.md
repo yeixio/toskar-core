@@ -472,6 +472,8 @@ A chat or automation that starts during a sweep goes first (#1707). The round un
 
 The job's `points` have a result for each combination: `tok_per_sec` is what all requests together were written at, `user_tok_per_sec` what each one was, `prompt_tok_per_sec` what the prompts together were read at, and `wait_ms` the usual wait for the first word. Only the time when as many requests as the model takes at once (`slots`, at most 4) are being written counts, so a round's start and end don't make it look slower. More requests than that wait their turn. A point without speeds has a `reason`: `window`, `load`, `failed`, or `short`. For each prompt length the model starts again with a window just long enough, and it stops afterwards, so the next chat loads it as usual.
 
+Where the graphics cards say what they draw (NVIDIA's with `nvidia-smi`, and AMD's on Linux), a point also has `card_watts`, their average draw during its rounds, and `card_joules_per_token`, the energy they took for each token written, with the prompts' reading and the idle draw included (contract 1.184, #1337). The processor and the rest of the computer aren't counted. A point has neither when a round was too short for a reading, or a request failed.
+
 `fingerprints` has the setup behind each point and sample by id: the model file's checksum and quantization, the runtime and its version, Toskar's version (which chooses the runtime's flags), the graphics card and layers on it, the window, slots, and hardware. Compare results only when their `fingerprint` is the same.
 
 ## Chat turns

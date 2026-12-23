@@ -82,3 +82,15 @@ func (a *App) liveAll(ctx context.Context) ([]contracts.LiveFigures, error) {
 	wg.Wait()
 	return out, nil
 }
+
+// cardWatts is what a reading's graphics cards draw together, or false when
+// none says, as on a Mac.
+func cardWatts(s contracts.LiveSample) (float64, bool) {
+	total, said := 0.0, false
+	for _, g := range s.GPUs {
+		if g.PowerWatts != nil {
+			total, said = total+*g.PowerWatts, true
+		}
+	}
+	return total, said
+}

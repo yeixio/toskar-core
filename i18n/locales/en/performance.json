@@ -185,7 +185,9 @@
       "no_card": "This model doesn't run on a graphics card here, or can't be split, so there is nothing to compare.",
       "no_tools": "This model can't call tools",
       "no_pictures": "This model can't see pictures"
-    }
+    },
+    "energy": "Energy (Wh per 1,000 tokens)",
+    "energyHint": "Energy is what the graphics card used, also while idle. The rest of the computer isn't counted."
   },
   "session": {
     "title": "A long chat",

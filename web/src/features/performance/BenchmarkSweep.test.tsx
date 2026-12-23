@@ -64,6 +64,17 @@ describe('SweepResults', () => {
     expect(screen.queryByText('What this was measured with')).not.toBeInTheDocument()
   })
 
+  it('shows the energy only when the graphics card says it', () => {
+    const { unmount } = render(<SweepResults job={job([point(1)])} models={models} />)
+    expect(screen.queryByText(/Energy/)).not.toBeInTheDocument()
+    unmount()
+    render(<SweepResults job={job([point(1, { card_watts: 180, card_joules_per_token: 3.6 }), point(4)])} models={models} />)
+    expect(screen.getByRole('columnheader', { name: 'Energy (Wh per 1,000 tokens)' })).toBeInTheDocument()
+    // 3.6 J a token is 1 Wh for a thousand; the point without a reading has a dash.
+    const cells = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => r.lastElementChild?.textContent)
+    expect(cells).toEqual(['1', '—'])
+  })
+
   it('says what it was measured with in advanced mode', () => {
     useUIStore.setState({ advancedMode: true })
     render(<SweepResults job={job([point(1)])} models={models} />)
