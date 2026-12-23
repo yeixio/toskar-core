@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -54,8 +55,10 @@ func stubStep(t *testing.T, step, site string, messages []pluginapi.ChatMessage)
 	element := regexp.MustCompile(`"label":"` + regexp.QuoteMeta(label) + `"[^{}]*"ref":(\d+)|"ref":(\d+)[^{}]*"label":"` + regexp.QuoteMeta(label) + `"`)
 	for _, m := range slices.Backward(messages) {
 		if found := element.FindStringSubmatch(m.Content); found != nil {
-			var ref int
-			fmt.Sscan(found[1]+found[2], &ref)
+			ref, err := strconv.Atoi(found[1] + found[2])
+			if err != nil {
+				t.Errorf("ref of %q: %v", label, err)
+			}
 			return call("browser.click", map[string]any{"ref": ref})
 		}
 	}
