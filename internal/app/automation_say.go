@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/auth"
@@ -13,7 +14,9 @@ import (
 	"github.com/yeixio/toskar-core/internal/connectors"
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/speech"
 	"github.com/yeixio/toskar-core/internal/voice"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // Speaking at the door (#667): an automation with Say speaks each run's
@@ -34,7 +37,8 @@ func (a *App) sayAtDoor(ctx context.Context, automation automations.Automation, 
 
 // speakAtDoor is sayAtDoor; remembered keeps what the voice read, for the
 // greeting, which is the same words each time.
-func (a *App) speakAtDoor(ctx context.Context, automation automations.Automation, answer string, remembered bool) (string, error) {
+// ready is called once the words are read, before they're said.
+func (a *App) speakAtDoor(ctx context.Context, automation automations.Automation, answer string, remembered bool, ready ...func()) (string, error) {
 	if automation.Say == nil || automations.Spoken(answer) == "" {
 		return "", nil
 	}
@@ -54,13 +58,22 @@ func (a *App) speakAtDoor(ctx context.Context, automation automations.Automation
 	lang := a.replyLanguage(ctx, "", automation.Prompt, automation.ResponseLanguage).Tag
 	speaker := parts.Speaker
 	if remembered {
-		speaker = rememberedVoice{speaker, &a.doorGreetings}
+		speaker = a.greetingVoice(speaker)
 	}
-	said, err := sayAnswer(ctx, speaker, a.Connectors, automation, answer, lang, time.Now())
+	said, err := sayAnswer(ctx, speaker, a.Connectors, automation, answer, lang, time.Now(), ready...)
 	if said != "" && a.Egress != nil {
 		a.Egress.Add(ctx, egress.Connector, a.Connectors.ServiceName(automation.Say.Connector), "spoke at the door")
 	}
 	return said, err
+}
+
+// doorZone is the time zone automation runs in, or nil for this computer's.
+func doorZone(automation automations.Automation) *time.Location {
+	if automation.Schedule.TimeZone == "" {
+		return nil
+	}
+	loc, _ := time.LoadLocation(automation.Schedule.TimeZone)
+	return loc
 }
 
 // sayAnswer reads answer aloud and sends it to the speaker, unless it's
@@ -70,11 +83,7 @@ func sayAnswer(ctx context.Context, sp voice.Speaker, talk doorTalker, automatio
 	if text == "" {
 		return "", nil
 	}
-	var loc *time.Location
-	if automation.Schedule.TimeZone != "" {
-		loc, _ = time.LoadLocation(automation.Schedule.TimeZone)
-	}
-	if automation.Say.Quiet(now, loc) {
+	if automation.Say.Quiet(now, doorZone(automation)) {
 		return "", nil
 	}
 	samples, err := sp.Speak(ctx, text, automation.Say.Voice, language)
@@ -102,12 +111,16 @@ func sayAnswer(ctx context.Context, sp voice.Speaker, talk doorTalker, automatio
 // they held Mike's greeting back about 20 s after the doorbell saw him
 // (#667). What it says goes nowhere.
 func warmDoorVoice(ctx context.Context, parts voice.Parts, say *automations.Say, language string) {
-	if parts.Speaker != nil {
-		_, _ = parts.Speaker.Speak(ctx, "Hello.", say.Voice, language)
-	}
+	var wg sync.WaitGroup
 	if say.Listen && parts.Transcriber != nil {
-		_, _ = parts.Transcriber.Transcribe(ctx, voice.WAV(make([]int16, voice.SampleRate/2), voice.SampleRate), language)
+		wg.Go(func() {
+			_, _ = parts.Transcriber.Transcribe(ctx, voice.WAV(make([]int16, voice.SampleRate/2), voice.SampleRate), language)
+		})
 	}
+	if parts.Speaker != nil {
+		wg.Go(func() { _, _ = parts.Speaker.Speak(ctx, "Hello.", say.Voice, language) })
+	}
+	wg.Wait()
 }
 
 // warmDoor starts warmDoorVoice for an automation that speaks.
@@ -173,23 +186,48 @@ func doorGreeting(language string) string {
 	return doorGreetings["en"]
 }
 
-// rememberedVoice keeps what it read, by words, voice and language, so the
-// greeting is ready at once from the second visit on, without the voice.
+// rememberedVoice keeps what it read, by words, language, and the voice
+// that read them, so the greeting is ready at once from the second visit
+// on, without the voice.
 type rememberedVoice struct {
 	voice.Speaker
 	kept *sync.Map
+	// wanted is the voice name stands for now: "" is whichever is chosen in
+	// the Voice settings, which can change between visits.
+	wanted func(ctx context.Context, text, name, language string) string
+}
+
+func (r rememberedVoice) key(ctx context.Context, text, name, language string) string {
+	if r.wanted != nil {
+		name = r.wanted(ctx, text, name, language)
+	}
+	return text + "\x00" + name + "\x00" + language
 }
 
 func (r rememberedVoice) Speak(ctx context.Context, text, name, language string) ([]int16, error) {
-	key := text + "\x00" + name + "\x00" + language
+	key := r.key(ctx, text, name, language)
 	if pcm, ok := r.kept.Load(key); ok {
 		return pcm.([]int16), nil
 	}
-	pcm, err := r.Speaker.Speak(ctx, text, name, language)
-	if err == nil {
+	var gave atomic.Bool
+	pcm, err := r.Speaker.Speak(speech.NoteGaveWay(ctx, &gave), text, name, language)
+	// Another voice standing in for the one chosen, such as while it can't
+	// load, is said this once and not kept.
+	if err == nil && !gave.Load() {
 		r.kept.Store(key, pcm)
 	}
 	return pcm, err
+}
+
+// greetingVoice is speaker, keeping the greetings it reads.
+func (a *App) greetingVoice(speaker voice.Speaker) rememberedVoice {
+	return rememberedVoice{Speaker: speaker, kept: &a.doorGreetings, wanted: func(ctx context.Context, text, name, language string) string {
+		if a.voiceWorker == nil {
+			return name
+		}
+		wanted, speed := a.voiceWorker.Wanted(ctx, text, name, language)
+		return fmt.Sprintf("%s@%g", wanted, speed)
+	}}
 }
 
 // greetAtDoor greets whoever the door sees at once, then talks with them,
@@ -198,7 +236,14 @@ func (r rememberedVoice) Speak(ctx context.Context, text, name, language string)
 // in quiet hours, and the run goes on as usual.
 func (a *App) greetAtDoor(ctx context.Context, automation automations.Automation, modelID string) (out automations.Execution, ok bool, err error) {
 	lang := a.replyLanguage(ctx, "", automation.Prompt, automation.ResponseLanguage).Tag
-	said, err := a.speakAtDoor(ctx, automation, doorGreeting(lang), true)
+	// The greeting is usually kept from an earlier visit, so nothing else
+	// has loaded what the conversation needs: the model loads from now, and
+	// the voice and listening while the greeting plays. Otherwise the
+	// visitor's first answer waited for all three.
+	if !automation.Say.Quiet(time.Now(), doorZone(automation)) {
+		_, _ = a.warmChat(ctx, contracts.ModelWarmRequest{ModelID: modelID})
+	}
+	said, err := a.speakAtDoor(ctx, automation, doorGreeting(lang), true, func() { a.warmDoor(ctx, automation) })
 	if err != nil {
 		return out, true, doorFailed("couldn't say the answer at the door", err)
 	}

@@ -115,8 +115,14 @@ func (a *App) mediaRoom(ctx context.Context, need int64, what string) (func(), e
 	if err != nil {
 		return nil, err
 	}
+	if a.voiceWorker != nil {
+		// Speech kept only for a door's next visitor makes room too.
+		a.doorHold.Store(false)
+		a.voiceWorker.StopIdle()
+	}
 	a.freeForMedia(ctx, need)
 	return func() {
+		a.mediaEnded.Store(time.Now().UnixNano())
 		// A model kept running that made room comes back a while after
 		// the job, so the next shot of a longer video finds the room still
 		// free (#1566).
