@@ -436,9 +436,15 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | PUT | `/api-keys/{id}/permissions` | Set what requests with the key may use |
 | POST, GET, DELETE | `/devices/pairing` | Show a code a phone connects with, see whether one has, or stop ([Connecting a phone](#connecting-a-phone)) |
 | POST | `/devices/pair` | A phone exchanges the code for its own key; no key needed, local network only |
-| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)), and `guessing` each model with guessing ahead on and off ([Benchmarks of guessing ahead](#benchmarks-of-guessing-ahead)) |
+| GET, POST | `/benchmarks` | Benchmark runs, or start one. `sweep` also measures several requests at once ([Benchmarks with several requests at once](#benchmarks-with-several-requests-at-once)), `session` one long chat ([Benchmarks of a long chat](#benchmarks-of-a-long-chat)), `guessing` each model with guessing ahead on and off ([Benchmarks of guessing ahead](#benchmarks-of-guessing-ahead)), and `offload` each model partly on the graphics card ([Benchmarks of a split model](#benchmarks-of-a-split-model)) |
 | GET | `/benchmarks/workloads` | The workloads a benchmark can run, including `quick`: one short prompt, to check that a model loads and answers, and how fast (#467), and `long_prompt`: a long document, new each run, to measure reading it and the wait before the answer (#1037) |
 | GET | `/benchmarks/{id}` | One benchmark. `POST /benchmarks/{id}/cancel` stops it. |
+
+#### Benchmarks of a split model
+
+`POST /benchmarks` with `"offload": true` shows what it costs to run part of a model on the processor (contract 1.182, #1337). Each model starts five times: with as many layers on the graphics card as fit, with three quarters, half, and a quarter of those, and with none. Each start reads `runs` prompts of about 1,000 tokens and writes answers of up to 128, without guessing ahead. An empty `workload_ids` runs no workloads.
+
+The job's `offloads` have one entry per model and start, most layers first: `layers` of `layers_total`, `gpu_memory_bytes` when the runtime says, `tok_per_sec`, `prompt_tok_per_sec`, and `wait_ms`. A model that doesn't run on a graphics card here, or that MLX runs, has a single entry with the reason `no_card`. A mixture-of-experts model bigger than the card has its experts in system memory at the first start, so a later one, which moves whole layers, may not fit: it has the reason `load`. A chat of the person's goes first, and the start it interrupted is measured again.
 
 #### Benchmarks of guessing ahead
 

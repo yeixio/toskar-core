@@ -1670,6 +1670,10 @@ type BenchmarkRequest struct {
 	// decoding) on and off (contract 1.181, #1337). As with a sweep, no
 	// workload_ids means none.
 	Guessing bool `json:"guessing,omitempty"`
+	// Offload also measures each model with less and less of it on the
+	// graphics card (contract 1.182, #1337). As with a sweep, no
+	// workload_ids means none.
+	Offload bool `json:"offload,omitempty"`
 }
 
 // BenchmarkSession is one conversation that grows message by message.
@@ -1702,6 +1706,9 @@ const (
 	// BenchmarkPointNoGuessing: the model doesn't guess ahead here, so there
 	// is nothing to compare (contract 1.181).
 	BenchmarkPointNoGuessing = "no_guessing"
+	// BenchmarkPointNoCard: the model doesn't run on a graphics card here, or
+	// its runtime can't split it (contract 1.182).
+	BenchmarkPointNoCard = "no_card"
 )
 
 // What a BenchmarkGuess wrote.
@@ -1784,6 +1791,27 @@ type BenchmarkTurn struct {
 	// its first word.
 	TokPerSec float64 `json:"tok_per_sec"`
 	WaitMs    float64 `json:"wait_ms"`
+	// Reason and Error are as for BenchmarkPoint.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// BenchmarkOffload is one model's speed with part of it on the graphics card
+// and the rest on the processor (contract 1.182, #1337).
+type BenchmarkOffload struct {
+	ModelID     string `json:"model_id"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// Layers of LayersTotal are on the card. The first result has as many as
+	// fit, and the last none.
+	Layers      int `json:"layers"`
+	LayersTotal int `json:"layers_total,omitempty"`
+	// GPUMemoryBytes is what it takes on the card, when the runtime says.
+	GPUMemoryBytes uint64 `json:"gpu_memory_bytes,omitempty"`
+	// TokPerSec is what answers were written at, PromptTokPerSec what
+	// prompts were read at, and WaitMs the wait for the first word.
+	TokPerSec       float64 `json:"tok_per_sec"`
+	PromptTokPerSec float64 `json:"prompt_tok_per_sec"`
+	WaitMs          float64 `json:"wait_ms"`
 	// Reason and Error are as for BenchmarkPoint.
 	Reason string `json:"reason,omitempty"`
 	Error  string `json:"error,omitempty"`
@@ -1907,11 +1935,14 @@ type BenchmarkJob struct {
 	Turns []BenchmarkTurn `json:"turns,omitempty"`
 	// Guesses are the speeds with guessing ahead on and off (contract
 	// 1.181, #1337).
-	Guesses     []BenchmarkGuess `json:"guesses,omitempty"`
-	Error       string           `json:"error,omitempty"`
-	CreatedAt   time.Time        `json:"created_at"`
-	StartedAt   *time.Time       `json:"started_at,omitempty"`
-	CompletedAt *time.Time       `json:"completed_at,omitempty"`
+	Guesses []BenchmarkGuess `json:"guesses,omitempty"`
+	// Offloads are the speeds with less and less of a model on the graphics
+	// card, most first (contract 1.182, #1337).
+	Offloads    []BenchmarkOffload `json:"offloads,omitempty"`
+	Error       string             `json:"error,omitempty"`
+	CreatedAt   time.Time          `json:"created_at"`
+	StartedAt   *time.Time         `json:"started_at,omitempty"`
+	CompletedAt *time.Time         `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

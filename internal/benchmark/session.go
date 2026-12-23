@@ -127,15 +127,8 @@ func (r *Runner) again(ctx context.Context, job *contracts.BenchmarkJob, modelID
 // session has the conversation, and returns how many steps it counted. It
 // ends early, without an error, when a chat overtakes it.
 func (r *Runner) session(ctx context.Context, job *contracts.BenchmarkJob, modelID string, turns int, running pluginapi.RunningModel, turn *Turn) (int, error) {
-	reqCtx, cancel := context.WithCancel(ctx)
+	reqCtx, cancel := untilOvertaken(ctx, turn)
 	defer cancel()
-	go func(overtaken <-chan struct{}) {
-		select {
-		case <-overtaken:
-			cancel()
-		case <-reqCtx.Done():
-		}
-	}(turn.Overtaken)
 
 	steps := 0
 	step := func(n int) {

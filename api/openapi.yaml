@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.181"
+  version: "1.182"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -11633,6 +11633,22 @@ components:
             - $ref: "#/components/schemas/BenchmarkSession"
           description: "Also measure each model through one long chat (contract 1.180). As with a sweep, no workload_ids means none."
         guessing: {type: boolean, description: "Also measure each model with guessing ahead (speculative decoding) on and off (contract 1.181). As with a sweep, no workload_ids means none."}
+        offload: {type: boolean, description: "Also measure each model with less and less of it on the graphics card (contract 1.182). As with a sweep, no workload_ids means none."}
+    BenchmarkOffload:
+      type: object
+      description: "A model's speed with part of it on the graphics card and the rest on the processor (contract 1.182)."
+      required: [model_id, layers, tok_per_sec, prompt_tok_per_sec, wait_ms]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints"}
+        layers: {type: integer, description: "Layers on the card: as many as fit in the first result, none in the last"}
+        layers_total: {type: integer, description: "Layers the model has"}
+        gpu_memory_bytes: {type: integer, format: int64, description: "What it takes on the card, when the runtime says"}
+        tok_per_sec: {type: number, description: "What answers were written at"}
+        prompt_tok_per_sec: {type: number, description: "What prompts were read at"}
+        wait_ms: {type: number, description: "The wait for the first word"}
+        reason: {type: string, description: "Why there are no speeds: `no_card` (the model doesn't run on a graphics card here, or can't be split), `window`, `load`, `failed`, or `short`"}
+        error: {type: string}
     BenchmarkGuess:
       type: object
       description: "A model's speed at one kind of writing, with guessing ahead on or off (contract 1.181)."
@@ -11745,6 +11761,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkGuess"
           description: "The speeds with guessing ahead on and off (contract 1.181)"
+        offloads:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkOffload"
+          description: "The speeds with less and less of a model on the graphics card, most first (contract 1.182)"
         fingerprints:
           type: object
           additionalProperties:

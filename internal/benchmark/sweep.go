@@ -181,15 +181,8 @@ func (r *Runner) startSweep(ctx context.Context, modelID, path string, window, m
 // the turn is overtaken.
 func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, modelID string, length int, running pluginapi.RunningModel, turn *Turn, left *sweepLeft) error {
 	// Requests end at once when a chat wants the computer.
-	reqCtx, cancel := context.WithCancel(ctx)
+	reqCtx, cancel := untilOvertaken(ctx, turn)
 	defer cancel()
-	go func(overtaken <-chan struct{}) {
-		select {
-		case <-overtaken:
-			cancel()
-		case <-reqCtx.Done():
-		}
-	}(turn.Overtaken)
 
 	fingerprint := r.fingerprint(ctx, job.ID, modelID, running)
 	r.say(job.ID, modelID, "warmup", fmt.Sprintf("Warm-up %s / %d tokens", modelID, length))

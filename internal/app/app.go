@@ -687,6 +687,14 @@ func New(opts Options) (*App, error) {
 			Draft: a.draftPath(ctx, modelID), Context: window, Slots: 1,
 		})
 	}
+	// Without guessing ahead, whose draft stays on the card (#1337).
+	bench.StartSplit = func(ctx context.Context, modelID, modelPath string, window, layers int) (pluginapi.RunningModel, error) {
+		return rtMgr.StartModel(ctx, runtimes.Local, pluginapi.ModelStartConfig{
+			ModelID: modelID, ModelPath: modelPath, Adapters: a.localAdapters(ctx, modelID),
+			Projector: modelMgr.ProjectorPath(modelID), NoSpeculation: true,
+			GPULayers: layers, Context: window, Slots: 1,
+		})
+	}
 	bench.MaxSlots = llamacpp.MaxSlots
 	bench.ModelWindow = func(_ context.Context, modelID string) int {
 		if entry, ok := modelMgr.Catalog().Get(modelID); ok {

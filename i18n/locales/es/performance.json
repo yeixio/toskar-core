@@ -190,7 +190,8 @@
       "load": "El modelo no pudo iniciarse con tanto espacio",
       "failed": "Falló una solicitud",
       "short": "Las respuestas fueron demasiado cortas para medirlas",
-      "no_guessing": "Este modelo no adivina por adelantado en este ordenador, así que no hay nada que comparar."
+      "no_guessing": "Este modelo no adivina por adelantado en este ordenador, así que no hay nada que comparar.",
+      "no_card": "Este modelo no se ejecuta aquí en una tarjeta gráfica, o no se puede repartir, así que no hay nada que comparar."
     }
   },
   "session": {
@@ -226,5 +227,12 @@
       "chat": "Adivina a partir del texto que ya está en el chat."
     },
     "tip": "Este modelo suele ser más rápido sin adivinar. Con el modo avanzado activado, desactiva Adivinar por adelantado en su menú «Más acciones» de la página Modelos."
+  },
+  "offload": {
+    "title": "En parte en la tarjeta gráfica",
+    "description": "Lo que cuesta ejecutar parte de un modelo en el procesador: en la tarjeta gráfica todo lo que cabe, luego cada vez menos y al final nada.",
+    "none": "Todo en el procesador",
+    "detail": "Lee {{speed}} tokens/s, primera palabra tras {{wait}}",
+    "memory": "{{size}} en la tarjeta"
   }
 }

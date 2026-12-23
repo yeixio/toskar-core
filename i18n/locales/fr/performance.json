@@ -190,7 +190,8 @@
       "load": "Le modèle n’a pas pu démarrer avec autant de place",
       "failed": "Une requête a échoué",
       "short": "Les réponses étaient trop courtes pour être mesurées",
-      "no_guessing": "Ce modèle ne devine pas à l’avance sur cet ordinateur, il n’y a donc rien à comparer."
+      "no_guessing": "Ce modèle ne devine pas à l’avance sur cet ordinateur, il n’y a donc rien à comparer.",
+      "no_card": "Ce modèle ne s’exécute pas ici sur une carte graphique, ou ne peut pas être réparti, il n’y a donc rien à comparer."
     }
   },
   "session": {
@@ -226,5 +227,12 @@
       "chat": "Il devine à partir du texte déjà présent dans le chat."
     },
     "tip": "Ce modèle est le plus souvent plus rapide sans deviner. En mode avancé, désactivez Deviner à l’avance dans son menu « Autres actions » de la page Modèles."
+  },
+  "offload": {
+    "title": "En partie sur la carte graphique",
+    "description": "Ce que coûte l’exécution d’une partie d’un modèle sur le processeur : le plus possible sur la carte graphique, puis de moins en moins, et enfin rien.",
+    "none": "Tout sur le processeur",
+    "detail": "Lit {{speed}} jetons/s, premier mot après {{wait}}",
+    "memory": "{{size}} sur la carte"
   }
 }

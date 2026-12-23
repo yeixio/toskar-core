@@ -181,7 +181,8 @@
       "load": "The model couldn't start with room for this",
       "failed": "A request failed",
       "short": "The answers were too short to measure",
-      "no_guessing": "This model doesn't guess ahead on this computer, so there is nothing to compare."
+      "no_guessing": "This model doesn't guess ahead on this computer, so there is nothing to compare.",
+      "no_card": "This model doesn't run on a graphics card here, or can't be split, so there is nothing to compare."
     }
   },
   "session": {
@@ -217,5 +218,12 @@
       "chat": "It guesses from text already in the chat."
     },
     "tip": "This model is mostly faster without guessing. With Advanced mode on, turn off Guess ahead in its More actions menu on the Models page."
+  },
+  "offload": {
+    "title": "Partly on the graphics card",
+    "description": "What it costs to run part of a model on the processor: as much on the graphics card as fits, then less and less, and last none.",
+    "none": "All on the processor",
+    "detail": "Reads {{speed}} tokens/s, first word after {{wait}}",
+    "memory": "{{size}} on the card"
   }
 }

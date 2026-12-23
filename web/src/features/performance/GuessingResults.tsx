@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { formatPercent } from '@/i18n/format'
 import { useUIStore } from '@/stores/uiStore'
 import type { BenchmarkGuess, BenchmarkJob, Model } from '@/types/api'
-import { formatRate, modelDisplayName } from './performanceFormat'
+import { modelDisplayName } from './performanceFormat'
+import { SpeedBar } from './SpeedBar'
 
 /** Less than this much apart is the same: two plain runs differ as much. */
 const SAME = 0.03
@@ -24,27 +25,6 @@ export function compareGuesses(guesses: BenchmarkGuess[]): Compared[] {
     const both = on && off && !on.reason && !off.reason && off.tok_per_sec > 0
     return { task, on, off, gain: both ? on.tok_per_sec / off.tok_per_sec - 1 : null }
   })
-}
-
-function Way({ label, guess, max, strong }: { label: string; guess?: BenchmarkGuess; max: number; strong?: boolean }) {
-  const { t } = useTranslation('performance')
-  if (!guess) return null
-  return (
-    <li className="space-y-1">
-      <div className="flex items-baseline justify-between gap-2 text-sm">
-        <span className="text-ink">{label}</span>
-        <span className="tabular-nums text-ink-muted">
-          {guess.reason ? t(`sweep.reasons.${guess.reason}`, { defaultValue: t('sweep.reasons.failed') }) : `${formatRate(guess.tok_per_sec)} tok/s`}
-        </span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-raised">
-        <div
-          className={`h-full rounded-full ${strong ? 'bg-primary' : 'bg-primary/40'}`}
-          style={{ width: guess.reason ? 0 : `${Math.max(2, (guess.tok_per_sec / max) * 100)}%` }}
-        />
-      </div>
-    </li>
-  )
 }
 
 function ModelGuessing({ job, modelId, models }: { job: BenchmarkJob; modelId: string; models: Model[] }) {
@@ -79,8 +59,8 @@ function ModelGuessing({ job, modelId, models }: { job: BenchmarkJob; modelId: s
             <div key={task} className="space-y-2">
               <h5 className="text-sm font-medium text-ink">{t(`guessing.tasks.${task}`, { defaultValue: task })}</h5>
               <ul className="space-y-2">
-                <Way label={t('guessing.on')} guess={on} max={max} strong />
-                <Way label={t('guessing.off')} guess={off} max={max} />
+                {on ? <SpeedBar label={t('guessing.on')} result={on} max={max} /> : null}
+                {off ? <SpeedBar label={t('guessing.off')} result={off} max={max} faint /> : null}
               </ul>
               {gain !== null ? <p className="text-sm font-medium text-ink">{verdict(gain)}</p> : null}
               {on?.draft_tokens ? (

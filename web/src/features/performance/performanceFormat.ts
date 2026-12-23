@@ -112,8 +112,10 @@ export function estimateBenchmarkMinutes(
   sessionTurns = 0,
   /** Each model with guessing ahead on and off (#1337). */
   guessing = false,
+  /** Each model partly on the graphics card (#1337). */
+  offload = false,
 ): number {
-  if (modelCount < 1 || (promptCount + sweepLengths.length + sessionTurns < 1 && !guessing)) return 0
+  if (modelCount < 1 || (promptCount + sweepLengths.length + sessionTurns < 1 && !guessing && !offload)) return 0
   const runs = Math.max(1, runsPerPrompt)
   // A length is a warm-up, then each run with 1, 2, 4, and 8 at once.
   const steps = promptCount * (1 + runs) + sweepLengths.length * (1 + 4 * runs)
@@ -125,8 +127,10 @@ export function estimateBenchmarkMinutes(
   // Both ways write up to three answers, of up to 384 tokens, to each of
   // three tasks.
   const guesses = guessing ? 2 * (15 + 3 * Math.min(runs, 3) * 10) : 0
+  // Five starts, each with a warm-up and its runs, the last ones slowly.
+  const splits = offload ? 5 * (15 + (1 + runs) * 15) : 0
   // ~10–14s per measured step including load/unload overhead
-  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat + guesses)) / 60))
+  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat + guesses + splits)) / 60))
 }
 
 export function memoryUsePercent(total?: number, available?: number): number | null {
