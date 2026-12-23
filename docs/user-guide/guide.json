@@ -7,6 +7,152 @@
         "Toskar runs AI models on computers you already own. Toskar Pro is the packaged app for your computer, and Toskar the app for your phone, tablet, watch, and TV. Toskar Core is the open-source engine behind them: a daemon, a local web UI, and an HTTP API. You do not need a hosted model account, and your chats, files, and knowledge stay on your computers unless you use a feature that goes online.",
         "Chat answers with sources you can check, remembers what you ask it to, and looks things up on the web when a question needs current information. It reads files you attach and makes documents and spreadsheets you ask for. Knowledge connects your own files, folders, databases, and web APIs, so answers use current prices, stock, and policies without retraining. Automations run prompts on a schedule. Train builds a specialized AI for one job. Computers lets several of your machines share the work.",
         "This Core release publishes headless archives, a Windows installer, Linux deb and rpm packages, and a Homebrew formula, which aren't code-signed. Toskar Pro, the app, comes from the Mac App Store and the Microsoft Store, and the Toskar app for phones, tablets, and TVs from their app stores."
+      ],
+      "kind": "concept",
+      "summary": "Toskar is an AI assistant that runs on a computer you own. See what it can do, which app is for which device, and what stays private.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Most AI assistants work like a phone line to someone else's computer: you send your question away, and the answer comes back. Toskar is more like an assistant who works in your own office. The AI itself, called a model, is a file on your computer. Your questions, files, and answers don't have to leave the building."
+        },
+        {
+          "type": "image",
+          "screen": "chat",
+          "src": "docs/user-guide/images/chat.png",
+          "alt": "A chat planning a hike loop: two questions, the answers, and Sources under the last answer listing trail notes and a memory",
+          "caption": "A chat with Toskar. The answer used trail notes and a memory, and says so under Sources."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "To",
+            "Use"
+          ],
+          "rows": [
+            [
+              "Ask a question, or have something written, explained, or translated",
+              "[Chat](#chat)"
+            ],
+            [
+              "Look something up on the web, with sources to check",
+              "[Chat](#chat). It searches when a question needs current information."
+            ],
+            [
+              "Work with a document, spreadsheet, picture, or recording",
+              "[Chat](#chat): attach the file"
+            ],
+            [
+              "Get answers from your own files, folders, and databases",
+              "[Knowledge](#knowledge)"
+            ],
+            [
+              "Keep a longer piece of work together, or share it with others",
+              "[Projects](#projects)"
+            ],
+            [
+              "Have something done every morning, or when something changes",
+              "[Automations](#automations)"
+            ],
+            [
+              "Talk instead of typing",
+              "[Voice](#voice)"
+            ],
+            [
+              "Make pictures and clips",
+              "[Pictures, clips, speech, and vision](#media)"
+            ],
+            [
+              "Teach a small AI one job, from your own examples",
+              "[Train](#train)"
+            ],
+            [
+              "Let your customers or visitors ask questions",
+              "[Portals](#portals)"
+            ],
+            [
+              "Use Toskar from another app or a script",
+              "[The API](#api)"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Which app is which"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Name",
+            "What it is"
+          ],
+          "rows": [
+            [
+              "Toskar Pro",
+              "The app for a Mac or Windows computer, from its app store. The AI runs on that computer."
+            ],
+            [
+              "Toskar",
+              "The app for your phone, tablet, watch, and TV. It uses the AI on your computer."
+            ],
+            [
+              "Toskar Core",
+              "The free, open-source engine inside them. Install it on its own for a server, for Linux, or to use Toskar in a web browser without the app."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "[Install and start your first chat](#install) says how to get each one. Several people can use the same Toskar, each with their own chats, and [several computers](#computers) can share the work."
+        },
+        {
+          "type": "heading",
+          "text": "When it's a good fit"
+        },
+        {
+          "type": "list",
+          "title": "Toskar helps when",
+          "items": [
+            "Your questions or files are private, such as patient notes, accounts, or family matters.",
+            "You want answers from your own documents and data.",
+            "You'd rather not pay for each person or each question.",
+            "You need it to work without internet. Chats do, once a model is installed."
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Think again when",
+          "items": [
+            "Your computer has little memory. It runs small models, which make more mistakes. [Install](#install) lists what fits how much memory.",
+            "You need the very best answer to a hard question. The largest models online are still stronger than one that fits a home computer.",
+            "The computer is often off. Your phone and your automations need it on."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What leaves your computer"
+        },
+        {
+          "type": "paragraph",
+          "text": "Chats, files, and memories stay on your computers unless you use something that goes online. A web search sends the search words. A service you connect gets what you ask of it. [Privacy](#privacy) lists every kind, and Toskar shows you what left and when."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "An AI can be wrong and sound sure. Check the sources before you act on an answer about health, money, or the law."
+        },
+        {
+          "type": "related",
+          "sections": [
+            "install",
+            "chat",
+            "knowledge",
+            "privacy"
+          ]
+        }
       ]
     },
     {
@@ -806,8 +952,171 @@
       "paragraphs": [
         "A model can read only so much at once: its context window. When a chat grows long, Toskar's auto-compact sends the older messages to the model as a summary, and the newest ones word for word. Every message stays saved, and the summary is rebuilt from the original messages, not from an earlier summary.",
         "How big the window is depends on the model and your computer. A token is about three quarters of a word. Toskar starts each model with 8,192 tokens, or with 16,384 or 32,768 when it still fits your computer's memory with plenty to spare and stays on the graphics card, and never more than the model was made for. So a small model on a computer with lots of memory reads about four times as much at once, and a large model that only just fits keeps 8,192, the most it had in Toskar 1.11 and earlier. A bigger window holds memory while the model runs, and Models counts it in each model's memory estimate. The ring beside Send shows the window of the model that's running.",
-        "Auto-compact starts when a chat fills about half the model's window, after an answer, without delaying it. Settings › Chat sets when: Early (40%), Normal (50%), or Late (70%). When one long message or a big lookup wouldn't fit, Toskar compacts first and says \"Compacting earlier messages…\", instead of leaving the oldest messages out.",
+        "Auto-compact starts when a chat fills about half the model's window, after an answer, without delaying it. Settings › Chats & history sets when: Early (40%), Normal (50%), or Late (70%). When one long message or a big lookup wouldn't fit, Toskar compacts first and says \"Compacting earlier messages…\", instead of leaving the oldest messages out.",
         "The context gauge under a chat says when its older messages are a summary. From there you can read the summary and correct it (later summaries keep your corrections), compact now, for example before pasting something long, start a new chat that begins with the summary, or keep the chat verbatim, which turns auto-compact off for that chat only."
+      ],
+      "kind": "task",
+      "summary": "Keep a long chat going: see how full it is, read and correct the summary Toskar makes of older messages, or start fresh from it.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A model can only read so much at once, like someone with a desk of a fixed size. That desk is its context window, and it's measured in tokens, about three quarters of a word each. When a long chat would no longer fit, Toskar writes a summary of the older messages and puts that on the desk instead. That's auto-compact. Every message stays saved, and you can still scroll up and read them all."
+        },
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A chat with a few messages in it.",
+            "The chat's model installed, since it also writes the summary."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "See how full a chat is"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Look at the ring beside Send. The number is how much of the model's window the last answer used.",
+            "Choose the ring to see what takes the room: instructions, tools, the conversation, and tool results.",
+            "Read the line about older messages, if there is one. It says how many were sent as a summary."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "chat-context",
+          "src": "docs/user-guide/images/chat-context.png",
+          "alt": "The Context usage panel open over a chat: 62% full, 5.1K of 8.2K tokens, with rows for instructions, tools, conversation, and tool results, the 14 oldest messages sent as a summary, and the Auto-compact buttons",
+          "caption": "The ring's panel. The 14 oldest messages of this chat went to the model as a summary."
+        },
+        {
+          "type": "heading",
+          "text": "Read and correct the summary"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose the ring, then View summary.",
+            "Choose Edit if something is wrong or missing, such as a number or a decision.",
+            "Change the text and choose Save. Later summaries keep your corrections."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "chat-summary",
+          "src": "docs/user-guide/images/chat-summary.png",
+          "alt": "The Summary of the earlier conversation window, with a short summary of a hiking plan and the buttons Edit and Close",
+          "caption": "What the model is told in place of the older messages. Edit corrects it."
+        },
+        {
+          "type": "heading",
+          "text": "Choose what happens to a long chat"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Choose",
+            "When"
+          ],
+          "rows": [
+            [
+              "Compact now",
+              "You're about to paste something long, and want the room first."
+            ],
+            [
+              "New chat from summary",
+              "The chat has moved on to something new. The new chat begins with the summary, and the old one stays as it is."
+            ],
+            [
+              "Keep this chat verbatim",
+              "Every word matters, such as when you edit a text together. Auto-compact stays off for this chat only."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "A chat kept verbatim still has to fit. Once it's longer than the window, the model no longer sees its oldest messages, and there's no summary in their place."
+        },
+        {
+          "type": "heading",
+          "text": "When auto-compact starts"
+        },
+        {
+          "type": "paragraph",
+          "text": "It starts after an answer, so you don't wait for it. An Admin sets how full a chat gets first, in Settings › Chats & history, under When auto-compact starts."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Starts when the chat fills"
+          ],
+          "rows": [
+            [
+              "Early",
+              "40% of the window"
+            ],
+            [
+              "Normal, unless you change it",
+              "50% of the window"
+            ],
+            [
+              "Late",
+              "70% of the window"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When one long message or a big look-up wouldn't fit, Toskar compacts before it answers instead, and says Compacting earlier messages…. That answer takes longer to start."
+        },
+        {
+          "type": "heading",
+          "text": "How big the window is"
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar picks a size when it starts a model: 8,192 tokens, or 16,384 or 32,768 when that fits your computer's memory with plenty to spare. It never picks more than the model was made for. A bigger window remembers more of the chat word for word, and holds more memory while the model runs. [Choose and manage models](#models) says how to set it yourself."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "The answer forgot something you said early on",
+              "Open View summary. If it isn't there, choose Edit and add it, or say it again in the chat."
+            ],
+            [
+              "This chat is too short to compact",
+              "There's nothing older to summarize yet. Keep going."
+            ],
+            [
+              "The ring is nearly full in a short chat",
+              "Look at what takes the room. A long attachment or many tools can fill a small window. Use a model with a bigger window, or start a new chat."
+            ],
+            [
+              "Answers start slowly in a long chat",
+              "See [Why do answers in a long chat start slowly?](#long-chats)"
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "chat",
+            "long-chats",
+            "models",
+            "memory"
+          ]
+        }
       ]
     },
     {
