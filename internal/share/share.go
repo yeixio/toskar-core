@@ -99,6 +99,18 @@ type Work struct {
 	// remaining is the estimate in seconds, or -1 when unknown.
 	remaining atomic.Int64
 	done      atomic.Bool
+	// overtaken closes once work of a higher priority starts beside it.
+	overtaken chan struct{}
+}
+
+// Overtaken closes when work of a higher priority starts while this work
+// runs, so that work which can pause steps back for it. It never closes for
+// nil work.
+func (w *Work) Overtaken() <-chan struct{} {
+	if w == nil {
+		return nil
+	}
+	return w.overtaken
 }
 
 // Label names the work for messages, such as a training run's AI.
@@ -120,6 +132,15 @@ func (w *Work) Remaining() (time.Duration, bool) {
 		return 0, false
 	}
 	return time.Duration(s) * time.Second, true
+}
+
+// overtake closes overtaken once; the gate's lock is held.
+func (w *Work) overtake() {
+	select {
+	case <-w.overtaken:
+	default:
+		close(w.overtaken)
+	}
 }
 
 // Done ends the work and lets waiting work in. It is safe to call twice.
@@ -172,7 +193,12 @@ func (g *Gate) Enter(ctx context.Context, c Class, label string, waiting func(re
 			blocker, until, blocked = g.blockerLocked(c)
 		}
 		if !blocked {
-			w := &Work{g: g, class: c, label: label}
+			w := &Work{g: g, class: c, label: label, overtaken: make(chan struct{})}
+			for other := range g.works {
+				if other.class > c {
+					other.overtake()
+				}
+			}
 			w.remaining.Store(-1)
 			g.active[c]++
 			g.works[w] = struct{}{}

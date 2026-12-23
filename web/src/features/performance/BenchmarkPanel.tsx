@@ -26,7 +26,7 @@ import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
 
-/** The prompt lengths a sweep can measure (#837); the long one is Advanced. */
+/** The prompt lengths a sweep can measure (#837), all chosen at first. */
 const SWEEP_LENGTHS = [512, 4096, 16384]
 
 const JOB_STATUSES = ['pending', 'running', 'completed', 'failed', 'cancelled', 'canceled']
@@ -341,7 +341,7 @@ export function BenchmarkPanel() {
   const [selectedWorkloads, setSelectedWorkloads] = useState<string[]>([])
   const [runsPerPrompt, setRunsPerPrompt] = useState(2)
   const [sweep, setSweep] = useState(false)
-  const [sweepLengths, setSweepLengths] = useState([512, 4096])
+  const [sweepLengths, setSweepLengths] = useState(SWEEP_LENGTHS)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [benchError, setBenchError] = useState<Shown | null>(null)
 
@@ -404,7 +404,7 @@ export function BenchmarkPanel() {
     selectedModels.length,
     promptCount,
     runsPerPrompt,
-    sweep ? sweepLengths.length : 0,
+    sweep ? sweepLengths : [],
   )
 
   const startMutation = useMutation({

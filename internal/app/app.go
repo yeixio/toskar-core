@@ -684,9 +684,9 @@ func New(opts Options) (*App, error) {
 		return 0
 	}
 	bench.Fingerprint = a.benchmarkFingerprint
-	bench.Admit = func(ctx context.Context, waiting func(string)) (func(), error) {
+	bench.Admit = func(ctx context.Context, waiting func(string)) (benchmark.Turn, error) {
 		work, err := a.enterWork(ctx, share.Benchmark, "benchmark", waiting)
-		return work.Done, err
+		return benchmark.Turn{Release: work.Done, Overtaken: work.Overtaken()}, err
 	}
 	bench.StopModel = func(ctx context.Context, instanceID string) error {
 		return rtMgr.StopModel(ctx, runtimes.Local, instanceID)

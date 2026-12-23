@@ -107,14 +107,17 @@ export function estimateBenchmarkMinutes(
   promptCount: number,
   runsPerPrompt: number,
   /** Prompt lengths measured with several requests at once (#837). */
-  sweepLengths = 0,
+  sweepLengths: number[] = [],
 ): number {
-  if (modelCount < 1 || promptCount + sweepLengths < 1) return 0
+  if (modelCount < 1 || promptCount + sweepLengths.length < 1) return 0
   const runs = Math.max(1, runsPerPrompt)
   // A length is a warm-up, then each run with 1, 2, 4, and 8 at once.
-  const steps = modelCount * (promptCount * (1 + runs) + sweepLengths * (1 + 4 * runs))
+  const steps = promptCount * (1 + runs) + sweepLengths.length * (1 + 4 * runs)
+  // The runs' 15 requests also have their prompts read, at about a thousand
+  // tokens a second, which is most of the time for the long ones.
+  const reading = sweepLengths.reduce((all, tokens) => all + (tokens * (1 + 15 * runs)) / 1000, 0)
   // ~10–14s per measured step including load/unload overhead
-  return Math.max(1, Math.round((steps * 12) / 60))
+  return Math.max(1, Math.round((modelCount * (steps * 12 + reading)) / 60))
 }
 
 export function memoryUsePercent(total?: number, available?: number): number | null {

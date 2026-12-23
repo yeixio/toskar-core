@@ -11505,7 +11505,7 @@ components:
           type: array
           items: {type: integer, minimum: 128, maximum: 131072}
           maxItems: 6
-          description: "About how long each prompt is: 512 and 4096 when empty."
+          description: "About how long each prompt is: 512, 4096, and 16384 when empty."
     BenchmarkPoint:
       type: object
       description: "A model's speed with a number of requests at once and a prompt length (contract 1.167). Only the time when as many requests as the model takes at once are being written counts."

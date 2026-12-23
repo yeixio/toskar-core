@@ -1659,7 +1659,7 @@ type BenchmarkSweep struct {
 	// Concurrency is how many requests run at once: 1, 2, 4, and 8 when
 	// empty.
 	Concurrency []int `json:"concurrency,omitempty"`
-	// PromptTokens is about how long each prompt is: 512 and 4096 when
+	// PromptTokens is about how long each prompt is: 512, 4096, and 16384 when
 	// empty.
 	PromptTokens []int `json:"prompt_tokens,omitempty"`
 }
