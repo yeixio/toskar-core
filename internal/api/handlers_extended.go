@@ -451,6 +451,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		// this answer's model doesn't fit beside them (#966, contract
 		// 1.98). Admins only, as only they choose what's kept running.
 		MakeRoom bool `json:"make_room"`
+		// WaitForModel keeps the turn to model_id: when it can't answer
+		// now, the turn waits and tries it again instead of answering with
+		// another model (contract 1.180). Auto has no model to wait for.
+		WaitForModel bool `json:"wait_for_model"`
 		// ClientTools are the app's own functions for this turn, which it
 		// runs when a tool_call event asks (#1593, contract 1.147). They
 		// need stream.
@@ -561,6 +565,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ctx = turnopts.WithMakeRoom(ctx)
+	}
+	if body.WaitForModel {
+		ctx = turnopts.WithWaitForModel(ctx)
 	}
 	if len(body.ClientTools) > 0 {
 		if !s.checkClientTools(w, r, body.ClientTools, body.Stream) {

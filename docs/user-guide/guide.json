@@ -707,6 +707,18 @@
         },
         {
           "type": "heading",
+          "text": "Wait for the model you chose"
+        },
+        {
+          "type": "paragraph",
+          "text": "When the model you chose can't answer, such as while other answers fill the graphics card, Toskar normally answers with another model and says so. To keep to your model, choose it for the chat, open the chat's options, and turn on Wait for this model. Toskar then waits, up to an hour, and tries it again. The chat says what it's waiting for, and Stop ends the wait."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can close the page while it waits: a notification says when the answer is ready. To always wait, set Fallback to Wait for the chosen model in a [profile](#profiles); its automations wait too. A picture still goes to a model that can see it."
+        },
+        {
+          "type": "heading",
           "text": "Attach files and pictures"
         },
         {
@@ -4390,7 +4402,7 @@
             ],
             [
               "Fallback",
-              "Answer on another model when the chosen one fails, or show the failure instead"
+              "When the chosen model can't answer: use another model, wait for the chosen one and try it again, or show the failure"
             ],
             [
               "Retries",

@@ -65,7 +65,9 @@
     "chooseRunOn": "Wähle vor dem Senden <strong>Ausführen auf</strong> (Einstellungen → Chats ausführen auf).",
     "external": " · extern",
     "researchSources": "Suchen in",
-    "planFirst": "Zuerst den Plan zeigen"
+    "planFirst": "Zuerst den Plan zeigen",
+    "waitForModel": "Auf dieses Modell warten",
+    "waitForModelHint": "Kann es gerade nicht antworten, wird gewartet und erneut versucht, statt ein anderes Modell zu verwenden. Stopp beendet das Warten."
   },
   "effort": {
     "auto": {
@@ -216,6 +218,8 @@
     "loadingRoleOn": "{{role}} wird auf {{computer}} geladen …",
     "loadingModelOn": "Modell wird auf {{computer}} geladen …",
     "waking": "{{computer}} wird aufgeweckt …",
+    "waitingForModel": "Warten auf Platz für {{model}} …",
+    "waitingBehind": "Warten, bis {{behind}} fertig ist, damit {{model}} antworten kann …",
     "loadingNamedOn": "{{model}} wird auf {{computer}} geladen …",
     "loadingNamedOnAbout": "{{model}} wird auf {{computer}} geladen, etwa {{time}} …",
     "loadingModel": "Modell wird geladen …",
@@ -461,6 +465,7 @@
     "retry": "Wiederholen",
     "chooseOther": "Anderen Assistenten/anderes Modell nutzen",
     "makeRoom": "{{name}} für diese Antwort anhalten",
+    "keepTrying": "Warten und weiter versuchen",
     "details": "Details",
     "hideDetails": "Details ausblenden",
     "reason": "Grund: {{value}}",
@@ -737,6 +742,7 @@
     "asideModel": "{{model}} verwendet, weil ein Spiel oder ein anderes Programm die Grafikkarte dieses Computers nutzt",
     "asideMoved": "{{busy}} ist mit einem Spiel oder einem anderen Programm beschäftigt, daher hat {{computer}} geantwortet",
     "woke": "{{computer}} für die Antwort aufgeweckt",
+    "waitedForModel": "Auf {{model}} gewartet, statt ein anderes Modell zu verwenden",
     "didntWake": "{{computer}} ist nicht aufgewacht",
     "asideProcessor": "Ein Spiel oder ein anderes Programm nutzt die Grafikkarte von {{busy}}, daher hat der Prozessor geantwortet. Das kann länger dauern.",
     "leftUnderMinute": "Noch weniger als eine Minute.",

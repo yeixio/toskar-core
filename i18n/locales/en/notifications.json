@@ -196,6 +196,9 @@
     "researchReady": "Your research is ready: {{title}}",
     "researchReadyUntitled": "Your research is ready",
     "researchReadyBody": "The report is in the chat. Open it to read it.",
+    "answerReady": "Your answer is ready: {{title}}",
+    "answerReadyUntitled": "Your answer is ready",
+    "answerReadyBody": "The model you waited for has answered. Open the chat to read it.",
     "moveAsked": "{{name}} asks to take over from this computer",
     "moveAskedBody": "Allow it in Settings › Computers only if you started a move there."
   },

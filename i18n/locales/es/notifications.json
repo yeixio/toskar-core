@@ -205,6 +205,9 @@
     "researchReady": "Tu investigación está lista: {{title}}",
     "researchReadyUntitled": "Tu investigación está lista",
     "researchReadyBody": "El informe está en el chat. Ábrelo para leerlo.",
+    "answerReady": "Tu respuesta está lista: {{title}}",
+    "answerReadyUntitled": "Tu respuesta está lista",
+    "answerReadyBody": "El modelo que esperabas ya respondió. Abre el chat para leer la respuesta.",
     "moveAsked": "{{name}} pide ocupar el lugar de este equipo",
     "moveAskedBody": "Permítelo en Configuración › Computadoras solo si iniciaste allí una mudanza."
   },

@@ -365,8 +365,10 @@
     },
     "fallback": {
       "label": "Ausweichen",
-      "help": "Mit einem anderen Modell antworten, wenn das gewählte scheitert.",
-      "off": "Stattdessen den Fehler zeigen"
+      "help": "Was geschieht, wenn das gewählte Modell nicht antworten kann.",
+      "default": "Ein anderes Modell verwenden",
+      "off": "Stattdessen den Fehler zeigen",
+      "wait": "Auf das gewählte Modell warten"
     },
     "max_workers": {
       "label": "Helfer",

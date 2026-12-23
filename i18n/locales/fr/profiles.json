@@ -367,8 +367,10 @@
     },
     "fallback": {
       "label": "Repli",
-      "help": "Répondre avec un autre modèle lorsque celui choisi échoue.",
-      "off": "Afficher plutôt l'échec"
+      "help": "Que faire lorsque le modèle choisi ne peut pas répondre.",
+      "default": "Utiliser un autre modèle",
+      "off": "Afficher plutôt l'échec",
+      "wait": "Attendre le modèle choisi"
     },
     "max_workers": {
       "label": "Exécutants",

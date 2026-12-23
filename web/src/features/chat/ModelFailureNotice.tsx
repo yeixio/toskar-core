@@ -9,6 +9,7 @@ export function ModelFailureNotice({
   onRetry,
   onChooseModel,
   onMakeRoom,
+  onKeepTrying,
   mascot = true,
 }: {
   failure: ModelFailure
@@ -17,6 +18,8 @@ export function ModelFailureNotice({
   onChooseModel: () => void
   /** Retries after stopping the model kept running that holds the memory; set for Admins (#966). */
   onMakeRoom?: () => void
+  /** Asks again and waits for the same model; set when the chat names one. */
+  onKeepTrying?: () => void
   /** Show Ratatoskr with the acorn dropped. Off when another mascot is already in view. */
   mascot?: boolean
 }) {
@@ -36,6 +39,11 @@ export function ModelFailureNotice({
           <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={onRetry}>
             {t('modelFailure.retry')}
           </button>
+          {onKeepTrying ? (
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={onKeepTrying}>
+              {t('modelFailure.keepTrying')}
+            </button>
+          ) : null}
           <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={onChooseModel}>
             {t('modelFailure.chooseOther')}
           </button>

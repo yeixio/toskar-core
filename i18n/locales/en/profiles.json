@@ -365,8 +365,10 @@
     },
     "fallback": {
       "label": "Fallback",
-      "help": "Answer on another model when the chosen one fails.",
-      "off": "Show the failure instead"
+      "help": "What to do when the chosen model can't answer.",
+      "default": "Use another model",
+      "off": "Show the failure instead",
+      "wait": "Wait for the chosen model"
     },
     "max_workers": {
       "label": "Workers",

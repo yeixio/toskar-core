@@ -129,7 +129,7 @@ func ValidateOrchestration(o contracts.OrchestrationPolicy) error {
 		choice("parallel", o.Parallel, "on", "off"),
 		choice("verification", o.Verification, "off", "check", "correct", "thorough"),
 		choice("memory", o.Memory, "off"),
-		choice("fallback", o.Fallback, "off"),
+		choice("fallback", o.Fallback, "off", FallbackWait),
 		choice("deliberate", o.Deliberate, "never", "always", "auto"),
 		choice("media_quality", o.MediaQuality, "fast", "balanced", "best"),
 		maker("picture_maker", o.PictureMaker),
@@ -156,6 +156,10 @@ func ValidateOrchestration(o contracts.OrchestrationPolicy) error {
 	}
 	return ValidateSwarm(o.Swarm)
 }
+
+// FallbackWait keeps a profile's turns to their model: one that can't answer
+// now is waited for and tried again.
+const FallbackWait = "wait"
 
 // Swarm limits (#1135, docs/features/swarms.md#budgets).
 const (

@@ -205,6 +205,9 @@
     "researchReady": "La tua ricerca è pronta: {{title}}",
     "researchReadyUntitled": "La tua ricerca è pronta",
     "researchReadyBody": "Il rapporto è nella chat. Aprila per leggerlo.",
+    "answerReady": "La tua risposta è pronta: {{title}}",
+    "answerReadyUntitled": "La tua risposta è pronta",
+    "answerReadyBody": "Il modello che aspettavi ha risposto. Apri la chat per leggere la risposta.",
     "moveAsked": "{{name}} chiede di prendere il posto di questo computer",
     "moveAskedBody": "Consentilo in Impostazioni › Computer solo se hai avviato tu uno spostamento da lì."
   },

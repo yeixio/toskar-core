@@ -10,7 +10,7 @@ const SELECTS: { key: keyof OrchestrationPolicy; options: string[] }[] = [
   { key: 'parallel', options: ['', 'on', 'off'] },
   { key: 'verification', options: ['', 'off', 'check', 'correct', 'thorough'] },
   { key: 'memory', options: ['', 'off'] },
-  { key: 'fallback', options: ['', 'off'] },
+  { key: 'fallback', options: ['', 'wait', 'off'] },
   // Auto joins when the quality run sets its rule (#459).
   { key: 'deliberate', options: ['', 'always'] },
   { key: 'media_quality', options: ['', 'fast', 'balanced', 'best'] },

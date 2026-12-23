@@ -241,6 +241,9 @@ type App struct {
 	// StubReply, when set with stub inference, scripts what the stub model
 	// says, for the quality test set (§64). It sees every prompt.
 	StubReply func(modelID string, messages []pluginapi.ChatMessage) string
+	// StubError, when set with stub inference, is the error the stub model
+	// fails with instead of answering, or "" to answer.
+	StubError func(modelID string) string
 	// MCP runs the MCP tool sources the person added.
 	MCP *mcp.Manager
 	// WebTools are web APIs turned into tools (#1139).
