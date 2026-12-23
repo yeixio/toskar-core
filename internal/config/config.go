@@ -33,8 +33,9 @@ type Config struct {
 	APITLSCert   string `json:"api_tls_cert,omitempty"`
 	APITLSKey    string `json:"api_tls_key,omitempty"`
 	WebUIEnabled bool   `json:"web_ui_enabled"`
-	// OllamaPort also serves Ollama's API on Ollama's own port, 11434, on
-	// this computer only, for apps that assume it (#1396). Off by default.
+	// OllamaPort also serves Ollama's API on Ollama's own port, 11434,
+	// for apps that assume it (#1396), wherever APIHost listens (#1463). Off
+	// by default.
 	OllamaPort       bool   `json:"ollama_port,omitempty"`
 	DiscoveryEnabled bool   `json:"discovery_enabled"`
 	NodeName         string `json:"node_name"`

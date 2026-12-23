@@ -331,9 +331,10 @@
   },
   "ollamaPort": {
     "title": "Ollama 端口",
-    "description": "一些使用 Ollama API 的应用只会在端口 11434 上查找它。开启后，Toskar 也会在那里应答，仅限这台电脑。可以输入地址的应用可以改用 {{address}}。",
+    "description": "一些使用 Ollama API 的应用只会在端口 11434 上查找它。开启后，Toskar 也会在那里应答。开启局域网访问时，其他设备也可以使用。可以输入地址的应用可以改用 {{address}}。",
     "label": "在 Ollama 端口上应答",
     "listening": "正在 http://localhost:11434 应答 Ollama API。",
+    "network": "其他设备可以用 API 密钥访问 {{address}}。",
     "inUse": "另一个程序（可能是 Ollama）正在使用端口 11434。请退出它，然后重新开启。",
     "failed": "Toskar 无法监听端口 11434：{{error}}"
   }

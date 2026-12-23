@@ -1908,8 +1908,9 @@ type SettingsView struct {
 	// set, for picture and clip models behind a license (#551); the token
 	// itself is never shown, and is set with huggingface_token.
 	HuggingFaceTokenSet bool `json:"huggingface_token_set"`
-	// OllamaPortEnabled also serves Ollama's API on port 11434, on this
-	// computer only, for apps that assume Ollama's port; off by default.
+	// OllamaPortEnabled also serves Ollama's API on port 11434, for apps
+	// that assume Ollama's port; off by default. Other devices reach it
+	// with a key while LANAPIEnabled is on (#1463).
 	// OllamaPortListening is whether it is, and OllamaPortError why not:
 	// in_use when another program, usually Ollama, has the port (#1396,
 	// contract 1.127).

@@ -435,6 +435,7 @@ func NewServer(deps Dependencies) *Server {
 }
 
 func (s *Server) routes() {
+	s.router.Use(ollamaErrors)
 	s.router.Use(s.recoverMiddleware)
 	s.router.Use(s.corsMiddleware)
 	s.router.Use(s.contractMiddleware)
@@ -645,8 +646,8 @@ func (s *Server) routes() {
 		s.router.HandleFunc("/embed.js", s.handleEmbedScript).Methods(http.MethodGet)
 		s.router.PathPrefix("/").Handler(s.framing(spaFallback(s.deps.WebRoot, fileServer, s.apiRouteMissing))).Name(webRoute)
 	}
-	s.router.NotFoundHandler = http.HandlerFunc(s.apiRouteMissing)
-	s.router.MethodNotAllowedHandler = http.HandlerFunc(s.apiRouteMissing)
+	missing := ollamaErrors(http.HandlerFunc(s.apiRouteMissing))
+	s.router.NotFoundHandler, s.router.MethodNotAllowedHandler = missing, missing
 }
 
 // ollamaRoutes serve Ollama's API, for apps that offer only Ollama (#1356).
@@ -663,7 +664,7 @@ func (s *Server) ollamaRoutes() {
 		{"/api/show", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaShow }},
 		{"/api/embed", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaEmbed }},
 		{"/api/embeddings", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaEmbed }},
-		{"/api/pull", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaManage }},
+		{"/api/pull", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaPull }},
 		{"/api/push", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaManage }},
 		{"/api/create", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaManage }},
 		{"/api/copy", http.MethodPost, func(o *openai.Handler) http.HandlerFunc { return o.HandleOllamaManage }},
@@ -1719,6 +1720,10 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func writeErr(w http.ResponseWriter, status int, code, message string, details map[string]any) {
+	if wantsOllamaErrors(w) {
+		writeJSON(w, status, map[string]string{"error": message})
+		return
+	}
 	writeJSON(w, status, contracts.APIError{
 		Error: contracts.ErrorBody{Code: code, Message: message, Details: details},
 	})

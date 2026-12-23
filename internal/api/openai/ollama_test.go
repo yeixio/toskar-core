@@ -98,9 +98,27 @@ func TestOllamaGenerateAndErrors(t *testing.T) {
 	}
 
 	rec = httptest.NewRecorder()
-	h.HandleOllamaManage(rec, httptest.NewRequest(http.MethodPost, "/api/pull", strings.NewReader(`{"model":"llama3"}`)))
+	h.HandleOllamaManage(rec, httptest.NewRequest(http.MethodPost, "/api/push", strings.NewReader(`{"model":"llama3"}`)))
 	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "Models page") {
-		t.Fatalf("pull: %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("push: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// A pull of a name that's here is done; any other says which names are
+	// (#1463).
+	for body, want := range map[string]struct {
+		code int
+		text string
+	}{
+		`{"model":"auto:latest"}`:    {http.StatusOK, `{"status":"success"}`},
+		`{"name":"profile:general"}`: {http.StatusOK, `{"status":"success"}`},
+		`{"model":"aya:latest"}`:     {http.StatusNotFound, `'aya:latest', and apps can't download one: models are installed on Toskar's Models page. Pick one of these instead: auto, profile:general`},
+		`{}`:                         {http.StatusBadRequest, `{"error":"model is required"}`},
+	} {
+		rec = httptest.NewRecorder()
+		h.HandleOllamaPull(rec, httptest.NewRequest(http.MethodPost, "/api/pull", strings.NewReader(body)))
+		if rec.Code != want.code || !strings.Contains(rec.Body.String(), want.text) {
+			t.Fatalf("pull %s: %d %s", body, rec.Code, rec.Body.String())
+		}
 	}
 }
 

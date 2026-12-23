@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -599,8 +600,43 @@ func (h *Handler) HandleOllamaVersion(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, map[string]string{"version": OllamaVersion})
 }
 
-// HandleOllamaManage answers Ollama's model management (pull, push, create,
-// copy, delete): models are managed in Toskar.
+// HandleOllamaPull serves POST /api/pull. A name Toskar lists is already
+// here; any other fails as Ollama fails for a name its library doesn't
+// have, saying which names there are. Home Assistant offers Ollama's whole
+// library under Toskar's models, and took a 403 for a bad key (#1463).
+func (h *Handler) HandleOllamaPull(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Model string `json:"model"`
+		Name  string `json:"name"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+		ollamaError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	asked := strings.TrimSpace(req.Model + req.Name)
+	if asked == "" {
+		ollamaError(w, http.StatusBadRequest, "model is required")
+		return
+	}
+	ids, status, msg := h.ollamaModels(r)
+	if status >= 300 {
+		ollamaError(w, status, msg)
+		return
+	}
+	if slices.Contains(ids, ollamaModel(asked)) {
+		writeJSON(w, map[string]string{"status": "success"})
+		return
+	}
+	const most = 8
+	names := strings.Join(ids[:min(len(ids), most)], ", ")
+	if len(ids) > most {
+		names += ", and more in /api/tags"
+	}
+	ollamaError(w, http.StatusNotFound, "Toskar doesn't have a model called '"+asked+"', and apps can't download one: models are installed on Toskar's Models page. Pick one of these instead: "+names)
+}
+
+// HandleOllamaManage answers the rest of Ollama's model management (push,
+// create, copy, delete): models are managed in Toskar.
 func (h *Handler) HandleOllamaManage(w http.ResponseWriter, _ *http.Request) {
 	ollamaError(w, http.StatusForbidden, "Toskar manages its models itself: install or remove them on its Models page. Use auto, or a name from /api/tags.")
 }

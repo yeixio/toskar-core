@@ -701,7 +701,7 @@ export function ApiAccessPage({ part }: { part?: ApiAccessPart } = {}) {
       </section>
       ) : null}
 
-      {developer ? <OllamaPortCard /> : null}
+      {developer ? <OllamaPortCard networkHost={lanEnabled && lanEndpoint ? new URL(lanEndpoint).hostname : undefined} /> : null}
 
       {network_ && advancedMode && settings && (
         <section className="card space-y-3">
