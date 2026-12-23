@@ -193,7 +193,8 @@
       "no_guessing": "Ce modèle ne devine pas à l’avance sur cet ordinateur, il n’y a donc rien à comparer.",
       "no_card": "Ce modèle ne s’exécute pas ici sur une carte graphique, ou ne peut pas être réparti, il n’y a donc rien à comparer.",
       "no_tools": "Ce modèle ne peut pas appeler d’outils",
-      "no_pictures": "Ce modèle ne peut pas voir les images"
+      "no_pictures": "Ce modèle ne peut pas voir les images",
+      "no_others": "Aucun autre ordinateur allumé n’a ce modèle, il n’y a donc rien à comparer."
     },
     "energy": "Énergie (Wh pour 1 000 jetons)",
     "energyHint": "L’énergie est celle de la carte graphique, y compris au repos. Le reste de l’ordinateur n’est pas compté."
@@ -252,5 +253,15 @@
     "first": "Premier mot",
     "next": "Premier mot, message suivant",
     "hint": "Le message suivant est plus rapide parce que le modèle se souvient de ce qu’il a lu. Un nouveau chat avec les mêmes outils l’est souvent aussi."
+  },
+  "together": {
+    "title": "Plusieurs ordinateurs ensemble",
+    "description": "Chaque ordinateur qui a le modèle répond seul à des questions, puis tous se partagent une pile. Les ordinateurs associés chargent aussi le modèle et sont occupés pendant ce temps.",
+    "all": "Tous ensemble",
+    "took": "{{n}} réponses en {{time}}",
+    "share": "{{computer}} : {{n}}",
+    "faster": "{{percent}} plus rapide que le plus rapide seul",
+    "same": "Pas plus rapide que le plus rapide seul",
+    "hint": "Chaque ordinateur prend la question suivante dès qu’il en a terminé une. Le modèle lui-même n’est pas réparti entre les ordinateurs."
   }
 }

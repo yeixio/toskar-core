@@ -2,7 +2,11 @@ package app
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/yeixio/toskar-core/internal/benchmark"
+	"github.com/yeixio/toskar-core/internal/egress"
+	"github.com/yeixio/toskar-core/internal/nodes"
 	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -64,4 +68,48 @@ func (a *App) benchmarkTools(ctx context.Context, modelID string) string {
 		return ""
 	}
 	return tools.PromptFor(tools.WithConnected(profile))
+}
+
+// benchmarkOthers is the most paired computers a benchmark uses.
+const benchmarkOthers = 5
+
+// benchmarkComputers are this computer and the paired ones that are on, have
+// the model, and have room for it (#1337). One that trains a model or steps
+// aside for its person is left alone.
+func (a *App) benchmarkComputers(ctx context.Context, modelID string) []benchmark.Computer {
+	cfg := a.Config.Get()
+	out := []benchmark.Computer{{ID: cfg.NodeID, Name: cfg.NodeName}}
+	if a.Nodes == nil {
+		return out
+	}
+	a.Nodes.RefreshPairedLivenessIfStale(ctx)
+	list, err := a.Nodes.List(ctx)
+	if err != nil {
+		return out
+	}
+	_, fit := a.spreadInstalled(ctx, list, []string{modelID})
+	training, aside := a.Nodes.TrainingNodes(), a.Nodes.AsideNodes()
+	for _, n := range list {
+		if n.IsLocal || n.ID == cfg.NodeID || !fit[laneKey{n.ID, modelID}] || training[n.ID] || aside[n.ID] || len(out) > benchmarkOthers {
+			continue
+		}
+		out = append(out, benchmark.Computer{ID: n.ID, Name: nodeDisplayName(n), Chat: a.benchmarkChat(n, modelID)})
+	}
+	return out
+}
+
+// benchmarkChat asks a paired computer's model a benchmark's question.
+func (a *App) benchmarkChat(n contracts.Node, modelID string) benchmark.ChatFunc {
+	return func(ctx context.Context, req pluginapi.ChatRequest) (<-chan pluginapi.ChatChunk, error) {
+		cfg := a.Config.Get()
+		a.Egress.Add(ctx, egress.PairedComputer, nodeDisplayName(n), fmt.Sprintf("a benchmark's test question for %s", modelID))
+		ch, err := a.peerClient(n).Chat(ctx, nodes.RemoteChatRequest{
+			ModelID: modelID, Messages: req.Messages, Temperature: req.Temperature, MaxTokens: req.MaxTokens,
+			RequesterNodeID: cfg.NodeID, RequesterNodeName: cfg.NodeName,
+		})
+		if err != nil {
+			return nil, remoteUnreachableErr(n, err)
+		}
+		return countWork(ctx, wrapRemoteChat(ch, n), a.beginWorkOf(n.ID, 0)), nil
+	}
 }

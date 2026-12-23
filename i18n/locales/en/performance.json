@@ -184,7 +184,8 @@
       "no_guessing": "This model doesn't guess ahead on this computer, so there is nothing to compare.",
       "no_card": "This model doesn't run on a graphics card here, or can't be split, so there is nothing to compare.",
       "no_tools": "This model can't call tools",
-      "no_pictures": "This model can't see pictures"
+      "no_pictures": "This model can't see pictures",
+      "no_others": "No other computer that is on has this model, so there is nothing to compare."
     },
     "energy": "Energy (Wh per 1,000 tokens)",
     "energyHint": "Energy is what the graphics card used, also while idle. The rest of the computer isn't counted."
@@ -243,5 +244,15 @@
     "first": "First word",
     "next": "First word, next message",
     "hint": "The next message is quicker because the model remembers what it has read. A new chat with the same tools often is too."
+  },
+  "together": {
+    "title": "Several computers together",
+    "description": "Each computer that has the model answers questions alone, then all of them share a pile. Paired computers load the model too, and are busy meanwhile.",
+    "all": "All together",
+    "took": "{{n}} answers in {{time}}",
+    "share": "{{computer}}: {{n}}",
+    "faster": "{{percent}} faster than the fastest one alone",
+    "same": "No faster than the fastest one alone",
+    "hint": "Each computer takes the next question when it's done with one. The model itself isn't split across computers."
   }
 }

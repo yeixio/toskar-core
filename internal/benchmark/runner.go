@@ -88,6 +88,9 @@ type Runner struct {
 	// CardWatts, when set, is what this computer's graphics cards draw now,
 	// or false when none says (#1337).
 	CardWatts func(ctx context.Context) (float64, bool)
+	// Computers are this computer, first, and the paired ones that can answer
+	// with a model now (#1337).
+	Computers func(ctx context.Context, modelID string) []Computer
 	// MaxSlots is the most requests a model takes at once; 0 for no limit.
 	MaxSlots int
 	// ModelWindow is the longest window a model has, or 0 when unknown.
@@ -154,7 +157,10 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	if req.Extras && r.StartSized == nil {
 		return nil, fmt.Errorf("this computer can't measure tools and pictures")
 	}
-	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload && !req.Extras {
+	if req.Together && (r.StartSized == nil || r.Computers == nil) {
+		return nil, fmt.Errorf("this computer can't measure several computers together")
+	}
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload && !req.Extras && !req.Together {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -181,7 +187,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs) + extrasSteps(req.Extras, runs)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs) + extrasSteps(req.Extras, runs) + computersStepsOf(req.Together)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -347,7 +353,12 @@ func (r *Runner) benchmarkModel(
 		}
 	}
 	if job.Request.Extras {
-		return r.extrasModel(ctx, job, modelID, path, &turn)
+		if err := r.extrasModel(ctx, job, modelID, path, &turn); err != nil {
+			return err
+		}
+	}
+	if job.Request.Together {
+		return r.computersModel(ctx, job, modelID, path, &turn)
 	}
 	return nil
 }
@@ -541,6 +552,7 @@ func cloneJob(j *contracts.BenchmarkJob) *contracts.BenchmarkJob {
 	cp.Guesses = slices.Clone(j.Guesses)
 	cp.Offloads = slices.Clone(j.Offloads)
 	cp.Extras = slices.Clone(j.Extras)
+	cp.Together = slices.Clone(j.Together)
 	cp.Fingerprints = maps.Clone(j.Fingerprints)
 	cp.Request.ModelIDs = append([]string(nil), j.Request.ModelIDs...)
 	cp.Request.WorkloadIDs = append([]string(nil), j.Request.WorkloadIDs...)

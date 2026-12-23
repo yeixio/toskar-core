@@ -116,8 +116,10 @@ export function estimateBenchmarkMinutes(
   offload = false,
   /** Each model with tools and pictures (#1337). */
   extras = false,
+  /** Each model on several computers (#1337). */
+  together = false,
 ): number {
-  if (modelCount < 1 || (promptCount + sweepLengths.length + sessionTurns < 1 && !guessing && !offload && !extras)) return 0
+  if (modelCount < 1 || (promptCount + sweepLengths.length + sessionTurns < 1 && !guessing && !offload && !extras && !together)) return 0
   const runs = Math.max(1, runsPerPrompt)
   // A length is a warm-up, then each run with 1, 2, 4, and 8 at once.
   const steps = promptCount * (1 + runs) + sweepLengths.length * (1 + 4 * runs)
@@ -133,8 +135,10 @@ export function estimateBenchmarkMinutes(
   const splits = offload ? 5 * (15 + (1 + runs) * 15) : 0
   // Each run of three kinds has two answers, and the tools to read.
   const more = extras ? 15 + 3 * runs * 15 : 0
+  // Each computer alone, then all together, with as many answers for each.
+  const shares = together ? 30 + 2 * 2 * runs * 10 : 0
   // ~10–14s per measured step including load/unload overhead
-  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat + guesses + splits + more)) / 60))
+  return Math.max(1, Math.round((modelCount * (steps * 12 + reading + chat + guesses + splits + more + shares)) / 60))
 }
 
 export function memoryUsePercent(total?: number, available?: number): number | null {

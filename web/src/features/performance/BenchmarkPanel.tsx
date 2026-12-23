@@ -8,6 +8,7 @@ import { OffloadResults } from './OffloadResults'
 import { RanOnTag } from './RanOnTag'
 import { SessionResults } from './SessionResults'
 import { SweepResults } from './SweepResults'
+import { TogetherResults } from './TogetherResults'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { api } from '@/lib/api'
 import { useUIStore } from '@/stores/uiStore'
@@ -336,8 +337,9 @@ function BenchmarkResults({
       <GuessingResults job={job} models={models} />
       <OffloadResults job={job} models={models} />
       <ExtrasResults job={job} models={models} />
+      <TogetherResults job={job} models={models} />
 
-      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && !job.guesses?.length && !job.offloads?.length && !job.extras?.length && (
+      {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && !job.guesses?.length && !job.offloads?.length && !job.extras?.length && !job.together?.length && (
         <LoadingSpinner label={job.progress.message || t('benchmark.running')} />
       )}
     </section>
@@ -356,6 +358,7 @@ export function BenchmarkPanel() {
   const [guessing, setGuessing] = useState(false)
   const [offload, setOffload] = useState(false)
   const [extras, setExtras] = useState(false)
+  const [together, setTogether] = useState(false)
   const [sweepLengths, setSweepLengths] = useState(SWEEP_LENGTHS)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [benchError, setBenchError] = useState<Shown | null>(null)
@@ -405,6 +408,8 @@ export function BenchmarkPanel() {
       ),
     [models],
   )
+  // Several computers can only share the questions of a model they all have.
+  const shared = installedModels.some((m) => (m.installed_on?.length ?? 0) > 1)
   const workloads = workloadsQuery.data ?? []
   const activeJob = jobQuery.data ?? null
   const recentJobs = jobsQuery.data ?? []
@@ -424,6 +429,7 @@ export function BenchmarkPanel() {
     guessing,
     offload,
     extras,
+    together,
   )
 
   const startMutation = useMutation({
@@ -437,6 +443,7 @@ export function BenchmarkPanel() {
         ...(guessing ? { guessing } : {}),
         ...(offload ? { offload } : {}),
         ...(extras ? { extras } : {}),
+        ...(together ? { together } : {}),
       }),
     onSuccess: (job) => {
       if (job?.id) {
@@ -462,7 +469,7 @@ export function BenchmarkPanel() {
     },
   })
 
-  const workCount = selectedWorkloads.length + (sweep ? 1 : 0) + (session ? 1 : 0) + (guessing ? 1 : 0) + (offload ? 1 : 0) + (extras ? 1 : 0)
+  const workCount = selectedWorkloads.length + (sweep ? 1 : 0) + (session ? 1 : 0) + (guessing ? 1 : 0) + (offload ? 1 : 0) + (extras ? 1 : 0) + (together ? 1 : 0)
 
   const canStart =
     selectedModels.length >= 1 &&
@@ -589,6 +596,14 @@ export function BenchmarkPanel() {
                 onClick={() => setExtras((on) => !on)}
               />
             )}
+            {workloads.length > 0 && shared && (
+              <SelectCard
+                selected={together}
+                title={t('together.title')}
+                subtitle={t('together.description')}
+                onClick={() => setTogether((on) => !on)}
+              />
+            )}
           </div>
           {sweep && advanced && (
             <fieldset className="mt-3 text-sm text-ink-muted">
@@ -711,7 +726,8 @@ export function BenchmarkPanel() {
                               (job.request.session ? 1 : 0) +
                               (job.request.guessing ? 1 : 0) +
                               (job.request.offload ? 1 : 0) +
-                              (job.request.extras ? 1 : 0),
+                              (job.request.extras ? 1 : 0) +
+                              (job.request.together ? 1 : 0),
                           }),
                           when: formatWhen(job.created_at),
                         })}
