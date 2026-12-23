@@ -21,6 +21,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/mlxmodel/mlxtest"
 	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/nodes"
+	"github.com/yeixio/toskar-core/internal/relayclient"
 	"github.com/yeixio/toskar-core/internal/store"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -133,6 +134,19 @@ func TestMoveToANewComputer(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Access from anywhere is this computer's by its route, which its
+	// subscription is for (#1706).
+	route, err := old.routeID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if own, err := fresh.routeID(); err != nil || own == route {
+		t.Fatalf("both have the route %s: %v", own, err)
+	}
+	secrets := auth.NewSecretStore(oldData)
+	for name, v := range map[string]string{relayclient.TokenName: "a token", stripeSessionName: "cs_1"} {
+		writeFile(t, secrets.Path(name), v)
+	}
 	// Part of it came before the last try stopped.
 	writeFile(t, filepath.Join(freshData, "models", ".partial", "move", "big.split", "one.gguf"), "modelmod")
 
@@ -220,6 +234,10 @@ func TestMoveToANewComputer(t *testing.T) {
 	}
 	if got, own := cfg.Get(), fresh.Config.Get(); got.NodeID != "old-pc" || got.InternalPort != own.InternalPort || got.ModelsDir != own.ModelsDir || got.APIPort != own.APIPort {
 		t.Errorf("config %+v", got)
+	}
+	came := &App{Config: cfg}
+	if got, err := came.routeID(); err != nil || got != route || came.readSecret(relayclient.TokenName) != "a token" || came.stripeSession() != "cs_1" {
+		t.Errorf("the subscription didn't come along: route %s, want %s (%v)", got, route, err)
 	}
 	db, err := store.Open(cfg.Get().DBPath)
 	if err != nil {
