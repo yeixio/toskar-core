@@ -31,6 +31,30 @@ type ListRunningFunc func(ctx context.Context) ([]pluginapi.RunningModel, error)
 // ChatFunc streams a completion.
 type ChatFunc func(ctx context.Context, req pluginapi.ChatRequest) (<-chan pluginapi.ChatChunk, error)
 
+// Turn is a benchmark's time on this computer.
+type Turn struct {
+	// Release ends it.
+	Release func()
+	// Overtaken closes when more important work, such as a chat, starts
+	// beside it; nil for never.
+	Overtaken <-chan struct{}
+}
+
+func (t Turn) overtaken() bool {
+	select {
+	case <-t.Overtaken:
+		return true
+	default:
+		return false
+	}
+}
+
+func (t Turn) end() {
+	if t.Release != nil {
+		t.Release()
+	}
+}
+
 // Runner executes multi-model workload benchmarks.
 type Runner struct {
 	ModelPath   ModelPathFunc
@@ -41,7 +65,7 @@ type Runner struct {
 	// Admit, when set, waits until no higher-priority work such as a chat
 	// is using this computer (spec §60). Each model is admitted on its own,
 	// because loading it unloads the others.
-	Admit func(ctx context.Context, waiting func(reason string)) (release func(), err error)
+	Admit func(ctx context.Context, waiting func(reason string)) (Turn, error)
 	// Measured, when set, gets every measured sample, so placement learns
 	// this computer's speeds from benchmarks too (#836).
 	Measured func(contracts.BenchmarkSample)
@@ -245,19 +269,12 @@ func (r *Runner) benchmarkModel(
 	modelID string,
 	workloads []contracts.BenchmarkWorkload,
 ) error {
-	if r.Admit != nil {
-		release, err := r.Admit(ctx, func(reason string) {
-			r.patch(job.ID, func(j *contracts.BenchmarkJob) {
-				j.Progress.CurrentModel = modelID
-				j.Progress.Phase = "waiting"
-				j.Progress.Message = reason
-			})
-		})
-		if err != nil {
-			return err
-		}
-		defer release()
+	turn, err := r.admit(ctx, job.ID, modelID)
+	if err != nil {
+		return err
 	}
+	// A sweep may give its turn up for a chat, and take another.
+	defer func() { turn.end() }()
 	r.patch(job.ID, func(j *contracts.BenchmarkJob) {
 		j.Progress.CurrentModel = modelID
 		j.Progress.Phase = "loading"
@@ -275,9 +292,17 @@ func (r *Runner) benchmarkModel(
 		}
 	}
 	if job.Request.Sweep != nil {
-		return r.sweepModel(ctx, job, modelID, path)
+		return r.sweepModel(ctx, job, modelID, path, &turn)
 	}
 	return nil
+}
+
+// admit waits for a benchmark's turn on this computer.
+func (r *Runner) admit(ctx context.Context, jobID, modelID string) (Turn, error) {
+	if r.Admit == nil {
+		return Turn{}, nil
+	}
+	return r.Admit(ctx, func(reason string) { r.say(jobID, modelID, "waiting", reason) })
 }
 
 // runWorkloads measures a model's answers to each workload, one at a time.

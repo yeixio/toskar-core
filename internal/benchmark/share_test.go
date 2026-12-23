@@ -23,9 +23,9 @@ func TestBenchmarkWaitsForChatBeforeUnloading(t *testing.T) {
 	var mu sync.Mutex
 	stopped := 0
 	r := benchmark.NewRunner()
-	r.Admit = func(ctx context.Context, waiting func(string)) (func(), error) {
+	r.Admit = func(ctx context.Context, waiting func(string)) (benchmark.Turn, error) {
 		w, err := gate.Enter(ctx, share.Benchmark, "benchmark", waiting)
-		return w.Done, err
+		return benchmark.Turn{Release: w.Done, Overtaken: w.Overtaken()}, err
 	}
 	r.ModelPath = func(ctx context.Context, modelID string) (string, error) { return "/tmp/" + modelID, nil }
 	r.ListRunning = func(ctx context.Context) ([]pluginapi.RunningModel, error) {

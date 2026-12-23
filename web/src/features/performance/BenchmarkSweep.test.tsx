@@ -92,7 +92,7 @@ describe('BenchmarkPanel', () => {
         model_ids: ['small'],
         workload_ids: [],
         runs: 2,
-        sweep: { concurrency: [1, 2, 4, 8], prompt_tokens: [512, 4096] },
+        sweep: { concurrency: [1, 2, 4, 8], prompt_tokens: [512, 4096, 16384] },
       }),
     )
   })

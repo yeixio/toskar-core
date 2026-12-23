@@ -440,7 +440,9 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 
 #### Benchmarks with several requests at once
 
-`POST /benchmarks` with `"sweep": {"concurrency": [1, 2, 4, 8], "prompt_tokens": [512, 4096]}` measures each model with every number of requests at once and every prompt length (contract 1.167, #837). Both lists may be empty for those defaults; a list has at most 6 entries, up to 32 requests and 131072 tokens. With a sweep, an empty `workload_ids` runs no workloads. `runs` is how many rounds each combination gets.
+`POST /benchmarks` with `"sweep": {"concurrency": [1, 2, 4, 8], "prompt_tokens": [512, 4096, 16384]}` measures each model with every number of requests at once and every prompt length (contract 1.167, #837). Both lists may be empty for those defaults; a list has at most 6 entries, up to 32 requests and 131072 tokens. With a sweep, an empty `workload_ids` runs no workloads. `runs` is how many rounds each combination gets.
+
+A chat or automation that starts during a sweep goes first (#1707). The round under way is dropped, the job's `progress.phase` is `waiting`, and once the chat has been over for a moment the sweep starts the model again and measures what's left. The points it already has stay.
 
 The job's `points` have a result for each combination: `tok_per_sec` is what all requests together were written at, `user_tok_per_sec` what each one was, `prompt_tok_per_sec` what the prompts together were read at, and `wait_ms` the usual wait for the first word. Only the time when as many requests as the model takes at once (`slots`, at most 4) are being written counts, so a round's start and end don't make it look slower. More requests than that wait their turn. A point without speeds has a `reason`: `window`, `load`, `failed`, or `short`. For each prompt length the model starts again with a window just long enough, and it stops afterwards, so the next chat loads it as usual.
 

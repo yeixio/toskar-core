@@ -34,7 +34,7 @@ const (
 
 var (
 	defaultConcurrency  = []int{1, 2, 4, 8}
-	defaultPromptTokens = []int{512, 4096}
+	defaultPromptTokens = []int{512, 4096, 16384}
 )
 
 // sweepOf fills in and checks a sweep, sorted and without repeats.
@@ -76,58 +76,87 @@ func sweepSteps(s *contracts.BenchmarkSweep, runs int) int {
 // sweepModel measures every prompt length with every number of requests.
 // Each length starts the model anew with a window just big enough, so that
 // as many requests as possible fit the memory.
-func (r *Runner) sweepModel(ctx context.Context, job *contracts.BenchmarkJob, modelID, path string) error {
+//
+// A chat or automation that starts meanwhile goes first (#1707): it may need
+// the memory, or the model with another window, and it would slow what's
+// being measured. The round under way is dropped, and once the chat is over
+// the sweep goes on from there, with the points it has.
+func (r *Runner) sweepModel(ctx context.Context, job *contracts.BenchmarkJob, modelID, path string, turn *Turn) error {
 	sweep, runs := job.Request.Sweep, job.Request.Runs
-	most := sweep.Concurrency[len(sweep.Concurrency)-1]
 	for _, length := range sweep.PromptTokens {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		steps := 1 + len(sweep.Concurrency)*runs
 		window := (length + sweepAnswer + sweepMargin + 255) / 256 * 256
+		left := sweepLeft{counts: sweep.Concurrency, warmUp: 1}
 		skip := func(reason, message string) {
-			for _, n := range sweep.Concurrency {
+			for _, n := range left.counts {
 				r.addPoint(job.ID, contracts.BenchmarkPoint{
 					ModelID: modelID, PromptTokens: length, Concurrency: n, Reason: reason, Error: message,
 				})
 			}
-			r.step(job.ID, steps)
+			r.step(job.ID, left.warmUp+len(left.counts)*runs)
+			left.counts = nil
 		}
-		if r.ModelWindow != nil {
-			if own := r.ModelWindow(ctx, modelID); own > 0 && own < window {
-				skip(contracts.BenchmarkPointWindow, "")
+		for len(left.counts) > 0 {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if turn.overtaken() {
+				turn.end()
+				next, err := r.admit(ctx, job.ID, modelID)
+				if err != nil {
+					*turn = Turn{}
+					return err
+				}
+				*turn = next
+			}
+			if r.ModelWindow != nil {
+				if own := r.ModelWindow(ctx, modelID); own > 0 && own < window {
+					skip(contracts.BenchmarkPointWindow, "")
+					continue
+				}
+			}
+			r.say(job.ID, modelID, "loading", "Loading "+modelID)
+			r.stopOthers(ctx, "")
+			running, err := r.startSweep(ctx, modelID, path, window, left.counts[len(left.counts)-1], turn)
+			if err != nil {
+				if ctx.Err() != nil {
+					return ctx.Err()
+				}
+				if !turn.overtaken() {
+					skip(contracts.BenchmarkPointLoad, err.Error())
+				}
 				continue
 			}
-		}
-		r.say(job.ID, modelID, "loading", "Loading "+modelID)
-		r.stopOthers(ctx, "")
-		running, err := r.startSweep(ctx, modelID, path, window, most)
-		if err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
+			if running.Context > 0 && running.Context < length+sweepAnswer {
+				skip(contracts.BenchmarkPointWindow, "")
+				r.stop(ctx, running.ID)
+				continue
 			}
-			skip(contracts.BenchmarkPointLoad, err.Error())
-			continue
-		}
-		if running.Context > 0 && running.Context < length+sweepAnswer {
-			skip(contracts.BenchmarkPointWindow, "")
+			err = r.sweepLength(ctx, job, modelID, length, running, turn, &left)
+			if err == nil && len(left.counts) > 0 {
+				// The chat may be using the model, so it isn't stopped here;
+				// the next start does that, after the chat.
+				continue
+			}
+			// Its window and slots were the test's, so the next chat starts
+			// it again as usual.
 			r.stop(ctx, running.ID)
-			continue
-		}
-		err = r.sweepLength(ctx, job, modelID, length, running)
-		// Its window and slots were the test's, so the next chat starts it
-		// again as usual.
-		r.stop(ctx, running.ID)
-		if err != nil {
-			return err
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
+// sweepLeft is what's still to measure of one prompt length.
+type sweepLeft struct {
+	counts []int // numbers of requests at once
+	warmUp int   // steps of warm-up not yet counted: 1, then 0
+}
+
 // startSweep starts a model for most requests at once, or for fewer when
 // that many don't fit.
-func (r *Runner) startSweep(ctx context.Context, modelID, path string, window, most int) (pluginapi.RunningModel, error) {
+func (r *Runner) startSweep(ctx context.Context, modelID, path string, window, most int, turn *Turn) (pluginapi.RunningModel, error) {
 	slots := most
 	if r.MaxSlots > 0 {
 		slots = min(slots, r.MaxSlots)
@@ -140,39 +169,63 @@ func (r *Runner) startSweep(ctx context.Context, modelID, path string, window, m
 			}
 			return running, nil
 		}
-		if slots == 1 || ctx.Err() != nil {
+		if slots == 1 || ctx.Err() != nil || turn.overtaken() {
 			return running, err
 		}
 		slots /= 2
 	}
 }
 
-// sweepLength measures one prompt length on a model that is running.
-func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, modelID string, length int, running pluginapi.RunningModel) error {
+// sweepLength measures one prompt length on a model that is running, and
+// takes what it measured off left. It stops early, without an error, when
+// the turn is overtaken.
+func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, modelID string, length int, running pluginapi.RunningModel, turn *Turn, left *sweepLeft) error {
+	// Requests end at once when a chat wants the computer.
+	reqCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func(overtaken <-chan struct{}) {
+		select {
+		case <-overtaken:
+			cancel()
+		case <-reqCtx.Done():
+		}
+	}(turn.Overtaken)
+
 	fingerprint := r.fingerprint(ctx, job.ID, modelID, running)
 	r.say(job.ID, modelID, "warmup", fmt.Sprintf("Warm-up %s / %d tokens", modelID, length))
 	// The warm-up also tells how many tokens a line takes this model. It is
 	// shorter than the prompts, so that it fits whatever it takes.
 	lines := max(4, int(float64(length)*0.6/tokensPerLine))
-	warm := r.request(ctx, running.Endpoint, lines)
-	r.step(job.ID, 1)
+	warm := r.request(reqCtx, running.Endpoint, lines)
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	if turn.overtaken() {
+		return nil
+	}
+	r.step(job.ID, left.warmUp)
+	left.warmUp = 0
 	if warm.err == nil && warm.prompt > 0 {
 		lines = max(1, int(float64(lines)*float64(length)/float64(warm.prompt)))
 	} else {
 		lines = max(1, int(float64(length)/tokensPerLine))
 	}
-	for _, n := range job.Request.Sweep.Concurrency {
+	for len(left.counts) > 0 {
+		n := left.counts[0]
 		var rounds [][]answer
 		for i := 1; i <= job.Request.Runs; i++ {
 			r.say(job.ID, modelID, "measuring", fmt.Sprintf("Measuring %s / %d tokens, %d at once (run %d/%d)",
 				modelID, length, n, i, job.Request.Runs))
-			rounds = append(rounds, r.round(ctx, running.Endpoint, lines, n))
+			round := r.round(reqCtx, running.Endpoint, lines, n)
 			if err := ctx.Err(); err != nil {
 				return err
 			}
+			if turn.overtaken() {
+				// These runs are measured again.
+				r.step(job.ID, -len(rounds))
+				return nil
+			}
+			rounds = append(rounds, round)
 			r.step(job.ID, 1)
 		}
 		p := pointOf(rounds, min(n, running.Slots))
@@ -181,6 +234,7 @@ func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, m
 		if n == 1 {
 			r.learn(modelID, rounds)
 		}
+		left.counts = left.counts[1:]
 	}
 	return nil
 }

@@ -73,7 +73,7 @@ func TestPointSaysWhyItHasNoSpeed(t *testing.T) {
 
 func TestSweepOf(t *testing.T) {
 	s, err := sweepOf(contracts.BenchmarkSweep{Concurrency: []int{4, 1, 4}})
-	if err != nil || len(s.Concurrency) != 2 || s.Concurrency[0] != 1 || len(s.PromptTokens) != 2 {
+	if err != nil || len(s.Concurrency) != 2 || s.Concurrency[0] != 1 || len(s.PromptTokens) != 3 {
 		t.Errorf("sweep %+v, %v", s, err)
 	}
 	for _, bad := range []contracts.BenchmarkSweep{
@@ -195,10 +195,10 @@ func TestSweepMeasuresEveryPoint(t *testing.T) {
 		}
 	}
 	got := finish(t, r, contracts.BenchmarkRequest{ModelIDs: []string{"m"}, Runs: 2, Sweep: &contracts.BenchmarkSweep{}})
-	if got.Status != contracts.BenchmarkCompleted || len(got.Samples) != 0 || len(got.Points) != 8 {
+	if got.Status != contracts.BenchmarkCompleted || len(got.Samples) != 0 || len(got.Points) != 12 {
 		t.Fatalf("status %s (%s), %d samples, %d points", got.Status, got.Error, len(got.Samples), len(got.Points))
 	}
-	if got.Progress.CompletedSteps != got.Progress.TotalSteps || got.Progress.TotalSteps != 2*(1+4*2) {
+	if got.Progress.CompletedSteps != got.Progress.TotalSteps || got.Progress.TotalSteps != 3*(1+4*2) {
 		t.Errorf("progress %+v", got.Progress)
 	}
 	for _, p := range got.Points {
@@ -214,11 +214,11 @@ func TestSweepMeasuresEveryPoint(t *testing.T) {
 	}
 	// Each length has its own window, so its own fingerprint, and the model
 	// is stopped after each.
-	if len(got.Fingerprints) != 2 || f.stops != 2 || len(f.starts) != 2 || f.starts[0][0] >= f.starts[1][0] {
+	if len(got.Fingerprints) != 3 || f.stops != 3 || len(f.starts) != 3 || f.starts[0][0] >= f.starts[1][0] {
 		t.Errorf("fingerprints %d, stops %d, starts %v", len(got.Fingerprints), f.stops, f.starts)
 	}
-	if learned != 4 {
-		t.Errorf("placement learned from %d requests, want the 4 that ran alone", learned)
+	if learned != 6 {
+		t.Errorf("placement learned from %d requests, want the 6 that ran alone", learned)
 	}
 }
 
@@ -274,6 +274,89 @@ func TestSweepStopsTheModelWhenCancelled(t *testing.T) {
 		time.Sleep(5 * time.Millisecond)
 	}
 	t.Fatal("timeout")
+}
+
+// A chat that starts during a sweep goes first (#1707): what's being
+// measured is dropped at once, and after the chat the sweep starts the model
+// again and measures only what's left.
+func TestSweepGoesOnAfterAChat(t *testing.T) {
+	for name, at := range map[string]int{"warm-up": 1, "first round": 2, "third round": 4, "the last request": 7} {
+		t.Run(name, func(t *testing.T) {
+			f := &fakeModel{}
+			r := f.runner()
+			var mu sync.Mutex
+			turns, released, stopsAtTurn := 0, 0, 0
+			var chat chan struct{}
+			r.Admit = func(context.Context, func(string)) (Turn, error) {
+				mu.Lock()
+				defer mu.Unlock()
+				turns++
+				chat = make(chan struct{})
+				f.mu.Lock()
+				stopsAtTurn = f.stops
+				f.mu.Unlock()
+				return Turn{Release: func() { mu.Lock(); released++; mu.Unlock() }, Overtaken: chat}, nil
+			}
+			fake, asked := r.Chat, 0
+			r.Chat = func(ctx context.Context, req pluginapi.ChatRequest) (<-chan pluginapi.ChatChunk, error) {
+				mu.Lock()
+				asked++
+				if asked == at {
+					// The chat has the model restarted, so the request never
+					// ends by itself.
+					close(chat)
+					mu.Unlock()
+					<-ctx.Done()
+					return nil, ctx.Err()
+				}
+				mu.Unlock()
+				return fake(ctx, req)
+			}
+			got := finish(t, r, contracts.BenchmarkRequest{ModelIDs: []string{"m"}, Runs: 2,
+				Sweep: &contracts.BenchmarkSweep{Concurrency: []int{1, 2}, PromptTokens: []int{512}}})
+			if got.Status != contracts.BenchmarkCompleted || len(got.Points) != 2 {
+				t.Fatalf("status %s (%s), points %+v", got.Status, got.Error, got.Points)
+			}
+			for i, p := range got.Points {
+				if p.Concurrency != i+1 || p.Reason != "" || p.Requests != 2*p.Concurrency {
+					t.Errorf("point %+v", p)
+				}
+			}
+			if got.Progress.CompletedSteps != got.Progress.TotalSteps {
+				t.Errorf("progress %+v", got.Progress)
+			}
+			if turns != 2 || released != 2 || len(f.starts) != 2 {
+				t.Errorf("%d turns, %d released, starts %v", turns, released, f.starts)
+			}
+			if stopsAtTurn != 0 {
+				t.Error("the model was stopped while the chat may have been using it")
+			}
+		})
+	}
+}
+
+// A start that fails because a chat took the memory isn't the model's fault.
+func TestSweepStartsAgainWhenAChatTookTheMemory(t *testing.T) {
+	f := &fakeModel{}
+	r := f.runner()
+	var chat chan struct{}
+	r.Admit = func(context.Context, func(string)) (Turn, error) {
+		chat = make(chan struct{})
+		return Turn{Overtaken: chat}, nil
+	}
+	start, starts := r.StartSized, 0
+	r.StartSized = func(ctx context.Context, id, path string, window, slots int) (pluginapi.RunningModel, error) {
+		if starts++; starts == 1 {
+			close(chat)
+			return pluginapi.RunningModel{}, errors.New("not enough memory")
+		}
+		return start(ctx, id, path, window, slots)
+	}
+	got := finish(t, r, contracts.BenchmarkRequest{ModelIDs: []string{"m"}, Runs: 1,
+		Sweep: &contracts.BenchmarkSweep{Concurrency: []int{4}, PromptTokens: []int{512}}})
+	if starts != 2 || len(got.Points) != 1 || got.Points[0].Reason != "" || got.Points[0].Slots != 4 {
+		t.Errorf("%d starts, points %+v", starts, got.Points)
+	}
 }
 
 func TestSweepNeedsSizedStarts(t *testing.T) {

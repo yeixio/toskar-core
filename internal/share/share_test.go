@@ -146,3 +146,30 @@ func TestPortalChatComesAfterChatBeforeAutomations(t *testing.T) {
 		t.Fatal("chat waited")
 	}
 }
+
+// Work learns that something more important started beside it, and only
+// that (#1707).
+func TestOvertaken(t *testing.T) {
+	g := New(time.Millisecond)
+	bench := enter(t, g, Benchmark)
+	overtaken := func() bool {
+		select {
+		case <-bench.Overtaken():
+			return true
+		default:
+			return false
+		}
+	}
+	enter(t, g, Benchmark)
+	if overtaken() {
+		t.Fatal("overtaken by its equal")
+	}
+	enter(t, g, Interactive)
+	enter(t, g, Interactive)
+	if !overtaken() {
+		t.Fatal("a chat started, and the benchmark doesn't know")
+	}
+	if (*Work)(nil).Overtaken() != nil {
+		t.Fatal("no gate, but a channel")
+	}
+}
