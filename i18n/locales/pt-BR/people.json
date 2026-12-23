@@ -12,7 +12,7 @@
   "enable": "Ativar",
   "disable": "Desativar",
   "everyone": "Todos",
-  "private": "As conversas, memórias, arquivos e automações de cada pessoa são privados, inclusive os do proprietário. Modelos, ferramentas, conhecimento e perfis são compartilhados.",
+  "private": "As conversas, memórias, arquivos e automações de cada pessoa são privados, inclusive os do proprietário. Modelos, ferramentas, conhecimento e perfis são compartilhados. Um projeto compartilhado mostra os chats dele às pessoas que participam.",
   "roles": {
     "owner": "Proprietário",
     "admin": "Administrador",

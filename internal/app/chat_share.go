@@ -50,11 +50,25 @@ func (a *App) SharedChat(ctx context.Context, token string, r *http.Request) (co
 	}
 	// Read as the person who shared it; nothing else of theirs is shown.
 	as := auth.WithPrincipal(ctx, auth.Principal{Person: auth.Person{ID: personID}})
-	conv, err := a.Conversations.Get(as, conversationID)
+	out, err := a.readChat(as, conversationID)
 	if err != nil {
 		return contracts.SharedChat{}, err
 	}
-	msgs, err := a.Conversations.ListMessages(as, conversationID)
+	if viewer := sharedChatViewer(r); viewer != "" {
+		run := egress.WithRun(as, egress.Run{Source: egress.SourceChat, ConversationID: conversationID})
+		a.Egress.Add(run, egress.SharedChat, viewer, "the shared chat "+out.Title)
+	}
+	return out, nil
+}
+
+// readChat is the chat of ctx's person as others are shown it: its title and
+// what was said, without files, steps, or anything else.
+func (a *App) readChat(ctx context.Context, conversationID string) (contracts.SharedChat, error) {
+	conv, err := a.Conversations.Get(ctx, conversationID)
+	if err != nil {
+		return contracts.SharedChat{}, err
+	}
+	msgs, err := a.Conversations.ListMessages(ctx, conversationID)
 	if err != nil {
 		return contracts.SharedChat{}, err
 	}
@@ -64,10 +78,6 @@ func (a *App) SharedChat(ctx context.Context, token string, r *http.Request) (co
 			continue
 		}
 		out.Messages = append(out.Messages, contracts.SharedMessage{Role: m.Role, Content: m.Content, CreatedAt: m.CreatedAt})
-	}
-	if viewer := sharedChatViewer(r); viewer != "" {
-		run := egress.WithRun(as, egress.Run{Source: egress.SourceChat, ConversationID: conversationID})
-		a.Egress.Add(run, egress.SharedChat, viewer, "the shared chat "+conv.Title)
 	}
 	return out, nil
 }

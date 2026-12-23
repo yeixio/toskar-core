@@ -34,7 +34,7 @@ export function MoveToProjectDialog({ conversation, onClose }: { conversation: C
       onClose()
     },
   })
-  const list = (projects.data ?? []).filter((p) => p.id !== conversation.project_id)
+  const list = (projects.data ?? []).filter((p) => p.id !== conversation.project_id && p.access !== 'view')
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center scrim p-4 sm:items-center" role="presentation" onClick={onClose}>
       <div
@@ -68,6 +68,9 @@ export function MoveToProjectDialog({ conversation, onClose }: { conversation: C
                   onClick={() => move.mutate({ id: project.id })}
                 >
                   {project.name}
+                  {project.access || (project.members ?? []).length > 0 ? (
+                    <span className="block text-xs text-ink-muted">{t('projectLine.shared')}</span>
+                  ) : null}
                 </button>
               </li>
             ))}

@@ -7,6 +7,7 @@ import type { Conversation, Principal, Project, Role, Swarm } from '@/types/api'
 import { ProjectPage } from './ProjectPage'
 import { NewProjectDialog } from './NewProjectDialog'
 import { MoveToProjectDialog } from './MoveToProjectDialog'
+import { ProjectChatPage } from './ProjectChatPage'
 
 vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
@@ -16,6 +17,11 @@ vi.mock('@/lib/api', async () => {
       ...actual.api,
       getMe: vi.fn(),
       getProject: vi.fn(),
+      getProjectMembers: vi.fn(),
+      shareProject: vi.fn(),
+      leaveProject: vi.fn(),
+      getProjectChats: vi.fn(),
+      getProjectChat: vi.fn(),
       listProjects: vi.fn(),
       getProjectConversations: vi.fn(),
       createProject: vi.fn(),
@@ -68,6 +74,7 @@ function renderPage() {
       <MemoryRouter initialEntries={['/projects/kitchen']}>
         <Routes>
           <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/projects/:id/chats/:chat" element={<ProjectChatPage />} />
           <Route path="*" element={<Where />} />
         </Routes>
       </MemoryRouter>
@@ -196,6 +203,47 @@ describe('ProjectPage (#1136)', () => {
     expect(dialog).toHaveTextContent("This can't be undone")
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete project' }).at(-1)!)
     await waitFor(() => expect(api.deleteProject).toHaveBeenCalledWith('kitchen', { deleteChats: true }))
+    expect(await screen.findByTestId('where')).toHaveTextContent('/chat')
+  })
+
+  it('shares the project with a person', async () => {
+    vi.mocked(api.getProjectMembers).mockResolvedValue([
+      { person_id: 'sam', name: 'Sam', access: '' },
+      { person_id: 'bo', name: 'Bo', access: 'view' },
+    ])
+    vi.mocked(api.shareProject).mockResolvedValue(kitchen)
+    renderPage()
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Access for Sam' }), { target: { value: 'chat' } })
+    await waitFor(() =>
+      expect(api.shareProject).toHaveBeenCalledWith('kitchen', [
+        { person_id: 'sam', name: 'Sam', access: 'chat' },
+        { person_id: 'bo', name: 'Bo', access: 'view' },
+      ]),
+    )
+  })
+
+  it("shows someone else's shared project to read, with everyone's chats", async () => {
+    vi.mocked(api.getProject).mockResolvedValue({ ...kitchen, folder: undefined, access: 'view', owner_name: 'Ana' })
+    vi.mocked(api.getProjectChats).mockResolvedValue([{ id: 'c1', title: 'Cabinet quotes', person_name: 'Ana', mine: false, updated_at: now }])
+    vi.mocked(api.getProjectChat).mockResolvedValue({
+      title: 'Cabinet quotes', person_name: 'Ana', mine: false,
+      messages: [{ role: 'user', content: 'Which quote is best?', created_at: now }, { role: 'assistant', content: 'The second one.', created_at: now }],
+    })
+    vi.mocked(api.leaveProject).mockResolvedValue(null)
+    const { unmount } = renderPage()
+    expect(await screen.findByText('Shared by Ana')).toBeInTheDocument()
+    expect(screen.getByText('Answers are for a small house.')).toBeInTheDocument()
+    for (const name of ['New chat', 'Rename', 'Save instructions', 'Add a file', 'Delete project']) {
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    }
+    fireEvent.click(await screen.findByRole('link', { name: /Cabinet quotes/ }))
+    expect(await screen.findByText('The second one.')).toBeInTheDocument()
+    expect(screen.getByText(/Ana's chat, to read/)).toBeInTheDocument()
+    unmount()
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave project' }))
+    await waitFor(() => expect(api.leaveProject).toHaveBeenCalledWith('kitchen'))
     expect(await screen.findByTestId('where')).toHaveTextContent('/chat')
   })
 

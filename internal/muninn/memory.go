@@ -284,7 +284,8 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	return tx.Commit()
 }
 
-// DeleteProject removes a project's memories (#1136).
+// DeleteProject removes a project's memories (#1136), everyone's in a shared
+// one (#1364). The caller checks the project is the person's.
 func (s *Store) DeleteProject(ctx context.Context, projectID string) error {
 	if projectID == "" {
 		return nil
@@ -294,13 +295,12 @@ func (s *Store) DeleteProject(ctx context.Context, projectID string) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	person := auth.PersonID(ctx)
 	for _, q := range []string{
-		`DELETE FROM memories_fts WHERE memory_id IN (SELECT id FROM memories WHERE project_id = ? AND person_id = ?)`,
-		`DELETE FROM memory_vectors WHERE memory_id IN (SELECT id FROM memories WHERE project_id = ? AND person_id = ?)`,
-		`DELETE FROM memories WHERE project_id = ? AND person_id = ?`,
+		`DELETE FROM memories_fts WHERE memory_id IN (SELECT id FROM memories WHERE project_id = ?)`,
+		`DELETE FROM memory_vectors WHERE memory_id IN (SELECT id FROM memories WHERE project_id = ?)`,
+		`DELETE FROM memories WHERE project_id = ?`,
 	} {
-		if _, err := tx.ExecContext(ctx, q, projectID, person); err != nil {
+		if _, err := tx.ExecContext(ctx, q, projectID); err != nil {
 			return err
 		}
 	}

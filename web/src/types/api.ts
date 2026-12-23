@@ -794,6 +794,31 @@ export interface Project {
   created_at: string
   /** The last change to the project or one of its chats. */
   updated_at: string
+  /** What someone else's project is shared with the person for; absent for their own (#1364). */
+  access?: ProjectAccess
+  /** Who made a project shared with the person. */
+  owner_name?: string
+  /** Who the project is shared with. */
+  members?: ProjectMember[]
+}
+
+/** View a shared project and read its chats, or chat in it too. */
+export type ProjectAccess = 'view' | 'chat'
+
+export interface ProjectMember {
+  person_id: string
+  name: string
+  /** '' for someone it could be shared with and isn't. */
+  access: ProjectAccess | ''
+}
+
+/** One chat in a project, whoever's it is; only the person's own can go on. */
+export interface ProjectChat {
+  id: string
+  title: string
+  person_name: string
+  mine: boolean
+  updated_at: string
 }
 
 /** A project's fields to set; one left out stays as it is. */
@@ -3833,6 +3858,12 @@ export interface ChatShare {
 export interface SharedChat {
   title: string
   messages: { role: 'user' | 'assistant'; content: string; created_at: string }[]
+}
+
+/** A chat in a shared project, to read. */
+export interface ProjectChatView extends SharedChat {
+  person_name: string
+  mine: boolean
 }
 
 export interface ChatMatch {

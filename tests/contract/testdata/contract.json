@@ -1,5 +1,5 @@
 {
-  "version": "1.173",
+  "version": "1.174",
   "types": {
     "ActivityStep": [
       "kind",
@@ -221,6 +221,7 @@
       "url"
     ],
     "Project": [
+      "access",
       "chat_count",
       "created_at",
       "files",
@@ -228,9 +229,11 @@
       "id",
       "instructions",
       "knowledge",
+      "members",
       "memory_off",
       "model_id",
       "name",
+      "owner_name",
       "profile_id",
       "updated_at"
     ],

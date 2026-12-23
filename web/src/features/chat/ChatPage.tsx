@@ -2463,6 +2463,7 @@ export function ChatPage() {
             <ChatProjectLine
               projectId={chatProjectId}
               name={chatProject?.name}
+              shared={!!chatProject && (!!chatProject.access || (chatProject.members ?? []).length > 0)}
               draft={!selectedId}
               busy={removeFromProject.isPending}
               onMove={() => selectedConversation && setMovingChat(selectedConversation)}

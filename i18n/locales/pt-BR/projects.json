@@ -81,6 +81,27 @@
     "alsoChats_many": "Excluir também os {{count}} chats dele",
     "alsoChats_other": "Excluir também os {{count}} chats dele",
     "cancel": "Cancelar",
-    "confirm": "Excluir projeto"
+    "confirm": "Excluir projeto",
+    "shared": "Os chats das pessoas com quem você o compartilha não são excluídos. Eles saem do projeto e continuam sendo delas."
+  },
+  "share": {
+    "title": "Compartilhado com",
+    "hint": "As pessoas que você adicionar podem abrir este projeto, ler todos os chats dele e usar as instruções e os arquivos. Só você pode alterá-lo.",
+    "accessFor": "Acesso de {{name}}",
+    "none": "Não compartilhado",
+    "view": "Pode ver",
+    "chat": "Pode ver e conversar"
+  },
+  "shared": {
+    "by": "Compartilhado por {{name}}",
+    "everyoneReads": "Todas as pessoas deste projeto podem ler todos os chats dele, inclusive os seus.",
+    "viewOnly": "Você pode ler os chats deste projeto. Para conversar nele, peça a quem o compartilhou.",
+    "noChats": "Ainda não há chats neste projeto.",
+    "instructionsHint": "{{name}} escreveu estas instruções. Seus chats neste projeto as seguem.",
+    "leaveTitle": "Sair do projeto",
+    "leaveHint": "{{name}} não será avisado. Seus chats saem do projeto e ficam no seu histórico.",
+    "leave": "Sair do projeto",
+    "back": "Voltar ao projeto",
+    "readOnly": "Chat de {{name}}, só para leitura. Só essa pessoa pode continuá-lo."
   }
 }

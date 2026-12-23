@@ -1,7 +1,8 @@
 // Package projects keeps related chats together with what they share (#1136):
 // instructions, files, a folder on this computer, a default profile and
 // model, and a memory of their own. A project belongs to the person who made
-// it, like their chats; another person's project reads as not found.
+// it, like their chats; another person's project reads as not found unless
+// they share it (share.go, #1364).
 //
 // A chat's folder is still called project in conversations.project and the
 // X-Toskar-Project header. A project here always has an id.
@@ -104,8 +105,8 @@ func (f Fields) apply(p *contracts.Project) error {
 // columns are what scan reads. A project's activity is its own last change
 // or its newest chat's, whichever is later.
 const columns = `p.id, p.name, p.instructions, p.folder, p.profile_id, p.model_id, p.memory_off, p.knowledge_json, p.created_at,
-	p.updated_at, COALESCE((SELECT MAX(c.updated_at) FROM conversations c WHERE c.project_id = p.id AND c.person_id = p.person_id), ''),
-	(SELECT COUNT(*) FROM conversations c WHERE c.project_id = p.id AND c.person_id = p.person_id)`
+	p.updated_at, COALESCE((SELECT MAX(c.updated_at) FROM conversations c WHERE c.project_id = p.id), ''),
+	(SELECT COUNT(*) FROM conversations c WHERE c.project_id = p.id)`
 
 func scan(row interface{ Scan(...any) error }) (contracts.Project, error) {
 	var p contracts.Project
@@ -177,7 +178,7 @@ func (s *Store) Create(ctx context.Context, f Fields) (contracts.Project, error)
 
 // Update changes one of the person's projects.
 func (s *Store) Update(ctx context.Context, id string, f Fields) (contracts.Project, error) {
-	p, err := s.Get(ctx, id)
+	p, err := s.own(ctx, id)
 	if err != nil {
 		return contracts.Project{}, err
 	}
@@ -218,8 +219,8 @@ func (s *Store) ChatIDs(ctx context.Context, id string) ([]string, error) {
 	return out, rows.Err()
 }
 
-// Delete removes one of the person's projects. Its chats left in it move
-// out, keeping the folder they named themselves.
+// Delete removes one of the person's projects. Its chats left in it,
+// everyone's in a shared one, move out, keeping the folder they named themselves.
 func (s *Store) Delete(ctx context.Context, id string) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -234,7 +235,10 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrNotFound
 	}
-	if _, err := tx.ExecContext(ctx, `UPDATE conversations SET project_id = '' WHERE project_id = ? AND person_id = ?`, id, person); err != nil {
+	if _, err := tx.ExecContext(ctx, `UPDATE conversations SET project_id = '' WHERE project_id = ?`, id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM project_members WHERE project_id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()

@@ -294,6 +294,8 @@
   "PROJECT_FILE_NOT_FOUND": "Questo file non è nel progetto.",
   "PROJECT_NAME_REQUIRED": "Dai un nome al progetto.",
   "PROJECT_NOT_FOUND": "Questo progetto è stato rimosso.",
+  "PROJECT_OWNER_ONLY": "Solo chi ha creato questo progetto può modificarlo.",
+  "PROJECT_VIEW_ONLY": "Questo progetto è condiviso con te solo in visione, non per chattarci.",
   "SWARM_NOT_FOUND": "Quello sciame è stato rimosso.",
   "SWARM_RUNNING": "Questo sciame è ancora in esecuzione. Fermalo prima.",
   "RELAY_TOKEN_SHORTER": "Questo computer ha già un token del relay che dura di più, quindi tiene quello.",

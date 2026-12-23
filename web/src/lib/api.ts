@@ -177,7 +177,10 @@ import type {
   PortalConversation,
   PortalMessage,
   Project,
+  ProjectChat,
+  ProjectChatView,
   ProjectInput,
+  ProjectMember,
   PortalUsage,
   VoicePersonaInput,
   VoicePersonas,
@@ -1256,6 +1259,19 @@ export const api = {
   /** Deletes a project with its files and memories; its chats move out of it, or are deleted too. */
   deleteProject: (id: string, opts?: { deleteChats?: boolean }) =>
     request<null>(`/api/v1/projects/${encodeURIComponent(id)}${opts?.deleteChats ? '?chats=delete' : ''}`, { method: 'DELETE' }),
+  /** Everyone the person's project can be shared with, and the access each has (#1364). */
+  getProjectMembers: async (id: string) =>
+    (await request<ProjectMember[]>(`/api/v1/projects/${encodeURIComponent(id)}/members`)) ?? [],
+  /** Replaces who the project is shared with. */
+  shareProject: (id: string, members: ProjectMember[]) =>
+    request<Project>(`/api/v1/projects/${encodeURIComponent(id)}/members`, { method: 'PUT', body: JSON.stringify({ members }) }),
+  /** Leaves a project someone shared; the person's chats move out of it. */
+  leaveProject: (id: string) => request<null>(`/api/v1/projects/${encodeURIComponent(id)}/members/me`, { method: 'DELETE' }),
+  /** Every person's chats in a shared project. */
+  getProjectChats: async (id: string) =>
+    (await request<ProjectChat[]>(`/api/v1/projects/${encodeURIComponent(id)}/chats`)) ?? [],
+  getProjectChat: (id: string, chatId: string) =>
+    request<ProjectChatView>(`/api/v1/projects/${encodeURIComponent(id)}/chats/${encodeURIComponent(chatId)}`),
   /** Adds a file to a project's knowledge, replacing one with the same name. */
   addProjectFile: (id: string, upload: Upload) =>
     request<Project>(`/api/v1/projects/${encodeURIComponent(id)}/files`, {

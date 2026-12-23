@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.173"
+  version: "1.174"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -7470,6 +7470,172 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/projects/{id}/members:
+    get:
+      summary: Who a project can be shared with
+      description: Every Member, Admin, and the Owner but the caller, with the access each has now, empty for none. For the person who made the project (contract 1.174, #1364).
+      operationId: listProjectMembers
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: People
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectMember"
+        "403":
+          description: PROJECT_OWNER_ONLY for a project shared with the caller, or ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: PROJECT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      summary: Share a project
+      description: Replaces who the project is shared with, for `view` or `chat`. Everyone in it reads all its chats. The chats of someone left out move out of it and stay theirs.
+      operationId: shareProject
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [members]
+              properties:
+                members:
+                  type: array
+                  items:
+                    type: object
+                    required: [access, person_id]
+                    properties:
+                      person_id:
+                        type: string
+                      access:
+                        type: string
+                        enum: [view, chat]
+      responses:
+        "200":
+          description: The project with its members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: An unknown access, or a person it can't be shared with
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: PROJECT_OWNER_ONLY for a project shared with the caller, or ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: PROJECT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/projects/{id}/members/me:
+    delete:
+      summary: Leave a project shared with the caller
+      description: The caller's chats move out of it and stay theirs.
+      operationId: leaveProject
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Left
+        "404":
+          description: PROJECT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/projects/{id}/chats:
+    get:
+      summary: Every person's chats in a project
+      description: Newest first, for anyone in the project (contract 1.174, #1364).
+      operationId: listProjectChats
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Chats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectChat"
+        "404":
+          description: PROJECT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/projects/{id}/chats/{chat}:
+    get:
+      summary: Read a chat in a project
+      description: Its title and what was said, without files or steps. Only its own person can go on with it.
+      operationId: getProjectChat
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: chat
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The chat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectChatView"
+        "404":
+          description: PROJECT_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/projects/{id}/files/{name}:
     delete:
       summary: Remove a file from a project
@@ -11324,7 +11490,7 @@ components:
           additionalProperties: {}
     Project:
       type: object
-      description: 'Related chats kept together with what they share: instructions, files, a folder on the Toskar computer, a default profile and model, and a memory of their own (contract 1.87, #1136). It belongs to the person who made it.'
+      description: 'Related chats kept together with what they share: instructions, files, a folder on the Toskar computer, a default profile and model, and a memory of their own (contract 1.87, #1136). It belongs to the person who made it, who may share it (#1364).'
       required: [chat_count, created_at, files, id, instructions, knowledge, memory_off, name, updated_at]
       properties:
         id: {type: string}
@@ -11345,6 +11511,41 @@ components:
         chat_count: {type: integer, description: How many chats are in the project.}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time, description: 'The project''s last activity: a change to it, or to one of its chats.'}
+        access: {type: string, enum: [view, chat], description: 'What someone else''s project is shared with the caller for; left out for their own (contract 1.174, #1364).'}
+        owner_name: {type: string, description: Who made a project shared with the caller.}
+        members:
+          type: array
+          description: Who the project is shared with. Everyone in a shared project reads all its chats.
+          items: {$ref: "#/components/schemas/ProjectMember"}
+    ProjectMember:
+      type: object
+      description: One person a project is shared with (contract 1.174, #1364).
+      required: [access, name, person_id]
+      properties:
+        person_id: {type: string}
+        name: {type: string}
+        access: {type: string, description: '`view`, or `chat` for viewing and chatting; empty for someone it could be shared with and isn''t.'}
+    ProjectChat:
+      type: object
+      description: One chat in a project, whoever's it is (contract 1.174).
+      required: [id, mine, person_name, title, updated_at]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        person_name: {type: string}
+        mine: {type: boolean, description: The caller's own chat, which they can go on with. Others' are to read.}
+        updated_at: {type: string, format: date-time}
+    ProjectChatView:
+      type: object
+      description: A chat in a project, to read (contract 1.174).
+      required: [messages, mine, person_name, title]
+      properties:
+        title: {type: string}
+        person_name: {type: string}
+        mine: {type: boolean}
+        messages:
+          type: array
+          items: {$ref: "#/components/schemas/SharedMessage"}
     ProjectInput:
       type: object
       description: A project's fields; one left out stays as it is.

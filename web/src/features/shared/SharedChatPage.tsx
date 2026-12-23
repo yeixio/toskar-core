@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChatMarkdown } from '@/features/chat/ChatMarkdown'
-import { displayChatText } from '@/features/chat/displayChatText'
+import { ReadOnlyMessages } from './ReadOnlyMessages'
 import i18n, { resolveLanguage, systemLanguages } from '@/i18n'
 import { api, ApiError } from '@/lib/api'
 
@@ -33,20 +32,7 @@ export function SharedChatPage({ token }: { token: string }) {
             </h1>
             <p className="text-xs text-ink-faint">{t('share.readOnly')}</p>
           </header>
-          {chat.data.messages.map((m, i) => {
-            const text = displayChatText(m.content)
-            if (!text) return null
-            return m.role === 'user' ? (
-              <div key={i} className="ms-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl bg-raised px-4 py-2 text-sm" dir="auto">
-                <span className="sr-only">{t('history.exportYou')}: </span>
-                {text}
-              </div>
-            ) : (
-              <div key={i} className="chat-reply text-sm">
-                <ChatMarkdown text={text} />
-              </div>
-            )
-          })}
+          <ReadOnlyMessages messages={chat.data.messages} asker="" />
         </>
       ) : null}
     </main>

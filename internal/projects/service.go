@@ -3,6 +3,7 @@ package projects
 import (
 	"context"
 	"errors"
+	"sort"
 
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -31,29 +32,47 @@ type Service struct {
 	// DeleteChats deletes chats with their files, when a project is deleted
 	// with its chats.
 	DeleteChats func(ctx context.Context, ids []string) error
+	// ReadChat reads the title and messages of the chat of ctx's person,
+	// for the others in a shared project.
+	ReadChat func(ctx context.Context, id string) (contracts.SharedChat, error)
+	// People are who a project can be shared with; nil is nobody.
+	People People
 }
 
 // ErrNoFiles is a file added where files can't be kept.
 var ErrNoFiles = contracts.NewError("NOT_IMPLEMENTED", nil, errors.New("project files are not available"))
 
-// List returns the person's projects, newest activity first, with their files.
+// List returns the person's projects and those shared with them, newest
+// activity first, with their files.
 func (s *Service) List(ctx context.Context) ([]contracts.Project, error) {
 	list, err := s.Store.List(ctx)
 	if err != nil {
 		return nil, err
 	}
+	shared, err := s.Store.Shared(ctx)
+	if err != nil {
+		return nil, err
+	}
+	list = append(list, shared...)
+	sort.SliceStable(list, func(i, j int) bool { return list[i].UpdatedAt.After(list[j].UpdatedAt) })
 	for i := range list {
 		if list[i].Files, err = s.files(ctx, list[i].ID); err != nil {
+			return nil, err
+		}
+		if list[i].Members, err = s.Store.Members(ctx, list[i].ID); err != nil {
 			return nil, err
 		}
 	}
 	return list, nil
 }
 
-// Get returns one of the person's projects with its files.
+// Get returns a project the person may open, with its files.
 func (s *Service) Get(ctx context.Context, id string) (contracts.Project, error) {
-	p, err := s.Store.Get(ctx, id)
+	p, err := s.Store.Open(ctx, id)
 	if err != nil {
+		return contracts.Project{}, err
+	}
+	if p.Members, err = s.Store.Members(ctx, id); err != nil {
 		return contracts.Project{}, err
 	}
 	p.Files, err = s.files(ctx, id)
@@ -105,7 +124,7 @@ func (s *Service) Update(ctx context.Context, id string, f Fields) (contracts.Pr
 // Delete removes one of the person's projects with its files and memories.
 // Its chats move out of it, or with deleteChats are deleted too.
 func (s *Service) Delete(ctx context.Context, id string, deleteChats bool) error {
-	if _, err := s.Store.Get(ctx, id); err != nil {
+	if _, err := s.Store.own(ctx, id); err != nil {
 		return err
 	}
 	if deleteChats && s.DeleteChats != nil {
@@ -135,7 +154,7 @@ func (s *Service) Delete(ctx context.Context, id string, deleteChats bool) error
 // AddFile adds a file to one of the person's projects, or replaces the one
 // with its name.
 func (s *Service) AddFile(ctx context.Context, id, name string, content []byte) (contracts.Project, error) {
-	if _, err := s.Store.Get(ctx, id); err != nil {
+	if _, err := s.Store.own(ctx, id); err != nil {
 		return contracts.Project{}, err
 	}
 	if s.Files == nil {
@@ -150,7 +169,7 @@ func (s *Service) AddFile(ctx context.Context, id, name string, content []byte) 
 
 // RemoveFile takes a file out of one of the person's projects.
 func (s *Service) RemoveFile(ctx context.Context, id, name string) error {
-	if _, err := s.Store.Get(ctx, id); err != nil {
+	if _, err := s.Store.own(ctx, id); err != nil {
 		return err
 	}
 	if s.Files == nil {

@@ -124,6 +124,9 @@ func (a *App) importProjects(ctx context.Context, ex chatimport.Export, indices 
 	}
 	byName := map[string]string{}
 	for _, p := range have {
+		if p.Access != "" {
+			continue // someone else's, shared with them
+		}
 		byName[strings.ToLower(p.Name)] = p.ID
 	}
 	ensure := func(name, instructions string) (string, error) {

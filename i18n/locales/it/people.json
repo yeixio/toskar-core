@@ -12,7 +12,7 @@
   "enable": "Attiva",
   "disable": "Disattiva",
   "everyone": "Tutti",
-  "private": "Chat, ricordi, file e automazioni di ciascuno sono privati, anche quelli del proprietario. Modelli, strumenti, conoscenza e profili sono condivisi.",
+  "private": "Chat, ricordi, file e automazioni di ciascuno sono privati, anche quelli del proprietario. Modelli, strumenti, conoscenza e profili sono condivisi. Un progetto condiviso mostra le sue chat alle persone che ne fanno parte.",
   "roles": {
     "owner": "Proprietario",
     "admin": "Admin",

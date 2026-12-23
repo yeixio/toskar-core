@@ -294,6 +294,8 @@
   "PROJECT_FILE_NOT_FOUND": "Esse arquivo não está no projeto.",
   "PROJECT_NAME_REQUIRED": "Dê um nome ao projeto.",
   "PROJECT_NOT_FOUND": "Esse projeto foi removido.",
+  "PROJECT_OWNER_ONLY": "Só quem criou este projeto pode alterá-lo.",
+  "PROJECT_VIEW_ONLY": "Este projeto foi compartilhado com você para ver, não para conversar nele.",
   "SWARM_NOT_FOUND": "Esse enxame foi removido.",
   "SWARM_RUNNING": "Este enxame ainda está em execução. Pare-o primeiro.",
   "RELAY_TOKEN_SHORTER": "Este computador já tem um token do relay que dura mais, então continua com ele.",

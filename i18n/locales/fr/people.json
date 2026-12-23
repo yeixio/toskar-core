@@ -12,7 +12,7 @@
   "enable": "Activer",
   "disable": "Désactiver",
   "everyone": "Tout le monde",
-  "private": "Les discussions, souvenirs, fichiers et automatisations de chacun lui sont privés, ceux du propriétaire aussi. Les modèles, outils, connaissances et profils sont partagés.",
+  "private": "Les discussions, souvenirs, fichiers et automatisations de chacun lui sont privés, ceux du propriétaire aussi. Les modèles, outils, connaissances et profils sont partagés. Un projet partagé montre ses discussions aux personnes qui en font partie.",
   "roles": {
     "owner": "Propriétaire",
     "admin": "Admin",

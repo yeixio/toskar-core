@@ -125,7 +125,8 @@
     "in": "Nel progetto <go>{{name}}</go>",
     "newIn": "Nuova chat nel progetto <go>{{name}}</go>",
     "move": "Sposta in un progetto",
-    "remove": "Togli dal progetto"
+    "remove": "Togli dal progetto",
+    "shared": "Tutte le persone del progetto possono leggere le sue chat"
   },
   "moveDialog": {
     "title": "Sposta in un progetto",
