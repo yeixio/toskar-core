@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/yeixio/toskar-core/internal/models"
+	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -190,5 +191,18 @@ func TestBenchmarkFingerprint(t *testing.T) {
 	}
 	if f := a.benchmarkFingerprint(ctx, "small", pluginapi.RunningModel{ModelID: "small", Guesses: pluginapi.GuessDraft}); f.Speculation != "draft" {
 		t.Errorf("fingerprint %+v", f)
+	}
+}
+
+// The tools benchmark reads what a chat would (#1337).
+func TestBenchmarkTools(t *testing.T) {
+	a := slotsApp(t, 64<<30)
+	ctx := context.Background()
+	if got := tools.NativeFromPrompt(a.benchmarkTools(ctx, "small")); len(got) == 0 {
+		t.Error("no tools for a model that calls them")
+	}
+	a.Models.Catalog().Upsert(models.CatalogEntry{ID: "mute", Capabilities: contracts.ModelCapabilities{}})
+	if got := a.benchmarkTools(ctx, "mute"); got != "" {
+		t.Errorf("tools for a model that can't call any: %.200s", got)
 	}
 }

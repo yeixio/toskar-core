@@ -1674,6 +1674,10 @@ type BenchmarkRequest struct {
 	// graphics card (contract 1.182, #1337). As with a sweep, no
 	// workload_ids means none.
 	Offload bool `json:"offload,omitempty"`
+	// Extras also measures what Toskar's tools, and a picture, add to a
+	// question (contract 1.183, #1337). As with a sweep, no workload_ids
+	// means none.
+	Extras bool `json:"extras,omitempty"`
 }
 
 // BenchmarkSession is one conversation that grows message by message.
@@ -1709,6 +1713,10 @@ const (
 	// BenchmarkPointNoCard: the model doesn't run on a graphics card here, or
 	// its runtime can't split it (contract 1.182).
 	BenchmarkPointNoCard = "no_card"
+	// BenchmarkPointNoTools and BenchmarkPointNoPictures: the model can't
+	// call tools, or see pictures (contract 1.183).
+	BenchmarkPointNoTools    = "no_tools"
+	BenchmarkPointNoPictures = "no_pictures"
 )
 
 // What a BenchmarkGuess wrote.
@@ -1812,6 +1820,34 @@ type BenchmarkOffload struct {
 	TokPerSec       float64 `json:"tok_per_sec"`
 	PromptTokPerSec float64 `json:"prompt_tok_per_sec"`
 	WaitMs          float64 `json:"wait_ms"`
+	// Reason and Error are as for BenchmarkPoint.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// What a BenchmarkExtra's question came with.
+const (
+	BenchmarkExtraPlain   = "plain"
+	BenchmarkExtraTools   = "tools"   // what a chat tells the model about Toskar's tools
+	BenchmarkExtraPicture = "picture" // one picture
+)
+
+// BenchmarkExtra is how a model answers a question on its own, with tools,
+// or with a picture (contract 1.183, #1337).
+type BenchmarkExtra struct {
+	ModelID     string `json:"model_id"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// With is a BenchmarkExtra* constant; empty when the model wasn't
+	// measured at all.
+	With string `json:"with,omitempty"`
+	// PromptTokens is what the model had to read before the first answer.
+	PromptTokens int `json:"prompt_tokens,omitempty"`
+	// WaitMs is the wait for the first answer's first word, with nothing of
+	// it read before, and NextWaitMs the wait after the next message.
+	WaitMs     float64 `json:"wait_ms"`
+	NextWaitMs float64 `json:"next_wait_ms"`
+	// TokPerSec is what the answers were written at.
+	TokPerSec float64 `json:"tok_per_sec"`
 	// Reason and Error are as for BenchmarkPoint.
 	Reason string `json:"reason,omitempty"`
 	Error  string `json:"error,omitempty"`
@@ -1938,11 +1974,13 @@ type BenchmarkJob struct {
 	Guesses []BenchmarkGuess `json:"guesses,omitempty"`
 	// Offloads are the speeds with less and less of a model on the graphics
 	// card, most first (contract 1.182, #1337).
-	Offloads    []BenchmarkOffload `json:"offloads,omitempty"`
-	Error       string             `json:"error,omitempty"`
-	CreatedAt   time.Time          `json:"created_at"`
-	StartedAt   *time.Time         `json:"started_at,omitempty"`
-	CompletedAt *time.Time         `json:"completed_at,omitempty"`
+	Offloads []BenchmarkOffload `json:"offloads,omitempty"`
+	// Extras are the speeds with tools and pictures (contract 1.183, #1337).
+	Extras      []BenchmarkExtra `json:"extras,omitempty"`
+	Error       string           `json:"error,omitempty"`
+	CreatedAt   time.Time        `json:"created_at"`
+	StartedAt   *time.Time       `json:"started_at,omitempty"`
+	CompletedAt *time.Time       `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

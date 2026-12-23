@@ -263,6 +263,9 @@ type answer struct {
 	err  error
 }
 
+// wait is how long its first word took, in milliseconds.
+func (a answer) wait() float64 { return a.pieces[0].Sub(a.sent).Seconds() * 1000 }
+
 // speed is how many tokens a second it was written at, from its first word,
 // or 0 when it was too short to tell.
 func (a answer) speed() float64 {
@@ -358,7 +361,7 @@ func pointOf(rounds [][]answer, busy int) contracts.BenchmarkPoint {
 				}
 				continue
 			}
-			waits = append(waits, a.pieces[0].Sub(a.sent).Seconds()*1000)
+			waits = append(waits, a.wait())
 			prompts = append(prompts, float64(a.prompt))
 			if speed := a.speed(); speed > 0 {
 				each = append(each, speed)

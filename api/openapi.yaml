@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.182"
+  version: "1.183"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -11634,6 +11634,21 @@ components:
           description: "Also measure each model through one long chat (contract 1.180). As with a sweep, no workload_ids means none."
         guessing: {type: boolean, description: "Also measure each model with guessing ahead (speculative decoding) on and off (contract 1.181). As with a sweep, no workload_ids means none."}
         offload: {type: boolean, description: "Also measure each model with less and less of it on the graphics card (contract 1.182). As with a sweep, no workload_ids means none."}
+        extras: {type: boolean, description: "Also measure what Toskar's tools, and a picture, add to a question (contract 1.183). As with a sweep, no workload_ids means none."}
+    BenchmarkExtra:
+      type: object
+      description: "How a model answers a question on its own, with tools, or with a picture (contract 1.183)."
+      required: [model_id, wait_ms, next_wait_ms, tok_per_sec]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints"}
+        with: {type: string, description: "`plain`, `tools` (what a chat tells the model about Toskar's tools), or `picture`; empty when the model wasn't measured"}
+        prompt_tokens: {type: integer, description: "What the model read before its first answer"}
+        wait_ms: {type: number, description: "The wait for the first answer's first word, with nothing of it read before"}
+        next_wait_ms: {type: number, description: "The wait after the chat's next message"}
+        tok_per_sec: {type: number, description: "What the answers were written at"}
+        reason: {type: string, description: "Why there are no speeds: `no_tools` (the model can't call tools), `no_pictures` (it can't see pictures), `window`, `load`, `failed`, or `short`"}
+        error: {type: string}
     BenchmarkOffload:
       type: object
       description: "A model's speed with part of it on the graphics card and the rest on the processor (contract 1.182)."
@@ -11766,6 +11781,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkOffload"
           description: "The speeds with less and less of a model on the graphics card, most first (contract 1.182)"
+        extras:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkExtra"
+          description: "The speeds with tools and pictures (contract 1.183)"
         fingerprints:
           type: object
           additionalProperties:

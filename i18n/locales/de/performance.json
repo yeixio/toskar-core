@@ -182,7 +182,9 @@
       "failed": "Eine Anfrage ist fehlgeschlagen",
       "short": "Die Antworten waren zu kurz zum Messen",
       "no_guessing": "Dieses Modell rät auf diesem Computer nicht voraus, es gibt also nichts zu vergleichen.",
-      "no_card": "Dieses Modell läuft hier nicht auf einer Grafikkarte oder lässt sich nicht aufteilen, es gibt also nichts zu vergleichen."
+      "no_card": "Dieses Modell läuft hier nicht auf einer Grafikkarte oder lässt sich nicht aufteilen, es gibt also nichts zu vergleichen.",
+      "no_tools": "Dieses Modell kann keine Werkzeuge aufrufen",
+      "no_pictures": "Dieses Modell kann keine Bilder sehen"
     }
   },
   "session": {
@@ -225,5 +227,19 @@
     "none": "Ganz auf dem Prozessor",
     "detail": "Liest {{speed}} Tokens/s, erstes Wort nach {{wait}}",
     "memory": "{{size}} auf der Karte"
+  },
+  "extras": {
+    "title": "Werkzeuge und Bilder",
+    "description": "Wie viel länger das erste Wort dauert, wenn eine Frage mit Toskars Werkzeugen oder mit einem Bild kommt.",
+    "kinds": {
+      "plain": "Nur die Frage",
+      "tools": "Mit Toskars Werkzeugen",
+      "picture": "Mit einem Bild"
+    },
+    "asked": "Gefragt",
+    "read": "Zuerst gelesen (Tokens)",
+    "first": "Erstes Wort",
+    "next": "Erstes Wort, nächste Nachricht",
+    "hint": "Die nächste Nachricht geht schneller, weil sich das Modell merkt, was es gelesen hat. Bei einem neuen Chat mit denselben Werkzeugen ist das oft auch so."
   }
 }

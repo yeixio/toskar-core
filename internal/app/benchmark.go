@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 
+	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
@@ -49,4 +50,18 @@ func (a *App) benchmarkFingerprint(ctx context.Context, modelID string, running 
 		f.OS, f.Arch, f.Processor, f.MemoryBytes = hw.OS, hw.Arch, hw.CPU.Model, hw.Memory.TotalBytes
 	}
 	return f
+}
+
+// benchmarkTools is what a chat with the General profile tells a model about
+// its tools (#1337), or "" when the model can't call any.
+func (a *App) benchmarkTools(ctx context.Context, modelID string) string {
+	profile, err := a.Profiles.Get(ctx, "general-assistant")
+	if err != nil {
+		return ""
+	}
+	profile = a.withModelTools(ctx, profile, modelID)
+	if profile.ModelCallsNoTools {
+		return ""
+	}
+	return tools.PromptFor(tools.WithConnected(profile))
 }

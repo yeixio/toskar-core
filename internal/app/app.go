@@ -695,6 +695,12 @@ func New(opts Options) (*App, error) {
 			GPULayers: layers, Context: window, Slots: 1,
 		})
 	}
+	bench.ToolsPrompt = a.benchmarkTools
+	bench.Shape = func(ctx context.Context, modelID string, req pluginapi.ChatRequest) pluginapi.ChatRequest {
+		req = a.withNativeTools(ctx, modelID, req)
+		req.Messages = a.forTemplate(modelID, req.Messages)
+		return req
+	}
 	bench.MaxSlots = llamacpp.MaxSlots
 	bench.ModelWindow = func(_ context.Context, modelID string) int {
 		if entry, ok := modelMgr.Catalog().Get(modelID); ok {

@@ -79,6 +79,12 @@ type Runner struct {
 	// its layers on the graphics card, as pluginapi.ModelStartConfig.GPULayers
 	// counts them (#1337).
 	StartSplit func(ctx context.Context, modelID, modelPath string, window, layers int) (pluginapi.RunningModel, error)
+	// ToolsPrompt is what a chat tells a model about its tools, or "" for a
+	// model that can't call any (#1337).
+	ToolsPrompt func(ctx context.Context, modelID string) string
+	// Shape makes a request as a chat would for a model: its chat template
+	// may have no system role, or want the tools beside the messages.
+	Shape func(ctx context.Context, modelID string, req pluginapi.ChatRequest) pluginapi.ChatRequest
 	// MaxSlots is the most requests a model takes at once; 0 for no limit.
 	MaxSlots int
 	// ModelWindow is the longest window a model has, or 0 when unknown.
@@ -142,7 +148,10 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	if req.Offload && r.StartSplit == nil {
 		return nil, fmt.Errorf("this computer can't measure a model partly on a graphics card")
 	}
-	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload {
+	if req.Extras && r.StartSized == nil {
+		return nil, fmt.Errorf("this computer can't measure tools and pictures")
+	}
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload && !req.Extras {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -169,7 +178,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs) + extrasSteps(req.Extras, runs)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -330,7 +339,12 @@ func (r *Runner) benchmarkModel(
 		}
 	}
 	if job.Request.Offload {
-		return r.offloadModel(ctx, job, modelID, path, &turn)
+		if err := r.offloadModel(ctx, job, modelID, path, &turn); err != nil {
+			return err
+		}
+	}
+	if job.Request.Extras {
+		return r.extrasModel(ctx, job, modelID, path, &turn)
 	}
 	return nil
 }
@@ -523,6 +537,7 @@ func cloneJob(j *contracts.BenchmarkJob) *contracts.BenchmarkJob {
 	cp.Turns = slices.Clone(j.Turns)
 	cp.Guesses = slices.Clone(j.Guesses)
 	cp.Offloads = slices.Clone(j.Offloads)
+	cp.Extras = slices.Clone(j.Extras)
 	cp.Fingerprints = maps.Clone(j.Fingerprints)
 	cp.Request.ModelIDs = append([]string(nil), j.Request.ModelIDs...)
 	cp.Request.WorkloadIDs = append([]string(nil), j.Request.WorkloadIDs...)

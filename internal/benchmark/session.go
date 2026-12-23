@@ -198,7 +198,7 @@ func turnOf(a answer) contracts.BenchmarkTurn {
 		return p
 	}
 	p.PromptTokens = a.prompt
-	p.WaitMs = a.pieces[0].Sub(a.sent).Seconds() * 1000
+	p.WaitMs = a.wait()
 	if a.metrics != nil {
 		p.CachedTokens = a.metrics.CachedTokens
 	}
