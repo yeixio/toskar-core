@@ -97,7 +97,7 @@ func (a *App) modelNeeds(ctx context.Context) []speech.ModelNeed {
 }
 
 // hasCamera is whether a connected service has a camera: a Reolink
-// camera, or one in Home Assistant, which is asked only when it's
+// camera, Frigate, or one in Home Assistant, which is asked only when it's
 // connected.
 func (a *App) hasCamera(ctx context.Context) bool {
 	if a.Connectors == nil {
@@ -110,7 +110,7 @@ func (a *App) hasCamera(ctx context.Context) bool {
 	ha := false
 	for _, st := range list {
 		switch {
-		case st.ID == "reolink" && st.Connected:
+		case (st.ID == "reolink" || st.ID == "frigate") && st.Connected:
 			return true
 		case st.ID == "homeassistant" && st.Connected:
 			ha = true

@@ -47,7 +47,7 @@ func fillerKind(toolID string) string {
 		return "data"
 	case "calendar":
 		return "calendar"
-	case "homeassistant", "camera", "reolink", "automations", "devices":
+	case "homeassistant", "camera", "reolink", "frigate", "automations", "devices":
 		return "home"
 	case "email", "mail", "messages":
 		return "messages"

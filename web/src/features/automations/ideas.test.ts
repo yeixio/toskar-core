@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyLanguage } from '@/i18n'
-import { IDEAS, buildIdea, ideaDefaults, ideaReady, type IdeaId } from './ideas'
+import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, type IdeaId } from './ideas'
 import { readNumber } from './number'
 
 const idea = (id: IdeaId) => IDEAS.find((item) => item.id === id)!
@@ -57,5 +57,14 @@ describe('a hub with two cameras', () => {
     const door = buildIdea(idea('door'), ideaDefaults('door'), zone, readNumber, [...devices])
     expect(door.cameras).toEqual([{ connector: 'reolink', device: 'camera' }])
     expect(door.say).toMatchObject({ connector: 'reolink', device: 'camera' })
+  })
+
+  // toskar-core#1309: a Frigate camera named doorbell has no button.
+  it("doesn't take someone Frigate sees for a ring", () => {
+    const devices = [
+      { connector: 'frigate', device: 'doorbell', name: 'Doorbell', kind: 'camera', state: 'on' },
+      { connector: 'frigate', device: 'doorbell/person', name: 'Doorbell person', kind: 'sensor', state: 'off' },
+    ] as const
+    expect(availableIdeas([...devices]).map((item) => item.id)).not.toContain('door')
   })
 })

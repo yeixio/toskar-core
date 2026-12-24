@@ -351,5 +351,7 @@
   "BROWSER_NOT_TAKEN_OVER": "Übernimm die Seite, bevor du sie bedienst.",
   "BROWSER_INPUT_FAILED": "Die Seite hat das nicht angenommen. Versuche es noch einmal.",
   "BROWSER_UNAVAILABLE": "Der Browser ist hier nicht verfügbar.",
-  "TONE_BROWSER_ONLY": "Schalte diesen Ton in einem Webbrowser unter Einstellungen › Personalisierung ein."
+  "TONE_BROWSER_ONLY": "Schalte diesen Ton in einem Webbrowser unter Einstellungen › Personalisierung ein.",
+  "FRIGATE_UNREACHABLE": "Toskar hat Frigate unter dieser Adresse nicht erreicht. Prüfe die Adresse, zum Beispiel 192.168.1.20:8971, und ob Frigate läuft.",
+  "FRIGATE_SIGN_IN": "Frigate hat die Anmeldung nicht angenommen. Prüfe Benutzername und Passwort."
 }

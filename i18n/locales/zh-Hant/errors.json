@@ -351,5 +351,7 @@
   "BROWSER_NOT_TAKEN_OVER": "請先接手頁面再使用。",
   "BROWSER_INPUT_FAILED": "頁面沒有接受該操作。請再試一次。",
   "BROWSER_UNAVAILABLE": "此處無法使用瀏覽器。",
-  "TONE_BROWSER_ONLY": "請在網頁瀏覽器的「設定 › 個人化」中開啟此語氣。"
+  "TONE_BROWSER_ONLY": "請在網頁瀏覽器的「設定 › 個人化」中開啟此語氣。",
+  "FRIGATE_UNREACHABLE": "Toskar 無法連線到該位址上的 Frigate。請檢查位址（例如 192.168.1.20:8971），以及 Frigate 是否正在執行。",
+  "FRIGATE_SIGN_IN": "Frigate 未接受登入。請檢查使用者名稱和密碼。"
 }

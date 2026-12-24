@@ -181,7 +181,17 @@ func reolinkHTTP(c *http.Client, cred Credential) *http.Client {
 	if !strings.HasPrefix(strings.ToLower(cred["url"]), "https://") {
 		return c
 	}
-	pin := strings.ToLower(cred["fingerprint"])
+	return pinnedHTTP(c, cred["fingerprint"], "the camera")
+}
+
+// errCertificateChanged is a device that shows another certificate than the
+// one it was connected with.
+var errCertificateChanged = errors.New("certificate changed since it was connected; connect it again in Settings if you replaced it")
+
+// pinnedHTTP is a client that trusts only the certificate with fingerprint
+// pin, which who, such as the camera, made itself.
+func pinnedHTTP(c *http.Client, pin, who string) *http.Client {
+	pin = strings.ToLower(pin)
 	var base *http.Transport
 	if t, ok := c.Transport.(*http.Transport); ok {
 		base = t.Clone()
@@ -193,10 +203,10 @@ func reolinkHTTP(c *http.Client, cred Credential) *http.Client {
 		InsecureSkipVerify: true, // checked against the pin below
 		VerifyPeerCertificate: func(raw [][]byte, _ [][]*x509.Certificate) error {
 			if len(raw) == 0 {
-				return errors.New("the camera sent no certificate")
+				return errors.New(who + " sent no certificate")
 			}
 			if fingerprint(raw[0]) != pin {
-				return errors.New("the camera's certificate changed since it was connected; connect it again in Settings if you replaced it")
+				return fmt.Errorf("%s's %w", who, errCertificateChanged)
 			}
 			return nil
 		},

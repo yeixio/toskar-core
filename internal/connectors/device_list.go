@@ -54,6 +54,16 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 			out = append(out, cams...)
 		}
 	}
+	if s, err := m.service("frigate"); err == nil {
+		if cred, err := m.credential("frigate"); err == nil {
+			cams, err := frigateDeviceList(ctx, m.client, cred)
+			// One that's off doesn't hide the other services' devices.
+			if err != nil && len(out) == 0 {
+				return nil, sanitizeErr(err, secretsOnly(s, cred))
+			}
+			out = append(out, cams...)
+		}
+	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Kind != out[j].Kind {
 			return out[i].Kind < out[j].Kind
@@ -66,14 +76,18 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 // CameraName is the name its owner gave the service's camera, device, such
 // as Driveway 360, or "" when it doesn't say or can't be asked.
 func (m *Manager) CameraName(ctx context.Context, service, device string) string {
-	if service != "reolink" {
+	if service != "reolink" && service != "frigate" {
 		return ""
 	}
 	cred, err := m.credential(service)
 	if err != nil {
 		return ""
 	}
-	cams, err := reolinkDeviceList(ctx, m.client, cred)
+	list := reolinkDeviceList
+	if service == "frigate" {
+		list = frigateDeviceList
+	}
+	cams, err := list(ctx, m.client, cred)
 	if err != nil {
 		return ""
 	}

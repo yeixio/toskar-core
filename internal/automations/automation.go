@@ -329,6 +329,19 @@ func ReolinkDevice(device string, kinds ...string) bool {
 	return m != nil && slices.Contains(kinds, m[1])
 }
 
+// CameraFrigate is a camera in Frigate (#1309): its device is the camera's
+// name there, such as driveway.
+const CameraFrigate = "frigate"
+
+// frigateDeviceRe is a Frigate camera, or, after a slash, what Frigate sees
+// in a camera or zone, such as driveway/person.
+var frigateDeviceRe = regexp.MustCompile(`^[^/?#\\\s]{1,100}(/[^/?#\\\pC]{1,100})?$`)
+
+// frigateDevice reports a Frigate camera, or with sees, something it sees.
+func frigateDevice(device string, sees bool) bool {
+	return frigateDeviceRe.MatchString(device) && strings.Contains(device, "/") == sees && !strings.Contains(device, "..")
+}
+
 // ValidateCameras checks the cameras can be looked at.
 func ValidateCameras(cams []Camera) error {
 	if len(cams) > MaxCameras {
@@ -355,6 +368,10 @@ func (c Camera) Validate() error {
 	case CameraReolink:
 		if !ReolinkDevice(c.Device, "camera") {
 			return fmt.Errorf("a Reolink camera's device is camera, or camera@1 for a hub's channel 1, not %q", c.Device)
+		}
+	case CameraFrigate:
+		if !frigateDevice(c.Device, false) {
+			return fmt.Errorf("a Frigate camera's device is its name in Frigate, such as driveway, not %q", c.Device)
 		}
 	default:
 		return fmt.Errorf("unsupported camera connector %q", c.Connector)
