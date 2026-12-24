@@ -1,0 +1,89 @@
+{
+  "page": {
+    "title": "대시보드",
+    "subtitle": "Toskar가 한 일과 지금 하는 일이에요. 숫자만 보여 주고, 무엇을 물었는지는 보여 주지 않아요.",
+    "loading": "대시보드를 불러오는 중…"
+  },
+  "range": {
+    "label": "기간",
+    "today": "오늘",
+    "days_other": "{{count}}일"
+  },
+  "present": {
+    "start": "전체 화면으로 보기",
+    "stop": "전체 화면 끝내기",
+    "hint": "벽에 건 화면에 맞게 화면을 가득 채워요"
+  },
+  "compare": {
+    "yesterday": "어제: {{value}}",
+    "days_other": "이전 {{count}}일보다 {{change}}"
+  },
+  "status": {
+    "fine": "모두 잘 작동하고 있어요.",
+    "problems_other": "확인이 필요한 것이 {{count}}개 있어요",
+    "automation": "‘{{name}}’ 자동화가 끝나지 못했어요.",
+    "gpu": "이 컴퓨터의 그래픽 카드를 설정해야 해요.",
+    "fix": "해결하기",
+    "fixWhat": "해결하기: {{what}}"
+  },
+  "headline": {
+    "answered": "답한 질문",
+    "words": "쓴 분량(영어 단어 기준 약)",
+    "speed": "속도",
+    "firstWord": "첫 단어까지"
+  },
+  "sources": {
+    "chat": "채팅",
+    "automations": "자동화",
+    "apps": "다른 앱",
+    "portals": "포털"
+  },
+  "days": {
+    "title": "날짜별 질문",
+    "all": "전체 기간",
+    "day": "날짜",
+    "line": "{{figure}}, 날짜별",
+    "none": "아직 질문이 없어요. 첫 질문부터 여기에 표시돼요."
+  },
+  "private": {
+    "title": "비공개로 유지",
+    "ring": "{{percent}}가 내 컴퓨터 안에서 처리됨",
+    "answered": "내 컴퓨터에서만 답했어요",
+    "online_other": "{{count}}개는 웹이나 연결된 서비스를 사용했어요.",
+    "external_other": "{{count}}개는 다른 회사의 AI처럼 Toskar 밖의 서버가 답했어요.",
+    "noExternal": "다른 회사의 AI가 답한 것은 없어요.",
+    "none": "질문이 생기면 얼마나 내 컴퓨터 안에 머무는지 보여 줘요."
+  },
+  "computers": {
+    "title": "내 컴퓨터",
+    "now": "지금",
+    "online": "온라인",
+    "offline": "오프라인",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "메모리",
+    "wakes": "필요할 때 Toskar가 깨워요",
+    "unreachable": "Toskar가 연결할 수 없어요",
+    "steppingAside": "다른 프로그램이 그래픽 카드를 쓰고 있어요",
+    "idle": "실행 중인 모델 없음"
+  },
+  "models": {
+    "title": "많이 쓴 모델",
+    "note": "질문, 속도",
+    "none": "아직 답한 모델이 없어요."
+  },
+  "automations": {
+    "title": "자동화",
+    "succeeded": "{{percent}} 성공",
+    "failed": "끝나지 못함",
+    "failedWhy": "끝나지 못함: {{why}}",
+    "none": "예약된 것이 없어요."
+  },
+  "apps": {
+    "title": "Toskar를 쓰는 다른 앱",
+    "note": "질문",
+    "none": "아직 Toskar에 질문한 다른 앱이 없어요.",
+    "connect": "앱 연결하기",
+    "removed": "삭제된 키"
+  }
+}

@@ -4,6 +4,7 @@
     "label": "메인",
     "open": "메뉴 열기",
     "skip": "본문으로 건너뛰기",
+    "dashboard": "대시보드",
     "chat": "채팅",
     "automations": "자동화",
     "models": "모델",

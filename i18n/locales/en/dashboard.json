@@ -1,0 +1,94 @@
+{
+  "page": {
+    "title": "Dashboard",
+    "subtitle": "What your Toskar has done, and what it's doing now. Counts only, never what was asked.",
+    "loading": "Loading the dashboard…"
+  },
+  "range": {
+    "label": "Time range",
+    "today": "Today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "present": {
+    "start": "Present",
+    "stop": "Stop presenting",
+    "hint": "Fills the screen, for a display on the wall"
+  },
+  "compare": {
+    "yesterday": "Yesterday: {{value}}",
+    "days_one": "{{change}} from the day before",
+    "days_other": "{{change}} from the {{count}} days before"
+  },
+  "status": {
+    "fine": "Everything is working.",
+    "problems_one": "{{count}} thing needs a look",
+    "problems_other": "{{count}} things need a look",
+    "automation": "The automation “{{name}}” didn't finish.",
+    "gpu": "This computer's graphics card needs setting up.",
+    "fix": "Fix it",
+    "fixWhat": "Fix it: {{what}}"
+  },
+  "headline": {
+    "answered": "Questions answered",
+    "words": "Words written (about)",
+    "speed": "Speed",
+    "firstWord": "First word after"
+  },
+  "sources": {
+    "chat": "Chat",
+    "automations": "Automations",
+    "apps": "Other apps",
+    "portals": "Portals"
+  },
+  "days": {
+    "title": "Questions each day",
+    "all": "All days",
+    "day": "Day",
+    "line": "{{figure}}, day by day",
+    "none": "No questions yet. They show up here from the first one."
+  },
+  "private": {
+    "title": "Kept private",
+    "ring": "{{percent}} stayed on your computers",
+    "answered": "answered entirely on your computers",
+    "online_one": "{{count}} used the web or a connected service.",
+    "online_other": "{{count}} used the web or a connected service.",
+    "external_one": "{{count}} was answered by a server outside Toskar, such as another company's AI.",
+    "external_other": "{{count}} were answered by a server outside Toskar, such as another company's AI.",
+    "noExternal": "None was answered by another company's AI.",
+    "none": "Shows how much stays on your computers once there are questions."
+  },
+  "computers": {
+    "title": "Your computers",
+    "now": "Now",
+    "online": "Online",
+    "offline": "Offline",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "wakes": "Toskar wakes it when it's needed",
+    "unreachable": "Toskar can't reach it",
+    "steppingAside": "Another program is using its graphics card",
+    "idle": "No model running"
+  },
+  "models": {
+    "title": "Most used models",
+    "note": "Questions, speed",
+    "none": "No model has answered yet."
+  },
+  "automations": {
+    "title": "Automations",
+    "succeeded": "{{percent}} succeeded",
+    "failed": "Didn't finish",
+    "failedWhy": "Didn't finish: {{why}}",
+    "none": "Nothing is scheduled."
+  },
+  "apps": {
+    "title": "Other apps using Toskar",
+    "note": "Questions",
+    "none": "No other app has asked Toskar yet.",
+    "connect": "Connect an app",
+    "removed": "A removed key"
+  }
+}

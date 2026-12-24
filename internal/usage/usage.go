@@ -38,6 +38,9 @@ type Day struct {
 	// Online are those that sent something off the person's own computers,
 	// such as a web search.
 	Online int `json:"online,omitempty"`
+	// External are those a server outside Toskar answered, such as another
+	// company's AI. They are online too.
+	External int `json:"external,omitempty"`
 }
 
 // ModelDay is one model's day on one computer.
@@ -71,7 +74,7 @@ func (s *Store) Add(ctx context.Context, r runlog.Run, keyID string) error {
 }
 
 func (s *Store) add(ctx context.Context, tx *sql.Tx, r runlog.Run, keyID string) error {
-	online, err := wentOnline(ctx, tx, r)
+	online, external, err := wentOut(ctx, tx, r)
 	if err != nil {
 		return err
 	}
@@ -81,9 +84,9 @@ func (s *Store) add(ctx context.Context, tx *sql.Tx, r runlog.Run, keyID string)
 	}
 	day := r.StartedAt.In(s.loc).Format(dayFormat)
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO usage_days (day, source, client, key_id, profile_id, requests, failed, online) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-		ON CONFLICT DO UPDATE SET requests = requests + 1, failed = failed + excluded.failed, online = online + excluded.online`,
-		day, r.Source, r.Client, keyID, r.ProfileID, failed, online); err != nil {
+		INSERT INTO usage_days (day, source, client, key_id, profile_id, requests, failed, online, external) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+		ON CONFLICT DO UPDATE SET requests = requests + 1, failed = failed + excluded.failed, online = online + excluded.online, external = external + excluded.external`,
+		day, r.Source, r.Client, keyID, r.ProfileID, failed, online, external); err != nil {
 		return err
 	}
 	// A model with two parts in a run, such as planning and answering, is
@@ -118,22 +121,21 @@ func (s *Store) add(ctx context.Context, tx *sql.Tx, r runlog.Run, keyID string)
 	return nil
 }
 
-// wentOnline is 1 for a run that sent something off the person's own
-// computers. An automation's sends are recorded under the automation, not
+// wentOut says, as 0 or 1, whether a run sent something off the person's own
+// computers, and whether a server outside Toskar answered it. An automation's sends are recorded under the automation, not
 // the run, so one that sent something while the run went on counts: a run
 // is never called private when it may not have been.
-func wentOnline(ctx context.Context, tx *sql.Tx, r runlog.Run) (int, error) {
+func wentOut(ctx context.Context, tx *sql.Tx, r runlog.Run) (online, external int, err error) {
 	end := time.Now()
 	if r.CompletedAt != nil {
 		end = *r.CompletedAt
 	}
-	var n int
-	err := tx.QueryRowContext(ctx, `
-		SELECT EXISTS (SELECT 1 FROM egress WHERE kind != ? AND (task_id = ?
-			OR (? = ? AND task_id LIKE 'automation:%' AND julianday(at) BETWEEN julianday(?) AND julianday(?))))`,
-		egress.PairedComputer, r.ID, r.Source, egress.SourceAutomation,
-		r.StartedAt.UTC().Format(time.RFC3339Nano), end.UTC().Format(time.RFC3339Nano)).Scan(&n)
-	return n, err
+	err = tx.QueryRowContext(ctx, `
+		SELECT COUNT(*) > 0, COALESCE(MAX(kind = ?), 0) FROM egress WHERE kind != ? AND (task_id = ?
+			OR (? = ? AND task_id LIKE 'automation:%' AND julianday(at) BETWEEN julianday(?) AND julianday(?)))`,
+		egress.ExternalServer, egress.PairedComputer, r.ID, r.Source, egress.SourceAutomation,
+		r.StartedAt.UTC().Format(time.RFC3339Nano), end.UTC().Format(time.RFC3339Nano)).Scan(&online, &external)
+	return online, external, err
 }
 
 // Backfill counts the run records already here, the first time this version
@@ -187,7 +189,7 @@ func (s *Store) Backfill(ctx context.Context) error {
 // first.
 func (s *Store) Between(ctx context.Context, from, to time.Time) ([]Day, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT day, source, client, key_id, profile_id, requests, failed, online FROM usage_days
+		SELECT day, source, client, key_id, profile_id, requests, failed, online, external FROM usage_days
 		WHERE day BETWEEN ? AND ? ORDER BY day, source, client, key_id, profile_id`, s.day(from), s.day(to))
 	if err != nil {
 		return nil, err
@@ -196,7 +198,7 @@ func (s *Store) Between(ctx context.Context, from, to time.Time) ([]Day, error) 
 	out := []Day{}
 	for rows.Next() {
 		var d Day
-		if err := rows.Scan(&d.Day, &d.Source, &d.Client, &d.KeyID, &d.ProfileID, &d.Requests, &d.Failed, &d.Online); err != nil {
+		if err := rows.Scan(&d.Day, &d.Source, &d.Client, &d.KeyID, &d.ProfileID, &d.Requests, &d.Failed, &d.Online, &d.External); err != nil {
 			return nil, err
 		}
 		out = append(out, d)
@@ -222,6 +224,15 @@ func (s *Store) ModelsBetween(ctx context.Context, from, to time.Time) ([]ModelD
 		out = append(out, m)
 	}
 	return out, rows.Err()
+}
+
+// First is the first day with a count, or the zero time without one.
+func (s *Store) First(ctx context.Context) (time.Time, error) {
+	var day sql.NullString
+	if err := s.db.QueryRowContext(ctx, `SELECT MIN(day) FROM usage_days`).Scan(&day); err != nil || !day.Valid {
+		return time.Time{}, err
+	}
+	return time.ParseInLocation(dayFormat, day.String, s.loc)
 }
 
 func (s *Store) day(t time.Time) string { return t.In(s.loc).Format(dayFormat) }

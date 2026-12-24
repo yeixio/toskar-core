@@ -15,6 +15,11 @@
     "here": "Il simbolo disegna l'albero come le piste di un circuito, con radici e rami che terminano in nodi, come i computer che Toskar unisce in un unico sistema."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf è l’alto seggio di Odino. La Panoramica vede tutti i tuoi computer insieme.",
+      "story": "Da Hlidskjalf, il suo alto seggio ad Asgard, Odino guarda tutti i mondi e vede che cosa fa ciascuno. Solo lui e Frigg possono sedervi, ma una volta Freyr vi salì di nascosto.",
+      "rune": "Sowilo, la runa del sole"
+    },
     "chat": {
       "meaning": "La chat è il luogo in cui i tuoi messaggi vengono portati ai modelli sui tuoi computer, e le risposte riportate indietro.",
       "story": "Ratatoskr è lo scoiattolo che corre su e giù per il tronco di Yggdrasil, portando messaggi tra l'aquila in cima all'albero e il drago Níðhöggr che ne rode le radici.",

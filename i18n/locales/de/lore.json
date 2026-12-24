@@ -15,6 +15,11 @@
     "here": "Das Zeichen zeigt den Baum als Leiterbahnen, deren Wurzeln und Äste in Knoten enden – wie die Computer, die Toskar zu einem System verbindet."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf ist Odins Hochsitz. Die Übersicht sieht alle deine Computer auf einmal.",
+      "story": "Von Hlidskjalf, seinem Hochsitz in Asgard, blickt Odin über alle Welten und sieht, was jeder tut. Nur er und Frigg dürfen dort sitzen, doch Freyr stieg einmal heimlich hinauf.",
+      "rune": "Sowilo, die Rune der Sonne"
+    },
     "chat": {
       "meaning": "Im Chat werden deine Nachrichten zu den Modellen auf deinen Computern getragen und die Antworten zurück.",
       "story": "Ratatoskr ist das Eichhörnchen, das den Stamm von Yggdrasil auf und ab läuft und Botschaften zwischen dem Adler im Wipfel und dem Drachen Níðhöggr überbringt, der an den Wurzeln nagt.",

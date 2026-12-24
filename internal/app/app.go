@@ -1225,6 +1225,7 @@ func New(opts Options) (*App, error) {
 		ListAutomations:       a.Automations.List,
 		CreateAutomation:      a.createAutomation,
 		AnimalAlerts:          a.animalAlerts,
+		Dashboard:             a.dashboard,
 		SetAnimalAlert:        a.setAnimalAlert,
 		GetAutomation:         a.Automations.History,
 		ListAutomationRuns:    a.Automations.RunsPage,

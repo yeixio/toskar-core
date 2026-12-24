@@ -1,0 +1,99 @@
+{
+  "page": {
+    "title": "Panoramica",
+    "subtitle": "Che cosa ha fatto il tuo Toskar e che cosa sta facendo ora. Solo numeri, mai ciò che è stato chiesto.",
+    "loading": "Caricamento della panoramica…"
+  },
+  "range": {
+    "label": "Periodo",
+    "today": "Oggi",
+    "days_one": "{{count}} giorno",
+    "days_many": "{{count}} di giorni",
+    "days_other": "{{count}} giorni"
+  },
+  "present": {
+    "start": "Presenta",
+    "stop": "Termina presentazione",
+    "hint": "Riempie lo schermo, per un display a parete"
+  },
+  "compare": {
+    "yesterday": "Ieri: {{value}}",
+    "days_one": "{{change}} rispetto al giorno prima",
+    "days_many": "{{change}} rispetto ai {{count}} di giorni prima",
+    "days_other": "{{change}} rispetto ai {{count}} giorni prima"
+  },
+  "status": {
+    "fine": "Funziona tutto.",
+    "problems_one": "{{count}} cosa da controllare",
+    "problems_many": "{{count}} di cose da controllare",
+    "problems_other": "{{count}} cose da controllare",
+    "automation": "L’automazione “{{name}}” non è terminata.",
+    "gpu": "La scheda grafica di questo computer va configurata.",
+    "fix": "Risolvi",
+    "fixWhat": "Risolvi: {{what}}"
+  },
+  "headline": {
+    "answered": "Domande con risposta",
+    "words": "Parole scritte (circa)",
+    "speed": "Velocità",
+    "firstWord": "Prima parola dopo"
+  },
+  "sources": {
+    "chat": "Chat",
+    "automations": "Automazioni",
+    "apps": "Altre app",
+    "portals": "Portali"
+  },
+  "days": {
+    "title": "Domande al giorno",
+    "all": "Tutti i giorni",
+    "day": "Giorno",
+    "line": "{{figure}}, giorno per giorno",
+    "none": "Ancora nessuna domanda. Compariranno qui dalla prima."
+  },
+  "private": {
+    "title": "Rimasto privato",
+    "ring": "Il {{percent}} è rimasto sui tuoi computer",
+    "answered": "con risposta data interamente sui tuoi computer",
+    "online_one": "{{count}} ha usato il web o un servizio collegato.",
+    "online_many": "{{count}} hanno usato il web o un servizio collegato.",
+    "online_other": "{{count}} hanno usato il web o un servizio collegato.",
+    "external_one": "{{count}} ha avuto risposta da un server esterno a Toskar, come l’IA di un’altra azienda.",
+    "external_many": "{{count}} hanno avuto risposta da un server esterno a Toskar, come l’IA di un’altra azienda.",
+    "external_other": "{{count}} hanno avuto risposta da un server esterno a Toskar, come l’IA di un’altra azienda.",
+    "noExternal": "Nessuna ha avuto risposta dall’IA di un’altra azienda.",
+    "none": "Mostra quanto resta sui tuoi computer appena ci sono domande."
+  },
+  "computers": {
+    "title": "I tuoi computer",
+    "now": "Ora",
+    "online": "Online",
+    "offline": "Offline",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "wakes": "Toskar lo riattiva quando serve",
+    "unreachable": "Toskar non riesce a raggiungerlo",
+    "steppingAside": "Un altro programma sta usando la sua scheda grafica",
+    "idle": "Nessun modello in esecuzione"
+  },
+  "models": {
+    "title": "Modelli più usati",
+    "note": "Domande, velocità",
+    "none": "Nessun modello ha ancora risposto."
+  },
+  "automations": {
+    "title": "Automazioni",
+    "succeeded": "{{percent}} riuscite",
+    "failed": "Non terminata",
+    "failedWhy": "Non terminata: {{why}}",
+    "none": "Non c’è nulla in programma."
+  },
+  "apps": {
+    "title": "Altre app che usano Toskar",
+    "note": "Domande",
+    "none": "Nessun’altra app ha ancora chiesto a Toskar.",
+    "connect": "Collega un’app",
+    "removed": "Una chiave rimossa"
+  }
+}

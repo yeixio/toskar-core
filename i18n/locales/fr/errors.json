@@ -353,5 +353,7 @@
   "BROWSER_UNAVAILABLE": "Le navigateur n'est pas disponible ici.",
   "TONE_BROWSER_ONLY": "Activez ce ton dans Paramètres › Personnalisation, dans un navigateur web.",
   "FRIGATE_UNREACHABLE": "Toskar n'a pas pu joindre Frigate à cette adresse. Vérifiez l'adresse, par exemple 192.168.1.20:8971, et que Frigate est en marche.",
-  "FRIGATE_SIGN_IN": "Frigate n'a pas accepté la connexion. Vérifiez le nom d'utilisateur et le mot de passe."
+  "FRIGATE_SIGN_IN": "Frigate n'a pas accepté la connexion. Vérifiez le nom d'utilisateur et le mot de passe.",
+  "DASHBOARD_FAILED": "Le tableau de bord ne peut pas s’afficher pour l’instant. Réessayez dans un moment.",
+  "INVALID_RANGE": "Le tableau de bord montre aujourd’hui, ou 7, 30 ou 90 jours."
 }

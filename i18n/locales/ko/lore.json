@@ -15,6 +15,11 @@
     "here": "로고는 이 나무를 회로 패턴으로 그렸어요. 뿌리와 가지 끝에는 노드가 달려 있는데, Toskar가 하나의 시스템으로 연결하는 컴퓨터들과 같아요."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf는 Odin의 높은 자리예요. 대시보드는 모든 컴퓨터를 한눈에 봐요.",
+      "story": "Odin은 Asgard의 높은 자리 Hlidskjalf에서 모든 세상을 내려다보며 누가 무엇을 하는지 봐요. 그곳에는 Odin과 Frigg만 앉을 수 있지만, Freyr가 한 번 몰래 올라간 적이 있어요.",
+      "rune": "태양의 룬, Sowilo"
+    },
     "chat": {
       "meaning": "채팅은 메시지가 내 컴퓨터의 모델로 전해지고, 답변이 다시 돌아오는 곳이에요.",
       "story": "Ratatoskr는 Yggdrasil의 줄기를 오르내리며 나무 꼭대기의 독수리와 뿌리를 갉아먹는 용 Níðhöggr 사이에 말을 전하는 다람쥐예요.",

@@ -12,6 +12,9 @@ CREATE TABLE usage_days (
   failed     INTEGER NOT NULL DEFAULT 0,
   -- online are those that sent something off the person's own computers.
   online     INTEGER NOT NULL DEFAULT 0,
+  -- external are those a server outside Toskar answered, such as another
+  -- company's AI.
+  external   INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, source, client, key_id, profile_id)
 );
 CREATE TABLE usage_models (

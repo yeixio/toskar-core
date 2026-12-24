@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const pages = ['/chat', '/automations', '/models', '/train', '/knowledge', '/memory', '/nodes', '/performance', '/diagnostics', '/profiles', '/tools', '/api-access', '/settings']
+const pages = ['/dashboard', '/chat', '/automations', '/models', '/train', '/knowledge', '/memory', '/nodes', '/performance', '/diagnostics', '/profiles', '/tools', '/api-access', '/settings']
 const rounds = Number(process.env.LEAK_ROUNDS || 12)
 const warmup = 3
 

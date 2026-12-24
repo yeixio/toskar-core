@@ -15,6 +15,11 @@
     "here": "L'emblème dessine l'arbre en pistes de circuit imprimé, ses racines et ses branches se terminant par des nœuds, comme les ordinateurs qu'Toskar relie en un seul système."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf est le haut siège d’Odin. Le tableau de bord voit tous vos ordinateurs d’un coup.",
+      "story": "Depuis Hlidskjalf, son haut siège à Asgard, Odin regarde tous les mondes et voit ce que fait chacun. Seuls lui et Frigg peuvent s’y asseoir, mais Freyr y monta un jour en secret.",
+      "rune": "Sowilo, la rune du soleil"
+    },
     "chat": {
       "meaning": "Discussion est l'endroit où vos messages sont portés jusqu'aux modèles de vos ordinateurs, et où les réponses vous reviennent.",
       "story": "Ratatoskr est l'écureuil qui monte et descend le tronc d'Yggdrasil, portant les messages entre l'aigle au sommet de l'arbre et le dragon Níðhöggr qui en ronge les racines.",

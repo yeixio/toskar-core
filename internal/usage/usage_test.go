@@ -37,6 +37,7 @@ func TestUsageCountsRuns(t *testing.T) {
 	at := time.Now().UTC().Truncate(24 * time.Hour).Add(3 * time.Hour) // the evening before in Juneau
 	log := egress.New(db.SQL)
 	log.Add(egress.WithRun(ctx, egress.Run{TaskID: "a"}), egress.WebSearch, "example.com", "secret words")
+	log.Add(egress.WithRun(ctx, egress.Run{TaskID: "a"}), egress.ExternalServer, "ai.example.com", "prompt")
 	log.Add(egress.WithRun(ctx, egress.Run{TaskID: "b"}), egress.PairedComputer, "Office", "prompt")
 	log.Add(egress.WithRun(ctx, egress.Run{TaskID: "automation:x"}), egress.WebPage, "example.com", "page")
 	qwen := runlog.ModelUse{ModelID: "qwen", Role: "answer", Calls: 1, CompletionTokens: 100, PromptTokens: 10, TokPerSec: 40, FirstTokenMs: 500}
@@ -65,8 +66,9 @@ func TestUsageCountsRuns(t *testing.T) {
 			t.Errorf("counted on %s, want %s", d.Day, want)
 		}
 		into.Requests, into.Failed, into.Online = into.Requests+d.Requests, into.Failed+d.Failed, into.Online+d.Online
+		into.External += d.External
 	}
-	if chat.Requests != 2 || chat.Failed != 1 || chat.Online != 1 {
+	if chat.Requests != 2 || chat.Failed != 1 || chat.Online != 1 || chat.External != 1 {
 		t.Errorf("chat %+v", chat)
 	}
 	if auto.Requests != 2 || auto.Online != 1 {

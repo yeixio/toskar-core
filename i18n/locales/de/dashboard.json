@@ -1,0 +1,94 @@
+{
+  "page": {
+    "title": "Übersicht",
+    "subtitle": "Was dein Toskar getan hat und was er gerade tut. Nur Zahlen, nie was gefragt wurde.",
+    "loading": "Übersicht wird geladen…"
+  },
+  "range": {
+    "label": "Zeitraum",
+    "today": "Heute",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage"
+  },
+  "present": {
+    "start": "Präsentieren",
+    "stop": "Präsentation beenden",
+    "hint": "Füllt den Bildschirm, für eine Anzeige an der Wand"
+  },
+  "compare": {
+    "yesterday": "Gestern: {{value}}",
+    "days_one": "{{change}} zum Tag davor",
+    "days_other": "{{change}} zu den {{count}} Tagen davor"
+  },
+  "status": {
+    "fine": "Alles funktioniert.",
+    "problems_one": "{{count}} Sache braucht einen Blick",
+    "problems_other": "{{count}} Sachen brauchen einen Blick",
+    "automation": "Die Automation „{{name}}“ wurde nicht fertig.",
+    "gpu": "Die Grafikkarte dieses Computers muss eingerichtet werden.",
+    "fix": "Beheben",
+    "fixWhat": "Beheben: {{what}}"
+  },
+  "headline": {
+    "answered": "Beantwortete Fragen",
+    "words": "Geschriebene Wörter (etwa)",
+    "speed": "Geschwindigkeit",
+    "firstWord": "Erstes Wort nach"
+  },
+  "sources": {
+    "chat": "Chat",
+    "automations": "Automationen",
+    "apps": "Andere Apps",
+    "portals": "Portale"
+  },
+  "days": {
+    "title": "Fragen pro Tag",
+    "all": "Alle Tage",
+    "day": "Tag",
+    "line": "{{figure}}, Tag für Tag",
+    "none": "Noch keine Fragen. Ab der ersten erscheinen sie hier."
+  },
+  "private": {
+    "title": "Privat geblieben",
+    "ring": "{{percent}} blieben auf deinen Computern",
+    "answered": "vollständig auf deinen Computern beantwortet",
+    "online_one": "{{count}} nutzte das Web oder einen verbundenen Dienst.",
+    "online_other": "{{count}} nutzten das Web oder einen verbundenen Dienst.",
+    "external_one": "{{count}} wurde von einem Server außerhalb von Toskar beantwortet, etwa der KI einer anderen Firma.",
+    "external_other": "{{count}} wurden von einem Server außerhalb von Toskar beantwortet, etwa der KI einer anderen Firma.",
+    "noExternal": "Keine wurde von der KI einer anderen Firma beantwortet.",
+    "none": "Zeigt, wie viel auf deinen Computern bleibt, sobald es Fragen gibt."
+  },
+  "computers": {
+    "title": "Deine Computer",
+    "now": "Jetzt",
+    "online": "Online",
+    "offline": "Offline",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "Speicher",
+    "wakes": "Toskar weckt ihn, wenn er gebraucht wird",
+    "unreachable": "Toskar kann ihn nicht erreichen",
+    "steppingAside": "Ein anderes Programm nutzt seine Grafikkarte",
+    "idle": "Kein Modell läuft"
+  },
+  "models": {
+    "title": "Meistgenutzte Modelle",
+    "note": "Fragen, Geschwindigkeit",
+    "none": "Noch kein Modell hat geantwortet."
+  },
+  "automations": {
+    "title": "Automationen",
+    "succeeded": "{{percent}} erfolgreich",
+    "failed": "Nicht fertig geworden",
+    "failedWhy": "Nicht fertig geworden: {{why}}",
+    "none": "Nichts ist geplant."
+  },
+  "apps": {
+    "title": "Andere Apps, die Toskar nutzen",
+    "note": "Fragen",
+    "none": "Noch keine andere App hat Toskar gefragt.",
+    "connect": "App verbinden",
+    "removed": "Ein entfernter Schlüssel"
+  }
+}

@@ -23,6 +23,7 @@ export type RuneId =
   | 'gebo'
   | 'wunjo'
   | 'dagaz'
+  | 'sowilo'
 
 export interface Realm {
   /**
@@ -39,6 +40,14 @@ export interface Realm {
 }
 
 export const realms: Record<string, Realm> = {
+  // The Dashboard (#344): Hlidskjalf, Odin's high seat, from which he sees
+  // into every world, and Sowilo, the rune of the sun that lights them.
+  '/dashboard': {
+    id: 'dashboard',
+    norse: 'Hlidskjalf',
+    rune: 'sowilo',
+    accent: 'text-heimdall',
+  },
   '/chat': {
     id: 'chat',
     norse: 'Ratatoskr',
@@ -173,4 +182,5 @@ export const runePaths: Record<RuneId, string> = {
   isa: 'M5 1v14',
   wunjo: 'M3 15V1l5 3.5L3 8',
   dagaz: 'M1 2v12M9 2v12M1 2l8 12M9 2 1 14',
+  sowilo: 'M7.5 1 2.5 6.5l5 3-5 5.5',
 }

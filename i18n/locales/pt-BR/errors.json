@@ -353,5 +353,7 @@
   "BROWSER_UNAVAILABLE": "O navegador não está disponível aqui.",
   "TONE_BROWSER_ONLY": "Ative este tom em Configurações › Personalização, em um navegador.",
   "FRIGATE_UNREACHABLE": "O Toskar não conseguiu acessar o Frigate nesse endereço. Confira o endereço, como 192.168.1.20:8971, e se o Frigate está em execução.",
-  "FRIGATE_SIGN_IN": "O Frigate não aceitou o login. Confira o nome de usuário e a senha."
+  "FRIGATE_SIGN_IN": "O Frigate não aceitou o login. Confira o nome de usuário e a senha.",
+  "DASHBOARD_FAILED": "O painel não pode ser mostrado agora. Tente de novo em instantes.",
+  "INVALID_RANGE": "O painel mostra hoje, ou 7, 30 ou 90 dias."
 }
