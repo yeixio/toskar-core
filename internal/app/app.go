@@ -697,6 +697,7 @@ func New(opts Options) (*App, error) {
 	}
 	meter := telemetry.NewReader()
 	bench.CardWatts = func(ctx context.Context) (float64, bool) { return cardWatts(meter.Read(ctx)) }
+	bench.Computers = a.benchmarkComputers
 	bench.ToolsPrompt = a.benchmarkTools
 	bench.Shape = func(ctx context.Context, modelID string, req pluginapi.ChatRequest) pluginapi.ChatRequest {
 		req = a.withNativeTools(ctx, modelID, req)

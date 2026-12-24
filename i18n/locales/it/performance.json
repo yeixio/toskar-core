@@ -193,7 +193,8 @@
       "no_guessing": "Questo modello non indovina in anticipo su questo computer, quindi non c’è nulla da confrontare.",
       "no_card": "Questo modello qui non gira su una scheda grafica, o non si può dividere, quindi non c’è nulla da confrontare.",
       "no_tools": "Questo modello non può usare strumenti",
-      "no_pictures": "Questo modello non può vedere le immagini"
+      "no_pictures": "Questo modello non può vedere le immagini",
+      "no_others": "Nessun altro computer acceso ha questo modello, quindi non c’è nulla da confrontare."
     },
     "energy": "Energia (Wh per 1.000 token)",
     "energyHint": "L’energia è quella usata dalla scheda grafica, anche a riposo. Il resto del computer non è contato."
@@ -252,5 +253,15 @@
     "first": "Prima parola",
     "next": "Prima parola, messaggio successivo",
     "hint": "Il messaggio successivo è più rapido perché il modello ricorda ciò che ha letto. Spesso lo è anche una nuova chat con gli stessi strumenti."
+  },
+  "together": {
+    "title": "Più computer insieme",
+    "description": "Ogni computer che ha il modello risponde da solo ad alcune domande, poi tutti se ne dividono una pila. Anche i computer associati caricano il modello e intanto sono occupati.",
+    "all": "Tutti insieme",
+    "took": "{{n}} risposte in {{time}}",
+    "share": "{{computer}}: {{n}}",
+    "faster": "{{percent}} più veloce del più veloce da solo",
+    "same": "Non più veloce del più veloce da solo",
+    "hint": "Ogni computer prende la domanda successiva quando ne ha finita una. Il modello in sé non viene diviso tra i computer."
   }
 }

@@ -7942,6 +7942,14 @@
           "text": "They give it more to read before its first word. Choose Tools and pictures under Choose workloads to see how much longer that takes: for a question alone, with the tools Toskar offers in a chat, and with a picture. The next message in the same chat is usually much quicker, because the model remembers what it read. If tools make a model slow to start, turn off the ones you don't need on the Tools page."
         },
         {
+          "type": "heading",
+          "text": "Are two computers faster than one?"
+        },
+        {
+          "type": "paragraph",
+          "text": "For many separate questions, such as a swarm's, yes. For one chat, no: a single computer writes each answer. Once a paired computer has the same model, choose Several computers together under Choose workloads. Each computer answers a few questions alone, then all of them share a pile, and the result says how much faster that was than your fastest computer alone. The paired computers load the model and are busy while it runs."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."

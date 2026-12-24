@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.184"
+  version: "1.185"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -11635,6 +11635,32 @@ components:
         guessing: {type: boolean, description: "Also measure each model with guessing ahead (speculative decoding) on and off (contract 1.181). As with a sweep, no workload_ids means none."}
         offload: {type: boolean, description: "Also measure each model with less and less of it on the graphics card (contract 1.182). As with a sweep, no workload_ids means none."}
         extras: {type: boolean, description: "Also measure what Toskar's tools, and a picture, add to a question (contract 1.183). As with a sweep, no workload_ids means none."}
+        together: {type: boolean, description: "Also measure this computer and the paired ones that have the model, each alone and all together (contract 1.185). As with a sweep, no workload_ids means none."}
+    BenchmarkComputer:
+      type: object
+      description: "One computer of a BenchmarkTogether (contract 1.185)."
+      required: [node_id, node_name, answers]
+      properties:
+        node_id: {type: string}
+        node_name: {type: string}
+        answers: {type: integer, description: "How many of the questions it answered"}
+    BenchmarkTogether:
+      type: object
+      description: "How fast computers with the same model answer a pile of questions, each computer one at a time (contract 1.185). The questions are shared out; the model isn't split."
+      required: [model_id, answers, seconds, tok_per_sec]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "This computer's setup, in the job's fingerprints. The paired ones ran the model with their own settings."}
+        computers:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkComputer"
+          description: "One computer on its own, or all that answered together; empty when the model wasn't measured"
+        answers: {type: integer}
+        seconds: {type: number, description: "How long all the answers took, reading the questions included"}
+        tok_per_sec: {type: number, description: "All the answers' tokens over that time"}
+        reason: {type: string, description: "Why there are no speeds: `no_others` (no paired computer that is on has the model), `load`, or `failed`"}
+        error: {type: string}
     BenchmarkExtra:
       type: object
       description: "How a model answers a question on its own, with tools, or with a picture (contract 1.183)."
@@ -11788,6 +11814,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkExtra"
           description: "The speeds with tools and pictures (contract 1.183)"
+        together:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkTogether"
+          description: "The speeds of each computer alone, and of all together (contract 1.185)"
         fingerprints:
           type: object
           additionalProperties:

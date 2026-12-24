@@ -1678,6 +1678,10 @@ type BenchmarkRequest struct {
 	// question (contract 1.183, #1337). As with a sweep, no workload_ids
 	// means none.
 	Extras bool `json:"extras,omitempty"`
+	// Together also measures this computer and the paired ones that have the
+	// model, each alone and all together (contract 1.185, #1337). As with a
+	// sweep, no workload_ids means none.
+	Together bool `json:"together,omitempty"`
 }
 
 // BenchmarkSession is one conversation that grows message by message.
@@ -1717,6 +1721,9 @@ const (
 	// call tools, or see pictures (contract 1.183).
 	BenchmarkPointNoTools    = "no_tools"
 	BenchmarkPointNoPictures = "no_pictures"
+	// BenchmarkPointNoOthers: no paired computer that is on has the model
+	// (contract 1.185).
+	BenchmarkPointNoOthers = "no_others"
 )
 
 // What a BenchmarkGuess wrote.
@@ -1859,6 +1866,35 @@ type BenchmarkExtra struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// BenchmarkComputer is one computer of a BenchmarkTogether.
+type BenchmarkComputer struct {
+	NodeID   string `json:"node_id"`
+	NodeName string `json:"node_name"`
+	// Answers is how many of the questions it answered.
+	Answers int `json:"answers"`
+}
+
+// BenchmarkTogether is how fast computers with the same model answer a pile
+// of questions, each computer one at a time (contract 1.185, #1337). The
+// questions are shared out; the model isn't split.
+type BenchmarkTogether struct {
+	ModelID string `json:"model_id"`
+	// Fingerprint is this computer's setup. The paired ones ran the model
+	// with their own settings.
+	Fingerprint string `json:"fingerprint,omitempty"`
+	// Computers is one computer on its own, or all that answered together;
+	// empty when the model wasn't measured at all.
+	Computers []BenchmarkComputer `json:"computers,omitempty"`
+	// Answers were written in Seconds, reading the questions included, and
+	// TokPerSec is all their tokens over that time.
+	Answers   int     `json:"answers"`
+	Seconds   float64 `json:"seconds"`
+	TokPerSec float64 `json:"tok_per_sec"`
+	// Reason and Error are as for BenchmarkPoint.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
 // BenchmarkFingerprint is the setup a speed was measured with (contract
 // 1.167, #837). Two results compare only when every field is the same, which
 // the same ID says.
@@ -1982,11 +2018,14 @@ type BenchmarkJob struct {
 	// card, most first (contract 1.182, #1337).
 	Offloads []BenchmarkOffload `json:"offloads,omitempty"`
 	// Extras are the speeds with tools and pictures (contract 1.183, #1337).
-	Extras      []BenchmarkExtra `json:"extras,omitempty"`
-	Error       string           `json:"error,omitempty"`
-	CreatedAt   time.Time        `json:"created_at"`
-	StartedAt   *time.Time       `json:"started_at,omitempty"`
-	CompletedAt *time.Time       `json:"completed_at,omitempty"`
+	Extras []BenchmarkExtra `json:"extras,omitempty"`
+	// Together are the speeds of each computer alone, and of all together
+	// (contract 1.185, #1337).
+	Together    []BenchmarkTogether `json:"together,omitempty"`
+	Error       string              `json:"error,omitempty"`
+	CreatedAt   time.Time           `json:"created_at"`
+	StartedAt   *time.Time          `json:"started_at,omitempty"`
+	CompletedAt *time.Time          `json:"completed_at,omitempty"`
 }
 
 // TaskStatus enumerates task lifecycle.

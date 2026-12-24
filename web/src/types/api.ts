@@ -1982,9 +1982,25 @@ export interface BenchmarkRequest {
   offload?: boolean
   /** Also measure what tools, and a picture, add to a question (#1337). */
   extras?: boolean
+  /** This computer and the paired ones with the model, alone and together (#1337). */
+  together?: boolean
 }
 
 /** A model's answer to a question alone, with tools, or with a picture (#1337). */
+/** How fast computers with the same model answer a pile of questions (#1337). */
+export interface BenchmarkTogether {
+  model_id: string
+  fingerprint?: string
+  /** One on its own, or all that answered together; empty when nothing was measured. */
+  computers?: { node_id: string; node_name: string; answers: number }[]
+  answers: number
+  seconds: number
+  tok_per_sec: number
+  /** Why there are no speeds: no_others, load, or failed. */
+  reason?: string
+  error?: string
+}
+
 export interface BenchmarkExtra {
   model_id: string
   fingerprint?: string
@@ -2161,6 +2177,7 @@ export interface BenchmarkJob {
   guesses?: BenchmarkGuess[]
   offloads?: BenchmarkOffload[]
   extras?: BenchmarkExtra[]
+  together?: BenchmarkTogether[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string
   created_at: string

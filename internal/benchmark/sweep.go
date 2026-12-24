@@ -294,12 +294,18 @@ func (r *Runner) round(ctx context.Context, endpoint string, lines, n int) []ans
 }
 
 func (r *Runner) request(ctx context.Context, endpoint string, lines int) answer {
+	return r.ask(ctx, endpoint, r.shipments(lines))
+}
+
+// shipments is a question about that many lines of a log, which the model
+// hasn't seen.
+func (r *Runner) shipments(lines int) []pluginapi.ChatMessage {
 	n := r.prompts.Add(1)
 	// The first line is new, so nothing after it comes from the model's
 	// cache.
 	text := fmt.Sprintf("Log %d of %s.\n", n, time.Now().Format(time.RFC3339Nano)) + shippingLines(lines) +
 		"\nWrite a detailed report of at least 500 words about these shipments."
-	return r.ask(ctx, endpoint, []pluginapi.ChatMessage{{Role: "user", Content: text}})
+	return []pluginapi.ChatMessage{{Role: "user", Content: text}}
 }
 
 // ask sends a conversation and times the answer.
@@ -313,9 +319,14 @@ func (r *Runner) ask(ctx context.Context, endpoint string, messages []pluginapi.
 }
 
 func (r *Runner) send(ctx context.Context, req pluginapi.ChatRequest) answer {
+	return timed(ctx, r.Chat, req)
+}
+
+// timed sends a request with chat and times the answer.
+func timed(ctx context.Context, chat ChatFunc, req pluginapi.ChatRequest) answer {
 	req.Stream = true
 	a := answer{sent: time.Now()}
-	ch, err := r.Chat(ctx, req)
+	ch, err := chat(ctx, req)
 	if err != nil {
 		a.err = err
 		return a
