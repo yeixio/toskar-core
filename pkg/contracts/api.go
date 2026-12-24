@@ -1400,6 +1400,17 @@ type PrivateStatus struct {
 	Locked     bool `json:"locked"`
 }
 
+// PrivateRecovery is the code that opens private items when their passphrase
+// is lost. It is shown once.
+type PrivateRecovery struct {
+	RecoveryCode string `json:"recovery_code"`
+}
+
+// PrivateDeleted is how many private items were deleted.
+type PrivateDeleted struct {
+	Deleted int `json:"deleted"`
+}
+
 // Dashboard is what Toskar did over a range of days (#344, contract 1.187):
 // counts and speeds, never what was asked. What the computers do right now
 // is GET /performance/live and /nodes.

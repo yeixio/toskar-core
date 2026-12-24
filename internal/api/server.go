@@ -41,6 +41,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/models"
 	"github.com/yeixio/toskar-core/internal/muninn"
 	"github.com/yeixio/toskar-core/internal/portals"
+	"github.com/yeixio/toskar-core/internal/private"
 	"github.com/yeixio/toskar-core/internal/push"
 	"github.com/yeixio/toskar-core/internal/remotetools"
 	"github.com/yeixio/toskar-core/internal/runtimes"
@@ -389,6 +390,7 @@ type Server struct {
 	knowledge   KnowledgeService
 	projects    ProjectService
 	lists       *lists.Store
+	private     *private.Store
 	swarms      SwarmService
 	memory      *muninn.Store
 	learning    Learning
@@ -582,6 +584,7 @@ func (s *Server) routes() {
 	s.meaningsRoutes(api)
 	s.projectRoutes(api)
 	s.listRoutes(api)
+	s.privateRoutes(api)
 	s.swarmRoutes(api)
 	s.memoryRoutes(api)
 	s.artifactRoutes(api)
@@ -1076,6 +1079,12 @@ func (s *Server) keyPrincipal(w http.ResponseWriter, r *http.Request, token, rou
 	// A phone's key reaches only what the phone uses.
 	if rec.Kind == auth.KindDevice && !auth.DeviceMayReach(r.Method, route) {
 		writeErr(w, http.StatusForbidden, "DEVICE_NOT_ALLOWED", "a phone's key can't do this; use a key from API Access", nil)
+		return auth.Principal{}, false
+	}
+	// An app's key, however much it may do, never reads what is private to
+	// a person (#453).
+	if rec.Kind != auth.KindDevice && strings.HasPrefix(route, "/api/v1/private") {
+		writeErr(w, http.StatusForbidden, "KEY_NOT_PRIVATE", "an API key can't reach private items; open them in Toskar", nil)
 		return auth.Principal{}, false
 	}
 	// A key for chat only, such as a CI job's (#455), only asks.

@@ -298,6 +298,18 @@ var cgnat = netip.MustParsePrefix("100.64.0.0/10")
 // else, such as API keys, settings changes, models, computers, editing
 // automations, and files on disk, needs a key made in API Access.
 var deviceRoutes = map[string]bool{
+	// One's own private items (#453); deleting them all is the browser's.
+	"GET /api/v1/private":               true,
+	"PUT /api/v1/private/passphrase":    true,
+	"DELETE /api/v1/private/passphrase": true,
+	"POST /api/v1/private/unlock":       true,
+	"POST /api/v1/private/lock":         true,
+	"GET /api/v1/private/items":         true,
+	"POST /api/v1/private/items":        true,
+	"POST /api/v1/private/items/delete": true,
+	"GET /api/v1/private/items/{id}":    true,
+	"PUT /api/v1/private/items/{id}":    true,
+	"DELETE /api/v1/private/items/{id}": true,
 	// Push to the app (#460): the device's own registration.
 	"GET /api/v1/me/push":             true,
 	"PUT /api/v1/me/push":             true,

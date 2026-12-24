@@ -383,6 +383,12 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | DELETE | `/automations/{id}/runs` | Clear its history: every finished run, and with `files=true` its camera pictures; returns `{runs, files}` (#1335, contract 1.118) |
 | DELETE | `/automations/{id}/runs/{run_id}` | Delete one finished run; one still working answers `409 AUTOMATION_RUN_IN_PROGRESS` (#1335, contract 1.118) |
 | POST | `/automations/{id}/runs/{run_id}/chat` | Open a run's result in a chat to reply to; returns `conversation_id` |
+| GET, DELETE | `/private` | Whether your private items are locked, or delete them all with their key (#453, contract 1.188). Private items are encrypted, and only their own person reads them, whatever anyone's role. A key made in API Access can't reach them (`KEY_NOT_PRIVATE`) |
+| PUT, DELETE | `/private/passphrase` | Lock your private items with a passphrase (`{"passphrase": "…"}`), which answers with a recovery code once, or keep them without one |
+| POST | `/private/unlock`, `/private/lock` | Unlock with the passphrase or recovery code, or lock now. Items lock by themselves after 15 minutes without use, and when Toskar restarts |
+| GET, POST | `/private/items` | Your private items, or keep a new one (`{"kind": "checklist", "title": "Packing", "entries": [{"text": "tent", "done": false}]}`; `kind` is `note` or `checklist`). `423 PRIVATE_LOCKED` while they're locked |
+| GET, PUT, DELETE | `/private/items/{id}` | Read, replace, or delete one |
+| POST | `/private/items/delete` | Delete several (`{"ids": ["…"]}`) |
 | GET | `/dashboard?range=today\|7d\|30d\|90d` | What Toskar did over a range of days: requests by where they came from, how many stayed on your computers, speeds, models, apps, and automations. Counts only, never what was asked. Admins only (#344, contract 1.187) |
 | GET, PUT | `/animal-alerts` | The cameras that can tell about animals, or turn one's alert on or off (`{"connector": "reolink", "device": "camera@4", "enabled": true, "animals": ["bear"]}`). Admins only (#1508, contract 1.165) |
 | GET | `/cameras/motion` | The connected cameras that turn: which way, the positions saved in them, and whether they follow what they see. Admins only (#1476, contract 1.166) |

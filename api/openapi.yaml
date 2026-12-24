@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.187"
+  version: "1.188"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -29,6 +29,8 @@ tags:
     description: "Chats kept together with their instructions, files, folder, default profile and model, and memory."
   - name: Lists
     description: "Lists every Member shares, such as the shopping list."
+  - name: Private items
+    description: "A person's own encrypted notes and checklists, which no one else can read."
   - name: Swarms
     description: "Several agents working at once on one request, each in a chat of its own."
   - name: Profiles
@@ -7198,6 +7200,256 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/private:
+    get:
+      summary: Whether your private items are locked (#453)
+      description: "Private items are encrypted, and only their own person reads them, whatever anyone's role. Members and up, from a browser or a phone; a key made in API Access is refused with KEY_NOT_PRIVATE (contract 1.188)."
+      operationId: getPrivateStatus
+      tags: [Private items]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateStatus'}
+    delete:
+      summary: Delete all your private items and their key, for a lost passphrase (#453)
+      operationId: startPrivateOver
+      tags: [Private items]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateStatus'}
+  /api/v1/private/passphrase:
+    put:
+      summary: Lock your private items with a passphrase, or change it (#453)
+      operationId: setPrivatePassphrase
+      tags: [Private items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [passphrase], properties: {passphrase: {type: string}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateRecovery'}
+        "400":
+          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Keep your private items without a passphrase (#453)
+      operationId: removePrivatePassphrase
+      tags: [Private items]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateStatus'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/private/unlock:
+    post:
+      summary: Unlock your private items with the passphrase or the recovery code (#453)
+      operationId: unlockPrivate
+      tags: [Private items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [passphrase], properties: {passphrase: {type: string}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateStatus'}
+        "403":
+          description: PRIVATE_WRONG_PASSPHRASE
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "429":
+          description: PRIVATE_TOO_MANY_TRIES after five wrong ones in 15 minutes
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/private/lock:
+    post:
+      summary: Lock your private items now, on every device (#453)
+      operationId: lockPrivate
+      tags: [Private items]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateStatus'}
+  /api/v1/private/items:
+    get:
+      summary: Your private items, pinned first, then what changed last (#453)
+      operationId: listPrivateItems
+      tags: [Private items]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/PrivateItem'}}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    post:
+      summary: Keep a private note or checklist (#453)
+      operationId: createPrivateItem
+      tags: [Private items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PrivateItemInput'}
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateItem'}
+        "400":
+          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: PRIVATE_FULL
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/private/items/delete:
+    post:
+      summary: Delete several private items (#453)
+      operationId: deletePrivateItems
+      tags: [Private items]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [ids], properties: {ids: {type: array, items: {type: string}}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateDeleted'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/private/items/{id}:
+    get:
+      summary: One private item (#453)
+      operationId: getPrivateItem
+      tags: [Private items]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateItem'}
+        "404":
+          description: PRIVATE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    put:
+      summary: Replace a private item's contents (#453)
+      operationId: updatePrivateItem
+      tags: [Private items]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PrivateItemInput'}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrivateItem'}
+        "400":
+          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: PRIVATE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Delete a private item (#453)
+      operationId: deletePrivateItem
+      tags: [Private items]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: PRIVATE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "423":
+          description: PRIVATE_LOCKED until the person unlocks them
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /api/v1/lists:
     get:
       summary: The shared lists
@@ -14312,6 +14564,55 @@ components:
         error: {type: string}
         error_code: {type: string}
         error_details: {type: object, additionalProperties: true}
+    PrivateItem:
+      type: object
+      description: "One of a person's own encrypted notes or checklists (#453, contract 1.188)."
+      required: [id, kind, title, entries, pinned, created_at, updated_at]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [note, checklist]}
+        title: {type: string}
+        text: {type: string}
+        entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
+        pinned: {type: boolean}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    PrivateEntry:
+      type: object
+      description: "One line of a private checklist."
+      required: [text, done]
+      properties:
+        text: {type: string}
+        done: {type: boolean}
+    PrivateItemInput:
+      type: object
+      description: "A private item to keep, or what one becomes."
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [note, checklist]}
+        title: {type: string}
+        text: {type: string}
+        entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
+        pinned: {type: boolean}
+    PrivateStatus:
+      type: object
+      description: "Whether a passphrase locks a person's private items, and whether they are locked now."
+      required: [passphrase, locked]
+      properties:
+        passphrase: {type: boolean}
+        locked: {type: boolean}
+    PrivateRecovery:
+      type: object
+      description: "The code that opens the items when the passphrase is lost. It is shown once."
+      required: [recovery_code]
+      properties:
+        recovery_code: {type: string}
+    PrivateDeleted:
+      type: object
+      description: "How many private items were deleted."
+      required: [deleted]
+      properties:
+        deleted: {type: integer}
     AnimalAlerts:
       type: object
       description: 'The cameras that can tell about animals they see (#1508, contract 1.165).'
