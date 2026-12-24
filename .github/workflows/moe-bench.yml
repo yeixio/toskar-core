@@ -16,14 +16,17 @@ name: MoE bench
 #
 # bench does whatever of that is missing, then measures. The card and most of
 # the memory have to be free: stop Toskar on the rig first.
+#
+# clean removes the downloaded models and the two built images, once the
+# numbers are saved. A later prepare or bench downloads the 186 GB again.
 
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: probe (nothing downloaded), prepare (about 186 GB the first time), or bench (needs Toskar stopped on the rig).
+        description: probe (nothing downloaded), prepare (about 186 GB the first time), bench (needs Toskar stopped on the rig), or clean (removes the download).
         type: choice
-        options: [probe, prepare, bench]
+        options: [probe, prepare, bench, clean]
         default: probe
       memory:
         description: Memory a server may use, its cached model file included.
@@ -74,8 +77,29 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+  clean:
+    if: inputs.step == 'clean'
+    runs-on: [self-hosted, toskar-models]
+    timeout-minutes: 15
+    steps:
+      - name: Remove the models and the built images
+        run: |
+          free() { df -h "$(docker info -f '{{.DockerRootDir}}' 2>/dev/null || echo /)" | tail -1 | awk '{print $4}'; }
+          before=$(free)
+          # Only what this workflow made, by name. One that's already gone is
+          # fine; one that can't be removed fails the run.
+          if docker volume inspect toskar-moe-models >/dev/null 2>&1; then
+            docker volume rm toskar-moe-models
+          fi
+          for image in toskar-moe-avalon toskar-moe-llamacpp; do
+            if docker image inspect "$image" >/dev/null 2>&1; then
+              docker image rm "$image"
+            fi
+          done
+          echo "Free disk on the rig: $before before, $(free) after." | tee -a "$GITHUB_STEP_SUMMARY"
+
   bench:
-    if: inputs.step != 'probe'
+    if: inputs.step == 'prepare' || inputs.step == 'bench'
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 600
     env:
