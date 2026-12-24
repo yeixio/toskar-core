@@ -129,18 +129,23 @@ type App struct {
 	AutomationRunner *automations.Runner
 	// doorGreetings keeps the door's greeting as read, by voice (#667).
 	doorGreetings sync.Map
-	Scheduler     *scheduler.Scheduler
-	Tools         *tools.Registry
-	Nodes         *nodes.Manager
-	APIKeys       *auth.APIKeyManager
-	Pairing       *auth.PairingManager
-	Identity      *auth.NodeIdentity
-	Benchmarks    *benchmark.Runner
-	HF            *hfclient.Client
-	Lifecycle     *lifecycle.Sweeper
-	Health        *modelhealth.Monitor
-	Mimir         *mimir.Store
-	Muninn        *muninn.Store
+	// doorHold keeps speech loaded for a door that talks with visitors, and
+	// mediaEnded is when the last picture or clip was done, in Unix
+	// nanoseconds (door_ready.go).
+	doorHold   atomic.Bool
+	mediaEnded atomic.Int64
+	Scheduler  *scheduler.Scheduler
+	Tools      *tools.Registry
+	Nodes      *nodes.Manager
+	APIKeys    *auth.APIKeyManager
+	Pairing    *auth.PairingManager
+	Identity   *auth.NodeIdentity
+	Benchmarks *benchmark.Runner
+	HF         *hfclient.Client
+	Lifecycle  *lifecycle.Sweeper
+	Health     *modelhealth.Monitor
+	Mimir      *mimir.Store
+	Muninn     *muninn.Store
 	// Projects keep chats together with what they share (#1136).
 	Projects *projects.Service
 	// Lists are the lists everyone shares, such as the shopping list (#1364).
@@ -1273,7 +1278,7 @@ func New(opts Options) (*App, error) {
 	// Speech runs on this computer; models are kept with the runtimes.
 	a.Speech = &speech.Engine{Python: a.python, Dir: filepath.Join(cfg.RuntimesDir, "speech")}
 	a.Speech.Fetching = a.recordDownload
-	a.voiceWorker = &speech.Worker{Engine: a.Speech, Choice: a.chosenVoice, Persona: a.pickedPersona}
+	a.voiceWorker = &speech.Worker{Engine: a.Speech, Choice: a.chosenVoice, Persona: a.pickedPersona, Hold: a.doorHold.Load}
 	// A model started after cloning is installed leaves it room on the card.
 	llamacpp.GPUReserveMiB = a.Speech.CloneGPUReserveMiB
 	// One started while a game has the card stays off it (#1363).
@@ -1753,6 +1758,12 @@ func (a *App) Start(ctx context.Context) error {
 	go func() {
 		defer a.wg.Done()
 		a.runPinnedKeeper(ctx)
+	}()
+	// Speech stays loaded for a door that talks with visitors.
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		a.keepDoorsReady(ctx)
 	}()
 	// How to wake paired computers is learned while they're awake (#1362).
 	a.wg.Add(1)

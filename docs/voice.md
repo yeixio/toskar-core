@@ -215,6 +215,12 @@ second, a third of the 24 kHz WAV, for the phone's Bluetooth link.
   worker (`internal/speech/worker.go`) keeps Whisper and the voices loaded
   in one Python process between turns, and stops it after 10 minutes
   without a turn, which frees its memory.
+  While an automation talks with visitors at a camera, the worker stays
+  loaded if it needs at most a fifth of the computer's memory, except in
+  the automation's quiet hours, and stops for a picture, a clip, a game, or
+  training (`internal/app/door_ready.go`). Each answer at the door logs
+  `answered a visitor`, with how long hearing, answering, and reading it
+  aloud took.
 - **Thinking** goes through the person's normal chat: their default profile,
   memory, and tools. A session is one chat, named Voice chat, in their
   chats. The answer is asked to be short and spoken, with no Markdown, and

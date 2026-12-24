@@ -77,15 +77,11 @@ func (v *doorVisit) thinking(ctx context.Context) (stop func()) {
 
 // quiet reports the automation's quiet hours now.
 func (v *doorVisit) quiet() bool {
-	var loc *time.Location
-	if v.automation.Schedule.TimeZone != "" {
-		loc, _ = time.LoadLocation(v.automation.Schedule.TimeZone)
-	}
 	now := time.Now
 	if v.now != nil {
 		now = v.now
 	}
-	return v.automation.Say.Quiet(now(), loc)
+	return v.automation.Say.Quiet(now(), doorZone(v.automation))
 }
 
 // doorEar hears a camera's microphone: connectors.Manager.
@@ -143,8 +139,17 @@ type doorVisit struct {
 	linger  time.Duration
 	// seen is when the camera last saw someone, in Unix nanoseconds.
 	seen atomic.Int64
+	// timed is told how long each part of an answer took; nil isn't.
+	timed func(doorTiming)
 	// gotSound is whether the camera sent any sound at all, even silence.
 	gotSound bool
+}
+
+// doorTiming is where the visitor's wait for one answer went: making out
+// what they said, writing the answer, and reading it aloud. Said is saying
+// it through the camera, start to end.
+type doorTiming struct {
+	Heard, Answered, Read, Said time.Duration
 }
 
 // doorSeenPoll is how often a visit asks the camera whether it still sees
@@ -232,6 +237,13 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 		if err != nil {
 			return lines, err
 		}
+		var took doorTiming
+		began := time.Now()
+		lap := func() time.Duration {
+			d := time.Since(began)
+			began = time.Now()
+			return d
+		}
 		heard, spoken, err := v.listen(ctx, voice.WAV(samples, connectors.ReolinkListenRate))
 		if err != nil {
 			return lines, fmt.Errorf("couldn't make out what the visitor said: %w", err)
@@ -245,21 +257,27 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 			continue
 		}
 		lines = append(lines, doorLine{Visitor: true, Text: heard})
+		took.Heard = lap()
 		stopThinking := v.thinking(ctx)
 		answer, err := v.reply(voice.WithHeardLanguage(ctx, v.spoken), lines)
 		if err != nil {
 			stopThinking()
 			return lines, err
 		}
+		took.Answered = lap()
 		done := strings.Contains(strings.ToLower(answer), doneMark)
 		// In any case, such as [Done], so it's never said aloud (#1339).
 		answer = strings.TrimSpace(doneMarkRe.ReplaceAllString(answer, ""))
-		said, err := sayAnswer(ctx, v.parts.Speaker, v.talk, v.automation, answer, v.speaking(), v.now(), stopThinking)
+		said, err := sayAnswer(ctx, v.parts.Speaker, v.talk, v.automation, answer, v.speaking(), v.now(), func() { took.Read = lap() }, stopThinking)
 		stopThinking()
 		if err != nil {
 			return lines, err
 		}
 		if said != "" {
+			took.Said = lap()
+			if v.timed != nil {
+				v.timed(took)
+			}
 			lines = append(lines, doorLine{Text: said})
 		}
 		if said == "" || (done && v.grace <= 0) {
@@ -453,6 +471,13 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 			return a.Connectors.SeesSomeone(ctx, automation.Say.Connector, automation.Say.Device)
 		},
 		thinkAfter: voice.ThinkingDelay,
+		timed: func(t doorTiming) {
+			if a.Logger != nil {
+				a.Logger.Info("answered a visitor", "automation_id", automation.ID, "model_id", modelID,
+					"heard_ms", t.Heard.Milliseconds(), "answered_ms", t.Answered.Milliseconds(),
+					"read_ms", t.Read.Milliseconds(), "said_ms", t.Said.Milliseconds())
+			}
+		},
 		// The automation's owner's own thinking sound, when they have one (#1484).
 		chime: a.thinkingChime(automation.PersonID, connectors.ReolinkTalkRate)}
 	lines, err := v.run(ctx, greeting)

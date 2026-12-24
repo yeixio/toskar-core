@@ -14,7 +14,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -50,6 +49,9 @@ type Worker struct {
 	Choice func(lang string) string
 	// Persona is the persona the person under ctx picked (#1319), if any.
 	Persona func(ctx context.Context) (Persona, bool)
+	// Hold keeps the processes past IdleAfter while it says so; nil never
+	// does. See ready.go.
+	Hold func() bool
 
 	mu sync.Mutex
 	// procs are the speech environment's worker and Kitten's (#1304).
@@ -163,21 +165,15 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 	}
 	asked := voice != ""
 	ctx, voice = w.persona(ctx, text, voice, language)
-	if voice == "" && w.Choice != nil {
-		lang := language
-		if lang == "" {
-			lang, _ = replylang.Detect(text)
-		}
-		if lang != "" {
-			base, _, _ := strings.Cut(strings.ToLower(lang), "-")
-			if chosen := w.Choice(base); chosen != "" {
-				pcm, rate, err := w.Speak(ctx, text, chosen, language)
-				// A chosen voice that can't read now leaves it to the
-				// automatic one.
-				if err == nil || ctx.Err() != nil {
-					return pcm, rate, err
-				}
+	if voice == "" {
+		if chosen := w.chosen(text, language); chosen != "" {
+			pcm, rate, err := w.Speak(ctx, text, chosen, language)
+			// A chosen voice that can't read now leaves it to the
+			// automatic one.
+			if err == nil || ctx.Err() != nil {
+				return pcm, rate, err
 			}
+			gaveWay(ctx)
 		}
 	}
 	if m := CloneVoiceRe.FindStringSubmatch(voice); m != nil {
@@ -196,6 +192,7 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 		}
 		// Cloning was removed, the voice deleted, or it failed: the
 		// language's automatic voice reads.
+		gaveWay(ctx)
 		voice = ""
 	}
 	if KittenVoiceRe.MatchString(voice) {
@@ -203,6 +200,7 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 			return w.speakKitten(ctx, text, voice)
 		}
 		// Kitten was removed: the voice's language's automatic voice reads.
+		gaveWay(ctx)
 		voice, language = "", KittenVoiceRe.FindStringSubmatch(voice)[1]
 	}
 	if kokoroRe.MatchString(voice) {
@@ -210,6 +208,7 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 		if w.kokoroUsable() {
 			return w.speakKokoro(ctx, text, voice, true)
 		}
+		gaveWay(ctx)
 		voice, language = "", kokoroLangs[voice[0]]
 	}
 	if voice == "" {
@@ -228,6 +227,10 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 			if err == nil || ctx.Err() != nil {
 				return pcm, rate, err
 			}
+		}
+		if kokoro {
+			// Piper reads until Kokoro can.
+			gaveWay(ctx)
 		}
 		// Kitten, when installed, reads the languages Kokoro doesn't.
 		if v := w.Engine.kittenSpeaks(lang); v != "" && !kokoro {
@@ -372,7 +375,7 @@ func (w *Worker) ask(ctx context.Context, env int, req map[string]any) (workerAn
 	}
 	select {
 	case a := <-answer:
-		w.touch(env)
+		w.touch(ctx, env)
 		if a.Error != "" {
 			return a, fmt.Errorf("speech failed: %s", a.Error)
 		}
@@ -386,7 +389,10 @@ func (w *Worker) ask(ctx context.Context, env int, req map[string]any) (workerAn
 	}
 }
 
-func (w *Worker) touch(env int) {
+func (w *Worker) touch(ctx context.Context, env int) {
+	if readying(ctx) {
+		return
+	}
 	w.mu.Lock()
 	w.lastUse[env] = time.Now()
 	w.mu.Unlock()
@@ -404,7 +410,9 @@ func (w *Worker) running(ctx context.Context, env int) (*workerProc, error) {
 		case <-p.exited:
 			w.procs[env] = nil
 		default:
-			w.lastUse[env] = time.Now()
+			if !readying(ctx) {
+				w.lastUse[env] = time.Now()
+			}
 			return p, nil
 		}
 	}
@@ -458,6 +466,10 @@ func (w *Worker) running(ctx context.Context, env int) (*workerProc, error) {
 	}
 	go p.read(stdout)
 	w.procs[env], w.lastUse[env] = p, time.Now()
+	if readying(ctx) {
+		// Nobody has used it yet, so it stops as soon as it isn't held.
+		w.lastUse[env] = time.Time{}
+	}
 	go w.stopWhenIdle(env, p)
 	return p, nil
 }
@@ -500,11 +512,15 @@ func (p *workerProc) stop() {
 	}
 }
 
-func (w *Worker) stopWhenIdle(env int, p *workerProc) {
-	idle := w.IdleAfter
-	if idle <= 0 {
-		idle = 10 * time.Minute
+func (w *Worker) idleAfter() time.Duration {
+	if w.IdleAfter > 0 {
+		return w.IdleAfter
 	}
+	return 10 * time.Minute
+}
+
+func (w *Worker) stopWhenIdle(env int, p *workerProc) {
+	idle := w.idleAfter()
 	tick := idle / 4
 	if tick > time.Minute {
 		tick = time.Minute
@@ -517,18 +533,29 @@ func (w *Worker) stopWhenIdle(env int, p *workerProc) {
 			return
 		case <-t.C:
 		}
-		w.mu.Lock()
-		p.mu.Lock()
-		busy := len(p.pending) > 0
-		p.mu.Unlock()
-		if w.procs[env] == p && !busy && time.Since(w.lastUse[env]) >= idle {
-			w.procs[env] = nil
-			w.mu.Unlock()
-			p.stop()
+		if w.Hold != nil && w.Hold() {
+			continue
+		}
+		if w.stopIdle(env, p) {
 			return
 		}
-		w.mu.Unlock()
 	}
+}
+
+// stopIdle stops env's process p when nobody has used it for IdleAfter.
+func (w *Worker) stopIdle(env int, p *workerProc) bool {
+	w.mu.Lock()
+	p.mu.Lock()
+	busy := len(p.pending) > 0
+	p.mu.Unlock()
+	if w.procs[env] != p || busy || time.Since(w.lastUse[env]) < w.idleAfter() {
+		w.mu.Unlock()
+		return false
+	}
+	w.procs[env] = nil
+	w.mu.Unlock()
+	p.stop()
+	return true
 }
 
 // tailBuffer keeps the end of the worker's error output, to say why it

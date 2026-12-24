@@ -263,7 +263,7 @@ func TestDoorGreeting(t *testing.T) {
 	}
 	speaker := &fakeDoorVoice{}
 	var kept sync.Map
-	r := rememberedVoice{speaker, &kept}
+	r := rememberedVoice{Speaker: speaker, kept: &kept}
 	for range 2 {
 		if pcm, err := r.Speak(context.Background(), doorGreetings["en"], "kitten:en:eleanor", "en"); err != nil || len(pcm) == 0 {
 			t.Fatal(pcm, err)
