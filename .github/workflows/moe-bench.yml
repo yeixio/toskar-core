@@ -169,6 +169,18 @@ jobs:
         if: inputs.step == 'bench'
         run: |
           mkdir -p .moe
+          # The processor has a graphics chip of its own, so the servers get
+          # only the render node of the AMD card with the most memory.
+          card= most=0
+          for d in /sys/class/drm/renderD*/device; do
+            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
+            size=$(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0)
+            if [ "$size" -gt "$most" ]; then
+              most=$size card=/dev/dri/$(basename "$(dirname "$d")")
+            fi
+          done
+          [ -n "$card" ] || { echo "::error::There's no AMD graphics card."; exit 1; }
+          echo "Measuring on $card, with $((most / 1073741824)) GiB." | tee -a "$GITHUB_STEP_SUMMARY"
           # One server at a time, on the same card and memory: three answers
           # of 512 tokens, greedy, to a short prompt, and the speeds with a
           # long one. The files are bigger than the memory, so the first
@@ -176,7 +188,7 @@ jobs:
           # four answers come first and are marked warm-up.
           measure() { # label image args...
             label=$1 image=$2; shift 2
-            docker run --rm --device /dev/kfd --device /dev/dri --security-opt seccomp=unconfined \
+            docker run --rm --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
               --memory "$MEMORY" --memory-swap "$MEMORY" -v toskar-moe-models:/models:ro \
               -e LABEL="$label" "$image" bash -c '
                 /src/build/bin/llama-server --host 127.0.0.1 --port 8080 "$@" > /tmp/server.log 2>&1 &
@@ -192,7 +204,8 @@ jobs:
                 done
                 ask "{\"prompt\": \"$long\", \"n_predict\": 64, \"ignore_eos\": true, \"temperature\": 0, \"cache_prompt\": false}" |
                   python3 -c "import json,sys,os; t=json.load(sys.stdin)[\"timings\"]; print(json.dumps({\"engine\": os.environ[\"LABEL\"], \"case\": \"long\", \"prompt_tokens\": t[\"prompt_n\"], \"prompt_per_second\": round(t[\"prompt_per_second\"],1), \"tokens_per_second\": round(t[\"predicted_per_second\"],1)}))"
-                grep -i -E "expert cache|offload|fit|VRAM|buffer size" /tmp/server.log | tail -8 >&2
+                grep -i -E "expert cache|offload|fit|VRAM|buffer size|ROCm[0-9]|CUDA[0-9]" /tmp/server.log | tail -30 >&2
+                echo "On the card while loaded, in MiB:" $(cat /sys/class/drm/card*/device/mem_info_vram_used | while read -r b; do echo $((b / 1048576)); done) >&2
               ' bash "$@" | tee -a .moe/results.jsonl
           }
           avalon=/models/avalon/Qwen3.8-Flash-Next-Avalon-IQ3KS-00001-of-00033.gguf
