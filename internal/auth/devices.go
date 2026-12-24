@@ -341,6 +341,8 @@ var deviceRoutes = map[string]bool{
 	"DELETE /api/v1/conversations/{id}":       true,
 	"POST /api/v1/conversations/delete":       true,
 	"GET /api/v1/conversations/{id}/messages": true,
+	// An answer started on another device, followed on this one.
+	"GET /api/v1/conversations/{id}/turn": true,
 	// The person's projects, to list them and their chats and start a chat
 	// in one (#1136); changing a project is on the computer.
 	"GET /api/v1/projects":      true,
@@ -398,16 +400,19 @@ var deviceRoutes = map[string]bool{
 	"POST /api/v1/automations/{id}/pause":              true,
 	"POST /api/v1/automations/{id}/resume":             true,
 	"POST /api/v1/automations/{id}/runs/{run_id}/chat": true,
-	"GET /api/v1/notifications":                        true,
-	"GET /api/v1/notifications/{id}":                   true,
-	"POST /api/v1/notifications/read":                  true,
-	"POST /api/v1/notifications/{id}/dismiss":          true,
-	"GET /api/v1/memory":                               true,
-	"PATCH /api/v1/memory/{id}":                        true,
-	"DELETE /api/v1/memory/{id}":                       true,
-	"GET /api/v1/personalization":                      true,
-	"PUT /api/v1/personalization":                      true,
-	"GET /api/v1/egress":                               true,
+	// The automation an answer drafted, made as it was drafted: a phone
+	// can't make any other.
+	"POST /api/v1/conversations/{id}/automation-drafts/{draft_id}": true,
+	"GET /api/v1/notifications":                                    true,
+	"GET /api/v1/notifications/{id}":                               true,
+	"POST /api/v1/notifications/read":                              true,
+	"POST /api/v1/notifications/{id}/dismiss":                      true,
+	"GET /api/v1/memory":                                           true,
+	"PATCH /api/v1/memory/{id}":                                    true,
+	"DELETE /api/v1/memory/{id}":                                   true,
+	"GET /api/v1/personalization":                                  true,
+	"PUT /api/v1/personalization":                                  true,
+	"GET /api/v1/egress":                                           true,
 	// Report this on a phone, tablet, or TV (#588): the computer's part of
 	// a report, and sending it through the computer, so an Admin's switch
 	// and What left this computer cover it too.

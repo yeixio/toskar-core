@@ -5978,6 +5978,24 @@ paths:
                 $ref: "#/components/schemas/ChatTurn"
         "404":
           description: No such chat for this person
+  /api/v1/conversations/{id}/automation-drafts/{draft_id}:
+    post:
+      summary: Create the automation an answer drafted, as it was drafted
+      description: "For the card under an answer with meta.automation (contract 1.185). The request can't change the draft, so a phone's key may make it. Creating it again returns the automation it already made."
+      operationId: createDraftedAutomation
+      tags: [Automations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: draft_id, in: path, required: true, schema: {type: string}, description: "The draft's id, from the answer's meta.automation"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Automation"
+        "404":
+          description: This person has no such chat, or it has no such draft
   /api/v1/conversations/{id}/browser:
     get:
       summary: What the chat's browser shows, live

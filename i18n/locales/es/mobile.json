@@ -431,6 +431,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · caché de expertos de {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
+      "pinned": "Fijados",
       "today": "Hoy",
       "yesterday": "Ayer",
       "week": "Últimos 7 días",
@@ -534,7 +535,57 @@
     "ranOnComputer": "{{model}} en {{computer}}",
     "inMessages": "En los mensajes",
     "shareChat": "Compartir chat",
-    "exportYou": "Tú"
+    "exportYou": "Tú",
+    "latest": "Más reciente",
+    "pin": "Fijar",
+    "unpin": "Dejar de fijar",
+    "moveToProject": "Mover a un proyecto…",
+    "removeFromProject": "Quitar del proyecto",
+    "choices": "Elige una respuesta",
+    "chart": {
+      "label": "Gráfico",
+      "showTable": "Ver como tabla",
+      "showChart": "Ver como gráfico"
+    },
+    "reportDraft": {
+      "heading": "Informe redactado a partir de este chat",
+      "review": "Revisar y enviar",
+      "notSent": "No se envía nada hasta que pulses Enviar."
+    },
+    "learnedReview": "Revisar",
+    "learned_one": "Toskar aprendió {{count}} cosa de este chat.",
+    "learned_many": "Toskar aprendió {{count}} cosas de este chat.",
+    "learned_other": "Toskar aprendió {{count}} cosas de este chat.",
+    "toolTrace": {
+      "completed": "Completado",
+      "completedIn": "Completado en {{ms}} ms",
+      "failed": "Falló {{tool}}",
+      "retry": "Reintentar",
+      "traceFailed": "Falló",
+      "used_one": "Se usó {{count}} herramienta",
+      "used_many": "Se usaron {{count}} herramientas",
+      "used_other": "Se usaron {{count}} herramientas"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "Explicar un tema",
+        "prompt": "Explica qué es un mutex en dos párrafos cortos."
+      },
+      "code": {
+        "label": "Ayúdame a programar",
+        "prompt": "Ayúdame a escribir una función limpia en Go que reintente una solicitud HTTP con backoff."
+      },
+      "plan": {
+        "label": "Planificar algo",
+        "prompt": "Ayúdame a esbozar el itinerario de un viaje de fin de semana en tres secciones cortas."
+      }
+    },
+    "compact": {
+      "explain": "Los chats largos se compactan: los mensajes antiguos se envían al modelo como resumen y todos los mensajes siguen guardados.",
+      "newChat": "Nuevo chat desde el resumen",
+      "verbatim": "Mantener este chat literal",
+      "verbatimHint": "La compactación queda desactivada en este chat; el indicador avisa cuando se llena."
+    }
   },
   "effort": {
     "title": "Esfuerzo",
@@ -555,6 +606,10 @@
     "thorough": {
       "label": "Minucioso",
       "hint": "Lee más páginas, usa el modelo más grande que quepa y comprueba las cifras dos veces."
+    },
+    "research": {
+      "label": "Investigación",
+      "hint": "Divide la pregunta en varias, busca y lee muchas páginas para cada una y escribe un informe con fuentes numeradas. Tarda unos minutos."
     }
   },
   "thinking": {
@@ -1307,7 +1362,9 @@
     "rows": {
       "conversation": "Conversación",
       "instructions": "Instrucciones y memoria",
-      "webResults": "Resultados web"
+      "webResults": "Resultados web",
+      "tools": "Herramientas",
+      "toolResults": "Resultados de herramientas"
     },
     "nearFull": "Casi lleno: a medida que el chat crece, sus mensajes más antiguos se envían como resumen. Empieza un chat nuevo para tener una ventana nueva.",
     "summarized_one": "El mensaje más antiguo se envió como resumen para que la conversación quepa. Todos los mensajes siguen guardados.",
@@ -1586,5 +1643,117 @@
     "notice": "El modo de voz está activado",
     "using": "Sonido: {{name}}",
     "unavailable": "Esta versión de la app no tiene modo de voz. Actualízala desde la tienda."
+  },
+  "research": {
+    "sources": {
+      "title": "Buscar en",
+      "both": "Web y conocimiento",
+      "web": "Web",
+      "knowledge": "Tu conocimiento"
+    },
+    "planFirst": "Mostrar el plan primero",
+    "plan": {
+      "title": "Plan de investigación",
+      "hint": "Cambia, añade o quita preguntas y luego empieza la investigación.",
+      "question": "Pregunta {{number}}",
+      "remove": "Quitar la pregunta {{number}}",
+      "add": "Añadir una pregunta",
+      "start": "Empezar la investigación"
+    }
+  },
+  "automationDraft": {
+    "label": "Automatización por confirmar",
+    "when": "Cuándo",
+    "task": "Tarea",
+    "notify": "Avisar",
+    "hint": "No se ejecuta nada hasta que la crees.",
+    "create": "Crear automatización",
+    "creating": "Creando…",
+    "created": "Creada",
+    "open": "Abrir en Automatizaciones",
+    "failed": "No se pudo crear la automatización.",
+    "schedule": {
+      "onceAt": "Una vez: {{when}}",
+      "once": "Una vez",
+      "daily": "Todos los días a las {{time}}",
+      "weekly": "Cada {{day}} a las {{time}}",
+      "scheduled": "Programada",
+      "onInterval": "A intervalos",
+      "everyDay": "Todos los días",
+      "days": "Cada {{count}} días",
+      "everyHour": "Cada hora",
+      "hours": "Cada {{count}} horas",
+      "everyMinute": "Cada minuto",
+      "minutes": "Cada {{count}} minutos",
+      "seconds": "Cada {{count}} segundos",
+      "weekdaysOnly": "Entre semana a las {{time}}",
+      "weekends": "Los fines de semana a las {{time}}",
+      "weeklyDays": "Cada {{days}} a las {{time}}",
+      "monthly": "Cada mes el día {{day}} a las {{time}}",
+      "cron": "Horario personalizado: {{cron}}",
+      "manual": "Solo cuando se inicia"
+    },
+    "notifyWhen": {
+      "none": "Solo guardar el resultado",
+      "change": "Avisar cuando cambie el resultado",
+      "always": "Avisar cada vez",
+      "condition": "Avisar si se cumple una condición",
+      "priceAbove": "Avisar cuando el precio sea mayor que {{amount}}",
+      "priceBelow": "Avisar cuando el precio sea menor que {{amount}}",
+      "available": "Avisar cuando esté disponible",
+      "significant": "Avisar cuando el resultado sea importante"
+    },
+    "weekdays": {
+      "0": "domingo",
+      "1": "lunes",
+      "2": "martes",
+      "3": "miércoles",
+      "4": "jueves",
+      "5": "viernes",
+      "6": "sábado"
+    }
+  },
+  "swarm": {
+    "label": "Enjambre",
+    "modes": {
+      "split": "Dividir",
+      "race": "Carrera"
+    },
+    "agent": "Agente {{n}}",
+    "anAgent": "Un agente",
+    "agentPart": "Agente {{n}}: {{part}}",
+    "status": {
+      "queued": "En cola",
+      "running": "Trabajando",
+      "done": "Listo",
+      "failed": "Falló",
+      "stopped": "Detenido",
+      "out_of_budget": "Sin presupuesto"
+    },
+    "winner": "Elegido",
+    "steps": "Últimos pasos",
+    "stop": "Detener",
+    "stopAgent": "Detener {{agent}}",
+    "open": "Abrir",
+    "openAgent": "Abrir el chat de {{agent}}",
+    "merging": "Combinando el trabajo de los agentes…",
+    "mergingAgent": "Combinando los cambios del agente {{n}}…",
+    "conflict": "Los cambios del agente {{n}} chocan en {{files}}, así que no se combinaron. Se guardan en {{branch}}.",
+    "stoppedAll": "Se detuvo el enjambre.",
+    "failedAll": "El enjambre no pudo terminar.",
+    "branch": "Resultado en la rama {{branch}}",
+    "checksPassed": "Las comprobaciones del proyecto pasaron.",
+    "checksFailed": "Las comprobaciones del proyecto fallaron.",
+    "applied": "Aplicado a tu carpeta como cambios sin confirmar.",
+    "notApplied": "No se aplicó a tu carpeta. Para usarlo, combina {{branch}} con Git.",
+    "approvals": "Preguntas de los agentes",
+    "allowAgent": "Permitir para este agente",
+    "allowAgentHint": "Permitir para este agente solo cubre a {{agent}}. Los demás agentes siguen preguntando.",
+    "working_one": "{{mode}} · {{count}} agente trabajando",
+    "working_many": "{{mode}} · {{count}} agentes trabajando",
+    "working_other": "{{mode}} · {{count}} agentes trabajando",
+    "worked_one": "{{mode}} · trabajó con {{count}} agente",
+    "worked_many": "{{mode}} · trabajó con {{count}} agentes",
+    "worked_other": "{{mode}} · trabajó con {{count}} agentes"
   }
 }

@@ -427,6 +427,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · 전문가 캐시 {{cache}}GB",
     "speedWithPrompt": "{{generated}} tok/s · 프롬프트 {{prompt}} tok/s",
     "groups": {
+      "pinned": "고정됨",
       "today": "오늘",
       "yesterday": "어제",
       "week": "지난 7일",
@@ -524,7 +525,53 @@
     "ranOnComputer": "{{computer}}의 {{model}}",
     "inMessages": "메시지에서",
     "shareChat": "채팅 공유",
-    "exportYou": "나"
+    "exportYou": "나",
+    "latest": "최신",
+    "pin": "고정",
+    "unpin": "고정 해제",
+    "moveToProject": "프로젝트로 이동…",
+    "removeFromProject": "프로젝트에서 빼기",
+    "choices": "답을 선택하세요",
+    "chart": {
+      "label": "차트",
+      "showTable": "표로 보기",
+      "showChart": "차트로 보기"
+    },
+    "reportDraft": {
+      "heading": "이 채팅에서 작성한 신고",
+      "review": "검토하고 보내기",
+      "notSent": "보내기를 누르기 전에는 아무것도 보내지 않아요."
+    },
+    "learnedReview": "검토",
+    "learned_other": "Toskar가 이 채팅에서 {{count}}가지를 배웠습니다.",
+    "toolTrace": {
+      "completed": "완료됨",
+      "completedIn": "{{ms}}ms 만에 완료됨",
+      "failed": "{{tool}} 실패",
+      "retry": "다시 시도",
+      "traceFailed": "실패",
+      "used_other": "도구 {{count}}개 사용함"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "주제 설명",
+        "prompt": "뮤텍스가 무엇인지 짧은 두 문단으로 설명해 줘."
+      },
+      "code": {
+        "label": "코딩 도움",
+        "prompt": "백오프를 적용해 HTTP 요청을 재시도하는 깔끔한 Go 함수를 작성하도록 도와줘."
+      },
+      "plan": {
+        "label": "계획 세우기",
+        "prompt": "주말 여행 일정의 개요를 짧은 세 부분으로 정리하도록 도와줘."
+      }
+    },
+    "compact": {
+      "explain": "긴 채팅은 압축됩니다. 오래된 메시지는 요약으로 모델에 보내지고, 모든 메시지는 그대로 저장됩니다.",
+      "newChat": "요약으로 새 채팅",
+      "verbatim": "이 채팅을 그대로 유지",
+      "verbatimHint": "이 채팅에서는 자동 압축이 꺼집니다. 가득 차면 게이지가 알려 줍니다."
+    }
   },
   "effort": {
     "title": "노력 수준",
@@ -545,6 +592,10 @@
     "thorough": {
       "label": "꼼꼼하게",
       "hint": "더 많은 페이지를 읽고, 맞는 모델 중 가장 큰 모델을 사용하며, 수치를 두 번 확인해요."
+    },
+    "research": {
+      "label": "리서치",
+      "hint": "질문을 여러 개로 나누어 각각 많은 페이지를 검색하고 읽은 뒤, 번호가 매겨진 출처와 함께 보고서를 씁니다. 몇 분 걸립니다."
     }
   },
   "thinking": {
@@ -1272,7 +1323,9 @@
     "rows": {
       "conversation": "대화",
       "instructions": "지침 및 메모리",
-      "webResults": "웹 검색 결과"
+      "webResults": "웹 검색 결과",
+      "tools": "도구",
+      "toolResults": "도구 결과"
     },
     "nearFull": "거의 가득 찼어요. 채팅이 길어지면 가장 오래된 메시지는 요약으로 보내져요. 새 창으로 시작하려면 새 채팅을 여세요.",
     "summarized_other": "대화가 들어갈 수 있도록 가장 오래된 메시지 {{count}}개를 요약해서 보냈어요. 모든 메시지는 그대로 저장되어 있어요.",
@@ -1545,5 +1598,113 @@
     "notice": "음성 모드가 켜져 있습니다",
     "using": "소리: {{name}}",
     "unavailable": "이 버전의 앱에서는 음성 모드를 사용할 수 없습니다. 스토어에서 업데이트하세요."
+  },
+  "research": {
+    "sources": {
+      "title": "찾을 곳",
+      "both": "웹과 지식",
+      "web": "웹",
+      "knowledge": "내 지식"
+    },
+    "planFirst": "계획 먼저 보기",
+    "plan": {
+      "title": "조사 계획",
+      "hint": "질문을 바꾸거나 추가하거나 지운 다음 조사를 시작하세요.",
+      "question": "질문 {{number}}",
+      "remove": "질문 {{number}} 지우기",
+      "add": "질문 추가",
+      "start": "조사 시작"
+    }
+  },
+  "automationDraft": {
+    "label": "확인할 자동화",
+    "when": "실행 시점",
+    "task": "작업",
+    "notify": "알림",
+    "hint": "만들기 전에는 아무것도 실행되지 않습니다.",
+    "create": "자동화 만들기",
+    "creating": "만드는 중…",
+    "created": "만들었습니다",
+    "open": "자동화에서 열기",
+    "failed": "자동화를 만들 수 없습니다.",
+    "schedule": {
+      "onceAt": "{{when}}에 한 번",
+      "once": "한 번",
+      "daily": "매일 {{time}}",
+      "weekly": "매주 {{day}} {{time}}",
+      "scheduled": "예약됨",
+      "onInterval": "일정 간격으로",
+      "everyDay": "매일",
+      "days": "{{count}}일마다",
+      "everyHour": "매시간",
+      "hours": "{{count}}시간마다",
+      "everyMinute": "매분",
+      "minutes": "{{count}}분마다",
+      "seconds": "{{count}}초마다",
+      "weekdaysOnly": "평일 {{time}}",
+      "weekends": "주말 {{time}}",
+      "weeklyDays": "매주 {{days}} {{time}}",
+      "monthly": "매월 {{day}}일 {{time}}",
+      "cron": "사용자 지정 일정: {{cron}}",
+      "manual": "시작할 때만"
+    },
+    "notifyWhen": {
+      "none": "결과만 저장",
+      "change": "결과가 바뀌면 알림",
+      "always": "매번 알림",
+      "condition": "조건에 따라 알림",
+      "priceAbove": "가격이 {{amount}}보다 높으면 알림",
+      "priceBelow": "가격이 {{amount}}보다 낮으면 알림",
+      "available": "구매할 수 있게 되면 알림",
+      "significant": "결과가 중요하면 알림"
+    },
+    "weekdays": {
+      "0": "일요일",
+      "1": "월요일",
+      "2": "화요일",
+      "3": "수요일",
+      "4": "목요일",
+      "5": "금요일",
+      "6": "토요일"
+    }
+  },
+  "swarm": {
+    "label": "스웜",
+    "modes": {
+      "split": "나누기",
+      "race": "경쟁"
+    },
+    "agent": "에이전트 {{n}}",
+    "anAgent": "에이전트",
+    "agentPart": "에이전트 {{n}}: {{part}}",
+    "status": {
+      "queued": "대기 중",
+      "running": "작업 중",
+      "done": "완료",
+      "failed": "실패",
+      "stopped": "중지됨",
+      "out_of_budget": "예산 소진"
+    },
+    "winner": "선택됨",
+    "steps": "최근 단계",
+    "stop": "중지",
+    "stopAgent": "{{agent}} 중지",
+    "open": "열기",
+    "openAgent": "{{agent}} 채팅 열기",
+    "merging": "에이전트의 작업을 합치는 중…",
+    "mergingAgent": "에이전트 {{n}}의 변경 사항을 병합하는 중…",
+    "conflict": "에이전트 {{n}}의 변경 사항이 {{files}}에서 충돌해 병합하지 않았습니다. {{branch}}에 남아 있습니다.",
+    "stoppedAll": "스웜을 중지했습니다.",
+    "failedAll": "스웜을 끝내지 못했습니다.",
+    "branch": "결과 브랜치: {{branch}}",
+    "checksPassed": "프로젝트 검사를 통과했습니다.",
+    "checksFailed": "프로젝트 검사에 실패했습니다.",
+    "applied": "커밋하지 않은 변경 사항으로 폴더에 적용했습니다.",
+    "notApplied": "폴더에 적용하지 않았습니다. 사용하려면 Git으로 {{branch}}을(를) 병합하세요.",
+    "approvals": "에이전트의 질문",
+    "allowAgent": "이 에이전트에 허용",
+    "allowAgentHint": "\"이 에이전트에 허용\"은 {{agent}}에만 적용됩니다. 다른 에이전트는 계속 묻습니다.",
+    "working_other": "{{mode}} · 에이전트 {{count}}개 작업 중",
+    "worked_other": "{{mode}} · 에이전트 {{count}}개와 작업함"
   }
 }

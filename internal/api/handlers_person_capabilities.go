@@ -26,21 +26,22 @@ func (s *Server) personCapabilityRoutes(api *mux.Router) {
 
 // routeCapability is what a route needs besides its role.
 var routeCapability = map[string]auth.Capability{
-	"POST /api/v1/speech/transcribe":              auth.CapVoice,
-	"POST /api/v1/speech":                         auth.CapVoice,
-	"POST /api/v1/speech/say":                     auth.CapVoice,
-	"GET /api/v1/voice/realtime":                  auth.CapVoice,
-	"POST /api/v1/voice/turn":                     auth.CapVoice,
-	"POST /api/v1/automations":                    auth.CapAutomations,
-	"POST /api/v1/automations/preview":            auth.CapAutomations,
-	"POST /api/v1/automations/parse":              auth.CapAutomations,
-	"POST /api/v1/knowledge/sources":              auth.CapKnowledgeAdd,
-	"PATCH /api/v1/knowledge/sources/{id}":        auth.CapKnowledgeAdd,
-	"DELETE /api/v1/knowledge/sources/{id}":       auth.CapKnowledgeAdd,
-	"POST /api/v1/knowledge/sources/{id}/refresh": auth.CapKnowledgeAdd,
-	"POST /api/v1/knowledge/search":               auth.CapKnowledge,
-	"GET /api/v1/remote-access/route":             auth.CapRemoteAccess,
-	"GET /api/v1/remote-access/device-token":      auth.CapRemoteAccess,
+	"POST /api/v1/speech/transcribe":                               auth.CapVoice,
+	"POST /api/v1/speech":                                          auth.CapVoice,
+	"POST /api/v1/speech/say":                                      auth.CapVoice,
+	"GET /api/v1/voice/realtime":                                   auth.CapVoice,
+	"POST /api/v1/voice/turn":                                      auth.CapVoice,
+	"POST /api/v1/automations":                                     auth.CapAutomations,
+	"POST /api/v1/conversations/{id}/automation-drafts/{draft_id}": auth.CapAutomations,
+	"POST /api/v1/automations/preview":                             auth.CapAutomations,
+	"POST /api/v1/automations/parse":                               auth.CapAutomations,
+	"POST /api/v1/knowledge/sources":                               auth.CapKnowledgeAdd,
+	"PATCH /api/v1/knowledge/sources/{id}":                         auth.CapKnowledgeAdd,
+	"DELETE /api/v1/knowledge/sources/{id}":                        auth.CapKnowledgeAdd,
+	"POST /api/v1/knowledge/sources/{id}/refresh":                  auth.CapKnowledgeAdd,
+	"POST /api/v1/knowledge/search":                                auth.CapKnowledge,
+	"GET /api/v1/remote-access/route":                              auth.CapRemoteAccess,
+	"GET /api/v1/remote-access/device-token":                       auth.CapRemoteAccess,
 }
 
 // capabilitiesOf is what person may use; everything when people aren't

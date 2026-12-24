@@ -431,6 +431,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · cache d’experts de {{cache}} Go",
     "speedWithPrompt": "{{generated}} tok/s · prompt {{prompt}} tok/s",
     "groups": {
+      "pinned": "Épinglées",
       "today": "Aujourd'hui",
       "yesterday": "Hier",
       "week": "7 derniers jours",
@@ -534,7 +535,57 @@
     "ranOnComputer": "{{model}} sur {{computer}}",
     "inMessages": "Dans les messages",
     "shareChat": "Partager la discussion",
-    "exportYou": "Vous"
+    "exportYou": "Vous",
+    "latest": "Plus récent",
+    "pin": "Épingler",
+    "unpin": "Détacher",
+    "moveToProject": "Déplacer vers un projet…",
+    "removeFromProject": "Retirer du projet",
+    "choices": "Choisissez une réponse",
+    "chart": {
+      "label": "Graphique",
+      "showTable": "Afficher en tableau",
+      "showChart": "Afficher en graphique"
+    },
+    "reportDraft": {
+      "heading": "Signalement préparé à partir de cette discussion",
+      "review": "Relire et envoyer",
+      "notSent": "Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer."
+    },
+    "learnedReview": "Vérifier",
+    "learned_one": "Toskar a appris {{count}} chose de cette discussion.",
+    "learned_many": "Toskar a appris {{count}} choses de cette discussion.",
+    "learned_other": "Toskar a appris {{count}} choses de cette discussion.",
+    "toolTrace": {
+      "completed": "Terminé",
+      "completedIn": "Terminé en {{ms}} ms",
+      "failed": "Échec de {{tool}}",
+      "retry": "Réessayer",
+      "traceFailed": "Échec",
+      "used_one": "{{count}} outil utilisé",
+      "used_many": "{{count}} outils utilisés",
+      "used_other": "{{count}} outils utilisés"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "Expliquer un sujet",
+        "prompt": "Explique ce qu'est un mutex en deux courts paragraphes."
+      },
+      "code": {
+        "label": "M'aider à coder",
+        "prompt": "Aide-moi à écrire une fonction Go propre qui relance une requête HTTP avec un délai croissant."
+      },
+      "plan": {
+        "label": "Planifier quelque chose",
+        "prompt": "Aide-moi à esquisser l'itinéraire d'un week-end en trois courtes parties."
+      }
+    },
+    "compact": {
+      "explain": "Les longues conversations sont compactées : les anciens messages sont envoyés au modèle sous forme de résumé, et chaque message reste enregistré.",
+      "newChat": "Nouvelle conversation à partir du résumé",
+      "verbatim": "Garder cette conversation telle quelle",
+      "verbatimHint": "Le compactage reste désactivé pour cette conversation ; la jauge prévient quand elle se remplit."
+    }
   },
   "effort": {
     "title": "Effort",
@@ -555,6 +606,10 @@
     "thorough": {
       "label": "Approfondi",
       "hint": "Lit plus de pages, utilise le plus grand modèle qui tient en mémoire et vérifie les chiffres deux fois."
+    },
+    "research": {
+      "label": "Recherche",
+      "hint": "Découpe la question en plusieurs, cherche et lit de nombreuses pages pour chacune, puis rédige un rapport avec des sources numérotées. Prend quelques minutes."
     }
   },
   "thinking": {
@@ -1307,7 +1362,9 @@
     "rows": {
       "conversation": "Conversation",
       "instructions": "Instructions et mémoire",
-      "webResults": "Résultats web"
+      "webResults": "Résultats web",
+      "tools": "Outils",
+      "toolResults": "Résultats des outils"
     },
     "nearFull": "Presque plein : à mesure que la conversation s'allonge, ses plus anciens messages sont envoyés sous forme de résumé. Commencez une nouvelle conversation pour repartir de zéro.",
     "summarized_one": "Le message le plus ancien a été envoyé sous forme de résumé pour que la conversation tienne. Tous les messages restent enregistrés.",
@@ -1586,5 +1643,117 @@
     "notice": "Le mode vocal est activé",
     "using": "Son : {{name}}",
     "unavailable": "Cette version de l’app ne propose pas le mode vocal. Mettez-la à jour depuis la boutique."
+  },
+  "research": {
+    "sources": {
+      "title": "Chercher dans",
+      "both": "Web et connaissances",
+      "web": "Web",
+      "knowledge": "Vos connaissances"
+    },
+    "planFirst": "Montrer le plan d'abord",
+    "plan": {
+      "title": "Plan de recherche",
+      "hint": "Modifiez, ajoutez ou supprimez des questions, puis lancez la recherche.",
+      "question": "Question {{number}}",
+      "remove": "Supprimer la question {{number}}",
+      "add": "Ajouter une question",
+      "start": "Lancer la recherche"
+    }
+  },
+  "automationDraft": {
+    "label": "Automatisation à confirmer",
+    "when": "Quand",
+    "task": "Tâche",
+    "notify": "Notifier",
+    "hint": "Rien ne s’exécute tant que vous ne l’avez pas créée.",
+    "create": "Créer l’automatisation",
+    "creating": "Création…",
+    "created": "Créée",
+    "open": "Ouvrir dans Automatisations",
+    "failed": "Impossible de créer l’automatisation.",
+    "schedule": {
+      "onceAt": "Une fois, le {{when}}",
+      "once": "Une fois",
+      "daily": "Tous les jours à {{time}}",
+      "weekly": "Chaque {{day}} à {{time}}",
+      "scheduled": "Planifiée",
+      "onInterval": "À intervalle régulier",
+      "everyDay": "Tous les jours",
+      "days": "Tous les {{count}} jours",
+      "everyHour": "Toutes les heures",
+      "hours": "Toutes les {{count}} heures",
+      "everyMinute": "Toutes les minutes",
+      "minutes": "Toutes les {{count}} minutes",
+      "seconds": "Toutes les {{count}} secondes",
+      "weekdaysOnly": "En semaine à {{time}}",
+      "weekends": "Le week-end à {{time}}",
+      "weeklyDays": "Chaque {{days}} à {{time}}",
+      "monthly": "Tous les mois le {{day}} à {{time}}",
+      "cron": "Planification personnalisée : {{cron}}",
+      "manual": "Seulement au démarrage manuel"
+    },
+    "notifyWhen": {
+      "none": "Enregistrer uniquement le résultat",
+      "change": "Notifier quand le résultat change",
+      "always": "Notifier à chaque fois",
+      "condition": "Notifier selon une condition",
+      "priceAbove": "Notifier quand le prix est supérieur à {{amount}}",
+      "priceBelow": "Notifier quand le prix est inférieur à {{amount}}",
+      "available": "Notifier quand c'est disponible",
+      "significant": "Notifier quand le résultat est important"
+    },
+    "weekdays": {
+      "0": "dimanche",
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi"
+    }
+  },
+  "swarm": {
+    "label": "Essaim",
+    "modes": {
+      "split": "Répartir",
+      "race": "Course"
+    },
+    "agent": "Agent {{n}}",
+    "anAgent": "Un agent",
+    "agentPart": "Agent {{n}} : {{part}}",
+    "status": {
+      "queued": "En attente",
+      "running": "Au travail",
+      "done": "Terminé",
+      "failed": "Échec",
+      "stopped": "Arrêté",
+      "out_of_budget": "Budget épuisé"
+    },
+    "winner": "Choisi",
+    "steps": "Dernières étapes",
+    "stop": "Arrêter",
+    "stopAgent": "Arrêter {{agent}}",
+    "open": "Ouvrir",
+    "openAgent": "Ouvrir la discussion de {{agent}}",
+    "merging": "Fusion du travail des agents…",
+    "mergingAgent": "Fusion des modifications de l'agent {{n}}…",
+    "conflict": "Les modifications de l'agent {{n}} sont en conflit dans {{files}} : elles n'ont pas été fusionnées. Elles restent sur {{branch}}.",
+    "stoppedAll": "L'essaim a été arrêté.",
+    "failedAll": "L'essaim n'a pas pu terminer.",
+    "branch": "Résultat sur la branche {{branch}}",
+    "checksPassed": "Les vérifications du projet ont réussi.",
+    "checksFailed": "Les vérifications du projet ont échoué.",
+    "applied": "Appliqué à votre dossier comme modifications non validées.",
+    "notApplied": "Non appliqué à votre dossier. Pour l'utiliser, fusionnez {{branch}} avec Git.",
+    "approvals": "Questions des agents",
+    "allowAgent": "Autoriser pour cet agent",
+    "allowAgentHint": "« Autoriser pour cet agent » ne concerne que {{agent}}. Les autres agents demandent toujours.",
+    "working_one": "{{mode}} · {{count}} agent au travail",
+    "working_many": "{{mode}} · {{count}} agents au travail",
+    "working_other": "{{mode}} · {{count}} agents au travail",
+    "worked_one": "{{mode}} · {{count}} agent a travaillé",
+    "worked_many": "{{mode}} · {{count}} agents ont travaillé",
+    "worked_other": "{{mode}} · {{count}} agents ont travaillé"
   }
 }

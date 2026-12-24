@@ -427,6 +427,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · エキスパートキャッシュ {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · プロンプト {{prompt}} tok/s",
     "groups": {
+      "pinned": "ピン留め",
       "today": "今日",
       "yesterday": "昨日",
       "week": "過去7日間",
@@ -524,7 +525,53 @@
     "ranOnComputer": "{{computer}} の {{model}}",
     "inMessages": "メッセージ内",
     "shareChat": "チャットを共有",
-    "exportYou": "あなた"
+    "exportYou": "あなた",
+    "latest": "最新",
+    "pin": "ピン留め",
+    "unpin": "ピン留めを解除",
+    "moveToProject": "プロジェクトに移動…",
+    "removeFromProject": "プロジェクトから外す",
+    "choices": "答えを選んでください",
+    "chart": {
+      "label": "グラフ",
+      "showTable": "表で表示",
+      "showChart": "グラフで表示"
+    },
+    "reportDraft": {
+      "heading": "このチャットから作成したレポート",
+      "review": "確認して送信",
+      "notSent": "送信を押すまで何も送られません。"
+    },
+    "learnedReview": "確認",
+    "learned_other": "Toskar はこのチャットから {{count}} 件を学びました。",
+    "toolTrace": {
+      "completed": "完了",
+      "completedIn": "{{ms}} msで完了",
+      "failed": "{{tool}}が失敗しました",
+      "retry": "再試行",
+      "traceFailed": "失敗",
+      "used_other": "ツールを{{count}}個使用"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "トピックを解説",
+        "prompt": "ミューテックスとは何かを、短い段落2つで説明してください。"
+      },
+      "code": {
+        "label": "コーディングを手伝って",
+        "prompt": "バックオフ付きでHTTPリクエストを再試行する、きれいなGoの関数を書くのを手伝ってください。"
+      },
+      "plan": {
+        "label": "計画を立てる",
+        "prompt": "週末旅行の旅程を、3つの短いセクションにまとめるのを手伝ってください。"
+      }
+    },
+    "compact": {
+      "explain": "長いチャットは圧縮されます。古いメッセージは要約としてモデルに送られ、すべてのメッセージは保存されたままです。",
+      "newChat": "要約から新しいチャット",
+      "verbatim": "このチャットをそのまま保つ",
+      "verbatimHint": "このチャットでは自動圧縮をオフにします。いっぱいになるとゲージが警告します。"
+    }
   },
   "effort": {
     "title": "処理の深さ",
@@ -545,6 +592,10 @@
     "thorough": {
       "label": "徹底",
       "hint": "より多くのページを読み、動作する最大のモデルを使い、数値を2回確認します。"
+    },
+    "research": {
+      "label": "リサーチ",
+      "hint": "質問をいくつかに分け、それぞれについて多くのページを検索して読み、番号付きの出典を添えたレポートを書きます。数分かかります。"
     }
   },
   "thinking": {
@@ -1272,7 +1323,9 @@
     "rows": {
       "conversation": "会話",
       "instructions": "指示とメモリ",
-      "webResults": "ウェブの結果"
+      "webResults": "ウェブの結果",
+      "tools": "ツール",
+      "toolResults": "ツールの結果"
     },
     "nearFull": "ほぼ上限です。チャットが長くなると、古いメッセージは要約して送られます。新しいウィンドウで始めるには新しいチャットを開始してください。",
     "summarized_other": "会話が収まるよう、古いメッセージ{{count}}件を要約して送信しました。メッセージはすべて保存されています。",
@@ -1545,5 +1598,113 @@
     "notice": "音声モードがオンです",
     "using": "音声: {{name}}",
     "unavailable": "このバージョンのアプリでは音声モードを使えません。ストアからアップデートしてください。"
+  },
+  "research": {
+    "sources": {
+      "title": "調べる場所",
+      "both": "Web とナレッジ",
+      "web": "Web",
+      "knowledge": "あなたのナレッジ"
+    },
+    "planFirst": "先にプランを表示",
+    "plan": {
+      "title": "調査プラン",
+      "hint": "質問を変更・追加・削除してから、調査を始めてください。",
+      "question": "質問 {{number}}",
+      "remove": "質問 {{number}} を削除",
+      "add": "質問を追加",
+      "start": "調査を始める"
+    }
+  },
+  "automationDraft": {
+    "label": "確認待ちのオートメーション",
+    "when": "実行日時",
+    "task": "タスク",
+    "notify": "通知",
+    "hint": "作成するまで何も実行されません。",
+    "create": "オートメーションを作成",
+    "creating": "作成中…",
+    "created": "作成しました",
+    "open": "オートメーションで開く",
+    "failed": "オートメーションを作成できませんでした。",
+    "schedule": {
+      "onceAt": "{{when}}に1回",
+      "once": "1回",
+      "daily": "毎日{{time}}",
+      "weekly": "毎週{{day}}の{{time}}",
+      "scheduled": "スケジュール済み",
+      "onInterval": "一定間隔",
+      "everyDay": "毎日",
+      "days": "{{count}}日ごと",
+      "everyHour": "1時間ごと",
+      "hours": "{{count}}時間ごと",
+      "everyMinute": "1分ごと",
+      "minutes": "{{count}}分ごと",
+      "seconds": "{{count}}秒ごと",
+      "weekdaysOnly": "平日の{{time}}",
+      "weekends": "週末の{{time}}",
+      "weeklyDays": "毎週{{days}}の{{time}}",
+      "monthly": "毎月{{day}}日の{{time}}",
+      "cron": "カスタムスケジュール: {{cron}}",
+      "manual": "開始したときだけ"
+    },
+    "notifyWhen": {
+      "none": "結果の保存のみ",
+      "change": "結果が変わったら通知",
+      "always": "毎回通知",
+      "condition": "条件に応じて通知",
+      "priceAbove": "価格が{{amount}}を上回ったら通知",
+      "priceBelow": "価格が{{amount}}を下回ったら通知",
+      "available": "利用可能になったら通知",
+      "significant": "重要な結果のときに通知"
+    },
+    "weekdays": {
+      "0": "日曜日",
+      "1": "月曜日",
+      "2": "火曜日",
+      "3": "水曜日",
+      "4": "木曜日",
+      "5": "金曜日",
+      "6": "土曜日"
+    }
+  },
+  "swarm": {
+    "label": "スウォーム",
+    "modes": {
+      "split": "分割",
+      "race": "競争"
+    },
+    "agent": "エージェント {{n}}",
+    "anAgent": "エージェント",
+    "agentPart": "エージェント {{n}}：{{part}}",
+    "status": {
+      "queued": "待機中",
+      "running": "作業中",
+      "done": "完了",
+      "failed": "失敗",
+      "stopped": "停止",
+      "out_of_budget": "予算切れ"
+    },
+    "winner": "採用",
+    "steps": "最近のステップ",
+    "stop": "停止",
+    "stopAgent": "{{agent}} を停止",
+    "open": "開く",
+    "openAgent": "{{agent}} のチャットを開く",
+    "merging": "エージェントの作業をまとめています…",
+    "mergingAgent": "エージェント {{n}} の変更をマージしています…",
+    "conflict": "エージェント {{n}} の変更は {{files}} で競合したため、マージしませんでした。{{branch}} に残っています。",
+    "stoppedAll": "スウォームを停止しました。",
+    "failedAll": "スウォームを完了できませんでした。",
+    "branch": "結果はブランチ {{branch}} にあります",
+    "checksPassed": "プロジェクトのチェックに合格しました。",
+    "checksFailed": "プロジェクトのチェックに失敗しました。",
+    "applied": "未コミットの変更としてフォルダーに適用しました。",
+    "notApplied": "フォルダーには適用していません。使うには Git で {{branch}} をマージしてください。",
+    "approvals": "エージェントからの確認",
+    "allowAgent": "このエージェントに許可",
+    "allowAgentHint": "「このエージェントに許可」は {{agent}} だけに適用されます。ほかのエージェントは引き続き確認します。",
+    "working_other": "{{mode}} · {{count}} 個のエージェントが作業中",
+    "worked_other": "{{mode}} · {{count}} 個のエージェントで作業しました"
   }
 }

@@ -427,6 +427,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · 专家缓存 {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · 提示词 {{prompt}} tok/s",
     "groups": {
+      "pinned": "已置顶",
       "today": "今天",
       "yesterday": "昨天",
       "week": "过去 7 天",
@@ -524,7 +525,53 @@
     "ranOnComputer": "{{computer}} 上的 {{model}}",
     "inMessages": "消息中",
     "shareChat": "分享聊天",
-    "exportYou": "你"
+    "exportYou": "你",
+    "latest": "最新",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "moveToProject": "移到项目…",
+    "removeFromProject": "移出项目",
+    "choices": "选择一个回答",
+    "chart": {
+      "label": "图表",
+      "showTable": "以表格显示",
+      "showChart": "以图表显示"
+    },
+    "reportDraft": {
+      "heading": "根据此聊天起草的报告",
+      "review": "检查并发送",
+      "notSent": "在你按下发送之前，不会发送任何内容。"
+    },
+    "learnedReview": "查看",
+    "learned_other": "Toskar 从这次聊天中学到了 {{count}} 件事。",
+    "toolTrace": {
+      "completed": "已完成",
+      "completedIn": "用时 {{ms}} ms 完成",
+      "failed": "{{tool}} 失败",
+      "retry": "重试",
+      "traceFailed": "失败",
+      "used_other": "使用了 {{count}} 个工具"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "解释一个话题",
+        "prompt": "用两小段话解释什么是互斥锁。"
+      },
+      "code": {
+        "label": "帮我写代码",
+        "prompt": "帮我写一个简洁的 Go 函数，用退避策略重试 HTTP 请求。"
+      },
+      "plan": {
+        "label": "规划一件事",
+        "prompt": "帮我用三个简短部分列出一份周末旅行行程。"
+      }
+    },
+    "compact": {
+      "explain": "长对话会被压缩：较早的消息以摘要形式发送给模型，所有消息仍会保存。",
+      "newChat": "从摘要开始新聊天",
+      "verbatim": "保持此聊天原样",
+      "verbatimHint": "此聊天将关闭自动压缩；快满时指示器会提醒。"
+    }
   },
   "effort": {
     "title": "投入程度",
@@ -545,6 +592,10 @@
     "thorough": {
       "label": "深入",
       "hint": "阅读更多网页，使用能运行的最大模型，并核对两次数字。"
+    },
+    "research": {
+      "label": "深度研究",
+      "hint": "把问题拆成几个小问题，分别搜索并阅读大量网页，然后写出带编号来源的报告。需要几分钟。"
     }
   },
   "thinking": {
@@ -1272,7 +1323,9 @@
     "rows": {
       "conversation": "对话",
       "instructions": "指令和记忆",
-      "webResults": "网络结果"
+      "webResults": "网络结果",
+      "tools": "工具",
+      "toolResults": "工具结果"
     },
     "nearFull": "即将用满：聊天变长后，最早的消息会以摘要形式发送。开始新聊天即可获得全新的窗口。",
     "summarized_other": "为了让对话放得下，最早的 {{count}} 条消息以摘要形式发送。所有消息仍然完整保存。",
@@ -1545,5 +1598,113 @@
     "notice": "语音模式已开启",
     "using": "声音：{{name}}",
     "unavailable": "此版本的应用不支持语音模式。请从应用商店更新。"
+  },
+  "research": {
+    "sources": {
+      "title": "查找范围",
+      "both": "网络和知识",
+      "web": "网络",
+      "knowledge": "你的知识"
+    },
+    "planFirst": "先显示计划",
+    "plan": {
+      "title": "研究计划",
+      "hint": "修改、添加或删除问题，然后开始研究。",
+      "question": "问题 {{number}}",
+      "remove": "删除问题 {{number}}",
+      "add": "添加问题",
+      "start": "开始研究"
+    }
+  },
+  "automationDraft": {
+    "label": "待确认的自动化",
+    "when": "时间",
+    "task": "任务",
+    "notify": "通知",
+    "hint": "创建之前不会运行任何内容。",
+    "create": "创建自动化",
+    "creating": "正在创建…",
+    "created": "已创建",
+    "open": "在“自动化”中打开",
+    "failed": "无法创建自动化。",
+    "schedule": {
+      "onceAt": "在 {{when}} 运行一次",
+      "once": "一次",
+      "daily": "每天 {{time}}",
+      "weekly": "每{{day}} {{time}}",
+      "scheduled": "已安排",
+      "onInterval": "按间隔",
+      "everyDay": "每天",
+      "days": "每 {{count}} 天",
+      "everyHour": "每小时",
+      "hours": "每 {{count}} 小时",
+      "everyMinute": "每分钟",
+      "minutes": "每 {{count}} 分钟",
+      "seconds": "每 {{count}} 秒",
+      "weekdaysOnly": "工作日 {{time}}",
+      "weekends": "周末 {{time}}",
+      "weeklyDays": "每{{days}} {{time}}",
+      "monthly": "每月 {{day}} 日 {{time}}",
+      "cron": "自定义计划：{{cron}}",
+      "manual": "仅在启动时"
+    },
+    "notifyWhen": {
+      "none": "仅保存结果",
+      "change": "结果变化时通知",
+      "always": "每次都通知",
+      "condition": "满足条件时通知",
+      "priceAbove": "价格高于 {{amount}} 时通知",
+      "priceBelow": "价格低于 {{amount}} 时通知",
+      "available": "有货时通知",
+      "significant": "结果重要时通知"
+    },
+    "weekdays": {
+      "0": "星期日",
+      "1": "星期一",
+      "2": "星期二",
+      "3": "星期三",
+      "4": "星期四",
+      "5": "星期五",
+      "6": "星期六"
+    }
+  },
+  "swarm": {
+    "label": "智能体群",
+    "modes": {
+      "split": "拆分",
+      "race": "竞赛"
+    },
+    "agent": "智能体 {{n}}",
+    "anAgent": "一个智能体",
+    "agentPart": "智能体 {{n}}：{{part}}",
+    "status": {
+      "queued": "排队中",
+      "running": "工作中",
+      "done": "完成",
+      "failed": "失败",
+      "stopped": "已停止",
+      "out_of_budget": "预算用尽"
+    },
+    "winner": "已选用",
+    "steps": "最近步骤",
+    "stop": "停止",
+    "stopAgent": "停止{{agent}}",
+    "open": "打开",
+    "openAgent": "打开{{agent}}的聊天",
+    "merging": "正在合并智能体的工作…",
+    "mergingAgent": "正在合并智能体 {{n}} 的更改…",
+    "conflict": "智能体 {{n}} 的更改在 {{files}} 中冲突，因此没有合并。它们保留在 {{branch}} 上。",
+    "stoppedAll": "智能体群已停止。",
+    "failedAll": "智能体群未能完成。",
+    "branch": "结果在分支 {{branch}} 上",
+    "checksPassed": "项目检查已通过。",
+    "checksFailed": "项目检查未通过。",
+    "applied": "已作为未提交的更改应用到你的文件夹。",
+    "notApplied": "未应用到你的文件夹。如需使用，请用 Git 合并 {{branch}}。",
+    "approvals": "智能体的请求",
+    "allowAgent": "允许此智能体",
+    "allowAgentHint": "“允许此智能体”只适用于{{agent}}。其他智能体仍会询问。",
+    "working_other": "{{mode}} · {{count}} 个智能体正在工作",
+    "worked_other": "{{mode}} · 由 {{count}} 个智能体完成"
   }
 }

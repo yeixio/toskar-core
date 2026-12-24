@@ -1926,7 +1926,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The Toskar apps list your projects and continue their chats ([Toskar on your phone](#phone)). You make, change, and delete projects on the computer."
+          "text": "The Toskar apps list your projects and continue their chats ([Toskar on your phone](#phone)). On a phone or tablet, a chat's menu in the chat list has Move to project and Remove from project. You make, change, and delete projects on the computer."
         },
         {
           "type": "list",
@@ -5336,7 +5336,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The Toskar apps don't show a swarm's lanes yet. Where an app lists your computer's chats, the chat you started a swarm in shows with its answer, like any other answer, and the agents' own chats aren't listed. Start and watch a swarm on the computer: on the web, in the desktop app, in the terminal, or in VS Code."
+          "text": "On a phone or tablet, the chat a swarm runs in shows its lanes: each agent's part, model, and latest steps, with Stop and Open. When an agent asks to use a tool, the question names the agent. The TV, car, and watch show only the swarm's answer. A swarm on a folder is started on the computer: on the web, in the desktop app, in the terminal, or in VS Code."
         },
         {
           "type": "list",
@@ -5346,7 +5346,7 @@
             "Use a swarm and use 3 agents in a message are understood in English only.",
             "A task in a folder needs an Admin, and is started on the web, the desktop app, or in the terminal.",
             "A race needs at least two models, and a race on a task needs a Git folder.",
-            "The apps on your phone, tablet, TV, car, and watch show a swarm's answer, but not its lanes."
+            "The apps on your TV, car, and watch show a swarm's answer, but not its lanes."
           ]
         },
         {
@@ -6353,6 +6353,22 @@
         {
           "type": "paragraph",
           "text": "Disconnect a device any time in Settings, under Your devices. An Admin can also disconnect any device in Settings › Network access, under Devices. A disconnected device needs a new code to connect again."
+        },
+        {
+          "type": "heading",
+          "text": "Chat with your computer from the app"
+        },
+        {
+          "type": "list",
+          "items": [
+            "When Toskar offers choices, tap one to answer. Charts are drawn in the chat, and Show as a table lists their numbers. On a TV, the choices are buttons beside the answer.",
+            "Scroll back while an answer is being written, and the chat stays where you're reading. Latest returns to the end.",
+            "An answer started on the computer or another device shows in the app as it's written, and Stop ends it.",
+            "In the chat list, a computer chat's menu has Pin, Rename, Move to project, Share, and Delete. Pins are kept on the device.",
+            "Research is under Effort in the chat's options. Choose where it looks, and leave Show the plan first on to change its questions before it starts.",
+            "When Toskar suggests an automation, check it and tap Create automation. Nothing runs until you do.",
+            "The ring beside the message box shows how full the chat is. Tap it to read or correct the summary, compact the chat now, or continue in a new chat."
+          ]
         },
         {
           "type": "heading",

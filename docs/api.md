@@ -32,7 +32,7 @@ Only the code's hash is kept, in memory, so restarting the daemon ends it.
 
 A phone's key reaches only what the phone uses:
 - chat and Stop;
-- conversations and their messages, including renaming and deleting them;
+- conversations and their messages, including renaming and deleting them, and following a running answer (`GET /conversations/{id}/turn`);
 - live events;
 - answering a tool's question;
 - the chat's files, and attaching a photo, file, or recording (`POST /artifacts`, and `DELETE /artifacts/{id}` to take it off before sending);
@@ -42,7 +42,7 @@ A phone's key reaches only what the phone uses:
 - each feature and what it still needs on this computer, for Admins (`GET /features`: voice, door, pictures, clips, see, meaning, automationTools and train, each `{id, ready, needs, setup_bytes, installing}`, a need saying what `install` would set it up, its `option`, `name`, `size_bytes` and computer, or a `detail` saying why nothing here can), and `POST /features/{id}/setup` to install all of it in one step (#1355, contract 1.119);
 - read-only lists: health, version, settings, profiles, models, running models, and computers;
 - warming a chat's model;
-- automations: listing them, one with its runs, Run now, Pause, Resume, and opening a run's result in chat (not making, editing, or deleting one);
+- automations: listing them, one with its runs, Run now, Pause, Resume, opening a run's result in chat, and creating one an answer drafted, as it was drafted (not making any other, editing, or deleting one);
 - notifications: listing them, one by id, marking them read, and dismissing one;
 - memory: listing, changing (turning off, This computer only), and deleting memories;
 - personalization: reading and changing it;
@@ -211,6 +211,7 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | GET | `/conversations/{id}/messages` | A chat's messages as shown, with each answer's `meta` and, where a retry or an edit made more than one, `versions` |
 | GET | `/conversations/{id}/summary` | The chat's auto-compact summary (#342, contract 1.35): what the model sees in place of its older messages, through `through_message_id` (`message_count` messages), with `edited` when the person corrected it. `404 SUMMARY_NOT_FOUND` before it's compacted. Every message stays saved |
 | PUT | `/conversations/{id}/summary` | Correct the summary with `{"summary": "…"}`; later summaries keep the correction (`SUMMARY_EMPTY` for none) |
+| POST | `/conversations/{id}/automation-drafts/{draft_id}` | Create the automation an answer drafted (`meta.automation`), exactly as drafted; answers it, or `404 NOT_FOUND`. A phone's key may use it, and not `POST /automations` (contract 1.185) |
 | POST | `/conversations/{id}/compact` | Compact now, whatever the chat's size, keeping at most its newest half verbatim; answers the summary, or `400 NOTHING_TO_COMPACT` for a chat too short |
 | POST | `/conversations/{id}/from-summary` | A new chat, with the same profile and model, that begins with this chat's summary |
 | PUT | `/conversations/{id}/messages/{mid}/shown` | Show that version of its point, with what followed it; answers with the chat as shown |

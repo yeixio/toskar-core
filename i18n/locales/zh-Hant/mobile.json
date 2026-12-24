@@ -427,6 +427,7 @@
     "speedTensorFold": "{{generated}} tok/s · GPU · 專家快取 {{cache}} GB",
     "speedWithPrompt": "{{generated}} tok/s · 提示 {{prompt}} tok/s",
     "groups": {
+      "pinned": "已釘選",
       "today": "今天",
       "yesterday": "昨天",
       "week": "過去 7 天",
@@ -524,7 +525,53 @@
     "ranOnComputer": "{{computer}} 上的 {{model}}",
     "inMessages": "訊息中",
     "shareChat": "分享聊天",
-    "exportYou": "你"
+    "exportYou": "你",
+    "latest": "最新",
+    "pin": "釘選",
+    "unpin": "取消釘選",
+    "moveToProject": "移到專案…",
+    "removeFromProject": "移出專案",
+    "choices": "選擇一個回答",
+    "chart": {
+      "label": "圖表",
+      "showTable": "以表格顯示",
+      "showChart": "以圖表顯示"
+    },
+    "reportDraft": {
+      "heading": "根據此聊天草擬的回報",
+      "review": "檢查並傳送",
+      "notSent": "在你按下傳送之前，不會傳送任何內容。"
+    },
+    "learnedReview": "查看",
+    "learned_other": "Toskar 從這次聊天中學到了 {{count}} 件事。",
+    "toolTrace": {
+      "completed": "已完成",
+      "completedIn": "在 {{ms}} ms 內完成",
+      "failed": "{{tool}} 失敗",
+      "retry": "重試",
+      "traceFailed": "失敗",
+      "used_other": "使用了 {{count}} 個工具"
+    },
+    "suggestions": {
+      "explain": {
+        "label": "解釋一個主題",
+        "prompt": "用兩段簡短的文字解釋什麼是互斥鎖（mutex）。"
+      },
+      "code": {
+        "label": "幫我寫程式",
+        "prompt": "幫我寫一個簡潔的 Go 函式，以退避方式重試 HTTP 請求。"
+      },
+      "plan": {
+        "label": "規劃一件事",
+        "prompt": "幫我用三個簡短段落規劃一趟週末旅行的行程大綱。"
+      }
+    },
+    "compact": {
+      "explain": "長對話會被壓縮：較早的訊息以摘要形式傳送給模型，所有訊息仍會儲存。",
+      "newChat": "從摘要開始新聊天",
+      "verbatim": "保持此聊天原樣",
+      "verbatimHint": "此聊天將關閉自動壓縮；快滿時指示器會提醒。"
+    }
   },
   "effort": {
     "title": "投入程度",
@@ -545,6 +592,10 @@
     "thorough": {
       "label": "徹底",
       "hint": "閱讀更多網頁，使用可容納的最大模型，並檢查兩次數據。"
+    },
+    "research": {
+      "label": "深度研究",
+      "hint": "把問題拆成幾個小問題，分別搜尋並閱讀大量網頁，再寫出附編號來源的報告。需要幾分鐘。"
     }
   },
   "thinking": {
@@ -1272,7 +1323,9 @@
     "rows": {
       "conversation": "對話",
       "instructions": "指示和記憶",
-      "webResults": "網路結果"
+      "webResults": "網路結果",
+      "tools": "工具",
+      "toolResults": "工具結果"
     },
     "nearFull": "即將用滿：聊天變長後，最早的訊息會以摘要形式傳送。開始新聊天即可獲得全新的視窗。",
     "summarized_other": "最舊的 {{count}} 則訊息已改以摘要形式傳送，讓對話能夠容納。每則訊息仍會保存。",
@@ -1545,5 +1598,113 @@
     "notice": "語音模式已開啟",
     "using": "聲音：{{name}}",
     "unavailable": "此版本的 App 不支援語音模式。請從 App Store 更新。"
+  },
+  "research": {
+    "sources": {
+      "title": "查找範圍",
+      "both": "網路和知識",
+      "web": "網路",
+      "knowledge": "你的知識"
+    },
+    "planFirst": "先顯示計畫",
+    "plan": {
+      "title": "研究計畫",
+      "hint": "修改、新增或刪除問題，然後開始研究。",
+      "question": "問題 {{number}}",
+      "remove": "刪除問題 {{number}}",
+      "add": "新增問題",
+      "start": "開始研究"
+    }
+  },
+  "automationDraft": {
+    "label": "待確認的自動化",
+    "when": "時間",
+    "task": "工作",
+    "notify": "通知",
+    "hint": "建立之前不會執行任何內容。",
+    "create": "建立自動化",
+    "creating": "正在建立…",
+    "created": "已建立",
+    "open": "在「自動化」中開啟",
+    "failed": "無法建立自動化。",
+    "schedule": {
+      "onceAt": "於 {{when}} 執行一次",
+      "once": "一次",
+      "daily": "每天 {{time}}",
+      "weekly": "每{{day}} {{time}}",
+      "scheduled": "已排程",
+      "onInterval": "依間隔",
+      "everyDay": "每天",
+      "days": "每 {{count}} 天",
+      "everyHour": "每小時",
+      "hours": "每 {{count}} 小時",
+      "everyMinute": "每分鐘",
+      "minutes": "每 {{count}} 分鐘",
+      "seconds": "每 {{count}} 秒",
+      "weekdaysOnly": "平日 {{time}}",
+      "weekends": "週末 {{time}}",
+      "weeklyDays": "每{{days}} {{time}}",
+      "monthly": "每月 {{day}} 日 {{time}}",
+      "cron": "自訂排程：{{cron}}",
+      "manual": "僅在啟動時"
+    },
+    "notifyWhen": {
+      "none": "只儲存結果",
+      "change": "結果有變化時通知",
+      "always": "每次都通知",
+      "condition": "符合條件時通知",
+      "priceAbove": "價格高於 {{amount}} 時通知",
+      "priceBelow": "價格低於 {{amount}} 時通知",
+      "available": "可以取得時通知",
+      "significant": "結果很重要時通知"
+    },
+    "weekdays": {
+      "0": "星期日",
+      "1": "星期一",
+      "2": "星期二",
+      "3": "星期三",
+      "4": "星期四",
+      "5": "星期五",
+      "6": "星期六"
+    }
+  },
+  "swarm": {
+    "label": "代理群",
+    "modes": {
+      "split": "拆分",
+      "race": "競賽"
+    },
+    "agent": "代理 {{n}}",
+    "anAgent": "一個代理",
+    "agentPart": "代理 {{n}}：{{part}}",
+    "status": {
+      "queued": "排隊中",
+      "running": "工作中",
+      "done": "完成",
+      "failed": "失敗",
+      "stopped": "已停止",
+      "out_of_budget": "預算用盡"
+    },
+    "winner": "已採用",
+    "steps": "最近步驟",
+    "stop": "停止",
+    "stopAgent": "停止{{agent}}",
+    "open": "開啟",
+    "openAgent": "開啟{{agent}}的聊天",
+    "merging": "正在合併代理的工作…",
+    "mergingAgent": "正在合併代理 {{n}} 的變更…",
+    "conflict": "代理 {{n}} 的變更在 {{files}} 中衝突，因此沒有合併。它們保留在 {{branch}} 上。",
+    "stoppedAll": "代理群已停止。",
+    "failedAll": "代理群未能完成。",
+    "branch": "結果在分支 {{branch}} 上",
+    "checksPassed": "專案檢查已通過。",
+    "checksFailed": "專案檢查未通過。",
+    "applied": "已作為未提交的變更套用到你的資料夾。",
+    "notApplied": "未套用到你的資料夾。如需使用，請用 Git 合併 {{branch}}。",
+    "approvals": "代理的請求",
+    "allowAgent": "允許此代理",
+    "allowAgentHint": "「允許此代理」只適用於{{agent}}。其他代理仍會詢問。",
+    "working_other": "{{mode}} · {{count}} 個代理正在工作",
+    "worked_other": "{{mode}} · 由 {{count}} 個代理完成"
   }
 }
