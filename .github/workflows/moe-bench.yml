@@ -17,16 +17,17 @@ name: MoE bench
 # bench does whatever of that is missing, then measures. The card and most of
 # the memory have to be free: stop Toskar on the rig first.
 #
-# clean removes the downloaded models and the two built images, once the
-# numbers are saved. A later prepare or bench downloads the 186 GB again.
+# clean-stock removes stock llama.cpp's model (87 GiB) and image, and keeps
+# Avalon's for more tests. clean removes both. A later prepare or bench
+# downloads what's missing again.
 
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: probe (nothing downloaded), prepare (about 186 GB the first time), bench (needs Toskar stopped on the rig), or clean (removes the download).
+        description: probe (nothing downloaded), prepare (about 186 GB the first time), bench (needs Toskar stopped on the rig), clean-stock (removes stock llama.cpp's model), or clean (removes both models).
         type: choice
-        options: [probe, prepare, bench, clean]
+        options: [probe, prepare, bench, clean-stock, clean]
         default: probe
       memory:
         description: Memory a server may use, its cached model file included.
@@ -78,20 +79,28 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   clean:
-    if: inputs.step == 'clean'
+    if: inputs.step == 'clean' || inputs.step == 'clean-stock'
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 15
     steps:
       - name: Remove the models and the built images
+        env:
+          STEP: ${{ inputs.step }}
         run: |
           free() { df -h "$(docker info -f '{{.DockerRootDir}}' 2>/dev/null || echo /)" | tail -1 | awk '{print $4}'; }
           before=$(free)
           # Only what this workflow made, by name. One that's already gone is
           # fine; one that can't be removed fails the run.
+          images=toskar-moe-llamacpp
           if docker volume inspect toskar-moe-models >/dev/null 2>&1; then
-            docker volume rm toskar-moe-models
+            if [ "$STEP" = clean ]; then
+              docker volume rm toskar-moe-models
+            else
+              docker run --rm -v toskar-moe-models:/models python:3.12-slim rm -rf /models/unsloth
+            fi
           fi
-          for image in toskar-moe-avalon toskar-moe-llamacpp; do
+          [ "$STEP" = clean ] && images="$images toskar-moe-avalon"
+          for image in $images; do
             if docker image inspect "$image" >/dev/null 2>&1; then
               docker image rm "$image"
             fi
@@ -161,8 +170,10 @@ jobs:
         run: |
           mkdir -p .moe
           # One server at a time, on the same card and memory: three answers
-          # of 512 tokens, greedy, to a short prompt, and the prompt speed of
-          # an 8,000-token one.
+          # of 512 tokens, greedy, to a short prompt, and the speeds with a
+          # long one. The files are bigger than the memory, so the first
+          # answers are slow while the busiest parts are read from disk:
+          # four answers come first and are marked warm-up.
           measure() { # label image args...
             label=$1 image=$2; shift 2
             docker run --rm --device /dev/kfd --device /dev/dri --security-opt seccomp=unconfined \
@@ -174,11 +185,12 @@ jobs:
                 ask() { curl -s 127.0.0.1:8080/completion -H "Content-Type: application/json" -d "$1"; }
                 short=$(printf "%s" "Explain, step by step, how a hash map handles collisions, and when to choose one over a balanced tree.")
                 long=$(for i in $(seq 1 400); do printf "Paragraph %d of the notes: the ferry leaves the dock at seven, the tide turns at noon, and the trail to the glacier is muddy after rain. " "$i"; done)
-                for n in 1 2 3; do
+                for n in 1 2 3 4 5 6 7; do
+                  export CASE=short; [ "$n" -gt 4 ] || CASE=warm-up
                   ask "{\"prompt\": \"$short\", \"n_predict\": 512, \"temperature\": 0, \"cache_prompt\": false}" |
-                    python3 -c "import json,sys,os; t=json.load(sys.stdin)[\"timings\"]; print(json.dumps({\"engine\": os.environ[\"LABEL\"], \"case\": \"short\", \"tokens_per_second\": round(t[\"predicted_per_second\"],1), \"prompt_per_second\": round(t[\"prompt_per_second\"],1)}))"
+                    python3 -c "import json,sys,os; t=json.load(sys.stdin)[\"timings\"]; print(json.dumps({\"engine\": os.environ[\"LABEL\"], \"case\": os.environ[\"CASE\"], \"tokens_per_second\": round(t[\"predicted_per_second\"],1), \"prompt_per_second\": round(t[\"prompt_per_second\"],1)}))"
                 done
-                ask "{\"prompt\": \"$long\", \"n_predict\": 64, \"temperature\": 0, \"cache_prompt\": false}" |
+                ask "{\"prompt\": \"$long\", \"n_predict\": 64, \"ignore_eos\": true, \"temperature\": 0, \"cache_prompt\": false}" |
                   python3 -c "import json,sys,os; t=json.load(sys.stdin)[\"timings\"]; print(json.dumps({\"engine\": os.environ[\"LABEL\"], \"case\": \"long\", \"prompt_tokens\": t[\"prompt_n\"], \"prompt_per_second\": round(t[\"prompt_per_second\"],1), \"tokens_per_second\": round(t[\"predicted_per_second\"],1)}))"
                 grep -i -E "expert cache|offload|fit|VRAM|buffer size" /tmp/server.log | tail -8 >&2
               ' bash "$@" | tee -a .moe/results.jsonl
@@ -200,12 +212,13 @@ jobs:
           import json, statistics
           rows = [json.loads(l) for l in open(".moe/results.jsonl") if l.strip().startswith("{")]
           print("## Qwen3.8-Flash-Next with its experts in memory, on the rig\n")
-          print("| Engine | Answer, tokens/s (median of 3) | Prompt of about 8,000 tokens, tokens/s |")
-          print("| --- | --- | --- |")
+          size = next((f"{r['prompt_tokens']:,}" for r in rows if r["case"] == "long"), "?")
+          print(f"| Engine | Answer, tokens/s (median, and all 3) | Prompt of {size} tokens, tokens/s | Answer after it, tokens/s |")
+          print("| --- | --- | --- | --- |")
           for engine in dict.fromkeys(r["engine"] for r in rows):
               short = [r["tokens_per_second"] for r in rows if r["engine"] == engine and r["case"] == "short"]
-              long = [r["prompt_per_second"] for r in rows if r["engine"] == engine and r["case"] == "long"]
-              print(f"| {engine} | {statistics.median(short) if short else '-'} | {long[0] if long else '-'} |")
+              long = next((r for r in rows if r["engine"] == engine and r["case"] == "long"), {})
+              print(f"| {engine} | {statistics.median(short) if short else '-'} ({', '.join(map(str, short))}) | {long.get('prompt_per_second', '-')} | {long.get('tokens_per_second', '-')} |")
           EOF
 
       - uses: actions/upload-artifact@v7
@@ -213,4 +226,6 @@ jobs:
         with:
           name: moe-bench
           path: .moe/
+          # A folder whose name starts with a dot is skipped otherwise.
+          include-hidden-files: true
           retention-days: 7
