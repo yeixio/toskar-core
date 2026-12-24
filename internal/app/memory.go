@@ -106,9 +106,14 @@ func (a *App) handleMemoryCommand(ctx context.Context, conversationID, message, 
 // replyDirectly answers without a model: it saves the turn, tells every
 // client, and returns the reply as a finished stream.
 func (a *App) replyDirectly(ctx context.Context, conversationID, message, reply string, meta *contracts.MessageMeta) <-chan pluginapi.ChatChunk {
+	return a.replyWithMeta(ctx, conversationID, message, nil, reply, meta)
+}
+
+// replyWithMeta is replyDirectly with metadata for the question too.
+func (a *App) replyWithMeta(ctx context.Context, conversationID, message string, asked *contracts.MessageMeta, reply string, meta *contracts.MessageMeta) <-chan pluginapi.ChatChunk {
 	if conversationID != "" {
 		if save, _ := a.Settings.GetBool(ctx, "save_chat_history", true); save {
-			_, _ = a.Conversations.AddMessage(ctx, conversationID, "user", message)
+			_, _ = a.Conversations.AddMessageWithMeta(ctx, conversationID, "user", message, asked)
 			_, _ = a.Conversations.AddMessageWithMeta(ctx, conversationID, "assistant", reply, meta)
 		}
 	}

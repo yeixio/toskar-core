@@ -1480,7 +1480,7 @@ func (a *App) openAIPermissions(r *http.Request) (auth.APIKeyPermissions, contex
 		// On this computer a key is optional; a wrong one gets the defaults.
 		return local, ownerCtx, nil
 	}
-	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile}
+	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile, Device: rec.Kind == auth.KindDevice}
 	if a.People != nil {
 		person, err := a.People.Active(r.Context(), rec.PersonID)
 		if err != nil {

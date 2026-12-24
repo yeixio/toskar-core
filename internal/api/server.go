@@ -1092,7 +1092,7 @@ func (s *Server) keyPrincipal(w http.ResponseWriter, r *http.Request, token, rou
 		writeErr(w, http.StatusForbidden, "KEY_CHAT_ONLY", "this key is for chat only: it can ask through /v1/chat/completions, and nothing else", nil)
 		return auth.Principal{}, false
 	}
-	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile}
+	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile, Device: rec.Kind == auth.KindDevice}
 	if s.deps.People != nil {
 		person, err := s.deps.People.Active(r.Context(), rec.PersonID)
 		if err != nil {

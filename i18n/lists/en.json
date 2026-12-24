@@ -101,5 +101,34 @@
     "rest",
     "one",
     "another"
+  ],
+  "private": [
+    "private"
+  ],
+  "mine": [
+    "my"
+  ],
+  "noteWord": [
+    "note",
+    "checklist"
+  ],
+  "note": [
+    "(private note|note privately){:}{item}",
+    "(make|write|take|add|create|save) a (private|new private) note{:}{item}",
+    "(make|write|take|add|create|save) a (private|new private) note (that|saying|to) {item}"
+  ],
+  "createPrivate": [
+    "(make|create|start|write) a (private|new private) (list|checklist) (called|named|for) {name}{:}{item}",
+    "(make|create|start|write) a (private|new private) (list|checklist){:}{item}",
+    "(make|create|start|write) a (private|new private) {name} (list|checklist){:}{item}",
+    "(make|create|start|write) a (private|new private) (list|checklist) (called|named|for) {name}",
+    "(make|create|start|write) a (private|new private) {name} (list|checklist)"
+  ],
+  "delete": [
+    "(delete|remove|erase|throw away) {the}{list}"
+  ],
+  "all": [
+    "(show|open|list|read) (me |)my private (notes|lists|checklists)",
+    "(what's in|what is in) my private notes"
   ]
 }

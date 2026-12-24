@@ -78,5 +78,41 @@
     "estes ingredientes",
     "todos os ingredientes",
     "resto"
+  ],
+  "private": [
+    "particulares",
+    "privadas",
+    "privados",
+    "particular",
+    "privada",
+    "privado"
+  ],
+  "mine": [
+    "minha",
+    "minhas",
+    "meu",
+    "meus"
+  ],
+  "noteWord": [
+    "nota",
+    "nota de",
+    "nota sobre",
+    "anotação"
+  ],
+  "note": [
+    "(nota|anotação) (privada|particular){:}{item}",
+    "(cria|crie|faz|faça|escreve|escreva|salva|salve|adiciona|adicione) uma (nota|nova nota|anotação|nova anotação) (privada|particular){:}{item}",
+    "(cria|crie|faz|faça|escreve|escreva|salva|salve|adiciona|adicione) uma (nota|nova nota|anotação|nova anotação) (privada|particular) dizendo {item}"
+  ],
+  "createPrivate": [
+    "(cria|crie|faz|faça) uma (lista|nova lista) (privada|particular) (chamada|para|de) {name}{:}{item}",
+    "(cria|crie|faz|faça) uma (lista|nova lista) (privada|particular){:}{item}",
+    "(cria|crie|faz|faça) uma (lista|nova lista) (privada|particular) (chamada|para|de) {name}"
+  ],
+  "delete": [
+    "(apaga|apague|exclui|exclua|remove|remova) {the}{list}"
+  ],
+  "all": [
+    "(mostra|mostre|me mostra|me mostre|abre|abra|leia) (as |)minhas (notas|listas|anotações) (privadas|particulares)"
   ]
 }

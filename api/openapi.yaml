@@ -13764,6 +13764,15 @@ components:
           properties:
             ms: {type: integer, format: int64, description: 'How long it thought, in milliseconds.'}
             text: {type: string, description: 'What it thought, cut at 20,000 characters; empty when the model didn''t say.'}
+        private:
+          type: object
+          description: 'Marks a question and answer about the person''s private notes (#453, contract 1.188). A chat keeps which they were, never what they say; the question''s words aren''t kept either.'
+          properties:
+            ids:
+              type: array
+              description: The items to show, read from `/api/v1/private/items` while they're unlocked. A question has none.
+              items: {type: string}
+            delete: {type: boolean, description: 'A request to delete them, which the person confirms.'}
     Citation:
       type: object
       description: A source an answer drew on. The product renders citations; the model is not asked to invent citation syntax.

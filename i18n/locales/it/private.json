@@ -65,5 +65,25 @@
     "code": "Anche il codice di recupero apre le tue note. Inseriscilo al posto della passphrase, poi impostane una nuova.",
     "explain": "Senza nessuno dei due nessuno può aprirle, e Toskar non può aiutarti. Puoi eliminarle tutte e ricominciare.",
     "confirm": "Elimina tutte le mie note private"
+  },
+  "open": "Apri Note private",
+  "gone": "Questa nota privata è stata eliminata o è di qualcun altro.",
+  "replies": {
+    "noteKept": "Salvato nelle tue note private.",
+    "created": "Ho creato la tua lista privata.",
+    "added": "Aggiunto alla tua lista privata.",
+    "done": "Spuntato nella tua lista privata.",
+    "cleared": "Ho spuntato tutto nella tua lista privata.",
+    "show": "Ecco.",
+    "all": "Ecco le tue note private. Nella pagina Note private ci sono tutte.",
+    "elsewhere": "È in Note private, in Toskar sul tuo computer. Qui le note private non vengono mostrate.",
+    "none": "Non hai ancora note private. Di' “Nota privata:” e cosa scrivere.",
+    "delete": "Per eliminarla definitivamente, scegli Elimina.",
+    "missing": "Non ho trovato una nota o una lista privata con quel nome. Di' “Mostrami le mie note private” per vederle.",
+    "notFound": "Non ho capito quale voce intendi. Dilla come è scritta nella lista.",
+    "unclear": "Dimmi ogni voce per nome, per esempio “aggiungi latte e uova alla mia lista della spesa privata”.",
+    "locked": "Le tue note private sono bloccate, quindi non ho fatto nulla. Sbloccale nella pagina Note private, poi chiedi di nuovo.",
+    "failed": "Non sono riuscito a modificare le tue note private. Riprova.",
+    "asked": "Una richiesta sulle note private. Le sue parole non vengono conservate in questa chat."
   }
 }

@@ -65,5 +65,25 @@
     "code": "Votre code de récupération ouvre aussi vos notes. Saisissez-le à la place de la phrase secrète, puis choisissez-en une nouvelle.",
     "explain": "Sans l’un ni l’autre, personne ne peut les ouvrir, et Toskar ne peut rien y faire. Vous pouvez tout supprimer et recommencer.",
     "confirm": "Supprimer toutes mes notes privées"
+  },
+  "open": "Ouvrir Notes privées",
+  "gone": "Cette note privée a été supprimée ou appartient à quelqu'un d'autre.",
+  "replies": {
+    "noteKept": "Enregistré dans vos notes privées.",
+    "created": "Votre liste privée est créée.",
+    "added": "Ajouté à votre liste privée.",
+    "done": "Coché dans votre liste privée.",
+    "cleared": "Tout est coché dans votre liste privée.",
+    "show": "Voici.",
+    "all": "Voici vos notes privées. La page Notes privées les contient toutes.",
+    "elsewhere": "C'est dans Notes privées, dans Toskar sur votre ordinateur. Les notes privées ne s'affichent pas ici.",
+    "none": "Vous n'avez pas encore de notes privées. Dites « Note privée : » puis ce qu'il faut écrire.",
+    "delete": "Pour la supprimer définitivement, choisissez Supprimer.",
+    "missing": "Je n'ai trouvé aucune note ou liste privée de ce nom. Dites « Montre-moi mes notes privées » pour les voir.",
+    "notFound": "Je ne sais pas de quel élément vous parlez. Dites-le tel qu'il est écrit dans la liste.",
+    "unclear": "Donnez-moi le nom de chaque élément, par exemple « ajoute du lait et des œufs à ma liste de courses privée ».",
+    "locked": "Vos notes privées sont verrouillées, je n'ai donc rien fait. Déverrouillez-les sur la page Notes privées, puis redemandez.",
+    "failed": "Je n'ai pas pu modifier vos notes privées. Réessayez.",
+    "asked": "Une demande sur des notes privées. Son texte n'est pas conservé dans cette discussion."
   }
 }

@@ -941,6 +941,8 @@ export interface MessageMeta {
   steps?: ActivityStep[]
   /** Something changed that may affect the answer, such as a smaller model answering. */
   notice?: string
+  /** A request about private notes (#453): which items to show, never what they say. */
+  private?: { ids?: string[]; delete?: boolean }
   /** The links that didn't open, or couldn't be judged, when Check links in answers is on (#209, contract 1.97). */
   link_check?: { dead?: string[]; unknown?: string[] }
   /** Files attached to a question or produced with an answer. */

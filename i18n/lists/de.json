@@ -86,5 +86,40 @@
     "diese zutaten",
     "alle zutaten",
     "rest"
+  ],
+  "private": [
+    "privaten",
+    "privates",
+    "private",
+    "privater",
+    "privat"
+  ],
+  "mine": [
+    "meine",
+    "meiner",
+    "meinen",
+    "mein",
+    "meinem"
+  ],
+  "noteWord": [
+    "notiz",
+    "checkliste"
+  ],
+  "note": [
+    "(private notiz|privat notieren){:}{item}",
+    "(mach|mache|schreib|schreibe|erstelle|erstell) eine (private|neue private) notiz{:}{item}",
+    "(mach|mache|schreib|schreibe|erstelle|erstell) eine (private|neue private) notiz, dass {item}"
+  ],
+  "createPrivate": [
+    "(erstelle|erstell|mach|mache|leg|lege) eine (private|neue private) (liste|checkliste) (namens|für) {name}{:}{item}",
+    "(erstelle|erstell|mach|mache|leg|lege) eine (private|neue private) (liste|checkliste){:}{item}",
+    "(erstelle|erstell|mach|mache|leg|lege) eine (private|neue private) (liste|checkliste) (namens|für) {name}"
+  ],
+  "delete": [
+    "(lösch|lösche|entferne) {the}{list}",
+    "{the}{list} löschen"
+  ],
+  "all": [
+    "(zeig|zeige|öffne|lies) (mir |)meine privaten (notizen|listen|checklisten)"
   ]
 }

@@ -2232,6 +2232,34 @@
         },
         {
           "type": "heading",
+          "text": "Ask for them in a chat"
+        },
+        {
+          "type": "paragraph",
+          "text": "Say the word private, and Toskar does it without asking a model:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "“Private note: the garage code changes on the 1st”",
+            "“Make a private list called Cabin trip: tent, stove and rain jackets”",
+            "“Add bear spray to my private cabin trip list”",
+            "“Check off tent on my private cabin trip list”",
+            "“What's on my private cabin trip list?”",
+            "“Show my private notes”"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The answer shows the note as a card you can check off and edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "This works for requests worded like these. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
+        },
+        {
+          "type": "heading",
           "text": "Lock them with a passphrase"
         },
         {
@@ -2281,6 +2309,10 @@
             [
               "Too many wrong tries",
               "Wait 15 minutes, then try again"
+            ],
+            [
+              "A phone, watch, car or TV says the note is in Private notes",
+              "They can add to your notes, but only Toskar on a computer shows them"
             ],
             [
               "An app says an API key can't reach private notes",

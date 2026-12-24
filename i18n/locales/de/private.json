@@ -62,5 +62,25 @@
     "code": "Auch dein Wiederherstellungscode öffnet deine Notizen. Gib ihn anstelle der Passphrase ein und lege dann eine neue fest.",
     "explain": "Ohne beides kann niemand sie öffnen, und Toskar kann nicht helfen. Du kannst alle löschen und neu anfangen.",
     "confirm": "Alle meine privaten Notizen löschen"
+  },
+  "open": "Private Notizen öffnen",
+  "gone": "Diese private Notiz wurde gelöscht oder gehört jemand anderem.",
+  "replies": {
+    "noteKept": "In deinen privaten Notizen gespeichert.",
+    "created": "Deine private Checkliste ist angelegt.",
+    "added": "Auf deine private Liste gesetzt.",
+    "done": "Auf deiner privaten Liste abgehakt.",
+    "cleared": "Alles auf deiner privaten Liste ist abgehakt.",
+    "show": "Hier ist es.",
+    "all": "Hier sind deine privaten Notizen. Auf der Seite „Private Notizen“ stehen alle.",
+    "elsewhere": "Das steht in „Private Notizen“, in Toskar auf deinem Computer. Hier werden private Notizen nicht angezeigt.",
+    "none": "Du hast noch keine privaten Notizen. Sag „Private Notiz:“ und was darin stehen soll.",
+    "delete": "Wähle „Löschen“, um es endgültig zu löschen.",
+    "missing": "Ich habe keine private Notiz oder Liste mit diesem Namen gefunden. Mit „Zeig mir meine privaten Notizen“ siehst du sie.",
+    "notFound": "Ich weiß nicht, welchen Eintrag du meinst. Nenne ihn so, wie er auf der Liste steht.",
+    "unclear": "Nenne mir jeden Eintrag, zum Beispiel „Setz Milch und Eier auf meine private Einkaufsliste“.",
+    "locked": "Deine privaten Notizen sind gesperrt, deshalb habe ich nichts geändert. Entsperre sie auf der Seite „Private Notizen“ und frag dann noch einmal.",
+    "failed": "Ich konnte deine privaten Notizen nicht ändern. Versuch es noch einmal.",
+    "asked": "Eine Anfrage zu privaten Notizen. Ihr Wortlaut wird in diesem Chat nicht gespeichert."
   }
 }

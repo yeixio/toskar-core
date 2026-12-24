@@ -62,5 +62,25 @@
     "code": "Your recovery code opens your notes too. Enter it in place of the passphrase, then set a new one.",
     "explain": "Without either, no one can open them, and Toskar can't help. You can delete them all and start over.",
     "confirm": "Delete all my private notes"
+  },
+  "open": "Open Private notes",
+  "gone": "This private note was deleted, or belongs to someone else.",
+  "replies": {
+    "noteKept": "Kept in your private notes.",
+    "created": "Made your private checklist.",
+    "added": "Added to your private list.",
+    "done": "Checked off on your private list.",
+    "cleared": "Checked off everything on your private list.",
+    "show": "Here it is.",
+    "all": "Here are your private notes. The Private notes page has them all.",
+    "elsewhere": "That's in Private notes, in Toskar on your computer. Private notes aren't shown here.",
+    "none": "You have no private notes yet. Say “Private note:” and what to write.",
+    "delete": "To delete it for good, choose Delete.",
+    "missing": "I couldn't find a private note or list by that name. Say “Show my private notes” to see them.",
+    "notFound": "I couldn't tell which entry you mean. Say it as it's written on the list.",
+    "unclear": "Tell me each entry by name, such as “add milk and eggs to my private grocery list”.",
+    "locked": "Your private notes are locked, so I didn't do that. Unlock them on the Private notes page, then ask again.",
+    "failed": "I couldn't change your private notes. Try again.",
+    "asked": "A request about private notes. Its words aren't kept in this chat."
   }
 }

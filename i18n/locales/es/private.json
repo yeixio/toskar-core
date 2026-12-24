@@ -65,5 +65,25 @@
     "code": "Tu código de recuperación también abre tus notas. Escríbelo en lugar de la frase de contraseña y luego pon una nueva.",
     "explain": "Sin ninguno de los dos, nadie puede abrirlas y Toskar no puede ayudar. Puedes eliminarlas todas y empezar de nuevo.",
     "confirm": "Eliminar todas mis notas privadas"
+  },
+  "open": "Abrir Notas privadas",
+  "gone": "Esta nota privada se eliminó o es de otra persona.",
+  "replies": {
+    "noteKept": "Guardado en tus notas privadas.",
+    "created": "He creado tu lista privada.",
+    "added": "Añadido a tu lista privada.",
+    "done": "Marcado como hecho en tu lista privada.",
+    "cleared": "Todo lo de tu lista privada está marcado como hecho.",
+    "show": "Aquí está.",
+    "all": "Aquí tienes tus notas privadas. En la página Notas privadas están todas.",
+    "elsewhere": "Está en Notas privadas, en Toskar en tu ordenador. Aquí no se muestran las notas privadas.",
+    "none": "Aún no tienes notas privadas. Di «Nota privada:» y lo que quieras escribir.",
+    "delete": "Para eliminarla definitivamente, elige Eliminar.",
+    "missing": "No he encontrado ninguna nota o lista privada con ese nombre. Di «Muéstrame mis notas privadas» para verlas.",
+    "notFound": "No sé a qué elemento te refieres. Dilo tal como está escrito en la lista.",
+    "unclear": "Dime cada elemento por su nombre, por ejemplo «añade leche y huevos a mi lista privada de la compra».",
+    "locked": "Tus notas privadas están bloqueadas, así que no he hecho nada. Desbloquéalas en la página Notas privadas y vuelve a pedirlo.",
+    "failed": "No he podido cambiar tus notas privadas. Inténtalo de nuevo.",
+    "asked": "Una petición sobre notas privadas. Sus palabras no se guardan en este chat."
   }
 }

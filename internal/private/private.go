@@ -84,10 +84,11 @@ func NewStore(db *sql.DB, secrets Secrets) *Store {
 }
 
 // me is whose items a request may reach: its own person's, never everyone's.
-// A portal's guest and Toskar's own work have none.
+// A portal's guest has none, nor has an app's key or Toskar's own work, such
+// as an automation, even when it runs as someone.
 func me(ctx context.Context) (string, error) {
 	who := auth.PrincipalFrom(ctx)
-	if who.Via == auth.ViaSystem || who.Person.ID == "" || who.Person.PortalID != "" || !who.Person.Role.AtLeast(auth.RoleMember) {
+	if strings.HasPrefix(who.Via, auth.ViaSystem) || (who.Via == auth.ViaAPIKey && !who.Device) || who.Person.ID == "" || who.Person.PortalID != "" || !who.Person.Role.AtLeast(auth.RoleMember) {
 		return "", ErrNoOne
 	}
 	return who.Person.ID, nil

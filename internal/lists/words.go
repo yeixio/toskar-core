@@ -75,6 +75,15 @@ type words struct {
 	Keep     []string `json:"keep"`
 	Refers   []string `json:"refers"`
 
+	// A person's own private notes (#453); see ParsePrivate.
+	Private       []string `json:"private"`
+	Mine          []string `json:"mine"`
+	NoteWord      []string `json:"noteWord"`
+	Note          []string `json:"note"`
+	CreatePrivate []string `json:"createPrivate"`
+	Delete        []string `json:"delete"`
+	All           []string `json:"all"`
+
 	code string
 	join *regexp.Regexp
 	drop *regexp.Regexp
@@ -164,6 +173,15 @@ func (w *words) leading(phrases []string) string {
 
 // compile is one phrase as a regular expression over the whole message.
 func (w *words) compile(p, listNames string) *regexp.Regexp {
+	end := `[\s.!?。！？]*$`
+	if len(w.Please) > 0 {
+		end = `(?:[,\s]*` + w.anyOf(w.Please) + `)?` + end
+	}
+	return w.compileTo(p, listNames, end)
+}
+
+// compileTo is compile with what may come after the phrase.
+func (w *words) compileTo(p, listNames, end string) *regexp.Regexp {
 	var b strings.Builder
 	b.WriteString(`(?is)^\s*`)
 	if len(w.Polite) > 0 {
@@ -189,6 +207,9 @@ func (w *words) compile(p, listNames string) *regexp.Regexp {
 				b.WriteString(`[\s:,]+`)
 				p = p[1:]
 			}
+		case strings.HasPrefix(p, "{:}"):
+			b.WriteString(`\s*[:：]\s*`)
+			p = p[len("{:}"):]
 		case p[0] == '(':
 			b.WriteString(`(?:`)
 			p = p[1:]
@@ -204,10 +225,7 @@ func (w *words) compile(p, listNames string) *regexp.Regexp {
 			p = p[n:]
 		}
 	}
-	if len(w.Please) > 0 {
-		b.WriteString(`(?:[,\s]*` + w.anyOf(w.Please) + `)?`)
-	}
-	b.WriteString(`[\s.!?。！？]*$`)
+	b.WriteString(end)
 	return regexp.MustCompile(b.String())
 }
 
@@ -218,17 +236,14 @@ func (w *words) spoken(keys []string) map[string]string {
 	for _, s := range w.Shopping {
 		out[s] = ShoppingKey
 	}
-	space := ""
-	if w.Spaced {
-		space = " "
-	}
 	for _, key := range keys {
 		if key == ShoppingKey {
 			continue
 		}
 		for _, l := range w.List {
-			out[key+space+l] = key
-			out[l+space+key] = key
+			// quote makes the space optional where a language does.
+			out[key+" "+l] = key
+			out[l+" "+key] = key
 		}
 	}
 	return out

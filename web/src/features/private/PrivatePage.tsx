@@ -1,18 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadError } from '@/components/ui/LoadError'
 import { RealmKicker } from '@/components/ui/Realm'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { ChatMarkdown } from '@/features/chat/ChatMarkdown'
 import { api } from '@/lib/api'
-import { formatRelativeTime } from '@/i18n/format'
-import type { PrivateItem, PrivateItemInput } from '@/types/api'
-import { Dialog } from './Dialog'
+import type { PrivateItem } from '@/types/api'
+import { DeleteDialog, ItemCard } from './ItemCard'
 import { ItemDialog } from './ItemDialog'
 import { PassphraseDialog, UnlockCard } from './Passphrase'
-import { matches, toInput } from './privateItems'
+import { matches } from './privateItems'
+import { usePrivateItems, usePrivateStatus } from './usePrivate'
 
 /**
  * A person's own notes and checklists (#453), encrypted on the computer and
@@ -21,8 +20,7 @@ import { matches, toInput } from './privateItems'
  */
 export function PrivatePage() {
   const { t } = useTranslation('private')
-  // Asking whether they're locked doesn't keep them unlocked.
-  const status = useQuery({ queryKey: ['private-status'], queryFn: () => api.getPrivateStatus(), refetchInterval: 30_000 })
+  const status = usePrivateStatus()
   return (
     <div className="page-fill gap-5 overflow-y-auto p-4 sm:p-6">
       <div className="min-w-0 max-w-2xl">
@@ -43,20 +41,7 @@ export function PrivatePage() {
 function Items({ passphrase }: { passphrase: boolean }) {
   const { t } = useTranslation('private')
   const queryClient = useQueryClient()
-  // gcTime 0: once the items lock, or the page closes, nothing keeps them.
-  const items = useQuery({
-    queryKey: ['private-items'],
-    gcTime: 0,
-    retry: false,
-    queryFn: async () => {
-      try {
-        return await api.listPrivateItems()
-      } catch (error) {
-        if ((error as { code?: string }).code === 'PRIVATE_LOCKED') void queryClient.invalidateQueries({ queryKey: ['private-status'] })
-        throw error
-      }
-    },
-  })
+  const items = usePrivateItems(true)
   const [words, setWords] = useState('')
   const [editing, setEditing] = useState<PrivateItem | PrivateItem['kind'] | null>(null)
   const [setting, setSetting] = useState(false)
@@ -66,14 +51,6 @@ function Items({ passphrase }: { passphrase: boolean }) {
   const lock = useMutation({
     mutationFn: () => api.lockPrivate(),
     onSuccess: (now) => queryClient.setQueryData(['private-status'], now),
-  })
-  const remove = useMutation({
-    mutationFn: (ids: string[]) => api.deletePrivateItems(ids),
-    onSuccess: () => {
-      setAsking(false)
-      setChosen(null)
-      return queryClient.invalidateQueries({ queryKey: ['private-items'] })
-    },
   })
   const all = items.data ?? []
   const shown = all.filter((item) => matches(item, words))
@@ -154,90 +131,15 @@ function Items({ passphrase }: { passphrase: boolean }) {
       {editing ? <ItemDialog item={editing} onClose={() => setEditing(null)} /> : null}
       {setting ? <PassphraseDialog has={passphrase} onClose={() => setSetting(false)} /> : null}
       {asking && chosen ? (
-        <Dialog title={t('deleteAsk', { count: chosen.length })} onClose={() => setAsking(false)}>
-          <p className="text-sm text-ink-muted">{t('deleteForGood')}</p>
-          {remove.error ? <ShownError {...shownError(remove.error)} role="alert" /> : null}
-          <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn-secondary" data-autofocus onClick={() => setAsking(false)}>
-              {t('cancel')}
-            </button>
-            <button type="button" className="btn-danger" disabled={remove.isPending} onClick={() => remove.mutate(chosen)}>
-              {t('delete')}
-            </button>
-          </div>
-        </Dialog>
+        <DeleteDialog
+          ids={chosen}
+          onClose={() => setAsking(false)}
+          onDeleted={() => {
+            setAsking(false)
+            setChosen(null)
+          }}
+        />
       ) : null}
     </>
-  )
-}
-
-/** One item, readable in place. A checklist is checked off here, without opening it. */
-function ItemCard({ item, chosen, onChoose, onEdit }: { item: PrivateItem; chosen?: boolean; onChoose: () => void; onEdit: () => void }) {
-  const { t } = useTranslation('private')
-  const queryClient = useQueryClient()
-  const name = item.title || t('untitled')
-  const save = useMutation({
-    mutationFn: (input: PrivateItemInput) => api.updatePrivateItem(item.id, input),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['private-items'] }),
-  })
-  // Two quick taps would each send the list as it was before the other.
-  const busy = save.isPending || chosen !== undefined
-  return (
-    <li className={['card space-y-3', chosen ? 'ring-2 ring-primary' : ''].join(' ')}>
-      <div className="flex items-start gap-2">
-        {chosen !== undefined ? (
-          <input type="checkbox" className="mt-1.5" checked={chosen} aria-label={t('chooseItem', { item: name })} onChange={onChoose} />
-        ) : null}
-        <h2 dir="auto" className="min-w-0 flex-1 break-words font-display text-base font-semibold text-ink">
-          {name}
-        </h2>
-        {chosen === undefined ? (
-          <>
-            <button
-              type="button"
-              className="btn-secondary btn-sm shrink-0"
-              aria-pressed={item.pinned}
-              aria-label={item.pinned ? `${t('pinned')}: ${name}` : t('pinItem', { item: name })}
-              disabled={busy}
-              onClick={() => save.mutate({ ...toInput(item), pinned: !item.pinned })}
-            >
-              {item.pinned ? t('pinned') : t('pin')}
-            </button>
-            <button type="button" className="btn-secondary btn-sm shrink-0" aria-label={t('editItem', { item: name })} onClick={onEdit}>
-              {t('edit')}
-            </button>
-          </>
-        ) : null}
-      </div>
-      {item.text ? (
-        <div dir="auto" className="max-h-60 overflow-y-auto break-words text-sm text-ink">
-          <ChatMarkdown text={item.text} pictures={false} />
-        </div>
-      ) : null}
-      {item.entries.length > 0 ? (
-        <ul className="max-h-72 space-y-1 overflow-y-auto">
-          {item.entries.map((entry, at) => (
-            <li key={at}>
-              <label className="flex cursor-pointer items-start gap-3 py-0.5">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={entry.done}
-                  disabled={busy}
-                  onChange={() =>
-                    save.mutate({ ...toInput(item), entries: item.entries.map((e, i) => (i === at ? { ...e, done: !e.done } : e)) })
-                  }
-                />
-                <span dir="auto" className={['min-w-0 break-words text-[15px]', entry.done ? 'text-ink-muted line-through' : 'text-ink'].join(' ')}>
-                  {entry.text}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {save.error ? <ShownError {...shownError(save.error)} role="alert" /> : null}
-      <p className="text-xs text-ink-muted">{t('changed', { when: formatRelativeTime(item.updated_at) })}</p>
-    </li>
   )
 }

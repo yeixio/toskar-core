@@ -1267,6 +1267,19 @@ type MessageMeta struct {
 	// Reasoning is how long a reasoning model thought before it answered,
 	// and what it thought (#701, contract 1.43).
 	Reasoning *Reasoning `json:"reasoning,omitempty"`
+	// Private marks a question and answer about the person's private notes
+	// (#453, contract 1.188).
+	Private *PrivateRef `json:"private,omitempty"`
+}
+
+// PrivateRef is what a chat keeps of a request about private notes: which
+// they were, never what they say. The question's words aren't kept either.
+type PrivateRef struct {
+	// IDs are the items to show, read from /api/v1/private/items while
+	// they're unlocked. A question has none.
+	IDs []string `json:"ids,omitempty"`
+	// Delete is a request to delete them, which the person confirms.
+	Delete bool `json:"delete,omitempty"`
 }
 
 // Reasoning is a reasoning model's thinking before an answer (#701).
