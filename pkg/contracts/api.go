@@ -1357,6 +1357,49 @@ type AutomationDraft struct {
 	Notes []string `json:"notes,omitempty"`
 }
 
+// The kinds of private item (#453).
+const (
+	PrivateNote      = "note"
+	PrivateChecklist = "checklist"
+)
+
+// PrivateItem is one of a person's own encrypted notes or checklists (#453,
+// contract 1.188). Only they can read it.
+type PrivateItem struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+	// Title may be empty; the text or the entries then speak for it.
+	Title string `json:"title"`
+	// Text is a note's Markdown, or a line about a checklist.
+	Text      string         `json:"text,omitempty"`
+	Entries   []PrivateEntry `json:"entries"`
+	Pinned    bool           `json:"pinned"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+}
+
+// PrivateEntry is one line of a checklist.
+type PrivateEntry struct {
+	Text string `json:"text"`
+	Done bool   `json:"done"`
+}
+
+// PrivateItemInput is a private item to keep, or what one becomes.
+type PrivateItemInput struct {
+	Kind    string         `json:"kind"`
+	Title   string         `json:"title,omitempty"`
+	Text    string         `json:"text,omitempty"`
+	Entries []PrivateEntry `json:"entries,omitempty"`
+	Pinned  bool           `json:"pinned,omitempty"`
+}
+
+// PrivateStatus says whether a passphrase locks a person's private items,
+// and whether they are locked now.
+type PrivateStatus struct {
+	Passphrase bool `json:"passphrase"`
+	Locked     bool `json:"locked"`
+}
+
 // Dashboard is what Toskar did over a range of days (#344, contract 1.187):
 // counts and speeds, never what was asked. What the computers do right now
 // is GET /performance/live and /nodes.
