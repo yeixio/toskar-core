@@ -1,0 +1,69 @@
+{
+  "title": "Notas privadas",
+  "description": "Notas e listas que só você pode ler. Elas são criptografadas neste computador, e ninguém mais aqui pode abri-las, nem mesmo um administrador.",
+  "loading": "Carregando suas notas privadas…",
+  "none": "Nada aqui ainda. Escreva uma nota ou faça uma lista, por exemplo do que levar na mala.",
+  "noMatch": "Nada encontrado.",
+  "search": "Buscar nas notas privadas",
+  "newNote": "Nova nota",
+  "newChecklist": "Nova lista",
+  "choose": "Selecionar",
+  "chooseAll": "Selecionar tudo",
+  "chooseItem": "Selecionar {{item}}",
+  "chosen_one": "{{count}} selecionado",
+  "chosen_other": "{{count}} selecionados",
+  "chosen_many": "{{count}} selecionados",
+  "delete": "Excluir",
+  "deleteAsk_one": "Excluir {{count}} item?",
+  "deleteAsk_other": "Excluir {{count}} itens?",
+  "deleteAsk_many": "Excluir {{count}} de itens?",
+  "deleteForGood": "Não será possível recuperar.",
+  "cancel": "Cancelar",
+  "save": "Salvar",
+  "edit": "Editar",
+  "editItem": "Editar {{item}}",
+  "editTitle": "Editar",
+  "discard": "Descartar alterações",
+  "unsaved": "Isto ainda não foi salvo.",
+  "pin": "Fixar",
+  "pinned": "Fixada",
+  "pinItem": "Fixar {{item}} no topo",
+  "untitled": "Sem título",
+  "changed": "Alterada {{when}}",
+  "lockNow": "Bloquear agora",
+  "fields": {
+    "title": "Título",
+    "text": "Texto",
+    "entries": "Itens",
+    "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita."
+  },
+  "passphrase": {
+    "add": "Bloquear com uma frase secreta",
+    "change": "Mudar a frase secreta",
+    "remove": "Remover a frase secreta",
+    "explain": "Com uma frase secreta, nem o Toskar consegue ler suas notas até você desbloqueá-las. Elas são bloqueadas de novo após 15 minutos sem uso e quando o Toskar reinicia.",
+    "new_one": "Frase secreta, pelo menos {{count}} caractere",
+    "new_other": "Frase secreta, pelo menos {{count}} caracteres",
+    "new_many": "Frase secreta, pelo menos {{count}} de caracteres",
+    "again": "Repita a frase secreta",
+    "differ": "As duas frases secretas não são iguais."
+  },
+  "recovery": {
+    "title": "Guarde seu código de recuperação",
+    "explain": "Se você esquecer a frase secreta, só este código abre suas notas. Anote-o ou coloque-o em um gerenciador de senhas. Ele não será mostrado de novo.",
+    "kept": "Guardei o código em um lugar seguro",
+    "done": "Concluir"
+  },
+  "locked": {
+    "title": "Suas notas privadas estão bloqueadas",
+    "secret": "Frase secreta ou código de recuperação",
+    "unlock": "Desbloquear",
+    "lost": "Perdi"
+  },
+  "startOver": {
+    "title": "Perdeu a frase secreta?",
+    "code": "Seu código de recuperação também abre suas notas. Digite-o no lugar da frase secreta e depois defina uma nova.",
+    "explain": "Sem nenhum dos dois, ninguém consegue abri-las, e o Toskar não pode ajudar. Você pode excluir todas e começar de novo.",
+    "confirm": "Excluir todas as minhas notas privadas"
+  }
+}

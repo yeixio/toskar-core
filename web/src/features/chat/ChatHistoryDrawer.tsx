@@ -119,6 +119,7 @@ type ChatHistoryDrawerProps = {
   onNewProject?: () => void
   /** Opens the lists everyone shares (#1364); left out for a Visitor, who has none. */
   onOpenLists?: () => void
+  onOpenPrivate?: () => void
   onMoveToProject?: (conversation: Conversation) => void
   /** Share the chat as a page on the network (#1585); left out when sharing is off for the person. */
   onShare?: (conversation: Conversation) => void
@@ -154,6 +155,7 @@ export function ChatHistoryDrawer({
   onOpenProject,
   onNewProject,
   onOpenLists,
+  onOpenPrivate,
   onMoveToProject,
   onShare,
 }: ChatHistoryDrawerProps) {
@@ -417,13 +419,25 @@ export function ChatHistoryDrawer({
         {onOpenLists && !selecting && !search.trim() ? (
           <button
             type="button"
-            className="mb-3 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-ink hover:bg-raised/80"
+            className="mb-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-ink hover:bg-raised/80"
             onClick={onOpenLists}
           >
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="m2 4.2 1.1 1.1L5.2 3M2 10.7l1.1 1.1 2.1-2.3M8 4.5h6M8 11h6" />
             </svg>
             {t('lists:title')}
+          </button>
+        ) : null}
+        {onOpenPrivate && !selecting && !search.trim() ? (
+          <button
+            type="button"
+            className="mb-3 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-ink hover:bg-raised/80"
+            onClick={onOpenPrivate}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M3.5 7.5h9V14h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5" />
+            </svg>
+            {t('private:title')}
           </button>
         ) : null}
 

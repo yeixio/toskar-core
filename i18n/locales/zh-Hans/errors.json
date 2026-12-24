@@ -355,5 +355,14 @@
   "FRIGATE_UNREACHABLE": "Toskar 无法连接该地址上的 Frigate。请检查地址（例如 192.168.1.20:8971），以及 Frigate 是否正在运行。",
   "FRIGATE_SIGN_IN": "Frigate 未接受登录。请检查用户名和密码。",
   "DASHBOARD_FAILED": "现在无法显示仪表盘。请稍后再试。",
-  "INVALID_RANGE": "仪表盘可显示今天、7 天、30 天或 90 天。"
+  "INVALID_RANGE": "仪表盘可显示今天、7 天、30 天或 90 天。",
+  "PRIVATE_NOT_FOUND": "那条私密笔记已不存在。",
+  "PRIVATE_LOCKED": "你的私密笔记已锁定。请在“私密笔记”页面解锁。",
+  "PRIVATE_WRONG_PASSPHRASE": "该密码短语或恢复码无法打开你的笔记。",
+  "PRIVATE_TOO_MANY_TRIES": "错误次数过多。请等待 15 分钟后再试。",
+  "PRIVATE_PASSPHRASE_SHORT": "密码短语至少需要 {{min}} 个字符。",
+  "PRIVATE_ITEM": "请写点内容：标题最多 {{title}} 个字符，正文最多 {{text}} 个字符，条目最多 {{entries}} 个，每个最多 {{entry}} 个字符。",
+  "PRIVATE_FULL": "最多可保存 {{max}} 条私密笔记。请先删除一些。",
+  "PRIVATE_NO_ONE": "私密笔记属于以成员或管理员身份登录的人。",
+  "KEY_NOT_PRIVATE": "API 密钥无法访问私密笔记。请在 Toskar 中打开。"
 }

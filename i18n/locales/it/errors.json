@@ -355,5 +355,14 @@
   "FRIGATE_UNREACHABLE": "Toskar non è riuscito a raggiungere Frigate a quell'indirizzo. Controlla l'indirizzo, ad esempio 192.168.1.20:8971, e che Frigate sia in esecuzione.",
   "FRIGATE_SIGN_IN": "Frigate non ha accettato l'accesso. Controlla il nome utente e la password.",
   "DASHBOARD_FAILED": "La panoramica non può essere mostrata ora. Riprova tra poco.",
-  "INVALID_RANGE": "La panoramica mostra oggi, oppure 7, 30 o 90 giorni."
+  "INVALID_RANGE": "La panoramica mostra oggi, oppure 7, 30 o 90 giorni.",
+  "PRIVATE_NOT_FOUND": "Quella nota privata non c’è più.",
+  "PRIVATE_LOCKED": "Le tue note private sono bloccate. Sbloccale nella pagina Note private.",
+  "PRIVATE_WRONG_PASSPHRASE": "Quella passphrase o quel codice di recupero non apre le tue note.",
+  "PRIVATE_TOO_MANY_TRIES": "Troppi tentativi sbagliati. Aspetta 15 minuti e riprova.",
+  "PRIVATE_PASSPHRASE_SHORT": "Una passphrase deve avere almeno {{min}} caratteri.",
+  "PRIVATE_ITEM": "Scrivi qualcosa: un titolo fino a {{title}} caratteri, fino a {{text}} caratteri di testo e fino a {{entries}} voci di {{entry}} caratteri.",
+  "PRIVATE_FULL": "Puoi conservare {{max}} note private. Eliminane prima qualcuna.",
+  "PRIVATE_NO_ONE": "Le note private appartengono a una persona che ha eseguito l’accesso come membro o amministratore.",
+  "KEY_NOT_PRIVATE": "Una chiave API non può accedere alle note private. Aprile in Toskar."
 }

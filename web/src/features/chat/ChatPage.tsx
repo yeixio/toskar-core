@@ -2006,6 +2006,7 @@ export function ChatPage() {
       onOpenProject={(id) => navigate(`/projects/${encodeURIComponent(id)}`)}
       onNewProject={() => setNewProjectOpen(true)}
       onOpenLists={member ? () => navigate('/lists') : undefined}
+      onOpenPrivate={member ? () => navigate('/private') : undefined}
       onMoveToProject={setMovingChat}
       onShare={allows('share_chats') ? setSharingChat : undefined}
       onToggleDrawerPinned={() => {

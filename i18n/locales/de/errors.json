@@ -355,5 +355,14 @@
   "FRIGATE_UNREACHABLE": "Toskar hat Frigate unter dieser Adresse nicht erreicht. Prüfe die Adresse, zum Beispiel 192.168.1.20:8971, und ob Frigate läuft.",
   "FRIGATE_SIGN_IN": "Frigate hat die Anmeldung nicht angenommen. Prüfe Benutzername und Passwort.",
   "DASHBOARD_FAILED": "Die Übersicht kann gerade nicht angezeigt werden. Versuche es gleich noch einmal.",
-  "INVALID_RANGE": "Die Übersicht zeigt heute oder 7, 30 oder 90 Tage."
+  "INVALID_RANGE": "Die Übersicht zeigt heute oder 7, 30 oder 90 Tage.",
+  "PRIVATE_NOT_FOUND": "Diese private Notiz gibt es nicht mehr.",
+  "PRIVATE_LOCKED": "Deine privaten Notizen sind gesperrt. Entsperre sie auf der Seite „Private Notizen“.",
+  "PRIVATE_WRONG_PASSPHRASE": "Diese Passphrase oder dieser Wiederherstellungscode öffnet deine Notizen nicht.",
+  "PRIVATE_TOO_MANY_TRIES": "Zu viele falsche Versuche. Warte 15 Minuten und versuche es dann noch einmal.",
+  "PRIVATE_PASSPHRASE_SHORT": "Eine Passphrase braucht mindestens {{min}} Zeichen.",
+  "PRIVATE_ITEM": "Schreibe etwas: einen Titel mit bis zu {{title}} Zeichen, bis zu {{text}} Zeichen Text und bis zu {{entries}} Punkte mit je {{entry}} Zeichen.",
+  "PRIVATE_FULL": "Du kannst {{max}} private Notizen aufbewahren. Lösche zuerst einige.",
+  "PRIVATE_NO_ONE": "Private Notizen gehören einer Person, die als Mitglied oder Admin angemeldet ist.",
+  "KEY_NOT_PRIVATE": "Ein API-Schlüssel kommt nicht an private Notizen. Öffne sie in Toskar."
 }

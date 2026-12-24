@@ -355,5 +355,14 @@
   "FRIGATE_UNREACHABLE": "그 주소에서 Frigate에 연결하지 못했어요. 주소(예: 192.168.1.20:8971)와 Frigate가 실행 중인지 확인하세요.",
   "FRIGATE_SIGN_IN": "Frigate에 로그인하지 못했어요. 사용자 이름과 비밀번호를 확인하세요.",
   "DASHBOARD_FAILED": "지금은 대시보드를 보여 줄 수 없어요. 잠시 후 다시 시도해 주세요.",
-  "INVALID_RANGE": "대시보드는 오늘, 7일, 30일, 90일을 보여 줘요."
+  "INVALID_RANGE": "대시보드는 오늘, 7일, 30일, 90일을 보여 줘요.",
+  "PRIVATE_NOT_FOUND": "그 비공개 메모는 이제 없어요.",
+  "PRIVATE_LOCKED": "비공개 메모가 잠겨 있어요. 비공개 메모 페이지에서 잠금을 푸세요.",
+  "PRIVATE_WRONG_PASSPHRASE": "그 암호문이나 복구 코드로는 메모를 열 수 없어요.",
+  "PRIVATE_TOO_MANY_TRIES": "잘못 입력한 횟수가 너무 많아요. 15분 뒤에 다시 시도하세요.",
+  "PRIVATE_PASSPHRASE_SHORT": "암호문은 {{min}}자 이상이어야 해요.",
+  "PRIVATE_ITEM": "내용을 적어 주세요. 제목은 {{title}}자, 내용은 {{text}}자, 항목은 {{entry}}자씩 {{entries}}개까지예요.",
+  "PRIVATE_FULL": "비공개 메모는 {{max}}개까지 둘 수 있어요. 먼저 몇 개를 삭제하세요.",
+  "PRIVATE_NO_ONE": "비공개 메모는 멤버나 관리자로 로그인한 사람의 것이에요.",
+  "KEY_NOT_PRIVATE": "API 키로는 비공개 메모를 볼 수 없어요. Toskar에서 여세요."
 }

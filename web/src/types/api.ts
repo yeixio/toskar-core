@@ -2402,6 +2402,32 @@ export interface AnimalCamera {
   automation_id?: string
 }
 
+/** One of a person's own encrypted notes or checklists (#453, contract 1.188). */
+export interface PrivateItem {
+  id: string
+  kind: 'note' | 'checklist'
+  title: string
+  /** A note's Markdown, or a line about a checklist. */
+  text?: string
+  entries: PrivateEntry[]
+  pinned: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface PrivateEntry {
+  text: string
+  done: boolean
+}
+
+export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned'>
+
+/** Whether a passphrase locks a person's private items, and whether they are locked now. */
+export interface PrivateStatus {
+  passphrase: boolean
+  locked: boolean
+}
+
 /** What Toskar did over a range of days (#344, contract 1.187): counts, never what was asked. */
 export type DashboardRange = 'today' | '7d' | '30d' | '90d'
 

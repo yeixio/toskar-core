@@ -1,0 +1,69 @@
+{
+  "title": "Notas privadas",
+  "description": "Notas y listas que solo tú puedes leer. Están cifradas en esta computadora y nadie más aquí puede abrirlas, ni siquiera un administrador.",
+  "loading": "Cargando tus notas privadas…",
+  "none": "Aún no hay nada. Escribe una nota o haz una lista, por ejemplo de lo que vas a empacar.",
+  "noMatch": "No hay coincidencias.",
+  "search": "Buscar en las notas privadas",
+  "newNote": "Nueva nota",
+  "newChecklist": "Nueva lista",
+  "choose": "Seleccionar",
+  "chooseAll": "Seleccionar todo",
+  "chooseItem": "Seleccionar {{item}}",
+  "chosen_one": "{{count}} seleccionado",
+  "chosen_other": "{{count}} seleccionados",
+  "chosen_many": "{{count}} seleccionados",
+  "delete": "Eliminar",
+  "deleteAsk_one": "¿Eliminar {{count}} elemento?",
+  "deleteAsk_other": "¿Eliminar {{count}} elementos?",
+  "deleteAsk_many": "¿Eliminar {{count}} de elementos?",
+  "deleteForGood": "No se pueden recuperar.",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "edit": "Editar",
+  "editItem": "Editar {{item}}",
+  "editTitle": "Editar",
+  "discard": "Descartar cambios",
+  "unsaved": "Esto aún no se ha guardado.",
+  "pin": "Fijar",
+  "pinned": "Fijada",
+  "pinItem": "Fijar {{item}} arriba",
+  "untitled": "Sin título",
+  "changed": "Cambiada {{when}}",
+  "lockNow": "Bloquear ahora",
+  "fields": {
+    "title": "Título",
+    "text": "Texto",
+    "entries": "Elementos",
+    "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha."
+  },
+  "passphrase": {
+    "add": "Bloquear con una frase de contraseña",
+    "change": "Cambiar la frase de contraseña",
+    "remove": "Quitar la frase de contraseña",
+    "explain": "Con una frase de contraseña, ni siquiera Toskar puede leer tus notas hasta que las desbloquees. Se bloquean de nuevo tras 15 minutos sin uso y cuando Toskar se reinicia.",
+    "new_one": "Frase de contraseña, al menos {{count}} carácter",
+    "new_other": "Frase de contraseña, al menos {{count}} caracteres",
+    "new_many": "Frase de contraseña, al menos {{count}} de caracteres",
+    "again": "Repite la frase de contraseña",
+    "differ": "Las dos frases de contraseña no son iguales."
+  },
+  "recovery": {
+    "title": "Guarda tu código de recuperación",
+    "explain": "Si olvidas la frase de contraseña, solo este código abre tus notas. Escríbelo o guárdalo en un gestor de contraseñas. No se vuelve a mostrar.",
+    "kept": "He guardado el código en un lugar seguro",
+    "done": "Listo"
+  },
+  "locked": {
+    "title": "Tus notas privadas están bloqueadas",
+    "secret": "Frase de contraseña o código de recuperación",
+    "unlock": "Desbloquear",
+    "lost": "Lo he perdido"
+  },
+  "startOver": {
+    "title": "¿Perdiste la frase de contraseña?",
+    "code": "Tu código de recuperación también abre tus notas. Escríbelo en lugar de la frase de contraseña y luego pon una nueva.",
+    "explain": "Sin ninguno de los dos, nadie puede abrirlas y Toskar no puede ayudar. Puedes eliminarlas todas y empezar de nuevo.",
+    "confirm": "Eliminar todas mis notas privadas"
+  }
+}
