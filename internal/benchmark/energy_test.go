@@ -3,6 +3,7 @@ package benchmark
 import (
 	"context"
 	"errors"
+	"math"
 	"testing"
 	"time"
 
@@ -40,7 +41,7 @@ func TestSweepMetersTheCards(t *testing.T) {
 		}
 		return got.Points[0]
 	}
-	if p := sweep(func(context.Context) (float64, bool) { return 250, true }); p.CardWatts != 250 || p.CardJoulesPerToken <= 0 {
+	if p := sweep(func(context.Context) (float64, bool) { return 250, true }); math.Abs(p.CardWatts-250) > 1e-6 || p.CardJoulesPerToken <= 0 {
 		t.Errorf("%+v", p)
 	}
 	asked := 0
