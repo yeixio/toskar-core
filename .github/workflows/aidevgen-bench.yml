@@ -154,7 +154,7 @@ jobs:
             echo "$THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
             python3 .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
             echo
-            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise."
+            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise. When other programs kept more than a core or so busy, the speeds are too low."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7

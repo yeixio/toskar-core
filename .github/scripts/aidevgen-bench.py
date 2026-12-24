@@ -126,6 +126,27 @@ class Memory(threading.Thread):
         return {"ram_gib": round(self.ram / 2**20, 1), "card_gib": round(self.card / 2**30, 1)}
 
 
+class Others:
+    """How many processor cores everything but the server keeps busy."""
+
+    def __init__(self, pid):
+        self.pid, self.tick = pid, os.sysconf("SC_CLK_TCK")
+        self.start = self.read()
+
+    def read(self):
+        with open("/proc/stat") as f:
+            user, nice, system, _, _, irq, softirq, steal = (int(x) for x in f.readline().split()[1:9])
+        with open(f"/proc/{self.pid}/stat") as f:
+            # The name, in parentheses, can hold spaces.
+            own = f.read().rsplit(")", 1)[1].split()
+        return time.time(), user + nice + system + irq + softirq + steal, int(own[11]) + int(own[12])
+
+    def cores(self):
+        now = self.read()
+        seconds, busy, own = (b - a for a, b in zip(self.start, now))
+        return round(max(0.0, (busy - own) / self.tick / seconds), 1)
+
+
 def right(case, answer):
     """Whether an answer to a reasoning case is right, as reasoning_test.go has it."""
     marks = list(re.finditer(r"final answer\s*[:：]?", answer, re.I))
@@ -186,13 +207,18 @@ def run(device, round_, name, server, args):
             if not wait(p, 1200):
                 raise RuntimeError("the server didn't start")
             row["load_seconds"] = round(time.time() - started, 1)
-            ask("Say hello.", 32)  # warms up, and starts filling the expert cache
+            # Unmeasured answers first: a model bigger than the memory at hand
+            # is still being read from disk for a while, and the expert cache
+            # starts empty.
+            for prompt in PROMPTS.values():
+                ask(prompt, 300)
+            others = Others(p.pid)
             for kind, prompt in PROMPTS.items():
                 text, t = ask(prompt, 300)
                 print(json.dumps({**row, "prompt": kind, "tokens": t["predicted_n"], "write": t["predicted_per_second"], "text": text}), flush=True)
             _, t = ask(LONG, 16)
             print(json.dumps({**row, "prompt": "long", "tokens": t["prompt_n"], "read": t["prompt_per_second"]}), flush=True)
-            print(json.dumps({**row, "prompt": "memory", **memory.result()}), flush=True)
+            print(json.dumps({**row, "prompt": "memory", **memory.result(), "others": others.cores()}), flush=True)
             if round_ == 1:
                 print(json.dumps({**row, "prompt": "reasoning", **reasoning()}), flush=True)
         except Exception as e:  # one case failing leaves the others to run
@@ -223,8 +249,8 @@ def summary(path):
         mine = [r for r in rows if r["device"] == device]
         names = dict.fromkeys(r["case"] for r in mine)
         print(f"\n### {'Processor only' if device == 'cpu' else 'Graphics card (Vulkan)'}\n")
-        print("| Setup | Writes, tokens/s | Each round | Reads, tokens/s | Memory, GiB | Card memory, GiB | Reasoning, right | Loads, s | Same text as llama.cpp |")
-        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        print("| Setup | Writes, tokens/s | Each round | Reads, tokens/s | Memory, GiB | Card memory, GiB | Reasoning, right | Loads, s | Same text as llama.cpp | Other programs, busy cores |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         first = {}  # each setup's answers in its first round
         for r in mine:
             if "text" in r:
@@ -233,7 +259,7 @@ def summary(path):
             of = [r for r in mine if r["case"] == name]
             good = [r for r in of if "write" in r]
             if not good:
-                print(f"| {name} | failed | | | | | | | |")
+                print(f"| {name} | failed | | | | | | | | |")
                 continue
             rounds = {}
             for r in good:
@@ -247,7 +273,8 @@ def summary(path):
             failed = " (a round failed)" if any("failed" in r for r in of) else ""
             print(f"| {name}{failed} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
                   f"| {f'{mean(reads):.0f}' if reads else '-'} | {max((r['ram_gib'] for r in used), default=0):.1f} "
-                  f"| {max((r['card_gib'] for r in used), default=0):.1f} | {score} | {mean([r['load_seconds'] for r in good]):.0f} | {same} |")
+                  f"| {max((r['card_gib'] for r in used), default=0):.1f} | {score} | {mean([r['load_seconds'] for r in good]):.0f} | {same} "
+                  f"| {max((r['others'] for r in used), default=0):.1f} |")
 
 
 if __name__ == "__main__":
