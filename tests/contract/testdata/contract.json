@@ -173,6 +173,7 @@
       "link_check",
       "model",
       "notice",
+      "private",
       "reasoning",
       "run_id",
       "setup",
