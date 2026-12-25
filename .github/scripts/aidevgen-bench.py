@@ -273,10 +273,12 @@ def summary(path):
             stock = next((n for n in first if n.startswith("llama.cpp") and name.startswith("aidevgen") and name.split(", ")[1] in n), None)
             same = f"{sum(first[stock].get(k) == v for k, v in first[name].items())} of {len(first[name])}" if stock else "-"
             failed = " (a round failed)" if any("failed" in r for r in of) else ""
-            print(f"| {name}{failed} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
+            busy = max((r["others"] for r in used), default=0)
+            noisy = " (noisy)" if busy > 1.5 else ""
+            print(f"| {name}{failed}{noisy} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
                   f"| {f'{mean(reads):.0f}' if reads else '-'} | {max((r['ram_gib'] for r in used), default=0):.1f} "
                   f"| {max((r['card_gib'] for r in used), default=0):.1f} | {score} | {mean([r['load_seconds'] for r in good]):.0f} | {same} "
-                  f"| {max((r['others'] for r in used), default=0):.1f} |")
+                  f"| {busy:.1f} |")
 
 
 if __name__ == "__main__":
