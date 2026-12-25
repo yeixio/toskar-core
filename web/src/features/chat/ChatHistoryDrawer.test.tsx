@@ -95,7 +95,7 @@ describe('ChatHistoryDrawer projects (#1136)', () => {
     ...chats,
   ]
   function projectsDrawer(selectedId = 'c1') {
-    const calls = { onSelect: vi.fn(), onOpenProject: vi.fn(), onNewProject: vi.fn(), onMoveToProject: vi.fn(), onOpenLists: vi.fn() }
+    const calls = { onSelect: vi.fn(), onOpenProject: vi.fn(), onNewProject: vi.fn(), onMoveToProject: vi.fn(), onOpenLists: vi.fn(), onOpenPrivate: vi.fn() }
     render(
       <MemoryRouter>
         <ChatHistoryDrawer
@@ -148,9 +148,11 @@ describe('ChatHistoryDrawer projects (#1136)', () => {
   })
 
   it('opens a project, makes one, and moves a chat into one', () => {
-    const { onOpenProject, onNewProject, onMoveToProject, onOpenLists } = projectsDrawer()
+    const { onOpenProject, onNewProject, onMoveToProject, onOpenLists, onOpenPrivate } = projectsDrawer()
     fireEvent.click(screen.getByRole('button', { name: 'Shared lists' }))
     expect(onOpenLists).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Private notes' }))
+    expect(onOpenPrivate).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Open Garden' }))
     expect(onOpenProject).toHaveBeenCalledWith('garden')
     fireEvent.click(screen.getByRole('button', { name: 'New project' }))

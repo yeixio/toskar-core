@@ -64,6 +64,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/orchestrator/builtin/simple"
 	"github.com/yeixio/toskar-core/internal/portals"
 	"github.com/yeixio/toskar-core/internal/portmap"
+	"github.com/yeixio/toskar-core/internal/private"
 	"github.com/yeixio/toskar-core/internal/profiles"
 	"github.com/yeixio/toskar-core/internal/projects"
 	"github.com/yeixio/toskar-core/internal/push"
@@ -151,6 +152,8 @@ type App struct {
 	Projects *projects.Service
 	// Lists are the lists everyone shares, such as the shopping list (#1364).
 	Lists *lists.Store
+	// Private are each person's own encrypted notes and checklists (#453).
+	Private *private.Store
 	// Swarms are several agents working at once, each in a chat (#1135).
 	Swarms *swarm.Store
 	// portKeeper keeps the router port access from anywhere uses (#456).
@@ -1340,6 +1343,8 @@ func New(opts Options) (*App, error) {
 	a.API.BindProjects(a.Projects)
 	a.Lists = lists.NewStore(db.SQL)
 	a.API.BindLists(a.Lists)
+	a.Private = private.NewStore(db.SQL, secrets)
+	a.API.BindPrivate(a.Private)
 	a.Swarms = swarm.NewStore(db.SQL)
 	// A swarm's agents end with Core: one left running is stopped.
 	if err := a.Swarms.FailRunning(context.Background()); err != nil {
@@ -1475,7 +1480,7 @@ func (a *App) openAIPermissions(r *http.Request) (auth.APIKeyPermissions, contex
 		// On this computer a key is optional; a wrong one gets the defaults.
 		return local, ownerCtx, nil
 	}
-	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile}
+	principal := auth.Principal{Person: auth.Person{ID: rec.PersonID, Role: auth.RoleOwner}, Via: auth.ViaAPIKey, KeyID: rec.ID, KeyProfile: rec.Permissions.Profile, Device: rec.Kind == auth.KindDevice}
 	if a.People != nil {
 		person, err := a.People.Active(r.Context(), rec.PersonID)
 		if err != nil {
@@ -1953,6 +1958,9 @@ func (a *App) Shutdown(ctx context.Context) error {
 	_ = a.internal.Shutdown(shutdownCtx)
 	a.wg.Wait()
 	if a.DB != nil {
+		if a.Private != nil {
+			a.Private.Close()
+		}
 		_ = a.DB.Close()
 	}
 	a.Logger.Info("toskar stopped")

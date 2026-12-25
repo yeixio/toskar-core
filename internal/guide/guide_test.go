@@ -18,6 +18,7 @@ func TestAboutYggdrasil(t *testing.T) {
 		"are my chats private?":                   "Privacy, encryption, and what left this computer",
 		"Do I need encryption?":                   "Privacy, encryption, and what left this computer",
 		"who can see my chats?":                   "Privacy, encryption, and what left this computer",
+		"Can an Admin read my private notes?":     "Private notes",
 		"How do I add knowledge from a folder?":   "Connect knowledge",
 		"How do I use an API key with Yggdrasil?": "Connect another app through the API",
 		"how to turn on notifications by email?":  "Notifications",

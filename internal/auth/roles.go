@@ -130,6 +130,20 @@ var memberRoutes = map[string]bool{
 	"GET /api/v1/diagnostics/report":  true,
 	"POST /api/v1/diagnostics/report": true,
 
+	// One's own encrypted notes and checklists (#453).
+	"GET /api/v1/private":               true,
+	"DELETE /api/v1/private":            true,
+	"PUT /api/v1/private/passphrase":    true,
+	"DELETE /api/v1/private/passphrase": true,
+	"POST /api/v1/private/unlock":       true,
+	"POST /api/v1/private/lock":         true,
+	"GET /api/v1/private/items":         true,
+	"POST /api/v1/private/items":        true,
+	"POST /api/v1/private/items/delete": true,
+	"GET /api/v1/private/items/{id}":    true,
+	"PUT /api/v1/private/items/{id}":    true,
+	"DELETE /api/v1/private/items/{id}": true,
+
 	// The lists every Member shares, such as the shopping list (#1364).
 	"GET /api/v1/lists":                      true,
 	"POST /api/v1/lists":                     true,

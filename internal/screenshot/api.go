@@ -208,6 +208,11 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotLogs, true
 	case strings.HasPrefix(path, "/api/v1/logs/"):
 		return screenshotLogBody, true
+	// One person's encrypted notes (#453).
+	case path == "/api/v1/private":
+		return `{"passphrase":true,"locked":false}`, true
+	case path == "/api/v1/private/items":
+		return screenshotPrivateItems(), true
 	// A month at a small shop (#344).
 	case path == "/api/v1/dashboard":
 		return screenshotDashboard(), true
@@ -1063,6 +1068,14 @@ func screenshotLive() string {
 	}
 	b.WriteString(`],"day":[]}]`)
 	return b.String()
+}
+
+// screenshotPrivateItems are one person's private notes (#453).
+func screenshotPrivateItems() string {
+	at := func(ago time.Duration) string { return time.Now().Add(-ago).UTC().Format(time.RFC3339) }
+	return `[{"id":"p1","kind":"checklist","title":"Cabin trip","entries":[{"text":"Tent and stakes","done":true},{"text":"Camp stove","done":true},{"text":"Rain jackets","done":false},{"text":"Bear spray","done":false}],"pinned":true,"created_at":"` + at(72*time.Hour) + `","updated_at":"` + at(2*time.Hour) + `"},` +
+		`{"id":"p2","kind":"note","title":"Garage door","text":"The code changes on the **1st** of each month. The spare remote is in the blue toolbox.","entries":[],"pinned":false,"created_at":"` + at(200*time.Hour) + `","updated_at":"` + at(26*time.Hour) + `"},` +
+		`{"id":"p3","kind":"note","title":"Gift ideas for Sam","text":"- A headlamp\n- The book about knots\n- Wool socks","entries":[],"pinned":false,"created_at":"` + at(300*time.Hour) + `","updated_at":"` + at(98*time.Hour) + `"}]`
 }
 
 // screenshotDashboard is a month at a small shop, busier on weekdays (#344).

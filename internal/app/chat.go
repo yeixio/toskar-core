@@ -170,6 +170,13 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 	if a.attachesPictures(ctx) {
 		_, picturesAsked = a.seeingModel(ctx)
 	}
+	// A person's own private notes (#453) come before anything else reads the
+	// message, and an edited request is still one.
+	if !topical && opts == nil && branch.RetryOf == "" {
+		if ch, ok := a.handlePrivateCommand(ctx, conversationID, message, len(artifacts.AttachmentsFrom(ctx)) > 0); ok {
+			return ch, nil
+		}
+	}
 	// Toskar's own replies go at the end of the chat, so a retry or an edit
 	// always gets a model's answer at its point (#447).
 	if len(structured.SchemaFrom(ctx)) == 0 && !picturesAsked && !topical && !branch.Any() {

@@ -188,6 +188,9 @@ import type {
   ProjectMember,
   SharedList,
   SharedListItem,
+  PrivateItem,
+  PrivateItemInput,
+  PrivateStatus,
   PortalUsage,
   VoicePersonaInput,
   VoicePersonas,
@@ -1281,6 +1284,20 @@ export const api = {
     (await request<ProjectChat[]>(`/api/v1/projects/${encodeURIComponent(id)}/chats`)) ?? [],
   getProjectChat: (id: string, chatId: string) =>
     request<ProjectChatView>(`/api/v1/projects/${encodeURIComponent(id)}/chats/${encodeURIComponent(chatId)}`),
+  /** One's own encrypted notes and checklists (#453). They answer PRIVATE_LOCKED until unlocked. */
+  getPrivateStatus: () => request<PrivateStatus>('/api/v1/private'),
+  startPrivateOver: () => request<PrivateStatus>('/api/v1/private', { method: 'DELETE' }),
+  setPrivatePassphrase: (passphrase: string) =>
+    request<{ recovery_code: string }>('/api/v1/private/passphrase', { method: 'PUT', body: JSON.stringify({ passphrase }) }),
+  removePrivatePassphrase: () => request<PrivateStatus>('/api/v1/private/passphrase', { method: 'DELETE' }),
+  unlockPrivate: (passphrase: string) => request<PrivateStatus>('/api/v1/private/unlock', { method: 'POST', body: JSON.stringify({ passphrase }) }),
+  lockPrivate: () => request<PrivateStatus>('/api/v1/private/lock', { method: 'POST' }),
+  listPrivateItems: async () => (await request<PrivateItem[]>('/api/v1/private/items')) ?? [],
+  createPrivateItem: (item: PrivateItemInput) => request<PrivateItem>('/api/v1/private/items', { method: 'POST', body: JSON.stringify(item) }),
+  updatePrivateItem: (id: string, item: PrivateItemInput) =>
+    request<PrivateItem>(`/api/v1/private/items/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(item) }),
+  deletePrivateItems: (ids: string[]) =>
+    request<{ deleted: number }>('/api/v1/private/items/delete', { method: 'POST', body: JSON.stringify({ ids }) }),
   /** The lists every Member shares, such as the shopping list (#1364). */
   listSharedLists: async () => (await request<SharedList[]>('/api/v1/lists')) ?? [],
   createSharedList: (name: string) => request<SharedList>('/api/v1/lists', { method: 'POST', body: JSON.stringify({ name }) }),

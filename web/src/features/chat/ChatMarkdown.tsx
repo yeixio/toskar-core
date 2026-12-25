@@ -68,16 +68,21 @@ const baseComponents: Components = {
 // onChoose answers a ```choices block with the option picked (#1587); left
 // out, the options show as a list. onStartResearch starts research on a
 // ```research-plan block's questions as edited (#1583).
+//
+// pictures false shows a picture's description in its place, so reading a
+// private note never fetches anything from the web (#453).
 export function ChatMarkdown({
   text,
   linkCheck,
   onChoose,
   onStartResearch,
+  pictures = true,
 }: {
   text: string
   linkCheck?: LinkCheck
   onChoose?: (choice: string) => void
   onStartResearch?: (questions: string[]) => void
+  pictures?: boolean
 }) {
   const { t } = useTranslation('chat')
   // The latest onChoose, so a new function each render doesn't remake the
@@ -91,6 +96,7 @@ export function ChatMarkdown({
   const components = useMemo<Components>(
     () => ({
       ...baseComponents,
+      ...(pictures ? {} : { img: ({ alt }: { alt?: string }) => <span>{alt}</span> }),
       pre: ({ children, node }) => {
         // A ```chart block is drawn (#1587), and a ```choices block shows
         // its options as buttons; a block that doesn't parse stays code.
@@ -146,7 +152,7 @@ export function ChatMarkdown({
         )
       },
     }),
-    [linkCheck, canChoose, canStart, t],
+    [linkCheck, canChoose, canStart, pictures, t],
   )
   return (
     <div className="chat-markdown">

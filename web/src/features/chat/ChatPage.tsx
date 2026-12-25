@@ -42,6 +42,7 @@ import { FileChip, PendingFileChip, type PendingFile } from './FileChips'
 import { MemoryToggle } from './MemoryToggle'
 import { ChatFolder } from './ChatFolder'
 import { ChatProjectLine } from './ChatProjectLine'
+import { PrivateAnswer } from '@/features/private/PrivateAnswer'
 import { MoveToProjectDialog } from '@/features/projects/MoveToProjectDialog'
 import { NewProjectDialog } from '@/features/projects/NewProjectDialog'
 import { TaskModelHint } from './TaskModelHint'
@@ -2006,6 +2007,7 @@ export function ChatPage() {
       onOpenProject={(id) => navigate(`/projects/${encodeURIComponent(id)}`)}
       onNewProject={() => setNewProjectOpen(true)}
       onOpenLists={member ? () => navigate('/lists') : undefined}
+      onOpenPrivate={member ? () => navigate('/private') : undefined}
       onMoveToProject={setMovingChat}
       onShare={allows('share_chats') ? setSharingChat : undefined}
       onToggleDrawerPinned={() => {
@@ -2098,7 +2100,7 @@ export function ChatPage() {
           // ↑ in an empty box edits the last message sent (#447).
           if (event.key === 'ArrowUp' && !draft && !editing) {
             const last = [...messages].reverse().find((m) => m.role === 'user' && !m.id.startsWith('optimistic-'))
-            if (last) {
+            if (last && !last.meta?.private) {
               event.preventDefault()
               startEdit(last)
             }
@@ -2623,6 +2625,7 @@ export function ChatPage() {
                           }
                         />
                         <AnswerDetails meta={message.meta} runs={admin} />
+                        {message.meta?.private?.ids?.length ? <PrivateAnswer ids={message.meta.private.ids} askDelete={message.meta.private.delete} /> : null}
 
                         {message.meta?.setup && admin ? (
                           <SetupOfferCard
@@ -2641,7 +2644,8 @@ export function ChatPage() {
                           ) : systemReadAloud ? (
                             <SystemReadAloudButton text={text} />
                           ) : null}
-                          {!message.id.startsWith('optimistic-') ? (
+                          {/* No model answered about private notes, and the question's words weren't kept (#453). */}
+                          {!message.id.startsWith('optimistic-') && !message.meta?.private ? (
                             <AnswerActions
                               disabled={isSending}
                               models={retryModels}
@@ -2668,7 +2672,7 @@ export function ChatPage() {
                         {!message.id.startsWith('optimistic-') ? (
                           <span className="mt-1 flex flex-wrap items-center justify-end gap-2 [@media(hover:hover)]:absolute [@media(hover:hover)]:end-0 [@media(hover:hover)]:top-full">
                             <VersionSwitch message={message} disabled={isSending} onShow={(id) => void showVersion(id)} />
-                            <EditAction disabled={isSending} onEdit={() => startEdit(message)} />
+                            {message.meta?.private ? null : <EditAction disabled={isSending} onEdit={() => startEdit(message)} />}
                           </span>
                         ) : null}
                       </>

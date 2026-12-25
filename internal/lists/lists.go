@@ -368,30 +368,44 @@ func (s *Store) CheckOff(ctx context.Context, listID, text string) (contracts.Sh
 	if err != nil {
 		return contracts.SharedListItem{}, false, err
 	}
-	want := squash(tidy(text))
-	if want == "" {
-		return contracts.SharedListItem{}, false, nil
-	}
-	var found []contracts.SharedListItem
+	var open []contracts.SharedListItem
+	var texts []string
 	for _, it := range l.Items {
-		if it.Done {
-			continue
-		}
-		have := squash(it.Text)
-		if have == want || have+"s" == want || have == want+"s" {
-			found = []contracts.SharedListItem{it}
-			break
-		}
-		if hasWords(it.Text, text) {
-			found = append(found, it)
+		if !it.Done {
+			open, texts = append(open, it), append(texts, it.Text)
 		}
 	}
-	if len(found) != 1 {
+	at := Match(texts, text)
+	if at < 0 {
 		return contracts.SharedListItem{}, false, nil
 	}
 	done := true
-	it, err := s.Update(ctx, listID, found[0].ID, contracts.SharedListItemPatch{Done: &done})
+	it, err := s.Update(ctx, listID, open[at].ID, contracts.SharedListItemPatch{Done: &done})
 	return it, err == nil, err
+}
+
+// Match is which of an open list's items a person means by text: the one
+// written so, give or take a plural, or the only one with those words. It is
+// -1 when there's none, or more than one.
+func Match(items []string, text string) int {
+	want := squash(tidy(text))
+	if want == "" {
+		return -1
+	}
+	at, found := -1, 0
+	for i, item := range items {
+		have := squash(item)
+		if have == want || have+"s" == want || have == want+"s" {
+			return i
+		}
+		if hasWords(item, text) {
+			at, found = i, found+1
+		}
+	}
+	if found != 1 {
+		return -1
+	}
+	return at
 }
 
 // hasWords reports whether text holds the words of part, in order: whole

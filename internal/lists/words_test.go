@@ -99,3 +99,13 @@ func TestKey(t *testing.T) {
 		}
 	}
 }
+
+// Korean may put a space between a list's name and the word for a list.
+func TestParseCommandSpacedKoreanName(t *testing.T) {
+	want := Command{Kind: CommandAdd, List: "여행", Items: []string{"텐트"}, Language: "ko"}
+	for _, m := range []string{"여행 목록에 텐트 추가해 줘", "여행목록에 텐트 추가해 줘"} {
+		if got := ParseCommand(m, []string{ShoppingKey, "여행"}); !reflect.DeepEqual(got, want) {
+			t.Errorf("%q: got %+v", m, got)
+		}
+	}
+}

@@ -405,6 +405,9 @@ type Principal struct {
 	KeyID string `json:"key_id,omitempty"`
 	// KeyProfile is the profile that key is pinned to (#345), or "".
 	KeyProfile string `json:"key_profile,omitempty"`
+	// Device is a key a person's own phone or other device got by pairing,
+	// not one made for an app.
+	Device bool `json:"-"`
 }
 
 // Ways a request is known to be from someone.

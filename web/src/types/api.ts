@@ -941,6 +941,8 @@ export interface MessageMeta {
   steps?: ActivityStep[]
   /** Something changed that may affect the answer, such as a smaller model answering. */
   notice?: string
+  /** A request about private notes (#453): which items to show, never what they say. */
+  private?: { ids?: string[]; delete?: boolean }
   /** The links that didn't open, or couldn't be judged, when Check links in answers is on (#209, contract 1.97). */
   link_check?: { dead?: string[]; unknown?: string[] }
   /** Files attached to a question or produced with an answer. */
@@ -2400,6 +2402,32 @@ export interface AnimalCamera {
   enabled: boolean
   animals: string[]
   automation_id?: string
+}
+
+/** One of a person's own encrypted notes or checklists (#453, contract 1.188). */
+export interface PrivateItem {
+  id: string
+  kind: 'note' | 'checklist'
+  title: string
+  /** A note's Markdown, or a line about a checklist. */
+  text?: string
+  entries: PrivateEntry[]
+  pinned: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface PrivateEntry {
+  text: string
+  done: boolean
+}
+
+export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned'>
+
+/** Whether a passphrase locks a person's private items, and whether they are locked now. */
+export interface PrivateStatus {
+  passphrase: boolean
+  locked: boolean
 }
 
 /** What Toskar did over a range of days (#344, contract 1.187): counts, never what was asked. */

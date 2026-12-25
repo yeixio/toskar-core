@@ -1267,6 +1267,19 @@ type MessageMeta struct {
 	// Reasoning is how long a reasoning model thought before it answered,
 	// and what it thought (#701, contract 1.43).
 	Reasoning *Reasoning `json:"reasoning,omitempty"`
+	// Private marks a question and answer about the person's private notes
+	// (#453, contract 1.188).
+	Private *PrivateRef `json:"private,omitempty"`
+}
+
+// PrivateRef is what a chat keeps of a request about private notes: which
+// they were, never what they say. The question's words aren't kept either.
+type PrivateRef struct {
+	// IDs are the items to show, read from /api/v1/private/items while
+	// they're unlocked. A question has none.
+	IDs []string `json:"ids,omitempty"`
+	// Delete is a request to delete them, which the person confirms.
+	Delete bool `json:"delete,omitempty"`
 }
 
 // Reasoning is a reasoning model's thinking before an answer (#701).
@@ -1355,6 +1368,60 @@ type AutomationDraft struct {
 	// Notes say what was assumed, such as a time the request didn't give,
 	// in the App language.
 	Notes []string `json:"notes,omitempty"`
+}
+
+// The kinds of private item (#453).
+const (
+	PrivateNote      = "note"
+	PrivateChecklist = "checklist"
+)
+
+// PrivateItem is one of a person's own encrypted notes or checklists (#453,
+// contract 1.188). Only they can read it.
+type PrivateItem struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+	// Title may be empty; the text or the entries then speak for it.
+	Title string `json:"title"`
+	// Text is a note's Markdown, or a line about a checklist.
+	Text      string         `json:"text,omitempty"`
+	Entries   []PrivateEntry `json:"entries"`
+	Pinned    bool           `json:"pinned"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+}
+
+// PrivateEntry is one line of a checklist.
+type PrivateEntry struct {
+	Text string `json:"text"`
+	Done bool   `json:"done"`
+}
+
+// PrivateItemInput is a private item to keep, or what one becomes.
+type PrivateItemInput struct {
+	Kind    string         `json:"kind"`
+	Title   string         `json:"title,omitempty"`
+	Text    string         `json:"text,omitempty"`
+	Entries []PrivateEntry `json:"entries,omitempty"`
+	Pinned  bool           `json:"pinned,omitempty"`
+}
+
+// PrivateStatus says whether a passphrase locks a person's private items,
+// and whether they are locked now.
+type PrivateStatus struct {
+	Passphrase bool `json:"passphrase"`
+	Locked     bool `json:"locked"`
+}
+
+// PrivateRecovery is the code that opens private items when their passphrase
+// is lost. It is shown once.
+type PrivateRecovery struct {
+	RecoveryCode string `json:"recovery_code"`
+}
+
+// PrivateDeleted is how many private items were deleted.
+type PrivateDeleted struct {
+	Deleted int `json:"deleted"`
 }
 
 // Dashboard is what Toskar did over a range of days (#344, contract 1.187):

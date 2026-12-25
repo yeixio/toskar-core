@@ -26,6 +26,7 @@ import { ModelsPage } from '@/features/models/ModelsPage'
 import { NodesPage } from '@/features/nodes/NodesPage'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
 import { PerformancePage } from '@/features/performance/PerformancePage'
+import { PrivatePage } from '@/features/private/PrivatePage'
 import { ProfilesPage } from '@/features/profiles/ProfilesPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { SettingsLayout } from '@/features/settings/SettingsLayout'
@@ -142,6 +143,8 @@ export function App() {
                 {/* A project's page (#1136); the projects themselves are listed in Chat's history. */}
                 <Route path="projects/:id" element={<ProjectPage />} />
                 <Route path="projects/:id/chats/:chat" element={<ProjectChatPage />} />
+                {/* One's own encrypted notes (#453), opened from Chat's history too. */}
+                <Route path="private" element={<RequireRole min="member"><PrivatePage /></RequireRole>} />
                 {/* The shared lists (#1364), opened from Chat's history. */}
                 <Route path="lists" element={<RequireRole min="member"><ListsPage /></RequireRole>} />
                 <Route path="projects" element={<Navigate to="/chat" replace />} />

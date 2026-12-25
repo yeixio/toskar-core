@@ -2194,6 +2194,144 @@
       ]
     },
     {
+      "id": "private-notes",
+      "title": "Private notes",
+      "kind": "task",
+      "summary": "Keep notes and checklists that only you can read, encrypted on your computer, and lock them with a passphrase if you like.",
+      "paragraphs": [
+        "This is a place for notes and checklists of your own. Toskar encrypts each one, and no one else who uses your Toskar can open them, not even an Admin or the Owner.",
+        "They aren't memories: a model never sees them. For a list everyone can add to, use [Shared lists](#lists)."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A Member or Admin account ([People](#people)). On a Toskar you use alone, that's you.",
+            "Nothing else. No model is needed."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Write one"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "In Chat, open History and choose Private notes.",
+            "Choose New note, or New checklist and write one entry on each line.",
+            "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "private-notes",
+          "src": "docs/user-guide/images/private-notes.png",
+          "alt": "The Private notes page with a pinned checklist for a cabin trip, half checked off, and two notes, and the buttons Change passphrase and Lock now",
+          "caption": "Search looks through your notes in the browser, so your words are sent nowhere."
+        },
+        {
+          "type": "heading",
+          "text": "Ask for them in a chat"
+        },
+        {
+          "type": "paragraph",
+          "text": "Say the word private, and Toskar does it without asking a model:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "“Private note: the garage code changes on the 1st”",
+            "“Make a private list called Cabin trip: tent, stove and rain jackets”",
+            "“Add bear spray to my private cabin trip list”",
+            "“Check off tent on my private cabin trip list”",
+            "“What's on my private cabin trip list?”",
+            "“Show my private notes”"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The answer shows the note as a card you can check off and edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "This works for requests worded like these. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
+        },
+        {
+          "type": "heading",
+          "text": "Lock them with a passphrase"
+        },
+        {
+          "type": "paragraph",
+          "text": "Without a passphrase, Toskar opens your notes for you with a key it keeps in its own data folder. Someone who can sign in to the computer itself could use that key. A passphrase closes that gap: nothing on the computer opens the notes until you type it."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose Lock with a passphrase and type one of at least 10 characters, twice.",
+            "Keep the recovery code somewhere safe, such as a password manager or on paper. It's shown only once.",
+            "To read your notes later, type the passphrase and choose Unlock."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Notes lock again after 15 minutes without use, when Toskar restarts, and when you choose Lock now. Locking and unlocking counts for all your devices at once. The recovery code opens the notes too, and setting a new passphrase replaces both."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "If you lose both the passphrase and the recovery code, no one can open the notes, and Toskar can't help. You can only delete them all and start over."
+        },
+        {
+          "type": "heading",
+          "text": "Delete notes"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose Select, choose the notes, then Delete. They can't be brought back. Removing a person from Toskar deletes their private notes too."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "Private notes isn't in History",
+              "Your account is a Visitor. An Admin can change that on the People page"
+            ],
+            [
+              "Too many wrong tries",
+              "Wait 15 minutes, then try again"
+            ],
+            [
+              "A phone, watch, car or TV says the note is in Private notes",
+              "They can add to your notes, but only Toskar on a computer shows them"
+            ],
+            [
+              "An app says an API key can't reach private notes",
+              "That's on purpose. Open them in Toskar"
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "lists",
+            "memory",
+            "privacy",
+            "people"
+          ]
+        }
+      ]
+    },
+    {
       "id": "knowledge",
       "title": "Connect knowledge",
       "paragraphs": [
@@ -7304,7 +7442,7 @@
       "id": "privacy",
       "title": "Privacy, encryption, and what left this computer",
       "paragraphs": [
-        "Are my chats private? Yes. Your chats, memories, knowledge, and files stay on this computer. Only people who can sign in to your account on it, and apps you give an API key, can see them; a chat answered by one of your paired computers is sent to that computer. There is no Toskar account or cloud, and nobody at Toskar can see your chats or data.",
+        "Are my chats private? Yes, chats are private. Your chats, memories, knowledge, and files stay on this computer. Only people who can sign in to your account on it, and apps you give an API key, can see them; a chat answered by one of your paired computers is sent to that computer. There is no Toskar account or cloud, and nobody at Toskar can see your chats or data.",
         "Toskar does not send usage telemetry. Chats, memories, knowledge, files, and specialized AIs are stored in the data directory on this computer. Something leaves only when a feature that goes online is used. That's a web search or page read, a connected service or MCP server, or a database or web API you connected. It's also a model or runtime download, a paired computer that answers a chat or trains, or an external server you configured.",
         "Settings → What left this computer lists each of those, newest first: the search queries, page addresses, what was sent to a paired computer or an external server, and what a connected service was asked. It also lists model and runtime downloads, the speech models and voices fetched the first time they're needed, MCP sources connecting or signing in, knowledge refreshes from a database or web API, git pushes, and the relay's own calls when access from anywhere is on. It also lists the other sites a page in the browser loads its pictures, scripts, and fonts from, and the base model a first training run downloads. Terminal commands that go online, such as curl, git clone, or npm install, are listed with the sites named in them. Toskar can't see what a terminal command sends, only what its words say. It counts them for the last 30 days.",
         "Run records hold the prompts and tool results of past runs, including that list. Keep run records for sets how long they are kept: 7, 30, or 90 days, or Keep them. Delete run records now removes them at once, and clears cached web searches and pages. Chats are not run records; History in Settings decides whether chats are saved.",

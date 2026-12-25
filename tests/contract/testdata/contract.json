@@ -1,5 +1,5 @@
 {
-  "version": "1.187",
+  "version": "1.188",
   "types": {
     "ActivityStep": [
       "kind",
@@ -173,6 +173,7 @@
       "link_check",
       "model",
       "notice",
+      "private",
       "reasoning",
       "run_id",
       "setup",

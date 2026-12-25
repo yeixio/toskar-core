@@ -1587,6 +1587,11 @@
       ]
     },
     {
+      "id": "private-notes",
+      "path": "/private",
+      "readyText": "Garage door"
+    },
+    {
       "id": "dashboard",
       "path": "/dashboard",
       "readyText": "Most used models"

@@ -355,5 +355,14 @@
   "FRIGATE_UNREACHABLE": "O Toskar não conseguiu acessar o Frigate nesse endereço. Confira o endereço, como 192.168.1.20:8971, e se o Frigate está em execução.",
   "FRIGATE_SIGN_IN": "O Frigate não aceitou o login. Confira o nome de usuário e a senha.",
   "DASHBOARD_FAILED": "O painel não pode ser mostrado agora. Tente de novo em instantes.",
-  "INVALID_RANGE": "O painel mostra hoje, ou 7, 30 ou 90 dias."
+  "INVALID_RANGE": "O painel mostra hoje, ou 7, 30 ou 90 dias.",
+  "PRIVATE_NOT_FOUND": "Essa nota privada não existe mais.",
+  "PRIVATE_LOCKED": "Suas notas privadas estão bloqueadas. Desbloqueie-as na página Notas privadas.",
+  "PRIVATE_WRONG_PASSPHRASE": "Essa frase secreta ou esse código de recuperação não abre suas notas.",
+  "PRIVATE_TOO_MANY_TRIES": "Muitas tentativas erradas. Espere 15 minutos e tente de novo.",
+  "PRIVATE_PASSPHRASE_SHORT": "Uma frase secreta precisa de pelo menos {{min}} caracteres.",
+  "PRIVATE_ITEM": "Escreva algo: um título de até {{title}} caracteres, até {{text}} caracteres de texto e até {{entries}} itens de {{entry}} caracteres.",
+  "PRIVATE_FULL": "Você pode guardar {{max}} notas privadas. Exclua algumas primeiro.",
+  "PRIVATE_NO_ONE": "As notas privadas são de uma pessoa que entrou como membro ou administrador.",
+  "KEY_NOT_PRIVATE": "Uma chave de API não pode acessar notas privadas. Abra-as no Toskar."
 }
