@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  issues: read # who reported what a pull request fixes
 
 # A new push cancels the run it replaces. Opening a pull request with a
 # label sends opened and labeled at once, and cancelling one of those left a
@@ -33,3 +34,11 @@ jobs:
           BASE: origin/${{ github.base_ref }}
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: python3 scripts/check-user-guide.py pr --base "$BASE"
+      # A reminder, not a failure (#450).
+      - name: Whoever reported it is thanked
+        if: ${{ !cancelled() }}
+        env:
+          BASE: origin/${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/changelog.py reporters --base "$BASE"

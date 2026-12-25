@@ -170,7 +170,7 @@ The same job opens a Homebrew formula pull request, updates the `apt` branch, an
 
 ## Changelog and shared files
 
-A pull request does not edit `CHANGELOG.md`. It adds a fragment under [`changes/unreleased/`](../changes/unreleased/README.md), a small Markdown file with `### Added`, `### Changed`, or `### Fixed` (and so on) and one bullet per change. Two pull requests never touch the same fragment, so they cannot conflict over the changelog. `python3 scripts/changelog.py preview` shows the next release's section; the release preparation runs `python3 scripts/changelog.py release <version>`, which writes it into `CHANGELOG.md` and removes the fragments.
+A pull request does not edit `CHANGELOG.md`. It adds a fragment under [`changes/unreleased/`](../changes/unreleased/README.md), a small Markdown file with `### Added`, `### Changed`, or `### Fixed` (and so on) and one bullet per change. Two pull requests never touch the same fragment, so they cannot conflict over the changelog. `python3 scripts/changelog.py preview` shows the next release's section; the release preparation runs `python3 scripts/changelog.py release <version>`, which writes it into `CHANGELOG.md` and removes the fragments. A fragment that fixes something a person reported ends with a `Thanks:` line, and the release notes thank them ([how](../changes/unreleased/README.md#thanking-the-person-who-reported-it)).
 
 A new minor release also updates [`site/highlights.json`](../site/highlights.json), the few highlights toskar.ai shows as "New in 1.6". `scripts/changelog.py check` fails until its `version` matches the latest stable release in `CHANGELOG.md`, so the site never shows an older release's news.
 
