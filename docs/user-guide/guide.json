@@ -7522,6 +7522,31 @@
         },
         {
           "type": "heading",
+          "text": "Let nothing leave"
+        },
+        {
+          "type": "paragraph",
+          "text": "For medical, legal, or other confidential work, an Admin can make Toskar refuse every connection to another computer, whatever a chat, a tool, or an automation asks for."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Install the models and voices you need first. They can't be downloaded while it's on.",
+            "Open Settings › Privacy & security and turn on Nothing leaves this computer.",
+            "If Toskar still needs a computer of yours, such as a file server, write its address under Addresses still allowed and choose Save addresses."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Web search, the browser, the terminal, services on the internet, paired computers, access from anywhere, and notifications outside Toskar stop. Chats, memories, knowledge, and files work as before, and so do phones on your own network. A line at the top of every page says that it's on."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "It covers what Toskar does. It can't stop other programs on this computer, or a link you open in your own browser. It's one safeguard, and doesn't by itself make a workplace comply with a law such as HIPAA."
+        },
+        {
+          "type": "heading",
           "text": "Encryption"
         },
         {
@@ -7583,6 +7608,10 @@
             [
               "A computer shows Not encrypted",
               "Update Toskar on that computer. Until then, traffic to it isn't encrypted."
+            ],
+            [
+              "Toskar says Nothing leaves this computer is on",
+              "What you asked for needs another computer. Ask an Admin to add its address under Addresses still allowed, or to turn the switch off."
             ],
             [
               "Something is listed that you didn't expect",

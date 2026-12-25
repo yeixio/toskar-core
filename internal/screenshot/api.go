@@ -282,7 +282,7 @@ func screenshotGET(path string) (string, bool) {
 	case path == "/api/v1/personalization":
 		return `{"length":"brief","tone":"friendly","units":"metric","about_me":"I run a small yarn shop in Juneau."}`, true
 	case path == "/api/v1/privacy":
-		return `{"retention_days":30,"last_30_days":{"web_search":14,"web_page":9,"places":2},"disk_encryption":{"state":"on","method":"FileVault"}}`, true
+		return `{"retention_days":30,"last_30_days":{"web_search":14,"web_page":9,"places":2},"disk_encryption":{"state":"on","method":"FileVault"},"nothing_leaves":{"on":false,"allowed":["nas.local"]}}`, true
 	case path == "/api/v1/egress":
 		return screenshotEgress, true
 	case path == "/api/v1/connectors":

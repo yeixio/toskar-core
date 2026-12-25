@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/yeixio/toskar-core/internal/clienttools"
 	"github.com/yeixio/toskar-core/internal/offline"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -950,6 +951,12 @@ func (s *Server) controlAuthMiddleware(next http.Handler) http.Handler {
 		proxy, _ := cfg.Proxy()
 		fromProxy := proxy.FromProxy(r)
 		local := auth.FromThisComputer(r) && !fromProxy
+		// People on the network still use it, and nobody on the internet does
+		// while nothing may leave this computer (#232).
+		if outbound.On() && fromInternet(r.RemoteAddr) {
+			writeErrFrom(w, http.StatusForbidden, outbound.Code, outbound.Program())
+			return
+		}
 		beyond := config.ListensBeyondLoopback(cfg.APIHost)
 		if !local && !beyond && !loopbackAddr(r.RemoteAddr) {
 			// Bound to loopback, so nothing needs a key, but a device's
@@ -1760,6 +1767,15 @@ func writeErr(w http.ResponseWriter, status int, code, message string, details m
 // error's English text, for logs and for clients that do not know the code.
 func writeErrFrom(w http.ResponseWriter, status int, code string, err error) {
 	// Not reaching the internet is said plainly, whatever was asked (#965).
+	if outbound.Is(err) {
+		var b *outbound.BlockedError
+		msg := err.Error()
+		if errors.As(err, &b) {
+			msg = b.Error()
+		}
+		writeErr(w, http.StatusForbidden, outbound.Code, msg, nil)
+		return
+	}
 	if offline.Is(err) {
 		writeErr(w, status, offline.Code, offline.Message(err), nil)
 		return

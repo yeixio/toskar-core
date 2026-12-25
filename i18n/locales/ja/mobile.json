@@ -1053,7 +1053,8 @@
       "quality_results": "品質の結果",
       "relay": "リレー",
       "terminal": "ターミナル",
-      "shared_chat": "共有チャット"
+      "shared_chat": "共有チャット",
+      "allowed_address": "許可したアドレス"
     },
     "kindsLower": {
       "web_search": "Web検索",
@@ -1073,7 +1074,8 @@
       "quality_results": "品質の結果",
       "relay": "リレー",
       "terminal": "ターミナル",
-      "shared_chat": "共有チャット"
+      "shared_chat": "共有チャット",
+      "allowed_address": "許可したアドレス"
     },
     "sources": {
       "chat": "チャット",

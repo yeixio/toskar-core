@@ -36,6 +36,8 @@ const allPages = [
   '/tools?tab=add',
   '/api-access',
   '/settings',
+  // Nothing leaves this computer, and what left (#232).
+  '/settings/privacy',
   // People and Portals (#206, #205), added after the audit's first passes.
   '/people',
   '/portals',

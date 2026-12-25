@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/replylang"
 )
 
@@ -362,9 +363,24 @@ func (h *Hub) send(ctx context.Context, n Notification, channel, destinationID s
 	// A push goes to its person's phones only, so it's in their language;
 	// email, ntfy, and webhooks are the Admin's, in the install's.
 	if dest.Kind == KindApp {
-		return h.sendTo(dctx, dest, h.localizedFor(ctx, n))
+		return h.sendTo(dctx, dest, withoutContent(h.localizedFor(ctx, n)))
+	}
+	if outbound.On() {
+		return h.sendTo(dctx, dest, withoutContent(h.localized(ctx, n)))
 	}
 	return h.sendTo(dctx, dest, h.shared(ctx, n))
+}
+
+// withoutContent is n saying only that there is a notification, while
+// nothing may leave this computer (#232): even to an address an Admin
+// allowed, what it's about stays here.
+func withoutContent(n Notification) Notification {
+	if !outbound.On() {
+		return n
+	}
+	n.Title, n.Body = "Toskar", n.text("notifications:sent.privatePush", nil)
+	n.Message, n.Link, n.URL, n.SourceID = nil, "", "", ""
+	return n
 }
 
 // sendTo delivers to a destination and records what left this computer.

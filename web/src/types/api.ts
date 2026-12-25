@@ -1235,6 +1235,8 @@ export interface SettingsView {
   /** Who could use Toskar from another computer (#711, contract 1.42); only for Admins and the Owner. */
   network_access?: NetworkAccess
   /** Access from anywhere (#456): the listener for paired devices away from home. */
+  /** Toskar connects to no other computer but the ones an Admin allowed (#232). */
+  nothing_leaves?: boolean
   remote_access_enabled?: boolean
   remote_access_port?: number
   remote_access_address?: string
@@ -3260,7 +3262,7 @@ export interface PersonalStyle {
   location?: string
 }
 
-export type EgressKind = 'web_search' | 'web_page' | 'places' | 'paired_computer' | 'external_server' | 'connector' | 'notification' | 'community_ratings' | 'update_check' | 'news' | 'problem_report' | 'link_check' | 'comfyui' | 'download' | 'models' | 'quality_results' | 'relay' | 'terminal' | 'shared_chat'
+export type EgressKind = 'web_search' | 'web_page' | 'places' | 'paired_computer' | 'external_server' | 'connector' | 'notification' | 'community_ratings' | 'update_check' | 'news' | 'problem_report' | 'link_check' | 'comfyui' | 'download' | 'models' | 'quality_results' | 'relay' | 'terminal' | 'shared_chat' | 'allowed_address'
 
 /** The OpenAI-compatible server whose models can be chosen for a chat (#111). */
 /** A node field a ComfyUI workflow takes from the chat (#958). */
@@ -3456,6 +3458,19 @@ export interface PrivacyOverview {
   last_30_days: Partial<Record<EgressKind, number>>
   /** Whether the disk holding Toskar's data is encrypted, and with what (#213). */
   disk_encryption?: DiskEncryption
+  /** Whether anything may leave at all (#232, contract 1.189). */
+  nothing_leaves?: NothingLeaves
+}
+
+/** The switch that keeps everything on this computer, and the addresses still allowed. */
+export interface NothingLeaves {
+  on: boolean
+  allowed: string[]
+  /** Who last changed it, and when. */
+  by?: string
+  at?: string
+  /** Set where Toskar is deployed, so it can't be changed here. */
+  fixed?: boolean
 }
 
 export interface RunRecordCounts {

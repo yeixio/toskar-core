@@ -188,5 +188,9 @@
     "more": "Seuls les 500 premiers dossiers sont affichés.",
     "cancel": "Annuler",
     "use": "Utiliser ce dossier"
+  },
+  "nothingLeavesNotice": {
+    "on": "Rien ne quitte cet ordinateur",
+    "open": "Paramètres de confidentialité"
   }
 }

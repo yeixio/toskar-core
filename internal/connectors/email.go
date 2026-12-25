@@ -24,6 +24,7 @@ import (
 	"github.com/emersion/go-imap/client"
 	gomail "github.com/emersion/go-message/mail"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/tools"
 )
 
@@ -124,6 +125,9 @@ func imapDial(ctx context.Context, cred Credential) (*client.Client, error) {
 		return nil, fmt.Errorf("IMAP server: %w", err)
 	}
 	addr := net.JoinHostPort(host, port)
+	if err := outbound.Check(addr); err != nil {
+		return nil, err
+	}
 	d := &net.Dialer{Timeout: 15 * time.Second}
 	var c *client.Client
 	if port == "993" {
@@ -182,6 +186,9 @@ func smtpDial(ctx context.Context, cred Credential) (*smtp.Client, error) {
 		return nil, fmt.Errorf("SMTP server: %w", err)
 	}
 	addr := net.JoinHostPort(host, port)
+	if err := outbound.Check(addr); err != nil {
+		return nil, err
+	}
 	d := &net.Dialer{Timeout: 15 * time.Second}
 	var conn net.Conn
 	if port == "465" {

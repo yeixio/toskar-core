@@ -55,6 +55,7 @@ import type {
   ExternalServerInfo,
   ModelRating,
   RatingTag,
+  NothingLeaves,
   PrivacyOverview,
   RunTrace,
   CapabilitySnapshot,
@@ -1757,6 +1758,9 @@ export const api = {
     (await request<EgressRecord[]>(`/api/v1/egress${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`)) ?? [],
 
   getPrivacy: () => request<PrivacyOverview>('/api/v1/privacy'),
+
+  setNothingLeaves: (on: boolean, allowed: string[]) =>
+    request<NothingLeaves>('/api/v1/privacy/nothing-leaves', { method: 'PUT', body: JSON.stringify({ on, allowed }) }),
 
   setRunRetention: (days: number) =>
     request<PrivacyOverview>('/api/v1/privacy', { method: 'PUT', body: JSON.stringify({ retention_days: days }) }),

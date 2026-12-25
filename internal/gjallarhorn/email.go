@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 func validateEmail(c EmailConfig) error {
@@ -63,7 +65,7 @@ func loopback(host string) bool {
 // smtpDial is the network dial, replaceable in tests.
 var smtpDial = func(ctx context.Context, addr string) (net.Conn, error) {
 	var d net.Dialer
-	return d.DialContext(ctx, "tcp", addr)
+	return outbound.Dialer(d.DialContext)(ctx, "tcp", addr)
 }
 
 // emailTLSConfig is the TLS configuration for a server, replaceable in tests.

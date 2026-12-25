@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"golang.org/x/net/websocket"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Progress is how far a workflow has got, from ComfyUI's messages.
@@ -36,6 +38,9 @@ func (c *Client) watch(ctx context.Context, clientID string, report func(Progres
 	}
 	if cfg.Token != "" {
 		ws.Header.Set("Authorization", "Bearer "+cfg.Token)
+	}
+	if outbound.CheckURL(cfg.BaseURL) != nil {
+		return func() {}
 	}
 	ws.Dialer = &net.Dialer{Timeout: 5 * time.Second}
 	dctx, cancel := context.WithTimeout(ctx, 5*time.Second)

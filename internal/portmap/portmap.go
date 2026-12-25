@@ -12,6 +12,8 @@ import (
 	"net/netip"
 	"sync"
 	"time"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Methods a port can be mapped with.
@@ -109,6 +111,10 @@ type Router struct {
 // internal when 0) to this computer's internal TCP port, trying PCP, then
 // NAT-PMP, then UPnP-IGD. The error says why none worked.
 func (r Router) Map(ctx context.Context, internal, external uint16) (Mapping, error) {
+	// The port would open this computer to the internet (#232).
+	if err := outbound.Program(); err != nil {
+		return Mapping{}, err
+	}
 	if external == 0 {
 		external = internal
 	}

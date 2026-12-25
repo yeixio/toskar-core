@@ -8,6 +8,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/egress"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -44,6 +45,12 @@ func (a *App) StopSharingChat(ctx context.Context, conversationID string) error 
 // messages as shown. r is the request opening it, recorded when it comes
 // from another computer.
 func (a *App) SharedChat(ctx context.Context, token string, r *http.Request) (contracts.SharedChat, error) {
+	// Nobody signs in to open one, so none leaves (#232).
+	if viewer := sharedChatViewer(r); viewer != "" {
+		if err := outbound.Check(viewer); err != nil {
+			return contracts.SharedChat{}, err
+		}
+	}
 	conversationID, personID, err := a.Conversations.SharedBy(ctx, token)
 	if err != nil {
 		return contracts.SharedChat{}, err

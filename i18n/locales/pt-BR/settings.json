@@ -337,6 +337,24 @@
       "atRestOffLUKS": "Seu disco não é criptografado, então qualquer pessoa com este computador pode ler esses arquivos. No Linux, a criptografia de disco (LUKS) costuma ser escolhida na instalação; o guia da sua distribuição explica como adicioná-la."
     }
   },
+  "nothingLeaves": {
+    "title": "Nada sai deste computador",
+    "description": "Para trabalho médico, jurídico ou outro trabalho confidencial. O Toskar se recusa a se conectar a qualquer outro computador, não importa o que um chat, uma ferramenta ou uma automação peça.",
+    "changed": "Última alteração por {{who}}, {{when}}.",
+    "fixed": "Isso foi definido na implantação do Toskar e não pode ser alterado aqui.",
+    "while": "Enquanto estiver ativado:",
+    "effects": {
+      "web": "Pesquisa na web, páginas da web, mapas, notícias, o navegador, o terminal e serviços na internet não funcionam.",
+      "downloads": "Modelos, vozes e atualizações não podem ser baixados. Baixe antes o que você precisa.",
+      "devices": "Computadores pareados não são usados, e celulares só acessam o Toskar na sua própria rede.",
+      "notifications": "E-mails, notificações push e outras notificações fora do Toskar não são enviados."
+    },
+    "allowed": "Endereços ainda permitidos",
+    "hint": "Um por linha: um nome, um endereço IP ou um intervalo, como nas.local ou 192.168.1.0/24. Cada conexão aparece em O que saiu deste computador. Uma notificação enviada para lá diz apenas que existe uma.",
+    "save": "Salvar endereços",
+    "saved": "Salvo.",
+    "limits": "Isso cobre o que o Toskar faz. Não impede outros programas deste computador, nem um link que você mesmo abra no seu navegador."
+  },
   "whatLeft": {
     "title": "O que saiu deste computador",
     "description": "O Toskar trabalha neste computador. Estas são as vezes em que um chat, uma automação ou um app enviou algo para fora: pesquisas e páginas da web, consultas de mapas, downloads de modelos e vozes, computadores pareados, o relay do Toskar e serviços conectados. Marque memórias ou conhecimento como “Somente este computador” para manter aqui os chats que os usam.",
@@ -362,7 +380,8 @@
       "quality_results": "Resultados de qualidade",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Chat compartilhado"
+      "shared_chat": "Chat compartilhado",
+      "allowed_address": "Endereço permitido"
     },
     "kindsLower": {
       "web_search": "pesquisa na web",
@@ -383,7 +402,8 @@
       "quality_results": "resultados de qualidade",
       "relay": "relay",
       "terminal": "terminal",
-      "shared_chat": "chat compartilhado"
+      "shared_chat": "chat compartilhado",
+      "allowed_address": "endereço permitido"
     },
     "sources": {
       "chat": "Chat",

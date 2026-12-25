@@ -320,6 +320,24 @@
       "atRestOffLUKS": "Deine Festplatte ist nicht verschlüsselt, daher kann jeder, der diesen Computer hat, diese Dateien lesen. Unter Linux wird die Festplattenverschlüsselung (LUKS) meist bei der Installation gewählt; die Anleitung deiner Distribution erklärt, wie du sie hinzufügst."
     }
   },
+  "nothingLeaves": {
+    "title": "Nichts verlässt diesen Computer",
+    "description": "Für medizinische, juristische oder andere vertrauliche Arbeit. Toskar verbindet sich mit keinem anderen Computer, egal was ein Chat, ein Werkzeug oder eine Automatisierung verlangt.",
+    "changed": "Zuletzt geändert von {{who}}, {{when}}.",
+    "fixed": "Das wurde bei der Bereitstellung von Toskar festgelegt und lässt sich hier nicht ändern.",
+    "while": "Solange es eingeschaltet ist:",
+    "effects": {
+      "web": "Websuche, Webseiten, Karten, Nachrichten, der Browser, das Terminal und Dienste im Internet funktionieren nicht.",
+      "downloads": "Modelle, Stimmen und Updates können nicht heruntergeladen werden. Hol dir vorher, was du brauchst.",
+      "devices": "Gekoppelte Computer werden nicht genutzt, und Telefone erreichen Toskar nur in deinem eigenen Netzwerk.",
+      "notifications": "E-Mails, Push- und andere Benachrichtigungen außerhalb von Toskar werden nicht gesendet."
+    },
+    "allowed": "Weiterhin erlaubte Adressen",
+    "hint": "Eine pro Zeile: ein Name, eine IP-Adresse oder ein Bereich, etwa nas.local oder 192.168.1.0/24. Jede Verbindung dorthin steht unter „Was diesen Computer verlassen hat“. Eine Benachrichtigung dorthin sagt nur, dass es eine gibt.",
+    "save": "Adressen speichern",
+    "saved": "Gespeichert.",
+    "limits": "Das gilt für das, was Toskar tut. Andere Programme auf diesem Computer oder ein Link, den du selbst in deinem Browser öffnest, werden davon nicht aufgehalten."
+  },
   "whatLeft": {
     "title": "Was diesen Computer verlassen hat",
     "description": "Toskar arbeitet auf diesem Computer. Hier siehst du, wann ein Chat, eine Automation oder eine App etwas nach außen gesendet hat: Websuchen und Webseiten, Kartenabfragen, Modell- und Stimmen-Downloads, gekoppelte Computer, Toskars Relay und verbundene Dienste. Markiere Erinnerungen oder Wissen als „Nur dieser Computer“, damit Chats, die sie nutzen, hier bleiben.",
@@ -345,7 +363,8 @@
       "quality_results": "Qualitätsergebnisse",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Geteilter Chat"
+      "shared_chat": "Geteilter Chat",
+      "allowed_address": "Erlaubte Adresse"
     },
     "kindsLower": {
       "web_search": "Websuche",
@@ -366,7 +385,8 @@
       "quality_results": "Qualitätsergebnisse",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Geteilter Chat"
+      "shared_chat": "Geteilter Chat",
+      "allowed_address": "erlaubte Adresse"
     },
     "sources": {
       "chat": "Chat",

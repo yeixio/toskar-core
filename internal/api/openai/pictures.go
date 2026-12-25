@@ -14,6 +14,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/artifacts"
 	"github.com/yeixio/toskar-core/internal/netguard"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
@@ -125,7 +126,7 @@ func (h *Handler) pictureClient() *http.Client {
 var guardedClient = &http.Client{
 	Timeout: 20 * time.Second,
 	Transport: &http.Transport{
-		DialContext: (&net.Dialer{Timeout: 10 * time.Second, Control: netguard.Control}).DialContext,
+		DialContext: outbound.Dialer((&net.Dialer{Timeout: 10 * time.Second, Control: netguard.Control}).DialContext),
 		Proxy:       nil,
 	},
 	CheckRedirect: func(req *http.Request, via []*http.Request) error {

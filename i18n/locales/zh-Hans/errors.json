@@ -364,5 +364,8 @@
   "PRIVATE_ITEM": "请写点内容：标题最多 {{title}} 个字符，正文最多 {{text}} 个字符，条目最多 {{entries}} 个，每个最多 {{entry}} 个字符。",
   "PRIVATE_FULL": "最多可保存 {{max}} 条私密笔记。请先删除一些。",
   "PRIVATE_NO_ONE": "私密笔记属于以成员或管理员身份登录的人。",
-  "KEY_NOT_PRIVATE": "API 密钥无法访问私密笔记。请在 Toskar 中打开。"
+  "KEY_NOT_PRIVATE": "API 密钥无法访问私密笔记。请在 Toskar 中打开。",
+  "NOTHING_LEAVES": "“任何内容都不离开这台电脑”已开启，因此 Toskar 无法连接。管理员可以在“设置”的“隐私与安全”中更改。",
+  "NOTHING_LEAVES_FIXED": "这是在部署 Toskar 时设置的，无法在“设置”中更改。",
+  "INVALID_ADDRESS": "这不是地址。请输入名称（例如 nas.local）、IP 地址或范围（例如 192.168.1.0/24）。"
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/config"
 	"github.com/yeixio/toskar-core/internal/mixtls"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/version"
 	"github.com/yeixio/toskar-core/internal/wake"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -189,6 +190,11 @@ func (s *InternalServer) Shutdown(ctx context.Context) error {
 
 func (s *InternalServer) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// An answer to a paired computer leaves this one too (#232).
+		if err := outbound.Check(r.RemoteAddr); err != nil {
+			peerError(w, r, http.StatusForbidden, outbound.Code, outbound.Program())
+			return
+		}
 		path := r.URL.Path
 		if isPublicInternalPath(path) {
 			next.ServeHTTP(w, r)

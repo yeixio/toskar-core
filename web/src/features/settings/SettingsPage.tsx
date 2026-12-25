@@ -18,6 +18,7 @@ import { RealmKicker } from '@/components/ui/Realm'
 import { NotificationDestinations } from './NotificationDestinations'
 import { UpdateCheckSetting, UpdateNotice } from './Updates'
 import { DependencyList } from './Dependencies'
+import { NothingLeaves } from './NothingLeaves'
 import { WhatLeft } from './WhatLeft'
 import { YourData } from './YourData'
 import { ChatCleanup } from './ChatCleanup'
@@ -772,6 +773,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
             {show('privacy') ? (
             <>
             <YourData />
+            <NothingLeaves />
             <WhatLeft />
             <section className="card space-y-4">
               <div>

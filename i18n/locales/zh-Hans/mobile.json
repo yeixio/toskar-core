@@ -1053,7 +1053,8 @@
       "quality_results": "质量结果",
       "relay": "中继",
       "terminal": "终端",
-      "shared_chat": "共享聊天"
+      "shared_chat": "共享聊天",
+      "allowed_address": "允许的地址"
     },
     "kindsLower": {
       "web_search": "网络搜索",
@@ -1073,7 +1074,8 @@
       "quality_results": "质量结果",
       "relay": "中继",
       "terminal": "终端",
-      "shared_chat": "共享聊天"
+      "shared_chat": "共享聊天",
+      "allowed_address": "允许的地址"
     },
     "sources": {
       "chat": "聊天",

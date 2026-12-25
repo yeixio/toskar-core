@@ -188,5 +188,9 @@
     "more": "Solo se muestran las primeras 500 carpetas.",
     "cancel": "Cancelar",
     "use": "Usar esta carpeta"
+  },
+  "nothingLeavesNotice": {
+    "on": "Nada sale de este equipo",
+    "open": "Ajustes de privacidad"
   }
 }

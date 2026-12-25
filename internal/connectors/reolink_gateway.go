@@ -232,6 +232,10 @@ func stopOwnGateway() {
 	gateway.cmd, gateway.failed = nil, nil
 }
 
+// StopReolinkGateway stops the gateway Toskar started, whose connections to
+// cameras Toskar can't see (#232). The next visit starts it again.
+func StopReolinkGateway() { stopOwnGateway() }
+
 func outputNote(output string) string {
 	output = strings.TrimSpace(output)
 	if output == "" {

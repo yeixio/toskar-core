@@ -19,9 +19,9 @@ import (
 
 	// Database drivers for database sources. All are pure Go.
 	"github.com/go-sql-driver/mysql"
-	_ "github.com/jackc/pgx/v5/stdlib"
 	_ "modernc.org/sqlite"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/store"
 )
 
@@ -269,6 +269,9 @@ func (s *Store) writeSecret(id string, sec remoteSecret) error {
 
 // redact removes credentials that a driver or server echoed into an error.
 func redact(err error, sec remoteSecret) error {
+	if outbound.Is(err) {
+		return err // only the address
+	}
 	if err == nil {
 		return nil
 	}
@@ -308,7 +311,7 @@ func queryDatabase(ctx context.Context, name string, r Remote, sec remoteSecret)
 	default:
 		return nil, fmt.Errorf("unknown driver %q", r.Driver)
 	}
-	db, err := sql.Open(driver, dsn)
+	db, err := openDB(driver, dsn)
 	if err != nil {
 		return nil, err
 	}

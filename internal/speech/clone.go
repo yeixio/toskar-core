@@ -17,6 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/pyenv"
 	"github.com/yeixio/toskar-core/internal/voice"
 )
@@ -279,6 +280,9 @@ func (w *Worker) installCloning(ctx context.Context, stage func(string)) error {
 	}
 	repo, rev, files := cloneModel()
 	w.Engine.fetching(ctx, "Hugging Face Hub", "voice cloning model ("+repo+")")
+	if err := outbound.Program(); err != nil {
+		return err
+	}
 	if _, err := w.ask(ctx, envClone, map[string]any{"op": "fetch", "repo": repo, "revision": rev, "dir": dir, "patterns": files}); err != nil {
 		return fmt.Errorf("couldn't download the voice cloning model: %w", err)
 	}

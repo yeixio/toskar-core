@@ -19,6 +19,7 @@ import (
 	"github.com/chromedp/chromedp"
 
 	"github.com/yeixio/toskar-core/internal/netguard"
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // maxDownload is the largest file brought into a chat.
@@ -38,7 +39,7 @@ func (m *Manager) client() *http.Client {
 		}
 		return nil
 	}}
-	return &http.Client{Timeout: 2 * time.Minute, Transport: &http.Transport{DialContext: dialer.DialContext, Proxy: nil},
+	return &http.Client{Timeout: 2 * time.Minute, Transport: &http.Transport{DialContext: outbound.Dialer(dialer.DialContext), Proxy: nil},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) >= 5 {
 				return errors.New("too many redirects")

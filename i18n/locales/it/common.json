@@ -188,5 +188,9 @@
     "more": "Sono mostrate solo le prime 500 cartelle.",
     "cancel": "Annulla",
     "use": "Usa questa cartella"
+  },
+  "nothingLeavesNotice": {
+    "on": "Niente lascia questo computer",
+    "open": "Impostazioni sulla privacy"
   }
 }

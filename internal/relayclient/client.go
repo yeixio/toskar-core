@@ -24,6 +24,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/rendezvous"
 )
 
@@ -469,7 +470,7 @@ func (c *Client) dialer() func(ctx context.Context, network, addr string) (net.C
 		return c.Dial
 	}
 	d := &net.Dialer{Timeout: 15 * time.Second, KeepAlive: 30 * time.Second}
-	return d.DialContext
+	return outbound.Dialer(d.DialContext)
 }
 
 // do sends one API request and turns an error answer into an apiError.

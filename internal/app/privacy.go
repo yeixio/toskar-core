@@ -41,7 +41,11 @@ func (a *App) PrivacyOverview(ctx context.Context) (api.PrivacyOverview, error) 
 		return api.PrivacyOverview{}, err
 	}
 	disk := diskcrypt.Detect(ctx, a.Config.Get().DataDir)
-	return api.PrivacyOverview{RetentionDays: a.runRetentionDays(ctx), Last30Days: counts, DiskEncryption: &disk}, nil
+	leaves, err := a.NothingLeaves(ctx)
+	if err != nil {
+		return api.PrivacyOverview{}, err
+	}
+	return api.PrivacyOverview{NothingLeaves: leaves, RetentionDays: a.runRetentionDays(ctx), Last30Days: counts, DiskEncryption: &disk}, nil
 }
 
 // SetRunRetention sets how long run records are kept; 0 keeps them.

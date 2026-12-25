@@ -184,5 +184,9 @@
     "more": "Only the first 500 folders are shown.",
     "cancel": "Cancel",
     "use": "Use this folder"
+  },
+  "nothingLeavesNotice": {
+    "on": "Nothing leaves this computer",
+    "open": "Privacy settings"
   }
 }

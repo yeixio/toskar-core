@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Smart Turn v3 (toskar-core#1403): a small model that hears from the audio
@@ -60,8 +62,11 @@ func (w *Worker) PrepareTurnCheck() {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
-		_, err := w.ask(ctx, envSpeech, map[string]any{"op": "fetch", "repo": SmartTurnRepo, "revision": smartTurnRevision,
-			"dir": filepath.Dir(w.Engine.smartTurnPath()), "patterns": []string{smartTurnFile}})
+		err := outbound.Program()
+		if err == nil {
+			_, err = w.ask(ctx, envSpeech, map[string]any{"op": "fetch", "repo": SmartTurnRepo, "revision": smartTurnRevision,
+				"dir": filepath.Dir(w.Engine.smartTurnPath()), "patterns": []string{smartTurnFile}})
+		}
 		j.mu.Lock()
 		j.active = false
 		if err != nil {
