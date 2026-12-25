@@ -44,6 +44,14 @@
       "blank": {
         "label": "Vide",
         "description": "Partez de zéro et définissez vous-même les rôles, les outils et les ordinateurs."
+      },
+      "medical": {
+        "label": "Travail médical",
+        "description": "Des réponses tirées de vos documents, à vérifier par un clinicien. Sans web ni souvenirs."
+      },
+      "legal": {
+        "label": "Travail juridique",
+        "description": "Des réponses tirées de vos documents, à vérifier par un avocat. Sans web ni souvenirs."
       }
     }
   },
@@ -529,6 +537,12 @@
       "never1": "Si quelqu'un est à la maison, ou quand les gens vont et viennent",
       "never2": "Les noms, habitudes ou projets des habitants",
       "never3": "Serrures, alarmes, caméras ou autre sécurité"
+    },
+    "medical": {
+      "name": "Assistant médical"
+    },
+    "legal": {
+      "name": "Assistant juridique"
     }
   },
   "audience": {
@@ -540,5 +554,12 @@
     "programming": "Programmation",
     "research": "Recherche",
     "custom": "Personnalisé"
+  },
+  "practice": {
+    "label": "Réponses prudentes pour",
+    "hint": "Les réponses nomment les documents dont elles proviennent, disent quand ceux-ci ne couvrent pas une question et portent une note comme « Ceci n'est pas un avis juridique ; vérifiez les citations. »",
+    "none": "Tout autre travail",
+    "medical": "Travail médical",
+    "legal": "Travail juridique"
   }
 }

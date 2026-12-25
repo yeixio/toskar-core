@@ -725,7 +725,10 @@
       "raceNeedsGit": "Un solo agente: una gara su un'attività richiede una cartella Git, così ogni agente ha la sua copia."
     },
     "comfyOff": "ComfyUI non ha risposto, quindi questo è stato creato dal motore integrato invece che dal workflow {{workflow}}.",
-    "comfyFailed": "Il workflow {{workflow}} non è riuscito in ComfyUI, quindi questo è stato creato dal motore integrato."
+    "comfyFailed": "Il workflow {{workflow}} non è riuscito in ComfyUI, quindi questo è stato creato dal motore integrato.",
+    "medicalNote": "Non sostituisce il giudizio clinico.",
+    "legalNote": "Non è una consulenza legale; verifica le citazioni.",
+    "notInKnowledge": "Nulla nella conoscenza di questo profilo corrispondeva a questo messaggio, quindi la risposta non viene da lì."
   },
   "steps": {
     "autoChose": "Automatico ha scelto {{model}} per {{kind}}",

@@ -572,6 +572,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		// Nothing about the owner reaches a profile that talks with
 		// strangers: not their computers, guide, or memories (#667).
 		public := publicAudience(profile)
+		env.trace.practice = profile.Practice
 		if facts := a.capabilityFacts(ctx, message); facts != "" && !public {
 			env.capabilities = facts
 			env.trace.sharing(locale.T(appLang, "chat:steps.capabilities", nil))
@@ -2141,6 +2142,11 @@ func (e *chatExecEnv) TurnInstructions(ctx context.Context, prompt string) strin
 	if block := topicBlock(e.profile.Topics); block != "" {
 		parts = append(parts, block)
 	}
+	// A medical or legal profile's answers show where they come from and
+	// what the material doesn't cover (#232).
+	if rules := practiceRules(e.profile.Practice); rules != "" {
+		parts = append(parts, rules)
+	}
 	if s := strings.TrimSpace(e.instructions); s != "" {
 		parts = append(parts, s)
 	}
@@ -2286,6 +2292,9 @@ func (e *chatExecEnv) knowledgeBlock(ctx context.Context, prompt string) string 
 	e.Emit("knowledge.retrieved", map[string]any{"passages": len(hits), "sources": names})
 	if e.trace != nil {
 		e.trace.knowledge(hits)
+		if len(hits) == 0 && e.profile.Practice != "" && !huginn.SmallTalk(prompt) {
+			e.trace.notMatched()
+		}
 	}
 	return mimir.ContextBlock(hits, 0)
 }

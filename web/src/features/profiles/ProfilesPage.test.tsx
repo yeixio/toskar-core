@@ -109,6 +109,29 @@ describe('ProfilesPage editor', () => {
     expect(made.topics?.strictness).toBe('enforce')
   })
 
+  it('creates a legal profile that keeps clients apart (#232)', async () => {
+    vi.mocked(api.createProfile).mockImplementation(async (p) => ({ ...p, id: 'legal' }) as AIProfile)
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Create profile' }))
+    fireEvent.click(screen.getByRole('button', { name: /Legal work/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(api.createProfile).toHaveBeenCalled())
+    const made = vi.mocked(api.createProfile).mock.calls[0][0]
+    expect(made.practice).toBe('legal')
+    expect(made.orchestration?.memory).toBe('off')
+    expect((made.tools ?? []).filter((tool) => tool.tool_id.startsWith('web.') && tool.policy !== 'deny')).toEqual([])
+  })
+
+  it('sets the field of work from the Topics tab (#232)', async () => {
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Topics' }))
+    fireEvent.change(screen.getByRole('combobox', { name: /Careful answers for/ }), { target: { value: 'medical' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save profile' }))
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalled())
+    expect(vi.mocked(api.updateProfile).mock.calls[0][1].practice).toBe('medical')
+  })
+
   it('says why a save was refused, and keeps the editor open (#897)', async () => {
     const taken = Object.assign(new Error('a profile is already called "General Assistant"; choose another name'), {
       code: 'PROFILE_NAME_TAKEN',

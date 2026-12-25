@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { Toggle } from '@/components/ui/Toggle'
 import { api } from '@/lib/api'
-import { blankProfileTemplate, doorstepProfileTemplate, profileTemplateFromPurpose } from '@/lib/profilePresets'
+import { blankProfileTemplate, doorstepProfileTemplate, practiceProfileTemplate, profileTemplateFromPurpose } from '@/lib/profilePresets'
 import { useUIStore } from '@/stores/uiStore'
 import type { AIProfile, ModelRole, NodePolicy, OrchestrationPolicy, ToolPolicy } from '@/types/api'
 import { KnowledgePicker } from '@/features/knowledge/KnowledgePicker'
@@ -143,7 +143,9 @@ export function ProfilesPage() {
           ? blankProfileTemplate()
           : startFrom === 'doorstep'
             ? doorstepProfileTemplate()
-            : profileTemplateFromPurpose(startFrom)
+            : startFrom === 'medical' || startFrom === 'legal'
+              ? practiceProfileTemplate(startFrom)
+              : profileTemplateFromPurpose(startFrom)
       return api.createProfile({ ...template, name: freeProfileName(template.name, profilesQuery.data ?? []) })
     },
     onSuccess: (created) => {
@@ -169,6 +171,7 @@ export function ProfilesPage() {
         orchestration: profile.orchestration,
         topics: profile.topics,
         audience: profile.audience,
+        practice: profile.practice,
       }),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] })
@@ -732,6 +735,7 @@ function AdvancedEditor({
   const [orchestration, setOrchestration] = useState<OrchestrationPolicy>(editorOrchestration(profile))
   const [topics, setTopics] = useState(() => topicsDraft(profile.topics))
   const [visitors, setVisitors] = useState(profile.audience === 'public')
+  const [practice, setPractice] = useState(profile.practice ?? '')
   const advancedMode = useUIStore((s) => s.advancedMode)
   const profileIdRef = useRef(profile.id)
 
@@ -741,6 +745,7 @@ function AdvancedEditor({
     setName(profile.name)
     setTopics(topicsDraft(profile.topics))
     setVisitors(profile.audience === 'public')
+    setPractice(profile.practice ?? '')
     setNodeMode(profile.node_policy?.mode ?? 'automatic')
     setPlacement(placementFrom(profile))
     setRoles(editorRoles(profile))
@@ -978,6 +983,15 @@ function AdvancedEditor({
                 <span className="block text-ink-muted">{t('audience.hint')}</span>
               </span>
             </label>
+            <label className="flex flex-col items-start gap-1 text-sm text-ink">
+              <span className="font-medium">{t('practice.label')}</span>
+              <span className="text-ink-muted">{t('practice.hint')}</span>
+              <select className="field" value={practice} disabled={saving} onChange={(e) => setPractice(e.target.value as typeof practice)}>
+                <option value="">{t('practice.none')}</option>
+                <option value="medical">{t('practice.medical')}</option>
+                <option value="legal">{t('practice.legal')}</option>
+              </select>
+            </label>
             <TopicsEditor value={topics} onChange={setTopics} disabled={saving} />
             {topics.staysOn.trim() && topics.strict === 'enforce' ? <TopicsModelNote /> : null}
             <TopicsTry profileId={profile.id} topics={topicsFrom(topics)} examples={topicsFrom(topics)?.examples ?? []} />
@@ -1091,6 +1105,7 @@ function AdvancedEditor({
               orchestration: cleanOrchestration(orchestration),
               topics: topicsFrom(topics),
               audience: visitors ? 'public' : '',
+              practice,
             })
           }
         >

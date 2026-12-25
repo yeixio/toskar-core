@@ -126,7 +126,7 @@ What it doesn't cover:
 - Devices on your network that are signed in to this Toskar: what they're shown reaches them.
 - Toskar's name on your local network, which discovery still announces when it's on.
 
-For a guarantee that doesn't depend on Toskar, also block this computer's internet access in your firewall. The switch is one safeguard. It doesn't by itself make a workplace comply with a law such as HIPAA.
+For a guarantee that doesn't depend on Toskar, also block this computer's internet access in your firewall. The switch is one safeguard. It doesn't by itself make a workplace comply with a law such as HIPAA. [Using Toskar for regulated work](regulated-use.md) goes through the rest.
 
 ## Access record
 

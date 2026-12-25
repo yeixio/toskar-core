@@ -12,6 +12,7 @@ export function chatMarkdown(chat: Pick<Conversation, 'title' | 'created_at'>, m
   for (const m of messages) {
     if (m.role !== 'user' && m.role !== 'assistant') continue
     lines.push(`## ${m.role === 'user' ? labels.you : labels.toskar}`, '', m.content.trim(), '')
+    if (m.meta?.notice) lines.push(`_${m.meta.notice.trim()}_`, '')
     const sources = m.meta?.sources ?? []
     if (sources.length > 0) {
       lines.push(...sources.map((s, i) => (s.url ? `${i + 1}. [${s.title || s.url}](${s.url})` : `${i + 1}. ${s.title}`)), '')

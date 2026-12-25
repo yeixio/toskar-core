@@ -61,8 +61,8 @@ func (a *App) checkAnswerLinks(ctx context.Context, lang, conversationID, messag
 	}
 	err := a.Conversations.UpdateMessageMeta(ctx, conversationID, messageID, func(m *contracts.MessageMeta) {
 		m.LinkCheck = &result
-		if m.Notice == "" && len(result.Dead) > 0 {
-			m.Notice = locale.T(lang, "chat:notices.deadLinks", map[string]any{"links": listIn(lang, result.Dead)})
+		if (m.Notice == "" || isStandingNote(lang, m.Notice)) && len(result.Dead) > 0 {
+			m.Notice = withStandingNote(m.Notice, locale.T(lang, "chat:notices.deadLinks", map[string]any{"links": listIn(lang, result.Dead)}))
 		}
 	})
 	if err != nil {

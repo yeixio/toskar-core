@@ -725,7 +725,10 @@
       "raceNeedsGit": "Um agente: uma corrida em uma tarefa precisa de uma pasta do Git, para que cada agente tenha sua própria cópia."
     },
     "comfyOff": "O ComfyUI não respondeu, então o mecanismo integrado criou isto no lugar do fluxo {{workflow}}.",
-    "comfyFailed": "O fluxo {{workflow}} falhou no ComfyUI, então o mecanismo integrado criou isto."
+    "comfyFailed": "O fluxo {{workflow}} falhou no ComfyUI, então o mecanismo integrado criou isto.",
+    "medicalNote": "Não substitui o julgamento clínico.",
+    "legalNote": "Não é aconselhamento jurídico; verifique as citações.",
+    "notInKnowledge": "Nada no conhecimento deste perfil correspondeu a esta mensagem, então a resposta não vem dele."
   },
   "steps": {
     "autoChose": "Automático escolheu {{model}} para {{kind}}",

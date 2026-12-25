@@ -29,11 +29,16 @@ const (
 // show its sources and a plain-language summary of the work. It also notes
 // when the turn has taken in untrusted content (§58).
 type turnTrace struct {
-	mu        sync.Mutex
-	sources   []contracts.Citation
-	steps     []contracts.ActivityStep
-	files     []contracts.FileRef
-	notice    string
+	mu      sync.Mutex
+	sources []contracts.Citation
+	steps   []contracts.ActivityStep
+	files   []contracts.FileRef
+	notice  string
+	// practice is a medical or legal profile's, whose answers carry a
+	// standing note (#232), and unmatched is set when its knowledge was
+	// searched and had nothing on the message.
+	practice  string
+	unmatched bool
 	untrusted bool
 	// project is the folder the turn works in.
 	project string
@@ -151,6 +156,13 @@ func (t *turnTrace) dataKind() string {
 		}
 	}
 	return ""
+}
+
+// notMatched records that connected knowledge had nothing on the message.
+func (t *turnTrace) notMatched() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.unmatched = true
 }
 
 // noticeIfNone sets the answer's notice unless one is already there, such
@@ -632,13 +644,18 @@ func (t *turnTrace) sawUntrusted() bool {
 func (t *turnTrace) meta() *contracts.MessageMeta {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if len(t.sources) == 0 && len(t.steps) == 0 && t.notice == "" && len(t.files) == 0 && t.runID == "" && t.automation == nil && t.deliberation == nil && t.reasoning == nil {
+	notice := t.notice
+	if notice == "" && t.unmatched && len(t.sources) == 0 {
+		notice = t.noticeText("notInKnowledge", nil)
+	}
+	notice = withStandingNote(standingNote(t.lang, t.practice), notice)
+	if len(t.sources) == 0 && len(t.steps) == 0 && notice == "" && len(t.files) == 0 && t.runID == "" && t.automation == nil && t.deliberation == nil && t.reasoning == nil {
 		return nil
 	}
 	return &contracts.MessageMeta{
 		Sources:      append([]contracts.Citation(nil), t.sources...),
 		Steps:        append([]contracts.ActivityStep(nil), t.steps...),
-		Notice:       t.notice,
+		Notice:       notice,
 		Files:        append([]contracts.FileRef(nil), t.files...),
 		RunID:        t.runID,
 		Contract:     contracts.ContractVersion,

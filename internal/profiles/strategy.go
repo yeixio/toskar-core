@@ -58,6 +58,7 @@ var legacyRoles = map[string]string{
 func Normalize(p Profile) Profile {
 	p.Topics = normalizeTopics(p.Topics)
 	p.Audience = strings.ToLower(strings.TrimSpace(p.Audience))
+	p.Practice = strings.ToLower(strings.TrimSpace(p.Practice))
 	if p.OrchestratorID == legacyOrchestrator {
 		p.OrchestratorID = "simple"
 		if p.Orchestration.Strategy == "" {

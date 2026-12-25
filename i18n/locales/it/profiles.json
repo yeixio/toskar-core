@@ -44,6 +44,14 @@
       "blank": {
         "label": "Vuoto",
         "description": "Parti da zero e imposta tu ruoli, strumenti e computer."
+      },
+      "medical": {
+        "label": "Lavoro medico",
+        "description": "Risposte dai tuoi documenti, da far verificare a un medico. Senza web né ricordi."
+      },
+      "legal": {
+        "label": "Lavoro legale",
+        "description": "Risposte dai tuoi documenti, da far verificare a un avvocato. Senza web né ricordi."
       }
     }
   },
@@ -529,6 +537,12 @@
       "never1": "Se c'è qualcuno in casa, o quando le persone entrano ed escono",
       "never2": "Nomi, abitudini o programmi di chi abita qui",
       "never3": "Serrature, allarmi, telecamere o altra sicurezza"
+    },
+    "medical": {
+      "name": "Assistente medico"
+    },
+    "legal": {
+      "name": "Assistente legale"
     }
   },
   "audience": {
@@ -540,5 +554,12 @@
     "programming": "Programmazione",
     "research": "Ricerca",
     "custom": "Personalizzato"
+  },
+  "practice": {
+    "label": "Risposte attente per",
+    "hint": "Le risposte indicano i documenti da cui provengono, dicono quando questi non coprono una domanda e riportano una nota come «Non è una consulenza legale; verifica le citazioni.»",
+    "none": "Qualsiasi altro lavoro",
+    "medical": "Lavoro medico",
+    "legal": "Lavoro legale"
   }
 }

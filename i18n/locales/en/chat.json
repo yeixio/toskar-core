@@ -702,7 +702,10 @@
       "raceNeedsGit": "One agent: a race on a task needs a Git folder, so each agent has its own copy."
     },
     "comfyOff": "ComfyUI didn't answer, so the built-in engine made this instead of the {{workflow}} workflow.",
-    "comfyFailed": "The {{workflow}} workflow failed in ComfyUI, so the built-in engine made this."
+    "comfyFailed": "The {{workflow}} workflow failed in ComfyUI, so the built-in engine made this.",
+    "medicalNote": "Not a substitute for clinical judgment.",
+    "legalNote": "Not legal advice; verify citations.",
+    "notInKnowledge": "Nothing in this profile's Knowledge matched this message, so the answer isn't from it."
   },
   "steps": {
     "autoChose": "Auto chose {{model}} for {{kind}}",

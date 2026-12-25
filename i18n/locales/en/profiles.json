@@ -44,6 +44,14 @@
       "blank": {
         "label": "Blank",
         "description": "Start empty and set roles, tools, and computers yourself."
+      },
+      "medical": {
+        "label": "Medical work",
+        "description": "Answers from your documents, for a clinician to check. No web or memories."
+      },
+      "legal": {
+        "label": "Legal work",
+        "description": "Answers from your documents, for a lawyer to check. No web or memories."
       }
     }
   },
@@ -524,6 +532,12 @@
       "never1": "Whether anyone is home, or when people come and go",
       "never2": "Names, routines, or plans of the people who live here",
       "never3": "Locks, alarms, cameras, or other security"
+    },
+    "medical": {
+      "name": "Medical assistant"
+    },
+    "legal": {
+      "name": "Legal assistant"
     }
   },
   "audience": {
@@ -535,5 +549,12 @@
     "programming": "Programming",
     "research": "Research",
     "custom": "Custom"
+  },
+  "practice": {
+    "label": "Careful answers for",
+    "hint": "Answers name the documents they come from, say when those don't cover a question, and carry a note such as “Not legal advice; verify citations.”",
+    "none": "Any other work",
+    "medical": "Medical work",
+    "legal": "Legal work"
   }
 }

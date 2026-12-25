@@ -120,6 +120,20 @@ export function doorstepProfileTemplate(): Omit<AIProfile, 'id'> {
   }
 }
 
+/**
+ * A profile for medical or legal work (#232): it has no web tools, and no
+ * memories, so one patient's or client's details don't reach another's chat.
+ * Toskar adds the rules for its answers and the note under each one.
+ */
+export function practiceProfileTemplate(practice: 'medical' | 'legal'): Omit<AIProfile, 'id'> {
+  return {
+    ...blankProfileTemplate(),
+    name: i18n.t(`profiles:templates.${practice}.name`),
+    orchestration: { memory: 'off' },
+    practice,
+  }
+}
+
 /** Minimal custom profile for “Blank” create flow. */
 export function blankProfileTemplate(): Omit<AIProfile, 'id'> {
   return {

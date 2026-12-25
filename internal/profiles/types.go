@@ -36,6 +36,11 @@ func Validate(p Profile) error {
 	if p.Audience != "" && p.Audience != contracts.AudiencePublic {
 		return ErrInvalidProfile("audience is public, for a profile that talks with strangers, or empty")
 	}
+	switch p.Practice {
+	case "", contracts.PracticeMedical, contracts.PracticeLegal:
+	default:
+		return ErrInvalidProfile("practice is medical or legal, or empty")
+	}
 	return ValidateOrchestration(p.Orchestration)
 }
 
