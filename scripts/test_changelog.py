@@ -51,6 +51,28 @@ class FragmentTest(unittest.TestCase):
                 changelog.parse(text, "f.md")
             self.assertIn(why, str(ctx.exception))
 
+    def test_thanks(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d)
+            (p / "a.md").write_text('### Fixed\n\n- One.\n\nThanks: @octocat, App Store reviewer "Hike, dad"\n')
+            (p / "b.md").write_text("### Fixed\n\n- Two.\n\nThanks: @OctoCat, Ana María\n")
+            paths = changelog.fragment_files(p)
+            body = changelog.render(changelog.gather(paths), changelog.gather_thanks(paths))
+        self.assertEqual(body, "### Fixed\n\n- One.\n- Two.\n\n### Thanks\n\n"
+                         '- To @octocat, App Store reviewer "Hike, dad" and Ana María for reporting problems fixed in this release.')
+        self.assertNotIn("Thanks", changelog.render({"Fixed": ["- One."]}, []))
+
+    def test_bad_thanks(self):
+        for line, why in [
+            ("Thanks:", "no names"),
+            ("Thanks: someone@example.com", "never an email"),
+            ("Thanks: [me](https://example.com)", "can't thank"),
+            ("Thanks: @octocat\n\n- Another.", "last line"),
+        ]:
+            with self.assertRaises(changelog.FragmentError) as ctx:
+                changelog.parse(f"### Fixed\n\n- x\n\n{line}\n", "f.md")
+            self.assertIn(why, str(ctx.exception))
+
     def test_release_inserts_section_under_unreleased(self):
         out = changelog.release(CHANGELOG, "1.5.0", "2026-11-01", "### Added\n\n- New thing.")
         self.assertIn("## [Unreleased]\n\nEach pull request adds a fragment under changes/unreleased/.\n\n## [1.5.0] - 2026-11-01\n\n### Added\n\n- New thing.\n\n## [1.4.0]", out)
@@ -106,6 +128,35 @@ class HighlightsTest(unittest.TestCase):
 
     def test_repository_highlights_are_current(self):
         changelog.check_highlights(changelog.CHANGELOG.read_text(encoding="utf-8"), changelog.read_highlights())
+
+
+class ReporterTest(unittest.TestCase):
+    def issue(self, body="", login="octocat", association="NONE", kind="User"):
+        return {"body": body, "user": {"login": login, "type": kind}, "author_association": association}
+
+    def test_who_reported(self):
+        form = "### Description\n\nIt broke.\n\n### Name in the release notes\n\n{}\n"
+        for issue, want in [
+            (self.issue(), "@octocat"),
+            (self.issue(form.format("_No response_")), "@octocat"),
+            (self.issue(form.format("Ana")), "Ana"),
+            (self.issue(form.format("none")), None),
+            (self.issue(form.format("me@example.com")), "@octocat"),
+            (self.issue(association="MEMBER"), None),
+            (self.issue(kind="Bot"), None),
+            (self.issue('Found.\r\nReported-by: App Store reviewer "Hikerdad"\r\n', association="MEMBER"), 'App Store reviewer "Hikerdad"'),
+            (self.issue("Reported-by: me@example.com", association="MEMBER"), None),
+            ({"body": None, "user": None}, None),
+        ]:
+            self.assertEqual(changelog.reporter(issue), want)
+
+    def test_missing_thanks(self):
+        issues = {7: self.issue(), 8: self.issue(association="MEMBER")}
+        body = "Fixes #7, closes #8. See #9."
+        got = changelog.missing_thanks(body, issues.__getitem__, [])
+        self.assertEqual(len(got), 1)
+        self.assertIn("Thanks: @octocat", got[0])
+        self.assertEqual(changelog.missing_thanks(body, issues.__getitem__, ["@Octocat"]), [])
 
 
 if __name__ == "__main__":

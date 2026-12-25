@@ -173,3 +173,11 @@ body:
       label: Additional context
     validations:
       required: false
+  - type: input
+    id: thanks
+    attributes:
+      label: Name in the release notes
+      description: |
+        When a release fixes this, its notes thank you by your GitHub name. Write another name to use, or "none" to be left out. Don't write an email address.
+    validations:
+      required: false
