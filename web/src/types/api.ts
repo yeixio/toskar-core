@@ -1277,6 +1277,10 @@ export interface SettingsView {
   save_task_history?: boolean
   /** Minutes without use before a browser is signed out; 0 never (#232). */
   sign_out_minutes?: number
+  /** Days after its last use a chat is deleted; 0 keeps chats (#232). */
+  chat_keep_days?: number
+  /** When deleting begins, or began. */
+  chat_keep_from?: string
   notify_task_finish?: boolean
   notify_peer_offline?: boolean
   /** Tells Admins once per new generation that an installed model has a newer one (#593). */
@@ -1886,6 +1890,8 @@ export interface SettingsPatch {
   save_task_history?: boolean
   /** Minutes without use before a browser is signed out; 0 never (#232). */
   sign_out_minutes?: number
+  /** Days after its last use a chat is deleted; 0 keeps chats (#232). */
+  chat_keep_days?: number
   notify_task_finish?: boolean
   notify_peer_offline?: boolean
   notify_newer_models?: boolean

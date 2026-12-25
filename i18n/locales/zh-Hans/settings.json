@@ -283,7 +283,14 @@
       "hint": "把你的所有聊天及其消息下载为一个 JSON 文件。",
       "running": "正在导出…",
       "done": "已导出 {{total}} 个聊天。"
-    }
+    },
+    "keepTitle": "自动删除旧聊天",
+    "keepHint": "适用于使用此 Toskar 的所有人，从聊天最后一次使用算起。",
+    "keepForever": "从不",
+    "keepConfirm_other": "要在最后一次使用 {{count}} 天后删除所有人的聊天吗？",
+    "keepConfirmDetail": "已置顶的聊天和项目中的聊天也会连同文件一起删除。删除将在一天后开始，因此你仍可改变主意。",
+    "keepTurnOn": "自动删除",
+    "keepFrom": "删除将于 {{when}} 开始。"
   },
   "ratings": {
     "title": "社区评分",

@@ -408,7 +408,9 @@
     "imported": "Importiert",
     "importedFrom": "Importiert aus {{source}}",
     "exportPDF": "Drucken oder als PDF sichern",
-    "exportSources": "Quellen"
+    "exportSources": "Quellen",
+    "autoDeleted_one": "Chats werden {{count}} Tag nach der letzten Nutzung gelöscht.",
+    "autoDeleted_other": "Chats werden {{count}} Tage nach der letzten Nutzung gelöscht."
   },
   "errors": {
     "tryAgain": "Erneut versuchen",

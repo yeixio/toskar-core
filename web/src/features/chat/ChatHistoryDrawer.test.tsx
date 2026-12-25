@@ -12,7 +12,7 @@ const chats: Conversation[] = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map((title,
   updated_at: now,
 }))
 
-function drawer(onDeleteMany = vi.fn(), onSelect = vi.fn(), conversations = chats) {
+function drawer(onDeleteMany = vi.fn(), onSelect = vi.fn(), conversations = chats, keepDays?: number) {
   render(
     <ChatHistoryDrawer
       open
@@ -30,6 +30,7 @@ function drawer(onDeleteMany = vi.fn(), onSelect = vi.fn(), conversations = chat
       onToggleDrawerPinned={vi.fn()}
       drawerPinned
       canPinDrawer={false}
+      keepDays={keepDays}
       renamingId={null}
       renameValue=""
       onRenameValueChange={vi.fn()}
@@ -176,4 +177,9 @@ describe('ChatHistoryDrawer imported chats (#1578)', () => {
     expect(screen.getAllByText('Imported')).toHaveLength(1)
     expect(screen.getByTitle('Imported from ChatGPT')).toBeInTheDocument()
   })
+})
+
+it('says when chats are deleted by themselves (#232)', () => {
+  drawer(vi.fn(), vi.fn(), chats, 90)
+  expect(screen.getByText('Chats are deleted 90 days after their last use.')).toBeInTheDocument()
 })

@@ -23,6 +23,7 @@ import { AccessRecord } from './AccessRecord'
 import { NothingLeaves } from './NothingLeaves'
 import { WhatLeft } from './WhatLeft'
 import { YourData } from './YourData'
+import { ChatKeep } from './ChatKeep'
 import { ChatCleanup } from './ChatCleanup'
 import { ChatImport } from './ChatImport'
 import { Backup } from './Backup'
@@ -856,6 +857,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                   <option value="late">{t('history.compactLate')}</option>
                 </select>
               </label>
+              {admin && settings?.chat_keep_days !== undefined ? <ChatKeep days={settings.chat_keep_days} from={settings.chat_keep_from} /> : null}
               <ChatCleanup />
               <ChatImport />
               <ChatExportAll />

@@ -395,7 +395,8 @@
     "imported": "インポート",
     "importedFrom": "{{source}} からインポート",
     "exportPDF": "印刷または PDF として保存",
-    "exportSources": "出典"
+    "exportSources": "出典",
+    "autoDeleted_other": "チャットは最後に使ってから {{count}} 日後に削除されます。"
   },
   "errors": {
     "tryAgain": "再試行",

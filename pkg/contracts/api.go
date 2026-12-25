@@ -2245,14 +2245,18 @@ type SettingsView struct {
 	NothingLeaves bool `json:"nothing_leaves"`
 	// SignOutMinutes signs a browser out after that long without use; 0
 	// never does (#232, contract 1.191).
-	SignOutMinutes int    `json:"sign_out_minutes"`
-	DataDir        string `json:"data_dir"`
-	ModelsDir      string `json:"models_dir"`
-	RuntimesDir    string `json:"runtimes_dir"`
-	LogsDir        string `json:"logs_dir"`
-	APIHost        string `json:"api_host"`
-	APIPort        int    `json:"api_port"`
-	LANAPIEnabled  bool   `json:"lan_api_enabled"`
+	SignOutMinutes int `json:"sign_out_minutes"`
+	// ChatKeepDays deletes a chat that long after its last use; 0 keeps
+	// chats. ChatKeepFrom is when deleting begins (#232, contract 1.192).
+	ChatKeepDays  int        `json:"chat_keep_days"`
+	ChatKeepFrom  *time.Time `json:"chat_keep_from,omitempty"`
+	DataDir       string     `json:"data_dir"`
+	ModelsDir     string     `json:"models_dir"`
+	RuntimesDir   string     `json:"runtimes_dir"`
+	LogsDir       string     `json:"logs_dir"`
+	APIHost       string     `json:"api_host"`
+	APIPort       int        `json:"api_port"`
+	LANAPIEnabled bool       `json:"lan_api_enabled"`
 	// NetworkAccess is who could use Toskar from another computer (#711,
 	// contract 1.42). Settings show it so an Admin knows that people sign in
 	// with a password, devices with a code, and apps with an API key.

@@ -395,7 +395,8 @@
     "imported": "已匯入",
     "importedFrom": "從 {{source}} 匯入",
     "exportPDF": "列印或儲存為 PDF",
-    "exportSources": "來源"
+    "exportSources": "來源",
+    "autoDeleted_other": "對話會在最後一次使用 {{count}} 天後刪除。"
   },
   "errors": {
     "tryAgain": "再試一次",

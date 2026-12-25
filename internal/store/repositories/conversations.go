@@ -210,6 +210,27 @@ func (r *ConversationRepo) DeleteMany(ctx context.Context, ids []string) ([]stri
 	return deleted, nil
 }
 
+// UnusedSince is everyone's chats last used before cutoff, by person. A
+// portal's visitors aren't in it, since each portal keeps chats its own time.
+func (r *ConversationRepo) UnusedSince(ctx context.Context, cutoff time.Time) (map[string][]string, error) {
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT person_id, id FROM conversations WHERE updated_at < ?
+		AND person_id NOT IN (SELECT id FROM people WHERE COALESCE(portal_id, '') <> '')`, cutoff.UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string][]string{}
+	for rows.Next() {
+		var person, id string
+		if err := rows.Scan(&person, &id); err != nil {
+			return nil, err
+		}
+		out[person] = append(out[person], id)
+	}
+	return out, rows.Err()
+}
+
 // DeleteAll removes every conversation and message of the request's person.
 func (r *ConversationRepo) DeleteAll(ctx context.Context) error {
 	person := auth.PersonID(ctx)

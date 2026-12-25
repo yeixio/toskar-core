@@ -497,6 +497,7 @@ const screenshotSettings = `{
   "save_chat_history": true,
   "save_task_history": true,
   "sign_out_minutes": 0,
+  "chat_keep_days": 0,
   "nearby_downloads": true,
   "notify_task_finish": true,
   "notify_peer_offline": true,

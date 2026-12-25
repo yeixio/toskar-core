@@ -308,7 +308,16 @@
       "hint": "Télécharge toutes vos discussions, avec leurs messages, dans un seul fichier JSON.",
       "running": "Export en cours…",
       "done": "{{total}} discussions exportées."
-    }
+    },
+    "keepTitle": "Supprimer automatiquement les anciennes discussions",
+    "keepHint": "Pour toutes les personnes qui utilisent ce Toskar, à partir de la dernière utilisation d'une discussion.",
+    "keepForever": "Jamais",
+    "keepConfirm_one": "Supprimer les discussions de tout le monde {{count}} jour après leur dernière utilisation ?",
+    "keepConfirm_other": "Supprimer les discussions de tout le monde {{count}} jours après leur dernière utilisation ?",
+    "keepConfirm_many": "Supprimer les discussions de tout le monde {{count}} jours après leur dernière utilisation ?",
+    "keepConfirmDetail": "Les discussions épinglées et celles des projets sont aussi supprimées, avec leurs fichiers. La suppression commence dans un jour : vous pouvez encore changer d'avis.",
+    "keepTurnOn": "Supprimer automatiquement",
+    "keepFrom": "La suppression commence le {{when}}."
   },
   "ratings": {
     "title": "Notes de la communauté",

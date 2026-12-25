@@ -7574,6 +7574,14 @@
         },
         {
           "type": "heading",
+          "text": "Delete old chats automatically"
+        },
+        {
+          "type": "paragraph",
+          "text": "In Settings › Chats & history, an Admin can have everyone's chats deleted 30 days to 6 years after their last use, with their files. Pinned chats go too. Deleting begins a day after it's turned on, so a wrong choice can be taken back, and everyone sees in their chat history that it's on. Memories, and backups made before, stay."
+        },
+        {
+          "type": "heading",
           "text": "Encryption"
         },
         {

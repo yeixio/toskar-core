@@ -1856,6 +1856,12 @@ func (a *App) Start(ctx context.Context) error {
 			a.portalRetentionLoop(ctx)
 		}()
 	}
+	// Old chats go when an Admin chose so (#232).
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		a.chatRetentionLoop(ctx)
+	}()
 	// A task swarm's branches are kept for a week (#1135).
 	a.wg.Add(1)
 	go func() {
@@ -2054,7 +2060,9 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 			network = &n
 		}
 	}
+	chatKeepDays, chatKeepFrom := a.chatRetention(ctx)
 	return contracts.SettingsView{
+		ChatKeepDays: chatKeepDays, ChatKeepFrom: chatKeepFrom,
 		NetworkAccess: network,
 		DataDir:       cfg.DataDir, ModelsDir: cfg.ModelsDir, RuntimesDir: cfg.RuntimesDir,
 		NothingLeaves: outbound.On(), SignOutMinutes: a.signOutMinutes(ctx),
@@ -2260,6 +2268,11 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err
 			}
+		}
+	}
+	if v, ok := patch[settingChatKeep]; ok {
+		if err := a.setChatKeepDays(ctx, v); err != nil {
+			return err
 		}
 	}
 	if v, ok := patch[settingSignOut]; ok {
