@@ -12,12 +12,14 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"net/netip"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -418,6 +420,7 @@ type Server struct {
 	ctl             func() string
 	personal        PersonalStore
 	privacy         Privacy
+	access          AccessRecord
 	updates         Updates
 	news            News
 	license         License
@@ -461,6 +464,7 @@ func (s *Server) routes() {
 
 	api := s.router.PathPrefix("/api/v1").Subrouter()
 	api.Use(s.controlAuthMiddleware)
+	api.Use(s.accessMiddleware)
 	api.HandleFunc("/health", s.handleHealth).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/version", s.handleVersion).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/hardware", s.handleHardware).Methods(http.MethodGet, http.MethodOptions)
@@ -611,6 +615,7 @@ func (s *Server) routes() {
 	s.mcpRoutes(api)
 	s.personalRoutes(api)
 	s.privacyRoutes(api)
+	s.accessRoutes(api)
 	s.updatesRoutes(api)
 	s.newsRoutes(api)
 	s.licenseRoutes(api)
@@ -1321,6 +1326,7 @@ func (s *Server) handlePatchSettings(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "INVALID_JSON", "Request body must be JSON.", nil)
 		return
 	}
+	noteDetail(r.Context(), strings.Join(slices.Sorted(maps.Keys(patch)), ", "))
 	if s.deps.UpdateSettings != nil {
 		view, err := s.deps.UpdateSettings(r.Context(), patch)
 		if err != nil {
@@ -1679,6 +1685,7 @@ func (s *Server) handleDeleteConversations(w http.ResponseWriter, r *http.Reques
 		writeErr(w, http.StatusBadRequest, "INVALID_CONVERSATION_IDS", fmt.Sprintf("Name 1 to %d chats to delete.", maxBulkDelete), map[string]any{"max": maxBulkDelete})
 		return
 	}
+	noteDetail(r.Context(), strings.Join(ids, " "))
 	out, err := s.deps.DeleteConversations(r.Context(), ids)
 	if err != nil {
 		writeErrFrom(w, http.StatusInternalServerError, "CONVERSATION_DELETE_FAILED", err)

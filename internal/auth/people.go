@@ -388,6 +388,16 @@ func (p *People) SignIn(ctx context.Context, username, password string) (Person,
 	return p.Active(ctx, id)
 }
 
+// Named is the person who signs in as username, if anyone does.
+func (p *People) Named(ctx context.Context, username string) (Person, bool) {
+	var id string
+	if err := p.db.QueryRowContext(ctx, `SELECT id FROM people WHERE username = ? COLLATE NOCASE`, strings.TrimSpace(username)).Scan(&id); err != nil {
+		return Person{}, false
+	}
+	person, err := p.Get(ctx, id)
+	return person, err == nil
+}
+
 // HasSignIn reports whether a person has set a username and password.
 func (p *People) HasSignIn(ctx context.Context, id string) bool {
 	var hash sql.NullString

@@ -3462,6 +3462,33 @@ export interface PrivacyOverview {
   nothing_leaves?: NothingLeaves
 }
 
+export type AccessAction = 'signed_in' | 'sign_in_failed' | 'signed_out' | 'password_changed' | 'chat_opened' | 'chat_deleted' | 'chat_shared' | 'file_opened' | 'file_deleted' | 'knowledge_opened' | 'knowledge_changed' | 'knowledge_deleted' | 'memory_changed' | 'memory_deleted' | 'exported' | 'backup' | 'settings_changed' | 'nothing_leaves' | 'people_changed' | 'keys_changed' | 'services_changed' | 'records_deleted' | 'record_opened' | 'record_changed'
+
+/** One thing a person did (#232, contract 1.190). */
+export interface AccessEntry {
+  id: number
+  at: string
+  person_id?: string
+  person?: string
+  via?: string
+  address?: string
+  action: AccessAction
+  target?: string
+}
+
+export interface AccessSettings {
+  on: boolean
+  /** How long an entry is kept; 0 keeps them all. */
+  keep_days: number
+  by?: string
+  at?: string
+}
+
+export interface AccessRecordPage extends AccessSettings {
+  entries: AccessEntry[]
+  next?: number
+}
+
 /** The switch that keeps everything on this computer, and the addresses still allowed. */
 export interface NothingLeaves {
   on: boolean

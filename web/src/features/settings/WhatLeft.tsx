@@ -113,10 +113,10 @@ export function WhatLeft() {
           )}
 
           <div className="flex flex-wrap items-end gap-3">
-            <label className="block text-sm">
+            <label className="flex flex-col items-start gap-1 text-sm">
               <span className="text-ink-muted">{t('whatLeft.keepFor')}</span>
               <select
-                className="field mt-1"
+                className="field"
                 value={overview.data?.retention_days ?? 30}
                 disabled={retention.isPending}
                 onChange={(e) => retention.mutate(Number(e.target.value))}

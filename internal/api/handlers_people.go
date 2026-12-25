@@ -140,6 +140,7 @@ func (s *Server) setSession(w http.ResponseWriter, r *http.Request, person auth.
 		Name: auth.SessionCookie, Value: token, Path: "/", Expires: expires,
 		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: r.TLS != nil,
 	})
+	noteSignIn(r.Context(), person)
 	return nil
 }
 
@@ -164,6 +165,7 @@ func (s *Server) handleSignIn(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		signInByName.Fail(name)
 		signInByAddress.Fail(address)
+		s.noteFailedSignIn(r.Context(), body.Username)
 		writeErr(w, http.StatusUnauthorized, "SIGN_IN_FAILED", auth.ErrSignIn.Error(), nil)
 		return
 	}

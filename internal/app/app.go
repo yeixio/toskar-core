@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/yeixio/toskar-core/internal/access"
 	"github.com/yeixio/toskar-core/internal/api"
 	"github.com/yeixio/toskar-core/internal/api/openai"
 	"github.com/yeixio/toskar-core/internal/artifacts"
@@ -181,6 +182,9 @@ type App struct {
 	Connectors *connectors.Manager
 	// Egress records what left this computer (§63).
 	Egress *egress.Log
+	// Access is who did what, while recording is on (#232).
+	Access    *access.Log
+	recording atomic.Bool
 	// Updates says when a newer Toskar is out.
 	Updates *updates.Checker
 	// News is the AI news from toskar.ai (#750).
@@ -631,6 +635,10 @@ func New(opts Options) (*App, error) {
 	// Record what leaves this computer: web tools and connected services
 	// as they run, and chats sent to servers elsewhere (§63).
 	a.Egress = egress.New(db.SQL)
+	a.Access = access.New(db.SQL)
+	if err := a.restoreAccessRecord(context.Background()); err != nil {
+		return nil, err
+	}
 	a.RunLog = runlog.NewStore(db.SQL)
 	a.Usage = usage.New(db.SQL)
 	toolReg.SetObserver(a.recordToolEgress)
@@ -1167,6 +1175,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindMCP(a.MCP, mcp.NewServer(a.mcpBackend()), ctlPath)
 	a.API.BindPersonal(a)
 	a.API.BindPrivacy(a)
+	a.API.BindAccessRecord(a)
 	a.Updates = &updates.Checker{
 		Current:   version.Version,
 		Supported: updateCheckSupported,

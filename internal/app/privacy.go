@@ -129,6 +129,7 @@ func (a *App) keepRunRecordsTidy(ctx context.Context) {
 			a.Logger.Warn("count past usage", "error", err)
 		}
 		a.sweepRunRecords(ctx)
+		a.sweepAccessRecord(ctx)
 		a.sweepExpiredFiles(ctx)
 		t := time.NewTicker(24 * time.Hour)
 		defer t.Stop()
@@ -138,6 +139,7 @@ func (a *App) keepRunRecordsTidy(ctx context.Context) {
 				return
 			case <-t.C:
 				a.sweepRunRecords(ctx)
+				a.sweepAccessRecord(ctx)
 				a.sweepExpiredFiles(ctx)
 			}
 		}

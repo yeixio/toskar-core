@@ -128,6 +128,28 @@ What it doesn't cover:
 
 For a guarantee that doesn't depend on Toskar, also block this computer's internet access in your firewall. The switch is one safeguard. It doesn't by itself make a workplace comply with a law such as HIPAA.
 
+## Access record
+
+A workplace may have to be able to tell who saw or changed what. An Admin can turn on the **Access record** in Settings → Privacy & security (#232). It's off until then. While it's on, it records:
+
+- signing in, a sign-in that failed, signing out, and new passwords;
+- opening a chat, a file, or a knowledge source, deleting one, and sharing a chat;
+- changes to memories, knowledge, settings, people, API keys, devices, and connections;
+- backups made or restored, a specialized AI exported, run records deleted, and **Nothing leaves this computer** turned on or off;
+- reading the access record, and changing how it's kept.
+
+An entry has the time, the person, how Toskar knew them (signed in, a key, or at this computer), the address they came from, and what it was about: an ID, a person's name, or the names of the settings. It never has what a chat, file, or memory says, what a setting was changed to, or a username that nobody has. Opening the same thing again within 15 minutes isn't a new entry.
+
+Only Admins and the Owner can read it, in Settings, with `GET /api/v1/access-record`, or as a CSV file. Entries can't be changed or removed in Toskar. They go when they're older than the time chosen, six years to begin with. Turning the record off keeps what's in it.
+
+What it doesn't cover:
+
+- Someone who can use this computer's account can change the database outside Toskar. Copy the CSV file somewhere else regularly if that matters.
+- Saving a chat as a file happens in the browser, so it's recorded only as opening the chat. Finding a chat's text by searching isn't recorded.
+- Apps that chat through the OpenAI-compatible API send their own text, and those requests aren't recorded.
+- Someone at this computer who hasn't signed in counts as the Owner. Give each person their own sign-in.
+- Restoring a backup brings back the record from when it was made.
+
 ## Keeping data on this computer
 
 Memories and knowledge sources can be marked **This computer only**. A turn that uses one runs on this computer, even when placement would have chosen a paired computer, and the answer's steps say so.
