@@ -148,7 +148,14 @@ What it doesn't cover:
 - Saving a chat as a file happens in the browser, so it's recorded only as opening the chat. Finding a chat's text by searching isn't recorded.
 - Apps that chat through the OpenAI-compatible API send their own text, and those requests aren't recorded.
 - Someone at this computer who hasn't signed in counts as the Owner. Give each person their own sign-in.
+- A closed browser signed out for being unused isn't an entry. An open one is.
 - Restoring a backup brings back the record from when it was made.
+
+## Signing out when unused
+
+An Admin can have browsers signed out after 5 minutes to an hour without use, in Settings → Privacy & security → **Sign out when unused** (#232). It's off to begin with. An open page counts keys, the pointer, touch, and talking in voice mode as use, in any of the browser's tabs. For a closed page, the service counts from its last request. An answer being written goes on, and is there after signing in again.
+
+It covers browsers signed in with a username and password or a sign-in service. A phone or an app with a key stays connected, so use the phone's own lock. On the computer Toskar runs on, a person who hasn't signed in is the Owner, so signing out there doesn't close Toskar: have that computer lock its own screen. People signed in by a reverse proxy are signed out by the proxy.
 
 ## Keeping data on this computer
 

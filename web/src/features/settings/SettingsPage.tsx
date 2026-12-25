@@ -18,6 +18,7 @@ import { RealmKicker } from '@/components/ui/Realm'
 import { NotificationDestinations } from './NotificationDestinations'
 import { UpdateCheckSetting, UpdateNotice } from './Updates'
 import { DependencyList } from './Dependencies'
+import { SignOutWhenUnused } from './SignOutWhenUnused'
 import { AccessRecord } from './AccessRecord'
 import { NothingLeaves } from './NothingLeaves'
 import { WhatLeft } from './WhatLeft'
@@ -777,6 +778,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
             <NothingLeaves />
             <WhatLeft />
             <AccessRecord />
+            <SignOutWhenUnused />
             <section className="card space-y-4">
               <div>
                 <h2 className="section-title">{t('toolPermissions.title')}</h2>

@@ -1126,7 +1126,7 @@ func (s *Server) sessionPrincipal(r *http.Request) (auth.Principal, bool) {
 	if err != nil {
 		return auth.Principal{}, false
 	}
-	id, err := s.deps.Sessions.Person(r.Context(), cookie.Value)
+	id, err := s.deps.Sessions.PersonInUse(r.Context(), cookie.Value)
 	if err != nil {
 		return auth.Principal{}, false
 	}

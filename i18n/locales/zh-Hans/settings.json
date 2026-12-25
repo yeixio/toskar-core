@@ -447,6 +447,14 @@
       "record_changed": "更改访问记录设置"
     }
   },
+  "signOut": {
+    "title": "不使用时退出登录",
+    "description": "当一段时间没有人使用浏览器时将其退出登录，这样没关的电脑就不会显示任何人的聊天。",
+    "after": "多久后退出登录",
+    "never": "从不",
+    "minutes_other": "{{count}} 分钟",
+    "thisComputer": "手机会保持连接。运行 Toskar 的电脑也是如此：请让它锁定自己的屏幕。"
+  },
   "storage": {
     "folders": "数据目录",
     "data": "数据",

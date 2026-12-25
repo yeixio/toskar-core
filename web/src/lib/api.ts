@@ -862,7 +862,8 @@ export const api = {
   /** Changes your own password, with your current one, as when an Admin set it (#592). */
   changeMyPassword: (current: string, next: string) =>
     request<Principal>('/api/v1/me/password', { method: 'POST', body: JSON.stringify({ current, new: next }) }),
-  signOut: () => request<void>('/api/v1/session', { method: 'DELETE' }),
+  /** idle says nobody used this browser for a while (#232). */
+  signOut: (idle = false) => request<void>(`/api/v1/session${idle ? '?idle=1' : ''}`, { method: 'DELETE' }),
 
   /** What a one-time sign-in link is for. */
   peekInvite: (token: string) => request<InviteView>(`/api/v1/invites/${encodeURIComponent(token)}`),

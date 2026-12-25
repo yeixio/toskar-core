@@ -496,6 +496,7 @@ const screenshotSettings = `{
   "model_storage_limit_gb": 50,
   "save_chat_history": true,
   "save_task_history": true,
+  "sign_out_minutes": 0,
   "nearby_downloads": true,
   "notify_task_finish": true,
   "notify_peer_offline": true,

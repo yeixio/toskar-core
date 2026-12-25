@@ -474,6 +474,16 @@
       "record_changed": "Journal des accès modifié"
     }
   },
+  "signOut": {
+    "title": "Déconnexion en cas d'inactivité",
+    "description": "Déconnecte un navigateur que personne n'a utilisé depuis un moment, pour qu'un ordinateur laissé ouvert ne montre les discussions de personne.",
+    "after": "Déconnecter après",
+    "never": "Jamais",
+    "minutes_one": "{{count}} minute",
+    "minutes_many": "{{count}} minutes",
+    "minutes_other": "{{count}} minutes",
+    "thisComputer": "Les téléphones restent connectés. L'ordinateur où tourne Toskar aussi : faites-lui verrouiller son propre écran."
+  },
   "storage": {
     "folders": "Dossiers de données",
     "data": "Données",

@@ -1275,6 +1275,8 @@ export interface SettingsView {
   model_storage_limit_gb?: number
   save_chat_history?: boolean
   save_task_history?: boolean
+  /** Minutes without use before a browser is signed out; 0 never (#232). */
+  sign_out_minutes?: number
   notify_task_finish?: boolean
   notify_peer_offline?: boolean
   /** Tells Admins once per new generation that an installed model has a newer one (#593). */
@@ -1882,6 +1884,8 @@ export interface SettingsPatch {
   model_storage_limit_gb?: number
   save_chat_history?: boolean
   save_task_history?: boolean
+  /** Minutes without use before a browser is signed out; 0 never (#232). */
+  sign_out_minutes?: number
   notify_task_finish?: boolean
   notify_peer_offline?: boolean
   notify_newer_models?: boolean

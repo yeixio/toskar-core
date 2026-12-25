@@ -141,6 +141,8 @@ export class VoiceConnection {
         this.set('listening')
         break
       case 'input_audio_buffer.speech_started':
+        // Talking is using Toskar, though no key is pressed (#232).
+        window.dispatchEvent(new Event('toskar:used'))
         if (this.status === 'speaking' || this.status === 'thinking') this.handlers.onInterrupt?.()
         this.set('hearing')
         break

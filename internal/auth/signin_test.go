@@ -167,6 +167,46 @@ func TestSessionsInvitesAndSignIn(t *testing.T) {
 	}
 }
 
+// A browser nobody uses is signed out, counting from when that was turned
+// on, and a portal's visitor isn't (#232).
+func TestUnusedSessionEnds(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx, now := context.Background(), time.Now()
+	people, sessions := NewPeople(db.SQL), NewSessions(db.SQL)
+	sessions.now = func() time.Time { return now }
+	alex, err := people.Create(ctx, "Alex", RoleMember)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookie, _, err := sessions.Create(ctx, alex.ID, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(50 * time.Minute)
+	sessions.SetIdle(10 * time.Minute)
+	for range 3 {
+		now = now.Add(9 * time.Minute)
+		if _, err := sessions.PersonInUse(ctx, cookie); err != nil {
+			t.Fatalf("signed out while in use: %v", err)
+		}
+	}
+	now = now.Add(11 * time.Minute)
+	if _, err := sessions.Person(ctx, cookie); err != nil {
+		t.Fatalf("a visitor was signed out: %v", err)
+	}
+	now = now.Add(11 * time.Minute)
+	if _, err := sessions.PersonInUse(ctx, cookie); err != ErrNoSession {
+		t.Fatalf("still signed in: %v", err)
+	}
+	if _, err := sessions.Person(ctx, cookie); err != ErrNoSession {
+		t.Fatal("the session was kept")
+	}
+}
+
 // A phone paired with a code gets the key of whoever showed the code.
 func TestDeviceKeyIsTheStarters(t *testing.T) {
 	var keyFor string

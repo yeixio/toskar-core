@@ -177,7 +177,12 @@ func (s *Server) handleSignIn(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, auth.Principal{Person: person, Via: auth.ViaSession})
 }
 
+// handleSignOut signs this browser out. ?idle=1 says that nobody used it
+// for a while, for the access record.
 func (s *Server) handleSignOut(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("idle") != "" {
+		noteDetail(r.Context(), "idle")
+	}
 	if cookie, err := r.Cookie(auth.SessionCookie); err == nil && s.deps.Sessions != nil {
 		_ = s.deps.Sessions.Delete(r.Context(), cookie.Value)
 	}

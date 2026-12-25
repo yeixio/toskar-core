@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { useDialog } from '@/lib/useDialog'
 import { ProBanner } from '@/components/layout/ProBanner'
+import { IdleSignOut } from '@/components/layout/IdleSignOut'
 import { NothingLeavesNotice } from '@/components/layout/NothingLeavesNotice'
 import { StopNotice } from '@/components/layout/StopNotice'
 
@@ -86,6 +87,7 @@ export function AppLayout() {
         <ProBanner />
         <StopNotice />
         <NothingLeavesNotice />
+        <IdleSignOut />
         <div className="page-scroll px-page-x py-5 sm:py-6">
           <PageErrorBoundary key={pathname}>
             <Outlet />
