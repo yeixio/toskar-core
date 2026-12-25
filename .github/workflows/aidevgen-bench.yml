@@ -15,8 +15,16 @@ name: aidevgen bench
 #
 # Don't start this while another run waits in the quality group: GitHub keeps
 # one waiting run there and cancels the one before it.
+#
+# It also runs by itself at night (#1738): the processor only, with Toskar left
+# on, for a new aidevgen release or else once a week. It waits for a quiet
+# computer and skips the night if there isn't one. Every night run's rows are
+# kept on the branch bench-results.
 
 on:
+  schedule:
+    # 3 AM in Juneau, after the other nightly jobs.
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       step:
@@ -34,10 +42,6 @@ on:
         description: The llama.cpp release to compare with.
         default: b13050
 
-concurrency:
-  group: quality
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -45,16 +49,57 @@ env:
   VOLUME: toskar-aidevgen-models
 
 jobs:
+  # Whether tonight has something to measure. It joins no concurrency group, so
+  # a night with nothing to do can't push a waiting quality run out.
+  due:
+    if: github.event_name == 'schedule'
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+      ref: ${{ steps.look.outputs.ref }}
+      sha256: ${{ steps.look.outputs.sha256 }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() { echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          newest=$(gh api 'repos/aiddevgen-dev/aidevgen-engine/releases?per_page=20' --jq '
+            [.[] | select((.draft or .prerelease) | not) | {tag: .tag_name, at: .published_at, file: (.assets[] | select(.name == "aidevgen-linux-x64.tar.gz"))}]
+            | sort_by(.at) | last | "\(.tag) \(.file.digest)"')
+          [[ "$newest" =~ ^([A-Za-z0-9._-]+)\ sha256:([0-9a-f]{64})$ ]] || { echo "::error::No aidevgen release with a Linux build and a checksum was found."; exit 1; }
+          ref=${BASH_REMATCH[1]} sha256=${BASH_REMATCH[2]}
+          since=$(date -u -d '156 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          measured=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=aidevgen-night-$ref&per_page=100" --jq "[.artifacts[] | select(.created_at > \"$since\")] | length")
+          [ "$measured" = 0 ] || skip "$ref was measured within the last week."
+          for w in quality moe-bench aidevgen-bench; do
+            for status in queued pending waiting in_progress; do
+              busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w.yml/runs?status=$status&per_page=100" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length")
+              [ "$busy" = 0 ] || skip "$w is $status."
+            done
+          done
+          { echo go=yes; echo "ref=$ref"; echo "sha256=$sha256"; } >> "$GITHUB_OUTPUT"
+
   bench:
+    needs: due
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.due.outputs.go == 'yes') }}
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 360
+    concurrency:
+      group: quality
+      cancel-in-progress: false
+    outputs:
+      measured: ${{ steps.measure.outcome }}
     env:
-      STEP: ${{ inputs.step }}
-      ROUNDS: ${{ inputs.rounds }}
+      STEP: ${{ inputs.step || 'cpu' }}
+      ROUNDS: ${{ inputs.rounds || '2' }}
       THREADS: ${{ inputs.threads }}
-      LLAMA_REF: ${{ inputs.llama_ref }}
-      AIDEVGEN_REF: v1.2.3prod
-      AIDEVGEN_SHA256: 6cd57402fc7ecea1f4641da61584943d1f62e057720b0e0ce2ab8d8c1a1e6802
+      LLAMA_REF: ${{ inputs.llama_ref || 'b13050' }}
+      AIDEVGEN_REF: ${{ needs.due.outputs.ref || 'v1.2.3prod' }}
+      AIDEVGEN_SHA256: ${{ needs.due.outputs.sha256 || '6cd57402fc7ecea1f4641da61584943d1f62e057720b0e0ce2ab8d8c1a1e6802' }}
       NAME: toskar-aidevgen-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -62,11 +107,32 @@ jobs:
           persist-credentials: false
 
       - name: Remove the models
-        if: inputs.step == 'clean'
+        if: env.STEP == 'clean'
         run: docker volume rm "$VOLUME"
 
+      - name: Wait for a quiet computer
+        if: github.event_name == 'schedule'
+        run: |
+          # Quiet is ten minutes in a row with under 1.5 cores and 10% of the
+          # card in use.
+          cpu() { awk '/^cpu / {printf "%.0f", $2 + $3 + $4 + $7 + $8 + $9}' /proc/stat; }
+          tick=$(getconf CLK_TCK) quiet=0
+          for _ in $(seq 120); do
+            before=$(cpu) card=0
+            for _ in 1 2 3 4 5 6; do
+              sleep 10
+              now=$(cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | sort -n | tail -1)
+              card=$((card + ${now:-0}))
+            done
+            tenths=$((($(cpu) - before) * 10 / tick / 60)) card=$((card / 6))
+            if [ "$tenths" -lt 15 ] && [ "$card" -lt 10 ]; then quiet=$((quiet + 1)); else quiet=0; fi
+            [ "$quiet" -lt 10 ] || exit 0
+          done
+          echo "Not tonight: the computer wasn't quiet for ten minutes in two hours." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "STEP=skip" >> "$GITHUB_ENV"
+
       - name: Look at the rig
-        if: inputs.step != 'clean'
+        if: env.STEP != 'clean' && env.STEP != 'skip'
         run: |
           available=$(awk '/MemAvailable/ {print int($2 / 1048576)}' /proc/meminfo)
           cores=$(lscpu -p=CORE,SOCKET | grep -v '^#' | sort -u | wc -l)
@@ -94,13 +160,27 @@ jobs:
           echo "CACHE_MIB=$((free * 6 / 10))" >> "$GITHUB_ENV"
           echo "CARD=$card" >> "$GITHUB_ENV"
           [ "$STEP" != probe ] || exit 0
-          stop() { echo "::error::$1"; exit 1; }
-          [ "$available" -ge 44 ] || stop "Only $available GiB of memory is available, and this needs 44. Turn Toskar's model off first."
+          stop() {
+            # At night, a computer in use is a reason to skip, not a failure.
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "STEP=skip" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "::error::$1"
+            exit 1
+          }
+          # The processor's setups take up to 36 GiB. The card's need some more.
+          need=44
+          [ "$STEP" != cpu ] || need=38
+          # After a big run on a card, its driver can keep many GiB that count
+          # as used: "echo 3 > /proc/sys/vm/drop_caches" as root frees them.
+          [ "$available" -ge "$need" ] || stop "Only $available GiB of memory is available, and this needs $need. Turn Toskar's model off first. If it's off, the graphics driver may be holding memory (see the workflow's comment here)."
           if [ "$STEP" != cpu ] && [ "$free" -lt 20000 ]; then stop "Only $free MiB of the card is free, and this needs 20000. Turn Toskar's model off first."; fi
           if ! docker volume inspect "$VOLUME" >/dev/null 2>&1 && [ "$disk" -lt 160 ]; then stop "Only $disk GB of disk is free, and this needs 160."; fi
 
       - name: Build the image
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
         run: |
           docker build -t "$NAME" --build-arg LLAMA_REF --build-arg AIDEVGEN_REF --build-arg AIDEVGEN_SHA256 - <<'DOCKERFILE'
           FROM debian:trixie-slim
@@ -119,7 +199,7 @@ jobs:
           DOCKERFILE
 
       - name: Download the models
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
         run: |
           docker volume create "$VOLUME" >/dev/null
           docker run --rm -e STEP -v "$VOLUME":/models python:3.12-slim sh -c '
@@ -134,7 +214,8 @@ jobs:
             du -sh /models/*'
 
       - name: Measure
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), inputs.step)
+        id: measure
+        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
         run: |
           mkdir -p .bench
           measure() { # device, docker arguments...
@@ -156,10 +237,10 @@ jobs:
           [ -s .bench/results.jsonl ] || exit 0
           {
             echo
-            echo "$THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
+            echo "Measured $(date -u +%F): $THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
             python3 .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
             echo
-            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise. When other programs kept more than a core or so busy, the speeds are too low."
+            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise. A setup marked noisy shared the processor with other programs, so its speeds are too low."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
@@ -171,8 +252,41 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+      # Its name is how the next nights know this release was measured.
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'schedule' && steps.measure.outcome == 'success'
+        with:
+          name: aidevgen-night-${{ env.AIDEVGEN_REF }}
+          path: .bench/results.jsonl
+          include-hidden-files: true
+
       - name: Clean up
         if: always()
         run: |
           docker rm -f "$NAME" >/dev/null 2>&1 || true
           docker image rm "$NAME" >/dev/null 2>&1 || true
+
+  # Artifacts expire within days here, so the rows also go to a branch.
+  keep:
+    needs: [due, bench]
+    if: github.event_name == 'schedule' && needs.bench.outputs.measured == 'success'
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: aidevgen-night-${{ needs.due.outputs.ref }}
+          path: night
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ needs.due.outputs.ref }}
+        run: |
+          repo=repos/$GITHUB_REPOSITORY
+          gh api "$repo/git/ref/heads/bench-results" >/dev/null 2>&1 ||
+            gh api "$repo/git/refs" -f ref=refs/heads/bench-results -f sha="$GITHUB_SHA" >/dev/null
+          file="aidevgen/linux-rig-cpu-$(date -u +%F)-$REF-$GITHUB_RUN_ID.jsonl"
+          jq -n --arg message "Benchmarks: aidevgen $REF, $(date -u +%F)" --arg content "$(base64 -w0 night/results.jsonl)" \
+            '{message: $message, content: $content, branch: "bench-results"}' |
+            gh api -X PUT "$repo/contents/$file" --input - --jq '.content.html_url' | tee -a "$GITHUB_STEP_SUMMARY"
