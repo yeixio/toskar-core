@@ -1,0 +1,89 @@
+{
+  "page": {
+    "title": "儀表板",
+    "subtitle": "你的 Toskar 做過什麼、正在做什麼。只有數字，從不顯示問了什麼。",
+    "loading": "正在載入儀表板…"
+  },
+  "range": {
+    "label": "時間範圍",
+    "today": "今天",
+    "days_other": "{{count}} 天"
+  },
+  "present": {
+    "start": "全螢幕展示",
+    "stop": "結束展示",
+    "hint": "填滿螢幕，適合掛在牆上的顯示器"
+  },
+  "compare": {
+    "yesterday": "昨天：{{value}}",
+    "days_other": "與之前 {{count}} 天相比 {{change}}"
+  },
+  "status": {
+    "fine": "一切正常。",
+    "problems_other": "有 {{count}} 件事需要查看",
+    "automation": "自動化「{{name}}」沒有完成。",
+    "gpu": "這台電腦的顯示卡需要設定。",
+    "fix": "修正",
+    "fixWhat": "修正：{{what}}"
+  },
+  "headline": {
+    "answered": "回答的問題",
+    "words": "寫出的字數（約合英文單字）",
+    "speed": "速度",
+    "firstWord": "首字等待"
+  },
+  "sources": {
+    "chat": "聊天",
+    "automations": "自動化",
+    "apps": "其他 App",
+    "portals": "入口網站"
+  },
+  "days": {
+    "title": "每天的問題",
+    "all": "全部日期",
+    "day": "日期",
+    "line": "{{figure}}，按天",
+    "none": "還沒有問題。從第一個開始就會顯示在這裡。"
+  },
+  "private": {
+    "title": "保持私密",
+    "ring": "{{percent}} 留在你的電腦上",
+    "answered": "完全在你的電腦上回答",
+    "online_other": "{{count}} 個使用了網路或已連接的服務。",
+    "external_other": "{{count}} 個由 Toskar 之外的伺服器回答，例如其他公司的 AI。",
+    "noExternal": "沒有一個由其他公司的 AI 回答。",
+    "none": "有問題之後，這裡會顯示有多少留在你的電腦上。"
+  },
+  "computers": {
+    "title": "你的電腦",
+    "now": "現在",
+    "online": "上線",
+    "offline": "離線",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "記憶體",
+    "wakes": "需要時 Toskar 會喚醒它",
+    "unreachable": "Toskar 無法連線到它",
+    "steppingAside": "另一個程式正在使用它的顯示卡",
+    "idle": "沒有模型在執行"
+  },
+  "models": {
+    "title": "最常用的模型",
+    "note": "問題數，速度",
+    "none": "還沒有模型回答過。"
+  },
+  "automations": {
+    "title": "自動化",
+    "succeeded": "{{percent}} 成功",
+    "failed": "沒有完成",
+    "failedWhy": "沒有完成：{{why}}",
+    "none": "沒有排定任何工作。"
+  },
+  "apps": {
+    "title": "使用 Toskar 的其他 App",
+    "note": "問題數",
+    "none": "還沒有其他 App 向 Toskar 提問。",
+    "connect": "連接 App",
+    "removed": "已移除的金鑰"
+  }
+}

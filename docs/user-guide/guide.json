@@ -7777,6 +7777,156 @@
       ]
     },
     {
+      "id": "dashboard",
+      "title": "See everything on the Dashboard",
+      "kind": "task",
+      "summary": "See how much Toskar is used, how much stays on your computers, what each computer is doing, and what needs a look. Put it on a screen on the wall if you like.",
+      "paragraphs": [
+        "Dashboard, at the top of the sidebar, shows what Toskar has done over today or the last 7, 30, or 90 days, and what your computers are doing now. Admins and the Owner can open it. Toskar still opens on Chat.",
+        "The Dashboard shows counts, speeds, and the names of your computers, models, automations, and API keys. It never shows what anyone asked. The counts are kept on this computer by day and sent nowhere."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "An Admin or Owner account ([People](#people)). On a Toskar you use alone, that's you.",
+            "Nothing to turn on. Toskar counts by itself, and starts from the run records it already has."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Open it"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose Dashboard in the sidebar.",
+            "Choose Today, 7 days, 30 days, or 90 days. Each figure is compared with as many days before, once Toskar has counted that long.",
+            "If a line at the top says something needs a look, choose Fix it to go to where it's fixed."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "dashboard",
+          "src": "docs/user-guide/images/dashboard.png",
+          "alt": "The Dashboard over 30 days: 4,701 questions answered, words written, speed, and the wait for the first word, bars of questions each day by chat, automations, and other apps, and a ring saying 91% were answered entirely on your computers",
+          "caption": "A month at a small shop. One automation needs a look, so the Dashboard says so first."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Part",
+            "What it shows"
+          ],
+          "rows": [
+            [
+              "Questions answered",
+              "How many requests got an answer, from chats, automations, other apps, and portals"
+            ],
+            [
+              "Words written (about)",
+              "The length of the answers, estimated from the model's tokens as English words"
+            ],
+            [
+              "Speed",
+              "How fast the models wrote, in tokens a second"
+            ],
+            [
+              "First word after",
+              "The usual wait before an answer starts"
+            ],
+            [
+              "Questions each day",
+              "Where each day's questions came from. Point at a day, or tap it, for its numbers"
+            ],
+            [
+              "Kept private",
+              "The share answered without anything leaving your computers. The rest looked something up on the web, used a connected service, or were answered by a server outside Toskar"
+            ],
+            [
+              "Your computers",
+              "Each computer now: how busy its graphics card and processor are, its memory, and the model it runs"
+            ],
+            [
+              "Most used models",
+              "The models that answered most, with their speed"
+            ],
+            [
+              "Automations",
+              "How many runs worked, your automations that run next, and yours that didn't finish"
+            ],
+            [
+              "Other apps using Toskar",
+              "The API keys that asked most ([Connect another app](#api))"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Put it on a screen on the wall"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the Dashboard on the computer the screen is connected to.",
+            "Choose the days to show, then Present. The Dashboard fills the screen and updates by itself, and the screen stays awake where the browser allows it.",
+            "Press Escape, or choose Stop presenting, to go back."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Everyone who can see the screen can read the names of your computers, models, automations, and API keys."
+        },
+        {
+          "type": "heading",
+          "text": "Clear the counts"
+        },
+        {
+          "type": "paragraph",
+          "text": "Settings, Privacy & security, What left this computer, Delete run records now deletes the counts together with the run records. Counts otherwise stay when run records expire, so 90 days can be shown even if run records are kept for 7."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "No Dashboard in the sidebar",
+              "Your account is a Member or a Visitor. An Admin can change that on the People page"
+            ],
+            [
+              "No comparison with the days before",
+              "Toskar hasn't counted for that long yet. Choose fewer days"
+            ],
+            [
+              "A computer shows fewer rings than another",
+              "It doesn't give that figure, or it didn't answer in time"
+            ],
+            [
+              "Offline, though the computer is on",
+              "See [Connect your computers](#computers)"
+            ]
+          ]
+        },
+        {
+          "type": "related",
+          "sections": [
+            "diagnostics",
+            "privacy",
+            "automations",
+            "computers"
+          ]
+        }
+      ]
+    },
+    {
       "id": "diagnostics",
       "title": "Diagnostics and performance",
       "kind": "concept",

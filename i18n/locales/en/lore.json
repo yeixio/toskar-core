@@ -15,6 +15,11 @@
     "here": "The mark draws the tree as circuit traces, with roots and branches ending in nodes, like the computers Toskar connects into one system."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf is Odin's high seat. The Dashboard sees all your computers at once.",
+      "story": "From Hlidskjalf, his high seat in Asgard, Odin looks out over every world and sees what everyone is doing. Only he and Frigg may sit there, though Freyr once climbed up in secret.",
+      "rune": "Sowilo, the rune of the sun"
+    },
     "chat": {
       "meaning": "Chat is where your messages are carried to the models on your computers, and the answers carried back.",
       "story": "Ratatoskr is the squirrel who runs up and down the trunk of Yggdrasil, carrying messages between the eagle at the top of the tree and the dragon Níðhöggr gnawing at its roots.",

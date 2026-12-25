@@ -208,6 +208,9 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotLogs, true
 	case strings.HasPrefix(path, "/api/v1/logs/"):
 		return screenshotLogBody, true
+	// A month at a small shop (#344).
+	case path == "/api/v1/dashboard":
+		return screenshotDashboard(), true
 	// This Mac's last hour while a model answers, for the Performance page.
 	case path == "/api/v1/performance/live":
 		return screenshotLive(), true
@@ -1060,6 +1063,41 @@ func screenshotLive() string {
 	}
 	b.WriteString(`],"day":[]}]`)
 	return b.String()
+}
+
+// screenshotDashboard is a month at a small shop, busier on weekdays (#344).
+func screenshotDashboard() string {
+	now := time.Now()
+	const n = 30
+	var days []string
+	var requests, tokens int
+	for i := range n {
+		at := now.AddDate(0, 0, i+1-n)
+		chat, automations, apps := 60+3*i+(i*17)%23, 14+i/4, 21+2*i+(i*11)%17
+		if day := at.Weekday(); day == time.Saturday || day == time.Sunday {
+			chat, apps = chat/3, apps/6
+		}
+		written := (chat + automations + apps) * 460
+		requests += chat + automations + apps
+		tokens += written
+		days = append(days, fmt.Sprintf(`{"day":"%s","chat":%d,"automations":%d,"apps":%d,"portals":0,"completion_tokens":%d,"tok_per_sec":%.1f,"first_token_ms":%d}`,
+			at.Format(time.DateOnly), chat, automations, apps, written, 44+float64(i)*0.3+float64(i%3), 900-10*i+(i*37)%60))
+	}
+	at := func(day, hour int) string {
+		return time.Date(now.Year(), now.Month(), now.Day()+day, hour, 0, 0, 0, time.Local).Format(time.RFC3339)
+	}
+	return `{"range":"30d","from":"` + now.AddDate(0, 0, 1-n).Format(time.DateOnly) + `","to":"` + now.Format(time.DateOnly) + `",` +
+		fmt.Sprintf(`"totals":{"requests":%d,"failed":19,"online":%d,"external":0,"completion_tokens":%d,"tok_per_sec":52.4,"first_token_ms":640},`, requests, requests*9/100, tokens) +
+		fmt.Sprintf(`"before":{"requests":%d,"failed":31,"online":240,"external":0,"completion_tokens":%d,"tok_per_sec":48.1,"first_token_ms":840},`, requests*72/100, tokens*76/100) +
+		`"days":[` + strings.Join(days, ",") + `],` +
+		`"models":[{"id":"gemma-4-e4b","name":"Gemma 4 E4B","requests":2184,"completion_tokens":1100000,"tok_per_sec":58.2},` +
+		`{"id":"qwen-coder-7b","name":"Qwen Coder 7B","requests":1022,"completion_tokens":610000,"tok_per_sec":41.7},` +
+		`{"id":"ai-trail","name":"Trail guide","requests":497,"completion_tokens":190000,"tok_per_sec":63.9}],` +
+		`"apps":[{"id":"k1","name":"VS Code","requests":812},{"id":"k2","name":"Website","requests":341},{"id":"k3","name":"Invoice scanner","requests":207}],` +
+		`"automations":{"runs":520,"failed":14,"next":[` +
+		`{"id":"a1","name":"Morning news for the shop","next_run_at":"` + at(1, 8) + `"},` +
+		`{"id":"a2","name":"Watch the yarn supplier's prices","next_run_at":"` + at(1, 9) + `"}],` +
+		`"failing":[{"id":"a3","name":"Weekly report","last_run_at":"` + at(0, 7) + `","error":"The folder it saves to is missing."}]}}`
 }
 
 // screenshotTopicAttempts is a week of off-topic attempts ending today.

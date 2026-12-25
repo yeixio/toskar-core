@@ -95,6 +95,8 @@ import type {
   AutomationRunsPage,
   ParsedAutomation,
   AnimalAlerts,
+  Dashboard,
+  DashboardRange,
   AnimalCamera,
   AutomationInput,
   AutomationPreview,
@@ -1441,6 +1443,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text, time_zone: timeZone, language }),
     }),
+
+  /** What Toskar did over a range of days (#344). Admin only. */
+  getDashboard: (range: DashboardRange) => request<Dashboard>(`/api/v1/dashboard?range=${range}`),
 
   /** The cameras that can tell about animals (#1508). Admin only. */
   getAnimalAlerts: () => request<AnimalAlerts>('/api/v1/animal-alerts'),

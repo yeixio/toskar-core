@@ -110,6 +110,8 @@ React components to reuse:
 | `Skeleton` | `components/ui` | Content loading: placeholder rows, cards, or chat bubbles in the shape of what's coming, with a screen-reader label |
 | `LoadingSpinner` | `components/ui` | Work in progress (searching, detecting hardware, estimating), with a label that says what is happening |
 | `Toggle` | `components/ui` | On/off settings, with the switch role |
+| `Sparkline` | `components/ui` | A small line of recent values, with a label that says what it shows |
+| `DayBars`, `ShareRing` | `features/dashboard` | Stacked bars per day in the `--chart-*` colors, with the numbers in the legend and a table for screen readers; a share as a ring with its percent inside |
 | `LoreButton` | `components/ui` | A realm name or mascot that opens its story |
 
 ## Page structure

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.186"
+  version: "1.187"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2412,6 +2412,25 @@ paths:
           description: "{devices: [{connector, device, name, kind, state}]}"
         "502":
           description: The service couldn't be read (DEVICES_FAILED)
+  /api/v1/dashboard:
+    get:
+      summary: What Toskar did over a range of days (#344)
+      description: "Counts and speeds from the daily counts, never what was asked: requests by where they came from, how many stayed on the person's own computers, and the models, apps and automations behind them. Admins only (contract 1.187)."
+      operationId: getDashboard
+      tags: [Diagnostics]
+      parameters:
+        - name: range
+          in: query
+          description: How many days, today included; 30d when absent
+          schema: {type: string, enum: [today, 7d, 30d, 90d], default: 30d}
+      responses:
+        "200":
+          description: The range's counts, and those of as many days before it
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Dashboard'}
+        "400":
+          description: Another range (INVALID_RANGE)
   /api/v1/animal-alerts:
     get:
       summary: The cameras that can tell about animals, and each one's alert (#1508)
@@ -14205,6 +14224,94 @@ components:
           type: array
           items: {$ref: '#/components/schemas/AutomationRunInfo'}
         history_more: {type: boolean, description: '`history_more` says older runs exist; GET /automations/{id}/runs pages them.'}
+    Dashboard:
+      type: object
+      description: "What Toskar did over a range of days (#344, contract 1.187)."
+      required: [range, from, to, totals, days, models, apps, automations]
+      properties:
+        range: {type: string, enum: [today, 7d, 30d, 90d]}
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        totals: {$ref: '#/components/schemas/DashboardTotals'}
+        before: {$ref: '#/components/schemas/DashboardTotals'}
+        days:
+          type: array
+          items: {$ref: '#/components/schemas/DashboardDay'}
+        models:
+          type: array
+          items: {$ref: '#/components/schemas/DashboardModel'}
+        apps:
+          type: array
+          items: {$ref: '#/components/schemas/DashboardApp'}
+        automations: {$ref: '#/components/schemas/DashboardAutomations'}
+    DashboardTotals:
+      type: object
+      description: "Counts over some days. online are the requests that sent something off the person's own computers, and external those a server outside Toskar answered. The averages are absent when nothing was measured."
+      required: [requests, failed, online, external, completion_tokens]
+      properties:
+        requests: {type: integer}
+        failed: {type: integer}
+        online: {type: integer}
+        external: {type: integer}
+        completion_tokens: {type: integer}
+        tok_per_sec: {type: number}
+        first_token_ms: {type: number}
+    DashboardDay:
+      type: object
+      description: "One day's requests, by where they came from."
+      required: [day, chat, automations, apps, portals, completion_tokens]
+      properties:
+        day: {type: string, format: date}
+        chat: {type: integer}
+        automations: {type: integer}
+        apps: {type: integer}
+        portals: {type: integer}
+        completion_tokens: {type: integer}
+        tok_per_sec: {type: number}
+        first_token_ms: {type: number}
+    DashboardModel:
+      type: object
+      description: "How much a model was used."
+      required: [id, name, requests, completion_tokens]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        requests: {type: integer}
+        completion_tokens: {type: integer}
+        tok_per_sec: {type: number}
+    DashboardApp:
+      type: object
+      description: "How much an API key asked. name is absent for a key that is gone."
+      required: [id, requests]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        requests: {type: integer}
+    DashboardAutomations:
+      type: object
+      description: "Everyone's automation runs in the range, and the asking person's own automations that run next or whose last run failed."
+      required: [runs, failed, next, failing]
+      properties:
+        runs: {type: integer}
+        failed: {type: integer}
+        next:
+          type: array
+          items: {$ref: '#/components/schemas/DashboardAutomation'}
+        failing:
+          type: array
+          items: {$ref: '#/components/schemas/DashboardAutomation'}
+    DashboardAutomation:
+      type: object
+      description: "One automation, with why its last run failed."
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        next_run_at: {type: string, format: date-time}
+        last_run_at: {type: string, format: date-time}
+        error: {type: string}
+        error_code: {type: string}
+        error_details: {type: object, additionalProperties: true}
     AnimalAlerts:
       type: object
       description: 'The cameras that can tell about animals they see (#1508, contract 1.165).'

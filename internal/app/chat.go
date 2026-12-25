@@ -495,7 +495,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 			if ctx.Err() != nil && status != runlog.StatusCompleted {
 				status = runlog.StatusStopped
 			}
-			if err := a.RunLog.Save(context.WithoutCancel(ctx), run.Finish(status, runErr)); err != nil && a.Logger != nil {
+			if err := a.saveRun(context.WithoutCancel(ctx), run.Finish(status, runErr)); err != nil && a.Logger != nil {
 				a.Logger.Warn("save run", "run_id", task.ID, "error", err)
 			}
 			// The turn's task ends with it, however it ends.

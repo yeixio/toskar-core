@@ -15,6 +15,11 @@
     "here": "El símbolo dibuja el árbol como pistas de un circuito, con raíces y ramas que terminan en nodos, como las computadoras que Toskar une en un solo sistema."
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf es el alto trono de Odín. El Panel ve todas tus computadoras a la vez.",
+      "story": "Desde Hlidskjalf, su alto trono en Asgard, Odín contempla todos los mundos y ve lo que hace cada cual. Solo él y Frigg pueden sentarse allí, aunque Freyr subió una vez a escondidas.",
+      "rune": "Sowilo, la runa del sol"
+    },
     "chat": {
       "meaning": "El chat es donde tus mensajes se llevan a los modelos de tus computadoras, y las respuestas se traen de vuelta.",
       "story": "Ratatoskr es la ardilla que sube y baja corriendo por el tronco de Yggdrasil, llevando mensajes entre el águila de la copa del árbol y el dragón Níðhöggr, que roe sus raíces.",

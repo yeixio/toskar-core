@@ -1,0 +1,89 @@
+{
+  "page": {
+    "title": "ダッシュボード",
+    "subtitle": "Toskar がしてきたことと、今していることです。数だけを示し、質問の内容は表示しません。",
+    "loading": "ダッシュボードを読み込んでいます…"
+  },
+  "range": {
+    "label": "期間",
+    "today": "今日",
+    "days_other": "{{count}} 日間"
+  },
+  "present": {
+    "start": "全画面で表示",
+    "stop": "全画面表示を終了",
+    "hint": "壁のディスプレイ向けに画面いっぱいに表示します"
+  },
+  "compare": {
+    "yesterday": "昨日: {{value}}",
+    "days_other": "直前の {{count}} 日間と比べて {{change}}"
+  },
+  "status": {
+    "fine": "すべて正常に動いています。",
+    "problems_other": "確認が必要なことが {{count}} 件あります",
+    "automation": "自動化「{{name}}」が完了しませんでした。",
+    "gpu": "このコンピュータのグラフィックカードの設定が必要です。",
+    "fix": "直す",
+    "fixWhat": "直す: {{what}}"
+  },
+  "headline": {
+    "answered": "答えた質問",
+    "words": "書いた量（英単語換算の目安）",
+    "speed": "速度",
+    "firstWord": "最初の言葉まで"
+  },
+  "sources": {
+    "chat": "チャット",
+    "automations": "自動化",
+    "apps": "ほかのアプリ",
+    "portals": "ポータル"
+  },
+  "days": {
+    "title": "1 日ごとの質問",
+    "all": "全期間",
+    "day": "日付",
+    "line": "{{figure}}（日ごと）",
+    "none": "まだ質問はありません。最初の質問からここに表示されます。"
+  },
+  "private": {
+    "title": "プライバシー",
+    "ring": "{{percent}} があなたのコンピュータ内で完結",
+    "answered": "あなたのコンピュータだけで答えました",
+    "online_other": "{{count}} 件はウェブか接続済みのサービスを使いました。",
+    "external_other": "{{count}} 件は、他社の AI など Toskar の外のサーバーが答えました。",
+    "noExternal": "他社の AI が答えたものはありません。",
+    "none": "質問があると、どれだけがコンピュータ内で完結したかを表示します。"
+  },
+  "computers": {
+    "title": "あなたのコンピュータ",
+    "now": "現在",
+    "online": "オンライン",
+    "offline": "オフライン",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "wakes": "必要なときに Toskar が起動します",
+    "unreachable": "Toskar から接続できません",
+    "steppingAside": "別のプログラムがグラフィックカードを使っています",
+    "idle": "実行中のモデルはありません"
+  },
+  "models": {
+    "title": "よく使うモデル",
+    "note": "質問数、速度",
+    "none": "まだどのモデルも答えていません。"
+  },
+  "automations": {
+    "title": "自動化",
+    "succeeded": "{{percent}} が成功",
+    "failed": "完了しませんでした",
+    "failedWhy": "完了しませんでした: {{why}}",
+    "none": "予定はありません。"
+  },
+  "apps": {
+    "title": "Toskar を使っているほかのアプリ",
+    "note": "質問数",
+    "none": "ほかのアプリからの質問はまだありません。",
+    "connect": "アプリを接続",
+    "removed": "削除されたキー"
+  }
+}

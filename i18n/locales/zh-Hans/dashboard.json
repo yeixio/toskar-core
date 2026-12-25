@@ -1,0 +1,89 @@
+{
+  "page": {
+    "title": "仪表盘",
+    "subtitle": "你的 Toskar 做过什么、正在做什么。只有数字，从不显示问了什么。",
+    "loading": "正在加载仪表盘…"
+  },
+  "range": {
+    "label": "时间范围",
+    "today": "今天",
+    "days_other": "{{count}} 天"
+  },
+  "present": {
+    "start": "全屏展示",
+    "stop": "结束展示",
+    "hint": "铺满屏幕，适合挂在墙上的显示器"
+  },
+  "compare": {
+    "yesterday": "昨天：{{value}}",
+    "days_other": "与之前 {{count}} 天相比 {{change}}"
+  },
+  "status": {
+    "fine": "一切正常。",
+    "problems_other": "有 {{count}} 件事需要查看",
+    "automation": "自动化“{{name}}”没有完成。",
+    "gpu": "这台电脑的显卡需要设置。",
+    "fix": "修复",
+    "fixWhat": "修复：{{what}}"
+  },
+  "headline": {
+    "answered": "回答的问题",
+    "words": "写出的字数（约合英文单词）",
+    "speed": "速度",
+    "firstWord": "首字等待"
+  },
+  "sources": {
+    "chat": "聊天",
+    "automations": "自动化",
+    "apps": "其他应用",
+    "portals": "门户"
+  },
+  "days": {
+    "title": "每天的问题",
+    "all": "全部日期",
+    "day": "日期",
+    "line": "{{figure}}，按天",
+    "none": "还没有问题。从第一个开始就会显示在这里。"
+  },
+  "private": {
+    "title": "保持私密",
+    "ring": "{{percent}} 留在你的电脑上",
+    "answered": "完全在你的电脑上回答",
+    "online_other": "{{count}} 个使用了网络或已连接的服务。",
+    "external_other": "{{count}} 个由 Toskar 之外的服务器回答，例如其他公司的 AI。",
+    "noExternal": "没有一个由其他公司的 AI 回答。",
+    "none": "有问题之后，这里会显示有多少留在你的电脑上。"
+  },
+  "computers": {
+    "title": "你的电脑",
+    "now": "现在",
+    "online": "在线",
+    "offline": "离线",
+    "gpu": "GPU",
+    "cpu": "CPU",
+    "memory": "内存",
+    "wakes": "需要时 Toskar 会唤醒它",
+    "unreachable": "Toskar 无法连接到它",
+    "steppingAside": "另一个程序正在使用它的显卡",
+    "idle": "没有模型在运行"
+  },
+  "models": {
+    "title": "最常用的模型",
+    "note": "问题数，速度",
+    "none": "还没有模型回答过。"
+  },
+  "automations": {
+    "title": "自动化",
+    "succeeded": "{{percent}} 成功",
+    "failed": "没有完成",
+    "failedWhy": "没有完成：{{why}}",
+    "none": "没有安排任何任务。"
+  },
+  "apps": {
+    "title": "使用 Toskar 的其他应用",
+    "note": "问题数",
+    "none": "还没有其他应用向 Toskar 提问。",
+    "connect": "连接应用",
+    "removed": "已移除的密钥"
+  }
+}

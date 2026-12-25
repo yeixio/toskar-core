@@ -193,10 +193,11 @@ Against the section 11 checklist, with no settings of its own, placement, groupi
 
 The web UI follows this since #1374's build: the sidebar in `web/src/components/layout/Sidebar.tsx`, Settings' pages in `web/src/features/settings/settingsNav.ts`, and old links in its `movedPages`. Community ratings are on the Models page and the AI news switch on the News page since #1391; Settings › Models & AI and Privacy & security link to them, so Settings' search still finds them. Notifications and Voice are open to Members since #1391: a Member sets their own task notices and thinking sound there, and the rest of each page stays an Admin's.
 
-### 6.1 Primary navigation: 6 destinations
+### 6.1 Primary navigation: 7 destinations
 
 | Destination | Holds | Why |
 | --- | --- | --- |
+| Dashboard | What Toskar did over a range of days, the computers now, and what needs a look (#344). Admins only; Toskar still opens on Chat | An overview people come back to, or keep on a screen |
 | Chat | Chats and projects | The main workflow, as in ChatGPT and Claude |
 | Automations | Automations and their runs | A workflow people return to |
 | Knowledge | Knowledge sources | A workflow (add documents, ask about them) |

@@ -383,6 +383,7 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | DELETE | `/automations/{id}/runs` | Clear its history: every finished run, and with `files=true` its camera pictures; returns `{runs, files}` (#1335, contract 1.118) |
 | DELETE | `/automations/{id}/runs/{run_id}` | Delete one finished run; one still working answers `409 AUTOMATION_RUN_IN_PROGRESS` (#1335, contract 1.118) |
 | POST | `/automations/{id}/runs/{run_id}/chat` | Open a run's result in a chat to reply to; returns `conversation_id` |
+| GET | `/dashboard?range=today\|7d\|30d\|90d` | What Toskar did over a range of days: requests by where they came from, how many stayed on your computers, speeds, models, apps, and automations. Counts only, never what was asked. Admins only (#344, contract 1.187) |
 | GET, PUT | `/animal-alerts` | The cameras that can tell about animals, or turn one's alert on or off (`{"connector": "reolink", "device": "camera@4", "enabled": true, "animals": ["bear"]}`). Admins only (#1508, contract 1.165) |
 | GET | `/cameras/motion` | The connected cameras that turn: which way, the positions saved in them, and whether they follow what they see. Admins only (#1476, contract 1.166) |
 | POST | `/cameras/move` | Turns one: `{"device": "camera@4", "step": "left"}`, or `position`, `save`, `forget` or `follow` in place of `step`. Admins only (#1476, contract 1.166) |

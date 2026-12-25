@@ -11,11 +11,13 @@ import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
 import { NotificationBell } from './NotificationBell'
 
 // Primary navigation (#1374, docs/settings-inventory.md section 6.1): the
-// six places people work in, as ChatGPT and Claude have them. What sets up
-// or runs the computer is in Settings, at the foot. Visitors see Chat,
+// six places people work in, as ChatGPT and Claude have them, and above them
+// the Dashboard (#344), while Toskar still opens on Chat. What sets up or
+// runs the computer is in Settings, at the foot. Visitors see Chat,
 // Members their automations and the news, Admins and the Owner everything
 // (#203). Labels are keys in the common namespace.
 const primaryNav = [
+  { to: '/dashboard', label: 'nav.dashboard', admin: true },
   { to: '/chat', label: 'nav.chat' },
   { to: '/automations', label: 'nav.automations', member: true },
   { to: '/knowledge', label: 'nav.knowledge', admin: true },

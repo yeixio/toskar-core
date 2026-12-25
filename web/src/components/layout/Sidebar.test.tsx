@@ -39,9 +39,9 @@ describe('Sidebar', () => {
     useUIStore.setState({ advancedMode: false })
   })
 
-  it('lists the six places people work in, with Settings last (#1374)', () => {
+  it('lists the Dashboard and the six places people work in, with Settings last (#1374, #344)', () => {
     renderAt('/chat')
-    expect(links()).toEqual(['/chat', '/automations', '/knowledge', '/profiles', '/models', '/news', '/settings'])
+    expect(links()).toEqual(['/dashboard', '/chat', '/automations', '/knowledge', '/profiles', '/models', '/news', '/settings'])
     expect(screen.queryByRole('link', { name: /Computers|Diagnostics|API Access/ })).not.toBeInTheDocument()
   })
 

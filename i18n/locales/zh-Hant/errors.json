@@ -353,5 +353,7 @@
   "BROWSER_UNAVAILABLE": "此處無法使用瀏覽器。",
   "TONE_BROWSER_ONLY": "請在網頁瀏覽器的「設定 › 個人化」中開啟此語氣。",
   "FRIGATE_UNREACHABLE": "Toskar 無法連線到該位址上的 Frigate。請檢查位址（例如 192.168.1.20:8971），以及 Frigate 是否正在執行。",
-  "FRIGATE_SIGN_IN": "Frigate 未接受登入。請檢查使用者名稱和密碼。"
+  "FRIGATE_SIGN_IN": "Frigate 未接受登入。請檢查使用者名稱和密碼。",
+  "DASHBOARD_FAILED": "目前無法顯示儀表板。請稍後再試。",
+  "INVALID_RANGE": "儀表板可顯示今天、7 天、30 天或 90 天。"
 }

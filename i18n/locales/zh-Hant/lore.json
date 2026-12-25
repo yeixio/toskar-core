@@ -15,6 +15,11 @@
     "here": "這個標誌以電路線條描繪這棵樹，樹根和枝幹的末端都是節點，就像 Toskar 連接成一個系統的那些電腦。"
   },
   "realms": {
+    "dashboard": {
+      "meaning": "Hlidskjalf 是 Odin 的高座。儀表板讓你一眼看到所有電腦。",
+      "story": "Odin 坐在 Asgard 的高座 Hlidskjalf 上，俯瞰所有世界，看見每個人在做什麼。只有他和 Frigg 可以坐在那裡，不過 Freyr 曾偷偷爬上去一次。",
+      "rune": "Sowilo，太陽的符文"
+    },
     "chat": {
       "meaning": "在「聊天」中，你的訊息會被送到你電腦上的模型，再把回答帶回來。",
       "story": "Ratatoskr 是一隻在 Yggdrasil 樹幹上跑上跑下的松鼠，在樹頂的老鷹與啃咬樹根的巨龍 Níðhöggr 之間傳遞訊息。",

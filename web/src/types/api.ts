@@ -2402,6 +2402,77 @@ export interface AnimalCamera {
   automation_id?: string
 }
 
+/** What Toskar did over a range of days (#344, contract 1.187): counts, never what was asked. */
+export type DashboardRange = 'today' | '7d' | '30d' | '90d'
+
+export interface Dashboard {
+  range: DashboardRange
+  /** The range's first and last day, as YYYY-MM-DD on the computer. */
+  from: string
+  to: string
+  totals: DashboardTotals
+  /** As many days before; absent when Toskar hadn't counted all of them. */
+  before?: DashboardTotals
+  /** Every day of the range in order; the last 7 for today. */
+  days: DashboardDay[]
+  models: DashboardModel[]
+  apps: DashboardApp[]
+  automations: {
+    runs: number
+    failed: number
+    next: DashboardAutomation[]
+    failing: DashboardAutomation[]
+  }
+}
+
+export interface DashboardTotals {
+  requests: number
+  failed: number
+  /** Those that sent something off the person's own computers. */
+  online: number
+  /** Those among them that a server outside Toskar answered. */
+  external: number
+  completion_tokens: number
+  tok_per_sec?: number
+  first_token_ms?: number
+}
+
+export interface DashboardDay {
+  day: string
+  chat: number
+  automations: number
+  apps: number
+  portals: number
+  completion_tokens: number
+  tok_per_sec?: number
+  first_token_ms?: number
+}
+
+export interface DashboardModel {
+  id: string
+  name: string
+  requests: number
+  completion_tokens: number
+  tok_per_sec?: number
+}
+
+export interface DashboardApp {
+  id: string
+  /** Absent for a key that is gone. */
+  name?: string
+  requests: number
+}
+
+export interface DashboardAutomation {
+  id: string
+  name: string
+  next_run_at?: string
+  last_run_at?: string
+  error?: string
+  error_code?: string
+  error_details?: Record<string, unknown>
+}
+
 /** The cameras that can tell about animals, and the model that looks at their pictures (#1508). */
 export interface AnimalAlerts {
   cameras: AnimalCamera[]

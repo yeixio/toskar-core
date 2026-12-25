@@ -35,6 +35,7 @@ import { ToolsPage } from '@/features/tools/ToolsPage'
 import { KnowledgePage } from '@/features/knowledge/KnowledgePage'
 import { MemoryPage } from '@/features/memory/MemoryPage'
 import { ListsPage } from '@/features/lists/ListsPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { NewsPage } from '@/features/news/NewsPage'
 import { TrainPage } from '@/features/train/TrainPage'
 import { InvitePage } from '@/features/people/InvitePage'
@@ -144,6 +145,7 @@ export function App() {
                 {/* The shared lists (#1364), opened from Chat's history. */}
                 <Route path="lists" element={<RequireRole min="member"><ListsPage /></RequireRole>} />
                 <Route path="projects" element={<Navigate to="/chat" replace />} />
+                <Route path="dashboard" element={<RequireRole min="admin"><DashboardPage /></RequireRole>} />
                 <Route path="automations" element={<RequireRole min="member"><AutomationsPage /></RequireRole>} />
                 <Route path="models" element={<RequireRole min="admin"><ModelsPage /></RequireRole>} />
                 <Route path="models/train" element={<RequireRole min="admin"><TrainPage /></RequireRole>} />

@@ -353,5 +353,7 @@
   "BROWSER_UNAVAILABLE": "The browser isn't available here.",
   "TONE_BROWSER_ONLY": "Turn this tone on in Settings › Personalization, in a web browser.",
   "FRIGATE_UNREACHABLE": "Toskar couldn't reach Frigate at that address. Check the address, such as 192.168.1.20:8971, and that Frigate is running.",
-  "FRIGATE_SIGN_IN": "Frigate didn't accept the sign-in. Check the user name and password."
+  "FRIGATE_SIGN_IN": "Frigate didn't accept the sign-in. Check the user name and password.",
+  "DASHBOARD_FAILED": "The dashboard can't be shown right now. Try again in a moment.",
+  "INVALID_RANGE": "The Dashboard shows today, or 7, 30, or 90 days."
 }

@@ -1357,6 +1357,98 @@ type AutomationDraft struct {
 	Notes []string `json:"notes,omitempty"`
 }
 
+// Dashboard is what Toskar did over a range of days (#344, contract 1.187):
+// counts and speeds, never what was asked. What the computers do right now
+// is GET /performance/live and /nodes.
+type Dashboard struct {
+	// Range is today, 7d, 30d, or 90d, and From and To its first and last
+	// day, as this computer counts days.
+	Range string `json:"range"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+	// Totals are the range's, and Before those of as many days before it,
+	// absent when Toskar hadn't counted all of them.
+	Totals DashboardTotals  `json:"totals"`
+	Before *DashboardTotals `json:"before,omitempty"`
+	// Days are the range's days in order, those with nothing included, and
+	// the last 7 for today.
+	Days   []DashboardDay   `json:"days"`
+	Models []DashboardModel `json:"models"`
+	// Apps are the API keys other apps asked with.
+	Apps        []DashboardApp       `json:"apps"`
+	Automations DashboardAutomations `json:"automations"`
+}
+
+// DashboardTotals are counts over some days.
+type DashboardTotals struct {
+	Requests int `json:"requests"`
+	Failed   int `json:"failed"`
+	// Online are the requests that sent something off the person's own
+	// computers, such as a web search, and External those among them that a
+	// server outside Toskar answered, such as another company's AI.
+	Online   int `json:"online"`
+	External int `json:"external"`
+	// CompletionTokens are the tokens written.
+	CompletionTokens int `json:"completion_tokens"`
+	// TokPerSec and FirstTokenMs are averages; absent when none was
+	// measured.
+	TokPerSec    float64 `json:"tok_per_sec,omitempty"`
+	FirstTokenMs float64 `json:"first_token_ms,omitempty"`
+}
+
+// DashboardDay is one day: its requests by where they came from.
+type DashboardDay struct {
+	Day         string `json:"day"`
+	Chat        int    `json:"chat"`
+	Automations int    `json:"automations"`
+	// Apps are the requests of other apps over the API, and Portals those
+	// of a chat portal's visitors.
+	Apps             int     `json:"apps"`
+	Portals          int     `json:"portals"`
+	CompletionTokens int     `json:"completion_tokens"`
+	TokPerSec        float64 `json:"tok_per_sec,omitempty"`
+	FirstTokenMs     float64 `json:"first_token_ms,omitempty"`
+}
+
+// DashboardModel is how much a model was used, most first.
+type DashboardModel struct {
+	ID               string  `json:"id"`
+	Name             string  `json:"name"`
+	Requests         int     `json:"requests"`
+	CompletionTokens int     `json:"completion_tokens"`
+	TokPerSec        float64 `json:"tok_per_sec,omitempty"`
+}
+
+// DashboardApp is how much an API key asked, most first. Name is absent for
+// a key that is gone.
+type DashboardApp struct {
+	ID       string `json:"id"`
+	Name     string `json:"name,omitempty"`
+	Requests int    `json:"requests"`
+}
+
+// DashboardAutomations are everyone's runs in the range, and the asking
+// person's own automations that run next or need a look.
+type DashboardAutomations struct {
+	Runs    int                   `json:"runs"`
+	Failed  int                   `json:"failed"`
+	Next    []DashboardAutomation `json:"next"`
+	Failing []DashboardAutomation `json:"failing"`
+}
+
+// DashboardAutomation is one automation.
+type DashboardAutomation struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	NextRunAt *time.Time `json:"next_run_at,omitempty"`
+	LastRunAt *time.Time `json:"last_run_at,omitempty"`
+	// Error is why the last run failed, in English, with its code and
+	// values for the apps' own words.
+	Error        string         `json:"error,omitempty"`
+	ErrorCode    string         `json:"error_code,omitempty"`
+	ErrorDetails map[string]any `json:"error_details,omitempty"`
+}
+
 // AnimalAlerts are the cameras that can tell about animals they see
 // (#1508, contract 1.165).
 type AnimalAlerts struct {

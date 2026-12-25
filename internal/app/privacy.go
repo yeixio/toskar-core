@@ -7,10 +7,12 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/api"
+	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/cache"
 	"github.com/yeixio/toskar-core/internal/diskcrypt"
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/retention"
+	"github.com/yeixio/toskar-core/internal/runlog"
 )
 
 // retentionKey is the setting for how long run records are kept, in days.
@@ -57,6 +59,9 @@ func (a *App) SetRunRetention(ctx context.Context, days int) error {
 // DeleteRunRecords deletes run records now.
 func (a *App) DeleteRunRecords(ctx context.Context) (retention.Counts, error) {
 	c, err := retention.All(ctx, a.DB.SQL)
+	if err == nil {
+		err = a.Usage.Clear(ctx)
+	}
 	// Personal caches, such as recent web searches, go with run records.
 	if a.Caches != nil {
 		a.Caches.ClearPrivacy(cache.Personal)
@@ -65,6 +70,14 @@ func (a *App) DeleteRunRecords(ctx context.Context) (retention.Counts, error) {
 		a.Logger.Info("run records deleted", "tasks", c.Tasks, "runs", c.Runs, "automation_runs", c.AutomationRuns, "egress", c.Egress)
 	}
 	return c, err
+}
+
+// saveRun keeps a finished run's trace and counts it in its day.
+func (a *App) saveRun(ctx context.Context, r runlog.Run) error {
+	if err := a.RunLog.Save(ctx, r); err != nil {
+		return err
+	}
+	return a.Usage.Add(ctx, r, auth.PrincipalFrom(ctx).KeyID)
 }
 
 // sweepRunRecords removes run records older than the retention period.
@@ -107,6 +120,10 @@ func (a *App) sweepExpiredFiles(ctx context.Context) {
 // records, and files whose time is up.
 func (a *App) keepRunRecordsTidy(ctx context.Context) {
 	go func() {
+		// Before old run records go, so their days are counted (#344).
+		if err := a.Usage.Backfill(ctx); err != nil && ctx.Err() == nil && a.Logger != nil {
+			a.Logger.Warn("count past usage", "error", err)
+		}
 		a.sweepRunRecords(ctx)
 		a.sweepExpiredFiles(ctx)
 		t := time.NewTicker(24 * time.Hour)
