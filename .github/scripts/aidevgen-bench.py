@@ -212,6 +212,8 @@ def run(device, round_, name, server, args):
             # starts empty.
             for prompt in PROMPTS.values():
                 ask(prompt, 300)
+            if device == "gpu" and memory.card < 2**30:
+                raise RuntimeError("the model isn't on the card")
             others = Others(p.pid)
             for kind, prompt in PROMPTS.items():
                 text, t = ask(prompt, 300)
@@ -283,6 +285,9 @@ if __name__ == "__main__":
     else:
         device, threads, cache_mib, rounds = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
         todo = cases(device, threads, cache_mib)
+        if device == "gpu":
+            found = subprocess.run([STOCK, "--list-devices"], capture_output=True, text=True)
+            note(found.stdout + found.stderr)
         for n in range(1, rounds + 1):
             for case in todo if n % 2 else reversed(todo):
                 run(device, n, *case)
