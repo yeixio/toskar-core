@@ -1954,6 +1954,9 @@
       "title": "Passphrase verloren?",
       "code": "Auch dein Wiederherstellungscode öffnet deine Notizen. Gib ihn anstelle der Passphrase ein und lege dann eine neue fest.",
       "both": "Ohne beides kann niemand sie öffnen, und Toskar kann nicht helfen. Um alle zu löschen und neu anzufangen, öffne Private Notizen in Toskar auf deinem Computer."
-    }
+    },
+    "tags": "Tags",
+    "tagsHint": "Mit Kommas trennen, zum Beispiel Reise, Haus.",
+    "onlyTag": "Nur anzeigen"
   }
 }

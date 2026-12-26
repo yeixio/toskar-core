@@ -1981,6 +1981,9 @@
       "title": "Phrase secrète perdue ?",
       "code": "Votre code de récupération ouvre aussi vos notes. Saisissez-le à la place de la phrase secrète, puis choisissez-en une nouvelle.",
       "both": "Sans l’un ni l’autre, personne ne peut les ouvrir, et Toskar ne peut rien y faire. Pour tout supprimer et recommencer, ouvrez Notes privées dans Toskar sur votre ordinateur."
-    }
+    },
+    "tags": "Étiquettes",
+    "tagsHint": "Séparez-les par des virgules, par exemple voyage, maison.",
+    "onlyTag": "Afficher seulement"
   }
 }

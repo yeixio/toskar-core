@@ -1954,6 +1954,9 @@
       "title": "Lost your passphrase?",
       "code": "Your recovery code opens your notes too. Enter it in place of the passphrase, then set a new one.",
       "both": "Without either, no one can open them, and Toskar can't help. To delete them all and start over, open Private notes in Toskar on your computer."
-    }
+    },
+    "tags": "Tags",
+    "tagsHint": "Separate them with commas, such as travel, house.",
+    "onlyTag": "Show only"
   }
 }

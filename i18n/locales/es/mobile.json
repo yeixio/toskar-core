@@ -1981,6 +1981,9 @@
       "title": "¿Perdiste la frase de contraseña?",
       "code": "Tu código de recuperación también abre tus notas. Escríbelo en lugar de la frase de contraseña y luego pon una nueva.",
       "both": "Sin ninguno de los dos, nadie puede abrirlas y Toskar no puede ayudar. Para eliminarlas todas y empezar de nuevo, abre Notas privadas en Toskar en tu computadora."
-    }
+    },
+    "tags": "Etiquetas",
+    "tagsHint": "Sepáralas con comas, por ejemplo viaje, casa.",
+    "onlyTag": "Mostrar solo"
   }
 }

@@ -4,6 +4,7 @@
   "loading": "Caricamento delle note private…",
   "none": "Ancora niente qui. Scrivi una nota o crea un elenco, per esempio di cose da mettere in valigia.",
   "noMatch": "Nessun risultato.",
+  "onlyTag": "Mostra solo",
   "search": "Cerca nelle note private",
   "newNote": "Nuova nota",
   "newChecklist": "Nuovo elenco",
@@ -35,7 +36,9 @@
     "title": "Titolo",
     "text": "Testo",
     "entries": "Voci",
-    "linesHint": "Una voce per riga. Una riga che inizia con “x ” è spuntata."
+    "linesHint": "Una voce per riga. Una riga che inizia con “x ” è spuntata.",
+    "tags": "Etichette",
+    "tagsHint": "Separale con virgole, per esempio viaggio, casa."
   },
   "passphrase": {
     "add": "Blocca con una passphrase",

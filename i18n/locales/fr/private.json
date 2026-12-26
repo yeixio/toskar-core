@@ -4,6 +4,7 @@
   "loading": "Chargement de vos notes privées…",
   "none": "Rien ici pour l’instant. Écrivez une note ou faites une liste, par exemple de ce qu’il faut emporter.",
   "noMatch": "Aucun résultat.",
+  "onlyTag": "Afficher seulement",
   "search": "Rechercher dans les notes privées",
   "newNote": "Nouvelle note",
   "newChecklist": "Nouvelle liste",
@@ -35,7 +36,9 @@
     "title": "Titre",
     "text": "Texte",
     "entries": "Éléments",
-    "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée."
+    "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée.",
+    "tags": "Étiquettes",
+    "tagsHint": "Séparez-les par des virgules, par exemple voyage, maison."
   },
   "passphrase": {
     "add": "Verrouiller avec une phrase secrète",

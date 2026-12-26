@@ -29,9 +29,9 @@ vi.mock('@/lib/api', async () => {
 
 const now = new Date().toISOString()
 const packing: PrivateItem = {
-  id: 'p1', kind: 'checklist', title: 'Packing', entries: [{ text: 'tent', done: false }, { text: 'stove', done: true }], pinned: false, created_at: now, updated_at: now,
+  id: 'p1', kind: 'checklist', title: 'Packing', entries: [{ text: 'tent', done: false }, { text: 'stove', done: true }], pinned: false, tags: [], created_at: now, updated_at: now,
 }
-const garage: PrivateItem = { id: 'p2', kind: 'note', title: 'Garage', text: 'The code is 4417', entries: [], pinned: false, created_at: now, updated_at: now }
+const garage: PrivateItem = { id: 'p2', kind: 'note', title: 'Garage', text: 'The code is 4417', entries: [], pinned: false, tags: [], created_at: now, updated_at: now }
 const open = { passphrase: false, locked: false }
 const locked = { passphrase: true, locked: true }
 
@@ -61,7 +61,7 @@ describe('PrivatePage (#453)', () => {
     fireEvent.click(await screen.findByRole('checkbox', { name: 'tent' }))
     await waitFor(() =>
       expect(api.updatePrivateItem).toHaveBeenCalledWith('p1', {
-        kind: 'checklist', title: 'Packing', text: undefined, pinned: false, entries: [{ text: 'tent', done: true }, { text: 'stove', done: true }],
+        kind: 'checklist', title: 'Packing', text: undefined, pinned: false, tags: [], entries: [{ text: 'tent', done: true }, { text: 'stove', done: true }],
       }),
     )
   })
@@ -75,8 +75,23 @@ describe('PrivatePage (#453)', () => {
     fireEvent.click(button('Save'))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(api.createPrivateItem).toHaveBeenCalledWith({
-      kind: 'checklist', title: 'Shop', text: undefined, pinned: false, entries: [{ text: 'milk', done: false }, { text: 'eggs', done: true }],
+      kind: 'checklist', title: 'Shop', text: undefined, pinned: false, tags: [], entries: [{ text: 'milk', done: false }, { text: 'eggs', done: true }],
     })
+  })
+
+  it('adds tags, and shows only the items with one', async () => {
+    vi.mocked(api.listPrivateItems).mockResolvedValue([{ ...packing, tags: ['Travel', 'summer'] }, { ...garage, tags: ['house'] }])
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Travel' }))
+    expect(button('Travel')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Garage')).not.toBeInTheDocument()
+    fireEvent.click(button('Travel'))
+    fireEvent.click(button('Edit Garage'))
+    const tags = screen.getByLabelText('Tags', { selector: 'input' })
+    expect(tags).toHaveValue('house')
+    fireEvent.change(tags, { target: { value: '#house, code， House,, ' } })
+    fireEvent.click(button('Save'))
+    await waitFor(() => expect(api.updatePrivateItem).toHaveBeenCalledWith('p2', expect.objectContaining({ title: 'Garage', tags: ['house', 'code'] })))
   })
 
   it('does not throw away an unsaved note at the first Escape', async () => {

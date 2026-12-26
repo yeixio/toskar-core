@@ -4,6 +4,7 @@
   "loading": "Loading your private notes…",
   "none": "Nothing here yet. Write a note, or make a checklist such as things to pack.",
   "noMatch": "Nothing matches.",
+  "onlyTag": "Show only",
   "search": "Search private notes",
   "newNote": "New note",
   "newChecklist": "New checklist",
@@ -33,7 +34,9 @@
     "title": "Title",
     "text": "Text",
     "entries": "Entries",
-    "linesHint": "One entry on each line. A line that starts with “x ” is checked off."
+    "linesHint": "One entry on each line. A line that starts with “x ” is checked off.",
+    "tags": "Tags",
+    "tagsHint": "Separate them with commas, such as travel, house."
   },
   "passphrase": {
     "add": "Lock with a passphrase",

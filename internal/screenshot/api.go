@@ -1087,9 +1087,9 @@ func screenshotLive() string {
 // screenshotPrivateItems are one person's private notes (#453).
 func screenshotPrivateItems() string {
 	at := func(ago time.Duration) string { return time.Now().Add(-ago).UTC().Format(time.RFC3339) }
-	return `[{"id":"p1","kind":"checklist","title":"Cabin trip","entries":[{"text":"Tent and stakes","done":true},{"text":"Camp stove","done":true},{"text":"Rain jackets","done":false},{"text":"Bear spray","done":false}],"pinned":true,"created_at":"` + at(72*time.Hour) + `","updated_at":"` + at(2*time.Hour) + `"},` +
-		`{"id":"p2","kind":"note","title":"Garage door","text":"The code changes on the **1st** of each month. The spare remote is in the blue toolbox.","entries":[],"pinned":false,"created_at":"` + at(200*time.Hour) + `","updated_at":"` + at(26*time.Hour) + `"},` +
-		`{"id":"p3","kind":"note","title":"Gift ideas for Sam","text":"- A headlamp\n- The book about knots\n- Wool socks","entries":[],"pinned":false,"created_at":"` + at(300*time.Hour) + `","updated_at":"` + at(98*time.Hour) + `"}]`
+	return `[{"id":"p1","kind":"checklist","title":"Cabin trip","entries":[{"text":"Tent and stakes","done":true},{"text":"Camp stove","done":true},{"text":"Rain jackets","done":false},{"text":"Bear spray","done":false}],"pinned":true,"tags":["travel"],"created_at":"` + at(72*time.Hour) + `","updated_at":"` + at(2*time.Hour) + `"},` +
+		`{"id":"p2","kind":"note","title":"Garage door","text":"The code changes on the **1st** of each month. The spare remote is in the blue toolbox.","entries":[],"pinned":false,"tags":["house"],"created_at":"` + at(200*time.Hour) + `","updated_at":"` + at(26*time.Hour) + `"},` +
+		`{"id":"p3","kind":"note","title":"Gift ideas for Sam","text":"- A headlamp\n- The book about knots\n- Wool socks","entries":[],"pinned":false,"tags":[],"created_at":"` + at(300*time.Hour) + `","updated_at":"` + at(98*time.Hour) + `"}]`
 }
 
 // screenshotDashboard is a month at a small shop, busier on weekdays (#344).

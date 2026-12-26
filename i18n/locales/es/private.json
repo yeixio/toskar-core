@@ -4,6 +4,7 @@
   "loading": "Cargando tus notas privadas…",
   "none": "Aún no hay nada. Escribe una nota o haz una lista, por ejemplo de lo que vas a empacar.",
   "noMatch": "No hay coincidencias.",
+  "onlyTag": "Mostrar solo",
   "search": "Buscar en las notas privadas",
   "newNote": "Nueva nota",
   "newChecklist": "Nueva lista",
@@ -35,7 +36,9 @@
     "title": "Título",
     "text": "Texto",
     "entries": "Elementos",
-    "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha."
+    "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha.",
+    "tags": "Etiquetas",
+    "tagsHint": "Sepáralas con comas, por ejemplo viaje, casa."
   },
   "passphrase": {
     "add": "Bloquear con una frase de contraseña",

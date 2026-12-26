@@ -2233,7 +2233,8 @@
           "items": [
             "In Chat, open History and choose Private notes.",
             "Choose New note, or New checklist and write one entry on each line.",
-            "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top."
+            "Under Tags, add words to sort it by if you like, such as travel or house, with commas between them. Up to 10.",
+            "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top. Once a note has a tag, choose the tag above the notes to see only those with it."
           ]
         },
         {
@@ -2277,7 +2278,7 @@
         },
         {
           "type": "paragraph",
-          "text": "In the phone app, connected to your computer, open Settings and choose Private notes under On your computer. You can write, check off, pin and delete notes there, and lock or unlock them. Asking in a chat with your computer shows the same cards. The notes stay on your computer: the phone reads them each time and saves no copy."
+          "text": "In the phone app, connected to your computer, open Settings and choose Private notes under On your computer. You can write, tag, check off, pin and delete notes there, and lock or unlock them. Asking in a chat with your computer shows the same cards. The notes stay on your computer: the phone reads them each time and saves no copy."
         },
         {
           "type": "heading",

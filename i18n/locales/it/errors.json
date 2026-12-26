@@ -362,6 +362,7 @@
   "PRIVATE_TOO_MANY_TRIES": "Troppi tentativi sbagliati. Aspetta 15 minuti e riprova.",
   "PRIVATE_PASSPHRASE_SHORT": "Una passphrase deve avere almeno {{min}} caratteri.",
   "PRIVATE_ITEM": "Scrivi qualcosa: un titolo fino a {{title}} caratteri, fino a {{text}} caratteri di testo e fino a {{entries}} voci di {{entry}} caratteri.",
+  "PRIVATE_TAGS": "Una nota può avere fino a {{tags}} etichette di massimo {{tag}} caratteri.",
   "PRIVATE_FULL": "Puoi conservare {{max}} note private. Eliminane prima qualcuna.",
   "PRIVATE_NO_ONE": "Le note private appartengono a una persona che ha eseguito l’accesso come membro o amministratore.",
   "KEY_NOT_PRIVATE": "Una chiave API non può accedere alle note private. Aprile in Toskar.",

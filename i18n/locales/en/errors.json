@@ -362,6 +362,7 @@
   "PRIVATE_TOO_MANY_TRIES": "Too many wrong tries. Wait 15 minutes, then try again.",
   "PRIVATE_PASSPHRASE_SHORT": "A passphrase needs at least {{min}} characters.",
   "PRIVATE_ITEM": "Write something: a title of up to {{title}} characters, up to {{text}} characters of text, and up to {{entries}} entries of {{entry}} characters.",
+  "PRIVATE_TAGS": "An item can have up to {{tags}} tags of up to {{tag}} characters.",
   "PRIVATE_FULL": "You can keep {{max}} private notes. Delete some first.",
   "PRIVATE_NO_ONE": "Private notes belong to a person who is signed in as a Member or an Admin.",
   "KEY_NOT_PRIVATE": "An API key can't reach private notes. Open them in Toskar.",

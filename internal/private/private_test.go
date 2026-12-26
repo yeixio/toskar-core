@@ -6,6 +6,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,14 +60,14 @@ func TestItemsAreNotReadableOnDisk(t *testing.T) {
 	if _, err := s.SetPassphrase(sam, "a long passphrase"); err != nil {
 		t.Fatal(err)
 	}
-	keep(t, s, sam, contracts.PrivateItemInput{Kind: contracts.PrivateChecklist, Title: "Presents", Entries: []contracts.PrivateEntry{{Text: "telescope for Maya"}}})
+	keep(t, s, sam, contracts.PrivateItemInput{Kind: contracts.PrivateChecklist, Title: "Presents", Tags: []string{"birthdays"}, Entries: []contracts.PrivateEntry{{Text: "telescope for Maya"}}})
 	files, _ := filepath.Glob(filepath.Join(dir, "test.db*"))
 	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, secret := range []string{"Garage", "zebra", "Presents", "telescope", "checklist", "a long passphrase"} {
+		for _, secret := range []string{"Garage", "zebra", "Presents", "telescope", "birthdays", "checklist", "a long passphrase"} {
 			if bytes.Contains(data, []byte(secret)) {
 				t.Errorf("%s has %q in it", filepath.Base(f), secret)
 			}
@@ -259,4 +261,39 @@ func TestItemsChange(t *testing.T) {
 	if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM private_items) + (SELECT COUNT(*) FROM private_keys)`).Scan(&left); err != nil || left != 0 {
 		t.Errorf("%d rows outlive their person, %v", left, err)
 	}
+}
+
+// Tags are tidied and searched, and an app that doesn't know them keeps
+// them as they are.
+func TestTags(t *testing.T) {
+	s, _ := privateStore(t)
+	sam := as("sam")
+	in := note("Garage door", "The code changes monthly.")
+	in.Tags = []string{" #House ", "house", "", "Spring  2027"}
+	item := keep(t, s, sam, in)
+	if want := []string{"House", "Spring 2027"}; !slices.Equal(item.Tags, want) {
+		t.Fatalf("tags = %q, want %q", item.Tags, want)
+	}
+	if found, err := s.List(sam, "spring garage"); err != nil || len(found) != 1 {
+		t.Fatalf("found %+v, %v", found, err)
+	}
+	old := note("Garage door", "4417")
+	if item, _ = s.Update(sam, item.ID, old); len(item.Tags) != 2 || item.Text != "4417" {
+		t.Fatalf("an app without tags left %+v", item)
+	}
+	old.Tags = []string{}
+	if item, _ = s.Update(sam, item.ID, old); item.Tags == nil || len(item.Tags) != 0 {
+		t.Fatalf("tags = %#v, want none", item.Tags)
+	}
+	if _, err := s.Update(sam, "gone", note("a", "b")); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a missing item gave %v", err)
+	}
+	for _, tags := range [][]string{strings.Split("abcdefghijk", ""), {strings.Repeat("é", MaxTagRunes+1)}} {
+		in.Tags = tags
+		if _, err := s.Create(sam, in); !errors.Is(err, ErrTags) {
+			t.Errorf("%q: %v", tags, err)
+		}
+	}
+	in.Tags = []string{strings.Repeat("é", MaxTagRunes)}
+	keep(t, s, sam, in)
 }
