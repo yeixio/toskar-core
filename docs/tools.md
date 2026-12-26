@@ -281,10 +281,11 @@ It can also speak through the camera (#667). Reolink's HTTP API has no talkback,
 
 ### Sonarr and Radarr
 
-**Sonarr**, for TV shows, and **Radarr**, for movies (#1309), connect with the address you open them at and the API key from their Settings › General. Without a port, Toskar tries their own, 8989 and 7878. The key can do everything there, so Toskar limits itself: it reads, and starts searches. The key is sent only to that address, never along a redirect to another host.
+**Sonarr**, for TV shows, and **Radarr**, for movies (#1309), connect with the address you open them at and the API key from their Settings › General. Without a port, Toskar tries their own, 8989 and 7878. The key can do everything there, so Toskar limits itself: it reads, starts searches, and adds titles, and never deletes or changes what is there. The key is sent only to that address, never along a redirect to another host.
 
 - **`sonarr.overview`** and **`radarr.overview`** read: what comes out in the next week (movies, the next month), what's downloading and what's stuck, what's missing, and the service's own problems. `title` looks up one show or movie instead.
-- **`sonarr.search`** and **`radarr.search`** ask first: they start the search the service's own page does, for one `title` (and a show's `season`), or for everything missing. A title that fits several is refused with their names. Neither adds a show or movie.
+- **`sonarr.search`** and **`radarr.search`** ask first: they start the search the service's own page does, for one `title` (and a show's `season`), or for everything missing. A title that fits several is refused with their names.
+- **`sonarr.add`** and **`radarr.add`** ask first: they add a show or movie by its name, and `year` when several share it, then search for it. It goes in the root folder and quality profile most of the library has. A show's `episodes` is `all`, `new`, or `latest` for the latest season. A name that fits several is refused with their years, so nothing is guessed.
 - **Device triggers:** `sonarr/ready` (downloaded and in the library), `sonarr/downloading`, `sonarr/failed`, and `sonarr/problem`, and Radarr's the same. Toskar asks the service every 35 seconds, and holds what it finds until nothing new comes, two minutes at most, so a season starts one run that lists its episodes. What happened before Toskar connected doesn't start one.
 - **Actions:** an automation may be allowed `sonarr.search` or `radarr.search`, so one that hears of a failed download can look again.
 

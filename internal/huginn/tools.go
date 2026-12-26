@@ -257,7 +257,7 @@ var cueAction = regexp.MustCompile(`(?i)\b(turn|switch|set|dim|brighten|open|clo
 
 // cueSearch is what asks Sonarr or Radarr to look for something. In other
 // services these words only read.
-var cueSearch = regexp.MustCompile(`(?i)\b(search|download|look for|find|get|grab|start)\b`)
+var cueSearch = regexp.MustCompile(`(?i)\b(search|download|look for|find|get|grab|start|add|put)\b`)
 
 // asksToAct reports a message that asks a service to do something.
 func asksToAct(service, message string) bool {
