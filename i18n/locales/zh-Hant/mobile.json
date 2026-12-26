@@ -1553,6 +1553,27 @@
     "sent": "已傳送。每個結果在加入公開結果前都會經過我們檢查。",
     "sendFailed": "無法傳送。你可以改為透過 GitHub 傳送。"
   },
+  "answerTest": {
+    "title": "答題測試",
+    "blurb": "看看此裝置上的模型能答對 {{total}} 道題中的幾道：計算、邏輯、綜合事實和陷阱題。",
+    "what": "題目是英文的，模型不會先思考，而是直接作答。可能需要一段時間。請盡量接上電源，並保持 Toskar 開啟。不會影響你的聊天，也不會傳送任何內容。",
+    "noModel": "請先將模型下載到此裝置。",
+    "test": "測試",
+    "testModel": "測試 {{model}}",
+    "running": "{{model}}：第 {{number}} 題，共 {{total}} 題",
+    "score": "{{total}} 題答對 {{right}} 題",
+    "partial": "提前停止，因此不儲存此結果。",
+    "kinds": {
+      "math": "計算",
+      "logic": "邏輯",
+      "multihop": "綜合事實",
+      "trick": "陷阱題"
+    },
+    "showWrong": "顯示答錯的題",
+    "hideWrong": "隱藏答錯的題",
+    "itsAnswer": "模型的答案：{{answer}}",
+    "rightAnswer": "正確答案：{{answer}}"
+  },
   "voice": {
     "title": "聲音",
     "intro": "你的電腦朗讀每種語言所用的聲音：在車上、朗讀回答時、語音模式和門鈴中使用。",

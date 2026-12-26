@@ -1575,6 +1575,27 @@
     "sent": "Gesendet. Wir prüfen jedes Ergebnis, bevor es in die öffentlichen Ergebnisse kommt.",
     "sendFailed": "Senden fehlgeschlagen. Du kannst es stattdessen über GitHub senden."
   },
+  "answerTest": {
+    "title": "Antworttest",
+    "blurb": "Finde heraus, wie viele von {{total}} Fragen ein Modell auf diesem Gerät richtig beantwortet: Rechnen, Logik, Fakten verbinden und Fangfragen.",
+    "what": "Die Fragen sind auf Englisch, und das Modell antwortet, ohne vorher nachzudenken. Das kann eine Weile dauern. Schließ das Gerät möglichst an und lass Toskar geöffnet. Deine Chats bleiben unberührt, und nichts wird verschickt.",
+    "noModel": "Lade zuerst ein Modell auf dieses Gerät.",
+    "test": "Testen",
+    "testModel": "{{model}} testen",
+    "running": "{{model}}: Frage {{number}} von {{total}}",
+    "score": "{{right}} von {{total}} richtig",
+    "partial": "Vorzeitig gestoppt, daher wird dieses Ergebnis nicht gespeichert.",
+    "kinds": {
+      "math": "Rechnen",
+      "logic": "Logik",
+      "multihop": "Fakten verbinden",
+      "trick": "Fangfragen"
+    },
+    "showWrong": "Falsche Antworten anzeigen",
+    "hideWrong": "Falsche Antworten ausblenden",
+    "itsAnswer": "Antwort des Modells: {{answer}}",
+    "rightAnswer": "Richtige Antwort: {{answer}}"
+  },
   "voice": {
     "title": "Stimmen",
     "intro": "Die Stimme, in der dein Computer jede Sprache vorliest: im Auto, wenn du dir eine Antwort vorlesen lässt, im Sprachmodus und an der Türklingel.",
