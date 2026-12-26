@@ -136,7 +136,8 @@
     "recentHint": "Aufträge bleiben verfügbar, solange Toskar läuft.",
     "jobSummary": "{{models}} · {{workloads}} · {{when}}",
     "winners_one": "{{count}} Sieger",
-    "winners_other": "{{count}} Sieger"
+    "winners_other": "{{count}} Sieger",
+    "memory": "Speicher"
   },
   "live": {
     "cpu": "CPU",
@@ -264,7 +265,7 @@
     "sharing": "Wird geteilt…",
     "shared": "Geteilt: {{when}}",
     "cant": "Diese Geschwindigkeiten lassen sich nicht mit denen anderer vergleichen, daher gibt es nichts zu teilen.",
-    "speeds": "Geschwindigkeiten",
+    "speeds": "Geschwindigkeiten und Speicher",
     "exact": "Genau das wird gesendet",
     "idValue": "Eine zufällige ID, damit du die Ergebnisse zurücknehmen kannst; nicht aus deinem Computer abgeleitet",
     "never": "Niemals Fragen oder Antworten, Dateinamen, Computernamen, Benutzernamen oder Netzwerkadresse. Der Dienst speichert deine IP-Adresse nicht.",

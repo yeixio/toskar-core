@@ -37,7 +37,7 @@ var (
 	// "load_tensors:      Vulkan0 model buffer size =  4168.09 MiB", also KV
 	// and compute buffers. CPU, CPU_Mapped, and CPU_REPACK buffers are in
 	// system memory, and so are Vulkan_Host and CUDA_Host (pinned for
-	// copies), so they don't count as GPU memory.
+	// copies), so they count as system memory.
 	bufferRe = regexp.MustCompile(`\w+:\s+(\S+)\s+(?:model|KV|compute|output) buffer size =\s+([\d.]+) MiB`)
 )
 
@@ -103,11 +103,17 @@ func parseAcceleration(log string) *pluginapi.Acceleration {
 			m := bufferRe.FindStringSubmatch(line)
 			// A CPU-only build's log has only CPU buffers: known, on the CPU.
 			known = true
-			if name := strings.ToUpper(m[1]); strings.HasPrefix(name, "CPU") || strings.HasSuffix(name, "_HOST") {
-				continue
-			}
 			mib, _ := strconv.ParseFloat(m[2], 64)
-			a.GPUMemoryBytes += uint64(mib * (1 << 20))
+			size := uint64(mib * (1 << 20))
+			switch name := strings.ToUpper(m[1]); {
+			case strings.HasPrefix(name, "CPU_REPACK"):
+				// The processor's layers again, rearranged: the mapped file
+				// they came from is counted, and needn't stay in memory.
+			case strings.HasPrefix(name, "CPU"), strings.HasSuffix(name, "_HOST"):
+				a.SystemMemoryBytes += size
+			default:
+				a.GPUMemoryBytes += size
+			}
 		}
 	}
 	if !known {

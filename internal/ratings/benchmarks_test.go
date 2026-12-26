@@ -51,14 +51,14 @@ func finishedJob() contracts.BenchmarkJob {
 		},
 		Samples: []contracts.BenchmarkSample{
 			{ModelID: benchModel, WorkloadID: "coding", PromptID: "coding-fn", Warmup: true, EvalTokPerSec: 1, Fingerprint: "usual"},
-			{ModelID: benchModel, WorkloadID: "coding", PromptID: "coding-fn", EvalTokPerSec: 40, PromptTokPerSec: 400, TTFTMs: 200, PromptTokens: 90, Fingerprint: "usual"},
+			{ModelID: benchModel, WorkloadID: "coding", PromptID: "coding-fn", EvalTokPerSec: 40, PromptTokPerSec: 400, TTFTMs: 200, MemoryBytes: 5 << 30, PromptTokens: 90, Fingerprint: "usual"},
 			{ModelID: benchModel, WorkloadID: "coding", PromptID: "coding-bug", EvalTokPerSec: 50, PromptTokPerSec: 600, TTFTMs: 300, PromptTokens: 90, Fingerprint: "usual"},
 			{ModelID: benchModel, WorkloadID: "coding", PromptID: "coding-bug", Error: "ran /Users/mike/secret.gguf", PromptTokens: 90, Fingerprint: "usual"},
 			{ModelID: benchModel, WorkloadID: "My own plan", EvalTokPerSec: 50, Fingerprint: "usual"},
 			{ModelID: benchModel, WorkloadID: "chat", EvalTokPerSec: 50, Fingerprint: "nobody knows"},
 		},
 		Points: []contracts.BenchmarkPoint{
-			{ModelID: benchModel, Fingerprint: "usual", PromptTokens: 16384, Concurrency: 1, TokPerSec: 30, PromptTokPerSec: 700, WaitMs: 20000},
+			{ModelID: benchModel, Fingerprint: "usual", PromptTokens: 16384, Concurrency: 1, TokPerSec: 30, PromptTokPerSec: 700, WaitMs: 20000, MemoryBytes: 6 << 30},
 			{ModelID: benchModel, Fingerprint: "usual", PromptTokens: 16384, Concurrency: 4, TokPerSec: 90},
 		},
 		Offloads: []contracts.BenchmarkOffload{{ModelID: benchModel, Fingerprint: "split", Layers: 7, TokPerSec: 5}},
@@ -85,8 +85,8 @@ func TestShareBenchmark(t *testing.T) {
 		t.Fatalf("shares: %+v", list)
 	}
 	want := []BenchmarkResult{
-		{Workload: "coding", PromptBand: "0-8k", WindowBand: "8-32k", Speculation: "chat", Offload: "all", TokensPerSecond: 45, PromptTokensPerSecond: 500, TTFTMillis: 250, Runs: 2, Failures: 1},
-		{Workload: "long_prompt", PromptBand: "8-32k", WindowBand: "8-32k", Speculation: "chat", Offload: "all", TokensPerSecond: 30, PromptTokensPerSecond: 700, TTFTMillis: 20000, Runs: 1},
+		{Workload: "coding", PromptBand: "0-8k", WindowBand: "8-32k", Speculation: "chat", Offload: "all", TokensPerSecond: 45, PromptTokensPerSecond: 500, TTFTMillis: 250, MemoryMB: 5120, Runs: 2, Failures: 1},
+		{Workload: "long_prompt", PromptBand: "8-32k", WindowBand: "8-32k", Speculation: "chat", Offload: "all", TokensPerSecond: 30, PromptTokensPerSecond: 700, TTFTMillis: 20000, MemoryMB: 6144, Runs: 1},
 	}
 	if got := list[0].Sends.Results; !sameJSON(got, want) {
 		t.Fatalf("results: %+v", got)

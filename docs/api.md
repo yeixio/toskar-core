@@ -493,6 +493,8 @@ The job's `points` have a result for each combination: `tok_per_sec` is what all
 
 Where the graphics cards say what they draw (NVIDIA's with `nvidia-smi`, and AMD's on Linux), a point also has `card_watts`, their average draw during its rounds, and `card_joules_per_token`, the energy they took for each token written, with the prompts' reading and the idle draw included (contract 1.184, #1337). The processor and the rest of the computer aren't counted. A point has neither when a round was too short for a reading, or a request failed.
 
+Samples, summaries, and a sweep's points have `memory_bytes`, all the memory the model took on the graphics card and beside it, as its runtime reported when it loaded (contract 1.197, #964). A runtime that doesn't say, such as MLX, leaves it out. A shared benchmark sends it as `memory_mb`.
+
 `fingerprints` has the setup behind each point and sample by id: the model file's checksum and quantization, the runtime and its version, Toskar's version (which chooses the runtime's flags), the graphics card and layers on it, the window, slots, and hardware. Compare results only when their `fingerprint` is the same.
 
 ## Chat turns

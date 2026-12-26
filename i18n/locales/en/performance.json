@@ -136,7 +136,8 @@
     "recentHint": "Jobs stay available while Toskar is running.",
     "jobSummary": "{{models}} · {{workloads}} · {{when}}",
     "winners_one": "{{count}} winner",
-    "winners_other": "{{count}} winners"
+    "winners_other": "{{count}} winners",
+    "memory": "Memory"
   },
   "live": {
     "cpu": "CPU",
@@ -264,7 +265,7 @@
     "sharing": "Sharing…",
     "shared": "Shared {{when}}",
     "cant": "These speeds can’t be compared with others’, so there is nothing to share.",
-    "speeds": "Speeds",
+    "speeds": "Speeds and memory",
     "exact": "Exactly what is sent",
     "idValue": "A random ID, so you can take the results back; not made from your computer",
     "never": "Never what was asked or answered, file names, computer name, user name, or network address. The service doesn’t store your IP address.",

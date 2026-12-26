@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { formatTokensPerSecond } from '@/i18n/format'
 import { api } from '@/lib/api'
+import { formatBytes } from '@/lib/format'
 import type { BenchmarkSends } from '@/types/api'
 import { formatWhen } from './performanceFormat'
 
@@ -34,7 +35,7 @@ function Sends({ sends }: { sends: BenchmarkSends }) {
       <p className="mt-2 font-medium text-ink">{t('share.speeds')}</p>
       <dl className="space-y-0.5">
         {sends.results.map((r) => (
-          <Row key={JSON.stringify(r)} label={`${t(`share.workloads.${r.workload}`)} · ${r.prompt_band}`} value={formatTokensPerSecond(r.tokens_per_second)} />
+          <Row key={JSON.stringify(r)} label={`${t(`share.workloads.${r.workload}`)} · ${r.prompt_band}`} value={[formatTokensPerSecond(r.tokens_per_second), r.memory_mb ? formatBytes(r.memory_mb * 1024 * 1024) : ''].filter(Boolean).join(' · ')} />
         ))}
       </dl>
       <details className="mt-2">

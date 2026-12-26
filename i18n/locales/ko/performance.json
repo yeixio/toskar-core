@@ -128,7 +128,8 @@
     "recent": "최근 벤치마크",
     "recentHint": "Toskar가 실행되는 동안 작업 기록을 볼 수 있어요.",
     "jobSummary": "{{models}} · {{workloads}} · {{when}}",
-    "winners_other": "우승 {{count}}개"
+    "winners_other": "우승 {{count}}개",
+    "memory": "메모리"
   },
   "live": {
     "cpu": "CPU",
@@ -255,7 +256,7 @@
     "sharing": "공유 중…",
     "shared": "공유됨: {{when}}",
     "cant": "이 속도는 다른 사람의 결과와 비교할 수 없어 공유할 내용이 없습니다.",
-    "speeds": "속도",
+    "speeds": "속도와 메모리",
     "exact": "실제로 전송되는 내용",
     "idValue": "결과를 취소할 수 있도록 하는 임의의 ID이며, 이 컴퓨터에서 만들어진 값이 아닙니다",
     "never": "질문이나 답변, 파일 이름, 컴퓨터 이름, 사용자 이름, 네트워크 주소는 절대 전송되지 않습니다. 서비스는 IP 주소를 저장하지 않습니다.",

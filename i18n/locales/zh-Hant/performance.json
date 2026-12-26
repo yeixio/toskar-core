@@ -128,7 +128,8 @@
     "recent": "最近的效能測試",
     "recentHint": "Toskar 執行期間，這些工作會持續保留。",
     "jobSummary": "{{models}} · {{workloads}} · {{when}}",
-    "winners_other": "{{count}} 個勝出者"
+    "winners_other": "{{count}} 個勝出者",
+    "memory": "記憶體"
   },
   "live": {
     "cpu": "CPU",
@@ -255,7 +256,7 @@
     "sharing": "正在分享…",
     "shared": "已分享：{{when}}",
     "cant": "這些速度無法與他人的結果比較，因此沒有可分享的內容。",
-    "speeds": "速度",
+    "speeds": "速度和記憶體",
     "exact": "實際傳送的內容",
     "idValue": "隨機 ID，方便你撤回結果；並非由你的電腦資訊產生",
     "never": "絕不傳送提問或回答、檔案名稱、電腦名稱、使用者名稱或網路位址。該服務不會儲存你的 IP 位址。",
