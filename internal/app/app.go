@@ -676,6 +676,10 @@ func New(opts Options) (*App, error) {
 	a.events = &eventTriggers{app: a}
 	a.MCP.Sample = a.mcpSample
 	a.MCP.PluginsDir = filepath.Join(cfg.DataDir, "plugins")
+	// TOSKAR_PLUGIN_LIST_URL reads another plugin directory, such as a test
+	// copy.
+	a.MCP.DirectoryURL = config.Env("PLUGIN_LIST_URL")
+	a.MCP.DirectoryCopy = filepath.Join(cfg.DataDir, "cache", "plugins.json")
 	a.MCP.OwnPorts = func() []int { return []int{cfg.APIPort, cfg.InternalPort} }
 	if pyenv.Sandboxed() || pyenv.InContainer(cfg.DataDir) {
 		a.MCP.BundlesOff = "the Mac App Store's Toskar can't run programs from a file; the one from toskar.ai can"

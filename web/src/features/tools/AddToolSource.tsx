@@ -14,6 +14,7 @@ import type {
   MCPSpec,
 } from '@/types/api'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
+import { DirectoryTab } from './DirectoryTab'
 import { FinishSignIn } from './FinishSignIn'
 import { lines, linesToMap, openSignIn, SOURCES_KEY, specSummary, splitArgs } from './mcpShared'
 import { rovingKeyDown } from '@/lib/roving'
@@ -22,13 +23,13 @@ import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
 
 // The tabs, in order; each is tools:add.tabs.<id> in the catalog.
-const TABS = ['gallery', 'file', 'paste', 'apps', 'custom'] as const
+const TABS = ['gallery', 'directory', 'file', 'paste', 'apps', 'custom'] as const
 
 type TabId = (typeof TABS)[number]
 
 /**
- * Adding a tool source, five ways: pick one from the gallery and answer a
- * question or two, choose a plugin's file, paste whatever a server's instructions say, bring the
+ * Adding a tool source, six ways: pick one from the gallery and answer a
+ * question or two, find a plugin in the MCP Registry's directory, choose a plugin's file, paste whatever a server's instructions say, bring the
  * servers set up in other apps on this computer, or fill in the form.
  */
 export function AddToolSource({ onClose }: { onClose: () => void }) {
@@ -66,6 +67,7 @@ export function AddToolSource({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           {tab === 'gallery' && <GalleryTab onAdded={setDone} />}
+          {tab === 'directory' && <DirectoryTab setup={(b) => <BundleSetup key={b.id} bundle={b} onAdded={setDone} />} />}
           {tab === 'file' && <FileTab onAdded={setDone} />}
           {tab === 'paste' && <PasteTab onAdded={setDone} />}
           {tab === 'apps' && <AppsTab onAdded={setDone} />}
@@ -96,6 +98,7 @@ function useAdd(onAdded: (added: MCPAdded) => void) {
       void queryClient.invalidateQueries({ queryKey: ['tools'] })
       void queryClient.invalidateQueries({ queryKey: ['mcp-gallery'] })
       void queryClient.invalidateQueries({ queryKey: ['mcp-import'] })
+      void queryClient.invalidateQueries({ queryKey: ['mcp-directory'] })
       onAdded(added)
     },
   })

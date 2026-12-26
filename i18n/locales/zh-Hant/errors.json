@@ -386,5 +386,8 @@
   "EVENT_SOURCE_OFF": "它等待的外掛程式或工具來源已關閉。請在「設定」›「工具」中開啟。",
   "EVENT_GONE": "它等待的外掛程式或工具來源不再提供事件 {{event}}。",
   "EVENT_WAIT_FAILED": "Toskar 現在無法等待該事件，正在繼續嘗試：{{reason}}",
-  "TOOL_DENIED": "不允許使用此工具。"
+  "TOOL_DENIED": "不允許使用此工具。",
+  "PLUGIN_LIST_UNAVAILABLE": "無法從 toskar.ai 讀取外掛程式目錄。請檢查網路連線後再試一次。",
+  "PLUGIN_DOWNLOAD_FAILED": "無法從 GitHub 下載外掛程式檔案。請稍後再試一次。",
+  "PLUGIN_FILE_CHANGED": "GitHub 上的檔案與 MCP Registry 列出的不同，因此 Toskar 沒有保留它。作者可能已更換檔案。請明天再試，或告知作者。"
 }

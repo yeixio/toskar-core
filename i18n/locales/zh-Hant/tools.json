@@ -218,6 +218,7 @@
     "close": "關閉",
     "tabs": {
       "gallery": "工具庫",
+      "directory": "目錄",
       "file": "來自檔案",
       "paste": "貼上",
       "apps": "來自你的其他 App",
@@ -318,6 +319,23 @@
       "otherPublisher": "已安裝的版本由 {{old}} 簽署，而此檔案由 {{new}} 簽署。只有在你清楚原因時才更新。",
       "noPublisher": "已安裝的版本由 {{old}} 簽署，而此檔案不是。只有在你清楚原因時才更新。",
       "blocked": "它不在這台電腦允許的外掛程式清單中，因此無法新增。要允許此檔案，請將其指紋加入清單："
+    },
+    "directory": {
+      "source": "來自官方 MCP Registry，任何人都可以在那裡發布外掛程式。除了標有「已審核」的外掛程式，Toskar 沒有檢查過它們。",
+      "search": "搜尋外掛程式",
+      "loading": "正在載入目錄…",
+      "none": "沒有適用於這台電腦的相符外掛程式。",
+      "found": "找到：{{number}}",
+      "stale": "無法連線到 toskar.ai，因此顯示的是先前的清單。",
+      "downloads": "下載次數：{{number}}",
+      "more": "顯示更多",
+      "reviewed": "已審核",
+      "back": "返回目錄",
+      "website": "網站",
+      "code": "程式碼",
+      "next": "接下來，Toskar 會從 GitHub 下載它的檔案，並顯示它需要什麼。此時不會執行其中的任何內容。",
+      "downloading": "正在下載並檢查檔案…",
+      "download": "下載並查看"
     }
   },
   "comfyui": {

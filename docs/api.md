@@ -303,6 +303,8 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | GET | `/mcp/import` | MCP servers set up in other apps on this computer, with secrets hidden |
 | POST | `/mcp/parse` | Read pasted MCP configuration into sources, and what each still needs |
 | POST | `/mcp/bundles` | Read a plugin's file, an MCP bundle (`.mcpb`, sent as `application/octet-stream`): its name, version, author, settings (`fields`), and tools, without running it. `POST /mcp/servers` with its `id` as `bundle`, and `values`, installs it. `sandbox`, `network`, and `folders` say what it will get; for one that doesn't say its `network`, `POST /mcp/servers` takes it (#587, contract 1.210, the sandbox 1.211, Admin). When a version of it is installed, `installed` says which, `fields` carry its settings, `new_network` and the folders' `new` are what it didn't ask for, and `POST /mcp/servers` with `update` replaces it (contract 1.213) |
+| GET | `/mcp/directory` | The Official MCP Registry's plugins for this kind of computer, from toskar.ai's daily list: `plugins` (`name`, `title`, `description`, `version`, `downloads`, `reviewed`, `installed`, links), `total`, and `stale` when the kept copy is shown. `q` searches, `offset` gives the next 30. 502 `PLUGIN_LIST_UNAVAILABLE` with no copy (#587, contract 1.217, Admin) |
+| POST | `/mcp/directory/bundle` | Download the plugin with that `name` from its GitHub release and read it, answering as `/mcp/bundles` does. 502 `PLUGIN_DOWNLOAD_FAILED`, or `PLUGIN_FILE_CHANGED` when its SHA-256 isn't the one listed (contract 1.217, Admin) |
 | GET | `/mcp/share` | What other apps need to use Toskar over MCP: `url`, `command`, `args`, `needs_key` |
 
 ### Knowledge

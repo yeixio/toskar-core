@@ -218,6 +218,7 @@
     "close": "关闭",
     "tabs": {
       "gallery": "工具库",
+      "directory": "目录",
       "file": "来自文件",
       "paste": "粘贴",
       "apps": "来自你的其他应用",
@@ -318,6 +319,23 @@
       "otherPublisher": "已安装的版本由 {{old}} 签名，而此文件由 {{new}} 签名。只有在你清楚原因时才更新。",
       "noPublisher": "已安装的版本由 {{old}} 签名，而此文件不是。只有在你清楚原因时才更新。",
       "blocked": "它不在这台电脑允许的插件列表中，因此无法添加。要允许此文件，请将其指纹加入列表："
+    },
+    "directory": {
+      "source": "来自官方 MCP Registry，任何人都可以在那里发布插件。除标有“已审核”的插件外，Toskar 没有检查过它们。",
+      "search": "搜索插件",
+      "loading": "正在加载目录…",
+      "none": "没有适用于这台电脑的匹配插件。",
+      "found": "找到：{{number}}",
+      "stale": "无法连接 toskar.ai，因此显示的是之前的列表。",
+      "downloads": "下载次数：{{number}}",
+      "more": "显示更多",
+      "reviewed": "已审核",
+      "back": "返回目录",
+      "website": "网站",
+      "code": "代码",
+      "next": "接下来，Toskar 会从 GitHub 下载它的文件，并显示它需要什么。此时不会运行其中的任何内容。",
+      "downloading": "正在下载并检查文件…",
+      "download": "下载并查看"
     }
   },
   "comfyui": {

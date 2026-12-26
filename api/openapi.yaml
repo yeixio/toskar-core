@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.216"
+  version: "1.217"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2929,6 +2929,67 @@ paths:
           description: It isn't a bundle, or can't run here
         "413":
           description: The file is too big
+  /api/v1/mcp/directory:
+    get:
+      summary: Search the plugins of the Official MCP Registry (#587, contract 1.217)
+      description: >-
+        From the list toskar.ai makes of the registry once a day, read when this is asked and the
+        copy kept here is over 12 hours old. Only plugins with a file for this kind of computer, 30
+        at a time, reviewed and most downloaded first. Admin.
+      operationId: searchPluginDirectory
+      tags: [Tools]
+      parameters:
+        - name: q
+          in: query
+          description: Words that must all be in its name, title, or description
+          schema: {type: string}
+        - name: offset
+          in: query
+          schema: {type: integer, minimum: 0, default: 0}
+      responses:
+        "200":
+          description: One page of what matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDirectory"
+        "400":
+          description: Plugins can't be added here, or are turned off
+        "502":
+          description: toskar.ai couldn't be reached and no copy is kept, PLUGIN_LIST_UNAVAILABLE or OFFLINE
+  /api/v1/mcp/directory/bundle:
+    post:
+      summary: Download a plugin of the directory and read it, without running it
+      description: >-
+        The file comes from its maker's GitHub release, and is kept only with the SHA-256 the
+        registry lists. The answer is what POST /api/v1/mcp/bundles gives for a file, and it is
+        added the same way. Admin (#587, contract 1.217).
+      operationId: readListedPlugin
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: "Its name in the registry, such as io.github.ana/weather"}
+      responses:
+        "200":
+          description: What the file says about itself
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPBundle"
+        "400":
+          description: It isn't a bundle, or can't run here
+        "404":
+          description: The directory has no such plugin
+        "502":
+          description: >-
+            GitHub couldn't be reached, PLUGIN_DOWNLOAD_FAILED or OFFLINE, or the file isn't the one
+            listed, PLUGIN_FILE_CHANGED
   /api/v1/mcp/plugin-rules:
     get:
       summary: Which plugins may run on this computer (#587, contract 1.215)
@@ -15665,6 +15726,32 @@ components:
         size_bytes: {type: integer, format: int64}
         modified_at: {type: string, format: date-time}
         label: {type: string}
+    PluginDirectory:
+      type: object
+      description: One page of a search in the plugin directory (#587, contract 1.217).
+      required: [plugins, total]
+      properties:
+        plugins:
+          type: array
+          items: {$ref: "#/components/schemas/DirectoryPlugin"}
+        total: {type: integer, description: How many match and run on this kind of computer}
+        updated: {type: string, description: When toskar.ai last wrote the list}
+        stale: {type: boolean, description: The list couldn't be read just now; this is the kept copy}
+    DirectoryPlugin:
+      type: object
+      description: A plugin of the Official MCP Registry (#587, contract 1.217).
+      required: [description, name, title, version]
+      properties:
+        name: {type: string, description: "Its name in the registry, which checked who owns the part before the slash"}
+        title: {type: string}
+        description: {type: string}
+        version: {type: string}
+        published: {type: string, description: "The day this version was listed, such as 2026-12-23"}
+        website: {type: string}
+        repository: {type: string}
+        downloads: {type: integer, description: "How often its files were downloaded from GitHub, when known"}
+        reviewed: {type: boolean, description: Toskar's makers looked at this version}
+        installed: {type: boolean, description: This version is installed here}
     MCPBundle:
       type: object
       description: What an MCP bundle's file says about itself, before anything of it runs (#587, contract 1.210).

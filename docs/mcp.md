@@ -59,6 +59,16 @@ Choose the file on **From a file**. Toskar reads it without running anything, an
 
 Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
 
+#### The directory
+
+**Directory** in Add tools lists the plugins of the [Official MCP Registry](https://modelcontextprotocol.io/registry/about) that have a file for your computer, about 2,800 in December 2026. Search by name or by what it does.
+
+- **Anyone can list a plugin there.** The registry checks that the maker owns the first part of the name, such as `io.github.ana`, and not what the plugin does. **Reviewed** marks a version Toskar's makers looked at. None is marked yet.
+- **The list comes from toskar.ai**, which makes it from the registry once a day. Toskar reads it when you open the directory and its copy is over 12 hours old. What you search for stays on your computer. Without the internet you see the last copy.
+- **Download and look at it** fetches the file from its maker's GitHub release. Toskar keeps it only if its SHA-256 is the one the registry lists, then shows the same page as for a file you choose. Nothing of it runs until you add it. A listing often doesn't say which systems it's for, so for some you learn only here that they don't run on yours.
+- **Only bundles on GitHub releases** are listed. For another, download it yourself and use **From a file**.
+- **Updates**: open the newer version in the directory and choose **Update**.
+
 #### Who signed a plugin
 
 A signature says who made a file, not that it's safe. `mcpb sign` adds one, and Toskar checks it before showing anything:
@@ -298,6 +308,8 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | GET | `/api/v1/mcp/import` | Servers in other apps on this computer, secrets hidden |
 | POST | `/api/v1/mcp/parse` | Read pasted text (`{"text"}`) into specs and what each still needs |
 | POST | `/api/v1/mcp/bundles` | Read a bundle file, sent as the body, without running it. Returns its `id` for adding it, `fields` to ask for, and `tools` |
+| GET | `/api/v1/mcp/directory` | Search the directory: `q` for words, `offset` for the next 30. Returns `plugins` and `total` |
+| POST | `/api/v1/mcp/directory/bundle` | Download a plugin of the directory (`{"name"}`), check it, and answer as `/api/v1/mcp/bundles` does |
 | GET | `/api/v1/mcp/share` | The address and command other apps use |
 | POST, DELETE | `/mcp` | Toskar's MCP server |
 | GET | `/mcp/oauth/callback` | Where a sign-in returns |

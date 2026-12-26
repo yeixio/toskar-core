@@ -3544,7 +3544,7 @@
           "type": "steps",
           "items": [
             "Open Settings › Tools, then Add more, then Add tools.",
-            "Choose a way in. Gallery has ready-made servers. From a file takes a plugin's file. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
+            "Choose a way in. Gallery has ready-made servers. Directory lists plugins anyone can publish. From a file takes a plugin's file. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
             "Answer what it asks, such as a folder, a key, or a sign-in.",
             "Toskar connects and says what it found, such as \"ready with 14 tools: 10 that read, and 4 that change things and ask you first\"."
           ]
@@ -3552,6 +3552,24 @@
         {
           "type": "paragraph",
           "text": "Nothing is saved if the server can't be reached, and the message says what to do, such as installing Node.js. Keys and tokens are kept apart from Toskar's database and are never shown to the model. Tool sources, on the Add more tab, lists each server with its tools, its log, and a Sign in action for services that need one."
+        },
+        {
+          "type": "heading",
+          "text": "Find a plugin in the directory"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings › Tools, then Add more, then Add tools, and choose Directory.",
+            "Search by name or by what you need, such as calendar, and choose a plugin.",
+            "Choose Download and look at it. Toskar checks the file and shows what the plugin asks for.",
+            "Fill in its settings, and add it."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "The plugins come from the Official MCP Registry, where anyone can list one. Nobody at Toskar has checked them, except ones marked Reviewed. Open Its code or Website first, and add a plugin only if you trust who made it."
         },
         {
           "type": "heading",

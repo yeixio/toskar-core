@@ -3859,6 +3859,31 @@ export interface MCPBundle {
   folders: { label: string; write: boolean; new?: boolean }[]
 }
 
+/** A plugin of the Official MCP Registry (#587). */
+export interface DirectoryPlugin {
+  /** Its name in the registry, such as io.github.ana/weather. */
+  name: string
+  title: string
+  description: string
+  version: string
+  published?: string
+  website?: string
+  repository?: string
+  downloads?: number
+  reviewed?: boolean
+  /** This version is installed here. */
+  installed?: boolean
+}
+
+export interface PluginDirectory {
+  plugins: DirectoryPlugin[]
+  /** How many match and run on this kind of computer. */
+  total: number
+  updated?: string
+  /** toskar.ai couldn't be reached; this is the copy kept from before. */
+  stale?: boolean
+}
+
 /** Which plugins may run on this computer (#587). They bind Admins too. */
 export interface PluginRules {
   mode: 'any' | 'listed' | 'off'

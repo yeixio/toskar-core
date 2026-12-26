@@ -386,5 +386,8 @@
   "EVENT_SOURCE_OFF": "The plugin or tool source this waits for is turned off. Turn it on in Settings › Tools.",
   "EVENT_GONE": "The plugin or tool source this waits for no longer has the event {{event}}.",
   "EVENT_WAIT_FAILED": "Toskar can't wait for its event now and keeps trying: {{reason}}",
-  "TOOL_DENIED": "This tool isn't allowed."
+  "TOOL_DENIED": "This tool isn't allowed.",
+  "PLUGIN_LIST_UNAVAILABLE": "The plugin directory couldn't be read from toskar.ai. Check the internet connection and try again.",
+  "PLUGIN_DOWNLOAD_FAILED": "The plugin's file couldn't be downloaded from GitHub. Try again in a moment.",
+  "PLUGIN_FILE_CHANGED": "The file on GitHub isn't the one the MCP Registry lists, so Toskar didn't keep it. Its maker may have replaced it. Try again tomorrow, or tell them."
 }

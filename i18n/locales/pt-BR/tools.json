@@ -220,6 +220,7 @@
     "close": "Fechar",
     "tabs": {
       "gallery": "Galeria",
+      "directory": "Diretório",
       "file": "De um arquivo",
       "paste": "Colar",
       "apps": "Dos seus outros apps",
@@ -324,6 +325,23 @@
       "otherPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo foi assinado por {{new}}. Atualize só se souber o motivo.",
       "noPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo não foi. Atualize só se souber o motivo.",
       "blocked": "Ele não está na lista de plugins permitidos neste computador, então não pode ser adicionado. Para permitir este arquivo, coloque a impressão digital dele na lista:"
+    },
+    "directory": {
+      "source": "Do Registro MCP oficial, onde qualquer pessoa pode publicar um plugin. Ninguém do Toskar os verificou, exceto os marcados como Revisado.",
+      "search": "Buscar plugins",
+      "loading": "Carregando o diretório…",
+      "none": "Nenhum plugin para este computador corresponde.",
+      "found": "Encontrados: {{number}}",
+      "stale": "Não foi possível acessar toskar.ai, então esta é a lista de antes.",
+      "downloads": "Downloads: {{number}}",
+      "more": "Mostrar mais",
+      "reviewed": "Revisado",
+      "back": "Voltar ao diretório",
+      "website": "Site",
+      "code": "O código",
+      "next": "Em seguida, o Toskar baixa o arquivo do GitHub e mostra o que ele pede. Nada dele é executado ainda.",
+      "downloading": "Baixando e verificando o arquivo…",
+      "download": "Baixar e examinar"
     }
   },
   "comfyui": {
