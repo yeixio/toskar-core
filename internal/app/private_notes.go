@@ -10,6 +10,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/private"
 	"github.com/yeixio/toskar-core/internal/runlog"
 	"github.com/yeixio/toskar-core/internal/store/repositories"
+	"github.com/yeixio/toskar-core/internal/turnopts"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
@@ -52,19 +53,25 @@ func (a *App) handlePrivateCommand(ctx context.Context, conversationID, message 
 	case err != nil:
 		reply = locale.T(cmd.Language, "private:replies.failed", nil)
 	default:
-		// The phone, car, watch, and TV have no card for them yet.
-		switch runlog.OriginFrom(ctx).Client {
-		case "", "web", "desktop":
-		default:
-			if key == "show" || key == "all" || key == "delete" {
-				key = "elsewhere"
-			}
+		if (key == "show" || key == "all" || key == "delete") && !showsPrivate(ctx) {
+			key = "elsewhere"
 		}
 		reply = locale.T(cmd.Language, "private:replies."+key, nil)
 	}
 	a.untitle(ctx, conversationID, message, cmd.Language)
 	return a.replyWithMeta(ctx, conversationID, locale.T(cmd.Language, "private:replies.asked", nil), &contracts.MessageMeta{Private: &contracts.PrivateRef{}},
 		reply, &contracts.MessageMeta{Private: &ref}), true
+}
+
+// showsPrivate says the app asking has a card for private notes. The browser
+// does; the phone app says so, since older ones don't, and the car, watch,
+// and TV have none.
+func showsPrivate(ctx context.Context) bool {
+	switch runlog.OriginFrom(ctx).Client {
+	case "", "web", "desktop":
+		return true
+	}
+	return turnopts.PrivateCardsFrom(ctx)
 }
 
 // doPrivateCommand is the reply's key, and the items to show with it.

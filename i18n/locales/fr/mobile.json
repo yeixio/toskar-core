@@ -1897,5 +1897,69 @@
       "heavy": "Peut être lent",
       "unsupported": "Non pris en charge"
     }
+  },
+  "privateNotes": {
+    "title": "Notes privées",
+    "meta": "Des notes et des listes que vous seul pouvez lire",
+    "intro": "Des notes et des listes que vous seul pouvez lire. Elles sont chiffrées sur votre ordinateur, et aucune autre personne qui l’utilise ne peut les ouvrir, pas même un administrateur.",
+    "loading": "Chargement de vos notes privées…",
+    "none": "Rien ici pour l’instant. Écrivez une note ou faites une liste, par exemple de ce qu’il faut emporter.",
+    "noMatch": "Aucun résultat.",
+    "search": "Rechercher dans les notes privées",
+    "newNote": "Nouvelle note",
+    "newChecklist": "Nouvelle liste",
+    "delete": "Supprimer",
+    "deleteAsk_one": "Supprimer {{count}} élément ?",
+    "deleteAsk_other": "Supprimer {{count}} éléments ?",
+    "deleteAsk_many": "Supprimer {{count}} d’éléments ?",
+    "deleteForGood": "Il est impossible de revenir en arrière.",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "editItem": "Modifier {{item}}",
+    "editTitle": "Modifier",
+    "discard": "Abandonner les modifications",
+    "unsaved": "Ce n’est pas encore enregistré.",
+    "pin": "Épingler",
+    "pinned": "Épinglée",
+    "pinItem": "Épingler {{item}} en haut",
+    "untitled": "Sans titre",
+    "changed": "Modifiée {{when}}",
+    "lockNow": "Verrouiller",
+    "open": "Ouvrir Notes privées",
+    "gone": "Cette note privée a été supprimée ou appartient à quelqu'un d'autre.",
+    "fields": {
+      "title": "Titre",
+      "text": "Texte",
+      "entries": "Éléments",
+      "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée."
+    },
+    "passphrase": {
+      "add": "Verrouiller avec une phrase secrète",
+      "change": "Changer la phrase secrète",
+      "remove": "Supprimer la phrase secrète",
+      "explain": "Avec une phrase secrète, même Toskar ne peut pas lire vos notes tant que vous ne les déverrouillez pas. Elles se verrouillent de nouveau après 15 minutes sans utilisation et au redémarrage de Toskar.",
+      "new_one": "Phrase secrète, au moins {{count}} caractère",
+      "new_other": "Phrase secrète, au moins {{count}} caractères",
+      "new_many": "Phrase secrète, au moins {{count}} de caractères",
+      "again": "Répétez la phrase secrète",
+      "differ": "Les deux phrases secrètes ne sont pas identiques."
+    },
+    "recovery": {
+      "title": "Conservez votre code de récupération",
+      "explain": "Si vous oubliez la phrase secrète, seul ce code ouvre vos notes. Notez-le ou placez-le dans un gestionnaire de mots de passe. Il ne sera plus affiché.",
+      "kept": "J’ai mis le code en lieu sûr",
+      "done": "Terminé"
+    },
+    "locked": {
+      "title": "Vos notes privées sont verrouillées",
+      "secret": "Phrase secrète ou code de récupération",
+      "unlock": "Déverrouiller",
+      "lost": "Je l’ai perdu"
+    },
+    "lost": {
+      "title": "Phrase secrète perdue ?",
+      "code": "Votre code de récupération ouvre aussi vos notes. Saisissez-le à la place de la phrase secrète, puis choisissez-en une nouvelle.",
+      "both": "Sans l’un ni l’autre, personne ne peut les ouvrir, et Toskar ne peut rien y faire. Pour tout supprimer et recommencer, ouvrez Notes privées dans Toskar sur votre ordinateur."
+    }
   }
 }

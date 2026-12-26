@@ -1848,5 +1848,65 @@
       "heavy": "可能執行緩慢",
       "unsupported": "不支援"
     }
+  },
+  "privateNotes": {
+    "title": "私密筆記",
+    "meta": "只有你能閱讀的筆記和清單",
+    "intro": "只有你能閱讀的筆記和清單。它們在你的電腦上加密保存，使用這台電腦的其他人都無法開啟，管理員也不行。",
+    "loading": "正在載入私密筆記…",
+    "none": "這裡還沒有任何內容。寫一則筆記，或列一份清單，例如要帶的東西。",
+    "noMatch": "沒有相符的內容。",
+    "search": "搜尋私密筆記",
+    "newNote": "新增筆記",
+    "newChecklist": "新增清單",
+    "delete": "刪除",
+    "deleteAsk_other": "刪除 {{count}} 項？",
+    "deleteForGood": "刪除後無法復原。",
+    "save": "儲存",
+    "edit": "編輯",
+    "editItem": "編輯 {{item}}",
+    "editTitle": "編輯",
+    "discard": "捨棄變更",
+    "unsaved": "這些內容尚未儲存。",
+    "pin": "置頂",
+    "pinned": "已置頂",
+    "pinItem": "將 {{item}} 置頂",
+    "untitled": "無標題",
+    "changed": "{{when}}變更",
+    "lockNow": "立即鎖定",
+    "open": "開啟私密筆記",
+    "gone": "此私密筆記已刪除，或屬於其他人。",
+    "fields": {
+      "title": "標題",
+      "text": "內容",
+      "entries": "項目",
+      "linesHint": "每行一個項目。以「x 」開頭的行表示已完成。"
+    },
+    "passphrase": {
+      "add": "用密碼片語鎖定",
+      "change": "變更密碼片語",
+      "remove": "移除密碼片語",
+      "explain": "設定密碼片語後，在你解鎖之前，連 Toskar 也無法讀取你的筆記。15 分鐘未使用或 Toskar 重新啟動後會再次鎖定。",
+      "new_other": "密碼片語，至少 {{count}} 個字元",
+      "again": "再次輸入密碼片語",
+      "differ": "兩次輸入的密碼片語不一致。"
+    },
+    "recovery": {
+      "title": "保管好復原碼",
+      "explain": "如果忘記密碼片語，只有這個復原碼能開啟你的筆記。請把它寫下來或存入密碼管理程式。它不會再次顯示。",
+      "kept": "我已妥善保管復原碼",
+      "done": "完成"
+    },
+    "locked": {
+      "title": "你的私密筆記已鎖定",
+      "secret": "密碼片語或復原碼",
+      "unlock": "解鎖",
+      "lost": "我弄丟了"
+    },
+    "lost": {
+      "title": "忘記密碼片語了？",
+      "code": "復原碼也能開啟你的筆記。用它代替密碼片語輸入，然後設定新的密碼片語。",
+      "both": "如果兩者都沒有，誰也無法開啟，Toskar 也幫不上忙。要全部刪除並重新開始，請在電腦上的 Toskar 中開啟私密筆記。"
+    }
   }
 }

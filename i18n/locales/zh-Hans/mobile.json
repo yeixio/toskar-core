@@ -1848,5 +1848,65 @@
       "heavy": "可能运行缓慢",
       "unsupported": "不支持"
     }
+  },
+  "privateNotes": {
+    "title": "私密笔记",
+    "meta": "只有你能阅读的笔记和清单",
+    "intro": "只有你能阅读的笔记和清单。它们在你的电脑上加密保存，使用这台电脑的其他人都无法打开，管理员也不行。",
+    "loading": "正在加载私密笔记…",
+    "none": "这里还什么都没有。写一条笔记，或列一个清单，例如要带的东西。",
+    "noMatch": "没有匹配的内容。",
+    "search": "搜索私密笔记",
+    "newNote": "新建笔记",
+    "newChecklist": "新建清单",
+    "delete": "删除",
+    "deleteAsk_other": "删除 {{count}} 项？",
+    "deleteForGood": "删除后无法恢复。",
+    "save": "保存",
+    "edit": "编辑",
+    "editItem": "编辑 {{item}}",
+    "editTitle": "编辑",
+    "discard": "放弃更改",
+    "unsaved": "这些内容还没有保存。",
+    "pin": "置顶",
+    "pinned": "已置顶",
+    "pinItem": "将 {{item}} 置顶",
+    "untitled": "无标题",
+    "changed": "{{when}}更改",
+    "lockNow": "立即锁定",
+    "open": "打开私密笔记",
+    "gone": "此私密笔记已删除，或属于其他人。",
+    "fields": {
+      "title": "标题",
+      "text": "内容",
+      "entries": "条目",
+      "linesHint": "每行一个条目。以“x ”开头的行表示已完成。"
+    },
+    "passphrase": {
+      "add": "用密码短语锁定",
+      "change": "更改密码短语",
+      "remove": "移除密码短语",
+      "explain": "设置密码短语后，在你解锁之前，连 Toskar 也无法读取你的笔记。15 分钟不使用或 Toskar 重启后会再次锁定。",
+      "new_other": "密码短语，至少 {{count}} 个字符",
+      "again": "再次输入密码短语",
+      "differ": "两次输入的密码短语不一致。"
+    },
+    "recovery": {
+      "title": "保管好恢复码",
+      "explain": "如果忘记密码短语，只有这个恢复码能打开你的笔记。请把它写下来或存入密码管理器。它不会再次显示。",
+      "kept": "我已妥善保管恢复码",
+      "done": "完成"
+    },
+    "locked": {
+      "title": "你的私密笔记已锁定",
+      "secret": "密码短语或恢复码",
+      "unlock": "解锁",
+      "lost": "我弄丢了"
+    },
+    "lost": {
+      "title": "忘记密码短语了？",
+      "code": "恢复码也能打开你的笔记。用它代替密码短语输入，然后设置新的密码短语。",
+      "both": "如果两者都没有，谁也无法打开，Toskar 也帮不上忙。要全部删除并重新开始，请在电脑上的 Toskar 中打开私密笔记。"
+    }
   }
 }

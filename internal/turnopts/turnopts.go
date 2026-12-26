@@ -176,6 +176,20 @@ func WaitForModelFrom(ctx context.Context) bool {
 	return on
 }
 
+type privateCardsKey struct{}
+
+// WithPrivateCards says the app asking shows the private items an answer
+// names, read from /api/v1/private/items (#453).
+func WithPrivateCards(ctx context.Context) context.Context {
+	return context.WithValue(ctx, privateCardsKey{}, true)
+}
+
+// PrivateCardsFrom says the app shows the private items an answer names.
+func PrivateCardsFrom(ctx context.Context) bool {
+	on, _ := ctx.Value(privateCardsKey{}).(bool)
+	return on
+}
+
 type projectKey struct{}
 
 // WithProject sets the folder a turn works in: where its commands run, and
