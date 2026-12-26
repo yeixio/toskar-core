@@ -28,9 +28,12 @@ import tempfile
 import textwrap
 import threading
 import time
-from http.server import ThreadingHTTPServer
+import urllib.error
+import urllib.request
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterator
 
 HERE = Path(__file__).resolve().parent
 GUIDE = HERE.parent / "docs" / "user-guide" / "guide.json"
@@ -96,6 +99,7 @@ def main() -> int:
                 ("ci gitlab log", lambda: ci_gitlab_log(runner, stubs, tmp)),
                 ("ci forgejo triage", lambda: ci_forgejo_triage(runner, stubs, tmp)),
             ]
+            cases += [("game backend", lambda: game_backend(runner)), ("game backend actions", lambda: game_actions(runner))]
             for lang, cmd in languages.items():
                 # Pairing saves device.json where it runs.
                 cwd = tmp / f"{lang}-work"
@@ -240,6 +244,96 @@ def pair(run: Runner, core, cmd: list[str], cwd: Path) -> None:  # type: ignore[
     expect("Not paired" in out and not (cwd / "device.json").exists(), "a short pin not confirmed pairs nothing", out)
 
 
+QUEST = {"title": "The Lost Lantern", "goal": "Find it", "steps": ["Ask Mara", "Search the mill"], "reward": "rope"}
+
+
+@contextmanager
+def game(run: Runner, **env: str) -> Iterator[Callable[..., tuple[int, bytes]]]:
+    """The game server, and a way to post to it."""
+    p = subprocess.Popen(["node", str(HERE / "game-backend" / "server.mjs")], env={**run.env, "PORT": "0", **env},
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        said = p.stdout.readline()  # type: ignore[union-attr]
+        found = re.search(r"http://127\.0\.0\.1:\d+", said)
+        expect(found is not None, "the game's address", said)
+
+        def post(path: str, body: object) -> tuple[int, bytes]:
+            request = urllib.request.Request(found[0] + path, json.dumps(body).encode(), method="POST")  # type: ignore[index]
+            try:
+                with urllib.request.urlopen(request, timeout=60) as r:
+                    return r.status, r.read()
+            except urllib.error.HTTPError as e:
+                return e.code, e.read()
+
+        yield post
+    finally:
+        p.terminate()
+        p.wait(10)
+
+
+def game_backend(run: Runner) -> None:
+    with game(run, NPC_MODEL="profile:general-assistant") as post:
+        status, body = post("/npc/mara", {"player": "sam", "message": "Is the bridge open?"})
+        sent = [json.loads(line[6:]) for line in body.decode().splitlines() if line.startswith("data: ")]
+        expect(status == 200 and "".join(e.get("text", "") for e in sent) == "You said: Is the bridge open?"
+               and sent[-1] == {"done": True, "cut": False}, "Mara's line, a piece at a time", body.decode())
+        status, body = post("/quest", {"place": "the mill", "seed": 7})
+        expect(status == 200 and json.loads(body) == QUEST, "a quest that fits the schema", body.decode())
+        for path, want in (("/npc/nobody", 404), ("/npc/constructor", 404), ("/npc/mara", 400), ("/turn", 400)):
+            status, body = post(path, {"player": "sam"})
+            expect(status == want and "error" in json.loads(body), f"{want} from {path}", f"{status} {body.decode()}")
+
+
+def game_actions(run: Runner) -> None:
+    """Dice, items, and voice, with a stand-in for Toskar: the scripted model
+    calls no tools, and Core here has no voice."""
+    asked: list[dict] = []
+
+    class Toskar(BaseHTTPRequestHandler):
+        def log_message(self, *args: object) -> None:
+            pass
+
+        def answer(self, kind: str, body: bytes) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            self.answer("application/json", b'{"data": [{"id": "auto"}, {"id": "raw:small"}]}')
+
+        def do_POST(self) -> None:
+            req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            asked.append(req)
+            if self.path == "/v1/audio/speech":
+                return self.answer("audio/wav", b"RIFF" + req["input"].encode())
+            calls = [("roll_dice", '{"sides": 20}'), ("give_item", '{"item": "rope"}'), ("give_item", '{"item": "crown"}'),
+                     ("toString", "{}"), ("roll_dice", "not JSON")]
+            message: dict = {"role": "assistant", "content": "You find a rope."}
+            if req["messages"][-1]["role"] == "user":
+                message = {"role": "assistant", "content": None, "tool_calls": [
+                    {"id": str(i), "type": "function", "function": {"name": n, "arguments": a}} for i, (n, a) in enumerate(calls)]}
+            self.answer("application/json", json.dumps({"choices": [{"message": message}]}).encode())
+
+    stand_in = ThreadingHTTPServer(("127.0.0.1", 0), Toskar)
+    threading.Thread(target=stand_in.serve_forever, daemon=True).start()
+    try:
+        with game(run, TOSKAR_URL=f"http://127.0.0.1:{stand_in.server_address[1]}") as post:
+            status, body = post("/turn", {"player": "sam", "message": "I search the mill"})
+            got = json.loads(body)
+            expect(status == 200 and got["text"] == "You find a rope." and got["items"] == ["rope"], "the turn, and the rope", body.decode())
+            did = got["did"]
+            expect(1 <= did[0]["rolled"] <= 20 and did[1].get("given") == "rope" and all("refused" in d for d in did[2:]) and len(did) == 5,
+                   "a roll, an item, and the rest refused by the game", body.decode())
+            last = asked[-1]
+            expect(last["model"] == "raw:small" and [m.get("tool_call_id") for m in last["messages"][-5:]] == list("01234"),
+                   "each result sent back to the model", json.dumps(last))
+            status, body = post("/voice", {"npc": "mara", "text": "Come in!"})
+            expect(status == 200 and body == b"RIFFCome in!", "the line as WAV", repr(body))
+    finally:
+        stand_in.shutdown()
+
 
 def scripted_model(run):  # type: ignore[no-untyped-def]
     """The scripted model, answering a request for JSON, as Toskar asks for an
@@ -254,7 +348,7 @@ def scripted_model(run):  # type: ignore[no-untyped-def]
             if not any("Reply with only JSON" in str(m.get("content")) for m in req.get("messages", [])):
                 self.rfile = io.BytesIO(raw)
                 return super().do_POST()
-            text = json.dumps({"labels": Model.labels})
+            text = json.dumps(QUEST if "side quest" in json.dumps(req["messages"]) else {"labels": Model.labels})
             if not req.get("stream"):
                 message = {"role": "assistant", "content": text}
                 return self._json({"id": "c", "object": "chat.completion", "created": 0, "model": "echo",

@@ -14,6 +14,8 @@ The pairing examples connect the way the Toskar app does: with the code Connect 
 
 In CI, [ci/](ci/) has workflows that ask Toskar as a step, for GitHub Actions, GitLab CI, and Forgejo: label new issues, and explain a failed build from its log.
 
+[game-backend/](game-backend/) is a small game server in Node.js: characters that talk, quests as JSON, a game master whose dice and items go through the game, and voices, with snippets for Godot and Unity.
+
 ## Running them
 
 **Python** 3.10 or newer:
