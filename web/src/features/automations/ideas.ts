@@ -41,9 +41,9 @@ export function isRing(device: string | undefined, connector?: string): boolean 
   return d.includes('doorbell') || d.includes('visitor')
 }
 
-/** Whether a device is something Sonarr or Radarr did, or a new request in Seerr (#1309), which only happens: there's no state to wait for. */
+/** Whether a device is something Sonarr, Radarr, or Lidarr did, or a new request in Seerr (#1309), which only happens: there's no state to wait for. */
 export function isEvent(connector?: string): boolean {
-  return connector === 'sonarr' || connector === 'radarr' || connector === 'seerr'
+  return connector === 'sonarr' || connector === 'radarr' || connector === 'lidarr' || connector === 'seerr'
 }
 
 /** Whether a device is a movie or show playing on a media server (#1309): on, paused, or off. */

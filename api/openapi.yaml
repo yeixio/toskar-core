@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.208"
+  version: "1.209"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -13319,8 +13319,8 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, jellyfin, plex, seerr]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
         cameras:
@@ -13393,8 +13393,8 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, jellyfin, plex, seerr]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
         cameras:

@@ -252,6 +252,7 @@ var serviceCues = map[string]*regexp.Regexp{
 	// isn't.
 	"sonarr":        regexp.MustCompile(`(?i)\b(my (tv )?(shows|series)|(new|next|latest|missing) episodes?|episodes? (of|air|airs|airing)|tv shows? (tonight|this week|today|tomorrow)|what'?s downloading)\b`),
 	"radarr":        regexp.MustCompile(`(?i)\b(my movies?|missing movies?|movies? (library|coming|tonight|this week|this month)|what'?s downloading)\b`),
+	"lidarr":        regexp.MustCompile(`(?i)\b(my (music|albums?|artists?)|missing albums?|(new|next|latest) albums? (by|from|of|out)|albums? (are |is )?(coming|out) (out |this |next )*(soon|week|month)|what'?s downloading)\b`),
 	"jellyfin":      cueLibrary,
 	"plex":          cueLibrary,
 	"seerr":         regexp.MustCompile(`(?i)\b(overseerr|jellyseerr|(movie|film|show|series|media) requests?|requested (a |any |the )?(movies?|films?|shows?|series))\b`),
@@ -261,7 +262,7 @@ var serviceCues = map[string]*regexp.Regexp{
 // cueAction is a message asking to change something rather than to know.
 var cueAction = regexp.MustCompile(`(?i)\b(turn|switch|set|dim|brighten|open|close|lock|unlock|start|stop|toggle|activate|run|comment|reply|respond|post|write|add|reopen|label|assign|tell them|send|draft|archive|schedule|book|reschedule|move|cancel|create|put)\b`)
 
-// cueSearch is what asks Sonarr or Radarr to look for something. In other
+// cueSearch is what asks Sonarr, Radarr, or Lidarr to look for something. In other
 // services these words only read.
 var cueSearch = regexp.MustCompile(`(?i)\b(search|download|look for|find|get|grab|start|add|put)\b`)
 
@@ -270,7 +271,7 @@ var cueAnswer = regexp.MustCompile(`(?i)\b(approve|accept|allow|decline|deny|rej
 
 // asksToAct reports a message that asks a service to do something.
 func asksToAct(service, message string) bool {
-	if service == "sonarr" || service == "radarr" {
+	if service == "sonarr" || service == "radarr" || service == "lidarr" {
 		return cueSearch.MatchString(message)
 	}
 	if service == "seerr" {

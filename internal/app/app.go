@@ -659,7 +659,7 @@ func New(opts Options) (*App, error) {
 	}
 	// Connected services add tools; their credentials stay in the secrets
 	// directory and are added only when a tool runs (§32).
-	a.Connectors = connectors.NewManager(db.SQL, secrets, toolReg, connectors.GitHub{}, connectors.HomeAssistant{}, connectors.Email{}, connectors.Calendar{}, connectors.Flights{}, connectors.Reolink{}, connectors.Frigate{}, connectors.Sonarr, connectors.Radarr, connectors.Jellyfin{}, connectors.Plex{}, connectors.Seerr{})
+	a.Connectors = connectors.NewManager(db.SQL, secrets, toolReg, connectors.GitHub{}, connectors.HomeAssistant{}, connectors.Email{}, connectors.Calendar{}, connectors.Flights{}, connectors.Reolink{}, connectors.Frigate{}, connectors.Sonarr, connectors.Radarr, connectors.Lidarr, connectors.Jellyfin{}, connectors.Plex{}, connectors.Seerr{})
 	// A Reolink camera's reolink-cli is Toskar's own copy, which it keeps
 	// at the version it was built with (#1559). A sandboxed app can't run
 	// what it downloads.

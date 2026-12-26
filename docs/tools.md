@@ -289,6 +289,16 @@ It can also speak through the camera (#667). Reolink's HTTP API has no talkback,
 - **Device triggers:** `sonarr/ready` (downloaded and in the library), `sonarr/downloading`, `sonarr/failed`, and `sonarr/problem`, and Radarr's the same. Toskar asks the service every 35 seconds, and holds what it finds until nothing new comes, two minutes at most, so a season starts one run that lists its episodes. What happened before Toskar connected doesn't start one.
 - **Actions:** an automation may be allowed `sonarr.search` or `radarr.search`, so one that hears of a failed download can look again.
 
+### Lidarr
+
+**Lidarr**, for music (#1309), connects as Sonarr and Radarr do. Without a port, Toskar tries its own, 8686.
+
+- **`lidarr.overview`** reads: albums that come out in the next month, what's downloading, what's missing, and Lidarr's own problems. `artist` looks up one artist instead, with their albums.
+- **`lidarr.search`** asks first: it starts a search for one `artist`, one `album` of theirs, or everything missing.
+- **`lidarr.add`** asks first: it adds an `artist` in the root folder most of the library is in, with the quality and kinds of album set for that folder. `albums` is `all`, `new`, or `latest`. A name that fits several is refused with what tells them apart.
+- **Device triggers:** `lidarr/ready` (a whole album is in the library), `lidarr/downloading`, `lidarr/failed`, and `lidarr/problem`, asked for every 35 seconds as Sonarr's are.
+- **Actions:** an automation may be allowed `lidarr.search`.
+
 ### Jellyfin
 
 **Jellyfin** (#1309) connects with the address you open it at and an API key you make under its Dashboard › API Keys. Without a port, Toskar tries Jellyfin's own, 8096. Jellyfin's keys can do everything there; Toskar only reads with it.

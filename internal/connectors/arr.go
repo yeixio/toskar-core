@@ -19,8 +19,9 @@ import (
 // Arr is Sonarr, for TV shows, or Radarr, for movies (#1309). Both have the
 // same API, so one connection does either: what's coming, downloading, and
 // missing, automations that start when something is ready or goes wrong, and
-// a search for what's missing or something new.
-type Arr struct{ movies bool }
+// a search for what's missing or something new. Lidarr, for music, shares
+// what's the same in all three.
+type Arr struct{ movies, music bool }
 
 // Sonarr and Radarr are the two services.
 var (
@@ -30,15 +31,21 @@ var (
 
 func (a Arr) ID() string { return strings.ToLower(a.Name()) }
 func (a Arr) Name() string {
-	if a.movies {
+	switch {
+	case a.movies:
 		return "Radarr"
+	case a.music:
+		return "Lidarr"
 	}
 	return "Sonarr"
 }
 
 func (a Arr) port() string {
-	if a.movies {
+	switch {
+	case a.movies:
 		return "7878"
+	case a.music:
+		return "8686"
 	}
 	return "8989"
 }
@@ -77,7 +84,7 @@ func (a Arr) Check(ctx context.Context, c *http.Client, cred Credential) (string
 		if err := a.call(ctx, c, cred, http.MethodGet, "/system/status", nil, nil, &status); err != nil {
 			return "", err
 		}
-		// Something else answered: often the other of the two.
+		// Something else answered: often another of the three.
 		if status.App != a.Name() {
 			return "", a.app().another(status.App)
 		}
@@ -87,7 +94,11 @@ func (a Arr) Check(ctx context.Context, c *http.Client, cred Credential) (string
 
 // call asks the service's API, with its key in a header.
 func (a Arr) call(ctx context.Context, c *http.Client, cred Credential, method, path string, query url.Values, body, out any) error {
-	return a.app().call(ctx, c, method, cred["url"]+"/api/v3"+path, query, map[string]string{"X-Api-Key": cred["key"]}, body, out)
+	api := "/api/v3"
+	if a.music {
+		api = "/api/v1"
+	}
+	return a.app().call(ctx, c, method, cred["url"]+api+path, query, map[string]string{"X-Api-Key": cred["key"]}, body, out)
 }
 
 // arrTitle is a show or a movie, as the API gives it.
@@ -217,24 +228,25 @@ func (a Arr) upcoming(ctx context.Context, c *http.Client, cred Credential) ([]a
 func (a Arr) downloading(ctx context.Context, c *http.Client, cred Credential) ([]any, error) {
 	var page struct {
 		Records []struct {
-			Title    string      `json:"title"`
-			Status   string      `json:"status"`
-			Tracked  string      `json:"trackedDownloadStatus"`
-			State    string      `json:"trackedDownloadState"`
-			Error    string      `json:"errorMessage"`
-			Left     string      `json:"timeleft"`
-			Size     float64     `json:"size"`
-			SizeLeft float64     `json:"sizeleft"`
-			Download string      `json:"downloadId"`
-			Series   *arrTitle   `json:"series"`
-			Episode  *arrEpisode `json:"episode"`
-			Movie    *arrTitle   `json:"movie"`
+			Title    string       `json:"title"`
+			Status   string       `json:"status"`
+			Tracked  string       `json:"trackedDownloadStatus"`
+			State    string       `json:"trackedDownloadState"`
+			Error    string       `json:"errorMessage"`
+			Left     string       `json:"timeleft"`
+			Size     float64      `json:"size"`
+			SizeLeft float64      `json:"sizeleft"`
+			Download string       `json:"downloadId"`
+			Series   *arrTitle    `json:"series"`
+			Episode  *arrEpisode  `json:"episode"`
+			Movie    *arrTitle    `json:"movie"`
+			Album    *lidarrAlbum `json:"album"`
 			Messages []struct {
 				Messages []string `json:"messages"`
 			} `json:"statusMessages"`
 		} `json:"records"`
 	}
-	q := url.Values{"page": {"1"}, "pageSize": {"200"}, "includeSeries": {"true"}, "includeEpisode": {"true"}, "includeMovie": {"true"}}
+	q := url.Values{"page": {"1"}, "pageSize": {"200"}, "includeSeries": {"true"}, "includeEpisode": {"true"}, "includeMovie": {"true"}, "includeArtist": {"true"}, "includeAlbum": {"true"}}
 	if err := a.call(ctx, c, cred, http.MethodGet, "/queue", q, nil, &page); err != nil {
 		return nil, err
 	}
@@ -242,6 +254,10 @@ func (a Arr) downloading(ctx context.Context, c *http.Client, cred Credential) (
 	seen := map[string]map[string]any{}
 	for _, r := range page.Records {
 		if had := seen[r.Download]; r.Download != "" && had != nil {
+			if r.Album != nil {
+				had["title"] = fmt.Sprintf("%v, %s", had["title"], clip(r.Album.Title, 200))
+				continue
+			}
 			n, _ := had["episodes"].(int)
 			had["episodes"] = max(n, 1) + 1
 			if r.Series != nil && r.Episode != nil {
@@ -253,6 +269,8 @@ func (a Arr) downloading(ctx context.Context, c *http.Client, cred Credential) (
 		switch {
 		case r.Movie != nil:
 			item["title"] = r.Movie.name()
+		case r.Album != nil:
+			item["title"] = r.Album.name()
 		case r.Series != nil:
 			item["title"] = episodeName(r.Series, r.Episode)
 		default:
@@ -662,11 +680,20 @@ const (
 	ArrProblem     = "problem"     // something is wrong with the service itself
 )
 
+// arrNews is a service of this family, which automations can wait for.
+type arrNews interface {
+	devices() []Device
+	whatsNew(ctx context.Context, c *http.Client, cred Credential) newsReader
+}
+
 // devices are what automations can wait for.
 func (a Arr) devices() []Device {
 	ready := "episode ready"
-	if a.movies {
+	switch {
+	case a.movies:
 		ready = "movie ready"
+	case a.music:
+		ready = "album ready"
 	}
 	out := []Device{}
 	for _, d := range [][2]string{{ArrReady, ready}, {ArrDownloading, "download started"}, {ArrFailed, "download failed"}, {ArrProblem, "problem"}} {
@@ -675,16 +702,18 @@ func (a Arr) devices() []Device {
 	return out
 }
 
-// arrEvents are the history's events an automation can wait for.
-var arrEvents = map[string]string{"downloadFolderImported": ArrReady, "grabbed": ArrDownloading, "downloadFailed": ArrFailed}
+// arrEvents are the history's events an automation can wait for. Lidarr's
+// downloadImported is a whole album; it also has an event for each track.
+var arrEvents = map[string]string{"downloadFolderImported": ArrReady, "downloadImported": ArrReady, "grabbed": ArrDownloading, "downloadFailed": ArrFailed}
 
 type arrEvent struct {
-	ID      int         `json:"id"`
-	Type    string      `json:"eventType"`
-	Source  string      `json:"sourceTitle"`
-	Series  *arrTitle   `json:"series"`
-	Episode *arrEpisode `json:"episode"`
-	Movie   *arrTitle   `json:"movie"`
+	ID      int          `json:"id"`
+	Type    string       `json:"eventType"`
+	Source  string       `json:"sourceTitle"`
+	Series  *arrTitle    `json:"series"`
+	Episode *arrEpisode  `json:"episode"`
+	Movie   *arrTitle    `json:"movie"`
+	Album   *lidarrAlbum `json:"album"`
 	Quality struct {
 		Quality struct {
 			Name string `json:"name"`
@@ -699,6 +728,8 @@ func (e arrEvent) line() string {
 	switch {
 	case e.Movie != nil:
 		out = e.Movie.name()
+	case e.Album != nil:
+		out = e.Album.name()
 	case e.Series != nil:
 		out = episodeName(e.Series, e.Episode)
 	}
@@ -718,7 +749,7 @@ func (a Arr) news(ctx context.Context, c *http.Client, cred Credential, after in
 		Records []arrEvent `json:"records"`
 	}
 	q := url.Values{"page": {"1"}, "pageSize": {"100"}, "sortKey": {"date"}, "sortDirection": {"descending"},
-		"includeSeries": {"true"}, "includeEpisode": {"true"}, "includeMovie": {"true"}}
+		"includeSeries": {"true"}, "includeEpisode": {"true"}, "includeMovie": {"true"}, "includeArtist": {"true"}, "includeAlbum": {"true"}}
 	if err := a.call(ctx, c, cred, http.MethodGet, "/history", q, nil, &page); err != nil {
 		return nil, 0, err
 	}
