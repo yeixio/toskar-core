@@ -1061,7 +1061,19 @@
     "instructionsPlaceholder": "Montre des exemples de code en Go. Cite les sources à la fin.",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "location": "Votre position",
+    "locationPlaceholder": "Lyon 7e",
+    "locationHint": "Utilisée seulement pour les questions sur les lieux à proximité, la météo et les itinéraires. Laissez vide pour indiquer un lieu à chaque fois.",
+    "device": {
+      "label": "Utiliser la position de cet appareil",
+      "hint": "Pour les lieux proches, la météo et les itinéraires, partir de l'endroit où se trouve cet appareil. La position part avec chaque message vers votre propre ordinateur et n'est pas conservée. Une recherche de lieux proches envoie ce point à un service de cartes.",
+      "asking": "Demande à cet appareil…",
+      "denied": "Toskar n'est pas autorisé à utiliser la position de cet appareil. Autorisez-le dans les réglages de l'appareil, puis réessayez.",
+      "failed": "Cet appareil n'a pas pu dire où il se trouve. Réessayez dans un instant.",
+      "using": "Utilise la position de cet appareil, à environ {{meters}} m près.",
+      "openSettings": "Ouvrir les réglages"
+    }
   },
   "whatLeft": {
     "nothing": "Rien n'a quitté cet ordinateur au cours des 30 derniers jours.",

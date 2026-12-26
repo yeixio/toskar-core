@@ -1061,7 +1061,19 @@
     "instructionsPlaceholder": "Muestra ejemplos de código en Go. Menciona las fuentes al final.",
     "save": "Guardar",
     "saving": "Guardando…",
-    "saved": "Guardado"
+    "saved": "Guardado",
+    "location": "Tu ubicación",
+    "locationPlaceholder": "Juneau, AK",
+    "locationHint": "Solo se usa para preguntas sobre lugares cercanos, el tiempo y cómo llegar. Déjalo vacío para indicar un lugar cada vez.",
+    "device": {
+      "label": "Usar la ubicación de este dispositivo",
+      "hint": "Para lugares cercanos, el tiempo y las indicaciones, empezar desde donde está ahora este dispositivo. Va con cada mensaje a tu propia computadora y no se guarda. Una búsqueda de lugares cercanos envía ese punto a un servicio de mapas.",
+      "asking": "Preguntando a este dispositivo…",
+      "denied": "Toskar no tiene permiso para usar la ubicación de este dispositivo. Permítelo en los ajustes del dispositivo y vuelve a intentarlo.",
+      "failed": "Este dispositivo no pudo decir dónde está. Inténtalo de nuevo en un momento.",
+      "using": "Usando dónde está este dispositivo, con una precisión de unos {{meters}} m.",
+      "openSettings": "Abrir ajustes"
+    }
   },
   "whatLeft": {
     "nothing": "Nada salió de esta computadora en los últimos 30 días.",

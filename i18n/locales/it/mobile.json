@@ -1061,7 +1061,19 @@
     "instructionsPlaceholder": "Mostra esempi di codice in Go. Cita le fonti alla fine.",
     "save": "Salva",
     "saving": "Salvataggio…",
-    "saved": "Salvato"
+    "saved": "Salvato",
+    "location": "La tua posizione",
+    "locationPlaceholder": "Juneau, AK",
+    "locationHint": "Usata solo per domande su luoghi vicini, meteo e indicazioni stradali. Lascia vuoto per indicare un luogo ogni volta.",
+    "device": {
+      "label": "Usa la posizione di questo dispositivo",
+      "hint": "Per luoghi vicini, meteo e indicazioni, parti da dove si trova ora questo dispositivo. La posizione va con ogni messaggio al tuo computer e non viene conservata. Una ricerca di luoghi vicini invia quel punto a un servizio di mappe.",
+      "asking": "Richiesta a questo dispositivo…",
+      "denied": "Toskar non può usare la posizione di questo dispositivo. Consentilo nelle impostazioni del dispositivo e riprova.",
+      "failed": "Questo dispositivo non ha potuto dire dove si trova. Riprova tra un attimo.",
+      "using": "Usa dove si trova questo dispositivo, con una precisione di circa {{meters}} m.",
+      "openSettings": "Apri impostazioni"
+    }
   },
   "whatLeft": {
     "nothing": "Negli ultimi 30 giorni non è uscito nulla da questo computer.",

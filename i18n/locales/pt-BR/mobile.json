@@ -1061,7 +1061,19 @@
     "instructionsPlaceholder": "Mostre exemplos de código em Go. Cite as fontes no final.",
     "save": "Salvar",
     "saving": "Salvando…",
-    "saved": "Salvo"
+    "saved": "Salvo",
+    "location": "Sua localização",
+    "locationPlaceholder": "Curitiba, PR",
+    "locationHint": "Usada só em perguntas sobre lugares próximos, previsão do tempo e rotas. Deixe em branco para informar um lugar a cada vez.",
+    "device": {
+      "label": "Usar a localização deste dispositivo",
+      "hint": "Para lugares próximos, clima e rotas, começar de onde este dispositivo está agora. A localização vai com cada mensagem para o seu próprio computador e não é guardada. Uma busca por lugares próximos envia esse ponto a um serviço de mapas.",
+      "asking": "Perguntando a este dispositivo…",
+      "denied": "O Toskar não tem permissão para usar a localização deste dispositivo. Permita nas configurações do dispositivo e tente de novo.",
+      "failed": "Este dispositivo não conseguiu dizer onde está. Tente de novo em instantes.",
+      "using": "Usando onde este dispositivo está, com precisão de cerca de {{meters}} m.",
+      "openSettings": "Abrir configurações"
+    }
   },
   "whatLeft": {
     "nothing": "Nada saiu deste computador nos últimos 30 dias.",
