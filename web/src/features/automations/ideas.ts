@@ -46,6 +46,11 @@ export function isEvent(connector?: string): boolean {
   return connector === 'sonarr' || connector === 'radarr' || connector === 'seerr'
 }
 
+/** Whether a device is a movie or show playing on a media server (#1309): on, paused, or off. */
+export function isPlayer(connector?: string): boolean {
+  return connector === 'jellyfin' || connector === 'plex'
+}
+
 /** The doorbell button and the camera beside it, among the connected devices. */
 export function doorbellOf(devices: Device[]): { ring: Device; camera?: Device } | null {
   const ring = devices.find((d) => d.kind !== 'camera' && isRing(d.device, d.connector))

@@ -294,7 +294,14 @@ It can also speak through the camera (#667). Reolink's HTTP API has no talkback,
 **Jellyfin** (#1309) connects with the address you open it at and an API key you make under its Dashboard › API Keys. Without a port, Toskar tries Jellyfin's own, 8096. Jellyfin's keys can do everything there; Toskar only reads with it.
 
 - **`jellyfin.library`** reads: what was added lately, what's playing now and where, and how much there is. `title` says whether something is in the library, and `genre` picks ten from it at random, with their length, rating, and what they're about.
-- **Device triggers:** `jellyfin/playing` for anything playing on the server, and `jellyfin/playing/<ID>` for one app, such as the living room TV's. Each is `on`, `paused`, or `off`. An app is listed once it has signed in and said it can play, and for 90 days after it was last used. Toskar asks Jellyfin every 4 seconds, and says something stopped only when it's still stopped the next time, so going on to the next episode isn't a stop. The run is told who plays what, and where.
+- **Device triggers:** `jellyfin/playing` for anything playing on the server, and `jellyfin/playing/<ID>` for one app, such as the living room TV's. Each is `on`, `paused`, or `off`. An app is listed once it has signed in and said it can play, and for 90 days after it was last used. Toskar asks Jellyfin every 4 seconds, and says something stopped only when it's still stopped the next time, so going on to the next episode isn't a stop. The run is told who plays what, and where. Music and photos don't count.
+
+### Plex
+
+**Plex** (#1309) connects to your own Plex Media Server with its address and a Plex token. Without a port, Toskar tries Plex's own, 32400. To get the token, open any movie in Plex in a browser, choose ⋯ › Get Info › View XML, and copy that page's whole address: Toskar takes the token at its end ([Plex's own steps](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/)). Signing out of that browser in Plex may end the token. Toskar only reads with it, and only from your server: nothing is asked of plex.tv.
+
+- **`plex.library`** reads the same things as `jellyfin.library`.
+- **Device triggers:** `plex/playing` and `plex/playing/<ID>`, as Jellyfin's. The 30 apps that joined the server last are listed.
 
 ### Seerr
 

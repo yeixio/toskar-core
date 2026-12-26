@@ -64,7 +64,7 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 			out = append(out, cams...)
 		}
 	}
-	for _, id := range []string{"sonarr", "radarr", "jellyfin", "seerr"} {
+	for _, id := range []string{"sonarr", "radarr", "jellyfin", "plex", "seerr"} {
 		s, err := m.service(id)
 		if err != nil {
 			continue
@@ -78,6 +78,8 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 			out = append(out, s.devices()...)
 		case Jellyfin:
 			out = append(out, jellyfinDevices(ctx, m.client, cred)...)
+		case Plex:
+			out = append(out, plexDevices(ctx, m.client, cred)...)
 		case Seerr:
 			out = append(out, seerrDevices()...)
 		}
