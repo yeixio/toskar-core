@@ -126,7 +126,8 @@ func TestReadStreamEverySplit(t *testing.T) {
 }
 
 // With thinking off, the </think> an answer can start with is dropped
-// wherever the deltas split it, and nothing else is.
+// wherever the deltas split it, as is one on a line of its own, and nothing
+// else is.
 func TestClosedThinkEverySplit(t *testing.T) {
 	for _, s := range []string{
 		"</think>Hi",
@@ -137,6 +138,8 @@ func TestClosedThinkEverySplit(t *testing.T) {
 		"Answer </think> later",
 		"\n</thinking> is not the tag",
 		"☔ </think>",
+		"☔ 42\n </think> \n\n42 ☔\n</think>",
+		"```\n</think>\n```\n</think>\n<b>é</b>",
 	} {
 		want := dropClosedThink(s)
 		feed := func(how string, parts []string) {
