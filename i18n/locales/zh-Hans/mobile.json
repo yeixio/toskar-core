@@ -24,7 +24,8 @@
     "automation": "自动化",
     "privacy": "隐私",
     "voice": "语音",
-    "features": "功能"
+    "features": "功能",
+    "news": "AI 新闻"
   },
   "units": {
     "megabytes": "{{value}} MB",
@@ -1265,7 +1266,9 @@
     "voice": "语音",
     "voiceMeta": "朗读每种语言所用的声音",
     "features": "功能",
-    "featuresMeta": "每项功能所需的内容，一步设置好"
+    "featuresMeta": "每项功能所需的内容，一步设置好",
+    "news": "AI 新闻",
+    "newsMeta": "新模型、运行时版本和 AI 实验室的公告"
   },
   "privacy": {
     "title": "你的数据保持私密",
@@ -1807,5 +1810,43 @@
     "allowAgentHint": "“允许此智能体”只适用于{{agent}}。其他智能体仍会询问。",
     "working_other": "{{mode}} · {{count}} 个智能体正在工作",
     "worked_other": "{{mode}} · 由 {{count}} 个智能体完成"
+  },
+  "news": {
+    "intro": "新的开放模型、运行时版本和 AI 实验室的公告，每条几行。每天早上在 toskar.ai 更新。",
+    "byAI": "摘要由 AI 撰写，并经过自动检查。",
+    "translated": "由你的电脑翻译。",
+    "updated": "更新于 {{when}}。",
+    "loading": "正在加载新闻…",
+    "empty": "还没有新闻。每天早上更新。",
+    "stale": "无法连接 toskar.ai，以下是 {{when}} 的新闻。",
+    "translating": "你的电脑正在翻译新闻。尚未翻译的内容以英文显示。",
+    "notTranslated": "部分内容以英文显示，因为你的电脑暂时无法翻译。",
+    "off": {
+      "title": "AI 新闻已关闭",
+      "admin": "打开后，打开此页面时会从 toskar.ai 读取新闻。除了请求本身，不会发送任何内容。",
+      "member": "管理员已在这台电脑上关闭 AI 新闻。",
+      "turnOn": "打开 AI 新闻"
+    },
+    "kinds": {
+      "model": "模型",
+      "runtime": "运行时",
+      "announcement": "公告"
+    },
+    "model": {
+      "installed": "已安装",
+      "installing": "正在安装… 查看“模型”",
+      "inCatalog": "在 Toskar 目录中",
+      "install": "安装",
+      "installAnyway": "仍然安装"
+    },
+    "show": "显示 AI 新闻",
+    "showHint": "打开“新闻”时从 toskar.ai 读取，最多每六小时一次。除了请求本身，不会发送任何内容。",
+    "fit": {
+      "excellent": "非常适合",
+      "good": "适合",
+      "tight": "勉强适合",
+      "heavy": "可能运行缓慢",
+      "unsupported": "不支持"
+    }
   }
 }

@@ -24,7 +24,8 @@
     "automation": "Automazione",
     "privacy": "Privacy",
     "voice": "Voce",
-    "features": "Funzioni"
+    "features": "Funzioni",
+    "news": "Notizie sull’IA"
   },
   "units": {
     "megabytes": "{{value}} MB",
@@ -1297,7 +1298,9 @@
     "voice": "Voce",
     "voiceMeta": "La voce in cui viene letta ogni lingua",
     "features": "Funzioni",
-    "featuresMeta": "Ciò che serve a ogni funzione, configurato in un passaggio"
+    "featuresMeta": "Ciò che serve a ogni funzione, configurato in un passaggio",
+    "news": "Notizie sull’IA",
+    "newsMeta": "Nuovi modelli, versioni dei runtime e annunci dei laboratori di IA"
   },
   "privacy": {
     "title": "I tuoi dati restano privati",
@@ -1856,5 +1859,43 @@
     "worked_one": "{{mode}} · ha lavorato con {{count}} agente",
     "worked_many": "{{mode}} · ha lavorato con {{count}} agenti",
     "worked_other": "{{mode}} · ha lavorato con {{count}} agenti"
+  },
+  "news": {
+    "intro": "Nuovi modelli aperti, versioni dei runtime e annunci dei laboratori di IA, in poche righe ciascuno. Aggiornate ogni mattina su toskar.ai.",
+    "byAI": "I riassunti sono scritti da un’IA e controllati automaticamente.",
+    "translated": "Tradotto dal tuo computer.",
+    "updated": "Aggiornate {{when}}.",
+    "loading": "Caricamento delle notizie…",
+    "empty": "Ancora nessuna notizia. Vengono aggiornate ogni mattina.",
+    "stale": "toskar.ai non è raggiungibile, quindi queste sono le notizie del {{when}}.",
+    "translating": "Il tuo computer sta traducendo le notizie. Quelle non ancora tradotte sono in inglese.",
+    "notTranslated": "Alcune notizie sono in inglese perché il tuo computer non è riuscito a tradurle in questo momento.",
+    "off": {
+      "title": "Le notizie sull’IA sono disattivate",
+      "admin": "Attivale per leggere le notizie di toskar.ai quando apri questa pagina. Viene inviata solo la richiesta.",
+      "member": "Un amministratore ha disattivato le notizie sull’IA su questo computer.",
+      "turnOn": "Attiva le notizie sull’IA"
+    },
+    "kinds": {
+      "model": "Modello",
+      "runtime": "Runtime",
+      "announcement": "Annuncio"
+    },
+    "model": {
+      "installed": "Installato",
+      "installing": "Installazione… vedi Modelli",
+      "inCatalog": "Nel catalogo di Toskar",
+      "install": "Installa",
+      "installAnyway": "Installa comunque"
+    },
+    "show": "Mostra le notizie sull’IA",
+    "showHint": "Lette da toskar.ai quando apri Notizie, al massimo ogni sei ore. Viene inviata solo la richiesta.",
+    "fit": {
+      "excellent": "Ottima compatibilità",
+      "good": "Buona compatibilità",
+      "tight": "Al limite",
+      "heavy": "Potrebbe essere lento",
+      "unsupported": "Non supportato"
+    }
   }
 }

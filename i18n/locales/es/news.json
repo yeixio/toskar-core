@@ -6,7 +6,10 @@
     "updated": "Actualizado {{when}}.",
     "loading": "Cargando las noticias…",
     "empty": "Aún no hay noticias. Se actualizan cada mañana.",
-    "stale": "No se pudo contactar con toskar.ai, así que estas son las noticias del {{when}}."
+    "stale": "No se pudo contactar con toskar.ai, así que estas son las noticias del {{when}}.",
+    "translating": "Tu ordenador está traduciendo las noticias. Las que aún no ha traducido están en inglés.",
+    "notTranslated": "Algunas noticias están en inglés porque tu ordenador no ha podido traducirlas ahora.",
+    "translated": "Traducido por tu ordenador."
   },
   "off": {
     "title": "Las noticias de IA están desactivadas",

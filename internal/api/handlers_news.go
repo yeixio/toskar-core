@@ -2,12 +2,13 @@ package api
 
 import (
 	"context"
-	"github.com/yeixio/toskar-core/internal/offline"
 	"net/http"
 
 	"github.com/gorilla/mux"
 
+	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/news"
+	"github.com/yeixio/toskar-core/internal/offline"
 )
 
 // News is the AI news from toskar.ai (#750).
@@ -15,8 +16,14 @@ type News interface {
 	Get(ctx context.Context) (news.View, error)
 }
 
-// BindNews attaches the news route.
-func (s *Server) BindNews(n News) { s.news = n }
+// NewsTranslator shows the news in another of the app's languages (#794).
+type NewsTranslator interface {
+	Into(v news.View, lang string) news.View
+}
+
+// BindNews attaches the news route. tr may be nil: the news is then only in
+// English.
+func (s *Server) BindNews(n News, tr NewsTranslator) { s.news, s.newsTranslator = n, tr }
 
 func (s *Server) newsRoutes(api *mux.Router) {
 	api.HandleFunc("/news", s.handleGetNews).Methods(http.MethodGet)
@@ -38,6 +45,13 @@ func (s *Server) handleGetNews(w http.ResponseWriter, r *http.Request) {
 		}
 		writeErr(w, http.StatusBadGateway, "NEWS_UNAVAILABLE", "the AI news couldn't be read from toskar.ai: "+err.Error(), nil)
 		return
+	}
+	// language is the App language of whoever asks. Only the app's own
+	// languages are translated into, so nobody can ask for endless ones.
+	if lang := r.URL.Query().Get("language"); lang != "" && s.newsTranslator != nil {
+		if lang = locale.Resolve(lang); lang != "" && lang != "en" {
+			v = s.newsTranslator.Into(v, lang)
+		}
 	}
 	writeJSON(w, http.StatusOK, v)
 }

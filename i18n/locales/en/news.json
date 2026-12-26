@@ -6,7 +6,10 @@
     "updated": "Updated {{when}}.",
     "loading": "Loading the news…",
     "empty": "No news yet. It's updated every morning.",
-    "stale": "toskar.ai couldn't be reached, so this is the news from {{when}}."
+    "stale": "toskar.ai couldn't be reached, so this is the news from {{when}}.",
+    "translating": "Your computer is translating the news. Items it hasn't reached yet are in English.",
+    "notTranslated": "Some items are in English, because your computer couldn't translate them just now.",
+    "translated": "Translated by your computer."
   },
   "off": {
     "title": "AI news is off",

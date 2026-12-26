@@ -6,7 +6,10 @@
     "updated": "Aktualisiert {{when}}.",
     "loading": "Neuigkeiten werden geladen …",
     "empty": "Noch keine Neuigkeiten. Sie werden jeden Morgen aktualisiert.",
-    "stale": "toskar.ai war nicht erreichbar, daher sind das die Neuigkeiten vom {{when}}."
+    "stale": "toskar.ai war nicht erreichbar, daher sind das die Neuigkeiten vom {{when}}.",
+    "translating": "Dein Computer übersetzt die Nachrichten. Was noch nicht übersetzt ist, steht auf Englisch da.",
+    "notTranslated": "Einige Meldungen sind auf Englisch, weil dein Computer sie gerade nicht übersetzen konnte.",
+    "translated": "Von deinem Computer übersetzt."
   },
   "off": {
     "title": "KI-Neuigkeiten sind aus",

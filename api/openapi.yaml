@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.195"
+  version: "1.196"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -3335,6 +3335,11 @@ paths:
       operationId: getNews
       tags: [Diagnostics]
       description: New open models, runtime releases, and AI labs' announcements, a few lines each, from https://toskar.ai/news.json (#750). Read when asked, at most every six hours, and kept in the data folder so it shows offline; each read is listed in What left this computer as `news`. With the `ai_news` setting off, nothing is read and `enabled` is false. Members and Admins.
+      parameters:
+        - in: query
+          name: language
+          description: The App language to show the news in, such as fr (contract 1.196). The main model on this computer translates the newest 30 items in the background; ask again while `translation` is working. A language the app doesn't have is English.
+          schema: {type: string}
       responses:
         "200":
           description: The news
@@ -15545,9 +15550,11 @@ components:
                   name: {type: string}
                   url: {type: string}
               model_id: {type: string, description: 'The catalog model it''s about, so an Admin can install it.'}
+              translated: {type: boolean, description: Set when title and summary are this computer's translation (contract 1.196).}
         updated: {type: string, description: When toskar.ai last wrote the news.}
         fetched_at: {type: string, format: date-time, description: When this computer last read it.}
         stale: {type: boolean, description: Set when the news couldn't be read just now and the copy kept from before is shown.}
+        translation: {type: string, enum: [working, failed, done], description: 'How translating into `language` goes: working, ask again for more; failed, the rest stays in English for now; done. Left out for English (contract 1.196).'}
     PairingSession:
       type: object
       description: An in-flight pairing attempt.

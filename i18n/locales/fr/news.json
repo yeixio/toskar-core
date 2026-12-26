@@ -6,7 +6,10 @@
     "updated": "Mis à jour {{when}}.",
     "loading": "Chargement des actualités…",
     "empty": "Pas encore d’actualités. Elles sont mises à jour chaque matin.",
-    "stale": "toskar.ai est injoignable, voici donc les actualités du {{when}}."
+    "stale": "toskar.ai est injoignable, voici donc les actualités du {{when}}.",
+    "translating": "Votre ordinateur traduit les actualités. Celles qui ne sont pas encore traduites sont en anglais.",
+    "notTranslated": "Certaines actualités sont en anglais, car votre ordinateur n'a pas pu les traduire pour le moment.",
+    "translated": "Traduit par votre ordinateur."
   },
   "off": {
     "title": "Les actualités de l’IA sont désactivées",

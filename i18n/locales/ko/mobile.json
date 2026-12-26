@@ -24,7 +24,8 @@
     "automation": "자동화",
     "privacy": "개인정보",
     "voice": "음성",
-    "features": "기능"
+    "features": "기능",
+    "news": "AI 뉴스"
   },
   "units": {
     "megabytes": "{{value}}MB",
@@ -1265,7 +1266,9 @@
     "voice": "음성",
     "voiceMeta": "각 언어를 읽어 주는 목소리",
     "features": "기능",
-    "featuresMeta": "각 기능에 필요한 것을 한 번에 설정"
+    "featuresMeta": "각 기능에 필요한 것을 한 번에 설정",
+    "news": "AI 뉴스",
+    "newsMeta": "새 모델, 런타임 릴리스, AI 연구소의 발표"
   },
   "privacy": {
     "title": "데이터는 비공개로 유지됩니다",
@@ -1807,5 +1810,43 @@
     "allowAgentHint": "\"이 에이전트에 허용\"은 {{agent}}에만 적용됩니다. 다른 에이전트는 계속 묻습니다.",
     "working_other": "{{mode}} · 에이전트 {{count}}개 작업 중",
     "worked_other": "{{mode}} · 에이전트 {{count}}개와 작업함"
+  },
+  "news": {
+    "intro": "새 오픈 모델, 런타임 릴리스, AI 연구소의 발표를 각각 몇 줄로 소개합니다. toskar.ai에서 매일 아침 업데이트됩니다.",
+    "byAI": "요약은 AI가 작성하고 자동으로 확인합니다.",
+    "translated": "사용자의 컴퓨터가 번역했습니다.",
+    "updated": "{{when}}에 업데이트됨.",
+    "loading": "뉴스를 불러오는 중…",
+    "empty": "아직 뉴스가 없습니다. 매일 아침 업데이트됩니다.",
+    "stale": "toskar.ai에 연결할 수 없어 {{when}} 기준 뉴스를 보여 줍니다.",
+    "translating": "컴퓨터가 뉴스를 번역하고 있습니다. 아직 번역되지 않은 항목은 영어로 표시됩니다.",
+    "notTranslated": "컴퓨터가 지금 번역하지 못해 일부 항목이 영어로 표시됩니다.",
+    "off": {
+      "title": "AI 뉴스가 꺼져 있습니다",
+      "admin": "켜면 이 페이지를 열 때 toskar.ai에서 뉴스를 읽어 옵니다. 요청 외에는 아무것도 보내지 않습니다.",
+      "member": "관리자가 이 컴퓨터의 AI 뉴스를 껐습니다.",
+      "turnOn": "AI 뉴스 켜기"
+    },
+    "kinds": {
+      "model": "모델",
+      "runtime": "런타임",
+      "announcement": "발표"
+    },
+    "model": {
+      "installed": "설치됨",
+      "installing": "설치 중… 모델에서 확인",
+      "inCatalog": "Toskar 카탈로그에 있음",
+      "install": "설치",
+      "installAnyway": "그래도 설치"
+    },
+    "show": "AI 뉴스 표시",
+    "showHint": "뉴스를 열 때 toskar.ai에서 읽어 오며, 최대 6시간마다 한 번입니다. 요청 외에는 아무것도 보내지 않습니다.",
+    "fit": {
+      "excellent": "아주 잘 맞음",
+      "good": "잘 맞음",
+      "tight": "빠듯함",
+      "heavy": "느릴 수 있음",
+      "unsupported": "지원되지 않음"
+    }
   }
 }

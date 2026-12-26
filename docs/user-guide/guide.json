@@ -1351,7 +1351,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The list is updated every morning on toskar.ai. AI writes the summaries, so go by the source for anything that matters. To turn it off, an Admin uses Show AI news at the bottom of the page."
+          "text": "The list is updated every morning on toskar.ai. AI writes the summaries, so go by the source for anything that matters. When Toskar is in another language, your main model translates the news the first time you open it, a few items at a time. Anything it hasn't translated is in English. To turn it off, an Admin uses Show AI news at the bottom of the page."
         },
         {
           "type": "heading",

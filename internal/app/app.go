@@ -1205,7 +1205,7 @@ func New(opts Options) (*App, error) {
 			a.Egress.Add(ctx, egress.News, host, detail)
 		},
 	}
-	a.API.BindNews(a.News)
+	a.API.BindNews(a.News, &news.Translator{Dir: a.News.Dir, Translate: a.translateNotice, Busy: a.busy})
 	// The Toskar Pro desktop app starts Core with a secret
 	// (TOSKAR_SHELL_SECRET) and sets its trial or Unlock with it.
 	a.License = license.Open(cfg.DataDir)

@@ -24,7 +24,8 @@
     "automation": "自動化",
     "privacy": "プライバシー",
     "voice": "音声",
-    "features": "機能"
+    "features": "機能",
+    "news": "AI ニュース"
   },
   "units": {
     "megabytes": "{{value}} MB",
@@ -1265,7 +1266,9 @@
     "voice": "音声",
     "voiceMeta": "各言語を読み上げる声",
     "features": "機能",
-    "featuresMeta": "各機能に必要なものを1回で設定"
+    "featuresMeta": "各機能に必要なものを1回で設定",
+    "news": "AI ニュース",
+    "newsMeta": "新しいモデル、ランタイムのリリース、AI 研究機関の発表"
   },
   "privacy": {
     "title": "データはプライベートなまま",
@@ -1807,5 +1810,43 @@
     "allowAgentHint": "「このエージェントに許可」は {{agent}} だけに適用されます。ほかのエージェントは引き続き確認します。",
     "working_other": "{{mode}} · {{count}} 個のエージェントが作業中",
     "worked_other": "{{mode}} · {{count}} 個のエージェントで作業しました"
+  },
+  "news": {
+    "intro": "新しいオープンモデル、ランタイムのリリース、AI 研究機関の発表を、それぞれ数行で紹介します。toskar.ai で毎朝更新されます。",
+    "byAI": "要約は AI が書き、自動でチェックされています。",
+    "translated": "お使いのコンピューターが翻訳しました。",
+    "updated": "{{when}} に更新。",
+    "loading": "ニュースを読み込んでいます…",
+    "empty": "まだニュースはありません。毎朝更新されます。",
+    "stale": "toskar.ai に接続できなかったため、{{when}} 時点のニュースを表示しています。",
+    "translating": "コンピューターがニュースを翻訳しています。まだ翻訳されていないものは英語で表示されます。",
+    "notTranslated": "コンピューターが今は翻訳できなかったため、一部のニュースは英語で表示されています。",
+    "off": {
+      "title": "AI ニュースはオフです",
+      "admin": "オンにすると、このページを開いたときに toskar.ai からニュースを読み込みます。送信されるのはリクエストだけです。",
+      "member": "このコンピュータの AI ニュースは管理者によってオフにされています。",
+      "turnOn": "AI ニュースをオンにする"
+    },
+    "kinds": {
+      "model": "モデル",
+      "runtime": "ランタイム",
+      "announcement": "発表"
+    },
+    "model": {
+      "installed": "インストール済み",
+      "installing": "インストール中… モデルを確認",
+      "inCatalog": "Toskar のカタログにあります",
+      "install": "インストール",
+      "installAnyway": "それでもインストール"
+    },
+    "show": "AI ニュースを表示",
+    "showHint": "ニュースを開いたときに toskar.ai から読み込みます（最大 6 時間ごと）。送信されるのはリクエストだけです。",
+    "fit": {
+      "excellent": "最適",
+      "good": "適合",
+      "tight": "ぎりぎり",
+      "heavy": "動作が遅い可能性あり",
+      "unsupported": "非対応"
+    }
   }
 }

@@ -6,7 +6,10 @@
     "updated": "更新于 {{when}}。",
     "loading": "正在加载新闻…",
     "empty": "还没有新闻。每天早上更新。",
-    "stale": "无法连接 toskar.ai，以下是 {{when}} 的新闻。"
+    "stale": "无法连接 toskar.ai，以下是 {{when}} 的新闻。",
+    "translating": "你的电脑正在翻译新闻。尚未翻译的内容以英文显示。",
+    "notTranslated": "部分内容以英文显示，因为你的电脑暂时无法翻译。",
+    "translated": "由你的电脑翻译。"
   },
   "off": {
     "title": "AI 新闻已关闭",
