@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.199"
+  version: "1.200"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -16643,6 +16643,7 @@ components:
         reason: {type: string}
         est_tok_per_sec: {type: number}
         tok_per_sec_measured: {type: boolean}
+        tok_per_sec_people: {type: integer, description: 'How many people with similar hardware shared the speed `est_tok_per_sec` is the median of; left out when it is from elsewhere (contract 1.200, #964).'}
         runtime_memory_low_bytes: {type: integer, format: int64, description: '`runtime_memory_low_bytes` and RuntimeMemoryHighBytes are a conservative range for weights, KV cache, and runtime buffers. They are not the file size alone.'}
         runtime_memory_high_bytes: {type: integer, format: int64}
         weight_bytes: {type: integer, format: int64}

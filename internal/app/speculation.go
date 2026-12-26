@@ -95,7 +95,7 @@ func (a *App) draftPath(ctx context.Context, modelID string) string {
 	}
 	cfg := a.Config.Get()
 	running, _ := a.listRunningAll(ctx)
-	for _, f := range a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, a.fitOptions(ctx, cfg.NodeID, true, running)).Fits {
+	for _, f := range a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, a.fitOptions(ctx, cfg.NodeID, true, hw, running)).Fits {
 		if f.ModelID == modelID {
 			if f.Label == contracts.FitExcellent || f.Label == contracts.FitGood {
 				return path

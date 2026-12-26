@@ -64,6 +64,8 @@ type Snapshot struct {
 		// Languages are the configuration's ratings by language.
 		Languages []LanguageStats `json:"languages,omitempty"`
 	} `json:"models"`
+	// Speeds are kept with the ratings, and come from an address of their own.
+	Speeds *SpeedSnapshot `json:"speeds,omitempty"`
 }
 
 // Stats are one cohort's ratings.

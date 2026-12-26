@@ -71,7 +71,8 @@
   "speed": {
     "measured": "측정값 {{value}} tok/s",
     "estimated": "예상 약 {{value}} tok/s",
-    "tokPerSec": "{{value}} tok/s"
+    "tokPerSec": "{{value}} tok/s",
+    "shared_other": "약 {{value}} tok/s, 비슷한 컴퓨터를 쓰는 {{count}}명이 측정"
   },
   "memory": {
     "approximate": "약 {{range}}",

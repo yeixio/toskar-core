@@ -399,6 +399,10 @@ type ModelFit struct {
 	Reason              string   `json:"reason,omitempty"`
 	EstTokPerSec        float64  `json:"est_tok_per_sec,omitempty"`
 	TokPerSecMeasured   bool     `json:"tok_per_sec_measured,omitempty"`
+	// TokPerSecPeople is how many people with similar hardware shared the
+	// speed EstTokPerSec is the median of; 0 when it's from elsewhere
+	// (contract 1.200, #964).
+	TokPerSecPeople int `json:"tok_per_sec_people,omitempty"`
 	// RuntimeMemoryLowBytes and RuntimeMemoryHighBytes are a conservative range
 	// for weights, KV cache, and runtime buffers. They are not the file size alone.
 	RuntimeMemoryLowBytes  uint64   `json:"runtime_memory_low_bytes,omitempty"`

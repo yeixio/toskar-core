@@ -81,6 +81,10 @@ describe('speedLabel', () => {
       'Measured 26.4 tok/s',
     )
   })
+
+  it('says when people with similar computers measured it', () => {
+    expect(speedLabel(fit({ est_tok_per_sec: 6.34, tok_per_sec_people: 5 }))).toBe('About 6.3 tok/s, from 5 people with similar computers')
+  })
 })
 
 // Regression: toskar-core#1343

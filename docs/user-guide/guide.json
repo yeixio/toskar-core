@@ -2673,7 +2673,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A model's card can show community ratings from computers like yours: the stars, how many ratings there are, and how it runs, such as how soon answers start. A badge chosen with them says Chosen with ratings from computers like yours."
+          "text": "A model's card can show community ratings from computers like yours: the stars, how many ratings there are, and how it runs, such as how soon answers start. When enough people with a computer like yours have shared how fast a model runs, its card shows that speed and how many people it comes from, until the model has run here. A badge chosen with them says Chosen with ratings from computers like yours."
         },
         {
           "type": "paragraph",

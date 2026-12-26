@@ -71,7 +71,8 @@
   "speed": {
     "measured": "实测 {{value}} tok/s",
     "estimated": "预计约 {{value}} tok/s",
-    "tokPerSec": "{{value}} tok/s"
+    "tokPerSec": "{{value}} tok/s",
+    "shared_other": "约 {{value}} tok/s，来自 {{count}} 位使用类似电脑的用户"
   },
   "memory": {
     "approximate": "约 {{range}}",
