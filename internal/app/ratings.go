@@ -112,6 +112,20 @@ func (a *App) withLanguageRatings(ctx context.Context, list []contracts.Model, l
 	return out
 }
 
+// communitySpeeds are how fast people with hardware like hw ran each model
+// (#964), or nil when community ratings are off or nobody shared any.
+func (a *App) communitySpeeds(ctx context.Context, hw contracts.HardwareInventory) map[string]models.CommunitySpeed {
+	if a.Ratings == nil {
+		return nil
+	}
+	speeds, err := a.Ratings.Speeds(ctx, hw)
+	if err != nil {
+		a.Logger.DebugContext(ctx, "community speeds", "error", err)
+		return nil
+	}
+	return speeds
+}
+
 // communitySignals are community ratings as a recommendation signal (#37),
 // or nil when they are off or there is no summary yet.
 func (a *App) communitySignals(ctx context.Context) map[string]models.CommunitySignal {

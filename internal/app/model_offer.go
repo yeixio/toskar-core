@@ -154,7 +154,7 @@ func (a *App) bestFitting(ctx context.Context, all []contracts.Model, wanted fun
 	cfg := a.Config.Get()
 	running, _ := a.listRunningAll(ctx)
 	fits := map[string]contracts.FitLabel{}
-	for _, f := range a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, a.fitOptions(ctx, cfg.NodeID, true, running)).Fits {
+	for _, f := range a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, a.fitOptions(ctx, cfg.NodeID, true, hw, running)).Fits {
 		fits[f.ModelID] = f.Label
 	}
 	var best contracts.Model

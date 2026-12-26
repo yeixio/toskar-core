@@ -369,3 +369,23 @@ func TestLoadedModelNoteDoesntContradictTheFit(t *testing.T) {
 		t.Fatalf("warning %q", fit.RuntimeWarning)
 	}
 }
+
+// A shared speed replaces the estimate, also where there is none, and one
+// measured here comes before it (#964).
+func TestSharedSpeedReplacesTheEstimate(t *testing.T) {
+	const gib = 1 << 30
+	e := CatalogEntry{ID: "m", Parameters: "32B", Variant: "Q4_K_M", SizeBytes: 20 * gib}
+	hw := contracts.HardwareInventory{Memory: contracts.MemoryInfo{TotalBytes: 64 * gib},
+		Accelerators: []contracts.Accelerator{{DedicatedVRAM: 16 * gib, Backends: []string{"cuda"}}}}
+	if fit := ClassifyFit(e, hw, "", "", FitOptions{}); fit.EstTokPerSec != 0 || fit.TokPerSecPeople != 0 {
+		t.Fatalf("split between card and memory: %v from %d", fit.EstTokPerSec, fit.TokPerSecPeople)
+	}
+	opts := FitOptions{Speeds: map[string]CommunitySpeed{"m": {TokPerSec: 6.3, People: 5}}}
+	if fit := ClassifyFit(e, hw, "", "", opts); fit.EstTokPerSec != 6.3 || fit.TokPerSecPeople != 5 || fit.TokPerSecMeasured || fit.KnownToRun {
+		t.Fatalf("shared: %+v", fit)
+	}
+	opts.Measured = map[string]MeasuredRun{"m": {TokPerSec: 7}}
+	if fit := ClassifyFit(e, hw, "", "", opts); fit.EstTokPerSec != 7 || fit.TokPerSecPeople != 0 || !fit.TokPerSecMeasured {
+		t.Fatalf("measured here: %+v", fit)
+	}
+}

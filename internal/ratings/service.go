@@ -531,13 +531,18 @@ func (s *Service) summary(ctx context.Context) (Snapshot, time.Time, string, err
 	if !fetched.IsZero() && s.now().Sub(fetched) < summaryMaxAge {
 		return snap, fetched, source, nil
 	}
-	s.record(ctx, s.Client.ServiceHost(), "Downloaded the public ratings summary")
+	s.record(ctx, s.Client.ServiceHost(), "Downloaded the public ratings and speeds")
 	fresh, from, ferr := s.Client.Summary(ctx)
 	if ferr != nil {
 		return snap, fetched, source, ferr
 	}
 	if u, err := url.Parse(from); err == nil && u.Host != s.Client.ServiceHost() {
 		s.record(ctx, u.Host, "Downloaded the public ratings summary")
+	}
+	// The speeds already here stay when new ones can't be had.
+	fresh.Speeds = snap.Speeds
+	if speeds, err := s.Client.speedSnapshot(ctx); err == nil {
+		fresh.Speeds = speeds
 	}
 	b, _ := json.Marshal(fresh)
 	now := s.now().UTC()

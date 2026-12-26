@@ -500,7 +500,7 @@ func (a *App) modelsFitAll(ctx context.Context) ([]contracts.ModelsFitResponse, 
 	}
 	cfg := a.Config.Get()
 	running, _ := a.listRunningAll(ctx)
-	local := a.fitOptions(ctx, cfg.NodeID, true, running)
+	local := a.fitOptions(ctx, cfg.NodeID, true, hw, running)
 	out := []contracts.ModelsFitResponse{a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, local)}
 	if a.Nodes == nil {
 		return out, nil
@@ -513,15 +513,15 @@ func (a *App) modelsFitAll(ctx context.Context) ([]contracts.ModelsFitResponse, 
 		if n.IsLocal || n.Hardware == nil {
 			continue
 		}
-		out = append(out, a.Models.Fit(*n.Hardware, n.ID, n.Name, a.fitOptions(ctx, n.ID, false, running)))
+		out = append(out, a.Models.Fit(*n.Hardware, n.ID, n.Name, a.fitOptions(ctx, n.ID, false, *n.Hardware, running)))
 	}
 	return out, nil
 }
 
 // fitOptions reuses last-used history and completed benchmark samples.
 // A remote computer does not inherit this machine's proof that a model ran.
-func (a *App) fitOptions(ctx context.Context, nodeID string, local bool, running []contracts.RunningModelView) models.FitOptions {
-	opts := models.FitOptions{}
+func (a *App) fitOptions(ctx context.Context, nodeID string, local bool, hw contracts.HardwareInventory, running []contracts.RunningModelView) models.FitOptions {
+	opts := models.FitOptions{Speeds: a.communitySpeeds(ctx, hw)}
 	if local {
 		// Community ratings are for hardware like this computer's.
 		opts.Community = a.communitySignals(ctx)
@@ -549,6 +549,12 @@ func (a *App) fitOptions(ctx context.Context, nodeID string, local bool, running
 					opts.Measured[sample.ModelID] = prev
 					opts.Proven[sample.ModelID] = true
 				}
+			}
+		}
+		// Answers and earlier benchmarks say how fast the rest ran.
+		for modelID, speed := range a.speeds.Decode(nodeID) {
+			if opts.Measured[modelID].TokPerSec == 0 {
+				opts.Measured[modelID] = models.MeasuredRun{TokPerSec: speed}
 			}
 		}
 		// A model with more slots keeps more caches (#1135).

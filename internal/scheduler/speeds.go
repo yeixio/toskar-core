@@ -137,6 +137,20 @@ func (s *Speeds) Rate(node, model string) (prefill, decode float64, ok bool) {
 	return p, d, okP && okD
 }
 
+// Decode is node's median decode speed for each model it was measured with,
+// in tokens a second.
+func (s *Speeds) Decode(node string) map[string]float64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := map[string]float64{}
+	for k, r := range s.rates {
+		if v, ok := r.decode.median(); ok && k.node == node {
+			out[k.model] = v
+		}
+	}
+	return out
+}
+
 // defaultOutput is the answer length assumed for a model with none seen.
 const defaultOutput = 400
 

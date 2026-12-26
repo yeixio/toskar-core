@@ -152,6 +152,8 @@ export interface ModelFit {
   reason?: string
   est_tok_per_sec?: number
   tok_per_sec_measured?: boolean
+  /** People with similar hardware the speed is the median of (#964). */
+  tok_per_sec_people?: number
   runtime_memory_low_bytes?: number
   runtime_memory_high_bytes?: number
   weight_bytes?: number

@@ -81,6 +81,15 @@ type FitOptions struct {
 	// Community is community ratings by model ID, from hardware like this
 	// computer's; nil leaves recommendations to the curated order.
 	Community map[string]CommunitySignal
+	// Speeds are how fast people with hardware like the computer's ran each
+	// model, by model ID (#964). One measured here comes before them.
+	Speeds map[string]CommunitySpeed
+}
+
+// CommunitySpeed is the median speed of the people who shared one.
+type CommunitySpeed struct {
+	TokPerSec float64
+	People    int
 }
 
 // MeasuredRun is a prior successful load or benchmark on this machine.
@@ -225,6 +234,8 @@ func ClassifyFit(e CatalogEntry, hw contracts.HardwareInventory, nodeID, nodeNam
 	if hasMeasured && measured.TokPerSec > 0 {
 		fit.EstTokPerSec = measured.TokPerSec
 		fit.TokPerSecMeasured = true
+	} else if shared := opts.Speeds[e.ID]; shared.TokPerSec > 0 {
+		fit.EstTokPerSec, fit.TokPerSecPeople = shared.TokPerSec, shared.People
 	}
 	return fit
 }

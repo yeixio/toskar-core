@@ -71,7 +71,8 @@
   "speed": {
     "measured": "実測 {{value}} tok/s",
     "estimated": "推定 約{{value}} tok/s",
-    "tokPerSec": "{{value}} tok/s"
+    "tokPerSec": "{{value}} tok/s",
+    "shared_other": "約 {{value}} トークン/秒（似たパソコンを使う {{count}} 人の測定）"
   },
   "memory": {
     "approximate": "約{{range}}",

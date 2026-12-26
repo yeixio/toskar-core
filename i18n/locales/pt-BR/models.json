@@ -75,7 +75,10 @@
   "speed": {
     "measured": "Medido: {{value}} tok/s",
     "estimated": "Estimado: ~{{value}} tok/s",
-    "tokPerSec": "{{value}} tok/s"
+    "tokPerSec": "{{value}} tok/s",
+    "shared_one": "Cerca de {{value}} tok/s, de {{count}} pessoa com um computador parecido",
+    "shared_other": "Cerca de {{value}} tok/s, de {{count}} pessoas com computadores parecidos",
+    "shared_many": "Cerca de {{value}} tok/s, de {{count}} de pessoas com computadores parecidos"
   },
   "memory": {
     "approximate": "{{range}} aproximadamente",

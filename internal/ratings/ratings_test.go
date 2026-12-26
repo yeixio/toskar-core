@@ -86,6 +86,7 @@ type fakeService struct {
 	posts   []Rating
 	deletes []string
 	snap    Snapshot
+	speeds  string
 	down    bool
 }
 
@@ -108,6 +109,8 @@ func (f *fakeService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	case r.URL.Path == "/v1/aggregates" || r.URL.Path == "/summary.json":
 		_ = json.NewEncoder(w).Encode(f.snap)
+	case r.Method == http.MethodGet && r.URL.Path == "/v1/benchmarks" && f.speeds != "":
+		_, _ = w.Write([]byte(f.speeds))
 	default:
 		http.NotFound(w, r)
 	}

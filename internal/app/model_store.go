@@ -87,7 +87,7 @@ func (a *App) modelStore(ctx context.Context) (contracts.ModelStore, error) {
 	}
 	cfg := a.Config.Get()
 	running, _ := a.listRunningAll(ctx)
-	opts := a.fitOptions(ctx, cfg.NodeID, true, running)
+	opts := a.fitOptions(ctx, cfg.NodeID, true, hw, running)
 	best := ""
 	for _, w := range a.Models.Fit(hw, cfg.NodeID, cfg.NodeName, opts).Winners {
 		if w.Category == "general" || w.Category == "best_overall" {

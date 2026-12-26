@@ -118,6 +118,10 @@ export function contextTokensLabel(tokens?: number): string {
 
 export function speedLabel(fit?: ModelFit): string {
   if (!fit?.est_tok_per_sec) return ''
+  if (fit.tok_per_sec_people) {
+    const value = formatNumber(fit.est_tok_per_sec, { maximumFractionDigits: fit.est_tok_per_sec < 10 ? 1 : 0 })
+    return i18n.t('models:speed.shared', { value, count: fit.tok_per_sec_people })
+  }
   const rounded = formatNumber(fit.est_tok_per_sec, { maximumFractionDigits: fit.tok_per_sec_measured ? 1 : 0 })
   return i18n.t(fit.tok_per_sec_measured ? 'models:speed.measured' : 'models:speed.estimated', { value: rounded })
 }
