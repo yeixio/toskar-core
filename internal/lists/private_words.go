@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"unicode/utf8"
+
+	"github.com/yeixio/toskar-core/internal/typo"
 )
 
 const (
@@ -41,8 +43,88 @@ var privateWords = sync.OnceValue(func() map[string]*regexp.Regexp {
 	return out
 })
 
+// notPrivate are real words a letter away from private.
+var notPrivate = map[string]bool{"pirate": true, "primate": true, "privet": true, "privates": true}
+
+// wordRe is a word that may be misspelled.
+var wordRe = regexp.MustCompile(`[\p{L}']+`)
+
+// privateSpelling and requestSpelling correct a language's word for
+// private, and the other words a private request is made of. Languages
+// written without spaces have none.
+var (
+	privateSpelling = spelling(func(w *words) []string {
+		// "Price" is as near privé as a misspelled one is.
+		return slices.DeleteFunc(slices.Clone(w.Private), func(p string) bool { return utf8.RuneCountInString(p) < 6 })
+	})
+	requestSpelling = spelling(func(w *words) []string {
+		return slices.Concat(w.Mine, w.List, w.NoteWord, w.Note, w.CreatePrivate, w.All, w.Show, w.Add, w.Done, w.Clear, w.Delete)
+	})
+)
+
+func spelling(of func(*words) []string) func() map[string]*typo.Vocab {
+	return sync.OnceValue(func() map[string]*typo.Vocab {
+		out := map[string]*typo.Vocab{}
+		for _, w := range languages() {
+			if w.Spaced {
+				out[w.code] = typo.FromWords(of(w)...)
+			}
+		}
+		return out
+	})
+}
+
+// respelled is the message with one of its misspelled words corrected, once
+// for each such word. Only one is changed, so an entry or a note keeps its
+// own spelling.
+func respelled(message string, vocab *typo.Vocab) []string {
+	if vocab == nil {
+		return nil
+	}
+	var out []string
+	for _, at := range wordRe.FindAllStringIndex(message, -1) {
+		word := message[at[0]:at[1]]
+		if notPrivate[strings.ToLower(word)] {
+			continue
+		}
+		if fixed := vocab.Fix(word); fixed != word {
+			out = append(out, message[:at[0]]+fixed+message[at[1]:])
+		}
+	}
+	return out
+}
+
+// requestWords is how many words of a message are looked at for a
+// misspelled one: a request's own words come first, and what follows a
+// colon is the person's text.
+const requestWords = 25
+
+// request is the start of a message that makes a request, and the rest.
+func request(message string) (start, rest string) {
+	end := len(message)
+	if i := strings.IndexAny(message, ":：\n"); i >= 0 {
+		end = i
+	}
+	if found := wordRe.FindAllStringIndex(message[:end], requestWords); len(found) == requestWords {
+		end = found[requestWords-1][1]
+	}
+	return message[:end], message[end:]
+}
+
+// misspelled is the message as it was likely meant, for each word that is
+// nearly a language's word for private.
+func misspelled(message, language string) []string {
+	start, rest := request(message)
+	out := respelled(start, privateSpelling()[language])
+	for i := range out {
+		out[i] += rest
+	}
+	return out
+}
+
 // MentionsPrivate reports a message with the word private in any of the
-// app's languages, without which ParsePrivate finds nothing.
+// app's languages, spelled right or nearly, without which ParsePrivate
+// finds nothing.
 func MentionsPrivate(message string) bool {
 	if utf8.RuneCountInString(message) > maxPrivateRunes {
 		return false
@@ -50,6 +132,11 @@ func MentionsPrivate(message string) bool {
 	message = plain(message)
 	for _, re := range privateWords() {
 		if re.MatchString(message) {
+			return true
+		}
+	}
+	for code := range privateSpelling() {
+		if len(misspelled(message, code)) > 0 {
 			return true
 		}
 	}
@@ -66,17 +153,46 @@ func ParsePrivate(message string, titles []string) Command {
 	if message == "" || utf8.RuneCountInString(message) > maxPrivateRunes {
 		return Command{}
 	}
+	// As it's written first, then with private spelled right.
 	for _, w := range languages() {
 		marked := privateWords()[w.code]
 		if marked == nil || !marked.MatchString(message) {
 			continue
 		}
-		if cmd := w.private(message, marked, titles); cmd.Kind != CommandNone {
-			cmd.Language = w.code
+		if cmd := w.spelledPrivate(message, marked, titles); cmd.Kind != CommandNone {
 			return cmd
 		}
 	}
+	for _, w := range languages() {
+		if marked := privateWords()[w.code]; marked == nil || marked.MatchString(message) {
+			continue
+		}
+		for _, meant := range misspelled(message, w.code) {
+			if cmd := w.spelledPrivate(meant, privateWords()[w.code], titles); cmd.Kind != CommandNone {
+				return cmd
+			}
+		}
+	}
 	return Command{}
+}
+
+// spelledPrivate is private, and when that finds nothing, private with one
+// of the request's words spelled right: a "private noet" isn't for a model
+// to read either.
+func (w *words) spelledPrivate(message string, marked *regexp.Regexp, titles []string) Command {
+	cmd := w.private(message, marked, titles)
+	if cmd.Kind == CommandNone {
+		start, rest := request(message)
+		for _, meant := range respelled(start, requestSpelling()[w.code]) {
+			if cmd = w.private(meant+rest, marked, titles); cmd.Kind != CommandNone {
+				break
+			}
+		}
+	}
+	if cmd.Kind != CommandNone {
+		cmd.Language = w.code
+	}
+	return cmd
 }
 
 func (w *words) private(message string, marked *regexp.Regexp, titles []string) Command {

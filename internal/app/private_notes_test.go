@@ -58,6 +58,7 @@ func TestPrivateNotesInChat(t *testing.T) {
 		{"What's on my private Zanzibar list?", "Here it is."},
 		{"What's on my private birthday list?", "I couldn't find a private note or list by that name. Say “Show my private notes” to see them."},
 		{"Delete my private Zanzibar list", "To delete it for good, choose Delete."},
+		{"Prviate note: the wombat is asleep", "Kept in your private notes."},
 		{"What's in my private truck service table?", "Here it is."},
 		{"Add new tires to my private truck service table", "That's a table, and I can't tell where it goes. Choose Edit to change it."},
 		{"Show my private notes", "Here are your private notes. The Private notes page has them all."},
@@ -76,7 +77,7 @@ func TestPrivateNotesInChat(t *testing.T) {
 
 	// The chat keeps which notes they were, and none of the words.
 	messages, err := p.Conversations.ListMessages(owner, c.ID)
-	if err != nil || len(messages) != 22 {
+	if err != nil || len(messages) != 24 {
 		t.Fatalf("%d messages, %v", len(messages), err)
 	}
 	for _, m := range messages {

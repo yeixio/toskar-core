@@ -2270,7 +2270,7 @@
         {
           "type": "note",
           "tone": "warning",
-          "text": "This works for requests worded like these. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
+          "text": "This works for requests worded like these, with a small typo or two. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
         },
         {
           "type": "heading",
