@@ -272,6 +272,8 @@ type AddRequest struct {
 	Import *ImportRef `json:"import,omitempty"`
 	// Bundle is the ID ReadBundle gave a file.
 	Bundle string `json:"bundle,omitempty"`
+	// Update lets the file replace the version of it that is installed.
+	Update bool `json:"update,omitempty"`
 	// Network is what a bundle that doesn't say what it needs may reach:
 	// hosts, * for any site, or none.
 	Network *[]string         `json:"network,omitempty"`
@@ -664,6 +666,7 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	if stored.URL == srv.spec.URL {
 		sec.OAuth = old.OAuth
 	}
+	sec.Settings = old.Settings
 	if err := m.writeSecrets(id, sec); err != nil {
 		return View{}, err
 	}

@@ -52,6 +52,9 @@ type BundleRef struct {
 	// Folder is where it is unpacked, slash-separated from the plugins
 	// folder.
 	Folder string `json:"folder"`
+	// Settings are what was typed into its settings, without the secret
+	// ones, for its next version.
+	Settings map[string]string `json:"settings,omitempty"`
 
 	// Sandboxed is set for one that only ever starts in a sandbox, where
 	// it sees Folders and reaches Hosts, and nothing else of the person's.
@@ -76,6 +79,14 @@ type Bundle struct {
 	Missing string `json:"missing,omitempty"`
 	// Installed is the version of it that is already here.
 	Installed string `json:"installed,omitempty"`
+	// InstalledAuthor is who made the installed version, when that is
+	// someone else.
+	InstalledAuthor string `json:"installed_author,omitempty"`
+	// NewNetwork is what of Network the installed version didn't ask for.
+	NewNetwork []string `json:"new_network,omitempty"`
+	// Reaches is what the installed version may reach, when the person
+	// chooses that.
+	Reaches []string `json:"reaches,omitempty"`
 
 	// Sandbox is on when it will run in a sandbox here, missing when this
 	// computer could have one but lacks a program for it, or off.
@@ -93,6 +104,8 @@ type Bundle struct {
 type BundleFolder struct {
 	Label string `json:"label"`
 	Write bool   `json:"write"`
+	// New is one the installed version didn't use, or only read.
+	New bool `json:"new,omitempty"`
 }
 
 // BundleTool is a tool a bundle's manifest lists.
@@ -466,11 +479,17 @@ func (b *bundleManifest) hosts(values map[string][]string, chosen *[]string) ([]
 // that moves takes its plugins along.
 func (b *bundleManifest) spec(typed map[string]string, network *[]string, sandboxed bool) (Spec, error) {
 	values, secret := map[string][]string{}, map[string]bool{}
+	plain, hiddenSettings := map[string]string{}, map[string]string{}
 	for _, s := range b.UserConfig {
 		text, given := typed[s.key]
 		v, err := s.read(text, given)
 		if err != nil {
 			return Spec{}, err
+		}
+		if given && s.Sensitive {
+			hiddenSettings[s.key] = text
+		} else if given {
+			plain[s.key] = text
 		}
 		values[s.key], secret[s.key] = v, s.Sensitive
 	}
@@ -486,8 +505,8 @@ func (b *bundleManifest) spec(typed map[string]string, network *[]string, sandbo
 	c := b.config()
 	out := Spec{
 		Name: b.title(), Command: c.Command, Env: map[string]string{}, Headers: map[string]string{},
-		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{},
-		Bundle: &BundleRef{Name: b.Name, Version: b.Version, Author: b.Author.Name, Description: truncate(b.Description, 600), Folder: b.folder()},
+		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{}, secretSettings: hiddenSettings,
+		Bundle: &BundleRef{Settings: plain, Name: b.Name, Version: b.Version, Author: b.Author.Name, Description: truncate(b.Description, 600), Folder: b.folder()},
 	}
 	if ref := out.Bundle; sandboxed {
 		hosts, err := b.hosts(values, network)
@@ -703,9 +722,15 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 		out.Missing = MissingRuntime(c)
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	if old := m.bundleSourceLocked(b.slug()); old != nil {
-		out.Installed = old.spec.Bundle.Version
+	old := m.bundleSourceLocked(b.slug())
+	var oldID string
+	var ref BundleRef
+	if old != nil {
+		oldID, ref = old.id, *old.spec.Bundle
+	}
+	m.mu.Unlock()
+	if old != nil {
+		m.compare(&out, b, oldID, ref)
 	}
 	return out, nil
 }
@@ -770,7 +795,15 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 	old := m.bundleSourceLocked(b.slug())
 	m.mu.Unlock()
 	if old != nil {
-		return Added{}, fmt.Errorf("%s is already installed, version %s. Remove it first, then add this one", old.spec.Name, old.spec.Bundle.Version)
+		if !req.Update {
+			return Added{}, fmt.Errorf("%s is already installed, version %s. Choose the file again to update it", old.spec.Name, old.spec.Bundle.Version)
+		}
+		if err := m.updateBundle(ctx, old, &z.Reader, b, req); err != nil {
+			return Added{}, err
+		}
+		z.Close()
+		_ = os.Remove(file)
+		return Added{Server: m.view(old)}, nil
 	}
 	spec, err := b.spec(req.Values, req.Network, plugbox.Available() == nil)
 	if err != nil {

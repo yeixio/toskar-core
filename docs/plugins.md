@@ -124,7 +124,7 @@ One pull request each, in this order. The first two are useful alone.
 1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
 2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
 3. **Events as triggers** (built).
-4. **Updates, signatures, and the organization's list.**
+4. **Updates** (from a file: built), **signatures, and the organization's list.**
 5. **Pages** under an answer.
 6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.
 7. **A tutorial:** the weather station above, from an empty folder to installed.

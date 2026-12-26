@@ -207,7 +207,8 @@
     "plugin": "plugin, versione {{version}}",
     "pluginSandboxed": "plugin, versione {{version}}, in una sandbox",
     "network": "Indirizzi che può raggiungere",
-    "networkHelp": "Uno per riga, come api.example.com o 192.168.1.20:8123. * indica qualsiasi sito su internet. Salvando, il plugin si ferma; riparte quando serve."
+    "networkHelp": "Uno per riga, come api.example.com o 192.168.1.20:8123. * indica qualsiasi sito su internet. Salvando, il plugin si ferma; riparte quando serve.",
+    "updatePlugin": "Per aggiornarlo, scegli il file più recente in Aggiungi strumenti › Da un file."
   },
   "add": {
     "title": "Aggiungi strumenti",
@@ -289,7 +290,7 @@
       "versionBy": "Versione {{version}}, di {{author}}",
       "version": "Versione {{version}}",
       "tools": "Strumenti che elenca",
-      "installed": "La versione {{version}} è già installata. Rimuovila prima in Fonti di strumenti, poi aggiungi questa.",
+      "installed": "La versione {{version}} è installata. Questo file la sostituisce e mantiene le impostazioni, ciò che hai consentito e i dati. Se non si avvia, resta la versione {{version}}.",
       "trust": "Il suo programma funziona con il tuo stesso accesso a questo computer: può leggere i tuoi file e usare internet. Aggiungilo solo se ti fidi di chi l'ha fatto.",
       "onePerLine": "Uno per riga.",
       "reach": {
@@ -306,7 +307,12 @@
       "settingAddress": "L'indirizzo in “{{name}}”",
       "both": "Può inviare ciò che legge lì agli indirizzi consentiti.",
       "asks": "Non dice che cosa deve raggiungere. Che cosa può raggiungere?",
-      "addressesHint": "Uno per riga, come api.example.com o 192.168.1.20:8123."
+      "addressesHint": "Uno per riga, come api.example.com o 192.168.1.20:8123.",
+      "otherAuthor": "La versione installata indica come autore {{old}}. Questo file indica {{new}}. Aggiorna solo se sai perché.",
+      "new": "nuovo",
+      "update": "Aggiorna {{name}}",
+      "updating": "Aggiornamento…",
+      "keep": "Lascia vuoto per mantenere quello che hai."
     }
   },
   "comfyui": {

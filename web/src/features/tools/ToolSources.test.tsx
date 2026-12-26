@@ -215,14 +215,38 @@ describe('ToolSources', () => {
     await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {}, network: ['api.example.com'] }))
   })
 
-  it('says a plugin is already installed instead of adding it again', async () => {
-    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Weather station', version: '1.1.0', installed: '1.0.0', fields: [], tools: [], sandbox: 'off', folders: [] })
+  it('updates an installed plugin, marking what is new', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({
+      id: 'abc', name: 'Weather station', version: '1.1.0', author: 'Bo', installed: '1.0.0', installed_author: 'Ana', tools: [], sandbox: 'on',
+      fields: [
+        { key: 'pin', label: 'PIN', help: 'On the back', secret: true, kept: true },
+        { key: 'count', label: 'Readings', default: '7' },
+      ],
+      network: ['a.example', 'b.example'], new_network: ['b.example'], folders: [],
+    })
+    vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({ id: 'weather-station', name: 'Weather station' }) })
     renderIt()
     fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
     fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
     fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'weather.mcpb')] } })
-    expect(await screen.findByText(/Version 1.0.0 of this is already installed/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add Weather station' })).toBeNull()
+    expect(await screen.findByText(/Version 1.0.0 is installed/)).toBeInTheDocument()
+    expect(screen.getByText(/made by Ana. This file names Bo/)).toBeInTheDocument()
+    expect(screen.getByText('On the back. Leave it blank to keep the one you have.')).toBeInTheDocument()
+    expect(screen.getByText('b.example').closest('li')).toHaveTextContent('new')
+    expect(screen.getByText('a.example').closest('li')).not.toHaveTextContent('new')
+    fireEvent.click(screen.getByRole('button', { name: 'Update Weather station' }))
+    await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '', count: '7' }, update: true }))
+  })
+
+  it('starts an update from what the plugin may reach', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '2', installed: '1', tools: [], sandbox: 'on', fields: [], folders: [], reaches: ['nas.local:8123'] })
+    vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({ id: 'adder', name: 'Adder' }) })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'adder.mcpb')] } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Adder' }))
+    await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {}, network: ['nas.local:8123'], update: true }))
   })
 
   it('opens the sign-in for a service that needs one', async () => {

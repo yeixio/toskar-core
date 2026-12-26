@@ -3728,6 +3728,8 @@ export interface MCPField {
   placeholder?: string
   default?: string
   kind?: '' | 'text' | 'folder' | 'file' | 'folders' | 'number' | 'switch'
+  /** A secret that is already stored, and stays when left blank. */
+  kept?: boolean
 }
 
 /** A gallery entry: a well-known server set up with a few plain questions. */
@@ -3803,12 +3805,18 @@ export interface MCPBundle {
   missing?: string
   /** The version of it that is already here. */
   installed?: string
+  /** Who made that one, when it is someone else. */
+  installed_author?: string
+  /** What of network the installed one didn't ask for. */
+  new_network?: string[]
+  /** What the installed one may reach, when you choose that. */
+  reaches?: string[]
   /** missing: this computer could have a sandbox, and lacks a program for it. */
   sandbox: 'on' | 'missing' | 'off'
   /** What it asks to reach: hosts, * for any site, or {Label} for a setting's address. Unset when it doesn't say. */
   network?: string[]
   /** The settings whose folders and files it may use. */
-  folders: { label: string; write: boolean }[]
+  folders: { label: string; write: boolean; new?: boolean }[]
 }
 
 export interface MCPAddRequest {
@@ -3817,6 +3825,8 @@ export interface MCPAddRequest {
   import?: { app: string; name: string }
   /** MCPBundle's id. */
   bundle?: string
+  /** Lets the file replace the version of it that is installed. */
+  update?: boolean
   /** What a bundle that doesn't say what it needs may reach. */
   network?: string[]
   values?: Record<string, string>

@@ -332,6 +332,11 @@ const RUNTIME_HELP: Record<string, { key: string; href: string }> = {
   Docker: { key: 'add.installDocker', href: 'https://www.docker.com/products/docker-desktop/' },
 }
 
+/** Ends a plugin's own text with a full stop, so Toskar's next sentence doesn't run into it. */
+function sentence(text: string) {
+  return /[.!?。！？:：]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`
+}
+
 function MissingRuntime({ name }: { name: string }) {
   const { t } = useTranslation('tools')
   const help = RUNTIME_HELP[name]
@@ -388,19 +393,23 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
   )
   const add = useAdd(onAdded)
   const sandboxed = bundle.sandbox === 'on'
-  // Asked only when the file doesn't say what it needs.
-  const [reach, setReach] = useState<'' | 'none' | 'any' | 'some'>('')
-  const [addresses, setAddresses] = useState('')
+  const updates = Boolean(bundle.installed)
+  // Asked only when the file doesn't say what it needs. An update starts
+  // from what the installed version may.
+  const [reach, setReach] = useState<'' | 'none' | 'any' | 'some'>(() =>
+    !bundle.reaches ? '' : bundle.reaches.length === 0 ? 'none' : bundle.reaches.join() === '*' ? 'any' : 'some',
+  )
+  const [addresses, setAddresses] = useState(() => (bundle.reaches ?? []).join('\n'))
   const asks = sandboxed && !bundle.network
   const chosen = reach === 'any' ? ['*'] : reach === 'some' ? lines(addresses) : []
   const undecided = asks && (reach === '' || (reach === 'some' && chosen.length === 0))
-  const blank = bundle.fields.some((f) => !f.optional && f.kind !== 'switch' && !values[f.key]?.trim())
+  const blank = bundle.fields.some((f) => !f.optional && !f.kept && f.kind !== 'switch' && !values[f.key]?.trim())
   return (
     <form
       className="space-y-3 rounded-lg border border-line/60 p-3"
       onSubmit={(e) => {
         e.preventDefault()
-        add.mutate({ body: { bundle: bundle.id, values, ...(asks ? { network: chosen } : {}) } })
+        add.mutate({ body: { bundle: bundle.id, values, ...(asks ? { network: chosen } : {}), ...(updates ? { update: true } : {}) } })
       }}
     >
       <div>
@@ -430,60 +439,71 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
           </ul>
         </div>
       )}
-      {bundle.installed ? (
-        <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
-          {t('add.file.installed', { version: bundle.installed })}
-        </p>
-      ) : (
-        <>
-          {sandboxed ? (
-            <Permissions bundle={bundle} reachesOut={asks ? reach === 'any' || reach === 'some' : bundle.network?.length !== 0} />
-          ) : (
-            <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
-              {t('add.file.trust')} {bundle.sandbox === 'missing' && t('add.file.installBwrap')}
-            </p>
-          )}
-          {bundle.missing && <MissingRuntime name={bundle.missing} />}
-          {bundle.fields.map((f) => (
-            <FieldInput
-              key={f.key}
-              field={f.kind === 'folders' ? { ...f, help: [f.help, t('add.file.onePerLine')].filter(Boolean).join(' ') } : f}
-              value={values[f.key] ?? ''}
-              onChange={(v) => setValues((cur) => ({ ...cur, [f.key]: v }))}
-            />
-          ))}
-          {asks && (
-            <fieldset className="space-y-1.5 text-sm">
-              <legend className="text-ink-muted">{t('add.file.asks')}</legend>
-              {(['none', 'some', 'any'] as const).map((r) => (
-                <label key={r} className="flex items-center gap-2 text-ink">
-                  <input type="radio" name="plugin-reach" checked={reach === r} onChange={() => setReach(r)} />
-                  {t(`add.file.reach.${r}`)}
-                </label>
-              ))}
-              {reach === 'some' && (
-                <label className="block">
-                  <span className="text-xs text-ink-faint">{t('add.file.addressesHint')}</span>
-                  <textarea
-                    className="field mt-1 min-h-16 w-full font-mono text-xs"
-                    value={addresses}
-                    spellCheck={false}
-                    onChange={(e) => setAddresses(e.target.value)}
-                  />
-                </label>
-              )}
-            </fieldset>
-          )}
-          {bundle.fields.some((f) => f.secret) && <p className="text-[11px] text-ink-faint">{t('add.secretsKept')}</p>}
-          {add.isPending && <Working local />}
-          {add.isError && <ShownError {...shownError(add.error)} className="text-xs text-danger" />}
-          <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank || undecided}>
-            {add.isPending ? t('add.adding') : t('add.addName', { name: bundle.name })}
-          </button>
-        </>
+      {updates && (
+        <p className="rounded-md bg-info/10 px-2.5 py-2 text-xs leading-relaxed text-ink">{t('add.file.installed', { version: bundle.installed })}</p>
       )}
+      {bundle.installed_author && (
+        <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+          {t('add.file.otherAuthor', { old: bundle.installed_author, new: bundle.author || '—' })}
+        </p>
+      )}
+      {sandboxed ? (
+        <Permissions bundle={bundle} reachesOut={asks ? reach === 'any' || reach === 'some' : bundle.network?.length !== 0} />
+      ) : (
+        <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+          {t('add.file.trust')} {bundle.sandbox === 'missing' && t('add.file.installBwrap')}
+        </p>
+      )}
+      {bundle.missing && <MissingRuntime name={bundle.missing} />}
+      {bundle.fields.map((f) => (
+        <FieldInput
+          key={f.key}
+          field={{
+            ...f,
+            help: [f.help, f.kind === 'folders' && t('add.file.onePerLine'), f.kept && t('add.file.keep')].filter(Boolean).map((part) => sentence(String(part))).join(' '),
+          }}
+          value={values[f.key] ?? ''}
+          onChange={(v) => setValues((cur) => ({ ...cur, [f.key]: v }))}
+        />
+      ))}
+      {asks && (
+        <fieldset className="space-y-1.5 text-sm">
+          <legend className="text-ink-muted">{t('add.file.asks')}</legend>
+          {(['none', 'some', 'any'] as const).map((r) => (
+            <label key={r} className="flex items-center gap-2 text-ink">
+              <input type="radio" name="plugin-reach" checked={reach === r} onChange={() => setReach(r)} />
+              {t(`add.file.reach.${r}`)}
+            </label>
+          ))}
+          {reach === 'some' && (
+            <label className="block">
+              <span className="text-xs text-ink-faint">{t('add.file.addressesHint')}</span>
+              <textarea
+                className="field mt-1 min-h-16 w-full font-mono text-xs"
+                value={addresses}
+                spellCheck={false}
+                onChange={(e) => setAddresses(e.target.value)}
+              />
+            </label>
+          )}
+        </fieldset>
+      )}
+      {bundle.fields.some((f) => f.secret) && <p className="text-[11px] text-ink-faint">{t('add.secretsKept')}</p>}
+      {add.isPending && <Working local />}
+      {add.isError && <ShownError {...shownError(add.error)} className="text-xs text-danger" />}
+      <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank || undecided}>
+        {add.isPending
+          ? t(updates ? 'add.file.updating' : 'add.adding')
+          : t(updates ? 'add.file.update' : 'add.addName', { name: bundle.name })}
+      </button>
     </form>
   )
+}
+
+/** Marks what the installed version didn't ask for. */
+function NewChip() {
+  const { t } = useTranslation('tools')
+  return <span className="status-chip bg-warning/15 text-warning">{t('add.file.new')}</span>
 }
 
 /** What a plugin in a sandbox gets, before it is added. */
@@ -498,7 +518,9 @@ function Permissions({ bundle, reachesOut }: { bundle: MCPBundle; reachesOut: bo
           <p className="font-medium">{t('add.file.folders')}</p>
           <ul className="list-disc ps-4">
             {bundle.folders.map((f) => (
-              <li key={f.label}>{t(f.write ? 'add.file.changes' : 'add.file.reads', { name: f.label })}</li>
+              <li key={f.label}>
+                {t(f.write ? 'add.file.changes' : 'add.file.reads', { name: f.label })} {f.new && <NewChip />}
+              </li>
             ))}
           </ul>
         </div>
@@ -510,7 +532,8 @@ function Permissions({ bundle, reachesOut }: { bundle: MCPBundle; reachesOut: bo
             {network.length === 0 && <li>{t('add.file.reach.none')}</li>}
             {network.map((n) => (
               <li key={n} className="break-anywhere">
-                {n === '*' ? t('add.file.reach.any') : n.startsWith('{') ? t('add.file.settingAddress', { name: n.slice(1, -1) }) : n}
+                {n === '*' ? t('add.file.reach.any') : n.startsWith('{') ? t('add.file.settingAddress', { name: n.slice(1, -1) }) : n}{' '}
+                {bundle.new_network?.includes(n) && <NewChip />}
               </li>
             ))}
           </ul>

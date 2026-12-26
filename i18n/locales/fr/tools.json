@@ -207,7 +207,8 @@
     "plugin": "plugin, version {{version}}",
     "pluginSandboxed": "plugin, version {{version}}, dans un bac à sable",
     "network": "Adresses qu'il peut joindre",
-    "networkHelp": "Une par ligne, comme api.example.com ou 192.168.1.20:8123. * désigne n'importe quel site sur Internet. L'enregistrement arrête le plugin ; il redémarre au besoin."
+    "networkHelp": "Une par ligne, comme api.example.com ou 192.168.1.20:8123. * désigne n'importe quel site sur Internet. L'enregistrement arrête le plugin ; il redémarre au besoin.",
+    "updatePlugin": "Pour le mettre à jour, choisissez son fichier plus récent dans Ajouter des outils › Depuis un fichier."
   },
   "add": {
     "title": "Ajouter des outils",
@@ -289,7 +290,7 @@
       "versionBy": "Version {{version}}, par {{author}}",
       "version": "Version {{version}}",
       "tools": "Outils annoncés",
-      "installed": "La version {{version}} est déjà installée. Supprimez-la d'abord dans Sources d'outils, puis ajoutez celle-ci.",
+      "installed": "La version {{version}} est installée. Ce fichier la remplace et garde ses réglages, ce que vous avez autorisé et ses données. S'il ne démarre pas, la version {{version}} reste.",
       "trust": "Son programme s'exécute avec vos propres droits sur cet ordinateur : il peut lire vos fichiers et utiliser Internet. Ne l'ajoutez que si vous faites confiance à son auteur.",
       "onePerLine": "Un par ligne.",
       "reach": {
@@ -306,7 +307,12 @@
       "settingAddress": "L'adresse dans « {{name}} »",
       "both": "Il peut envoyer ce qu'il y lit aux adresses autorisées.",
       "asks": "Il ne dit pas ce qu'il doit joindre. Que peut-il joindre ?",
-      "addressesHint": "Une par ligne, comme api.example.com ou 192.168.1.20:8123."
+      "addressesHint": "Une par ligne, comme api.example.com ou 192.168.1.20:8123.",
+      "otherAuthor": "La version installée dit avoir été créée par {{old}}. Ce fichier indique {{new}}. Ne mettez à jour que si vous savez pourquoi.",
+      "new": "nouveau",
+      "update": "Mettre à jour {{name}}",
+      "updating": "Mise à jour…",
+      "keep": "Laissez vide pour garder la valeur actuelle."
     }
   },
   "comfyui": {

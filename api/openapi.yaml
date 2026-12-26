@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.212"
+  version: "1.213"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2627,6 +2627,11 @@ paths:
                 bundle:
                   type: string
                   description: The id POST /api/v1/mcp/bundles gave a file (contract 1.210)
+                update:
+                  type: boolean
+                  description: >-
+                    Lets the bundle replace the version of it that is installed, keeping its settings,
+                    policies, and data. The old version stays when the new one can't start (contract 1.213)
                 network:
                   type: array
                   items: {type: string}
@@ -15543,6 +15548,7 @@ components:
               placeholder: {type: string}
               default: {type: string}
               kind: {type: string, description: 'text, folder, file, folders (one per line), number, or switch ("true" when on).'}
+              kept: {type: boolean, description: A secret the installed version has. Left blank it stays (contract 1.213).}
         tools:
           type: array
           items:
@@ -15552,7 +15558,16 @@ components:
               name: {type: string}
               description: {type: string}
         missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
-        installed: {type: string, description: The version of it that is already here.}
+        installed: {type: string, description: 'The version of it that is already here. Its settings are the fields'' defaults (contract 1.213).'}
+        installed_author: {type: string, description: 'Who made that one, when it is someone else (contract 1.213).'}
+        new_network:
+          type: array
+          items: {type: string}
+          description: What of network the installed version didn't ask for (contract 1.213).
+        reaches:
+          type: array
+          items: {type: string}
+          description: 'What the installed version may reach, when the file doesn''t say what it needs (contract 1.213).'
         sandbox: {type: string, enum: ["on", missing, "off"], description: 'Whether it will run in a sandbox: missing is a computer that could and lacks bubblewrap (contract 1.211).'}
         network:
           type: array
@@ -15567,6 +15582,7 @@ components:
             properties:
               label: {type: string}
               write: {type: boolean}
+              new: {type: boolean, description: 'One the installed version didn''t use, or only read (contract 1.213).'}
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
