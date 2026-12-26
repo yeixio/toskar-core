@@ -10,6 +10,7 @@ import type { AppNotification, NotificationCategory, NotificationList } from '@/
 import { CATEGORIES, categoryLabel, deliveryNote, noticeText } from '@/features/settings/notificationLabels'
 import { formatDate, formatRelativeTime } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
+import { ReportDialog } from '@/components/ui/ReportProblem'
 
 const KEY = ['notifications'] as const
 const WIDTH = 352
@@ -39,6 +40,7 @@ export function NotificationBell() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [reporting, setReporting] = useState<AppNotification | null>(null)
   const [category, setCategory] = useState<'' | NotificationCategory>('')
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -133,8 +135,22 @@ export function NotificationBell() {
     }
   }
 
+  // A model that keeps crashing or an install that failed can be reported
+  // from here (#1429). The list closes, so the review stands alone.
+  const report = (n: AppNotification) => {
+    if (!n.read_at) markRead.mutate([n.id])
+    setOpen(false)
+    setReporting(n)
+  }
+
   return (
     <>
+      {reporting &&
+        createPortal(
+          // In English, for the people who read it.
+          <ReportDialog error={[reporting.title, reporting.body].filter(Boolean).join('. ')} onClose={() => setReporting(null)} />,
+          document.body,
+        )}
       <button
         ref={button}
         type="button"
@@ -222,6 +238,11 @@ export function NotificationBell() {
                         {!n.read_at && <span className="sr-only"> · {t('bell.unread')}</span>}
                       </p>
                     </button>
+                    {n.severity === 'error' ? (
+                      <button type="button" className="self-end text-[11px] text-ink-faint underline hover:text-ink" onClick={() => report(n)}>
+                        {t('common:report.open')}
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="self-start rounded p-1 text-ink-faint opacity-60 hover:bg-raised hover:text-ink group-hover:opacity-100"
