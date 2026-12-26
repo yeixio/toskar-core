@@ -1002,5 +1002,20 @@
     "picture": "Toskarが開いているページ：{{page}}",
     "control": "ページ：{{page}}。実際のページと同じように、ここでクリックや入力ができます。",
     "controlHint": "実際のページと同じように、画像の上でクリックや入力ができます。Toskarは入力内容を見たり保存したりしませんが、返されたあとにページを読みます。Shift+Escで画像から離れます。"
+  },
+  "shareAnswer": {
+    "copy": "コピー",
+    "share": "共有",
+    "copied": "コピーしました",
+    "saved": "保存しました",
+    "failed": "うまくいきませんでした。テキストを選択してコピーしてください。",
+    "copySources": "出典付きでコピー",
+    "markdown": "Markdown として保存",
+    "picture": "画像として保存",
+    "withQuestion": "質問も含める",
+    "credit": "Toskar で {{model}} が作成。AI は間違えることがあるため、重要な事実は確認してください。",
+    "creditToskar": "Toskar で作成。AI は間違えることがあるため、重要な事実は確認してください。",
+    "cut": "… 回答の続きはチャットにあります。",
+    "fileName": "Toskar の回答"
   }
 }

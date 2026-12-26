@@ -1002,5 +1002,20 @@
     "picture": "Toskar가 보고 있는 페이지: {{page}}",
     "control": "페이지: {{page}}. 실제 페이지처럼 여기에서 클릭하고 입력하세요.",
     "controlHint": "실제 페이지처럼 그림 위에서 클릭하고 입력하세요. Toskar는 입력한 내용을 보거나 저장하지 않지만, 돌려주면 페이지를 읽습니다. Shift+Esc로 그림에서 나갑니다."
+  },
+  "shareAnswer": {
+    "copy": "복사",
+    "share": "공유",
+    "copied": "복사됨",
+    "saved": "저장됨",
+    "failed": "실패했습니다. 텍스트를 선택해 복사하세요.",
+    "copySources": "출처와 함께 복사",
+    "markdown": "Markdown으로 저장",
+    "picture": "그림으로 저장",
+    "withQuestion": "내 질문 포함",
+    "credit": "Toskar에서 {{model}} 모델이 작성했습니다. AI는 틀릴 수 있으니 중요한 사실은 확인하세요.",
+    "creditToskar": "Toskar로 작성했습니다. AI는 틀릴 수 있으니 중요한 사실은 확인하세요.",
+    "cut": "… 답변은 채팅에서 이어집니다.",
+    "fileName": "Toskar 답변"
   }
 }

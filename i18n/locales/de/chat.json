@@ -1050,5 +1050,20 @@
     "picture": "Die Seite, auf der Toskar ist: {{page}}",
     "control": "Seite: {{page}}. Klicke und tippe hier wie auf der Seite selbst.",
     "controlHint": "Klicke und tippe auf dem Bild wie auf der Seite selbst. Toskar sieht und behält nicht, was du tippst, liest aber die Seite, sobald du sie zurückgibst. Umschalt+Esc verlässt das Bild."
+  },
+  "shareAnswer": {
+    "copy": "Kopieren",
+    "share": "Teilen",
+    "copied": "Kopiert",
+    "saved": "Gespeichert",
+    "failed": "Das hat nicht geklappt. Markiere den Text und kopiere ihn.",
+    "copySources": "Mit Quellen kopieren",
+    "markdown": "Als Markdown speichern",
+    "picture": "Als Bild speichern",
+    "withQuestion": "Meine Frage mitnehmen",
+    "credit": "Geschrieben von {{model}} mit Toskar. KI kann sich irren, prüfe wichtige Angaben.",
+    "creditToskar": "Geschrieben mit Toskar. KI kann sich irren, prüfe wichtige Angaben.",
+    "cut": "… Die Antwort geht im Chat weiter.",
+    "fileName": "Toskar-Antwort"
   }
 }
