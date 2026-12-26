@@ -2446,7 +2446,7 @@ export interface AnimalCamera {
 /** One of a person's own encrypted notes or checklists (#453, contract 1.188). */
 export interface PrivateItem {
   id: string
-  kind: 'note' | 'checklist'
+  kind: 'note' | 'checklist' | 'table'
   title: string
   /** A note's Markdown, or a line about a checklist. */
   text?: string
@@ -2454,6 +2454,8 @@ export interface PrivateItem {
   pinned: boolean
   /** The words its person sorts it by. */
   tags: string[]
+  /** A table's rows, all as long as the first, which names the columns. */
+  rows?: string[][]
   created_at: string
   updated_at: string
 }
@@ -2463,7 +2465,7 @@ export interface PrivateEntry {
   done: boolean
 }
 
-export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned' | 'tags'>
+export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned' | 'tags' | 'rows'>
 
 /** Whether a passphrase locks a person's private items, and whether they are locked now. */
 export interface PrivateStatus {

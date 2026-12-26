@@ -1,6 +1,6 @@
 {
   "title": "Notes privées",
-  "description": "Des notes et des listes que vous seul pouvez lire. Elles sont chiffrées sur cet ordinateur, et personne d’autre ici ne peut les ouvrir, pas même un administrateur.",
+  "description": "Des notes, des listes et des tableaux que vous seul pouvez lire. Ils sont chiffrés sur cet ordinateur, et personne d’autre ici ne peut les ouvrir, pas même un administrateur.",
   "loading": "Chargement de vos notes privées…",
   "none": "Rien ici pour l’instant. Écrivez une note ou faites une liste, par exemple de ce qu’il faut emporter.",
   "noMatch": "Aucun résultat.",
@@ -8,6 +8,7 @@
   "search": "Rechercher dans les notes privées",
   "newNote": "Nouvelle note",
   "newChecklist": "Nouvelle liste",
+  "newTable": "Nouveau tableau",
   "choose": "Sélectionner",
   "chooseAll": "Tout sélectionner",
   "chooseItem": "Sélectionner {{item}}",
@@ -39,6 +40,15 @@
     "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée.",
     "tags": "Étiquettes",
     "tagsHint": "Séparez-les par des virgules, par exemple voyage, maison."
+  },
+  "table": {
+    "column": "Colonne {{number}}",
+    "cell": "{{column}}, ligne {{number}}",
+    "addRow": "Ajouter une ligne",
+    "addColumn": "Ajouter une colonne",
+    "removeRow": "Supprimer la ligne {{number}}",
+    "removeColumn": "Supprimer {{column}}",
+    "hint": "La première ligne nomme les colonnes. Vous pouvez coller des cellules copiées d’un tableur."
   },
   "passphrase": {
     "add": "Verrouiller avec une phrase secrète",
@@ -82,6 +92,7 @@
     "elsewhere": "C'est dans Notes privées, dans Toskar sur votre ordinateur. Les notes privées ne s'affichent pas ici.",
     "none": "Vous n'avez pas encore de notes privées. Dites « Note privée : » puis ce qu'il faut écrire.",
     "delete": "Pour la supprimer définitivement, choisissez Supprimer.",
+    "table": "C’est un tableau, et je ne sais pas où le mettre. Choisissez Modifier pour le changer.",
     "missing": "Je n'ai trouvé aucune note ou liste privée de ce nom. Dites « Montre-moi mes notes privées » pour les voir.",
     "notFound": "Je ne sais pas de quel élément vous parlez. Dites-le tel qu'il est écrit dans la liste.",
     "unclear": "Donnez-moi le nom de chaque élément, par exemple « ajoute du lait et des œufs à ma liste de courses privée ».",

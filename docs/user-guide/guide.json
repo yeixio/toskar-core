@@ -2210,9 +2210,9 @@
       "id": "private-notes",
       "title": "Private notes",
       "kind": "task",
-      "summary": "Keep notes and checklists that only you can read, encrypted on your computer, and lock them with a passphrase if you like.",
+      "summary": "Keep notes, checklists and tables that only you can read, encrypted on your computer, and lock them with a passphrase if you like.",
       "paragraphs": [
-        "This is a place for notes and checklists of your own. Toskar encrypts each one, and no one else who uses your Toskar can open them, not even an Admin or the Owner.",
+        "This is a place for notes, checklists and tables of your own. Toskar encrypts each one, and no one else who uses your Toskar can open them, not even an Admin or the Owner.",
         "They aren't memories: a model never sees them. For a list everyone can add to, use [Shared lists](#lists)."
       ],
       "blocks": [
@@ -2232,7 +2232,7 @@
           "type": "steps",
           "items": [
             "In Chat, open History and choose Private notes.",
-            "Choose New note, or New checklist and write one entry on each line.",
+            "Choose New note, New checklist, or New table. A checklist has one entry on each line. A table's first row names its columns, and you can paste cells copied from a spreadsheet into it.",
             "Under Tags, add words to sort it by if you like, such as travel or house, with commas between them. Up to 10.",
             "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top. Once a note has a tag, choose the tag above the notes to see only those with it."
           ]
@@ -2241,7 +2241,7 @@
           "type": "image",
           "screen": "private-notes",
           "src": "docs/user-guide/images/private-notes.png",
-          "alt": "The Private notes page with a pinned checklist for a cabin trip, half checked off, and two notes, and the buttons Change passphrase and Lock now",
+          "alt": "The Private notes page with a pinned checklist for a cabin trip, half checked off, two notes and a table, and the buttons Change passphrase and Lock now",
           "caption": "Search looks through your notes in the browser, so your words are sent nowhere."
         },
         {
@@ -2265,7 +2265,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The answer shows the note as a card you can check off and edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
+          "text": "The answer shows the note as a card you can check off and edit. A chat can show or delete a table, but to change what it says, choose Edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
         },
         {
           "type": "note",

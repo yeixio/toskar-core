@@ -363,6 +363,7 @@
   "PRIVATE_PASSPHRASE_SHORT": "パスフレーズは {{min}} 文字以上必要です。",
   "PRIVATE_ITEM": "何か書いてください。タイトルは {{title}} 文字まで、本文は {{text}} 文字まで、項目は {{entry}} 文字以内で {{entries}} 件までです。",
   "PRIVATE_TAGS": "1つのメモに付けられるタグは{{tags}}個まで、それぞれ{{tag}}文字までです。",
+  "PRIVATE_TABLE": "表は {{rows}} 行、{{columns}} 列まで、各セルは {{cell}} 文字までです。",
   "PRIVATE_FULL": "保存できるプライベートメモは {{max}} 件です。先にいくつか削除してください。",
   "PRIVATE_NO_ONE": "プライベートメモは、メンバーまたは管理者としてサインインしている人のものです。",
   "KEY_NOT_PRIVATE": "API キーではプライベートメモを読めません。Toskar で開いてください。",

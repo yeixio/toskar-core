@@ -1394,22 +1394,26 @@ type AutomationDraft struct {
 const (
 	PrivateNote      = "note"
 	PrivateChecklist = "checklist"
+	// PrivateTable is contract 1.204.
+	PrivateTable = "table"
 )
 
-// PrivateItem is one of a person's own encrypted notes or checklists (#453,
-// contract 1.188). Only they can read it.
+// PrivateItem is one of a person's own encrypted notes, checklists, or
+// tables (#453, contract 1.188). Only they can read it.
 type PrivateItem struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`
 	// Title may be empty; the text or the entries then speak for it.
 	Title string `json:"title"`
 	// Text is a note's Markdown, or a line about a checklist.
-	Text      string         `json:"text,omitempty"`
-	Entries   []PrivateEntry `json:"entries"`
-	Pinned    bool           `json:"pinned"`
-	Tags      []string       `json:"tags"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
+	Text    string         `json:"text,omitempty"`
+	Entries []PrivateEntry `json:"entries"`
+	Pinned  bool           `json:"pinned"`
+	Tags    []string       `json:"tags"`
+	// Rows are a table's, all as long as the first, which names the columns.
+	Rows      [][]string `json:"rows,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 // PrivateEntry is one line of a checklist.
@@ -1428,6 +1432,10 @@ type PrivateItemInput struct {
 	// Tags are the words to sort it by. Left out, a changed item keeps the
 	// ones it has, as an app from before contract 1.203 doesn't send them.
 	Tags []string `json:"tags,omitempty"`
+	// Rows are a table's, the first naming the columns. Left out, a changed
+	// table keeps its own, as an app from before contract 1.204 can still
+	// pin or rename one.
+	Rows [][]string `json:"rows,omitempty"`
 }
 
 // PrivateStatus says whether a passphrase locks a person's private items,

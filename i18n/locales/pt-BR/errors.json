@@ -363,6 +363,7 @@
   "PRIVATE_PASSPHRASE_SHORT": "Uma frase secreta precisa de pelo menos {{min}} caracteres.",
   "PRIVATE_ITEM": "Escreva algo: um título de até {{title}} caracteres, até {{text}} caracteres de texto e até {{entries}} itens de {{entry}} caracteres.",
   "PRIVATE_TAGS": "Uma nota pode ter até {{tags}} etiquetas de até {{tag}} caracteres.",
+  "PRIVATE_TABLE": "Uma tabela pode ter até {{rows}} linhas e {{columns}} colunas, com até {{cell}} caracteres em cada célula.",
   "PRIVATE_FULL": "Você pode guardar {{max}} notas privadas. Exclua algumas primeiro.",
   "PRIVATE_NO_ONE": "As notas privadas são de uma pessoa que entrou como membro ou administrador.",
   "KEY_NOT_PRIVATE": "Uma chave de API não pode acessar notas privadas. Abra-as no Toskar.",

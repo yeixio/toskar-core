@@ -53,7 +53,7 @@ func (a *App) handlePrivateCommand(ctx context.Context, conversationID, message 
 	case err != nil:
 		reply = locale.T(cmd.Language, "private:replies.failed", nil)
 	default:
-		if (key == "show" || key == "all" || key == "delete") && !showsPrivate(ctx) {
+		if (key == "show" || key == "all" || key == "delete" || key == "table") && !showsPrivate(ctx) {
 			key = "elsewhere"
 		}
 		reply = locale.T(cmd.Language, "private:replies."+key, nil)
@@ -130,6 +130,12 @@ func (a *App) doPrivateCommand(ctx context.Context, cmd lists.Command, items []c
 		// Only the person's own press deletes it.
 		ref.Delete = true
 		return "delete", ref, nil
+	}
+	if it.Kind == contracts.PrivateTable {
+		// Which cell the words belong in isn't clear.
+		return "table", ref, nil
+	}
+	switch cmd.Kind {
 	case lists.CommandAdd:
 		key = "added"
 		if it.Kind == contracts.PrivateNote {

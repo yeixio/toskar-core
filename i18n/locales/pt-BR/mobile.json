@@ -1921,14 +1921,15 @@
   },
   "privateNotes": {
     "title": "Notas privadas",
-    "meta": "Notas e listas que só você pode ler",
-    "intro": "Notas e listas que só você pode ler. Elas são criptografadas no seu computador, e ninguém mais que o usa pode abri-las, nem mesmo um administrador.",
+    "meta": "Notas, listas e tabelas que só você pode ler",
+    "intro": "Notas, listas e tabelas que só você pode ler. Elas são criptografadas no seu computador, e ninguém mais que o usa pode abri-las, nem mesmo um administrador.",
     "loading": "Carregando suas notas privadas…",
     "none": "Nada aqui ainda. Escreva uma nota ou faça uma lista, por exemplo do que levar na mala.",
     "noMatch": "Nada encontrado.",
     "search": "Buscar nas notas privadas",
     "newNote": "Nova nota",
     "newChecklist": "Nova lista",
+    "newTable": "Nova tabela",
     "delete": "Excluir",
     "deleteAsk_one": "Excluir {{count}} item?",
     "deleteAsk_other": "Excluir {{count}} itens?",
@@ -1953,6 +1954,15 @@
       "text": "Texto",
       "entries": "Itens",
       "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita."
+    },
+    "table": {
+      "column": "Coluna {{number}}",
+      "cell": "{{column}}, linha {{number}}",
+      "addRow": "Adicionar uma linha",
+      "addColumn": "Adicionar uma coluna",
+      "removeRow": "Remover a linha {{number}}",
+      "removeColumn": "Remover {{column}}",
+      "hint": "A primeira linha dá nome às colunas. Você pode colar células copiadas de uma planilha."
     },
     "passphrase": {
       "add": "Bloquear com uma frase secreta",

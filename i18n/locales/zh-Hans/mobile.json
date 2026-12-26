@@ -1872,14 +1872,15 @@
   },
   "privateNotes": {
     "title": "私密笔记",
-    "meta": "只有你能阅读的笔记和清单",
-    "intro": "只有你能阅读的笔记和清单。它们在你的电脑上加密保存，使用这台电脑的其他人都无法打开，管理员也不行。",
+    "meta": "只有你能阅读的笔记、清单和表格",
+    "intro": "只有你能阅读的笔记、清单和表格。它们在你的电脑上加密保存，使用这台电脑的其他人都无法打开，管理员也不行。",
     "loading": "正在加载私密笔记…",
     "none": "这里还什么都没有。写一条笔记，或列一个清单，例如要带的东西。",
     "noMatch": "没有匹配的内容。",
     "search": "搜索私密笔记",
     "newNote": "新建笔记",
     "newChecklist": "新建清单",
+    "newTable": "新建表格",
     "delete": "删除",
     "deleteAsk_other": "删除 {{count}} 项？",
     "deleteForGood": "删除后无法恢复。",
@@ -1902,6 +1903,15 @@
       "text": "内容",
       "entries": "条目",
       "linesHint": "每行一个条目。以“x ”开头的行表示已完成。"
+    },
+    "table": {
+      "column": "第 {{number}} 列",
+      "cell": "{{column}}，第 {{number}} 行",
+      "addRow": "添加一行",
+      "addColumn": "添加一列",
+      "removeRow": "删除第 {{number}} 行",
+      "removeColumn": "删除{{column}}",
+      "hint": "第一行是各列的名称。可以粘贴从电子表格中复制的单元格。"
     },
     "passphrase": {
       "add": "用密码短语锁定",

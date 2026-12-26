@@ -363,6 +363,7 @@
   "PRIVATE_PASSPHRASE_SHORT": "密碼片語至少需要 {{min}} 個字元。",
   "PRIVATE_ITEM": "請寫點內容：標題最多 {{title}} 個字元，內文最多 {{text}} 個字元，項目最多 {{entries}} 個，每個最多 {{entry}} 個字元。",
   "PRIVATE_TAGS": "一則筆記最多可以有 {{tags}} 個標籤，每個最多 {{tag}} 個字元。",
+  "PRIVATE_TABLE": "表格最多可以有 {{rows}} 列、{{columns}} 欄，每個儲存格最多 {{cell}} 個字元。",
   "PRIVATE_FULL": "最多可保存 {{max}} 則私密筆記。請先刪除一些。",
   "PRIVATE_NO_ONE": "私密筆記屬於以成員或管理員身分登入的人。",
   "KEY_NOT_PRIVATE": "API 金鑰無法存取私密筆記。請在 Toskar 中開啟。",

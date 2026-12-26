@@ -1921,14 +1921,15 @@
   },
   "privateNotes": {
     "title": "Notes privées",
-    "meta": "Des notes et des listes que vous seul pouvez lire",
-    "intro": "Des notes et des listes que vous seul pouvez lire. Elles sont chiffrées sur votre ordinateur, et aucune autre personne qui l’utilise ne peut les ouvrir, pas même un administrateur.",
+    "meta": "Des notes, des listes et des tableaux que vous seul pouvez lire",
+    "intro": "Des notes, des listes et des tableaux que vous seul pouvez lire. Ils sont chiffrés sur votre ordinateur, et personne d’autre qui l’utilise ne peut les ouvrir, pas même un administrateur.",
     "loading": "Chargement de vos notes privées…",
     "none": "Rien ici pour l’instant. Écrivez une note ou faites une liste, par exemple de ce qu’il faut emporter.",
     "noMatch": "Aucun résultat.",
     "search": "Rechercher dans les notes privées",
     "newNote": "Nouvelle note",
     "newChecklist": "Nouvelle liste",
+    "newTable": "Nouveau tableau",
     "delete": "Supprimer",
     "deleteAsk_one": "Supprimer {{count}} élément ?",
     "deleteAsk_other": "Supprimer {{count}} éléments ?",
@@ -1953,6 +1954,15 @@
       "text": "Texte",
       "entries": "Éléments",
       "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée."
+    },
+    "table": {
+      "column": "Colonne {{number}}",
+      "cell": "{{column}}, ligne {{number}}",
+      "addRow": "Ajouter une ligne",
+      "addColumn": "Ajouter une colonne",
+      "removeRow": "Supprimer la ligne {{number}}",
+      "removeColumn": "Supprimer {{column}}",
+      "hint": "La première ligne nomme les colonnes. Vous pouvez coller des cellules copiées d’un tableur."
     },
     "passphrase": {
       "add": "Verrouiller avec une phrase secrète",

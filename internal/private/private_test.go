@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -296,4 +297,53 @@ func TestTags(t *testing.T) {
 	}
 	in.Tags = []string{strings.Repeat("é", MaxTagRunes)}
 	keep(t, s, sam, in)
+}
+
+// A table's rows are tidied, searched, and capped, and an app that doesn't
+// know tables keeps them as they are.
+func TestTables(t *testing.T) {
+	s, _ := privateStore(t)
+	sam := as("sam")
+	in := contracts.PrivateItemInput{Kind: contracts.PrivateTable, Rows: [][]string{
+		{" Date ", "", "Work", "", ""},
+		{"Mar 4", "", "Oil\nchange", "61,200"},
+		{"", " ", ""},
+		{"Jul 19"},
+	}}
+	item := keep(t, s, sam, in)
+	want := [][]string{{"Date", "Work", ""}, {"Mar 4", "Oil change", "61,200"}, {"Jul 19", "", ""}}
+	if !reflect.DeepEqual(item.Rows, want) {
+		t.Fatalf("rows = %q, want %q", item.Rows, want)
+	}
+	if found, err := s.List(sam, "oil 61,200"); err != nil || len(found) != 1 {
+		t.Fatalf("found %+v, %v", found, err)
+	}
+	item, err := s.Update(sam, item.ID, contracts.PrivateItemInput{Kind: contracts.PrivateTable, Pinned: true})
+	if err != nil || !item.Pinned || !reflect.DeepEqual(item.Rows, want) {
+		t.Fatalf("an app without tables left %+v, %v", item, err)
+	}
+	table := func(rows, columns int, cell string) contracts.PrivateItemInput {
+		in := contracts.PrivateItemInput{Kind: contracts.PrivateTable}
+		for range rows {
+			in.Rows = append(in.Rows, slices.Repeat([]string{cell}, columns))
+		}
+		return in
+	}
+	keep(t, s, sam, table(MaxRows, 1, "x"))
+	keep(t, s, sam, table(2, MaxColumns, strings.Repeat("é", MaxCellRunes)))
+	for name, bad := range map[string]struct {
+		in   contracts.PrivateItemInput
+		want error
+	}{
+		"too many rows":        {table(MaxRows+1, 1, "x"), ErrTable},
+		"too many columns":     {table(2, MaxColumns+1, "x"), ErrTable},
+		"too long a cell":      {table(2, 2, strings.Repeat("é", MaxCellRunes+1)), ErrTable},
+		"empty":                {table(3, 3, " "), ErrItem},
+		"a table with entries": {contracts.PrivateItemInput{Kind: contracts.PrivateTable, Title: "x", Entries: []contracts.PrivateEntry{{Text: "y"}}}, ErrItem},
+		"a note with rows":     {contracts.PrivateItemInput{Kind: contracts.PrivateNote, Title: "x", Rows: [][]string{{"y"}}}, ErrItem},
+	} {
+		if _, err := s.Create(sam, bad.in); !errors.Is(err, bad.want) {
+			t.Errorf("%s: %v, want %v", name, err, bad.want)
+		}
+	}
 }

@@ -1872,14 +1872,15 @@
   },
   "privateNotes": {
     "title": "私密筆記",
-    "meta": "只有你能閱讀的筆記和清單",
-    "intro": "只有你能閱讀的筆記和清單。它們在你的電腦上加密保存，使用這台電腦的其他人都無法開啟，管理員也不行。",
+    "meta": "只有你能閱讀的筆記、清單和表格",
+    "intro": "只有你能閱讀的筆記、清單和表格。它們在你的電腦上加密保存，使用這台電腦的其他人都無法開啟，管理員也不行。",
     "loading": "正在載入私密筆記…",
     "none": "這裡還沒有任何內容。寫一則筆記，或列一份清單，例如要帶的東西。",
     "noMatch": "沒有相符的內容。",
     "search": "搜尋私密筆記",
     "newNote": "新增筆記",
     "newChecklist": "新增清單",
+    "newTable": "新增表格",
     "delete": "刪除",
     "deleteAsk_other": "刪除 {{count}} 項？",
     "deleteForGood": "刪除後無法復原。",
@@ -1902,6 +1903,15 @@
       "text": "內容",
       "entries": "項目",
       "linesHint": "每行一個項目。以「x 」開頭的行表示已完成。"
+    },
+    "table": {
+      "column": "第 {{number}} 欄",
+      "cell": "{{column}}，第 {{number}} 列",
+      "addRow": "新增一列",
+      "addColumn": "新增一欄",
+      "removeRow": "刪除第 {{number}} 列",
+      "removeColumn": "刪除{{column}}",
+      "hint": "第一列是各欄的名稱。可以貼上從試算表複製的儲存格。"
     },
     "passphrase": {
       "add": "用密碼片語鎖定",

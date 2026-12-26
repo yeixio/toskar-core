@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { api } from '@/lib/api'
 import type { PrivateItem } from '@/types/api'
 import { Dialog } from './Dialog'
-import { fromLines, fromTags, toLines } from './privateItems'
+import { TableEditor } from './TableEditor'
+import { fromLines, fromTags, newRows, toLines } from './privateItems'
 
-/** Writes a new note or checklist, or changes one. */
+/** Writes a new note, checklist, or table, or changes one. */
 export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem['kind']; onClose: () => void }) {
   const { t } = useTranslation('private')
   const queryClient = useQueryClient()
@@ -18,15 +19,19 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
   const [body, setBody] = useState(before)
   const oldTags = (old?.tags ?? []).join(', ')
   const [tags, setTags] = useState(oldTags)
+  const [oldRows] = useState(() => (kind !== 'table' ? [] : old?.rows?.length ? old.rows : newRows()))
+  const [rows, setRows] = useState(oldRows)
   const [leaving, setLeaving] = useState(false)
   const input = {
     kind,
     title: title.trim(),
     text: kind === 'note' ? body : old?.text,
-    entries: kind === 'note' ? [] : fromLines(body),
+    entries: kind === 'checklist' ? fromLines(body) : [],
     pinned: old?.pinned ?? false,
     tags: fromTags(tags),
+    rows: kind === 'table' ? rows : undefined,
   }
+  const written = Boolean(title.trim() || body.trim() || rows.some((row) => row.some((cell) => cell.trim())))
   const save = useMutation({
     mutationFn: () => (old ? api.updatePrivateItem(old.id, input) : api.createPrivateItem(input)),
     onSuccess: () => {
@@ -44,40 +49,50 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
     }, 4 * 60_000)
     return () => clearInterval(every)
   }, [queryClient])
-  const changed = title !== (old?.title ?? '') || body !== before || tags !== oldTags
+  const changed = title !== (old?.title ?? '') || body !== before || tags !== oldTags || rows !== oldRows
   const write = (change: () => void) => {
     wrote.current = true
     setLeaving(false)
     change()
   }
+  // Always the same function, so typing in a table draws only its row again.
+  const writeRows = useCallback((next: SetStateAction<string[][]>) => {
+    wrote.current = true
+    setLeaving(false)
+    setRows(next)
+  }, [])
   // Escape doesn't throw away what was written without asking.
   const close = () => (changed && !leaving ? setLeaving(true) : onClose())
   return (
-    <Dialog wide title={old ? t('editTitle') : kind === 'note' ? t('newNote') : t('newChecklist')} onClose={close}>
+    <Dialog wide={kind === 'table' ? 'table' : true} title={old ? t('editTitle') : t(({ note: 'newNote', checklist: 'newChecklist', table: 'newTable' } as const)[kind])} onClose={close}>
       <form
         className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault()
-          if (title.trim() || body.trim()) save.mutate()
+          if (written) save.mutate()
         }}
       >
         <label className="block space-y-1">
           <span className="text-sm text-ink">{t('fields.title')}</span>
           <input dir="auto" className="field w-full" value={title} maxLength={120} onChange={(event) => write(() => setTitle(event.target.value))} />
         </label>
-        <label className="block space-y-1">
-          <span className="text-sm text-ink">{kind === 'note' ? t('fields.text') : t('fields.entries')}</span>
-          <textarea
-            dir="auto"
-            rows={10}
-            className="field w-full"
-            value={body}
-            maxLength={kind === 'note' ? 50_000 : undefined}
-            data-autofocus
-            aria-describedby={kind === 'checklist' ? 'private-lines' : undefined}
-            onChange={(event) => write(() => setBody(event.target.value))}
-          />
-        </label>
+        {kind === 'table' ? (
+          <TableEditor rows={rows} setRows={writeRows} />
+        ) : (
+          <label className="block space-y-1">
+            <span className="text-sm text-ink">{kind === 'note' ? t('fields.text') : t('fields.entries')}</span>
+            <textarea
+              dir="auto"
+              rows={10}
+              className="field w-full"
+              value={body}
+              maxLength={kind === 'note' ? 50_000 : undefined}
+              data-autofocus
+              aria-describedby={kind === 'checklist' ? 'private-lines' : undefined}
+              onChange={(event) => write(() => setBody(event.target.value))}
+            />
+          </label>
+        )}
         {kind === 'checklist' ? (
           <p id="private-lines" className="text-xs text-ink-muted">
             {t('fields.linesHint')}
@@ -106,7 +121,7 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
           <button type="button" className="btn-secondary" onClick={close}>
             {leaving ? t('discard') : t('cancel')}
           </button>
-          <button type="submit" className="btn-primary" disabled={save.isPending || !(title.trim() || body.trim())}>
+          <button type="submit" className="btn-primary" disabled={save.isPending || !written}>
             {t('save')}
           </button>
         </div>

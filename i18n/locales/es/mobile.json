@@ -1921,14 +1921,15 @@
   },
   "privateNotes": {
     "title": "Notas privadas",
-    "meta": "Notas y listas que solo tú puedes leer",
-    "intro": "Notas y listas que solo tú puedes leer. Están cifradas en tu computadora y nadie más que la use puede abrirlas, ni siquiera un administrador.",
+    "meta": "Notas, listas y tablas que solo tú puedes leer",
+    "intro": "Notas, listas y tablas que solo tú puedes leer. Están cifradas en tu computadora y nadie más que la use puede abrirlas, ni siquiera un administrador.",
     "loading": "Cargando tus notas privadas…",
     "none": "Aún no hay nada. Escribe una nota o haz una lista, por ejemplo de lo que vas a empacar.",
     "noMatch": "No hay coincidencias.",
     "search": "Buscar en las notas privadas",
     "newNote": "Nueva nota",
     "newChecklist": "Nueva lista",
+    "newTable": "Nueva tabla",
     "delete": "Eliminar",
     "deleteAsk_one": "¿Eliminar {{count}} elemento?",
     "deleteAsk_other": "¿Eliminar {{count}} elementos?",
@@ -1953,6 +1954,15 @@
       "text": "Texto",
       "entries": "Elementos",
       "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha."
+    },
+    "table": {
+      "column": "Columna {{number}}",
+      "cell": "{{column}}, fila {{number}}",
+      "addRow": "Agregar una fila",
+      "addColumn": "Agregar una columna",
+      "removeRow": "Quitar la fila {{number}}",
+      "removeColumn": "Quitar {{column}}",
+      "hint": "La primera fila da nombre a las columnas. Puedes pegar celdas copiadas de una hoja de cálculo."
     },
     "passphrase": {
       "add": "Bloquear con una frase de contraseña",
