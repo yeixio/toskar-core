@@ -274,3 +274,21 @@ func TestAboutPlex(t *testing.T) {
 		}
 	}
 }
+
+// Lidarr is looked at for the person's own music (#1309).
+func TestAboutLidarr(t *testing.T) {
+	for message, want := range map[string]bool{
+		"What albums are coming out this month?": true,
+		"Any missing albums?":                    true,
+		"When is the next album by Air?":         true,
+		"What's the best way to learn guitar?":   false,
+		"Make a photo album for grandma":         false,
+	} {
+		if got := aboutService("lidarr", message); got != want {
+			t.Errorf("%q about Lidarr: %v", message, got)
+		}
+	}
+	if !asksToAct("lidarr", "Download the new Air album") || asksToAct("lidarr", "Any missing albums?") {
+		t.Error("asking to search was misread")
+	}
+}

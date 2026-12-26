@@ -13,16 +13,16 @@ const SERVICES: Partial<Record<Device['kind'], string[]>> = {
   cover: ['open_cover', 'close_cover'],
 }
 
-/** What Sonarr and Radarr can do (#1309): look for everything missing. */
+/** What Sonarr, Radarr, and Lidarr can do (#1309): look for everything missing. */
 const SEARCH = 'search_missing'
 
-/** Sonarr and Radarr as something to pick beside the devices, when connected. */
+/** Sonarr, Radarr, and Lidarr as something to pick beside the devices, when connected. */
 function searchers(devices: Device[]): Device[] {
-  return ['sonarr', 'radarr']
+  return ['sonarr', 'radarr', 'lidarr']
     .filter((id) => devices.some((d) => d.connector === id))
     .map((id) => ({ connector: id, device: id, name: SEARCHERS[id], kind: 'other', state: '' }))
 }
-const SEARCHERS: Record<string, string> = { sonarr: 'Sonarr', radarr: 'Radarr' }
+const SEARCHERS: Record<string, string> = { sonarr: 'Sonarr', radarr: 'Radarr', lidarr: 'Lidarr' }
 
 /** A device's services; scenes and scripts can be turned on. */
 function servicesFor(d: Device): string[] {

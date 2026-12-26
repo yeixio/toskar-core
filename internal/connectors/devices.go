@@ -30,7 +30,7 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 	if err != nil {
 		return err
 	}
-	if service != "homeassistant" && service != "reolink" && service != "frigate" && service != "sonarr" && service != "radarr" &&
+	if service != "homeassistant" && service != "reolink" && service != "frigate" && service != "sonarr" && service != "radarr" && service != "lidarr" &&
 		service != "jellyfin" && service != "plex" && service != "seerr" {
 		return fmt.Errorf("%s has no devices to watch", s.Name())
 	}
@@ -44,9 +44,9 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 		watch = func() error { return reolinkWatchAll(ctx, m, cred, devices, onChange) }
 	case "frigate":
 		watch = func() error { return frigateWatch(ctx, m.client, cred, devices, onChange) }
-	case "sonarr", "radarr":
+	case "sonarr", "radarr", "lidarr":
 		watch = func() error {
-			return m.watchNews(ctx, service, devices, s.(Arr).whatsNew(ctx, m.client, cred), onChange)
+			return m.watchNews(ctx, service, devices, s.(arrNews).whatsNew(ctx, m.client, cred), onChange)
 		}
 	case "seerr":
 		watch = func() error { return m.watchNews(ctx, service, devices, seerrNew(ctx, m.client, cred), onChange) }
