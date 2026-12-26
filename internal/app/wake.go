@@ -149,7 +149,7 @@ func (a *App) learnWake(ctx context.Context, n contracts.Node) {
 		}
 	}
 	if err := a.Nodes.RememberWake(ctx, n.ID, info); err != nil && a.Logger != nil {
-		a.Logger.Warn("remember how to wake a computer", "node_id", n.ID, "error", err)
+		a.Logger.WarnContext(ctx, "remember how to wake a computer", "node_id", n.ID, "error", err)
 	}
 }
 
@@ -228,7 +228,7 @@ func (a *App) wakeAndWait(ctx context.Context, stop <-chan struct{}, nodeID stri
 	ticker := time.NewTicker(poll)
 	defer ticker.Stop()
 	if a.Logger != nil {
-		a.Logger.Info("waking a computer", "node_id", nodeID)
+		a.Logger.InfoContext(ctx, "waking a computer", "node_id", nodeID)
 	}
 	started, sent := time.Now(), time.Time{}
 	for {
@@ -243,7 +243,7 @@ func (a *App) wakeAndWait(ctx context.Context, stop <-chan struct{}, nodeID stri
 			return context.Canceled
 		case <-ctx.Done():
 			if a.Logger != nil {
-				a.Logger.Info("a computer didn't wake", "node_id", nodeID)
+				a.Logger.InfoContext(ctx, "a computer didn't wake", "node_id", nodeID)
 			}
 			return fmt.Errorf("no answer within %s", wait)
 		case <-ticker.C:
@@ -251,7 +251,7 @@ func (a *App) wakeAndWait(ctx context.Context, stop <-chan struct{}, nodeID stri
 		a.Nodes.RefreshPairedLiveness(ctx)
 		if n, err := a.Nodes.Get(ctx, nodeID); err == nil && n.Status == contracts.NodeStatusOnline {
 			if a.Logger != nil {
-				a.Logger.Info("a computer woke up", "node_id", nodeID, "after", time.Since(started).Round(time.Second).String())
+				a.Logger.InfoContext(ctx, "a computer woke up", "node_id", nodeID, "after", time.Since(started).Round(time.Second).String())
 			}
 			return nil
 		}

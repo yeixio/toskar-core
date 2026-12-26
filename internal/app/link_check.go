@@ -67,7 +67,7 @@ func (a *App) checkAnswerLinks(ctx context.Context, lang, conversationID, messag
 	})
 	if err != nil {
 		if a.Logger != nil {
-			a.Logger.Warn("save checked links", "message_id", messageID, "error", err)
+			a.Logger.WarnContext(ctx, "save checked links", "message_id", messageID, "error", err)
 		}
 		return
 	}

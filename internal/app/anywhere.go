@@ -253,14 +253,14 @@ func (a *App) startCheckout(ctx context.Context, plan string) (string, error) {
 	}
 	if page, err := json.Marshal(checkoutPage{URL: out.URL, Opened: now.Unix(), Expires: expires.Unix()}); err == nil {
 		if err := secrets.Write(stripeCheckoutPage, string(page)); err != nil {
-			a.Logger.Warn("access from anywhere: keeping the checkout page", "error", err)
+			a.Logger.WarnContext(ctx, "access from anywhere: keeping the checkout page", "error", err)
 		}
 	}
 	a.anywhere.mu.Lock()
 	a.anywhere.checkout, a.anywhere.opened, a.anywhere.expires = out.URL, now, expires
 	a.anywhere.ended, a.anywhere.lastError = false, ""
 	a.anywhere.mu.Unlock()
-	a.Logger.Info("access from anywhere: checkout opened", "plan", plan)
+	a.Logger.InfoContext(ctx, "access from anywhere: checkout opened", "plan", plan)
 	a.wakeAnywhere()
 	return out.URL, nil
 }
@@ -279,7 +279,7 @@ func (a *App) cancelCheckout(ctx context.Context) error {
 	a.anywhere.mu.Lock()
 	a.anywhere.checkout, a.anywhere.expires = "", time.Time{}
 	a.anywhere.mu.Unlock()
-	a.Logger.Info("access from anywhere: checkout cancelled")
+	a.Logger.InfoContext(ctx, "access from anywhere: checkout cancelled")
 	return nil
 }
 
@@ -345,7 +345,7 @@ func (a *App) moveSubscription(ctx context.Context) error {
 	if _, err := a.setRelayToken(ctx, tok, true); err != nil {
 		return err
 	}
-	a.Logger.Info("access from anywhere: subscription moved to this computer")
+	a.Logger.InfoContext(ctx, "access from anywhere: subscription moved to this computer")
 	return nil
 }
 
@@ -633,13 +633,13 @@ func (a *App) collectCheckout(ctx context.Context, checkout string) time.Duratio
 	a.anywhere.mu.Unlock()
 	if code == "" {
 		if err := secrets.Write(stripeSessionName, checkout); err != nil {
-			a.Logger.Warn("access from anywhere: keeping the subscription", "error", err)
+			a.Logger.WarnContext(ctx, "access from anywhere: keeping the subscription", "error", err)
 			return time.Minute
 		}
 		// What was bought turns access from anywhere on.
 		a.keepToken(ctx, tok, true)
 	} else if done {
-		a.Logger.Info("access from anywhere: checkout closed without paying", "code", code)
+		a.Logger.InfoContext(ctx, "access from anywhere: checkout closed without paying", "code", code)
 	}
 	if done {
 		_ = secrets.Delete(stripeCheckoutName)
@@ -672,10 +672,10 @@ func (a *App) exchange(ctx context.Context, session string) (string, string) {
 // anywhere on with enable.
 func (a *App) keepToken(ctx context.Context, tok string, enable bool) {
 	if _, err := a.setRelayToken(ctx, tok, enable); err != nil {
-		a.Logger.Warn("access from anywhere: keeping the relay token", "error", err)
+		a.Logger.WarnContext(ctx, "access from anywhere: keeping the relay token", "error", err)
 		return
 	}
-	a.Logger.Info("access from anywhere: token from the subscription", "first", enable)
+	a.Logger.InfoContext(ctx, "access from anywhere: token from the subscription", "first", enable)
 }
 
 // recordRelay records reaching Toskar's relay, or an organization's, by

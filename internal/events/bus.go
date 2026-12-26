@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/yeixio/toskar-core/internal/auth"
+	"github.com/yeixio/toskar-core/internal/reqid"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -21,6 +22,9 @@ type Event struct {
 	Payload   map[string]any `json:"payload,omitempty"`
 	// Contract is the client contract the event is written in (§68).
 	Contract string `json:"contract"`
+	// RequestID is the HTTP request the event came from, the same as in
+	// daemon.log and the X-Request-Id answer header (#71).
+	RequestID string `json:"request_id,omitempty"`
 	// Person is whose chat, task, tool call, memory, automation, or
 	// notification this is (#206); only they see it. It isn't sent.
 	Person string `json:"-"`
@@ -29,6 +33,12 @@ type Event struct {
 // For is the event as person's.
 func (e Event) For(person string) Event {
 	e.Person = person
+	return e
+}
+
+// During is the event as part of the request ctx belongs to (#71).
+func (e Event) During(ctx context.Context) Event {
+	e.RequestID = reqid.Use(ctx)
 	return e
 }
 
@@ -205,6 +215,7 @@ func (b *Bus) PublishFor(ctx context.Context, evt Event) {
 	}
 	if ctx != nil {
 		evt.Person = auth.PersonID(ctx)
+		evt = evt.During(ctx)
 		if note, _ := ctx.Value(noteKey{}).(func(Event)); note != nil {
 			note(evt)
 		}

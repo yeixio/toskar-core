@@ -38,7 +38,7 @@ func (a *App) digestLoop(ctx context.Context) {
 	defer ticker.Stop()
 	for {
 		if err := a.sendDigestIfDue(ctx, time.Now()); err != nil && a.Logger != nil {
-			a.Logger.Warn("automation digest", "error", err)
+			a.Logger.WarnContext(ctx, "automation digest", "error", err)
 		}
 		select {
 		case <-ctx.Done():

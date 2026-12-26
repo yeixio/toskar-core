@@ -125,14 +125,14 @@ func (k *knowledgeModels) endpoint(ctx context.Context, role, mode string) (cont
 		if ctx.Err() == nil {
 			k.failed.Store(m.ID, time.Now())
 			if a.Logger != nil {
-				a.Logger.Warn("supporting model did not start; knowledge search uses keywords", "model", m.ID, "mode", mode, "error", err)
+				a.Logger.WarnContext(ctx, "supporting model did not start; knowledge search uses keywords", "model", m.ID, "mode", mode, "error", err)
 			}
 		}
 		return m, "", mimir.ErrNotNow
 	}
 	k.failed.Delete(m.ID)
 	if a.Logger != nil {
-		a.Logger.Info("supporting model loaded for knowledge search", "model", m.ID, "mode", mode)
+		a.Logger.InfoContext(ctx, "supporting model loaded for knowledge search", "model", m.ID, "mode", mode)
 	}
 	return m, ep, nil
 }

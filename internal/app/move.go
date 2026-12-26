@@ -183,7 +183,7 @@ func (a *App) AnswerMove(ctx context.Context, in api.MoveAnswer) (api.MoveStatus
 		a.moving.away, a.moving.refused = nil, in.NodeID
 	}
 	a.moving.mu.Unlock()
-	a.Logger.Info("answered a move to another computer", "to", in.NodeID, "allowed", in.Allow)
+	a.Logger.InfoContext(ctx, "answered a move to another computer", "to", in.NodeID, "allowed", in.Allow)
 	return a.Move(ctx)
 }
 
@@ -223,7 +223,7 @@ func (a *App) DeleteMovedModels(ctx context.Context) (api.MoveStatus, error) {
 	if err := backup.DeleteLeftModels(a.startDataDir, keep); err != nil {
 		return api.MoveStatus{}, err
 	}
-	a.Logger.Info("deleted the models left from a move", "to", m.To)
+	a.Logger.InfoContext(ctx, "deleted the models left from a move", "to", m.To)
 	return a.Move(ctx)
 }
 
@@ -310,7 +310,7 @@ func (a *App) StartMove(ctx context.Context, in api.MoveInput) (api.MoveStatus, 
 			h.Status = "refused"
 		default:
 			h.Status, h.Error = "failed", err.Error()
-			a.Logger.Warn("move to this computer failed", "from", n.ID, "error", err)
+			a.Logger.WarnContext(ctx, "move to this computer failed", "from", n.ID, "error", err)
 		}
 		a.moving.mu.Unlock()
 		if err == nil {
@@ -367,7 +367,7 @@ func (a *App) moveFrom(ctx context.Context, n contracts.Node, skipModels bool) e
 		_ = backup.Unstage(a.startDataDir)
 		return fmt.Errorf("the other computer didn't hand over: %w", err)
 	}
-	a.Logger.Info("everything moved to this computer", "from", n.ID)
+	a.Logger.InfoContext(ctx, "everything moved to this computer", "from", n.ID)
 	return nil
 }
 
@@ -491,7 +491,7 @@ func (a *App) copyModel(ctx context.Context, c *nodes.Client, root string, f mov
 	var err error
 	for try := range moveTries {
 		if try > 0 {
-			a.Logger.Info("copying a model again from where it stopped", "file", f.Name, "error", err)
+			a.Logger.InfoContext(ctx, "copying a model again from where it stopped", "file", f.Name, "error", err)
 			select {
 			case <-ctx.Done():
 				return ctx.Err()
@@ -720,7 +720,7 @@ func (a *App) handleMoveAsk(w http.ResponseWriter, r *http.Request) {
 	}
 	a.moving.mu.Unlock()
 	if fresh {
-		a.Logger.Info("a paired computer asks to take over from this one", "node_id", peer)
+		a.Logger.InfoContext(r.Context(), "a paired computer asks to take over from this one", "node_id", peer)
 		if a.Notifications != nil {
 			_, _ = a.Notifications.Notify(r.Context(), gjallarhorn.Request{
 				SourceType: "backup", Category: gjallarhorn.CategorySystem, Severity: gjallarhorn.SeverityWarning,
@@ -1011,7 +1011,7 @@ func (a *App) handleMoveDone(w http.ResponseWriter, r *http.Request) {
 		peerJSONError(w, http.StatusInternalServerError, "PEER_FAILED", err)
 		return
 	}
-	a.Logger.Info("everything moved to another computer; starting fresh", "to", to.NodeID)
+	a.Logger.InfoContext(r.Context(), "everything moved to another computer; starting fresh", "to", to.NodeID)
 	a.restartAfterMove()
 	w.WriteHeader(http.StatusNoContent)
 }

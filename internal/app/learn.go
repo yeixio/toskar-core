@@ -142,7 +142,7 @@ func (a *App) learnWhenIdle() {
 		}
 		ctx, cancel := context.WithTimeout(job.turn, 3*time.Minute)
 		if err := a.learn(ctx, id, job.modelID, job.projectID); err != nil {
-			a.Logger.Warn("learn from conversation", "conversation_id", id, "error", err)
+			a.Logger.WarnContext(ctx, "learn from conversation", "conversation_id", id, "error", err)
 		}
 		cancel()
 	}

@@ -21,7 +21,7 @@ func (a *App) enterWork(ctx context.Context, class share.Class, label string, wa
 	}
 	return a.Share.Enter(ctx, class, label, func(reason string) {
 		if a.Logger != nil {
-			a.Logger.Info("work waiting", "class", class.String(), "label", label, "reason", reason)
+			a.Logger.InfoContext(ctx, "work waiting", "class", class.String(), "label", label, "reason", reason)
 		}
 		if a.Bus != nil {
 			a.Bus.Publish(events.New(EventWorkWaiting, map[string]any{"class": class.String(), "label": label, "reason": reason}))

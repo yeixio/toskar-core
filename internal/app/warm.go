@@ -53,7 +53,7 @@ func (a *App) warmChat(ctx context.Context, req contracts.ModelWarmRequest) (con
 		load, cancel := context.WithTimeout(context.WithoutCancel(ctx), warmFor)
 		defer cancel()
 		if _, err := a.startModelLocal(load, modelID); err != nil && a.Logger != nil {
-			a.Logger.Warn("warm-up load failed", "model", modelID, "error", err)
+			a.Logger.WarnContext(ctx, "warm-up load failed", "model", modelID, "error", err)
 		}
 	}()
 	return contracts.ModelWarmResponse{ModelID: modelID, Status: "loading"}, nil

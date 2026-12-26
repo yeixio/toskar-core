@@ -175,7 +175,7 @@ func (a *App) freeForMedia(ctx context.Context, need int64) {
 	for _, m := range yielded {
 		a.pinYielded.Store(m.ModelID, yield{forModel: mediaYield, at: time.Now()})
 		if a.Logger != nil {
-			a.Logger.Info("model kept running steps aside for a picture or clip", "model_id", m.ModelID)
+			a.Logger.InfoContext(ctx, "model kept running steps aside for a picture or clip", "model_id", m.ModelID)
 		}
 	}
 	stop = append(stop, yielded...)
@@ -186,7 +186,7 @@ func (a *App) freeForMedia(ctx context.Context, need int64) {
 	for _, m := range stop {
 		if err := a.stopModelLocal(ctx, m.InstanceID); err != nil {
 			if a.Logger != nil {
-				a.Logger.Warn("unload for a picture or clip", "model_id", m.ModelID, "error", err)
+				a.Logger.WarnContext(ctx, "unload for a picture or clip", "model_id", m.ModelID, "error", err)
 			}
 			continue
 		}
@@ -269,7 +269,7 @@ func (a *App) waitForMedia(ctx context.Context, modelID string) error {
 	}
 	reason := "Waiting for a " + what + " to finish"
 	if a.Logger != nil {
-		a.Logger.Info("model start waiting", "model_id", modelID, "reason", reason)
+		a.Logger.InfoContext(ctx, "model start waiting", "model_id", modelID, "reason", reason)
 	}
 	if a.Bus != nil {
 		a.Bus.Publish(events.New(EventWorkWaiting, map[string]any{"class": "media", "label": modelID, "reason": reason}))

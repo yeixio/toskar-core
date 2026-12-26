@@ -62,7 +62,7 @@ func (a *App) seedAdmin(ctx context.Context) error {
 		return fmt.Errorf("add the Admin from TOSKAR_ADMIN_EMAIL: %w", err)
 	}
 	auth.NewActivity(a.DB.SQL).Record(ctx, person, "added", "role admin, from the environment")
-	a.Logger.Info("added an Admin from the environment", "username", username, "email", email)
+	a.Logger.InfoContext(ctx, "added an Admin from the environment", "username", username, "email", email)
 	return nil
 }
 

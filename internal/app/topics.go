@@ -429,6 +429,6 @@ func (e *chatExecEnv) recordAttempt(ctx context.Context, label string) {
 		a.PortalID = e.opts.Portal
 	}
 	if err := e.app.TopicLog.Add(context.WithoutCancel(ctx), a); err != nil && e.app.Logger != nil {
-		e.app.Logger.Warn("keep off-topic attempt", "error", err)
+		e.app.Logger.WarnContext(ctx, "keep off-topic attempt", "error", err)
 	}
 }

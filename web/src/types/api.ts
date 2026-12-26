@@ -1788,6 +1788,8 @@ export interface YggdrasilEvent {
   task_id?: string
   node_id?: string
   payload?: Record<string, unknown>
+  /** The HTTP request the event came from, as daemon.log has it (#71). */
+  request_id?: string
   /** The client contract the event is written in (spec §68). */
   contract?: string
 }

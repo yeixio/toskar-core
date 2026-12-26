@@ -59,7 +59,7 @@ func (a *App) saveSwarm(ctx context.Context, st *swarmState) {
 		return
 	}
 	if err := a.Swarms.Save(context.WithoutCancel(ctx), st.snapshot()); err != nil && a.Logger != nil {
-		a.Logger.Warn("save swarm", "swarm_id", st.rec.ID, "error", err)
+		a.Logger.WarnContext(ctx, "save swarm", "swarm_id", st.rec.ID, "error", err)
 	}
 }
 
@@ -253,7 +253,7 @@ func (e *chatExecEnv) RunSwarm(ctx context.Context, req swarm.Request) (swarm.Ou
 		if ws != nil {
 			// What it did, finished or not, is kept on its branch.
 			if _, err := ws.Commit(context.WithoutCancel(ctx), ag.Worktree, swarm.Label(ag.N, ag.Part.Title)); err != nil && a.Logger != nil {
-				a.Logger.Warn("commit a swarm agent's work", "swarm_id", st.rec.ID, "agent", ag.N, "error", err)
+				a.Logger.WarnContext(ctx, "commit a swarm agent's work", "swarm_id", st.rec.ID, "agent", ag.N, "error", err)
 			}
 		}
 		return r

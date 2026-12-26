@@ -291,7 +291,7 @@ func (d *deviceTriggers) watchForAnimals(ctx context.Context, automation automat
 	case errors.Is(err, errNoSeeingModel), errors.Is(err, context.DeadlineExceeded):
 		// The model may still be downloading; Automations says what it needs.
 		if d.app.Logger != nil {
-			d.app.Logger.Warn("animal alert couldn't look", "automation", automation.Name, "error", err)
+			d.app.Logger.WarnContext(ctx, "animal alert couldn't look", "automation", automation.Name, "error", err)
 		}
 		return
 	case err == nil && found.Sighting == nil:
@@ -302,7 +302,7 @@ func (d *deviceTriggers) watchForAnimals(ctx context.Context, automation automat
 	// A look that failed runs too, without a sighting: the run looks again,
 	// and one that fails is told to the person as any run's failure is.
 	if _, err := d.app.AutomationRunner.RunWith(ctx, automation.ID, found); err != nil && !errors.Is(err, automations.ErrRunning) && d.app.Logger != nil {
-		d.app.Logger.Warn("animal alert failed to start", "automation", automation.ID, "error", err)
+		d.app.Logger.WarnContext(ctx, "animal alert failed to start", "automation", automation.ID, "error", err)
 	}
 }
 

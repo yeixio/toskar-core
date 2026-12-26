@@ -49,7 +49,7 @@ func (a *App) RestoreBackup(ctx context.Context, in api.RestoreInput) (api.Resto
 	if uploads := filepath.Join(a.startDataDir, uploadsForRestore); strings.HasPrefix(file, uploads+string(filepath.Separator)) {
 		_ = os.Remove(file)
 	}
-	a.Logger.Info("a backup is ready to restore", "restart_now", in.RestartNow)
+	a.Logger.InfoContext(ctx, "a backup is ready to restore", "restart_now", in.RestartNow)
 	out, err := a.RestoreStatus(ctx)
 	if err != nil {
 		return out, err

@@ -122,7 +122,7 @@ func (s *swarmService) Delete(ctx context.Context, id string) error {
 	}
 	if rec.Folder != "" {
 		if _, err := swarm.DeleteBranches(context.WithoutCancel(ctx), rec.Folder, rec.ID); err != nil && s.app.Logger != nil {
-			s.app.Logger.Warn("delete swarm branches", "swarm_id", id, "error", err)
+			s.app.Logger.WarnContext(ctx, "delete swarm branches", "swarm_id", id, "error", err)
 		}
 	}
 	return nil

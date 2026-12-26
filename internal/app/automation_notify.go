@@ -140,7 +140,7 @@ func (a *App) notifyFromEvents(ctx context.Context) {
 				}
 				if ok {
 					if _, err := a.Notifications.Notify(context.WithoutCancel(ctx), req); err != nil && a.Logger != nil {
-						a.Logger.Warn("notification failed", "event", evt.Type, "error", err)
+						a.Logger.WarnContext(ctx, "notification failed", "event", evt.Type, "error", err)
 					}
 				}
 			}

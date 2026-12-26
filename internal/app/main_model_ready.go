@@ -243,7 +243,7 @@ func (a *App) readyMainModel(ctx context.Context) {
 	load, cancel := context.WithTimeout(ctx, warmFor)
 	defer cancel()
 	if _, err := a.startModelLocal(load, id); err != nil && a.Logger != nil {
-		a.Logger.Warn("main chat model didn't load", "model", id, "error", err)
+		a.Logger.WarnContext(ctx, "main chat model didn't load", "model", id, "error", err)
 	}
 }
 

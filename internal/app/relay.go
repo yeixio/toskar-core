@@ -110,7 +110,7 @@ func (a *App) applyRelay() {
 				ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 				defer cancel()
 				if err := old.Withdraw(ctx); err != nil {
-					a.Logger.Info("relay: couldn't withdraw the address record", "error", err)
+					a.Logger.InfoContext(ctx, "relay: couldn't withdraw the address record", "error", err)
 				}
 			}()
 		}

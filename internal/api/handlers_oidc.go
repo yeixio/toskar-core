@@ -105,7 +105,7 @@ func (s *Server) publicBase(r *http.Request) string {
 // oidcFailed sends the browser back to the sign-in screen, which says why.
 func (s *Server) oidcFailed(w http.ResponseWriter, r *http.Request, reason string, err error) {
 	if err != nil {
-		s.deps.Logger.Warn("sign-in with the provider failed", "reason", reason, "error", err)
+		s.deps.Logger.WarnContext(r.Context(), "sign-in with the provider failed", "reason", reason, "error", err)
 	}
 	http.Redirect(w, r, "/?oidc_error="+url.QueryEscape(reason), http.StatusSeeOther)
 }

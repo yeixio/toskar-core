@@ -60,7 +60,7 @@ func (a *App) makeRoomFor(ctx context.Context, modelID string) {
 		}
 		a.pinYielded.Store(v.ModelID, yield{forModel: modelID, at: time.Now()})
 		if err := a.stopModelLocal(ctx, v.InstanceID); err != nil && a.Logger != nil {
-			a.Logger.Warn("always running model didn't stop to make room", "model", v.ModelID, "for", modelID, "error", err)
+			a.Logger.WarnContext(ctx, "always running model didn't stop to make room", "model", v.ModelID, "for", modelID, "error", err)
 		}
 	}
 }
@@ -250,7 +250,7 @@ func (a *App) keepPinnedLoaded(ctx context.Context) {
 		func() {
 			defer a.pinLoading.Delete(id)
 			if _, err := a.startModelLocal(ctx, id); err != nil && a.Logger != nil {
-				a.Logger.Warn("always running model didn't load", "model", id, "error", err)
+				a.Logger.WarnContext(ctx, "always running model didn't load", "model", id, "error", err)
 			}
 		}()
 	}

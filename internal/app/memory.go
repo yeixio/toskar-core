@@ -222,7 +222,7 @@ func (a *App) summarizeLater(turn context.Context, conversationID, modelID strin
 		ran, err := a.summarizer.RunWith(ctx, a.compactJob(ctx, modelID, false), conversationID, stored, windowTokens)
 		switch {
 		case err != nil:
-			a.Logger.Warn("summarize conversation", "conversation_id", conversationID, "error", err)
+			a.Logger.WarnContext(ctx, "summarize conversation", "conversation_id", conversationID, "error", err)
 		case ran:
 			a.publish(ctx, events.New("chat.summarized", map[string]any{"conversation_id": conversationID}))
 		}

@@ -24,12 +24,12 @@ func (a *App) setAPITLS(ctx context.Context) {
 			info.Custom = true
 		} else {
 			info.Error = err.Error()
-			a.Logger.Warn("own API certificate not used", "error", err)
+			a.Logger.WarnContext(ctx, "own API certificate not used", "error", err)
 		}
 	}
 	if !info.Custom {
 		if cert, err = auth.APICertificate(auth.NewSecretStore(cfg.DataDir)); err != nil {
-			a.Logger.Warn("API serves plain HTTP only: no certificate", "error", err)
+			a.Logger.WarnContext(ctx, "API serves plain HTTP only: no certificate", "error", err)
 			return
 		}
 	}
@@ -88,7 +88,7 @@ func (a *App) startTLSSwitch(ctx context.Context) {
 	secrets := auth.NewSecretStore(a.Config.Get().DataDir)
 	next, err := auth.NextAPICertificate(secrets)
 	if err != nil {
-		a.Logger.Warn("the API certificate names this computer and can't be replaced", "error", err)
+		a.Logger.WarnContext(ctx, "the API certificate names this computer and can't be replaced", "error", err)
 		return
 	}
 	sw := &tlsSwitch{secrets: secrets, next: next, wake: make(chan struct{}, 1)}
@@ -162,7 +162,7 @@ func (a *App) maybeSwitchTLS(ctx context.Context, sw *tlsSwitch, now time.Time) 
 		return false
 	}
 	if err := auth.PromoteNextAPICertificate(sw.secrets); err != nil {
-		a.Logger.Warn("couldn't switch to the API certificate without the computer's name", "error", err)
+		a.Logger.WarnContext(ctx, "couldn't switch to the API certificate without the computer's name", "error", err)
 		return false
 	}
 	_ = sw.secrets.Delete(tlsSwitchFile)
@@ -175,7 +175,7 @@ func (a *App) maybeSwitchTLS(ctx context.Context, sw *tlsSwitch, now time.Time) 
 		a.relay.RegisterNow()
 	}
 	a.relayMu.Unlock()
-	a.Logger.Info("switched to an API certificate without the computer's name")
+	a.Logger.InfoContext(ctx, "switched to an API certificate without the computer's name")
 	return true
 }
 

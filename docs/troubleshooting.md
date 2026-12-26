@@ -24,6 +24,14 @@ The API defaults to `7331` and Bifrost to `7332`. Stop the other process, or cha
 
 `toskarctl paths` prints the log directory. The daemon appends JSON to `logs/daemon.log` and to standard output. With the deb or rpm package, the service's output is in `journalctl -u toskar`. llama-server writes its own log next to `daemon.log`.
 
+Every answer from the API has an `X-Request-Id` header. The log lines a request caused have the same ID as `request_id`, and so do its events, so one failed chat can be followed from start to end:
+
+```sh
+grep '"request_id":"3f0c…"' daemon.log
+```
+
+A chat that failed logs `chat failed` with its task, its conversation, and the reason. To pick the ID yourself, send `X-Request-Id` with the request: up to 64 letters, digits, dots, dashes, and underscores. Requests that caused no log line and no event aren't in the log.
+
 Remove API keys, tokens, personal data, private URLs, and credentials before you paste a log into an issue.
 
 ## apt-get install toskar doesn't run

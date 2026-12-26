@@ -39,7 +39,7 @@ func (a *App) deleteConversations(ctx context.Context, ids []string) (contracts.
 		if a.Artifacts != nil {
 			if err := a.Artifacts.DeleteConversation(ctx, id); err != nil {
 				// The chat is gone; a file left behind is logged, not undone.
-				a.Logger.Warn("chat files not removed", "conversation_id", id, "err", err)
+				a.Logger.WarnContext(ctx, "chat files not removed", "conversation_id", id, "err", err)
 			}
 		}
 	}
@@ -48,6 +48,6 @@ func (a *App) deleteConversations(ctx context.Context, ids []string) (contracts.
 			out.Skipped = append(out.Skipped, contracts.ConversationSkipped{ID: id, Reason: "not_found"})
 		}
 	}
-	a.Logger.Info("chats deleted", "person_id", auth.PersonID(ctx), "deleted", len(deleted), "skipped", len(out.Skipped))
+	a.Logger.InfoContext(ctx, "chats deleted", "person_id", auth.PersonID(ctx), "deleted", len(deleted), "skipped", len(out.Skipped))
 	return out, nil
 }

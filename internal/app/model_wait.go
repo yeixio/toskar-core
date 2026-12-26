@@ -283,12 +283,12 @@ func (a *App) answerReadyNotice(ctx context.Context, conversationID, title strin
 func (a *App) unloadForRoom(ctx context.Context, m gpuModel, forModel string) {
 	if err := a.stopModelLocal(ctx, m.InstanceID); err != nil {
 		if a.Logger != nil {
-			a.Logger.Warn("unload for room on the graphics card", "model_id", m.ModelID, "for", forModel, "error", err)
+			a.Logger.WarnContext(ctx, "unload for room on the graphics card", "model_id", m.ModelID, "for", forModel, "error", err)
 		}
 		return
 	}
 	if a.Logger != nil {
-		a.Logger.Info("unloaded a model for room on the graphics card", "model", m.ModelID, "for", forModel, "gpu_bytes", m.GPU)
+		a.Logger.InfoContext(ctx, "unloaded a model for room on the graphics card", "model", m.ModelID, "for", forModel, "gpu_bytes", m.GPU)
 	}
 	if a.Bus != nil {
 		a.Bus.Publish(events.New(events.ModelUnloaded, map[string]any{

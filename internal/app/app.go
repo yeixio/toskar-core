@@ -75,6 +75,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/relayclient"
 	"github.com/yeixio/toskar-core/internal/remotetools"
 	"github.com/yeixio/toskar-core/internal/replylang"
+	"github.com/yeixio/toskar-core/internal/reqid"
 	"github.com/yeixio/toskar-core/internal/runlog"
 	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/runtimes/external"
@@ -422,6 +423,8 @@ func New(opts Options) (*App, error) {
 	if logger == nil {
 		logger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	}
+	// Lines logged with a request's context carry its ID (#71).
+	logger = slog.New(reqid.Handler(logger.Handler()))
 	// A quality run answers the web from fixed pages (tests/quality/web.json)
 	// so every model reads the same thing; never on for real use. Read
 	// before anything is opened, so a bad file leaves nothing behind.
@@ -603,7 +606,7 @@ func New(opts Options) (*App, error) {
 	// llama.cpp updated by itself is recorded in What left this computer.
 	llamaRT.Updated = func(ctx context.Context, from, to string) {
 		a.recordDownload(ctx, "github.com", "llama.cpp "+to+", replacing "+from+", so newer models load")
-		a.Logger.Info("llama.cpp updated", "from", from, "to", to)
+		a.Logger.InfoContext(ctx, "llama.cpp updated", "from", from, "to", to)
 	}
 	// The CUDA build, for models bigger than an NVIDIA card (#1200), is
 	// about 700 MB, so it follows llama.cpp's own updates switch.
@@ -617,7 +620,7 @@ func New(opts Options) (*App, error) {
 	// before came back (#1574): Settings › About › Dependencies says so.
 	llamaRT.RolledBack = func(ctx context.Context, from, to string) {
 		a.noteDependency(ctx, "llamacpp", true, true, fmt.Errorf("llama.cpp %s didn't load a model that worked on %s, so Toskar went back to %s and skips %s", from, to, to, from))
-		a.Logger.Warn("llama.cpp rolled back", "from", from, "to", to)
+		a.Logger.WarnContext(ctx, "llama.cpp rolled back", "from", from, "to", to)
 	}
 	exited := func(instanceID, modelID string, exitCode int, stderrTail string) {
 		a.Health.ReportProcessExit(instanceID, exitCode, stderrTail)
@@ -1618,7 +1621,7 @@ func (a *App) requireKeyForRemoteBind(ctx context.Context) error {
 		// to this computer only rather than refuse to start (#216). A host
 		// set in the environment, as in Docker, still needs a key.
 		if cfg.LANAPIEnabled && config.Env("API_HOST") == "" {
-			a.Logger.Warn("local network access turned off: no API key or phone can use it")
+			a.Logger.WarnContext(ctx, "local network access turned off: no API key or phone can use it")
 			return a.Config.Update(func(c *config.Config) {
 				c.LANAPIEnabled, c.APIHost = false, config.DefaultBindLoopback
 			})
@@ -1634,9 +1637,9 @@ func (a *App) Start(ctx context.Context) error {
 	// and only on this computer (#231).
 	if addr := config.Env("PPROF"); addr != "" {
 		if got, err := diagnostics.ServeProfiles(ctx, addr); err != nil {
-			a.Logger.Warn("profiles not served", "error", err)
+			a.Logger.WarnContext(ctx, "profiles not served", "error", err)
 		} else {
-			a.Logger.Info("profiles served", "addr", "http://"+got.String()+"/debug/pprof/")
+			a.Logger.InfoContext(ctx, "profiles served", "addr", "http://"+got.String()+"/debug/pprof/")
 		}
 	}
 	ctx, a.cancel = context.WithCancel(ctx)
@@ -1679,7 +1682,7 @@ func (a *App) Start(ctx context.Context) error {
 	// Tasks an earlier run left pending or running can't finish now, and
 	// chats from before chat tasks were settled never left pending.
 	if n, err := a.Tasks.SettleInterrupted(ctx); err == nil && n > 0 {
-		a.Logger.Info("settled tasks left unfinished", "count", n)
+		a.Logger.InfoContext(ctx, "settled tasks left unfinished", "count", n)
 	}
 	a.notifyFromEvents(ctx)
 	a.Notifications.Start(ctx)
@@ -1708,14 +1711,14 @@ func (a *App) Start(ctx context.Context) error {
 	}
 	cfg := a.Config.Get()
 	if err := a.enableBackgroundWhenScheduled(ctx); err != nil && a.Logger != nil {
-		a.Logger.Warn("could not keep the daemon running for schedules", "error", err)
+		a.Logger.WarnContext(ctx, "could not keep the daemon running for schedules", "error", err)
 	}
 	if cfg.DiscoveryEnabled && (cfg.InternalHost == "" || cfg.InternalHost == "127.0.0.1" || cfg.InternalHost == "localhost") {
 		_ = a.Config.Update(func(c *config.Config) { c.InternalHost = "0.0.0.0" })
 		cfg = a.Config.Get()
 	}
 
-	a.Logger.Info("toskar starting",
+	a.Logger.InfoContext(ctx, "toskar starting",
 		"version", version.Version,
 		"node_id", cfg.NodeID,
 		"data_dir", cfg.DataDir,
@@ -1732,7 +1735,7 @@ func (a *App) Start(ctx context.Context) error {
 		if cfg.DiscoveryEnabled {
 			adv, err := startAdvertise(cfg, true)
 			if err != nil {
-				a.Logger.Warn("mdns advertise failed", "error", err)
+				a.Logger.WarnContext(ctx, "mdns advertise failed", "error", err)
 			} else {
 				a.discoveryMu.Lock()
 				a.advertiser = adv
@@ -1881,9 +1884,9 @@ func (a *App) Start(ctx context.Context) error {
 	go func() {
 		defer a.wg.Done()
 		addr := cfg.InternalAddr()
-		a.Logger.Info("starting bifrost listener", "addr", addr)
+		a.Logger.InfoContext(ctx, "starting bifrost listener", "addr", addr)
 		if err := a.internal.ListenAndServe(addr); err != nil && ctx.Err() == nil {
-			a.Logger.Error("internal server failed", "error", err, "addr", addr)
+			a.Logger.ErrorContext(ctx, "internal server failed", "error", err, "addr", addr)
 		}
 	}()
 
@@ -1891,7 +1894,7 @@ func (a *App) Start(ctx context.Context) error {
 	a.announce()
 	if others := a.otherInstances(); len(others) > 0 && a.Logger != nil {
 		for _, o := range others {
-			a.Logger.Warn("another Toskar is running on this computer", "pid", o.PID, "name", o.Name, "data_dir", o.DataDir, "api_port", o.API, "version", o.Version)
+			a.Logger.WarnContext(ctx, "another Toskar is running on this computer", "pid", o.PID, "name", o.Name, "data_dir", o.DataDir, "api_port", o.API, "version", o.Version)
 		}
 	}
 
@@ -1905,11 +1908,11 @@ func (a *App) Start(ctx context.Context) error {
 		// A permanent router mapping a crash left is noted here (#1262).
 		a.portKeeper.Record = filepath.Join(cfg.DataDir, "port-mapping.json")
 		if err := a.applyRemoteAccess(); err != nil && a.Logger != nil {
-			a.Logger.Warn("access from anywhere could not listen", "port", cfg.RemotePort(), "error", err)
+			a.Logger.WarnContext(ctx, "access from anywhere could not listen", "port", cfg.RemotePort(), "error", err)
 		}
 		// Ollama's port, when it's on, unless another program has it (#1396).
 		if err := a.applyOllamaPort(); err != nil && a.Logger != nil {
-			a.Logger.Warn("the ollama port could not listen", "port", api.OllamaPort, "error", err)
+			a.Logger.WarnContext(ctx, "the ollama port could not listen", "port", api.OllamaPort, "error", err)
 		}
 		// Mapping a port sweeps on its own; otherwise remove what's left.
 		if !mapsPort(cfg) {
@@ -1990,7 +1993,7 @@ func (a *App) Shutdown(ctx context.Context) error {
 		}
 		_ = a.DB.Close()
 	}
-	a.Logger.Info("toskar stopped")
+	a.Logger.InfoContext(ctx, "toskar stopped")
 	return nil
 }
 
@@ -2735,7 +2738,7 @@ func (a *App) ResetApp(ctx context.Context, deleteModels bool) (contracts.Settin
 			}
 		}
 	}
-	a.Logger.Info("application reset to defaults", "delete_models", deleteModels)
+	a.Logger.InfoContext(ctx, "application reset to defaults", "delete_models", deleteModels)
 	return a.settingsView(ctx)
 }
 
@@ -2794,9 +2797,9 @@ func (a *App) portalRetentionLoop(ctx context.Context) {
 	defer ticker.Stop()
 	for {
 		if n, err := a.Portals.Prune(ctx); err != nil {
-			a.Logger.Warn("portal retention", "error", err)
+			a.Logger.WarnContext(ctx, "portal retention", "error", err)
 		} else if n > 0 {
-			a.Logger.Info("portal retention", "conversations_deleted", n)
+			a.Logger.InfoContext(ctx, "portal retention", "conversations_deleted", n)
 		}
 		select {
 		case <-ctx.Done():

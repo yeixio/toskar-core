@@ -31,7 +31,7 @@ func (a *App) modelStore(ctx context.Context) (contracts.ModelStore, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		if err != nil {
-			a.Logger.Warn("model store listing", "sort", sort, "error", err)
+			a.Logger.WarnContext(ctx, "model store listing", "sort", sort, "error", err)
 			return
 		}
 		*into, live = list, true
@@ -48,7 +48,7 @@ func (a *App) modelStore(ctx context.Context) (contracts.ModelStore, error) {
 		defer wg.Done()
 		got, fresh, err := a.HF.Daily(ctx, "")
 		if err != nil {
-			a.Logger.Warn("daily model store", "error", err)
+			a.Logger.WarnContext(ctx, "daily model store", "error", err)
 			return
 		}
 		if fresh && a.Egress != nil {
@@ -108,7 +108,7 @@ func (a *App) qualityResults(ctx context.Context) contracts.QualityResults {
 	}
 	got, err := a.Ratings.QualityResults(ctx)
 	if err != nil {
-		a.Logger.Warn("quality results", "error", err)
+		a.Logger.WarnContext(ctx, "quality results", "error", err)
 		return empty
 	}
 	return got

@@ -137,7 +137,7 @@ func (t *mediaMaker) Execute(ctx context.Context, args map[string]any) (map[stri
 		return nil, err
 	}
 	if t.app.Logger != nil {
-		t.app.Logger.Warn("ComfyUI didn't make it; using the built-in engine", "workflow", w.Name, "error", err)
+		t.app.Logger.WarnContext(ctx, "ComfyUI didn't make it; using the built-in engine", "workflow", w.Name, "error", err)
 	}
 	res, builtInErr := t.Proxy.Execute(ctx, args)
 	if builtInErr != nil {

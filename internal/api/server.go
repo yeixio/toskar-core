@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bufio"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -47,6 +48,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/private"
 	"github.com/yeixio/toskar-core/internal/push"
 	"github.com/yeixio/toskar-core/internal/remotetools"
+	"github.com/yeixio/toskar-core/internal/reqid"
 	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/speech"
 	"github.com/yeixio/toskar-core/internal/tools"
@@ -452,6 +454,7 @@ func NewServer(deps Dependencies) *Server {
 
 func (s *Server) routes() {
 	s.router.Use(ollamaErrors)
+	s.router.Use(requestIDMiddleware)
 	s.router.Use(s.recoverMiddleware)
 	s.router.Use(s.corsMiddleware)
 	s.router.Use(s.contractMiddleware)
@@ -1805,8 +1808,8 @@ func (s *Server) corsMiddleware(next http.Handler) http.Handler {
 		if check.writeRefusal(w) {
 			return
 		}
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Access-Control-Request-Private-Network, "+contracts.ClientContractHeader+", "+contracts.LegacyClientContractHeader)
-		w.Header().Set("Access-Control-Expose-Headers", contracts.ContractHeader+", "+contracts.LegacyContractHeader)
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Access-Control-Request-Private-Network, "+contracts.ClientContractHeader+", "+contracts.LegacyClientContractHeader+", "+reqid.Header)
+		w.Header().Set("Access-Control-Expose-Headers", contracts.ContractHeader+", "+contracts.LegacyContractHeader+", "+reqid.Header)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		if check.originAllowed {
 			// Echo the one allowed origin, never "*".
@@ -1842,7 +1845,7 @@ func (s *Server) recoverMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if rec := recover(); rec != nil {
-				s.deps.Logger.Error("api panic", "path", r.URL.Path, "recover", fmt.Sprint(rec))
+				s.deps.Logger.ErrorContext(r.Context(), "api panic", "path", r.URL.Path, "recover", fmt.Sprint(rec))
 				writeErr(w, http.StatusInternalServerError, "INTERNAL_ERROR", "Internal server error.", nil)
 			}
 		}()
@@ -1850,17 +1853,57 @@ func (s *Server) recoverMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// requestIDMiddleware gives every request an ID, or keeps the one it came
+// with, and says it in the answer (#71).
+func requestIDMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, id := reqid.Start(r.Context(), r.Header.Get(reqid.Header))
+		w.Header().Set(reqid.Header, id)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+// logMiddleware logs each request. The log keeps only the ones worth
+// finding: those that failed here, and those that logged something or sent
+// an event, whose lines carry the same request_id.
 func (s *Server) logMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		next.ServeHTTP(w, r)
+		lw := &loggedWriter{statusWriter{ResponseWriter: w, status: http.StatusOK}}
+		next.ServeHTTP(lw, r)
 		urlPath := r.URL.Path
 		// A webhook's token is its password, so it stays out of the log.
 		if strings.HasPrefix(urlPath, "/hooks/") {
 			urlPath = "/hooks/…"
 		}
-		s.deps.Logger.Debug("http", "method", r.Method, "path", urlPath, "dur", time.Since(start))
+		level := slog.LevelDebug
+		switch {
+		case lw.status >= 500:
+			level = slog.LevelWarn
+		case reqid.Seen(r.Context()):
+			level = slog.LevelInfo
+		}
+		s.deps.Logger.Log(r.Context(), level, "http", "method", r.Method, "path", urlPath, "status", lw.status, "dur_ms", time.Since(start).Milliseconds())
 	})
+}
+
+// loggedWriter notes an answer's status, and leaves streams, WebSockets, and
+// large files working as they do without it.
+type loggedWriter struct{ statusWriter }
+
+func (w *loggedWriter) Flush() {
+	w.wrote = true
+	_ = http.NewResponseController(w.ResponseWriter).Flush()
+}
+
+func (w *loggedWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	w.status = http.StatusSwitchingProtocols
+	return http.NewResponseController(w.ResponseWriter).Hijack()
+}
+
+func (w *loggedWriter) ReadFrom(r io.Reader) (int64, error) {
+	w.wrote = true
+	return io.Copy(w.ResponseWriter, r)
 }
 
 func spaFallback(root fs.FS, files http.Handler, apiMissing http.HandlerFunc) http.Handler {

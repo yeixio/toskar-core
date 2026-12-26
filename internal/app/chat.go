@@ -503,7 +503,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 				status = runlog.StatusStopped
 			}
 			if err := a.saveRun(context.WithoutCancel(ctx), run.Finish(status, runErr)); err != nil && a.Logger != nil {
-				a.Logger.Warn("save run", "run_id", task.ID, "error", err)
+				a.Logger.WarnContext(ctx, "save run", "run_id", task.ID, "error", err)
 			}
 			// The turn's task ends with it, however it ends.
 			switch status {
@@ -517,6 +517,9 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 					failed = errors.New("The reply failed.") //nolint:staticcheck // ST1005: sentence shown in the UI
 				}
 				a.Tasks.SetChatStatus(context.WithoutCancel(ctx), task.ID, contracts.TaskFailed, contracts.FailureOf(failed, "CHAT_FAILED"))
+				if a.Logger != nil {
+					a.Logger.WarnContext(ctx, "chat failed", "task_id", task.ID, "conversation_id", conversationID, "error", failed)
+				}
 			}
 		}()
 		// Chat comes first: automations, benchmarks, and training wait
@@ -681,7 +684,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 							step := locale.T(appLang, "chat:steps.fallbackNode", map[string]any{"model": a.modelName(failedID), "failed": a.nodeDisplayName(failedNode), "computer": a.nodeDisplayName(alt)})
 							run.Retried()
 							run.Note("otherComputer", map[string]any{"computer": a.nodeDisplayName(alt), "model": a.modelName(failedID), "failed": a.nodeDisplayName(failedNode)})
-							a.Logger.Warn("chat model failed; retrying on another computer", "model", failedID, "failed_node", failedNode, "next_node", alt, "error", evt.Error)
+							a.Logger.WarnContext(ctx, "chat model failed; retrying on another computer", "model", failedID, "failed_node", failedNode, "next_node", alt, "error", evt.Error)
 							env.trace.recovered(step, "")
 							env.retryElsewhere(failedNode)
 							metrics, roleSteps, contextUsage = nil, nil, nil
@@ -695,11 +698,11 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 						if waits {
 							// Tried again below.
 						} else if exactModel(ctx) {
-							a.Logger.Warn("named model failed; not trying another, since the request named it", "model", failedID, "error", evt.Error)
+							a.Logger.WarnContext(ctx, "named model failed; not trying another, since the request named it", "model", failedID, "error", evt.Error)
 						} else if next, step, notice, ok := a.fallback(ctx, env.trace.lang, failedID, evt.Error, profile.Orchestration.FallbackModels); ok {
 							run.Retried()
 							run.Note("otherModel", map[string]any{"model": a.modelName(failedID)})
-							a.Logger.Warn("chat model failed; retrying on another model", "failed", failedID, "next", next.ID, "error", evt.Error)
+							a.Logger.WarnContext(ctx, "chat model failed; retrying on another model", "failed", failedID, "next", next.ID, "error", evt.Error)
 							a.noteModelFailed(failedID)
 							env.trace.recovered(step, notice)
 							profile = a.withModelTools(ctx, applyExecutionPolicy(withChatModel(profile, next.ID), execution), next.ID)
@@ -724,7 +727,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 						failedID := firstNonEmpty(env.modelID(), modelID)
 						if pause, ok := patience.next(evt.Error, a.fitsAlone(ctx, failedID), time.Now()); ok {
 							run.Retried()
-							a.Logger.Warn("chat model failed; waiting to try it again", "model", failedID, "in", pause, "error", evt.Error)
+							a.Logger.WarnContext(ctx, "chat model failed; waiting to try it again", "model", failedID, "in", pause, "error", evt.Error)
 							go func(rest <-chan pluginapi.OrchestrationEvent) {
 								for range rest {
 								}
@@ -841,7 +844,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 					} else if !askedAgain && recoverable(ctx, "", full, env) {
 						askedAgain = true
 						run.Retried()
-						a.Logger.Warn("chat model wrote nothing; asking again", "model", env.modelID())
+						a.Logger.WarnContext(ctx, "chat model wrote nothing; asking again", "model", env.modelID())
 						metrics, roleSteps, contextUsage = nil, nil, nil
 						retry = true
 						go func(rest <-chan pluginapi.OrchestrationEvent) {
@@ -935,7 +938,7 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 		runStatus = runlog.StatusCompleted
 		if len(services) > 0 && !held {
 			if err := a.Muninn.LearnServices(ctx, message, servicesUsed(run.ToolsUsed()), services); err != nil && a.Logger != nil {
-				a.Logger.Warn("learn which services are used", "error", err)
+				a.Logger.WarnContext(ctx, "learn which services are used", "error", err)
 			}
 		}
 		if metrics != nil {
@@ -1134,7 +1137,7 @@ func (a *App) recordGeneration(
 		run.Backend, run.Device = accelerationLabel(a.localAcceleration(ctx, modelID))
 	}
 	if _, err := a.Metrics.Insert(ctx, run); err != nil {
-		a.Logger.Warn("record generation metrics", "error", err)
+		a.Logger.WarnContext(ctx, "record generation metrics", "error", err)
 	}
 }
 
@@ -1644,7 +1647,7 @@ func (e *chatExecEnv) compactNow(ctx context.Context, stored []contracts.Message
 	e.progress("compacting", map[string]any{"conversation_id": e.conversationID})
 	ran, err := e.app.summarizer.RunWith(ctx, e.app.compactJob(ctx, modelID, true), e.conversationID, stored, e.ContextLimit())
 	if err != nil {
-		e.app.Logger.Warn("compact before the answer", "conversation_id", e.conversationID, "error", err)
+		e.app.Logger.WarnContext(ctx, "compact before the answer", "conversation_id", e.conversationID, "error", err)
 		return false
 	}
 	if ran {
@@ -1736,7 +1739,7 @@ func (e *chatExecEnv) Generate(ctx context.Context, role string, messages []plug
 	if local := nodeID == "" || nodeID == e.app.Config.Get().NodeID; !local || !e.app.seesImages(modelID) {
 		messages = withoutImages(messages)
 	}
-	e.app.Bus.Publish(events.New(events.ModelLoadStarted, e.app.loadStartedPayload(ctx, e.conversationID, modelID, nodeID, role)))
+	e.app.Bus.Publish(events.New(events.ModelLoadStarted, e.app.loadStartedPayload(ctx, e.conversationID, modelID, nodeID, role)).During(ctx))
 	if fromDevice(runlog.OriginFrom(ctx)) && (nodeID == "" || nodeID == e.app.Config.Get().NodeID) {
 		e.app.noteDeviceUse(modelID)
 	}
@@ -1756,7 +1759,7 @@ func (e *chatExecEnv) Generate(ctx context.Context, role string, messages []plug
 	e.app.Bus.Publish(events.New(events.ModelLoadCompleted, map[string]any{
 		"model_id": modelID, "node_id": nodeID, "role": role,
 		"node_name": e.app.nodeDisplayName(nodeID),
-	}))
+	}).During(ctx))
 	// Where the model ran, for the run trace, when it ran here.
 	var acc *pluginapi.Acceleration
 	if nodeID == "" || nodeID == e.app.Config.Get().NodeID {

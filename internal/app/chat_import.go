@@ -103,7 +103,7 @@ func (a *App) importChats(ctx context.Context, r io.ReaderAt, size int64, indice
 		out.Messages += len(msgs)
 	}
 	if a.Logger != nil {
-		a.Logger.Info("chats imported", "source", ex.Source, "chats", out.Imported, "messages", out.Messages)
+		a.Logger.InfoContext(ctx, "chats imported", "source", ex.Source, "chats", out.Imported, "messages", out.Messages)
 	}
 	return out, nil
 }

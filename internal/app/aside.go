@@ -178,7 +178,7 @@ func (a *App) checkOthers(ctx context.Context, dt time.Duration) {
 		if ok && a.aside.observe(others, dt) {
 			if a.steppingAside() {
 				if a.Logger != nil {
-					a.Logger.Info("another program is using the graphics card; stepping aside", "memory_bytes", others.MemoryBytes, "busy_percent", others.BusyPercent)
+					a.Logger.InfoContext(ctx, "another program is using the graphics card; stepping aside", "memory_bytes", others.MemoryBytes, "busy_percent", others.BusyPercent)
 				}
 			} else {
 				a.cameBack(ctx)
@@ -254,12 +254,12 @@ func (a *App) settleAside(ctx context.Context) {
 		}
 		if err := a.stopModelLocal(ctx, r.ID); err != nil {
 			if a.Logger != nil {
-				a.Logger.Warn("unload to step aside", "model", r.ModelID, "error", err)
+				a.Logger.WarnContext(ctx, "unload to step aside", "model", r.ModelID, "error", err)
 			}
 			continue
 		}
 		if a.Logger != nil {
-			a.Logger.Info("unloaded a model", "model", r.ModelID, "reason", reason)
+			a.Logger.InfoContext(ctx, "unloaded a model", "model", r.ModelID, "reason", reason)
 		}
 		if a.Bus != nil {
 			a.Bus.Publish(events.New(events.ModelUnloaded, map[string]any{
@@ -272,7 +272,7 @@ func (a *App) settleAside(ctx context.Context) {
 // cameBack takes the card back: the models Toskar keeps ready load again.
 func (a *App) cameBack(ctx context.Context) {
 	if a.Logger != nil {
-		a.Logger.Info("the graphics card is free again")
+		a.Logger.InfoContext(ctx, "the graphics card is free again")
 	}
 	a.settleAside(ctx)
 	if a.isTraining() {
