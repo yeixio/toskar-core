@@ -276,6 +276,8 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotKnowledge, true
 	case path == "/api/v1/memory":
 		return screenshotMemory, true
+	case path == "/api/v1/memory/services":
+		return `{"services":[{"service":"linear","name":"Linear","used_at":"2026-12-20T18:00:00Z","words":[{"word":"tickets","in_use":true},{"word":"sprint","in_use":true},{"word":"blocked","in_use":false}]}]}`, true
 	case path == "/api/v1/memory/learning":
 		return `{"enabled":true,"changes":[]}`, true
 	// The phone's Activity tab and its Settings (yeixio/toskar-apps#23).

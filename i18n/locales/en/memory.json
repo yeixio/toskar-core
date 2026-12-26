@@ -120,5 +120,15 @@
     "shareHint": "Every Member can see it, and their chats can use it.",
     "unshare": "Make it mine only",
     "unshareHint": "Other people's chats stop using it."
+  },
+  "services": {
+    "title": "Services you use",
+    "hint": "Words of yours that go with a connected service. With one in a message, Toskar offers the service without you naming it. Your messages aren’t kept for this.",
+    "words": "Words that go with {{service}}",
+    "noticed": "Seen, but not used yet: {{words}}",
+    "lastUsed": "Last used {{date}}",
+    "forget": "Forget",
+    "forgetLabel": "Forget what goes with {{service}}",
+    "forgetAll": "Forget all"
   }
 }

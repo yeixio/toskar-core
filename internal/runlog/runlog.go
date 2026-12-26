@@ -344,6 +344,20 @@ func (c *Collector) ModelCall(modelID, role, node string, firstToken time.Durati
 	}
 }
 
+// ToolsUsed is what the run's tools did so far.
+func (c *Collector) ToolsUsed() []ToolUse {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := make([]ToolUse, 0, len(c.tools))
+	for _, t := range c.tools {
+		out = append(out, *t)
+	}
+	return out
+}
+
 // ToolCall records one tool call.
 func (c *Collector) ToolCall(toolID string, d time.Duration, failed bool) {
 	if c == nil {

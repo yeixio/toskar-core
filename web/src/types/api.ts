@@ -1565,6 +1565,15 @@ export interface MemoryLearning {
   changes: MemoryChange[]
 }
 
+/** A connected service and the person's words that go with it (#192, contract 1.195). */
+export interface LearnedService {
+  service: string
+  name: string
+  /** in_use: it has gone with the service often enough to offer it. */
+  words: { word: string; in_use: boolean }[]
+  used_at: string
+}
+
 export interface MemoryItem {
   id: string
   content: string

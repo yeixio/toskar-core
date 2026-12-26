@@ -657,7 +657,8 @@
       "topicHeld": "Außerhalb des Themas: festgelegte Antwort ohne Beantwortung gesendet",
       "topicReplaced": "Die Antwort wich vom Thema ab, daher wurde stattdessen die festgelegte Antwort gesendet",
       "topicUnchecked": "Die Themenprüfung ergab nichts, daher galten nur die Regeln",
-      "topicCheckModel": "Thema mit {{model}} geprüft"
+      "topicCheckModel": "Thema mit {{model}} geprüft",
+      "usualService": "Für „{{word}}“ nutzt du meist {{service}}"
     }
   },
   "notices": {

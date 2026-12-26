@@ -635,7 +635,8 @@
       "topicHeld": "离题：未回答，已发送设定的回复",
       "topicReplaced": "回答偏离了主题，已改为发送设定的回复",
       "topicUnchecked": "主题检查没有结果，因此只应用了规则",
-      "topicCheckModel": "用 {{model}} 检查了主题"
+      "topicCheckModel": "用 {{model}} 检查了主题",
+      "usualService": "你通常用 {{service}} 处理“{{word}}”"
     }
   },
   "notices": {

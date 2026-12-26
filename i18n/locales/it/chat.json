@@ -679,7 +679,8 @@
       "topicHeld": "Fuori tema: inviata la risposta stabilita senza rispondere",
       "topicReplaced": "La risposta è andata fuori tema, quindi è stata inviata la risposta stabilita",
       "topicUnchecked": "Il controllo dell'argomento non ha dato esito, quindi sono valse solo le regole",
-      "topicCheckModel": "Argomento controllato con {{model}}"
+      "topicCheckModel": "Argomento controllato con {{model}}",
+      "usualService": "Di solito usi {{service}} per “{{word}}”"
     }
   },
   "notices": {

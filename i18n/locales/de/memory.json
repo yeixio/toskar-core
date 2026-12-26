@@ -120,5 +120,15 @@
     "shareHint": "Jedes Mitglied kann sie sehen, und ihre Chats können sie nutzen.",
     "unshare": "Nur für mich",
     "unshareHint": "Die Chats anderer Personen nutzen sie nicht mehr."
+  },
+  "services": {
+    "title": "Dienste, die du nutzt",
+    "hint": "Deine Wörter, die zu einem verbundenen Dienst gehören. Steht eines in einer Nachricht, bietet Toskar den Dienst an, ohne dass du ihn nennst. Deine Nachrichten werden dafür nicht gespeichert.",
+    "words": "Wörter, die zu {{service}} gehören",
+    "noticed": "Bemerkt, aber noch nicht genutzt: {{words}}",
+    "lastUsed": "Zuletzt genutzt: {{date}}",
+    "forget": "Vergessen",
+    "forgetLabel": "Vergessen, was zu {{service}} gehört",
+    "forgetAll": "Alles vergessen"
   }
 }

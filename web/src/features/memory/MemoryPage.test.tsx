@@ -12,7 +12,7 @@ vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
   return {
     ...actual,
-    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn(), getMemoryLearning: vi.fn(), setMemoryLearning: vi.fn(), undoMemoryChange: vi.fn(), restoreMemory: vi.fn(), acceptMemoryChange: vi.fn(), dismissMemoryChange: vi.fn() },
+    api: { ...actual.api, listMemory: vi.fn(), listProjects: vi.fn(), addMemory: vi.fn(), updateMemory: vi.fn(), deleteMemory: vi.fn(), getSettings: vi.fn(), updateSettings: vi.fn(), getMemoryLearning: vi.fn(), setMemoryLearning: vi.fn(), undoMemoryChange: vi.fn(), restoreMemory: vi.fn(), acceptMemoryChange: vi.fn(), dismissMemoryChange: vi.fn(), getLearnedServices: vi.fn(async () => ({ services: [] })), forgetLearnedServices: vi.fn(async () => null) },
   }
 })
 
@@ -241,5 +241,20 @@ describe('MemoryPage, for everyone', () => {
     fireEvent.click(screen.getByLabelText('For everyone, not only me'))
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(api.addMemory).toHaveBeenCalledWith('Lunch is at noon', undefined, true))
+  })
+
+  it('lists the services the person uses, and forgets one (#192)', async () => {
+    vi.mocked(api.listMemory).mockResolvedValue({ memories: [], categories: ['identity'] })
+    vi.mocked(api.getSettings).mockResolvedValue({ memory_enabled: true } as SettingsView)
+    vi.mocked(api.getLearnedServices).mockResolvedValueOnce({
+      services: [{ service: 'linear', name: 'Linear', used_at: new Date().toISOString(), words: [{ word: 'tickets', in_use: true }, { word: 'sprint', in_use: false }] }],
+    })
+    wrap(<MemoryPage />)
+    expect(await screen.findByRole('heading', { name: 'Services you use' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Words that go with Linear' })).toHaveTextContent('tickets')
+    expect(screen.getByText('Seen, but not used yet: sprint')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Forget what goes with Linear' }))
+    await waitFor(() => expect(api.forgetLearnedServices).toHaveBeenCalledWith('linear'))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Services you use' })).not.toBeInTheDocument())
   })
 })

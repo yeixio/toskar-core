@@ -15,6 +15,7 @@ import { nameInItself } from '@/i18n/answerLanguages'
 import { LoadError } from '@/components/ui/LoadError'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ShownError, shownError } from '@/components/ui/ShownError'
+import { ServicesUsed } from './ServicesUsed'
 
 // The categories, in order; their names are memory:categories.<category> in the catalog.
 const CATEGORIES: MemoryCategory[] = ['identity', 'preferences', 'projects', 'technical', 'interests', 'people', 'other']
@@ -137,6 +138,7 @@ export function MemoryPage() {
         onAdded={refresh}
       />
       <LearnedChanges onChanged={refresh} />
+      <ServicesUsed />
       {memory.isLoading && <Skeleton label={t('page.loading')} />}
       {memory.isError && !memory.data && (
         <LoadError error={memory.error} onRetry={() => void memory.refetch()} retrying={memory.isFetching} />

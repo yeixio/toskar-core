@@ -79,6 +79,8 @@ var recordedRoutes = map[string]recorded{
 	"POST /memory":                        {access.MemoryChanged, "added"},
 	"PATCH /memory/{id}":                  {access.MemoryChanged, ""},
 	"DELETE /memory/{id}":                 {access.MemoryDeleted, ""},
+	"DELETE /memory/services":             {access.MemoryDeleted, "services"},
+	"DELETE /memory/services/{service}":   {access.MemoryDeleted, "services"},
 	"DELETE /projects/{id}":               {access.ChatDeleted, "project"},
 
 	"GET /training/ais/{id}/revisions/{rev}/export/file": {access.Exported, "ai"},

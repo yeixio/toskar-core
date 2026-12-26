@@ -122,5 +122,15 @@
     "shareHint": "Todos los miembros pueden verlo y sus chats pueden usarlo.",
     "unshare": "Solo para mí",
     "unshareHint": "Los chats de las demás personas dejan de usarlo."
+  },
+  "services": {
+    "title": "Servicios que usas",
+    "hint": "Palabras tuyas que van con un servicio conectado. Si un mensaje incluye una, Toskar ofrece el servicio sin que lo nombres. Tus mensajes no se guardan para esto.",
+    "words": "Palabras que van con {{service}}",
+    "noticed": "Vistas, pero aún sin usar: {{words}}",
+    "lastUsed": "Último uso: {{date}}",
+    "forget": "Olvidar",
+    "forgetLabel": "Olvidar lo que va con {{service}}",
+    "forgetAll": "Olvidar todo"
   }
 }

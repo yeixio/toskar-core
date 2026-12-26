@@ -133,6 +133,7 @@ import type {
   SampleFile,
   MemoryCategory,
   MemoryItem,
+  LearnedService,
   MemoryLearning,
   WebAPI,
   WebAPIInput,
@@ -1559,6 +1560,10 @@ export const api = {
   getMemoryLearning: () => request<MemoryLearning>('/api/v1/memory/learning'),
   setMemoryLearning: (enabled: boolean) =>
     request<MemoryLearning>('/api/v1/memory/learning', { method: 'PUT', body: JSON.stringify({ enabled }) }),
+  /** Which connected services the person uses for what (#192). */
+  getLearnedServices: () => request<{ services: LearnedService[] }>('/api/v1/memory/services'),
+  forgetLearnedServices: (service?: string) =>
+    request<null>(`/api/v1/memory/services${service ? `/${encodeURIComponent(service)}` : ''}`, { method: 'DELETE' }),
   undoMemoryChange: (id: string) => request<null>(`/api/v1/memory/changes/${id}/undo`, { method: 'POST' }),
   /** A suggested change to a memory the person saved (#1589). */
   acceptMemoryChange: (id: string) => request<MemoryChange>(`/api/v1/memory/changes/${id}/accept`, { method: 'POST' }),
