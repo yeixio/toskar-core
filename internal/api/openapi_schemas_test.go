@@ -221,6 +221,8 @@ var specTypes = map[string]any{
 	"SourceText":                   textView{},
 	"Memory":                       muninn.Memory{},
 	"MemoryList":                   memoryList{},
+	"LearnedServices":              learnedServices{},
+	"LearnedService":               muninn.ServiceWords{},
 	"NotificationList":             notificationList{},
 	"NotificationDestination":      gjallarhorn.Destination{},
 	"NotificationDestinationInput": gjallarhorn.DestinationInput{},

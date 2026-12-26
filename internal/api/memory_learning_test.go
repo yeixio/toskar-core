@@ -18,6 +18,42 @@ type fakeLearning struct{ on bool }
 func (f *fakeLearning) LearningOn(context.Context) bool              { return f.on }
 func (f *fakeLearning) SetLearning(_ context.Context, on bool) error { f.on = on; return nil }
 
+func (f *fakeLearning) LearnedServices(context.Context) ([]muninn.ServiceWords, error) {
+	return []muninn.ServiceWords{{Service: "linear", Name: "Linear", Words: []muninn.ServiceWord{{Word: "tickets", InUse: true}}}}, nil
+}
+
+// The Memory page lists the services a person uses and forgets them (#192).
+func TestLearnedServicesRoutes(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	memories := muninn.NewStore(db.SQL)
+	srv := NewServer(Dependencies{})
+	srv.BindMemory(memories)
+	srv.BindLearning(&fakeLearning{on: true})
+	if code, body := call(srv.handleLearnedServices, "o", auth.RoleOwner, http.MethodGet, "/", nil, nil); code != http.StatusOK || !strings.Contains(body, `"word":"tickets","in_use":true`) {
+		t.Fatalf("get: %d %s", code, body)
+	}
+	ctx := auth.WithPrincipal(context.Background(), auth.Principal{Person: auth.Person{ID: "o", Role: auth.RoleOwner}})
+	have := []string{"linear", "email"}
+	if err := memories.LearnServices(ctx, "tickets", have, have); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		vars map[string]string
+		left int
+	}{{map[string]string{"service": "linear"}, 1}, {nil, 0}} {
+		if code, body := call(srv.handleForgetServices, "o", auth.RoleOwner, http.MethodDelete, "/", c.vars, nil); code != http.StatusNoContent {
+			t.Fatalf("forget %v: %d %s", c.vars, code, body)
+		}
+		if list, err := memories.LearnedServices(ctx); err != nil || len(list) != c.left {
+			t.Fatalf("after forgetting %v: %+v %v", c.vars, list, err)
+		}
+	}
+}
+
 // The Memory page shows what was learned, undoes one, and goes back to an
 // earlier day (#1371).
 func TestMemoryLearningRoutes(t *testing.T) {

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.194"
+  version: "1.195"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -8007,6 +8007,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/memory/services:
+    get:
+      summary: "Which connected services the person uses for what, by their own words (#192, contract 1.195)"
+      operationId: listLearnedServices
+      tags: [Memory]
+      responses:
+        "200":
+          description: Each service with the words learned for it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnedServices"
+    delete:
+      summary: Forget what was learned about every service
+      operationId: forgetLearnedServices
+      tags: [Memory]
+      responses:
+        "204":
+          description: Forgotten
+  /api/v1/memory/services/{service}:
+    delete:
+      summary: Forget what was learned about one service
+      operationId: forgetLearnedService
+      tags: [Memory]
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Forgotten
   /api/v1/memory/changes/{id}/undo:
     post:
       summary: Undo one learned change
@@ -12995,6 +13028,30 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MemoryChange"
+    LearnedServices:
+      type: object
+      required: [services]
+      properties:
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/LearnedService"
+    LearnedService:
+      type: object
+      description: "A connected service and the words in the person's messages that go with it (#192). Their messages aren't kept for this."
+      required: [service, name, words, used_at]
+      properties:
+        service: {type: string, description: "The service's id, the start of its tools' ids"}
+        name: {type: string}
+        words:
+          type: array
+          items:
+            type: object
+            required: [word, in_use]
+            properties:
+              word: {type: string}
+              in_use: {type: boolean, description: "It has gone with the service often enough that a message with it is offered the service's tools"}
+        used_at: {type: string, format: date-time}
     MemoryRestored:
       type: object
       required: [undone]

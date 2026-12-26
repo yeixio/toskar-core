@@ -122,5 +122,15 @@
     "shareHint": "Tous les membres peuvent le voir, et leurs discussions peuvent l'utiliser.",
     "unshare": "Le garder pour moi",
     "unshareHint": "Les discussions des autres ne l'utilisent plus."
+  },
+  "services": {
+    "title": "Services que vous utilisez",
+    "hint": "Vos mots associés à un service connecté. Quand un message en contient un, Toskar propose le service sans que vous le nommiez. Vos messages ne sont pas conservés pour cela.",
+    "words": "Mots associés à {{service}}",
+    "noticed": "Repérés, mais pas encore utilisés : {{words}}",
+    "lastUsed": "Dernière utilisation : {{date}}",
+    "forget": "Oublier",
+    "forgetLabel": "Oublier ce qui est associé à {{service}}",
+    "forgetAll": "Tout oublier"
   }
 }

@@ -19,6 +19,8 @@ func (s *Server) BindMemory(m *muninn.Store) { s.memory = m }
 type Learning interface {
 	LearningOn(ctx context.Context) bool
 	SetLearning(ctx context.Context, on bool) error
+	// LearnedServices is which connected services the person uses for what (#192).
+	LearnedServices(ctx context.Context) ([]muninn.ServiceWords, error)
 }
 
 // BindLearning wires the switch.
@@ -29,6 +31,9 @@ func (s *Server) memoryRoutes(api *mux.Router) {
 	api.HandleFunc("/memory", s.memoryHandler(s.handleAddMemory)).Methods(http.MethodPost)
 	api.HandleFunc("/memory/learning", s.memoryHandler(s.handleGetLearning)).Methods(http.MethodGet)
 	api.HandleFunc("/memory/learning", s.memoryHandler(s.handlePutLearning)).Methods(http.MethodPut)
+	api.HandleFunc("/memory/services", s.memoryHandler(s.handleLearnedServices)).Methods(http.MethodGet)
+	api.HandleFunc("/memory/services", s.memoryHandler(s.handleForgetServices)).Methods(http.MethodDelete)
+	api.HandleFunc("/memory/services/{service}", s.memoryHandler(s.handleForgetServices)).Methods(http.MethodDelete)
 	api.HandleFunc("/memory/restore", s.memoryHandler(s.handleRestoreMemory)).Methods(http.MethodPost)
 	api.HandleFunc("/memory/changes/{id}/undo", s.memoryHandler(s.handleUndoMemoryChange)).Methods(http.MethodPost)
 	api.HandleFunc("/memory/changes/{id}/accept", s.memoryHandler(s.handleAcceptMemoryChange)).Methods(http.MethodPost)
@@ -218,6 +223,33 @@ func (s *Server) handlePutLearning(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.handleGetLearning(w, r)
+}
+
+// learnedServices is what Toskar learned about the services a person uses.
+type learnedServices struct {
+	Services []muninn.ServiceWords `json:"services"`
+}
+
+func (s *Server) handleLearnedServices(w http.ResponseWriter, r *http.Request) {
+	if s.learning == nil {
+		writeErr(w, http.StatusNotImplemented, "NOT_IMPLEMENTED", "Learning is not available.", nil)
+		return
+	}
+	list, err := s.learning.LearnedServices(r.Context())
+	if err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, learnedServices{Services: list})
+}
+
+// handleForgetServices forgets what was learned about one service, or all.
+func (s *Server) handleForgetServices(w http.ResponseWriter, r *http.Request) {
+	if err := s.memory.ForgetServices(r.Context(), mux.Vars(r)["service"]); err != nil {
+		writeErrFrom(w, http.StatusInternalServerError, "INTERNAL_ERROR", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) handleUndoMemoryChange(w http.ResponseWriter, r *http.Request) {

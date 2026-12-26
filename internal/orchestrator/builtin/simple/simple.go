@@ -199,6 +199,11 @@ func (o *Orchestrator) Run(
 			ctx = turnopts.WithLongCommands(ctx)
 			offered = huginn.TaskTools(kind, task.Prompt, enabledIDs(profile))
 		}
+		// The services they usually use for a request like this (#192).
+		offered, usual := huginn.WithUsualTools(ctx, task.Prompt, offered, enabledIDs(profile))
+		if len(usual) > 0 {
+			instructions += "\nFor requests like this one, the user usually uses " + strings.Join(usual, ", then ") + ". When a tool is needed, start with its tools, unless the user names another."
+		}
 		// The app's own tools for this turn are offered whatever the message
 		// says: it sent them for this request (#1593).
 		for _, id := range clienttools.From(ctx).IDs() {

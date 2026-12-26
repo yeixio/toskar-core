@@ -128,7 +128,7 @@ func (a *App) RemovePerson(ctx context.Context, id, transferTo string) error {
 				}
 			}
 		}
-		for _, table := range []string{"notifications", "topic_attempts"} {
+		for _, table := range []string{"notifications", "topic_attempts", "service_words"} {
 			if _, err := db.ExecContext(ctx, `DELETE FROM `+table+` WHERE person_id = ?`, id); err != nil {
 				return fmt.Errorf("delete %s: %w", table, err)
 			}

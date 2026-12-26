@@ -657,7 +657,8 @@
       "topicHeld": "Off topic: sent the set reply without answering",
       "topicReplaced": "The answer went off topic, so the set reply was sent instead",
       "topicUnchecked": "The topic check gave no answer, so the rules alone applied",
-      "topicCheckModel": "Checked the topic with {{model}}"
+      "topicCheckModel": "Checked the topic with {{model}}",
+      "usualService": "You usually use {{service}} for “{{word}}”"
     }
   },
   "notices": {

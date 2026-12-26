@@ -599,6 +599,19 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 				}
 			}
 		}
+		// The services the person usually uses for this (#192).
+		var services []string
+		if opts == nil && !public && profile.Orchestration.Memory != "off" && mayReadOwnData(ctx) && a.memoryOn(ctx, conversationID) && a.LearningOn(ctx) {
+			services = a.servicesOffered(profile)
+			if usual, err := a.Muninn.UsualServices(ctx, message, services); err == nil && len(usual) > 0 {
+				var ids []string
+				for _, u := range usual {
+					ids = append(ids, u.Service)
+					run.Note("usualService", map[string]any{"service": a.serviceName(ctx, u.Service), "word": u.Word})
+				}
+				ctx = huginn.WithUsual(ctx, ids)
+			}
+		}
 		if special != nil {
 			env.adapter = special.adapter
 			env.instructions = special.instructions
@@ -920,6 +933,11 @@ func (a *App) RunChat(ctx context.Context, profileID, conversationID, message st
 			a.recordGeneration(ctx, profile, conversationID, convTitle, "", env.modelID(), metrics, roleSteps)
 		}
 		runStatus = runlog.StatusCompleted
+		if len(services) > 0 && !held {
+			if err := a.Muninn.LearnServices(ctx, message, servicesUsed(run.ToolsUsed()), services); err != nil && a.Logger != nil {
+				a.Logger.Warn("learn which services are used", "error", err)
+			}
+		}
 		if metrics != nil {
 			run.Context(metrics.PromptTokens, env.ContextLimit())
 		}

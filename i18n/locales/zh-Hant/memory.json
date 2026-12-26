@@ -118,5 +118,15 @@
     "shareHint": "所有成員都能看到，他們的聊天也可以使用。",
     "unshare": "僅限我使用",
     "unshareHint": "其他人的聊天將不再使用它。"
+  },
+  "services": {
+    "title": "你常用的服務",
+    "hint": "你的用詞與已連接服務的對應關係。訊息裡出現這些詞時，不用說出服務名稱，Toskar 也會提供該服務。不會為此儲存你的訊息。",
+    "words": "與 {{service}} 對應的詞",
+    "noticed": "已注意到但尚未使用：{{words}}",
+    "lastUsed": "上次使用：{{date}}",
+    "forget": "忘記",
+    "forgetLabel": "忘記與 {{service}} 對應的詞",
+    "forgetAll": "全部忘記"
   }
 }
