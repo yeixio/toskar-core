@@ -381,5 +381,9 @@
   "MODEL_REPO_UNREADABLE": "Toskar가 Hugging Face에서 이 페이지를 읽지 못했습니다. 링크와 인터넷 연결을 확인하세요. 모델이 비공개이거나 먼저 이용 조건에 동의해야 할 수도 있습니다.",
   "LOCAL_APP_UNREACHABLE": "해당 주소의 {{service}}에 연결할 수 없습니다. 주소(예: 192.168.1.20:{{port}})와 {{service}} 실행 여부를 확인하세요.",
   "LOCAL_APP_KEY": "{{service}}에서 API 키를 거부했습니다. {{where}}에서 다시 복사하세요.",
-  "LOCAL_APP_OTHER": "{{service}}이(가) 아니라 {{other}}입니다. 주소를 확인하세요."
+  "LOCAL_APP_OTHER": "{{service}}이(가) 아니라 {{other}}입니다. 주소를 확인하세요.",
+  "EVENT_SOURCE_GONE": "기다리는 플러그인이나 도구 소스가 제거되었어요.",
+  "EVENT_SOURCE_OFF": "기다리는 플러그인이나 도구 소스가 꺼져 있어요. 설정 › 도구에서 켜세요.",
+  "EVENT_GONE": "기다리는 플러그인이나 도구 소스에 {{event}} 이벤트가 더 이상 없어요.",
+  "EVENT_WAIT_FAILED": "지금은 이벤트를 기다릴 수 없어 계속 다시 시도하고 있어요: {{reason}}"
 }

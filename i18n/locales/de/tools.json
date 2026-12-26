@@ -168,6 +168,8 @@
     "checkAgain": "Erneut prüfen",
     "seeLog": "Protokoll ansehen",
     "tools": "Werkzeuge",
+    "events": "Kann Automationen starten",
+    "eventsHelp": "Wähle eins in einer Automation unter „Läuft“.",
     "reads": "liest",
     "changes": "ändert Dinge",
     "askFirst": "Vorher fragen",

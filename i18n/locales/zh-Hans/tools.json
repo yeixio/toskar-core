@@ -167,6 +167,8 @@
     "checkAgain": "再次检查",
     "seeLog": "查看日志",
     "tools": "工具",
+    "events": "可以启动自动化的事件",
+    "eventsHelp": "在自动化的“运行方式”中选择。",
     "reads": "读取",
     "changes": "更改内容",
     "askFirst": "先询问",

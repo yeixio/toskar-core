@@ -2325,6 +2325,10 @@ export interface Automation {
   /** The last error's stable code and values (#588). */
   last_error_code?: string
   last_error_details?: Record<string, unknown>
+  /** Why nothing can start it now, such as its plugin being turned off, with its code and values (#587, contract 1.212). */
+  trigger_error?: string
+  trigger_error_code?: string
+  trigger_error_details?: Record<string, unknown>
   last_status?: AutomationRunStatus
   last_result?: string
 }
@@ -2555,7 +2559,7 @@ export interface AnimalAlerts {
 }
 
 /** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person, or Sonarr and Radarr (contract 1.206), whose devices are what they did, such as sonarr/ready, or Jellyfin, whose devices are what plays, jellyfin/playing and that with an app's ID, or Seerr, whose device is seerr/request (contract 1.207), or Plex, whose devices are as Jellyfin's (contract 1.208), or Lidarr, whose devices are as Sonarr's (contract 1.209). */
-export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate' | 'sonarr' | 'radarr' | 'lidarr' | 'jellyfin' | 'plex' | 'seerr'
+export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate' | 'sonarr' | 'radarr' | 'lidarr' | 'jellyfin' | 'plex' | 'seerr' | 'plugin'
 
 /** A connected service's camera (#667): device is the camera as that service names it, such as Home Assistant's camera.driveway. */
 export interface AutomationCamera {
@@ -2731,6 +2735,8 @@ export interface AutomationTrigger {
   device?: string
   to?: string
   cooldown_seconds?: number
+  /** What a plugin's event asks for, such as a city (#587, contract 1.212). */
+  arguments?: Record<string, unknown>
 }
 
 
@@ -3225,8 +3231,11 @@ export interface Device {
   /** How the service names it, such as camera.driveway: what automations' cameras and device triggers take. */
   device: string
   name: string
-  kind: 'camera' | 'sensor' | 'speaker' | 'light' | 'switch' | 'lock' | 'cover' | 'climate' | 'other'
+  kind: 'camera' | 'sensor' | 'speaker' | 'light' | 'switch' | 'lock' | 'cover' | 'climate' | 'event' | 'other'
   state: string
+  /** What a tool source's event is, and the JSON Schema of what it asks for (#587, contract 1.212). */
+  description?: string
+  input_schema?: unknown
 }
 
 export interface Connector {
@@ -3702,6 +3711,8 @@ export interface MCPServer {
   instructions?: string
   has_resources: boolean
   has_prompts: boolean
+  /** What it can say happened, for an automation to wait for (#587, contract 1.212). */
+  events?: { name: string; description?: string }[]
   tools: MCPTool[]
   added_at: string
   checked_at?: string

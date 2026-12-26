@@ -399,7 +399,7 @@
     "afterSucceeded": "Toda vez que terminar",
     "afterNotified": "Só quando notificar",
     "afterHint": "Ela roda logo depois da outra automação, com o resultado dela. Uma execução que segue outra não pode usar ferramentas que mudam coisas fora do Toskar.",
-    "runsDevice": "Quando um dispositivo muda",
+    "runsDevice": "Quando um dispositivo muda ou algo acontece",
     "device": "Dispositivo",
     "deviceTo": "Muda para",
     "deviceToAny": "Qualquer mudança",
@@ -412,6 +412,10 @@
       "s3600": "1 hora"
     },
     "deviceHint": "Ela roda assim que o dispositivo muda, sabendo o que mudou. Mudanças durante a espera depois de uma execução não iniciam outra, então um sensor que oscila a roda uma vez só.",
+    "eventHint": "Ela roda assim que acontece, sabendo o que houve. O que acontecer durante uma execução ou a espera depois dela é contado junto na próxima.",
+    "eventCantAsk": "Este evento precisa de “{{name}}”, que o Toskar não consegue pedir aqui.",
+    "eventAny": "Qualquer",
+    "eventOnePerLine": "Um por linha",
     "cameras": "Olhar câmeras",
     "camerasHint": "Cada execução começa com uma imagem destas câmeras, mostrada a um modelo que vê imagens. Até {{count}}.",
     "position": "Girar {{name}} para",
@@ -431,6 +435,7 @@
       "lock": "Fechaduras",
       "cover": "Persianas",
       "climate": "Clima",
+      "event": "Plugins e fontes de ferramentas",
       "other": "Outros"
     },
     "needsToolModel": "O modelo escolhido não usa ferramentas, então não vai abrir páginas nem usar as ferramentas escolhidas aqui: ele responde com o que já sabe. Escolha um modelo que use ferramentas ou instale um.",

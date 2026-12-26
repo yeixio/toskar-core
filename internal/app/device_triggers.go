@@ -49,6 +49,9 @@ func (d *deviceTriggers) watchedDevices(ctx context.Context) (map[string][]strin
 	out := map[string][]string{}
 	for _, a := range list {
 		t := a.Trigger
+		if _, _, ok := t.PluginEvent(); ok {
+			continue // eventTriggers waits for these
+		}
 		if !slices.Contains(out[t.Connector], t.Device) {
 			out[t.Connector] = append(out[t.Connector], t.Device)
 		}

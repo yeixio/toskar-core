@@ -14,8 +14,8 @@ import (
 	"fmt"
 )
 
-// ProtocolVersion is the version this client asks for. A server may answer
-// with any version in supportedVersions.
+// ProtocolVersion is the version this client asks for in a handshake. A server
+// may answer with any version in supportedVersions. ModernVersion has none.
 const ProtocolVersion = "2025-06-18"
 
 var supportedVersions = map[string]bool{
@@ -69,15 +69,21 @@ type initializeParams struct {
 }
 
 type initializeResult struct {
-	ProtocolVersion string `json:"protocolVersion"`
-	Capabilities    struct {
-		Tools     *struct{} `json:"tools,omitempty"`
-		Resources *struct{} `json:"resources,omitempty"`
-		Prompts   *struct{} `json:"prompts,omitempty"`
-		Logging   *struct{} `json:"logging,omitempty"`
-	} `json:"capabilities"`
-	ServerInfo   implementation `json:"serverInfo"`
-	Instructions string         `json:"instructions,omitempty"`
+	ProtocolVersion string             `json:"protocolVersion"`
+	Capabilities    serverCapabilities `json:"capabilities"`
+	ServerInfo      implementation     `json:"serverInfo"`
+	Instructions    string             `json:"instructions,omitempty"`
+}
+
+type serverCapabilities struct {
+	Tools *struct {
+		ListChanged bool `json:"listChanged,omitempty"`
+	} `json:"tools,omitempty"`
+	Resources *struct{} `json:"resources,omitempty"`
+	Prompts   *struct{} `json:"prompts,omitempty"`
+	Logging   *struct{} `json:"logging,omitempty"`
+	// Extensions are the optional parts of MCP it has, by name.
+	Extensions map[string]json.RawMessage `json:"extensions,omitempty"`
 }
 
 // ToolAnnotations are a server's hints about what a tool does.

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"reflect"
 	"strings"
 	"time"
 
@@ -549,7 +550,7 @@ func sameTrigger(a, b *automations.Trigger) bool {
 	if a == nil || b == nil {
 		return a == b
 	}
-	return *a == *b
+	return reflect.DeepEqual(*a, *b)
 }
 
 // Checked records a trigger's check that found nothing new, which counts

@@ -399,7 +399,7 @@
     "afterSucceeded": "Each time it finishes",
     "afterNotified": "Only when it notifies",
     "afterHint": "It runs right after the other automation, given its result. A run that follows another can't use tools that change things outside Toskar.",
-    "runsDevice": "When a device changes",
+    "runsDevice": "When a device changes or something happens",
     "device": "Device",
     "deviceTo": "Changes to",
     "deviceToAny": "Any change",
@@ -412,6 +412,10 @@
       "s3600": "1 hour"
     },
     "deviceHint": "It runs the moment the device changes, told what changed. Changes during the wait after a run start no other run, so a sensor that flickers runs it once.",
+    "eventHint": "It runs as soon as this happens, told what happened. What happens during a run or the wait after it is told together in the next run.",
+    "eventCantAsk": "This event needs “{{name}}”, which Toskar can't ask for here.",
+    "eventAny": "Any",
+    "eventOnePerLine": "One per line",
     "cameras": "Look at cameras",
     "camerasHint": "Each run starts with a picture from these cameras, shown to a model that can see. Up to {{count}}.",
     "position": "Turn {{name}} to",
@@ -431,6 +435,7 @@
       "lock": "Locks",
       "cover": "Covers",
       "climate": "Climate",
+      "event": "Plugins and tool sources",
       "other": "Other"
     },
     "needsToolModel": "The model chosen can't use tools, so it won't open pages or run the tools picked here: it answers from what it already knows. Choose a model that can use tools, or install one.",

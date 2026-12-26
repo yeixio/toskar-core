@@ -116,6 +116,9 @@ type server struct {
 	connMu   sync.Mutex
 	client   *Client
 	lastUsed time.Time
+	// waiting counts the automations waiting for its events, which keep it
+	// running (#587).
+	waiting int
 }
 
 type serverInfo struct {
@@ -125,6 +128,11 @@ type serverInfo struct {
 	Instructions string `json:"instructions,omitempty"`
 	Resources    bool   `json:"resources,omitempty"`
 	Prompts      bool   `json:"prompts,omitempty"`
+	// Events are what it can say happened, for automations (#587).
+	Events []RemoteEvent `json:"events,omitempty"`
+	// AskAfter is when to ask it again which versions of MCP it speaks, for
+	// one that stopped or said nothing when it was asked.
+	AskAfter time.Time `json:"ask_after,omitzero"`
 }
 
 type pendingSignIn struct {
@@ -210,7 +218,7 @@ func (m *Manager) stopIdle() {
 	m.mu.Lock()
 	var idle []*Client
 	for _, s := range m.servers {
-		if s.client != nil && m.now().Sub(s.lastUsed) > m.IdleAfter {
+		if s.client != nil && s.waiting == 0 && m.now().Sub(s.lastUsed) > m.IdleAfter {
 			idle = append(idle, s.client)
 			s.client = nil
 			s.logs.add("info", "Stopped after sitting idle. It starts again when a tool is needed.")
@@ -441,19 +449,37 @@ func (m *Manager) adopt(ctx context.Context, srv *server, c *Client) error {
 			return fmt.Errorf("connected, but could not list its tools: %w", err)
 		}
 	}
+	var events []RemoteEvent
+	if c.HasEvents {
+		var err error
+		if events, err = c.ListEvents(ctx); err != nil {
+			srv.logs.add("error", "Could not list its events: "+err.Error())
+		}
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old := srv.client
 	srv.client, srv.lastUsed = c, m.now()
 	srv.tools = list
 	srv.info = serverInfo{Name: c.Server.Name, Version: c.Server.Version, Protocol: c.Version,
-		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts}
+		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts, Events: events, AskAfter: m.askAfter(srv, c)}
 	srv.status, srv.errText, srv.checked = StatusReady, "", m.now().UTC()
 	if old != nil && old != c {
 		go old.Close()
 	}
 	go m.watch(srv, c)
 	return nil
+}
+
+// askAfter is when to ask a source for its versions again.
+func (m *Manager) askAfter(srv *server, c *Client) time.Time {
+	switch {
+	case c.Silent:
+		return m.now().UTC().Add(probeAgain)
+	case c.modern:
+		return time.Time{}
+	}
+	return srv.info.AskAfter
 }
 
 // watch notes when a running source stops on its own.
@@ -762,8 +788,22 @@ func (m *Manager) live(ctx context.Context, srv *server) (*Client, error) {
 	m.mu.Lock()
 	srv.client, srv.lastUsed = c, m.now()
 	srv.info.Resources, srv.info.Prompts = c.HasResources, c.HasPrompts
+	if after := m.askAfter(srv, c); m.servers[srv.id] == srv && (srv.info.Protocol != c.Version || !srv.info.AskAfter.Equal(after)) {
+		srv.info.Protocol, srv.info.AskAfter = c.Version, after
+		_ = m.saveLocked(context.WithoutCancel(ctx), srv)
+	}
+	c.know(srv.tools)
 	srv.logs.add("info", "Started.")
+	unlisted := c.HasEvents && len(srv.info.Events) == 0
 	m.mu.Unlock()
+	if unlisted {
+		// One added before Toskar knew of events.
+		go func() {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+			defer cancel()
+			_ = m.refreshEvents(ctx, srv, c)
+		}()
+	}
 	go m.watch(srv, c)
 	return c, nil
 }
@@ -821,18 +861,31 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 	for i, a := range spec.Args {
 		args[i] = expandHome(a)
 	}
-	if sandboxed {
-		t, err := m.startSandboxed(ctx, srv, spec, args)
+	start := func(ask bool) (*Client, error) {
+		var t Transport
+		var err error
+		if sandboxed {
+			t, err = m.startSandboxed(ctx, srv, spec, args)
+		} else {
+			t, err = StartProcess(spec.Command, args, spec.Env, expandHome(spec.Dir), func(line string) { srv.logs.add("output", line) })
+		}
 		if err != nil {
 			return nil, err
 		}
-		return Connect(ctx, t, hooks, m.version)
+		return connect(ctx, t, hooks, m.version, ask)
 	}
-	t, err := StartProcess(spec.Command, args, spec.Env, expandHome(spec.Dir), func(line string) { srv.logs.add("output", line) })
-	if err != nil {
-		return nil, err
+	m.mu.Lock()
+	ask := !m.now().Before(srv.info.AskAfter)
+	m.mu.Unlock()
+	c, err := start(ask)
+	var ended *errProbeEnded
+	if errors.As(err, &ended) {
+		// Some older servers stop at any question before the handshake.
+		if c, err = start(false); err == nil {
+			c.Silent = true
+		}
 	}
-	return Connect(ctx, t, hooks, m.version)
+	return c, err
 }
 
 // rootsOf are the folders a source on this computer was given, such as

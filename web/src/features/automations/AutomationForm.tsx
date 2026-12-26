@@ -11,6 +11,7 @@ import { answerLanguages, nameInItself } from '@/i18n/answerLanguages'
 import { currencyName, formatDate, formatLocale } from '@/i18n/format'
 import { readNumber } from './number'
 import { AutomationActions } from './AutomationActions'
+import { EventArguments } from './EventArguments'
 import { AnimalPicker } from './AnimalPicker'
 import { KITTEN_CREDIT } from '@/features/settings/voiceSamples'
 import { ModelNeeds } from '@/features/settings/ModelNeeds'
@@ -92,6 +93,8 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   // A device trigger's state to wait for, and the wait after a run (#586).
   const [deviceTo, setDeviceTo] = useState(initial?.trigger?.to ?? '')
   const [cooldown, setCooldown] = useState(initial?.trigger?.cooldown_seconds || 60)
+  // What a plugin's event asks for (#587).
+  const [eventArgs, setEventArgs] = useState<Record<string, unknown>>(initial?.trigger?.arguments ?? {})
   // Says each run's answer at the door, with quiet hours (#667).
   const [saying, setSaying] = useState(Boolean(initial?.say))
   const [quiet, setQuiet] = useState(Boolean(initial?.say?.quiet_from))
@@ -150,6 +153,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
     }
   }, [looking, reolinkCameras])
   const watchable = devices.filter((d) => d.kind !== 'camera')
+  const watched = watchable.find((d) => d.device === triggerURL)
   const speakers = cameras.filter((d) => d.connector === 'reolink')
   const speaker = speakers.length > 0
   // Unless chosen, it speaks through the Reolink camera it looks at.
@@ -313,7 +317,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   }
 
   function currentTrigger(): AutomationTrigger {
-    if (triggerKind === 'device') return { kind: 'device', connector: connectorOf(triggerURL), device: triggerURL, to: deviceTo.trim() || undefined, cooldown_seconds: cooldown }
+    if (triggerKind === 'device') return { kind: 'device', connector: connectorOf(triggerURL), device: triggerURL, to: deviceTo.trim() || undefined, cooldown_seconds: cooldown, ...(connectorOf(triggerURL) === 'plugin' && Object.keys(eventArgs).length > 0 ? { arguments: eventArgs } : {}) }
     return watchTrigger(triggerKind, triggerURL, afterWhen)
   }
 
@@ -327,7 +331,9 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   function pickDevice(device: string) {
     const [from, to] = [connectorOf(triggerURL), connectorOf(device)]
     setTriggerURL(device)
-    if (isPlayer(to) && !deviceTo) setDeviceTo('on')
+    if (device !== triggerURL) setEventArgs({})
+    if (isEvent(to)) setDeviceTo('')
+    else if (isPlayer(to) && !deviceTo) setDeviceTo('on')
     else if (isPlayer(from) && !isPlayer(to)) setDeviceTo('')
   }
 
@@ -517,6 +523,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                   </optgroup>
                 ))}
               </select>
+              {watched?.description ? <span className="block text-xs text-ink-faint">{watched.description}</span> : null}
             </label>
             {/* A doorbell's button (#1341), a finished download, and a new request have nothing sensible to type here. */}
             {((connectorOf(triggerURL) === 'reolink' && isRing(triggerURL)) || isEvent(connectorOf(triggerURL))) && !deviceTo ? null : (
@@ -547,6 +554,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 ))}
               </select>
             </label>
+            <EventArguments key={triggerURL} schema={watched?.input_schema} values={eventArgs} onChange={setEventArgs} />
           </>
         ) : triggerKind === 'after' ? (
           <>
@@ -584,7 +592,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
         ) : null}
       </div>
       {triggerKind === 'device' ? (
-        <p className="text-xs text-ink-faint">{t('form.deviceHint')}</p>
+        <p className="text-xs text-ink-faint">{connectorOf(triggerURL) === 'plugin' ? t('form.eventHint') : t('form.deviceHint')}</p>
       ) : triggerKind === 'webhook' ? (
         <p className="text-xs text-ink-faint">{t('form.webhookHint')}</p>
       ) : triggerKind === 'after' ? (
@@ -1222,7 +1230,7 @@ function splitInterval(seconds: number): { amount: number; unit: IntervalUnit } 
 // How long a device trigger waits after a run, in seconds (#586).
 const COOLDOWNS = [15, 60, 300, 900, 3600]
 const MAX_CAMERAS = 4
-const DEVICE_KIND_ORDER: Device['kind'][] = ['sensor', 'switch', 'light', 'lock', 'cover', 'climate', 'speaker', 'other']
+const DEVICE_KIND_ORDER: Device['kind'][] = ['sensor', 'switch', 'light', 'lock', 'cover', 'climate', 'speaker', 'event', 'other']
 
 /** The kinds present, sensors first. */
 function deviceKinds(list: Device[]): Device['kind'][] {

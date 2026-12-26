@@ -2976,8 +2976,8 @@
               "A POST to the automation's link. Its body, up to 64 KB, is given to the task as data."
             ],
             [
-              "When a device changes",
-              "A Home Assistant device, such as a door contact or a person sensor, changing, or changing to a state you choose."
+              "When a device changes or something happens",
+              "A Home Assistant device, such as a door contact or a person sensor, changing, or changing to a state you choose. Also something a plugin says happened: what happens during a run is told together in the next one."
             ],
             [
               "After another automation",
@@ -3577,7 +3577,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. To update a plugin, remove it there and add the new file. Removing it deletes its files."
+          "text": "Some plugins can also start automations, such as when it starts to rain. In the automation, under Runs, choose When a device changes or something happens, then the event. Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. To update a plugin, remove it there and add the new file. Removing it deletes its files."
         },
         {
           "type": "heading",

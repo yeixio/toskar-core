@@ -168,6 +168,8 @@
     "checkAgain": "Check again",
     "seeLog": "See the log",
     "tools": "Tools",
+    "events": "Can start automations",
+    "eventsHelp": "Choose one under Runs in an automation.",
     "reads": "reads",
     "changes": "changes things",
     "askFirst": "Ask first",

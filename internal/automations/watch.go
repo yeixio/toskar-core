@@ -42,6 +42,9 @@ type Trigger struct {
 	Device    string `json:"device,omitempty"`
 	To        string `json:"to,omitempty"`
 	Cooldown  int    `json:"cooldown_seconds,omitempty"`
+	// Arguments are what a plugin's event asks for, such as the city whose
+	// weather it tells of (#587).
+	Arguments map[string]any `json:"arguments,omitempty"`
 }
 
 // Trigger kinds.
@@ -58,6 +61,24 @@ const (
 	// state, as it happens (#586).
 	TriggerDevice = "device"
 )
+
+// ConnectorPlugin is a device trigger's connector for a tool source's
+// events (#587). Its device is the source's ID and the event's name, such as
+// weather-station/rain.started.
+const ConnectorPlugin = "plugin"
+
+// maxEventArguments is how long an event's arguments may be, as JSON.
+const maxEventArguments = 4096
+
+// PluginEvent is the tool source and event a device trigger waits for, when
+// it waits for one.
+func (t *Trigger) PluginEvent() (source, event string, ok bool) {
+	if t == nil || t.Kind != TriggerDevice || t.Connector != ConnectorPlugin {
+		return "", "", false
+	}
+	source, event, ok = strings.Cut(t.Device, "/")
+	return source, event, ok && source != "" && event != ""
+}
 
 // DefaultDeviceCooldown and MaxDeviceCooldown bound a device trigger's
 // cooldown, in seconds.
@@ -132,6 +153,14 @@ func (t *Trigger) Validate() error {
 		case "seerr":
 			if t.Device != "seerr/request" {
 				return errors.New("the device for Seerr is seerr/request")
+			}
+		case ConnectorPlugin:
+			// Something a plugin or other tool source says happened (#587).
+			if _, _, ok := t.PluginEvent(); !ok {
+				return errors.New("a plugin's event is the tool source and the event's name, such as weather-station/rain.started")
+			}
+			if raw, err := json.Marshal(t.Arguments); err != nil || len(raw) > maxEventArguments {
+				return errors.New("what the event asks for is too long")
 			}
 		default:
 			return fmt.Errorf("unsupported device connector %q", t.Connector)
