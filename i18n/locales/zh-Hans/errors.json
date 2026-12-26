@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "模型引擎出错了。",
+  "RUNTIME_LIBRARY_MISSING": "这台电脑缺少 {{library}}，因此 llama.cpp 无法启动。请在终端中运行以下命令安装：{{command}} 然后重新启动模型。",
+  "RUNTIME_LIBRARY_UNKNOWN": "这台电脑缺少 {{library}}，因此 llama.cpp 无法启动。请安装包含它的软件包，然后重新启动模型。",
   "RUNTIME_NOT_INSTALLED": "{{runtime}} 尚未设置。在“模型”中为某个模型选择“启动”，Toskar 就会完成设置。",
   "RUNTIME_SETUP_FAILED": "无法设置 {{runtime}}，所以模型无法启动（{{reason}}）。请检查这台电脑的网络连接，然后再次选择“启动”。",
   "RUN_NOT_FOUND": "没有这次运行的记录，或记录已被移除。",

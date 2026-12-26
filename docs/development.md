@@ -2,10 +2,13 @@
 
 ## Prerequisites
 
-- Go 1.26.3 or newer (`go.mod`)
-- Node.js 26 (`.nvmrc`, which CI reads too)
-- pnpm 9 (the root `package.json` pins `pnpm@9.15.0`)
-- Git
+- Git and make
+- Go 1.26.3 or newer (`go.mod`). Go 1.21 or newer downloads that version itself, unless `GOTOOLCHAIN=local` is set. Debian 12's Go is older.
+- Node.js 26 (`.nvmrc`, which CI reads too), from [nodejs.org](https://nodejs.org/en/download). Linux distributions have older ones.
+- pnpm 9 (the root `package.json` pins `pnpm@9.15.0`): `npm install -g pnpm@9.15.0`. Node.js 26 no longer comes with Corepack.
+- On Linux, `libatomic1` for Node.js and `libgomp1` for llama.cpp (`libatomic` and `libgomp` on Fedora), which small installs don't have
+
+On Ubuntu 24.04 that's `sudo apt-get install git make golang-go libatomic1 libgomp1`, then Node.js and pnpm. No C compiler is needed. The steps below were last run from an empty Ubuntu 24.04 in December 2026 (#68).
 
 Linux package builds also need `nfpm` 2.41.3, as used by the release workflow. Day-to-day daemon work does not.
 

@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "Le moteur d'exécution du modèle a rencontré une erreur.",
+  "RUNTIME_LIBRARY_MISSING": "llama.cpp ne peut pas démarrer, car {{library}} manque sur cet ordinateur. Installe-le dans un terminal avec : {{command}}. Redémarre ensuite le modèle.",
+  "RUNTIME_LIBRARY_UNKNOWN": "llama.cpp ne peut pas démarrer, car {{library}} manque sur cet ordinateur. Installe le paquet qui le contient, puis redémarre le modèle.",
   "RUNTIME_NOT_INSTALLED": "{{runtime}} n’est pas encore configuré. Choisis Démarrer sur un modèle dans Modèles, et Toskar le configure.",
   "RUNTIME_SETUP_FAILED": "{{runtime}} n’a pas pu être configuré, le modèle ne peut donc pas démarrer ({{reason}}). Vérifie la connexion Internet de cet ordinateur, puis choisis Démarrer à nouveau.",
   "RUN_NOT_FOUND": "Cette exécution n'est pas enregistrée, ou son enregistrement a été supprimé.",

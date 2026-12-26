@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "モデルのエンジンでエラーが発生しました。",
+  "RUNTIME_LIBRARY_MISSING": "このコンピュータに{{library}}がないため、llama.cppを起動できません。ターミナルで次のコマンドを実行してインストールしてください：{{command}} その後、もう一度モデルを開始してください。",
+  "RUNTIME_LIBRARY_UNKNOWN": "このコンピュータに{{library}}がないため、llama.cppを起動できません。それを含むパッケージをインストールしてから、もう一度モデルを開始してください。",
   "RUNTIME_NOT_INSTALLED": "{{runtime}}はまだセットアップされていません。「モデル」でモデルの「開始」を選ぶと、Toskar がセットアップします。",
   "RUNTIME_SETUP_FAILED": "{{runtime}}をセットアップできなかったため、モデルを開始できません（{{reason}}）。このコンピュータのインターネット接続を確認してから、もう一度「開始」を選んでください。",
   "RUN_NOT_FOUND": "その実行は記録されていないか、記録が削除されています。",

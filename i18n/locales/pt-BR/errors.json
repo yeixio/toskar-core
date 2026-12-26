@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "O mecanismo do modelo encontrou um erro.",
+  "RUNTIME_LIBRARY_MISSING": "O llama.cpp não pode iniciar porque falta {{library}} neste computador. Instale em um terminal com: {{command}}. Depois, inicie o modelo de novo.",
+  "RUNTIME_LIBRARY_UNKNOWN": "O llama.cpp não pode iniciar porque falta {{library}} neste computador. Instale o pacote que o contém e inicie o modelo de novo.",
   "RUNTIME_NOT_INSTALLED": "O {{runtime}} ainda não está configurado. Escolha Iniciar em um modelo em Modelos e o Toskar o configura.",
   "RUNTIME_SETUP_FAILED": "Não foi possível configurar o {{runtime}}, então o modelo não pode iniciar ({{reason}}). Verifique a conexão com a internet deste computador e escolha Iniciar de novo.",
   "RUN_NOT_FOUND": "Essa execução não foi registrada, ou o registro dela foi removido.",

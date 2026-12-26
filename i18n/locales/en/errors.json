@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "The model's engine ran into an error.",
+  "RUNTIME_LIBRARY_MISSING": "llama.cpp can't start, because this computer has no {{library}}. Install it in a terminal with: {{command}}. Then start the model again.",
+  "RUNTIME_LIBRARY_UNKNOWN": "llama.cpp can't start, because this computer has no {{library}}. Install the package that has it, then start the model again.",
   "RUNTIME_NOT_INSTALLED": "{{runtime}} isn't set up yet. Choose Start on a model in Models, and Toskar sets it up.",
   "RUNTIME_SETUP_FAILED": "{{runtime}} couldn't be set up, so the model can't start ({{reason}}). Check this computer's internet connection, then choose Start again.",
   "RUN_NOT_FOUND": "That run isn't recorded, or its record was removed.",
