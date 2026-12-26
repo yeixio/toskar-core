@@ -135,8 +135,8 @@ func (b *patientBody) Close() error {
 }
 
 // FileBySHA256 is where an installed model's file with this checksum is, and
-// the model it belongs to: the model itself, its projector, its draft, or a
-// split model's part. ok is false when no installed model has one.
+// the model it belongs to: the model itself, its projector, its draft, or one
+// of a split or MLX model's files. ok is false when no installed model has one.
 func (m *Manager) FileBySHA256(ctx context.Context, sum string) (path, modelID string, ok bool) {
 	sum = strings.ToLower(sum)
 	if len(sum) != 64 {
@@ -168,7 +168,7 @@ func (m *Manager) FileBySHA256(ctx context.Context, sum string) (path, modelID s
 		default:
 			for _, part := range entry.Parts {
 				if strings.EqualFold(part.SHA256, sum) {
-					p = m.storage.partPath(id, part.URL)
+					p = m.storage.partPath(entry, part.URL)
 				}
 			}
 		}

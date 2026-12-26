@@ -597,20 +597,24 @@ type GPUSample struct {
 
 // BrowseModel is a Hugging Face browse-all hit (GGUF filtered).
 type BrowseModel struct {
-	ID          string   `json:"id"`
-	DisplayName string   `json:"display_name"`
-	Summary     string   `json:"summary,omitempty"`
-	RepoID      string   `json:"repo_id"`
-	Filename    string   `json:"filename"`
-	SourceURL   string   `json:"source_url"`
-	SizeBytes   uint64   `json:"size_bytes,omitempty"`
-	Parameters  string   `json:"parameters,omitempty"`
-	Variant     string   `json:"variant,omitempty"`
-	Downloads   int      `json:"downloads,omitempty"`
-	Tags        []string `json:"tags,omitempty"`
+	ID          string `json:"id"`
+	DisplayName string `json:"display_name"`
+	Summary     string `json:"summary,omitempty"`
+	RepoID      string `json:"repo_id"`
+	Filename    string `json:"filename"`
+	SourceURL   string `json:"source_url"`
+	// Format is mlx for a model in Apple's MLX format, whose SourceURL is
+	// its repository's page (#1709, contract 1.201); empty for a GGUF file.
+	Format     string   `json:"format,omitempty"`
+	SizeBytes  uint64   `json:"size_bytes,omitempty"`
+	Parameters string   `json:"parameters,omitempty"`
+	Variant    string   `json:"variant,omitempty"`
+	Downloads  int      `json:"downloads,omitempty"`
+	Tags       []string `json:"tags,omitempty"`
 }
 
-// InstallFromURLRequest installs a model from a direct GGUF URL (browse-all).
+// InstallFromURLRequest installs a model from a direct GGUF URL
+// (browse-all), or an MLX model from its repository's page (#1709).
 type InstallFromURLRequest struct {
 	SourceURL   string   `json:"source_url"`
 	DisplayName string   `json:"display_name,omitempty"`

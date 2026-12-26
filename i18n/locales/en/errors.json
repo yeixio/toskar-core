@@ -373,5 +373,8 @@
   "BENCHMARK_NOT_DONE": "This benchmark isn’t done yet, so there is nothing to share.",
   "BENCHMARK_NOT_SHAREABLE": "These speeds can’t be compared with others’, so there is nothing to share.",
   "BENCHMARK_NOT_SHARED": "No results of this model are shared.",
-  "BENCHMARK_SHARE_FAILED": "{{detail}}"
+  "BENCHMARK_SHARE_FAILED": "{{detail}}",
+  "MODEL_LINK_UNSUPPORTED": "This link isn't to a model Toskar can download. Use the link to a .gguf file, or the Hugging Face page of a model in the MLX format.",
+  "MLX_NOT_IN_REPO": "This Hugging Face page has no model in the MLX format. Open its Files tab and use the link to one of its .gguf files instead.",
+  "MODEL_REPO_UNREADABLE": "Toskar couldn't read this page on Hugging Face. Check the link and your internet connection. The model may also be private, or ask you to accept its terms first."
 }

@@ -13,7 +13,8 @@ import (
 )
 
 // Models in Apple's MLX format (#72) are folders another app downloaded,
-// such as LM Studio's. They're used where they are, and never copied.
+// such as LM Studio's, which are used where they are and never copied, or
+// ones Toskar downloads (mlx_download.go).
 
 // Why an MLX model can't run on this computer, as error codes.
 const (
@@ -37,6 +38,9 @@ func (m *Manager) mlxUnsupported(architecture string) string {
 	}
 	return why
 }
+
+// RunsMLX reports a computer that runs models in Apple's MLX format.
+func (m *Manager) RunsMLX() bool { return m.MLXUnavailable != nil && m.MLXUnavailable() == "" }
 
 // inspectModel is what a model's own files say about it: a GGUF file's
 // header, or an MLX folder.

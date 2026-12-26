@@ -986,6 +986,10 @@ func New(opts Options) (*App, error) {
 				a.HF = hfclient.New()
 			}
 			a.recordModelSearch(ctx, "search: "+query)
+			// On a Mac that runs Apple's MLX format, those models too (#1709).
+			if a.Models.RunsMLX() {
+				return a.HF.SearchWithMLX(ctx, query, limit)
+			}
 			return a.HF.Search(ctx, query, limit)
 		},
 		ModelStore:     a.modelStore,
@@ -1122,6 +1126,9 @@ func New(opts Options) (*App, error) {
 			return model, nil, nil
 		}
 		return model, &models.ModelFile{URL: repo.Projector.URL, SHA256: repo.Projector.SHA256, SizeBytes: repo.Projector.Size}, nil
+	}
+	modelMgr.ResolveMLX = func(ctx context.Context, repoURL string) (hfclient.MLXRepo, error) {
+		return a.HF.MLX(ctx, repoURL)
 	}
 	a.setupCaches()
 	a.Lifecycle = &lifecycle.Sweeper{
