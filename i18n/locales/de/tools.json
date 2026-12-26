@@ -211,7 +211,8 @@
     "network": "Adressen, die es erreichen darf",
     "networkHelp": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123. * ist jede Website im Internet. Beim Speichern stoppt das Plugin; es startet bei Bedarf wieder.",
     "updatePlugin": "Zum Aktualisieren wählst du die neuere Datei unter Werkzeuge hinzufügen › Aus einer Datei.",
-    "pluginSigned": "Signiert von {{publisher}}."
+    "pluginSigned": "Signiert von {{publisher}}.",
+    "pluginNewer": "Version {{version}} ist da."
   },
   "add": {
     "title": "Werkzeuge hinzufügen",

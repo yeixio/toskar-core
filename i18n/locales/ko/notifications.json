@@ -192,7 +192,9 @@
     "answerReadyUntitled": "답변이 준비되었습니다",
     "answerReadyBody": "기다리던 모델이 답했습니다. 채팅을 열어서 읽어 보세요.",
     "moveAsked": "{{name}}이(가) 이 컴퓨터를 이어받으려고 합니다",
-    "moveAskedBody": "그 컴퓨터에서 직접 옮기기를 시작한 경우에만 설정 › 컴퓨터에서 허용하세요."
+    "moveAskedBody": "그 컴퓨터에서 직접 옮기기를 시작한 경우에만 설정 › 컴퓨터에서 허용하세요.",
+    "newerPlugin": "{{name}} {{version}}이(가) 나왔습니다",
+    "newerPluginBody": "지금은 버전 {{installed}}입니다. 도구 › 더 추가하기 › 도구 소스에서 새 버전이 무엇을 요청하는지 보고 업데이트할 수 있습니다."
   },
   "sent": {
     "times": "{{title}} ({{count}}회)",

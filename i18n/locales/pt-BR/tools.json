@@ -212,7 +212,8 @@
     "network": "Endereços que ele pode acessar",
     "networkHelp": "Um por linha, como api.example.com ou 192.168.1.20:8123. * é qualquer site da internet. Ao salvar, o plugin para; ele volta a iniciar quando for preciso.",
     "updatePlugin": "Para atualizar, escolha o arquivo mais novo em Adicionar ferramentas › De um arquivo.",
-    "pluginSigned": "Assinado por {{publisher}}."
+    "pluginSigned": "Assinado por {{publisher}}.",
+    "pluginNewer": "Saiu a versão {{version}}."
   },
   "add": {
     "title": "Adicionar ferramentas",

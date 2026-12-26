@@ -209,7 +209,9 @@
     "answerReadyUntitled": "Votre réponse est prête",
     "answerReadyBody": "Le modèle que vous attendiez a répondu. Ouvrez la conversation pour lire la réponse.",
     "moveAsked": "{{name}} demande à remplacer cet ordinateur",
-    "moveAskedBody": "Ne l’autorisez dans Paramètres › Ordinateurs que si vous y avez lancé un déplacement."
+    "moveAskedBody": "Ne l’autorisez dans Paramètres › Ordinateurs que si vous y avez lancé un déplacement.",
+    "newerPlugin": "{{name}} {{version}} est sorti",
+    "newerPluginBody": "Vous avez la version {{installed}}. Outils › En ajouter › Sources d'outils montre ce que la nouvelle demande et permet de mettre à jour."
   },
   "sent": {
     "times": "{{title}} ({{count}} fois)",

@@ -209,7 +209,9 @@
     "answerReadyUntitled": "Sua resposta está pronta",
     "answerReadyBody": "O modelo que você esperava respondeu. Abra o chat para ler a resposta.",
     "moveAsked": "{{name}} pede para assumir o lugar deste computador",
-    "moveAskedBody": "Só permita em Configurações › Computadores se você começou uma mudança lá."
+    "moveAskedBody": "Só permita em Configurações › Computadores se você começou uma mudança lá.",
+    "newerPlugin": "Saiu {{name}} {{version}}",
+    "newerPluginBody": "Você tem a versão {{installed}}. Em Ferramentas › Adicionar mais › Fontes de ferramentas você vê o que a nova pede e pode atualizar."
   },
   "sent": {
     "times": "{{title}} ({{count}} vezes)",

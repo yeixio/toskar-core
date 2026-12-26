@@ -212,7 +212,8 @@
     "network": "Direcciones a las que puede conectarse",
     "networkHelp": "Una por línea, como api.example.com o 192.168.1.20:8123. * es cualquier sitio de internet. Al guardar, el plugin se detiene; vuelve a iniciarse cuando hace falta.",
     "updatePlugin": "Para actualizarlo, elige su archivo más reciente en Agregar herramientas › Desde un archivo.",
-    "pluginSigned": "Firmado por {{publisher}}."
+    "pluginSigned": "Firmado por {{publisher}}.",
+    "pluginNewer": "Ya está la versión {{version}}."
   },
   "add": {
     "title": "Agregar herramientas",

@@ -212,7 +212,8 @@
     "network": "Indirizzi che può raggiungere",
     "networkHelp": "Uno per riga, come api.example.com o 192.168.1.20:8123. * indica qualsiasi sito su internet. Salvando, il plugin si ferma; riparte quando serve.",
     "updatePlugin": "Per aggiornarlo, scegli il file più recente in Aggiungi strumenti › Da un file.",
-    "pluginSigned": "Firmato da {{publisher}}."
+    "pluginSigned": "Firmato da {{publisher}}.",
+    "pluginNewer": "È uscita la versione {{version}}."
   },
   "add": {
     "title": "Aggiungi strumenti",

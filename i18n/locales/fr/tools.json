@@ -212,7 +212,8 @@
     "network": "Adresses qu'il peut joindre",
     "networkHelp": "Une par ligne, comme api.example.com ou 192.168.1.20:8123. * désigne n'importe quel site sur Internet. L'enregistrement arrête le plugin ; il redémarre au besoin.",
     "updatePlugin": "Pour le mettre à jour, choisissez son fichier plus récent dans Ajouter des outils › Depuis un fichier.",
-    "pluginSigned": "Signé par {{publisher}}."
+    "pluginSigned": "Signé par {{publisher}}.",
+    "pluginNewer": "La version {{version}} est sortie."
   },
   "add": {
     "title": "Ajouter des outils",

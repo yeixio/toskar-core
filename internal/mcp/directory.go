@@ -140,6 +140,7 @@ func (m *Manager) Directory(ctx context.Context, query string, offset int) (Dire
 	if err != nil {
 		return DirectoryView{}, err
 	}
+	m.matchListed(ctx, list.Plugins)
 	words := strings.Fields(strings.ToLower(query))
 	type hit struct {
 		p     DirectoryPlugin

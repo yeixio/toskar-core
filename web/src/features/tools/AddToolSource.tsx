@@ -389,7 +389,7 @@ function FileTab({ onAdded }: { onAdded: (a: MCPAdded) => void }) {
   )
 }
 
-function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPAdded) => void }) {
+export function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPAdded) => void }) {
   const { t } = useTranslation('tools')
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(bundle.fields.map((f) => [f.key, f.default ?? ''])),

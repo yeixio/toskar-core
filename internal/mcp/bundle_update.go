@@ -120,6 +120,9 @@ func (m *Manager) updateBundle(ctx context.Context, srv *server, z *zip.Reader, 
 	if err != nil {
 		return err
 	}
+	if ref.Listed != nil {
+		spec.Bundle.Listed = &Listing{Name: ref.Listed.Name, Version: b.Version}
+	}
 	before := m.installedManifest(ref)
 	// What the person changed on its card stays.
 	if was.Name != before.title() {

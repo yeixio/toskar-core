@@ -207,6 +207,27 @@ describe('ToolSources', () => {
     expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {} })
   })
 
+  it('offers a newer version of a plugin, and shows what it asks for before updating', async () => {
+    const plugin = { version: '1.0.0', sandboxed: false, network: [], listed: 'io.github.ana/weather' }
+    current = [server({ name: 'Weather station', plugin: { ...plugin, newer: '1.1.0' } })]
+    vi.mocked(api.readListedPlugin).mockResolvedValue({
+      id: 'def', name: 'Weather station', version: '1.1.0', installed: '1.0.0', author: 'Ana', tools: [], sandbox: 'off', signature: 'none', folders: [], fields: [],
+    })
+    vi.mocked(api.addMCPServer).mockImplementation(async () => {
+      current = [server({ name: 'Weather station', plugin: { ...plugin, version: '1.1.0' } })]
+      return { server: current[0] }
+    })
+    renderIt()
+    expect(await screen.findByText('Version 1.1.0 is out.')).toBeInTheDocument()
+    expect(api.readListedPlugin).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Weather station' }))
+    await waitFor(() => expect(screen.queryByText('Version 1.1.0 is out.')).toBeNull())
+    expect(api.readListedPlugin).toHaveBeenCalledWith('io.github.ana/weather')
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'def', values: {}, update: true })
+    expect(screen.getByText('plugin, version 1.1.0')).toBeInTheDocument()
+  })
+
   it('shows what a plugin in a sandbox may do, and changes it later', async () => {
     vi.mocked(api.readMCPBundle).mockResolvedValue({
       id: 'abc', name: 'Weather station', version: '1.0.0', tools: [], sandbox: 'on', signature: 'none' as const,
