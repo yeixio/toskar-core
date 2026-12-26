@@ -761,9 +761,14 @@ func New(opts Options) (*App, error) {
 		a.speeds.Observe(cfg.NodeID, m.ModelID, scheduler.Sample{
 			PromptTokens: m.PromptTokens, CompletionTokens: m.CompletionTokens,
 			PrefillPerSec: m.PromptTokPerSec, DecodePerSec: m.EvalTokPerSec,
+			Benchmark: true,
 		})
 	}
-	bench.Done = a.benchmarkDone
+	bench.Done = func(job contracts.BenchmarkJob) {
+		a.saveSpeeds()
+		a.benchmarkDone(job)
+	}
+	a.loadSpeeds()
 	a.Benchmarks = bench
 
 	a.Nodes = nodes.NewManager(db.SQL, bus, pairing, cfg.NodeID, cfg.NodeName, a.detectHardware)
@@ -1860,6 +1865,11 @@ func (a *App) Start(ctx context.Context) error {
 			a.portalRetentionLoop(ctx)
 		}()
 	}
+	a.wg.Add(1)
+	go func() {
+		defer a.wg.Done()
+		a.speedsLoop(ctx)
+	}()
 	// Old chats go when an Admin chose so (#232).
 	a.wg.Add(1)
 	go func() {
@@ -2712,6 +2722,8 @@ func (a *App) ResetApp(ctx context.Context, deleteModels bool) (contracts.Settin
 			return contracts.SettingsView{}, fmt.Errorf("clear metrics: %w", err)
 		}
 	}
+	a.speeds.Forget()
+	a.saveSpeeds()
 	if a.DB != nil {
 		if _, err := a.DB.SQL.ExecContext(ctx, `DELETE FROM task_steps`); err != nil {
 			return contracts.SettingsView{}, fmt.Errorf("clear task steps: %w", err)

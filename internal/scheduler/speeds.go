@@ -3,6 +3,7 @@ package scheduler
 import (
 	"slices"
 	"sync"
+	"time"
 )
 
 // speedWindow is how many recent answers a speed is the median of: enough
@@ -22,6 +23,9 @@ type Sample struct {
 	// FollowUp is set when the answer continued a chat on the computer that
 	// served its previous turn, so its cached share measures cache hits.
 	FollowUp bool
+	// Benchmark is set for a benchmark's request. How long it answered says
+	// nothing about how long people's answers are.
+	Benchmark bool
 }
 
 // Speeds keeps rolling medians of how fast each computer runs each model,
@@ -32,11 +36,15 @@ type Speeds struct {
 	rates   map[speedKey]*rateWindows
 	outputs map[string]*window // model -> completion tokens
 	hits    map[string]*window // node -> cached share of a follow-up's prompt
+	changed bool               // since the last Save
 }
 
 type speedKey struct{ node, model string }
 
-type rateWindows struct{ prefill, decode window }
+type rateWindows struct {
+	prefill, decode window
+	at              time.Time // when it was last measured
+}
 
 // window is the last speedWindow values, oldest first.
 type window struct{ values []float64 }
@@ -61,6 +69,15 @@ func (w *window) median() (float64, bool) {
 	return (s[n/2-1] + s[n/2]) / 2, true
 }
 
+// init makes the maps on first use. s.mu is held.
+func (s *Speeds) init() {
+	if s.rates == nil {
+		s.rates = map[speedKey]*rateWindows{}
+		s.outputs = map[string]*window{}
+		s.hits = map[string]*window{}
+	}
+}
+
 // Observe adds what an answer from model on node measured.
 func (s *Speeds) Observe(node, model string, m Sample) {
 	if s == nil || node == "" || model == "" {
@@ -68,11 +85,7 @@ func (s *Speeds) Observe(node, model string, m Sample) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.rates == nil {
-		s.rates = map[speedKey]*rateWindows{}
-		s.outputs = map[string]*window{}
-		s.hits = map[string]*window{}
-	}
+	s.init()
 	k := speedKey{node, model}
 	r := s.rates[k]
 	if r == nil {
@@ -83,11 +96,13 @@ func (s *Speeds) Observe(node, model string, m Sample) {
 	// of tokens, which says little; leave it out.
 	if m.PrefillPerSec > 0 && m.PromptTokens-m.CachedTokens >= 32 {
 		r.prefill.add(m.PrefillPerSec)
+		r.at, s.changed = time.Now(), true
 	}
 	if m.DecodePerSec > 0 && m.CompletionTokens >= 8 {
 		r.decode.add(m.DecodePerSec)
+		r.at, s.changed = time.Now(), true
 	}
-	if m.CompletionTokens > 0 {
+	if m.CompletionTokens > 0 && !m.Benchmark {
 		w := s.outputs[model]
 		if w == nil {
 			w = &window{}
