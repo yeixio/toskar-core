@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.204"
+  version: "1.205"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -4196,6 +4196,16 @@ paths:
                   minimum: 0
                   maximum: 1
                   description: "Drops tokens below this share of the most likely one's chance; 0 or left out, the model's own (#839, contract 1.93)"
+                frequency_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                  description: "Makes a word less likely each time the answer has used it; 0 or left out, the model's own (#454, contract 1.205)"
+                presence_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                  description: "Makes a word less likely once the answer has used it; 0 or left out, the model's own (#454, contract 1.205)"
                 max_tokens:
                   type: integer
                   minimum: 1
@@ -5822,6 +5832,14 @@ paths:
                   type: number
                   minimum: 0
                   maximum: 1
+                frequency_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                presence_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
                 thinking:
                   type: string
                   enum: ["on", "off"]

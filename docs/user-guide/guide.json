@@ -5651,6 +5651,10 @@
         },
         {
           "type": "paragraph",
+          "text": "Making a game? [Toskar as a game's AI](https://github.com/yeixio/toskar-core/blob/main/docs/games.md) covers characters that talk, quests, dice, and voices, with a small game server to start from. If answers repeat themselves, `frequency_penalty` and `presence_penalty`, from -2 to 2, make words already used less likely."
+        },
+        {
+          "type": "paragraph",
           "text": "`swarm:` and a profile's id has a swarm of agents answer ([Swarms](#swarms)). The answer is the swarm's, and its `reasoning_content` says what the agents did. With one model on one computer, it runs as one agent and says why. Coding agents' requests that bring their own tools are spread across the profile's computers and models instead ([Use Toskar in the terminal](#terminal))."
         },
         {

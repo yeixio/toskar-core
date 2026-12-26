@@ -92,12 +92,12 @@ func TestChatSendsSampling(t *testing.T) {
 		}
 	}
 	seed := int64(0)
-	send(pluginapi.Sampling{TopP: 0.9, TopK: 40, MinP: 0.05, Seed: &seed})
-	if got["top_p"] != 0.9 || got["top_k"] != 40.0 || got["min_p"] != 0.05 || got["seed"] != 0.0 {
+	send(pluginapi.Sampling{TopP: 0.9, TopK: 40, MinP: 0.05, Seed: &seed, FrequencyPenalty: 0.4, PresencePenalty: -0.5})
+	if got["top_p"] != 0.9 || got["top_k"] != 40.0 || got["min_p"] != 0.05 || got["seed"] != 0.0 || got["frequency_penalty"] != 0.4 || got["presence_penalty"] != -0.5 {
 		t.Fatalf("sent %v", got)
 	}
 	send(pluginapi.Sampling{})
-	for _, k := range []string{"top_p", "top_k", "min_p", "seed"} {
+	for _, k := range []string{"top_p", "top_k", "min_p", "seed", "frequency_penalty", "presence_penalty"} {
 		if _, ok := got[k]; ok {
 			t.Errorf("unset %s was sent: %v", k, got[k])
 		}
