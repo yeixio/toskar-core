@@ -421,7 +421,10 @@
     "imported": "Importé",
     "importedFrom": "Importé depuis {{source}}",
     "exportPDF": "Imprimer ou enregistrer en PDF",
-    "exportSources": "Sources"
+    "exportSources": "Sources",
+    "autoDeleted_one": "Les discussions sont supprimées {{count}} jour après leur dernière utilisation.",
+    "autoDeleted_other": "Les discussions sont supprimées {{count}} jours après leur dernière utilisation.",
+    "autoDeleted_many": "Les discussions sont supprimées {{count}} jours après leur dernière utilisation."
   },
   "errors": {
     "tryAgain": "Réessayer",

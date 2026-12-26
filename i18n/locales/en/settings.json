@@ -291,7 +291,15 @@
       "hint": "Downloads every chat of yours, with its messages, as one JSON file.",
       "running": "Exporting…",
       "done": "Exported {{total}} chats."
-    }
+    },
+    "keepTitle": "Delete old chats automatically",
+    "keepHint": "For everyone who uses this Toskar, counted from a chat's last use.",
+    "keepForever": "Never",
+    "keepConfirm_one": "Delete everyone's chats {{count}} day after their last use?",
+    "keepConfirm_other": "Delete everyone's chats {{count}} days after their last use?",
+    "keepConfirmDetail": "Pinned chats and chats in projects go too, with their files. Deleting begins in a day, so you can still change your mind.",
+    "keepTurnOn": "Delete them automatically",
+    "keepFrom": "Deleting begins {{when}}."
   },
   "ratings": {
     "title": "Community ratings",

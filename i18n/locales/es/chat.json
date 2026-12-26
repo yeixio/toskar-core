@@ -421,7 +421,10 @@
     "imported": "Importado",
     "importedFrom": "Importado de {{source}}",
     "exportPDF": "Imprimir o guardar como PDF",
-    "exportSources": "Fuentes"
+    "exportSources": "Fuentes",
+    "autoDeleted_one": "Los chats se eliminan {{count}} día después de su último uso.",
+    "autoDeleted_other": "Los chats se eliminan {{count}} días después de su último uso.",
+    "autoDeleted_many": "Los chats se eliminan {{count}} días después de su último uso."
   },
   "errors": {
     "tryAgain": "Reintentar",

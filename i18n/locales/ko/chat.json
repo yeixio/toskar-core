@@ -395,7 +395,8 @@
     "imported": "가져옴",
     "importedFrom": "{{source}}에서 가져옴",
     "exportPDF": "인쇄 또는 PDF로 저장",
-    "exportSources": "출처"
+    "exportSources": "출처",
+    "autoDeleted_other": "채팅은 마지막 사용 {{count}}일 후에 삭제됩니다."
   },
   "errors": {
     "tryAgain": "다시 시도",

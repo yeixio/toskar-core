@@ -151,6 +151,17 @@ What it doesn't cover:
 - A closed browser signed out for being unused isn't an entry. An open one is.
 - Restoring a backup brings back the record from when it was made.
 
+## Deleting old chats automatically
+
+An Admin can have chats deleted a set time after their last use, in Settings → Chats & history → **Delete old chats automatically** (#232). It's off to begin with, and covers everyone's chats, pinned ones and those in projects too. A chat's messages, summary, files, and share link go with it. Deleting begins a day after it's turned on or the time is made shorter, so a wrong choice can be taken back. Everyone sees in their chat history that it's on. A chat portal keeps its visitors' chats for its own time.
+
+These stay:
+
+- Memories saved from a chat, and files added to a project or to Knowledge.
+- Run records, with prompts and tool results, for as long as **Keep run records for** says.
+- Backups made before. Delete old ones where they're kept.
+- Traces on the disk until it's written over, as with any deleted file. Disk encryption covers that.
+
 ## Signing out when unused
 
 An Admin can have browsers signed out after 5 minutes to an hour without use, in Settings → Privacy & security → **Sign out when unused** (#232). It's off to begin with. An open page counts keys, the pointer, touch, and talking in voice mode as use, in any of the browser's tabs. For a closed page, the service counts from its last request. An answer being written goes on, and is there after signing in again.

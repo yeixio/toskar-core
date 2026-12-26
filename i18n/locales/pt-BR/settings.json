@@ -308,7 +308,16 @@
       "hint": "Baixa todas as suas conversas, com as mensagens, em um único arquivo JSON.",
       "running": "Exportando…",
       "done": "{{total}} conversas exportadas."
-    }
+    },
+    "keepTitle": "Excluir chats antigos automaticamente",
+    "keepHint": "Para todas as pessoas que usam este Toskar, a partir do último uso de cada chat.",
+    "keepForever": "Nunca",
+    "keepConfirm_one": "Excluir os chats de todos {{count}} dia após o último uso?",
+    "keepConfirm_other": "Excluir os chats de todos {{count}} dias após o último uso?",
+    "keepConfirm_many": "Excluir os chats de todos {{count}} dias após o último uso?",
+    "keepConfirmDetail": "Chats fixados e chats em projetos também são excluídos, com seus arquivos. A exclusão começa em um dia, então você ainda pode mudar de ideia.",
+    "keepTurnOn": "Excluir automaticamente",
+    "keepFrom": "A exclusão começa em {{when}}."
   },
   "ratings": {
     "title": "Avaliações da comunidade",

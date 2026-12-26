@@ -1982,6 +1982,7 @@ export function ChatPage() {
       retrying={conversationsQuery.isFetching}
       drawerPinned={chatHistoryPinned}
       canPinDrawer={canPinHistory}
+      keepDays={settingsQuery.data?.chat_keep_days}
       renamingId={renamingId}
       renameValue={renameValue}
       onRenameValueChange={setRenameValue}

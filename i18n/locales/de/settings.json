@@ -291,7 +291,15 @@
       "hint": "Lädt alle deine Chats mit ihren Nachrichten als eine JSON-Datei herunter.",
       "running": "Wird exportiert…",
       "done": "{{total}} Chats exportiert."
-    }
+    },
+    "keepTitle": "Alte Chats automatisch löschen",
+    "keepHint": "Für alle, die dieses Toskar nutzen, gerechnet ab der letzten Nutzung eines Chats.",
+    "keepForever": "Nie",
+    "keepConfirm_one": "Alle Chats aller Personen {{count}} Tag nach der letzten Nutzung löschen?",
+    "keepConfirm_other": "Alle Chats aller Personen {{count}} Tage nach der letzten Nutzung löschen?",
+    "keepConfirmDetail": "Auch angeheftete Chats und Chats in Projekten werden gelöscht, samt ihren Dateien. Das Löschen beginnt in einem Tag, du kannst es dir also noch anders überlegen.",
+    "keepTurnOn": "Automatisch löschen",
+    "keepFrom": "Das Löschen beginnt am {{when}}."
   },
   "ratings": {
     "title": "Community-Bewertungen",

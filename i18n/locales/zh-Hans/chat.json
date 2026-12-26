@@ -395,7 +395,8 @@
     "imported": "已导入",
     "importedFrom": "从 {{source}} 导入",
     "exportPDF": "打印或存储为 PDF",
-    "exportSources": "来源"
+    "exportSources": "来源",
+    "autoDeleted_other": "聊天会在最后一次使用 {{count}} 天后删除。"
   },
   "errors": {
     "tryAgain": "重试",

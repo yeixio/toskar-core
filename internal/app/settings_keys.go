@@ -49,6 +49,7 @@ var settingsPatchKeys = map[string]bool{
 	"remote_access_relay_secret": true,
 	"save_chat_history":          true,
 	"save_task_history":          true,
+	settingChatKeep:              true,
 	settingSignOut:               true,
 	"step_aside":                 true,
 	"nearby_downloads":           true,

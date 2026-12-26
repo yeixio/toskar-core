@@ -108,6 +108,8 @@ type ChatHistoryDrawerProps = {
   onToggleDrawerPinned: () => void
   drawerPinned: boolean
   canPinDrawer: boolean
+  /** Days after their last use chats are deleted, when an Admin chose so (#232). */
+  keepDays?: number
   renamingId: string | null
   renameValue: string
   onRenameValueChange: (value: string) => void
@@ -146,6 +148,7 @@ export function ChatHistoryDrawer({
   onToggleDrawerPinned,
   drawerPinned,
   canPinDrawer,
+  keepDays = 0,
   renamingId,
   renameValue,
   onRenameValueChange,
@@ -777,6 +780,7 @@ export function ChatHistoryDrawer({
           ) : null,
         )}
       </div>
+      {keepDays > 0 ? <p className="shrink-0 border-t border-line/50 px-3 py-2 text-xs text-ink-muted">{t('history.autoDeleted', { count: keepDays })}</p> : null}
       {selecting ? (
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/50 px-3 py-2.5">
           <button

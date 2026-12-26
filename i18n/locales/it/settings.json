@@ -308,7 +308,16 @@
       "hint": "Scarica tutte le tue chat, con i loro messaggi, in un unico file JSON.",
       "running": "Esportazione…",
       "done": "Chat esportate: {{total}}."
-    }
+    },
+    "keepTitle": "Elimina automaticamente le vecchie chat",
+    "keepHint": "Per tutte le persone che usano questo Toskar, a partire dall'ultimo uso di una chat.",
+    "keepForever": "Mai",
+    "keepConfirm_one": "Eliminare le chat di tutti {{count}} giorno dopo l'ultimo uso?",
+    "keepConfirm_other": "Eliminare le chat di tutti {{count}} giorni dopo l'ultimo uso?",
+    "keepConfirm_many": "Eliminare le chat di tutti {{count}} giorni dopo l'ultimo uso?",
+    "keepConfirmDetail": "Vengono eliminate anche le chat fissate e quelle nei progetti, con i loro file. L'eliminazione inizia tra un giorno, quindi puoi ancora ripensarci.",
+    "keepTurnOn": "Elimina automaticamente",
+    "keepFrom": "L'eliminazione inizia il {{when}}."
   },
   "ratings": {
     "title": "Valutazioni della community",

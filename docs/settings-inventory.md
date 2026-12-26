@@ -42,6 +42,7 @@ Columns:
 | Problem reports | `problem_reports` | Settings › Privacy › Problem reports | Privacy & security | Application | Basic | Off | none | Data |
 | Compact long chats | `compact_at` | Settings › Privacy › History | Chats & history | Application | Advanced | Normal | none | Behavioral |
 | Save chat history | `save_chat_history` | Settings › Privacy › History | Chats & history | Application | Basic | On | none | Data |
+| Delete old chats automatically (#232) | `chat_keep_days` | Settings › Privacy › History | Chats & history | Application | Basic | Never | none | Data, destructive |
 | Sign out when unused (#232) | `sign_out_minutes` | Settings › Privacy | Privacy & security | Application | Basic | Never | none | Security |
 | Save task history | `save_task_history` | Settings › Privacy › History | Chats & history | Application | Basic | On | none | Data |
 | Computer name | `node_name` | Computers › this computer | Network & devices | Application | Basic | Host name | none | Visual |
