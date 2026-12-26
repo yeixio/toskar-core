@@ -450,7 +450,8 @@
       "lock": "施錠",
       "unlock": "解錠",
       "open_cover": "開く",
-      "close_cover": "閉じる"
+      "close_cover": "閉じる",
+      "search_missing": "足りないものを検索"
     },
     "sayVoice": "音声",
     "sayThrough": "話すカメラ",
@@ -490,7 +491,8 @@
     "after": "{{name}} が終わったあと",
     "afterNotified": "{{name}} が通知したあと",
     "anotherAutomation": "別のオートメーション",
-    "ring": "{{door}} のインターホンが鳴ったとき"
+    "ring": "{{door}} のインターホンが鳴ったとき",
+    "happens": "発生したとき: {{device}}"
   },
   "webhook": {
     "title": "Webhook リンク",

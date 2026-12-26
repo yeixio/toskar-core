@@ -378,5 +378,8 @@
   "BENCHMARK_SHARE_FAILED": "{{detail}}",
   "MODEL_LINK_UNSUPPORTED": "このリンクは Toskar がダウンロードできるモデルのものではありません。.gguf ファイルへのリンクか、MLX 形式のモデルの Hugging Face ページを使ってください。",
   "MLX_NOT_IN_REPO": "この Hugging Face ページには MLX 形式のモデルがありません。ファイル一覧を開き、代わりに .gguf ファイルへのリンクを使ってください。",
-  "MODEL_REPO_UNREADABLE": "Hugging Face のこのページを読み込めませんでした。リンクとインターネット接続を確認してください。モデルが非公開か、先に利用条件への同意が必要な場合もあります。"
+  "MODEL_REPO_UNREADABLE": "Hugging Face のこのページを読み込めませんでした。リンクとインターネット接続を確認してください。モデルが非公開か、先に利用条件への同意が必要な場合もあります。",
+  "ARR_UNREACHABLE": "そのアドレスの{{service}}に接続できませんでした。アドレス（例: 192.168.1.20:{{port}}）と、{{service}}が動作しているかを確認してください。",
+  "ARR_KEY": "{{service}}がAPIキーを受け付けませんでした。Settings › Generalからもう一度コピーしてください。",
+  "ARR_OTHER_APP": "それは{{service}}ではなく{{other}}です。アドレスを確認してください。"
 }

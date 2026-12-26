@@ -450,7 +450,8 @@
       "lock": "Verrouiller",
       "unlock": "Déverrouiller",
       "open_cover": "Ouvrir",
-      "close_cover": "Fermer"
+      "close_cover": "Fermer",
+      "search_missing": "Rechercher ce qui manque"
     },
     "sayVoice": "Voix",
     "sayThrough": "Parler par",
@@ -494,7 +495,8 @@
     "after": "Après la fin de {{name}}",
     "afterNotified": "Après une notification de {{name}}",
     "anotherAutomation": "une autre automatisation",
-    "ring": "Quand quelqu’un sonne à {{door}}"
+    "ring": "Quand quelqu’un sonne à {{door}}",
+    "happens": "Dès que cela arrive : {{device}}"
   },
   "webhook": {
     "title": "Lien webhook",

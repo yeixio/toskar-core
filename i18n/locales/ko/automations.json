@@ -450,7 +450,8 @@
       "lock": "잠그기",
       "unlock": "잠금 해제",
       "open_cover": "열기",
-      "close_cover": "닫기"
+      "close_cover": "닫기",
+      "search_missing": "빠진 항목 검색"
     },
     "sayVoice": "음성",
     "sayThrough": "말할 카메라",
@@ -490,7 +491,8 @@
     "after": "{{name}}이(가) 끝난 뒤",
     "afterNotified": "{{name}}이(가) 알림을 보낸 뒤",
     "anotherAutomation": "다른 자동화",
-    "ring": "누군가 {{door}} 초인종을 누르면"
+    "ring": "누군가 {{door}} 초인종을 누르면",
+    "happens": "발생하는 즉시: {{device}}"
   },
   "webhook": {
     "title": "웹훅 링크",

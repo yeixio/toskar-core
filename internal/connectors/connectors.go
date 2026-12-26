@@ -118,6 +118,9 @@ type Manager struct {
 	mu       sync.Mutex
 	// moving is held while a camera's saved positions change.
 	moving sync.Mutex
+	// arrPlaces are how far the watches on Sonarr and Radarr have read.
+	arrMu     sync.Mutex
+	arrPlaces map[string]arrPlace
 }
 
 // NewManager returns a manager for services.

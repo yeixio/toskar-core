@@ -53,4 +53,15 @@ describe('AutomationActions', () => {
     render(<Harness seen={[]} list={[]} initial={[{ tool: 'github.comment', args: { repo: 'o/r' } }]} />)
     expect(screen.getByText('github.comment (repo o/r)')).toBeInTheDocument()
   })
+
+  it('lets it search for what Sonarr is missing (#1309)', () => {
+    const seen: AutomationAction[][] = []
+    const list: Device[] = ['ready', 'failed'].map((what) => ({ connector: 'sonarr', device: `sonarr/${what}`, name: `Sonarr ${what}`, kind: 'sensor', state: 'off' }))
+    render(<Harness seen={seen} list={list} />)
+    expect(screen.queryByRole('option', { name: 'Radarr' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Device'), { target: { value: 'sonarr' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Allow' }))
+    expect(seen.at(-1)).toEqual([{ tool: 'sonarr.search' }])
+    expect(screen.getByText("Search for what's missing: Sonarr")).toBeInTheDocument()
+  })
 })

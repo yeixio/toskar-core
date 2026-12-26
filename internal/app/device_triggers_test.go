@@ -70,3 +70,12 @@ func TestDeviceRetryBacksOff(t *testing.T) {
 		t.Fatalf("after a watch that was up: %v", wait)
 	}
 }
+
+// A run started by Sonarr is told what's ready, not that a state changed.
+func TestDeviceNoteTellsWhatHappened(t *testing.T) {
+	c := connectors.DeviceChange{Device: "sonarr/ready", From: "off", To: "on", Detail: "- Severance S02E03, WEBDL-1080p",
+		At: time.Date(2026, 12, 26, 9, 30, 0, 0, time.UTC)}
+	if got := deviceNote(c); got != "From sonarr, ready, at 09:30:00:\n- Severance S02E03, WEBDL-1080p" {
+		t.Errorf("got %q", got)
+	}
+}

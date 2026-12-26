@@ -450,7 +450,8 @@
       "lock": "Trancar",
       "unlock": "Destrancar",
       "open_cover": "Abrir",
-      "close_cover": "Fechar"
+      "close_cover": "Fechar",
+      "search_missing": "Buscar o que falta"
     },
     "sayVoice": "Voz",
     "sayThrough": "Falar por",
@@ -494,7 +495,8 @@
     "after": "Depois que {{name}} terminar",
     "afterNotified": "Depois que {{name}} notificar",
     "anotherAutomation": "outra automação",
-    "ring": "Quando alguém toca a campainha de {{door}}"
+    "ring": "Quando alguém toca a campainha de {{door}}",
+    "happens": "Assim que acontece: {{device}}"
   },
   "webhook": {
     "title": "Link de webhook",

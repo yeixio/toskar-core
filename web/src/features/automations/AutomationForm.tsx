@@ -26,7 +26,7 @@ import {
   visibleTask,
   weekdayName,
 } from './parseRequest'
-import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
+import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isDownloads, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { profileName } from '@/features/profiles/profilePresentation'
 
@@ -508,8 +508,8 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 ))}
               </select>
             </label>
-            {/* A doorbell's button has nothing sensible to type here (#1341). */}
-            {connectorOf(triggerURL) === 'reolink' && isRing(triggerURL) && !deviceTo ? null : (
+            {/* A doorbell's button (#1341) and a finished download have nothing sensible to type here. */}
+            {((connectorOf(triggerURL) === 'reolink' && isRing(triggerURL)) || isDownloads(connectorOf(triggerURL))) && !deviceTo ? null : (
             <label className="block space-y-1 text-sm">
               <span className="text-ink-muted">{t('form.deviceTo')}</span>
               <input

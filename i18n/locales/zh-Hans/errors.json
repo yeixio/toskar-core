@@ -378,5 +378,8 @@
   "BENCHMARK_SHARE_FAILED": "{{detail}}",
   "MODEL_LINK_UNSUPPORTED": "此链接指向的不是 Toskar 可以下载的模型。请使用 .gguf 文件的链接，或 MLX 格式模型的 Hugging Face 页面。",
   "MLX_NOT_IN_REPO": "此 Hugging Face 页面没有 MLX 格式的模型。请打开它的文件列表，改用其中一个 .gguf 文件的链接。",
-  "MODEL_REPO_UNREADABLE": "Toskar 无法读取 Hugging Face 上的这个页面。请检查链接和网络连接。该模型也可能是私有的，或需要先接受其条款。"
+  "MODEL_REPO_UNREADABLE": "Toskar 无法读取 Hugging Face 上的这个页面。请检查链接和网络连接。该模型也可能是私有的，或需要先接受其条款。",
+  "ARR_UNREACHABLE": "Toskar 无法通过该地址连接 {{service}}。请检查地址（例如 192.168.1.20:{{port}}），并确认 {{service}} 正在运行。",
+  "ARR_KEY": "{{service}} 不接受此 API 密钥。请从 Settings › General 重新复制。",
+  "ARR_OTHER_APP": "那是 {{other}}，不是 {{service}}。请检查地址。"
 }
