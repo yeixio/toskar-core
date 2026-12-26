@@ -103,13 +103,41 @@ personal setting `voice_avatar`: `ratatoskr`, Toskar's own mascot, until
 the person chooses, or `pebble`, `lumen`, or `none` for the plain circle
 (`PATCH /api/v1/me/preferences`; `""` from an older app means `none`). The
 characters are vector drawings in the web app, so there is nothing to
-download. The mouth follows the loudness of the answer as it plays, measured
-in the page from the audio it plays, so it works with every voice: Kokoro,
-Kitten, and Piper. The character listens, leans in while it hears you,
+download. The mouth takes the shapes of the answer's sounds (below), and
+from a Toskar older than contract 1.198 follows its loudness instead. The character listens, leans in while it hears you,
 thinks, talks, and sleeps when the conversation ends. With Reduce Motion, or
-in screenshots, it is a still picture. The iPhone, Mac, and TV apps, a
-character for each persona, and mouth shapes from the voice's phonemes come
-later.
+in screenshots, it is a still picture.
+
+#### Mouth shapes
+
+A client that shows an avatar asks for its mouth (#1551, contract 1.198)
+with `mouth_shapes=1` in the WebSocket's address, or `"mouth_shapes": true`
+in `session.update`. Each `response.audio.delta` then also has `mouth`, the
+shapes through that piece of audio, the first always at 0:
+
+```json
+{"type": "response.audio.delta", "delta": "…",
+ "mouth": [{"at_ms": 0, "shape": "closed"}, {"at_ms": 40, "shape": "round"}]}
+```
+
+A shape is `closed` (m, b, p, and pauses), `open` (father), `wide` (see),
+`round` (too), or `teeth` (f, s, t). Where they come from depends on the
+voice (`internal/voice/mouth.go`):
+
+- **Piper and Kitten** say how long each sound lasts, so the shapes are in
+  time with it. Piper's voice file is asked for that as it loads, which
+  takes about half a second, once for each voice.
+- **Kokoro** says its sounds but not their times. They're spread over the
+  parts of the audio that aren't silent, which in a test sentence stayed
+  within about a tenth of a second of the voice.
+- **A cloned voice** says neither, so the sentence's letters stand in for
+  the sounds.
+
+A picture of the person's own may have the parts `mouth-closed`,
+`mouth-open`, `mouth-wide`, `mouth-round` and `mouth-teeth`. One it doesn't
+have gives way to `mouth-open` or `mouth`. CarPlay plays a short loop by
+itself, so the mouth there takes the shapes talk does, but not in time with
+the words.
 
 Measured on an M5 Pro (#1304): the environment is 1.3 GB and the model
 189 MB (140 MB without the 4-bit model, which isn't downloaded). A warm

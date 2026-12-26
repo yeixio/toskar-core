@@ -223,6 +223,18 @@ func (v workerVoice) Speak(ctx context.Context, text, voiceName, language string
 	return voice.Resample(voice.DecodePCM16(pcm), rate, voice.SampleRate), nil
 }
 
+// SpeakSounds is Speak with the sounds the voice made, for a voice avatar's
+// mouth (#1551).
+func (v workerVoice) SpeakSounds(ctx context.Context, text, voiceName, language string) ([]int16, []voice.Sound, error) {
+	var made []speech.Sound
+	pcm, err := v.Speak(speech.NoteSounds(ctx, &made), text, voiceName, language)
+	sounds := make([]voice.Sound, len(made))
+	for i, s := range made {
+		sounds[i] = voice.Sound(s)
+	}
+	return pcm, sounds, err
+}
+
 // voiceChat answers a session's turns in one chat of the person's, made
 // at the first turn.
 type voiceChat struct {

@@ -16,6 +16,8 @@ import (
 
 	"github.com/srwiley/oksvg"
 	"github.com/srwiley/rasterx"
+
+	"github.com/yeixio/toskar-core/internal/voice"
 )
 
 // The person's own avatar on the car's screen (yeixio/toskar-apps#547).
@@ -24,7 +26,8 @@ import (
 // draws each state's short loop as PNGs, posed as the built-in characters
 // are (the apps' src/carAvatarFrames.ts): a breath and a blink while
 // listening, eyes looking around while thinking, and a talking mouth while
-// answering.
+// answering. CarPlay plays the loop by itself, so the mouth takes the shapes
+// talk does (#1551), but not in time with the words.
 
 // carAvatarSize is each frame's width and height in pixels: 80 points at
 // the car screen's 3x, as the built-in frames are.
@@ -33,6 +36,8 @@ const carAvatarSize = 240
 // avatarPose is one frame: how open the mouth is, the eyes, and the body.
 type avatarPose struct {
 	open, blink, lookX, lookY, breath, bob float64
+	// mouth is the shape it makes, for a picture with a part for it.
+	mouth string
 }
 
 func wave(i, n int) float64 { return math.Sin(2 * math.Pi * float64(i) / float64(n)) }
@@ -54,9 +59,12 @@ func carAvatarPoses() map[string][]avatarPose {
 		p.lookX, p.lookY, p.bob = wave(i, 8)*3, -3, wave(i, 8)*2
 		out["thinking"] = append(out["thinking"], p)
 	}
-	for _, open := range []float64{0.2, 0.7, 1, 0.5, 0.8, 0.3} {
+	for _, m := range []struct {
+		open  float64
+		mouth string
+	}{{0.2, voice.MouthClosed}, {0.7, voice.MouthWide}, {1, voice.MouthOpen}, {0.5, voice.MouthTeeth}, {0.8, voice.MouthRound}, {0.3, voice.MouthTeeth}} {
 		p := still
-		p.open = open
+		p.open, p.mouth = m.open, m.mouth
 		out["answering"] = append(out["answering"], p)
 	}
 	return out
@@ -215,10 +223,40 @@ func withAttr(open, name, value string, prepend bool) string {
 
 func r2(n float64) string { return strconv.FormatFloat(math.Round(n*100)/100, 'f', -1, 64) }
 
+// mouthParts are the parts of a picture that may each draw one shape of its
+// mouth.
+var mouthParts = []string{"mouth-" + voice.MouthClosed, "mouth-" + voice.MouthOpen, "mouth-" + voice.MouthWide, "mouth-" + voice.MouthRound, "mouth-" + voice.MouthTeeth}
+
+// mouthPart is which of them draws the mouth in this pose: the one for its
+// shape, or mouth-open for an open one, or "" for the plain mouth. any is
+// whether the picture has any.
+func mouthPart(xml string, p avatarPose) (shown string, any bool) {
+	has := map[string]bool{}
+	for _, id := range mouthParts {
+		if _, ok := partOf(xml, id); ok {
+			has[id], any = true, true
+		}
+	}
+	shape := p.mouth
+	if shape == "" {
+		shape = voice.MouthClosed
+		if p.open > 0.25 {
+			shape = voice.MouthOpen
+		}
+	}
+	if has["mouth-"+shape] {
+		return "mouth-" + shape, any
+	}
+	if shape != voice.MouthClosed && p.open > 0.25 && has["mouth-"+voice.MouthOpen] {
+		return "mouth-" + voice.MouthOpen, any
+	}
+	return "", any
+}
+
 // posedAvatar is the person's picture in one pose, as the phone poses it
 // (ownAvatarFrame in the apps' src/voiceAvatarParts.ts): body breathes and
 // bobs around its bottom edge, the eyes blink and look, and mouth opens,
-// or mouth-open shows in its place. Parts it doesn't have stay still.
+// or the part for its shape, such as mouth-open, shows in its place. Parts it doesn't have stay still.
 func posedAvatar(xml string, p avatarPose) string {
 	type edit struct {
 		part avatarPart
@@ -246,8 +284,7 @@ func posedAvatar(xml string, p avatarPose) string {
 			return withAttr(open, "transform", fmt.Sprintf("translate(%s %s) scale(1 %s) translate(%s %s)", r2(cx+p.lookX), r2(cy+p.lookY), r2(math.Max(0.12, p.blink)), r2(-cx), r2(-cy)), true)
 		})
 	}
-	shut := p.open <= 0.25
-	_, hasOpen := partOf(xml, "mouth-open")
+	shown, hasShapes := mouthPart(xml, p)
 	opacity := func(show bool) string {
 		if show {
 			return "1"
@@ -257,13 +294,13 @@ func posedAvatar(xml string, p avatarPose) string {
 	move("mouth", func(b box, open string) string {
 		cx, cy := (b.x0+b.x1)/2, (b.y0+b.y1)/2
 		scaled := withAttr(open, "transform", fmt.Sprintf("translate(%s %s) scale(1 %s) translate(%s %s)", r2(cx), r2(cy), r2(1+p.open*1.6), r2(-cx), r2(-cy)), true)
-		if hasOpen {
-			return withAttr(scaled, "opacity", opacity(shut), false)
+		if hasShapes {
+			return withAttr(scaled, "opacity", opacity(shown == ""), false)
 		}
 		return scaled
 	})
-	if hasOpen {
-		move("mouth-open", func(_ box, open string) string { return withAttr(open, "opacity", opacity(!shut), false) })
+	for _, id := range mouthParts {
+		move(id, func(_ box, open string) string { return withAttr(open, "opacity", opacity(id == shown), false) })
 	}
 	// Body holds the others, so the inner parts' tags are replaced first,
 	// from the end.

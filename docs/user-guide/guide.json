@@ -3938,7 +3938,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Voice mode shows Ratatoskr, Toskar's squirrel, instead of a plain circle. Choose another under Settings › Voice › Avatar: Pebble or Lumen. Its mouth moves as Toskar talks, and it listens, thinks, and dozes off when the conversation ends. With Reduce Motion on, it's a still picture. Only you see your choice, and Off brings back the circle."
+          "text": "Voice mode shows Ratatoskr, Toskar's squirrel, instead of a plain circle. Choose another under Settings › Voice › Avatar: Pebble or Lumen. Its mouth takes the shape of the words as Toskar talks, and it listens, thinks, and dozes off when the conversation ends. With Reduce Motion on, it's a still picture. Only you see your choice, and Off brings back the circle."
         },
         {
           "type": "paragraph",
@@ -3966,7 +3966,8 @@
           "items": [
             "A part with the id body breathes, leans in while you talk, and bobs while Toskar thinks.",
             "Parts with the ids eye-left and eye-right blink and look around.",
-            "A part with the id mouth opens with how loud the answer is. An optional mouth-open part shows instead while the mouth is open.",
+            "A part with the id mouth opens as Toskar talks. An optional mouth-open part shows instead while the mouth is open.",
+            "Optional parts with the ids mouth-wide, mouth-round, mouth-teeth and mouth-closed show for their sounds: ee, oo, f or s, and m or b. The template has the first three. Give each opacity 0 in your drawing, and Toskar shows one at a time.",
             "A picture without these parts still shows, as a still picture. With Reduce Motion it never moves."
           ]
         },

@@ -102,6 +102,19 @@ describe('VoiceConnection', () => {
     expect(fromBase64(String(socket.sent[0].audio)).length).toBe(2400 * 2)
   })
 
+  it('asks for the mouth shapes only for an avatar, and passes them on (#1551)', () => {
+    const plain = connect()
+    plain.socket.open()
+    expect(plain.socket.sent).toHaveLength(0)
+    let socket!: FakeSocket
+    const onAudio = vi.fn()
+    new VoiceConnection({ onAudio }, (url, protocols) => (socket = new FakeSocket(url, protocols)), undefined, true)
+    socket.open()
+    expect(socket.sent[0]).toMatchObject({ type: 'session.update', session: { mouth_shapes: true } })
+    socket.receive({ type: 'response.audio.delta', delta: toBase64(toPCM16(new Float32Array(2400))), mouth: [{ at_ms: 0, shape: 'round' }] })
+    expect(onAudio.mock.calls[0][1]).toEqual([{ atMs: 0, shape: 'round' }])
+  })
+
   it('says which language it heard, when speech to text was sure (#1405)', () => {
     const { socket, handlers } = connect()
     socket.open()

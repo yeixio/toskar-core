@@ -34,7 +34,7 @@ func (s *Session) respond(text string, stoppedAt time.Time, sttMs int64) {
 	if t := s.cfg.InputAudioTranscription; t != nil {
 		lang = t.Language
 	}
-	audio := s.speaks()
+	audio, mouth := s.speaks(), s.cfg.MouthShapes
 	s.response = r
 	s.mu.Unlock()
 	if l, ok := s.parts.Responder.(AnswerLanguager); ok && lang == "" {
@@ -70,7 +70,7 @@ func (s *Session) respond(text string, stoppedAt time.Time, sttMs int64) {
 	spoken := make(chan error, 1)
 	var said strings.Builder
 	go func() {
-		spoken <- s.speakAll(ctx, r, sentences, voice, lang, text, audio, &firstAudio, &said)
+		spoken <- s.speakAll(ctx, r, sentences, voice, lang, text, audio, mouth, &firstAudio, &said)
 	}()
 
 	var split splitter
@@ -146,7 +146,7 @@ func (s *Session) speaks() bool {
 
 // speakAll speaks each sentence as it arrives, sending its words and then
 // its audio in 100 ms pieces.
-func (s *Session) speakAll(ctx context.Context, r *response, sentences <-chan string, voice, lang, asked string, audio bool, firstAudio *time.Time, said *strings.Builder) error {
+func (s *Session) speakAll(ctx context.Context, r *response, sentences <-chan string, voice, lang, asked string, audio, mouth bool, firstAudio *time.Time, said *strings.Builder) error {
 	var failed error
 	for sentence := range sentences {
 		if ctx.Err() != nil || failed != nil {
@@ -170,7 +170,7 @@ func (s *Session) speakAll(ctx context.Context, r *response, sentences <-chan st
 			failed = errors.New("text to speech isn't set up on this computer")
 			continue
 		}
-		pcm, err := s.parts.Speaker.Speak(ctx, spokenText(sentence), voice, lang)
+		pcm, shapes, err := s.say(ctx, spokenText(sentence), voice, lang, mouth)
 		if err != nil {
 			if ctx.Err() == nil {
 				failed = err
@@ -185,10 +185,34 @@ func (s *Session) speakAll(ctx context.Context, r *response, sentences <-chan st
 			if firstAudio.IsZero() {
 				*firstAudio = s.now()
 			}
-			s.emit("response.audio.delta", map[string]any{"response_id": r.id, "item_id": r.item, "output_index": 0, "content_index": 0, "delta": base64.StdEncoding.EncodeToString(EncodePCM16(pcm[i:end]))})
+			delta := map[string]any{"response_id": r.id, "item_id": r.item, "output_index": 0, "content_index": 0, "delta": base64.StdEncoding.EncodeToString(EncodePCM16(pcm[i:end]))}
+			if mouth {
+				delta["mouth"] = mouthIn(shapes, i, end)
+			}
+			s.emit("response.audio.delta", delta)
 		}
 	}
 	return failed
+}
+
+// say speaks one sentence, with the mouth's shapes through it when mouth.
+func (s *Session) say(ctx context.Context, text, voice, lang string, mouth bool) ([]int16, []mouthAt, error) {
+	if !mouth {
+		pcm, err := s.parts.Speaker.Speak(ctx, text, voice, lang)
+		return pcm, nil, err
+	}
+	var pcm []int16
+	var sounds []Sound
+	var err error
+	if sp, ok := s.parts.Speaker.(SoundSpeaker); ok {
+		pcm, sounds, err = sp.SpeakSounds(ctx, text, voice, lang)
+	} else {
+		pcm, err = s.parts.Speaker.Speak(ctx, text, voice, lang)
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	return pcm, mouthShapes(text, sounds, pcm), nil
 }
 
 // splitter cuts streamed text into sentences.

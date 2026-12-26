@@ -7,6 +7,9 @@
       eye-right  blinks and looks around
       mouth      opens with how loud the answer is
       mouth-open optional: shown instead of mouth while it's open
+      mouth-wide, mouth-round, mouth-teeth, mouth-closed
+                 optional: shown for sounds like ee, oo, f and m
+    Give every mouth but the first opacity="0", so only one shows at a time.
     Draw anything else you like. Keep it under 200 KB, with no scripts,
     fonts or links to other sites: Toskar leaves those out.
   -->
@@ -19,5 +22,11 @@
     <ellipse id="eye-right" cx="74" cy="62" rx="4.5" ry="5" fill="#1f2a33"/>
     <ellipse id="mouth" cx="60" cy="80" rx="6" ry="1.6" fill="#3b2a2a"/>
     <ellipse id="mouth-open" cx="60" cy="81" rx="7" ry="5" fill="#3b2a2a" opacity="0"/>
+    <ellipse id="mouth-wide" cx="60" cy="80" rx="10" ry="3.6" fill="#3b2a2a" opacity="0"/>
+    <ellipse id="mouth-round" cx="60" cy="81" rx="4" ry="5" fill="#3b2a2a" opacity="0"/>
+    <g id="mouth-teeth" opacity="0">
+      <ellipse cx="60" cy="80" rx="8.5" ry="3.4" fill="#3b2a2a"/>
+      <rect x="54.5" y="77.8" width="11" height="2.6" rx="1.2" fill="#ffffff"/>
+    </g>
   </g>
 </svg>

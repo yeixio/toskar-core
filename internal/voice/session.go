@@ -184,6 +184,9 @@ type SessionConfig struct {
 		Language string `json:"language,omitempty"`
 	} `json:"input_audio_transcription,omitempty"`
 	Modalities []string `json:"modalities,omitempty"`
+	// MouthShapes adds the mouth to each response.audio.delta, for a voice
+	// avatar (#1551). It isn't OpenAI's, so it's off until asked for.
+	MouthShapes bool `json:"mouth_shapes,omitempty"`
 }
 
 // chunkSamples is how much audio goes in each response.audio.delta: 100 ms.
@@ -322,6 +325,7 @@ func (s *Session) view() map[string]any {
 		"output_audio_format": s.cfg.OutputAudioFormat,
 		"turn_detection":      s.cfg.TurnDetection,
 		"modalities":          s.cfg.Modalities,
+		"mouth_shapes":        s.cfg.MouthShapes,
 	}
 }
 

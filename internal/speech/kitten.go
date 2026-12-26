@@ -423,7 +423,7 @@ func (w *Worker) speakKitten(ctx context.Context, text, voice string) ([]byte, i
 	if err != nil {
 		return nil, 0, err
 	}
-	return decodePCM(a)
+	return decodePCM(ctx, a)
 }
 
 // VoiceChoice is a language and the voices it can be read in, for the

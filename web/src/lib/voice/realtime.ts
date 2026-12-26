@@ -1,5 +1,6 @@
 import { getApiBase, storedApiKey } from '@/lib/api'
 import { desktopVoiceSocketUrl } from '@/lib/desktopBridge'
+import { mouthCues, type MouthCue } from './mouth'
 import { VOICE_RATE, fromBase64, fromPCM16, toBase64, toPCM16 } from './pcm'
 
 /** Where a live voice conversation is, as the person sees it. */
@@ -11,8 +12,8 @@ export interface VoiceHandlers {
   onYou?: (text: string, language?: string) => void
   /** The answer's words so far, as they're spoken. */
   onAnswer?: (text: string) => void
-  /** A piece of the answer's audio, at VOICE_RATE. */
-  onAudio?: (samples: Float32Array) => void
+  /** A piece of the answer's audio, at VOICE_RATE, and the shapes a voice avatar's mouth takes through it (#1551). */
+  onAudio?: (samples: Float32Array, mouth: MouthCue[]) => void
   /** The person talked over the answer: stop playing it. */
   onInterrupt?: () => void
   /** An answer ended; endToEndMs is how long the person waited for its first audio. */
@@ -72,6 +73,8 @@ export class VoiceConnection {
     private handlers: VoiceHandlers,
     open: (url: string, protocols: string[]) => SocketLike = (url, protocols) => new WebSocket(url, protocols),
     url = voiceSocketUrl(),
+    /** Asks Core for the mouth's shapes with the audio, for a voice avatar. */
+    private mouthShapes = false,
   ) {
     this.socket = open(url, voiceProtocols())
     this.socket.onmessage = (ev) => this.receive(String(ev.data))
@@ -138,6 +141,7 @@ export class VoiceConnection {
     }
     switch (e.type) {
       case 'session.created':
+        if (this.mouthShapes) this.event({ type: 'session.update', session: { mouth_shapes: true } })
         this.set('listening')
         break
       case 'input_audio_buffer.speech_started':
@@ -175,7 +179,7 @@ export class VoiceConnection {
         break
       case 'response.audio.delta':
         if (this.status !== 'hearing') this.set('speaking')
-        this.handlers.onAudio?.(fromPCM16(fromBase64(String(e.delta ?? ''))))
+        this.handlers.onAudio?.(fromPCM16(fromBase64(String(e.delta ?? ''))), mouthCues(e.mouth))
         break
       case 'response.done': {
         const response = (e.response ?? {}) as { status?: string; metadata?: { toskar_latency?: { end_to_end_ms?: number } } }

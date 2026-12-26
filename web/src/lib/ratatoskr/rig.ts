@@ -212,10 +212,13 @@ export class Rig {
   enter = { ax: BASE.ax, ay: BASE.ay }
   /** How open his mouth is, 0 to 1, while he talks in voice chat (#1369); below 0 the state's pose decides. */
   talk?: () => number
+  /** How wide his mouth is while he talks, 1 as drawn (#1551). */
+  talkWidth?: () => number
   private readonly id: string
   private readonly fx: boolean
   private readonly blinks: boolean
   private p: Pose = { ...BASE }
+  private mouthWidth = 1
   private t = 0
   private phase = 0
   private parts: Particle[] = []
@@ -356,6 +359,7 @@ export class Rig {
     }
     const open = this.talk?.() ?? -1
     if (open >= 0) this.p.mouth = open
+    this.mouthWidth = open >= 0 ? (this.talkWidth?.() ?? 1) : 1
     this.phase += dt * this.p.swayF
     // Blinking and ear twitches.
     if (this.blinks) {
@@ -502,7 +506,7 @@ export class Rig {
       ec.setAttribute('opacity', f(closedO))
     }
     e.brows.setAttribute('opacity', f(p.worry))
-    e.mo.setAttribute('transform', `translate(102 94) scale(1 ${f(Math.max(0.01, p.mouth))}) translate(-102 -94)`)
+    e.mo.setAttribute('transform', `translate(102 94) scale(${f(this.mouthWidth)} ${f(Math.max(0.01, p.mouth))}) translate(-102 -94)`)
     e.mo.setAttribute('opacity', p.mouth > 0.05 ? '1' : '0')
     e.blush.setAttribute('opacity', f(p.blush))
     e.sweat.setAttribute('opacity', f(p.sweat))

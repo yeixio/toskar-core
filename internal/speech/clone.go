@@ -438,7 +438,7 @@ func (w *Worker) speakClone(ctx context.Context, text, voice string) ([]byte, in
 	if err != nil {
 		return nil, 0, err
 	}
-	pcm, rate, err := decodePCM(a)
+	pcm, rate, err := decodePCM(ctx, a)
 	if err == nil && voice != "" {
 		w.clonePaced(time.Since(started), len(pcm), rate, a.Device)
 	}
