@@ -153,7 +153,9 @@
     "readyRemote": "Pronta · {{tools}}",
     "running": "Em execução · {{tools}}",
     "readyLocal": "Pronta · {{tools}} · inicia quando necessário",
-    "generic": "Algo deu errado."
+    "generic": "Algo deu errado.",
+    "pluginsOff": "Os plugins estão desativados neste computador",
+    "pluginUnlisted": "Fora da lista de plugins permitidos neste computador"
   },
   "sources": {
     "title": "Fontes de ferramentas",
@@ -319,7 +321,8 @@
       "notSigned": "Não assinado, então nada prova quem o fez.",
       "signedUnknown": "Foi assinado por alguém que este computador não consegue verificar, então nada prova quem o fez.",
       "otherPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo foi assinado por {{new}}. Atualize só se souber o motivo.",
-      "noPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo não foi. Atualize só se souber o motivo."
+      "noPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo não foi. Atualize só se souber o motivo.",
+      "blocked": "Ele não está na lista de plugins permitidos neste computador, então não pode ser adicionado. Para permitir este arquivo, coloque a impressão digital dele na lista:"
     }
   },
   "comfyui": {
@@ -443,5 +446,18 @@
     "inProfile": "Qualquer pessoa conversando com {{profile}}",
     "save": "Salvar quem pode usar",
     "hint": "Os chats de quem não tem essas ferramentas não as veem."
+  },
+  "pluginRules": {
+    "title": "Quais plugins podem funcionar",
+    "description": "Para organizações. Vale também para administradores. Um plugin não permitido para e continua instalado. Outras fontes de ferramentas não são plugins e não entram aqui.",
+    "any": "Qualquer um que um administrador adicionar",
+    "listed": "Só os desta lista",
+    "off": "Nenhum",
+    "allowed": "Plugins na lista",
+    "hint": "Um por linha: o nome de um editor, para os plugins que ele assinou, ou a impressão digital de um arquivo, seu SHA-256.",
+    "fixed": "Isso foi definido onde o Toskar está implantado, então não pode ser alterado aqui.",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "changed": "Última alteração por {{who}}, {{when}}."
   }
 }

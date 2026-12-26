@@ -153,7 +153,9 @@
     "readyRemote": "Pronto · {{tools}}",
     "running": "In esecuzione · {{tools}}",
     "readyLocal": "Pronto · {{tools}} · si avvia quando serve",
-    "generic": "Qualcosa è andato storto."
+    "generic": "Qualcosa è andato storto.",
+    "pluginsOff": "I plugin sono disattivati su questo computer",
+    "pluginUnlisted": "Non è nell'elenco dei plugin consentiti su questo computer"
   },
   "sources": {
     "title": "Fonti di strumenti",
@@ -319,7 +321,8 @@
       "notSigned": "Non firmato, quindi nulla prova chi l'ha creato.",
       "signedUnknown": "È firmato da qualcuno che questo computer non può verificare, quindi nulla prova chi l'ha creato.",
       "otherPublisher": "La versione installata era firmata da {{old}}. Questo file è firmato da {{new}}. Aggiorna solo se sai perché.",
-      "noPublisher": "La versione installata era firmata da {{old}}. Questo file non è firmato da loro. Aggiorna solo se sai perché."
+      "noPublisher": "La versione installata era firmata da {{old}}. Questo file non è firmato da loro. Aggiorna solo se sai perché.",
+      "blocked": "Non è nell'elenco dei plugin consentiti su questo computer, quindi non può essere aggiunto. Per consentire questo file, metti la sua impronta nell'elenco:"
     }
   },
   "comfyui": {
@@ -443,5 +446,18 @@
     "inProfile": "Chiunque chatti con {{profile}}",
     "save": "Salva chi può usarlo",
     "hint": "Le chat di chi non ha questi strumenti non li vedono."
+  },
+  "pluginRules": {
+    "title": "Quali plugin possono funzionare",
+    "description": "Per le organizzazioni. Vale anche per gli amministratori. Un plugin non consentito si ferma e resta installato. Le altre fonti di strumenti non sono plugin e non sono incluse.",
+    "any": "Tutti quelli aggiunti da un amministratore",
+    "listed": "Solo quelli in questo elenco",
+    "off": "Nessuno",
+    "allowed": "Plugin nell'elenco",
+    "hint": "Uno per riga: il nome di un editore, per i plugin che ha firmato, o l'impronta di un file, il suo SHA-256.",
+    "fixed": "È stato impostato dove Toskar è distribuito, quindi non si può cambiare qui.",
+    "save": "Salva",
+    "saved": "Salvato.",
+    "changed": "Ultima modifica di {{who}}, {{when}}."
   }
 }

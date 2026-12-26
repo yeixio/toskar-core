@@ -3685,6 +3685,8 @@ export interface MCPServer {
     author?: string
     /** Who signed it, when an authority vouches for the name. */
     publisher?: string
+    /** The rules here don't let it run: they turn plugins off, or it isn't on their list. */
+    blocked?: 'off' | 'listed'
     /** It runs in a sandbox, where network is all it may reach. */
     sandboxed: boolean
     network: string[]
@@ -3809,6 +3811,8 @@ export interface MCPBundle {
   installed?: string
   /** unknown: signed, and nobody this computer trusts vouches for by whom. expired: the certificate has ended since. */
   signature: 'none' | 'unknown' | 'signed' | 'expired'
+  /** The rules here don't let it be added: it isn't on their list. */
+  blocked?: 'off' | 'listed'
   /** Who signed it, and the authority that vouches for the name. */
   publisher?: string
   issuer?: string
@@ -3826,6 +3830,17 @@ export interface MCPBundle {
   network?: string[]
   /** The settings whose folders and files it may use. */
   folders: { label: string; write: boolean; new?: boolean }[]
+}
+
+/** Which plugins may run on this computer (#587). They bind Admins too. */
+export interface PluginRules {
+  mode: 'any' | 'listed' | 'off'
+  /** While listed: publishers of signed plugins by name, and files by their SHA-256. */
+  allowed: string[]
+  /** Set where Toskar is deployed, so it can't be changed. */
+  fixed?: boolean
+  by?: string
+  at?: string
 }
 
 export interface MCPAddRequest {

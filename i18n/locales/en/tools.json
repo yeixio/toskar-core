@@ -152,7 +152,9 @@
     "readyRemote": "Ready · {{tools}}",
     "running": "Running · {{tools}}",
     "readyLocal": "Ready · {{tools}} · starts when needed",
-    "generic": "Something went wrong."
+    "generic": "Something went wrong.",
+    "pluginsOff": "Plugins are turned off on this computer",
+    "pluginUnlisted": "Not on the list of plugins allowed on this computer"
   },
   "sources": {
     "title": "Tool sources",
@@ -316,7 +318,8 @@
       "notSigned": "Not signed, so nothing proves who made it.",
       "signedUnknown": "It's signed by someone this computer can't check, so nothing proves who made it.",
       "otherPublisher": "The installed version was signed by {{old}}. This file is signed by {{new}}. Update only if you know why.",
-      "noPublisher": "The installed version was signed by {{old}}. This file isn't. Update only if you know why."
+      "noPublisher": "The installed version was signed by {{old}}. This file isn't. Update only if you know why.",
+      "blocked": "It isn't on the list of plugins allowed on this computer, so it can't be added. To allow this file, put its fingerprint on the list:"
     }
   },
   "comfyui": {
@@ -438,5 +441,18 @@
     "inProfile": "Anyone chatting with {{profile}}",
     "save": "Save who can use it",
     "hint": "Chats of people who don't get these tools don't see them."
+  },
+  "pluginRules": {
+    "title": "Which plugins may run",
+    "description": "For organizations. This counts for Admins too. A plugin it doesn't allow stops and stays installed. Other tool sources aren't plugins and aren't covered.",
+    "any": "Any an Admin adds",
+    "listed": "Only the ones on this list",
+    "off": "None",
+    "allowed": "Plugins on the list",
+    "hint": "One on each line: the name of a publisher, for plugins they signed, or a file's fingerprint, its SHA-256.",
+    "fixed": "This was set where Toskar is deployed, so it can't be changed here.",
+    "save": "Save",
+    "saved": "Saved.",
+    "changed": "Last changed by {{who}}, {{when}}."
   }
 }

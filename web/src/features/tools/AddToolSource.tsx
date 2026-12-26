@@ -446,6 +446,11 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
           </ul>
         </div>
       )}
+      {bundle.blocked && (
+        <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+          {t('add.file.blocked')} <code className="break-all">{bundle.id}</code>
+        </p>
+      )}
       {updates && (
         <p className="rounded-md bg-info/10 px-2.5 py-2 text-xs leading-relaxed text-ink">{t('add.file.installed', { version: bundle.installed })}</p>
       )}
@@ -505,7 +510,7 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
       {bundle.fields.some((f) => f.secret) && <p className="text-[11px] text-ink-faint">{t('add.secretsKept')}</p>}
       {add.isPending && <Working local />}
       {add.isError && <ShownError {...shownError(add.error)} className="text-xs text-danger" />}
-      <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank || undecided}>
+      <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank || undecided || Boolean(bundle.blocked)}>
         {add.isPending
           ? t(updates ? 'add.file.updating' : 'add.adding')
           : t(updates ? 'add.file.update' : 'add.addName', { name: bundle.name })}

@@ -13,6 +13,7 @@ import { formatDate } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { PluginRules } from './PluginRules'
 import { ToolAccessPicker } from './ToolAccessPicker'
 
 /**
@@ -79,6 +80,7 @@ export function ToolSources() {
           </li>
         ))}
       </ul>
+      <PluginRules />
     </div>
   )
 }

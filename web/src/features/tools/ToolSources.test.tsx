@@ -11,6 +11,8 @@ vi.mock('@/lib/api', () => ({
     listMCPServers: vi.fn(),
     addMCPServer: vi.fn(),
     readMCPBundle: vi.fn(),
+    getPluginRules: vi.fn(),
+    setPluginRules: vi.fn(),
     updateMCPServer: vi.fn(),
     checkMCPServer: vi.fn(),
     removeMCPServer: vi.fn(),
@@ -114,6 +116,7 @@ describe('ToolSources', () => {
   beforeEach(() => {
     current = []
     vi.mocked(api.listMCPServers).mockReset().mockImplementation(async () => current)
+    vi.mocked(api.getPluginRules).mockReset().mockResolvedValue({ mode: 'any', allowed: [] })
     vi.mocked(api.mcpGallery).mockReset().mockResolvedValue([folders, linearGallery])
     vi.mocked(api.mcpImportCandidates).mockReset().mockResolvedValue([])
     vi.mocked(api.addMCPServer).mockReset()
@@ -253,6 +256,35 @@ describe('ToolSources', () => {
     choose()
     expect(await screen.findByText(/was signed by Ana Ltd. This file isn't/)).toBeInTheDocument()
     expect(screen.getByText(/signed by someone this computer can't check/)).toBeInTheDocument()
+  })
+
+  it('allows only listed plugins', async () => {
+    current = [server({ name: 'Adder', plugin: { version: '1', sandboxed: true, network: [], blocked: 'listed' } })]
+    vi.mocked(api.getPluginRules).mockResolvedValue({ mode: 'any', allowed: [] })
+    vi.mocked(api.setPluginRules).mockResolvedValue({ mode: 'listed', allowed: ['Ana Ltd'], by: 'Ada', at: '2026-12-26T10:00:00Z' })
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc123', name: 'Tank', version: '2', blocked: 'listed', signature: 'none', tools: [], sandbox: 'on', fields: [], folders: [], network: [] })
+    renderIt()
+    expect(await screen.findByText('Not on the list of plugins allowed on this computer')).toBeInTheDocument()
+    const rules = await screen.findByRole('combobox', { name: 'Which plugins may run' })
+    expect(screen.queryByLabelText(/Plugins on the list/)).not.toBeInTheDocument()
+    fireEvent.change(rules, { target: { value: 'listed' } })
+    fireEvent.change(screen.getByLabelText(/Plugins on the list/), { target: { value: 'Ana Ltd\n\n' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.setPluginRules).toHaveBeenCalledWith('listed', ['Ana Ltd']))
+    expect(await screen.findByText(/Last changed by Ada/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'tank.mcpb')] } })
+    expect(await screen.findByText('abc123')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Tank' })).toBeDisabled()
+  })
+
+  it('shows rules set where Toskar is deployed, and leaves them', async () => {
+    vi.mocked(api.getPluginRules).mockResolvedValue({ mode: 'off', allowed: [], fixed: true })
+    renderIt()
+    expect(await screen.findByRole('combobox', { name: 'Which plugins may run' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
   })
 
   it('starts an update from what the plugin may reach', async () => {

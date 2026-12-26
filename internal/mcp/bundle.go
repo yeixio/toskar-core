@@ -51,6 +51,8 @@ type BundleRef struct {
 	// Publisher is who signed it, by a name an authority vouched for.
 	Publisher   string `json:"publisher,omitempty"`
 	Description string `json:"description,omitempty"`
+	// File is the SHA-256 of the file it came in.
+	File string `json:"file,omitempty"`
 	// Folder is where it is unpacked, slash-separated from the plugins
 	// folder.
 	Folder string `json:"folder"`
@@ -83,6 +85,9 @@ type Bundle struct {
 	Issuer    string       `json:"issuer,omitempty"`
 	Fields    []Field      `json:"fields"`
 	Tools     []BundleTool `json:"tools"`
+	// Blocked is set when the rules here don't allow it: off, or listed
+	// for one that isn't on the list.
+	Blocked string `json:"blocked,omitempty"`
 	// Missing names a program it needs that is not installed.
 	Missing string `json:"missing,omitempty"`
 	// Installed is the version of it that is already here.
@@ -126,6 +131,8 @@ type BundleTool struct {
 }
 
 type bundleManifest struct {
+	// file is the SHA-256 of the whole file.
+	file            string
 	signed          signature
 	ManifestVersion string       `json:"manifest_version"`
 	DXTVersion      string       `json:"dxt_version"`
@@ -518,7 +525,7 @@ func (b *bundleManifest) spec(typed map[string]string, network *[]string, sandbo
 	out := Spec{
 		Name: b.title(), Command: c.Command, Env: map[string]string{}, Headers: map[string]string{},
 		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{}, secretSettings: hiddenSettings,
-		Bundle: &BundleRef{Settings: plain, Name: b.Name, Version: b.Version, Author: b.Author.Name, Publisher: b.signed.Publisher, Description: truncate(b.Description, 600), Folder: b.folder()},
+		Bundle: &BundleRef{Settings: plain, Name: b.Name, Version: b.Version, Author: b.Author.Name, Publisher: b.signed.Publisher, File: b.file, Description: truncate(b.Description, 600), Folder: b.folder()},
 	}
 	if ref := out.Bundle; sandboxed {
 		hosts, err := b.hosts(values, network)
@@ -720,6 +727,10 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if m.PluginsDir == "" {
 		return Bundle{}, errors.New("this Toskar has no folder for plugins")
 	}
+	rules := m.PluginRules()
+	if rules.Mode == PluginsOff {
+		return Bundle{}, rules.err("", "")
+	}
 	uploads := filepath.Join(m.PluginsDir, uploadDir)
 	m.dropUploads(m.now().Add(-uploadKept))
 	if err := os.MkdirAll(uploads, 0o700); err != nil {
@@ -744,7 +755,7 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if err := os.Rename(tmp.Name(), filepath.Join(uploads, id)); err != nil {
 		return Bundle{}, err
 	}
-	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Signature: b.signed.State, Publisher: b.signed.Publisher, Issuer: b.signed.Issuer, Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
+	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Signature: b.signed.State, Publisher: b.signed.Publisher, Issuer: b.signed.Issuer, Blocked: rules.blocks(b.signed.Publisher, id), Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
 	for _, page := range []string{b.Homepage, b.Documentation} {
 		if out.Homepage == "" && strings.HasPrefix(page, "https://") {
 			out.Homepage = page
@@ -827,6 +838,10 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 		return Added{}, err
 	}
 	defer z.Close()
+	b.file = req.Bundle
+	if err := m.PluginRules().err(b.signed.Publisher, b.file); err != nil {
+		return Added{}, err
+	}
 	// One at a time, so two can't unpack to the same folder.
 	m.bundleMu.Lock()
 	defer m.bundleMu.Unlock()

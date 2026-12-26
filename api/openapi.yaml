@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.214"
+  version: "1.215"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2929,6 +2929,45 @@ paths:
           description: It isn't a bundle, or can't run here
         "413":
           description: The file is too big
+  /api/v1/mcp/plugin-rules:
+    get:
+      summary: Which plugins may run on this computer (#587, contract 1.215)
+      operationId: getPluginRules
+      tags: [Tools]
+      responses:
+        "200":
+          description: The rules now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginRules"
+    put:
+      summary: Turn plugins off, or allow only listed ones (#587, contract 1.215)
+      description: Installed plugins the rules don't allow stop at once and stay installed. Admin.
+      operationId: setPluginRules
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {type: string, enum: [any, listed, "off"]}
+                allowed:
+                  type: array
+                  maxItems: 200
+                  items: {type: string}
+      responses:
+        "200":
+          description: The rules now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginRules"
+        "400":
+          description: Not a mode, too long a list, or set where Toskar is deployed
   /api/v1/mcp/share:
     get:
       summary: The address and command other apps use to reach Toskar's MCP server
@@ -15557,6 +15596,7 @@ components:
             properties:
               name: {type: string}
               description: {type: string}
+        blocked: {type: string, enum: ["off", listed], description: 'The rules here don''t let it be added: listed is one that isn''t on the list. Its id is the fingerprint to list (contract 1.215).'}
         missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
         installed: {type: string, description: 'The version of it that is already here. Its settings are the fields'' defaults (contract 1.213).'}
         signature: {type: string, enum: [none, unknown, signed, expired], description: 'What its signature amounts to: unknown is one nobody this computer trusts vouches for, and expired one whose certificate has ended since (contract 1.214).'}
@@ -15587,6 +15627,19 @@ components:
               label: {type: string}
               write: {type: boolean}
               new: {type: boolean, description: 'One the installed version didn''t use, or only read (contract 1.213).'}
+    PluginRules:
+      type: object
+      description: Which plugins, sources installed from an MCP bundle, may run on this computer. They bind Admins too (contract 1.215).
+      required: [allowed, mode]
+      properties:
+        mode: {type: string, enum: [any, listed, "off"]}
+        allowed:
+          type: array
+          items: {type: string}
+          description: 'What may run while mode is listed: publishers of signed plugins, by name, and files, by their SHA-256.'
+        fixed: {type: boolean, description: 'Set where Toskar is deployed, with TOSKAR_PLUGINS, so it can''t be changed.'}
+        by: {type: string, description: Who changed it last.}
+        at: {type: string, format: date-time}
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
@@ -15604,6 +15657,7 @@ components:
             version: {type: string}
             author: {type: string}
             publisher: {type: string, description: 'Who signed it, when an authority this computer trusts vouches for the name (contract 1.214).'}
+            blocked: {type: string, enum: ["off", listed], description: 'The rules here don''t let it run: listed is one that isn''t on the list (contract 1.215).'}
             sandboxed: {type: boolean, description: It runs in a sandbox (contract 1.211).}
             network:
               type: array
