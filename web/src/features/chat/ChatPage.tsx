@@ -42,6 +42,7 @@ import { FileChip, PendingFileChip, type PendingFile } from './FileChips'
 import { MemoryToggle } from './MemoryToggle'
 import { ChatFolder } from './ChatFolder'
 import { ChatProjectLine } from './ChatProjectLine'
+import { ShareAnswer } from './ShareAnswer'
 import { PrivateAnswer } from '@/features/private/PrivateAnswer'
 import { MoveToProjectDialog } from '@/features/projects/MoveToProjectDialog'
 import { NewProjectDialog } from '@/features/projects/NewProjectDialog'
@@ -2644,6 +2645,14 @@ export function ChatPage() {
                             <ReadAloudButton text={text} conversationId={message.conversation_id} />
                           ) : systemReadAloud ? (
                             <SystemReadAloudButton text={text} />
+                          ) : null}
+                          {!message.id.startsWith('optimistic-') && !message.meta?.private && text.trim() ? (
+                            <ShareAnswer
+                              message={message}
+                              text={text}
+                              question={[...messages.slice(0, messages.indexOf(message))].reverse().find((m) => m.role === 'user')?.content}
+                              modelName={message.meta?.model}
+                            />
                           ) : null}
                           {/* No model answered about private notes, and the question's words weren't kept (#453). */}
                           {!message.id.startsWith('optimistic-') && !message.meta?.private ? (

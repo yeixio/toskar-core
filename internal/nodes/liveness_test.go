@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -22,7 +23,11 @@ func TestOfflinePeerDoesNotDelayEveryChat(t *testing.T) {
 	}
 	defer db.Close()
 	hang := make(chan struct{})
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { <-hang }))
+	var probes atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		probes.Add(1)
+		<-hang
+	}))
 	defer srv.Close()
 	defer close(hang)
 
@@ -40,15 +45,18 @@ func TestOfflinePeerDoesNotDelayEveryChat(t *testing.T) {
 	m := NewManager(db.SQL, nil, auth.NewPairingManager(db.SQL, local), "local", "Local", nil)
 	ctx := context.Background()
 
+	// Only the cap ends this wait before the probe's own 5 seconds, so the
+	// limit has room for a busy computer.
+	m.health = NewHealthCheckerWithTimeout(time.Minute)
 	start := time.Now()
 	m.RefreshPairedLivenessIfStale(ctx)
-	if d := time.Since(start); d > livenessProbeCap+500*time.Millisecond {
+	if d := time.Since(start); d > 4500*time.Millisecond {
 		t.Fatalf("first placement waited %v for an unresponsive peer", d)
 	}
-	start = time.Now()
+	before := probes.Load()
 	m.RefreshPairedLivenessIfStale(ctx)
-	if d := time.Since(start); d > 50*time.Millisecond {
-		t.Fatalf("a fresh result should be reused, waited %v", d)
+	if n := probes.Load(); before == 0 || n != before {
+		t.Fatalf("a fresh result should be reused: %d probes, then %d", before, n)
 	}
 	var status string
 	_ = db.SQL.QueryRow(`SELECT status FROM nodes WHERE id = 'peer'`).Scan(&status)

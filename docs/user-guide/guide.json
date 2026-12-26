@@ -774,6 +774,14 @@
         },
         {
           "type": "heading",
+          "text": "Copy or share an answer"
+        },
+        {
+          "type": "paragraph",
+          "text": "Copy, under an answer, copies its text. Share has more: Copy with sources, Save as Markdown, and Save as a picture for posting. Each names the model that wrote it, and lists the sources and any note Toskar put under the answer. Your question is left out unless you turn on Include my question. All of it is made in your browser, so nothing is sent until you send it."
+        },
+        {
+          "type": "heading",
           "text": "Try again, or edit your question"
         },
         {

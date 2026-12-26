@@ -1002,5 +1002,20 @@
     "picture": "Toskar 所在的页面：{{page}}",
     "control": "页面：{{page}}。像在页面上一样在这里点击和输入。",
     "controlHint": "像在页面上一样在图片上点击和输入。Toskar 不会看到或保存你输入的内容，但在你交还后会阅读页面。按 Shift+Esc 离开图片。"
+  },
+  "shareAnswer": {
+    "copy": "复制",
+    "share": "分享",
+    "copied": "已复制",
+    "saved": "已保存",
+    "failed": "未能完成。请选中文字后复制。",
+    "copySources": "连同来源一起复制",
+    "markdown": "保存为 Markdown",
+    "picture": "保存为图片",
+    "withQuestion": "包含我的问题",
+    "credit": "由 {{model}} 通过 Toskar 撰写。AI 可能出错，请核实重要事实。",
+    "creditToskar": "通过 Toskar 撰写。AI 可能出错，请核实重要事实。",
+    "cut": "… 回答的其余部分在聊天中。",
+    "fileName": "Toskar 回答"
   }
 }

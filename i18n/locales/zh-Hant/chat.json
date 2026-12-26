@@ -1002,5 +1002,20 @@
     "picture": "Toskar 所在的頁面：{{page}}",
     "control": "頁面：{{page}}。像在頁面上一樣在這裡點擊和輸入。",
     "controlHint": "像在頁面上一樣在圖片上點擊和輸入。Toskar 不會看到或保存你輸入的內容，但在你交還後會閱讀頁面。按 Shift+Esc 離開圖片。"
+  },
+  "shareAnswer": {
+    "copy": "複製",
+    "share": "分享",
+    "copied": "已複製",
+    "saved": "已儲存",
+    "failed": "未能完成。請選取文字後複製。",
+    "copySources": "連同來源一起複製",
+    "markdown": "儲存為 Markdown",
+    "picture": "儲存為圖片",
+    "withQuestion": "包含我的問題",
+    "credit": "由 {{model}} 透過 Toskar 撰寫。AI 可能出錯，請查證重要事實。",
+    "creditToskar": "透過 Toskar 撰寫。AI 可能出錯，請查證重要事實。",
+    "cut": "… 回答的其餘部分在對話中。",
+    "fileName": "Toskar 回答"
   }
 }

@@ -1099,5 +1099,20 @@
     "picture": "La página en la que está Toskar: {{page}}",
     "control": "Página: {{page}}. Haz clic y escribe aquí como en la propia página.",
     "controlHint": "Haz clic y escribe en la imagen como en la propia página. Toskar no ve ni guarda lo que escribes, pero lee la página cuando se la devuelves. Mayús+Esc sale de la imagen."
+  },
+  "shareAnswer": {
+    "copy": "Copiar",
+    "share": "Compartir",
+    "copied": "Copiado",
+    "saved": "Guardado",
+    "failed": "No ha funcionado. Selecciona el texto y cópialo.",
+    "copySources": "Copiar con fuentes",
+    "markdown": "Guardar como Markdown",
+    "picture": "Guardar como imagen",
+    "withQuestion": "Incluir mi pregunta",
+    "credit": "Escrito por {{model}} con Toskar. La IA puede equivocarse: comprueba los datos importantes.",
+    "creditToskar": "Escrito con Toskar. La IA puede equivocarse: comprueba los datos importantes.",
+    "cut": "… La respuesta continúa en el chat.",
+    "fileName": "Respuesta de Toskar"
   }
 }

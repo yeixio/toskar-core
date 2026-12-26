@@ -1050,5 +1050,20 @@
     "picture": "The page Toskar is on: {{page}}",
     "control": "Page: {{page}}. Click and type here as on the page itself.",
     "controlHint": "Click and type on the picture as on the page itself. Toskar doesn't see or keep what you type, but reads the page once you hand it back. Shift+Esc leaves the picture."
+  },
+  "shareAnswer": {
+    "copy": "Copy",
+    "share": "Share",
+    "copied": "Copied",
+    "saved": "Saved",
+    "failed": "That didn't work. Select the text and copy it instead.",
+    "copySources": "Copy with sources",
+    "markdown": "Save as Markdown",
+    "picture": "Save as a picture",
+    "withQuestion": "Include my question",
+    "credit": "Written by {{model}} with Toskar. AI can be wrong, so check important facts.",
+    "creditToskar": "Written with Toskar. AI can be wrong, so check important facts.",
+    "cut": "… The answer goes on in the chat.",
+    "fileName": "Toskar answer"
   }
 }
