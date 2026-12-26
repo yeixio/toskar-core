@@ -297,7 +297,9 @@ the set confirms the license for that run.
   chat, which is kept so a failure can be read.
 - **On a schedule or by hand:** `.github/workflows/quality.yml` runs the
   real-model set weekly on a self-hosted runner labelled `toskar-models`, when
-  the repository variable `QUALITY_RUNNER` is `docker`. It builds the daemon
+  the repository variable `QUALITY_RUNNER` is `docker`.
+  `.github/workflows/quality-night.yml` starts the weekly run between midnight
+  and 4 AM in Juneau, when nothing else is running there. It builds the daemon
   image from the commit under test, starts it with a throwaway data folder and
   a key made for the run, and runs the tests in a Go container beside it, all
   under the runner's rootless Docker. Models and runtimes stay in the Docker

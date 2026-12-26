@@ -1,4 +1,6 @@
 name: Quality
+# Quality night looks for this title to see when the weekly run last started.
+run-name: ${{ inputs.weekly && 'Weekly quality' || 'Quality' }}
 
 # The quality test set against real models (spec §64). The same cases run
 # against the stub model in CI on every change; this runs them against a
@@ -6,17 +8,19 @@ name: Quality
 # are changed with evidence. The self-hosted job runs when the repository
 # variable QUALITY_RUNNER is "docker".
 
+# The weekly run is started by quality-night.yml, at night in Juneau: the rig's
+# card is shared with the Toskar people use.
 on:
-  schedule:
-    # Monday 9:17 UTC is a quarter past midnight in Juneau: the rig's card is
-    # shared with the Toskar people use, so the real models run at night.
-    - cron: "17 9 * * 1"
   # The real model takes about fifteen minutes, so it is not run on pull
   # requests: they get the stub run in CI, and a release is held to the
   # real model by the Release workflow. Start this by hand to check a
   # change to chat before it merges.
   workflow_dispatch:
     inputs:
+      weekly:
+        description: The weekly run, which quality-night.yml starts. It picks its own models and publishes their scores.
+        type: boolean
+        default: false
       ref:
         description: Branch, tag, or commit to test. The workflow itself always comes from main.
         default: main
@@ -199,27 +203,26 @@ jobs:
   # It runs once per model in QUALITY_MODELS (or the models input), one at a
   # time on the one GPU: "recommended" is what the daemon picks for a new
   # user; a catalog id, such as qwen2.5-32b-q4, tests that model.
-  # What a scheduled run measures: the default models, and the next few from the
+  # What the weekly run measures: the default models, and the next few from the
   # public list, whichever have gone longest without a result. A run started by
   # hand names its own.
   pick-models:
-    if: vars.QUALITY_RUNNER == 'docker' && github.event_name == 'schedule'
+    if: vars.QUALITY_RUNNER == 'docker' && inputs.weekly
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     outputs:
       models: ${{ steps.pick.outputs.models }}
       late: ${{ steps.window.outputs.late }}
     steps:
-      # GitHub can start a scheduled run hours late (2026-12-21: nine hours,
-      # into the morning, when a cloned voice in use on the rig slowed to a
-      # crawl). A run that starts outside 8:00-15:00 UTC (11 PM-6 AM in Juneau) is skipped;
-      # the next week's runs instead.
+      # quality-night.yml starts the weekly run between midnight and 4 AM in
+      # Juneau. If it then waits for a runner until the morning (outside
+      # 8:00-15:00 UTC), it leaves the rig's card alone.
       - name: Night window
         id: window
         run: |
           hour=$(date -u +%H)
           if [ "$hour" -ge 15 ] || [ "$hour" -lt 8 ]; then
-            echo "::notice::Started at ${hour}:00 UTC, outside the night window; skipping the real models until next week."
+            echo "::notice::Started at ${hour}:00 UTC, outside the night window; skipping the real models."
             echo "late=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
@@ -670,14 +673,14 @@ jobs:
           docker network rm "$NAME" >/dev/null 2>&1 || true
           docker image rm "$NAME" >/dev/null 2>&1 || true
 
-  # Adds the scheduled run's scores to the public results: toskar-model-data's
-  # quality/results.json, which the app and toskar.ai read. Only the schedule,
-  # since a run started by hand can hold some of the cases or a model on trial.
+  # Adds the weekly run's scores to the public results: toskar-model-data's
+  # quality/results.json, which the app and toskar.ai read. Only the weekly
+  # run, since a run started by hand can hold some of the cases or a model on trial.
   # It pushes with a deploy key of that repository, and without one says what it
   # would have added, as the reports stay in the run's artifacts.
   publish-results:
     needs: real-models
-    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.real-models.result != 'skipped' }}
+    if: ${{ !cancelled() && inputs.weekly && needs.real-models.result != 'skipped' }}
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     steps:
