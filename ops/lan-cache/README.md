@@ -28,8 +28,9 @@ their source by themselves if the cache fails partway through.
 
 A file is kept until nobody has asked for it in 45 days (`CACHE_DAYS`), so
 a model in weekly use stays however long ago it was first downloaded. When
-the downloads cache reaches `MAX_SIZE` (300 GB unless the workflow is told
-otherwise), the least recently used files go first. The files live in Docker
+the downloads cache reaches `MAX_SIZE` (120 GB unless the workflow is told
+otherwise), or the disk has less than `MIN_FREE` (100 GB) free, the least
+recently used files go first. The files live in Docker
 volumes on that computer, not in a folder of its own.
 
 Toskar's daemon uses the cache for model downloads when
