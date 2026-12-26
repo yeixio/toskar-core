@@ -154,7 +154,7 @@ The key keeps others on the network out. Use `https://` with the same port to en
 
 ### Build from source
 
-Go 1.26.3 or newer, Node.js 22, and pnpm 9.
+Go 1.26.3 or newer, Node.js 26, and pnpm 9.
 
 ```bash
 git clone https://github.com/yeixio/toskar-core.git

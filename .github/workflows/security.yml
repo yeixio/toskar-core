@@ -62,7 +62,7 @@ jobs:
           dest: ${{ runner.temp }}/setup-pnpm
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
           # Not on self-hosted runners, whose pnpm store stays on disk.
           cache: ${{ !vars.CI_RUNS_ON && 'pnpm' || '' }}
           cache-dependency-path: web/pnpm-lock.yaml
