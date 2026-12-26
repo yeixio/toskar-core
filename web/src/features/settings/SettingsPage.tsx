@@ -18,6 +18,7 @@ import { RealmKicker } from '@/components/ui/Realm'
 import { NotificationDestinations } from './NotificationDestinations'
 import { UpdateCheckSetting, UpdateNotice } from './Updates'
 import { DependencyList } from './Dependencies'
+import { AccessRecord } from './AccessRecord'
 import { NothingLeaves } from './NothingLeaves'
 import { WhatLeft } from './WhatLeft'
 import { YourData } from './YourData'
@@ -775,6 +776,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
             <YourData />
             <NothingLeaves />
             <WhatLeft />
+            <AccessRecord />
             <section className="card space-y-4">
               <div>
                 <h2 className="section-title">{t('toolPermissions.title')}</h2>

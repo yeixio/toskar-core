@@ -42,6 +42,7 @@ var mustChangeRoutes = map[string]bool{
 // record logs a change to target in the people activity log.
 func (s *Server) record(ctx context.Context, target auth.Person, action, detail string) {
 	s.deps.PeopleActivity.Record(ctx, target, action, detail)
+	noteAccess(ctx, func(n *accessNote) { n.who, n.detail = target.Name, detail })
 }
 
 // recordChange logs what PATCH /people/{id} changed.

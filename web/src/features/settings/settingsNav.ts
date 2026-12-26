@@ -86,7 +86,7 @@ export const settingsNav: SettingsNavGroup[] = [
           {
             path: 'privacy',
             label: 'sections.privacy',
-            keywords: ['nothingLeaves.title', 'whatLeft.title', 'toolPermissions.title', 'links.title', 'reports.title', 'news.title'],
+            keywords: ['nothingLeaves.title', 'whatLeft.title', 'accessRecord.title', 'toolPermissions.title', 'links.title', 'reports.title', 'news.title'],
           },
         ],
       },

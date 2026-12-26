@@ -283,6 +283,8 @@ func screenshotGET(path string) (string, bool) {
 		return `{"length":"brief","tone":"friendly","units":"metric","about_me":"I run a small yarn shop in Juneau."}`, true
 	case path == "/api/v1/privacy":
 		return `{"retention_days":30,"last_30_days":{"web_search":14,"web_page":9,"places":2},"disk_encryption":{"state":"on","method":"FileVault"},"nothing_leaves":{"on":false,"allowed":["nas.local"]}}`, true
+	case path == "/api/v1/access-record":
+		return screenshotAccess, true
 	case path == "/api/v1/egress":
 		return screenshotEgress, true
 	case path == "/api/v1/connectors":
@@ -987,6 +989,12 @@ const screenshotNotifications = `{
   ],
   "unread": 1
 }`
+
+const screenshotAccess = `{"on":true,"keep_days":2190,"entries":[
+{"id":4,"at":"2026-10-01T20:12:00Z","person_id":"owner","person":"Maya","via":"this_computer","address":"127.0.0.1","action":"settings_changed","target":"save_chat_history"},
+{"id":3,"at":"2026-10-01T19:40:00Z","person_id":"p2","person":"Leo","via":"session","address":"192.168.1.24","action":"chat_opened","target":"4f1c2a90"},
+{"id":2,"at":"2026-10-01T19:39:00Z","person_id":"p2","person":"Leo","via":"session","address":"192.168.1.24","action":"signed_in"},
+{"id":1,"at":"2026-10-01T19:38:00Z","person_id":"p2","person":"Leo","via":"session","address":"192.168.1.24","action":"sign_in_failed"}]}`
 
 const screenshotEgress = `[
   {"id": "eg-3", "at": "2026-09-28T15:01:00Z", "kind": "web_page", "destination": "shop.example.com", "detail": "/products/wool-skein", "source": "automation"},

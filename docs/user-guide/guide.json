@@ -7547,6 +7547,25 @@
         },
         {
           "type": "heading",
+          "text": "Keep an access record"
+        },
+        {
+          "type": "paragraph",
+          "text": "A workplace may have to be able to tell who saw or changed what. In Settings › Privacy & security, an Admin can turn on Access record. It lists who signed in, and who opened, changed, or deleted chats, files, knowledge, settings, and people, with the time and the address they came from."
+        },
+        {
+          "type": "list",
+          "title": "Good to know",
+          "items": [
+            "It has names and IDs, never what a chat or a file says.",
+            "Only Admins and the Owner can read it, and each time they do is in it too.",
+            "Entries can't be edited or removed in Toskar. They go once they're older than Keep entries for, six years to begin with.",
+            "Download as CSV saves all of it as a file, to keep somewhere else.",
+            "Give each person their own sign-in ([People](#people)). Someone at this computer who hasn't signed in counts as the Owner."
+          ]
+        },
+        {
+          "type": "heading",
           "text": "Encryption"
         },
         {

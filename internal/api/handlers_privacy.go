@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/netip"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -126,6 +127,11 @@ func (s *Server) handlePutNothingLeaves(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, http.StatusBadRequest, "INVALID_BODY", `Send {"on": true or false, "allowed": [up to 200 addresses]}.`, nil)
 		return
 	}
+	detail := "off"
+	if *in.On {
+		detail = strings.TrimSpace("on " + strings.Join(in.Allowed, " "))
+	}
+	noteDetail(r.Context(), detail)
 	n, err := s.privacy.SetNothingLeaves(r.Context(), *in.On, in.Allowed)
 	if errors.Is(err, ErrNothingLeavesFixed) {
 		writeErrFrom(w, http.StatusConflict, "NOTHING_LEAVES_FIXED", err)

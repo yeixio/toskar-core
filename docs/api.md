@@ -412,6 +412,7 @@ Members and up start swarms (contract 1.88, #1135); a Visitor gets `403 ROLE_REQ
 | GET | `/egress` | What left this computer, newest first. `?conversation_id=` narrows to one chat. |
 | GET, PUT | `/privacy` | `{"retention_days": n, "last_30_days": {...}}`; PUT sets `retention_days` |
 | PUT | `/privacy/nothing-leaves` | `{"on": true, "allowed": ["nas.local"]}`: connect to no other computer but the allowed ones. Refused requests answer `403 NOTHING_LEAVES`. `GET /privacy` returns it as `nothing_leaves` |
+| GET, PUT | `/access-record` | Who signed in, opened, changed, or deleted what, newest first: `?action=`, `?person_id=`, `?limit=`, `?before=`, or `?format=csv` for all of it as a file. `PUT` takes `{"on": true, "keep_days": 2190}`. Admins only |
 | POST | `/privacy/delete-runs` | Remove run records now, and return how many |
 
 ### Computers

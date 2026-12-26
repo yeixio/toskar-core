@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.189"
+  version: "1.190"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -3276,6 +3276,60 @@ paths:
           description: An address that isn't one (INVALID_ADDRESS)
         "409":
           description: Set where Toskar is deployed (NOTHING_LEAVES_FIXED)
+  /api/v1/access-record:
+    get:
+      summary: Who signed in, opened, changed, or deleted what, newest first (#232, contract 1.190)
+      description: "For Admins. on and keep_days are the record's settings, entries is a page of it, and next is the before that lists the entries after these. An entry has names and IDs, never what a chat or file says. Reading the record is an entry too."
+      operationId: getAccessRecord
+      tags: [Settings]
+      parameters:
+        - name: action
+          in: query
+          schema: {type: string}
+        - name: person_id
+          in: query
+          schema: {type: string}
+        - name: before
+          in: query
+          schema: {type: integer}
+        - name: limit
+          in: query
+          description: Up to 500; 50 when it's left out
+          schema: {type: integer}
+        - name: format
+          in: query
+          description: csv answers with the whole record as a file
+          schema: {type: string, enum: [csv]}
+      responses:
+        "200":
+          description: The record's settings and a page of entries, or a CSV file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessRecordPage"
+            text/csv:
+              schema: {type: string}
+        "400":
+          description: An action there isn't (BAD_REQUEST)
+    put:
+      summary: Turn the access record on or off, and set how long it's kept (contract 1.190)
+      operationId: setAccessRecord
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on, keep_days]
+              properties:
+                on: {type: boolean}
+                keep_days: {type: integer, description: "30 to 3650, or 0 to keep it all"}
+      responses:
+        "200":
+          description: How it's set now, with who changed it (by) and when (at)
+        "400":
+          description: A keep_days out of range (INVALID_RETENTION)
   /api/v1/privacy/delete-runs:
     post:
       summary: Delete run records now
@@ -13927,6 +13981,31 @@ components:
       properties:
         model_id: {type: string}
         status: {type: string}
+    AccessRecordPage:
+      type: object
+      required: [on, keep_days, entries]
+      properties:
+        on: {type: boolean}
+        keep_days: {type: integer}
+        by: {type: string}
+        at: {type: string, format: date-time}
+        next: {type: integer}
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessEntry"
+    AccessEntry:
+      type: object
+      required: [id, at, action]
+      properties:
+        id: {type: integer}
+        at: {type: string, format: date-time}
+        person_id: {type: string}
+        person: {type: string}
+        via: {type: string, description: "session, api_key, or this_computer"}
+        address: {type: string}
+        action: {type: string}
+        target: {type: string}
     EgressRecord:
       type: object
       description: One time data left this computer.

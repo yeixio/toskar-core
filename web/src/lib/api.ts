@@ -55,6 +55,8 @@ import type {
   ExternalServerInfo,
   ModelRating,
   RatingTag,
+  AccessRecordPage,
+  AccessSettings,
   NothingLeaves,
   PrivacyOverview,
   RunTrace,
@@ -482,17 +484,20 @@ export interface StreamChatOptions {
  * credentials as other API calls, so it works when the API needs a key. */
 export async function downloadArtifact(file: Pick<FileRef, 'id' | 'name'>): Promise<void> {
   // The desktop app's web view can't download; its shell saves the file.
-  if ((await saveFromDaemon(file.name, `/api/v1/artifacts/${file.id}/content`)) !== null) return
-  const response = await fetch(`${getApiBase()}/api/v1/artifacts/${file.id}/content`, { headers: authHeaders() })
-  if (!response.ok) {
-    throw response.status === 404
-      ? new ApiError(404, 'This file is no longer available.', 'FILE_NOT_FOUND')
-      : await responseError(response)
-  }
+  await saveFile(file.name, `/api/v1/artifacts/${file.id}/content`, (response) =>
+    response.status === 404 ? new ApiError(404, 'This file is no longer available.', 'FILE_NOT_FOUND') : undefined,
+  )
+}
+
+/** Saves what path answers as a file named name. */
+async function saveFile(name: string, path: string, explain?: (response: Response) => ApiError | undefined): Promise<void> {
+  if ((await saveFromDaemon(name, path)) !== null) return
+  const response = await fetch(`${getApiBase()}${path}`, { headers: authHeaders() })
+  if (!response.ok) throw explain?.(response) ?? (await responseError(response))
   const url = URL.createObjectURL(await response.blob())
   const link = document.createElement('a')
   link.href = url
-  link.download = file.name
+  link.download = name
   document.body.appendChild(link)
   link.click()
   link.remove()
@@ -1758,6 +1763,19 @@ export const api = {
     (await request<EgressRecord[]>(`/api/v1/egress${conversationId ? `?conversation_id=${encodeURIComponent(conversationId)}` : ''}`)) ?? [],
 
   getPrivacy: () => request<PrivacyOverview>('/api/v1/privacy'),
+
+  /** Who did what (#232), newest first; before is the last page's next. */
+  getAccessRecord: (action = '', before = 0) => {
+    const q = new URLSearchParams({ limit: '50' })
+    if (action) q.set('action', action)
+    if (before) q.set('before', String(before))
+    return request<AccessRecordPage>(`/api/v1/access-record?${q}`)
+  },
+
+  setAccessRecord: (on: boolean, keepDays: number) =>
+    request<AccessSettings>('/api/v1/access-record', { method: 'PUT', body: JSON.stringify({ on, keep_days: keepDays }) }),
+
+  downloadAccessRecord: (action = '') => saveFile('access-record.csv', `/api/v1/access-record?format=csv${action ? `&action=${encodeURIComponent(action)}` : ''}`),
 
   setNothingLeaves: (on: boolean, allowed: string[]) =>
     request<NothingLeaves>('/api/v1/privacy/nothing-leaves', { method: 'PUT', body: JSON.stringify({ on, allowed }) }),
