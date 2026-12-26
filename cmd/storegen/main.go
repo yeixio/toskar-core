@@ -29,6 +29,10 @@ const shelf = 48
 // newFor is how far back What's new reads releases.
 const newFor = 45 * 24 * time.Hour
 
+// phoneLargest is the largest model a phone or tablet offers from the store,
+// and so the largest whose image encoder is looked up for one.
+const phoneLargest = 5_500_000_000
+
 func main() {
 	out := flag.String("out", "store.json", "where to write the daily store")
 	flag.Parse()
@@ -75,6 +79,11 @@ func main() {
 		fmt.Fprintf(os.Stderr, "storegen: too little to publish (%d trending, %d new)\n", len(store.Trending), len(store.New))
 		os.Exit(1)
 	}
+	listed := slices.Concat(store.Trending, store.Liked, store.Code, store.New)
+	for _, id := range slices.Sorted(maps.Keys(store.Categories)) {
+		listed = append(listed, store.Categories[id]...)
+	}
+	store.Projectors = hf.ProjectorsFor(ctx, listed, phoneLargest)
 	b, err := json.MarshalIndent(store, "", " ")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "storegen:", err)
@@ -92,7 +101,7 @@ func main() {
 	for _, id := range slices.Sorted(maps.Keys(store.Categories)) {
 		fmt.Printf(", %d %s", len(store.Categories[id]), id)
 	}
-	fmt.Println()
+	fmt.Printf(", %d image encoders\n", len(store.Projectors))
 }
 
 // categorySearches are the Hugging Face searches each category reads.

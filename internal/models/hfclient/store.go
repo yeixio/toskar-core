@@ -279,6 +279,46 @@ type DailyStore struct {
 	// Categories are the most liked models for what each is good at, by
 	// category id: reasoning, tools, long_context, languages, embeddings (#1580).
 	Categories map[string][]contracts.StoreModel `json:"categories,omitempty"`
+	// Projectors are the image encoders of the listed models that see
+	// pictures, by model id, for the phone apps, which install from this list
+	// alone (toskar-apps#578). Toskar itself finds one when it installs.
+	Projectors map[string]StoreProjector `json:"projectors,omitempty"`
+}
+
+// StoreProjector is a listed model's image encoder (llama.cpp's mmproj).
+type StoreProjector struct {
+	URL       string `json:"url"`
+	SizeBytes uint64 `json:"size_bytes"`
+}
+
+// ProjectorsFor finds the image encoder of each model that sees pictures and
+// is no larger than maxBytes. One that can't be read is left out: that model
+// then only chats in text on a phone.
+func (c *Client) ProjectorsFor(ctx context.Context, models []contracts.StoreModel, maxBytes uint64) map[string]StoreProjector {
+	out := map[string]StoreProjector{}
+	asked := map[string]bool{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, sizeLookups)
+	for _, m := range models {
+		if asked[m.ID] || !slices.Contains(m.Tags, "vision") || m.SizeBytes == 0 || m.SizeBytes > maxBytes {
+			continue
+		}
+		asked[m.ID] = true
+		wg.Go(func() {
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			repo, err := c.Resolve(ctx, m.SourceURL)
+			if err != nil || repo.Projector == nil {
+				return
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			out[m.ID] = StoreProjector{URL: repo.Projector.URL, SizeBytes: repo.Projector.Size}
+		})
+	}
+	wg.Wait()
+	return out
 }
 
 // DefaultDailyStoreURL is where the daily job publishes it.

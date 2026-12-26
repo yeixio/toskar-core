@@ -212,8 +212,95 @@
       "failed": "无法添加该模型。"
     },
     "store": {
-      "heading": "Hugging Face 新上架",
-      "copy": "来自 Toskar 每日商店列表的近期发布的小模型。它们以文字聊天；看照片需要目录中的模型。"
+      "heading": "来自 Hugging Face",
+      "copy": "点赞、下载量和排名来自 Hugging Face。这里的模型可在此设备上运行。",
+      "search": "搜索模型",
+      "noMatch": "没有匹配的模型。",
+      "showAll": "显示全部 {{total}} 个",
+      "showFewer": "收起",
+      "openDetails": "{{name}} 的详情",
+      "tested": "经 Toskar 测试",
+      "bestOverall": "综合最佳",
+      "browse": {
+        "label": "按类别浏览",
+        "all": "全部",
+        "coding": "代码",
+        "vision": "看懂图片",
+        "reasoning": "推理",
+        "tools": "工具调用",
+        "long_context": "长文档",
+        "languages": "语言"
+      },
+      "business": {
+        "label": "可商用",
+        "hint": "只显示许可证允许商业使用的模型。"
+      },
+      "shelves": {
+        "popular": {
+          "title": "当前热门",
+          "hint": "大家本周正在试用的模型。"
+        },
+        "top_rated": {
+          "title": "最受好评",
+          "hint": "可在此运行且点赞最多的模型。"
+        },
+        "new": {
+          "title": "新上架",
+          "hint": "最近两个月发布。"
+        },
+        "code": {
+          "title": "适合写代码",
+          "hint": "能编写和修复代码的模型。"
+        },
+        "sees": {
+          "title": "能看图片",
+          "hint": "能读取图片和截图的模型。"
+        },
+        "reasoning": {
+          "title": "深入思考",
+          "hint": "回答前逐步推理的模型：数学、逻辑、规划。"
+        },
+        "tools": {
+          "title": "善用工具",
+          "hint": "经过训练会调用工具和函数的模型，适合智能体和自动化。"
+        },
+        "long_context": {
+          "title": "阅读长文档",
+          "hint": "能处理很长输入的模型，例如整本书或整个代码库。"
+        },
+        "languages": {
+          "title": "多语言",
+          "hint": "面向英语以外语言和翻译的模型。"
+        },
+        "uncensored": {
+          "title": "无审查",
+          "hint": "移除了安全防护后重新上传的模型。会回答原模型会拒绝的问题。"
+        }
+      },
+      "fit": {
+        "good": "适合",
+        "tight": "勉强适合"
+      },
+      "likes": "Hugging Face 点赞",
+      "downloads": "Hugging Face 下载量",
+      "details": {
+        "fit": "在此设备上",
+        "memory": "所需内存",
+        "download": "下载",
+        "license": "许可证",
+        "licenseUnknown": "未列出",
+        "added": "添加日期",
+        "from": "来源",
+        "tested": "已用 Toskar 测试。",
+        "untested": "来自 Hugging Face。它未经 Toskar 测试，可能效果较差或无法运行。用于工作前请查看其许可证。",
+        "link": "在 Hugging Face 上查看",
+        "close": "关闭",
+        "business": "商业使用",
+        "businessYes": "允许",
+        "businessLimited": "在许可证限制内允许",
+        "businessNo": "不允许：仅限个人、研究或其他非商业用途",
+        "businessUnknown": "未知：用于工作前请查看许可证"
+      }
     },
     "uncensored": "无审查：已移除安全限制，会回答原模型会拒绝的内容。",
     "big": {

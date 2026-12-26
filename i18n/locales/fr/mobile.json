@@ -216,8 +216,95 @@
       "failed": "Impossible d'ajouter le modèle."
     },
     "store": {
-      "heading": "Nouveau sur Hugging Face",
-      "copy": "Petits modèles sortis récemment, tirés de la liste quotidienne de la boutique Toskar. Ils discutent en texte ; pour les photos, il faut un modèle du catalogue."
+      "heading": "Depuis Hugging Face",
+      "copy": "Les j'aime, les téléchargements et les classements viennent de Hugging Face. Les modèles affichés fonctionnent sur cet appareil.",
+      "search": "Rechercher des modèles",
+      "noMatch": "Aucun modèle ne correspond.",
+      "showAll": "Tout afficher ({{total}})",
+      "showFewer": "Afficher moins",
+      "openDetails": "Détails de {{name}}",
+      "tested": "Testé par Toskar",
+      "bestOverall": "Meilleur choix",
+      "browse": {
+        "label": "Parcourir par catégorie",
+        "all": "Tous",
+        "coding": "Code",
+        "vision": "Voit les images",
+        "reasoning": "Raisonnement",
+        "tools": "Outils",
+        "long_context": "Longs documents",
+        "languages": "Langues"
+      },
+      "business": {
+        "label": "Pour un usage professionnel",
+        "hint": "N'afficher que les modèles dont la licence autorise l'usage professionnel."
+      },
+      "shelves": {
+        "popular": {
+          "title": "Populaires",
+          "hint": "Ce que les gens essaient cette semaine."
+        },
+        "top_rated": {
+          "title": "Les mieux notés",
+          "hint": "Les modèles les plus aimés qui fonctionnent ici."
+        },
+        "new": {
+          "title": "Nouveautés",
+          "hint": "Sortis ces deux derniers mois."
+        },
+        "code": {
+          "title": "Pour le code",
+          "hint": "Des modèles qui écrivent et corrigent du code."
+        },
+        "sees": {
+          "title": "Voit les images",
+          "hint": "Des modèles qui lisent les images et les captures d'écran."
+        },
+        "reasoning": {
+          "title": "Réfléchit avant de répondre",
+          "hint": "Des modèles qui raisonnent étape par étape avant de répondre : maths, logique, planification."
+        },
+        "tools": {
+          "title": "Sait utiliser des outils",
+          "hint": "Des modèles entraînés à appeler des outils et des fonctions, pour les agents et les automatisations."
+        },
+        "long_context": {
+          "title": "Lit de longs documents",
+          "hint": "Des modèles qui acceptent de très longues entrées, comme des livres ou des bases de code entières."
+        },
+        "languages": {
+          "title": "Plusieurs langues",
+          "hint": "Des modèles conçus pour d’autres langues que l’anglais, et pour traduire."
+        },
+        "uncensored": {
+          "title": "Non censuré",
+          "hint": "Versions republiées sans leurs garde-fous. Elles répondent à ce que l'original refuserait."
+        }
+      },
+      "fit": {
+        "good": "Bien adapté",
+        "tight": "Juste"
+      },
+      "likes": "J'aime sur Hugging Face",
+      "downloads": "Téléchargements sur Hugging Face",
+      "details": {
+        "fit": "Sur cet appareil",
+        "memory": "Mémoire nécessaire",
+        "download": "Téléchargement",
+        "license": "Licence",
+        "licenseUnknown": "Non indiquée",
+        "added": "Ajouté",
+        "from": "Source",
+        "tested": "Testé avec Toskar.",
+        "untested": "Vient de Hugging Face. Il n'a pas été testé avec Toskar : il peut moins bien fonctionner, voire pas du tout. Vérifiez sa licence avant de l'utiliser au travail.",
+        "link": "Voir sur Hugging Face",
+        "close": "Fermer",
+        "business": "Usage professionnel",
+        "businessYes": "Autorisé",
+        "businessLimited": "Autorisé, dans les limites de la licence",
+        "businessNo": "Non autorisé : usage personnel, de recherche ou autre usage non commercial uniquement",
+        "businessUnknown": "Inconnu : vérifiez la licence avant de l'utiliser pour le travail"
+      }
     },
     "uncensored": "Non censuré : sans garde-fous, il répond à ce que l'original refuserait.",
     "big": {
