@@ -679,6 +679,7 @@ func New(opts Options) (*App, error) {
 	if pyenv.Sandboxed() || pyenv.InContainer(cfg.DataDir) {
 		a.MCP.BundlesOff = "the Mac App Store's Toskar can't run programs from a file; the one from toskar.ai can"
 	}
+	a.usePluginRules(context.Background())
 	// Each git.push, to where it goes (#1415).
 	gittool.Pushed = a.recordPush
 	// Connecting, signing in, and npx or uvx fetching a source (#1415).

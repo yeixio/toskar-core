@@ -37,6 +37,8 @@ func (s *Server) mcpRoutes(api *mux.Router) {
 	api.HandleFunc("/mcp/gallery", s.mcpHandler(s.handleMCPGallery)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/import", s.mcpHandler(s.handleMCPImport)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/parse", s.mcpHandler(s.handleMCPParse)).Methods(http.MethodPost)
+	api.HandleFunc("/mcp/plugin-rules", s.mcpHandler(s.handlePluginRules)).Methods(http.MethodGet)
+	api.HandleFunc("/mcp/plugin-rules", s.mcpHandler(s.handleSetPluginRules)).Methods(http.MethodPut)
 	api.HandleFunc("/mcp/bundles", s.mcpHandler(s.handleReadBundle)).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/mcp/share", s.mcpHandler(s.handleMCPShare)).Methods(http.MethodGet, http.MethodOptions)
 }
@@ -297,6 +299,27 @@ func (s *Server) handleReadBundle(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusOK, got)
 	}
+}
+
+// handlePluginRules says which plugins may run on this computer (#587).
+func (s *Server) handlePluginRules(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, s.mcp.PluginRules())
+}
+
+func (s *Server) handleSetPluginRules(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Mode    string   `json:"mode"`
+		Allowed []string `json:"allowed"`
+	}
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	rules, err := s.mcp.SetPluginRules(r.Context(), in.Mode, in.Allowed)
+	if err != nil {
+		writeMCPErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, rules)
 }
 
 // handleMCPShare says how other apps reach Yggdrasil's MCP server.

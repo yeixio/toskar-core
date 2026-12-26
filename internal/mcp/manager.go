@@ -90,6 +90,9 @@ type Manager struct {
 	// OwnPorts are the ones Toskar listens on, which no plugin may reach.
 	OwnPorts func() []int
 	bundleMu sync.Mutex
+	// rules say which plugins may run. SaveRules keeps them, when set.
+	rules     PluginRules
+	SaveRules func(ctx context.Context, r PluginRules) error
 	// signRoots are the authorities that may vouch for a bundle's signer.
 	// Nil means the ones this computer trusts.
 	signRoots *x509.CertPool
@@ -831,6 +834,11 @@ func (m *Manager) live(ctx context.Context, srv *server) (*Client, error) {
 
 // dial connects to a source with its secrets.
 func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
+	if b := srv.spec.Bundle; b != nil {
+		if err := m.PluginRules().err(b.Publisher, b.File); err != nil {
+			return nil, err
+		}
+	}
 	sec, _ := m.readSecrets(srv.id)
 	spec := join(srv.spec, sec)
 	hooks := Hooks{
@@ -1182,6 +1190,9 @@ var genericWords = map[string]bool{"all": true, "tools": true, "tool": true, "se
 // replacing what it had.
 func (m *Manager) registerLocked(srv *server) {
 	m.unregisterLocked(srv)
+	if m.pluginBlockedLocked(srv) != "" {
+		return
+	}
 	defs := m.definitionsLocked(srv)
 	names := map[string]string{}
 	for _, t := range srv.tools {

@@ -153,7 +153,9 @@
     "readyRemote": "Lista · {{tools}}",
     "running": "En ejecución · {{tools}}",
     "readyLocal": "Lista · {{tools}} · se inicia cuando hace falta",
-    "generic": "Algo salió mal."
+    "generic": "Algo salió mal.",
+    "pluginsOff": "Los plugins están desactivados en este ordenador",
+    "pluginUnlisted": "No está en la lista de plugins permitidos en este ordenador"
   },
   "sources": {
     "title": "Fuentes de herramientas",
@@ -319,7 +321,8 @@
       "notSigned": "Sin firmar, así que nada demuestra quién lo hizo.",
       "signedUnknown": "Lo firma alguien a quien este ordenador no puede comprobar, así que nada demuestra quién lo hizo.",
       "otherPublisher": "La versión instalada estaba firmada por {{old}}. Este archivo está firmado por {{new}}. Actualiza solo si sabes por qué.",
-      "noPublisher": "La versión instalada estaba firmada por {{old}}. Este archivo no lo está. Actualiza solo si sabes por qué."
+      "noPublisher": "La versión instalada estaba firmada por {{old}}. Este archivo no lo está. Actualiza solo si sabes por qué.",
+      "blocked": "No está en la lista de plugins permitidos en este ordenador, así que no se puede añadir. Para permitir este archivo, pon su huella en la lista:"
     }
   },
   "comfyui": {
@@ -443,5 +446,18 @@
     "inProfile": "Cualquiera que chatee con {{profile}}",
     "save": "Guardar quién puede usarlo",
     "hint": "Los chats de quienes no tienen estas herramientas no las ven."
+  },
+  "pluginRules": {
+    "title": "Qué plugins pueden funcionar",
+    "description": "Para organizaciones. También se aplica a los administradores. Un plugin no permitido se detiene y sigue instalado. Las demás fuentes de herramientas no son plugins y no entran aquí.",
+    "any": "Cualquiera que añada un administrador",
+    "listed": "Solo los de esta lista",
+    "off": "Ninguno",
+    "allowed": "Plugins de la lista",
+    "hint": "Uno por línea: el nombre de un editor, para los plugins que firmó, o la huella de un archivo, su SHA-256.",
+    "fixed": "Esto se fijó donde se implementó Toskar, así que no se puede cambiar aquí.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "changed": "Último cambio de {{who}}, {{when}}."
   }
 }

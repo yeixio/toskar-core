@@ -134,6 +134,7 @@ var recordedRoutes = map[string]recorded{
 	"PATCH /mcp/servers/{id}":                 {access.ServicesChanged, "tool source"},
 	"PUT /mcp/servers/{id}":                   {access.ServicesChanged, "tool source"},
 	"DELETE /mcp/servers/{id}":                {access.ServicesChanged, "tool source removed"},
+	"PUT /mcp/plugin-rules":                   {access.ServicesChanged, "plugins allowed"},
 	"POST /web-apis":                          {access.ServicesChanged, "web API added"},
 	"PATCH /web-apis/{id}":                    {access.ServicesChanged, "web API"},
 	"DELETE /web-apis/{id}":                   {access.ServicesChanged, "web API removed"},

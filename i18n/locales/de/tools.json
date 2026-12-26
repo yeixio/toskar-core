@@ -152,7 +152,9 @@
     "readyRemote": "Bereit · {{tools}}",
     "running": "Läuft · {{tools}}",
     "readyLocal": "Bereit · {{tools}} · startet bei Bedarf",
-    "generic": "Etwas ist schiefgelaufen."
+    "generic": "Etwas ist schiefgelaufen.",
+    "pluginsOff": "Plugins sind auf diesem Computer ausgeschaltet",
+    "pluginUnlisted": "Nicht auf der Liste der auf diesem Computer erlaubten Plugins"
   },
   "sources": {
     "title": "Werkzeugquellen",
@@ -316,7 +318,8 @@
       "notSigned": "Nicht signiert, also ist nicht belegt, von wem es stammt.",
       "signedUnknown": "Signiert von jemandem, den dieser Computer nicht prüfen kann, also ist nicht belegt, von wem es stammt.",
       "otherPublisher": "Die installierte Version war von {{old}} signiert. Diese Datei ist von {{new}} signiert. Aktualisiere nur, wenn du weißt, warum.",
-      "noPublisher": "Die installierte Version war von {{old}} signiert. Diese Datei ist es nicht. Aktualisiere nur, wenn du weißt, warum."
+      "noPublisher": "Die installierte Version war von {{old}} signiert. Diese Datei ist es nicht. Aktualisiere nur, wenn du weißt, warum.",
+      "blocked": "Es steht nicht auf der Liste der auf diesem Computer erlaubten Plugins und kann deshalb nicht hinzugefügt werden. Um diese Datei zu erlauben, setze ihren Fingerabdruck auf die Liste:"
     }
   },
   "comfyui": {
@@ -438,5 +441,18 @@
     "inProfile": "Alle, die mit {{profile}} chatten",
     "save": "Speichern, wer es nutzen darf",
     "hint": "In den Chats von Personen ohne Zugriff erscheinen diese Werkzeuge nicht."
+  },
+  "pluginRules": {
+    "title": "Welche Plugins laufen dürfen",
+    "description": "Für Organisationen. Das gilt auch für Admins. Ein nicht erlaubtes Plugin hält an und bleibt installiert. Andere Werkzeugquellen sind keine Plugins und fallen nicht darunter.",
+    "any": "Alle, die ein Admin hinzufügt",
+    "listed": "Nur die auf dieser Liste",
+    "off": "Keine",
+    "allowed": "Plugins auf der Liste",
+    "hint": "Eines pro Zeile: der Name eines Herausgebers, für von ihm signierte Plugins, oder der Fingerabdruck einer Datei, ihr SHA-256.",
+    "fixed": "Das wurde dort festgelegt, wo Toskar bereitgestellt ist, und lässt sich hier nicht ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "changed": "Zuletzt geändert von {{who}}, {{when}}."
   }
 }

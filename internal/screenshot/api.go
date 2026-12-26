@@ -235,6 +235,8 @@ func screenshotGET(path string) (string, bool) {
 		return `[]`, true
 	case path == "/api/v1/benchmarks/workloads":
 		return `[]`, true
+	case path == "/api/v1/mcp/plugin-rules":
+		return `{"mode":"any","allowed":[]}`, true
 	case path == "/api/v1/mcp/share":
 		return `{"url":"http://127.0.0.1:7331/mcp","command":"toskarctl","args":["mcp"],"needs_key":false}`, true
 	case path == "/api/v1/capabilities":

@@ -70,6 +70,7 @@ export type Tone = 'ok' | 'warn' | 'bad' | 'idle'
 /** What a source's status line says, in plain words. */
 export function statusOf(s: MCPServer): { text: string; tone: Tone } {
   if (s.status === 'off') return { text: i18n.t('tools:status.off'), tone: 'idle' }
+  if (s.plugin?.blocked) return { text: i18n.t(s.plugin.blocked === 'off' ? 'tools:status.pluginsOff' : 'tools:status.pluginUnlisted'), tone: 'warn' }
   if (s.status === 'sign_in') return { text: i18n.t('tools:status.signIn'), tone: 'warn' }
   if (s.status === 'error') {
     const text = s.error ? i18n.t('tools:status.needsAttentionError', { error: s.error }) : i18n.t('tools:status.needsAttention')

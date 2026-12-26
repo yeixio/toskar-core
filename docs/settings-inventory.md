@@ -115,6 +115,7 @@ Columns:
 | Use Toskar in other AI apps (MCP) | API Access › Use Toskar in other AI apps | Connections | Application | Advanced | Off | Security, Network |
 | External server | Models › External server | Connections | Application | Advanced | none | Network |
 | Tools, sources, ComfyUI | Tools | Connections | Application | Advanced | Built-in tools | Behavioral, Security |
+| Which plugins may run (`plugin_rules`, or `TOSKAR_PLUGINS`) | Settings › Tools › Tool sources | Connections | Application | Administrative | Any an Admin adds | Security |
 | Turn a camera, its saved positions, and Follow what it sees (`/api/v1/cameras/move`, kept in the camera) | Settings › Tools › Connected services › Reolink camera | Connections | Per camera | Administrative | As set in the camera | Behavioral |
 | People, roles, sign-in, PINs | People | People & portals | Application | Administrative | Owner only | Security |
 | Portals | Portals | People & portals | Application | Administrative | none | Security, Network |

@@ -72,6 +72,7 @@ import type {
   MCPImportCandidate,
   MCPLogLine,
   MCPBundle,
+  PluginRules,
   MCPParsed,
   MCPPrompt,
   MCPServer,
@@ -1913,6 +1914,11 @@ export const api = {
   /** Reads a plugin's file, on the Toskar computer, without running it. */
   readMCPBundle: (file: Blob) =>
     request<MCPBundle>('/api/v1/mcp/bundles', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
+
+  /** Which plugins may run on the Toskar computer. */
+  getPluginRules: () => request<PluginRules>('/api/v1/mcp/plugin-rules'),
+  setPluginRules: (mode: PluginRules['mode'], allowed: string[]) =>
+    request<PluginRules>('/api/v1/mcp/plugin-rules', { method: 'PUT', body: JSON.stringify({ mode, allowed }) }),
 
   mcpShare: () => request<MCPShare>('/api/v1/mcp/share'),
 

@@ -64,6 +64,9 @@ type PluginView struct {
 	Author  string `json:"author,omitempty"`
 	// Publisher is who signed it, when someone trusted vouches for that.
 	Publisher string `json:"publisher,omitempty"`
+	// Blocked is set when the rules here don't let it run: off, or listed
+	// for one that isn't on the list.
+	Blocked string `json:"blocked,omitempty"`
 	// Sandboxed is set for one that runs in a sandbox, where Network is
 	// all it may reach.
 	Sandboxed bool     `json:"sandboxed"`
@@ -143,7 +146,7 @@ func (m *Manager) viewLocked(s *server) View {
 		v.Description = p.Description
 	}
 	if b := s.spec.Bundle; b != nil {
-		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author, Publisher: b.Publisher, Sandboxed: b.Sandboxed, Network: []string{}}
+		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author, Publisher: b.Publisher, Blocked: m.pluginBlockedLocked(s), Sandboxed: b.Sandboxed, Network: []string{}}
 		for _, h := range b.Hosts {
 			v.Plugin.Network = append(v.Plugin.Network, h.String())
 		}

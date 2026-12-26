@@ -9,6 +9,8 @@
 - The page for a plugin's file says who signed it, when an authority your computer
   trusts vouches for the name, and warns when an update is signed by someone
   else (#587).
+- Organizations can turn plugins off, or allow only listed publishers and files,
+  under Settings › Tools or with `TOSKAR_PLUGINS` (#587).
 - On Linux, plugins run in a sandbox: each sees only its own files, the folders
   you choose, and the addresses you see before adding it (#587).
 - Plugins and other tool sources can start automations when they say something

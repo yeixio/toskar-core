@@ -74,6 +74,15 @@ A file that was changed after it was signed isn't read at all. Toskar remembers 
 
 The authorities are the computer's own: the system's certificates on Linux and Windows, and the Keychain on a Mac. A company's own authority counts once it's installed there. Linux lists authorities for websites, and one that only signs programs can be missing. Toskar doesn't ask the internet whether a certificate was withdrawn.
 
+#### Which plugins may run
+
+An organization can turn plugins off, or allow only the ones on a list, under **Which plugins may run** below the tool sources. It counts for Admins too.
+
+- **The list** has publishers and files. A publisher's name allows every plugin [signed](#who-signed-a-plugin) by them, also with a certificate that has ended since. A file's fingerprint, its SHA-256 (`sha256sum weather.mcpb`), allows that one file, signed or not. The page for a file that isn't on the list shows its fingerprint. A plugin's own name doesn't count, since any file can call itself that.
+- **A plugin that isn't allowed** stops at once, and its tools go from chats and automations. It stays installed, with its settings, and works again when it's allowed.
+- **`TOSKAR_PLUGINS`** sets this where Toskar is deployed, the same on each computer, and then nobody can change it in Settings. See [Configuration](configuration.md).
+- **It's about plugins only.** An Admin can still add the other kinds of tool sources, and one that is a command runs with your own access.
+
 #### What a plugin in a sandbox may reach
 
 An address is a name (`api.example.com`), all names under one (`*.example.com`), either with a port (`192.168.1.20:8123`), or `*` for any site on the internet.

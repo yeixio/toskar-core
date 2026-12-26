@@ -3584,6 +3584,10 @@
           "text": "To update a plugin, choose its newer file the same way. Toskar marks what it asks for that the installed version didn't, and says so when someone else signed or made it. Then choose Update. Its settings, the tools you allowed, and its data stay. If the new version can't start, the old one stays."
         },
         {
+          "type": "paragraph",
+          "text": "An organization can turn plugins off, or allow only listed publishers and files. Choose it under Which plugins may run, below your tool sources. It counts for Admins too."
+        },
+        {
           "type": "heading",
           "text": "Connect Google and Slack"
         },

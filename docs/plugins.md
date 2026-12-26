@@ -105,7 +105,7 @@ Two limits to be honest about. The proxy sees a host's name, not what is sent to
 
 **Signatures** say who made it, not that it's safe ([built](mcp.md#who-signed-a-plugin)). An `.mcpb` can carry a PKCS#7 signature. Toskar shows the name from a certificate it can trace to a known authority, and says for the rest that nothing proves who made it. It remembers the publisher so an update from another stands out.
 
-**Organizations** can turn plugins off, or allow only the ones on a list.
+**Organizations** can turn plugins off, or allow only the ones on a list ([built](mcp.md#which-plugins-may-run)).
 
 ## Triggers
 
@@ -124,7 +124,7 @@ One pull request each, in this order. The first two are useful alone.
 1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
 2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
 3. **Events as triggers** (built).
-4. **Updates** (from a file: built), **signatures** (built), **and the organization's list.**
+4. **Updates** (from a file: built), **signatures** (built), **and the organization's list** (built).
 5. **Pages** under an answer.
 6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.
 7. **A tutorial:** the weather station above, from an empty folder to installed.
