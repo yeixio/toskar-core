@@ -23,7 +23,7 @@ import (
 // Arr is Sonarr, for TV shows, or Radarr, for movies (#1309). Both have the
 // same API, so one connection does either: what's coming, downloading, and
 // missing, automations that start when something is ready or goes wrong, and
-// a search for what's missing.
+// a search for what's missing or something new.
 type Arr struct{ movies bool }
 
 // Sonarr and Radarr are the two services.
@@ -55,7 +55,7 @@ func (a Arr) Description() string {
 }
 
 func (a Arr) Scopes() string {
-	return fmt.Sprintf("%s's API key can do everything there. Toskar only reads with it and starts searches, and asks you before a search. It's in %s under Settings › General.", a.Name(), a.Name())
+	return fmt.Sprintf("%s's API key can do everything there. Toskar reads with it, and asks you before it searches for or adds anything. It's in %s under Settings › General.", a.Name(), a.Name())
 }
 
 func (a Arr) Fields() []Field {
@@ -194,7 +194,23 @@ func (a Arr) call(ctx context.Context, c *http.Client, cred Credential, method, 
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
 		return a.refused()
 	case resp.StatusCode >= 500:
+		// Such as a look-up while its own search service is down.
+		var why struct {
+			Message string `json:"message"`
+		}
+		if json.Unmarshal(raw, &why) == nil && why.Message != "" {
+			return fmt.Errorf("%s said: %s", a.Name(), clip(why.Message, 300))
+		}
 		return fmt.Errorf("%s answered %d; its own log says why", a.Name(), resp.StatusCode)
+	case resp.StatusCode == http.StatusBadRequest:
+		// What's wrong with a title being added, a line for each problem.
+		var why []struct {
+			Message string `json:"errorMessage"`
+		}
+		if json.Unmarshal(raw, &why) == nil && len(why) > 0 && why[0].Message != "" {
+			return fmt.Errorf("%s said: %s", a.Name(), clip(why[0].Message, 300))
+		}
+		return fmt.Errorf("%s refused that", a.Name())
 	case resp.StatusCode >= 300:
 		return a.unreachable() // something else is at that address
 	case len(raw) > maxArrBody:
@@ -212,6 +228,9 @@ type arrTitle struct {
 	Title     string `json:"title"`
 	Year      int    `json:"year"`
 	Monitored bool   `json:"monitored"`
+	Path      string `json:"path"`
+	Quality   int    `json:"qualityProfileId"`
+	at        int    // its place in a look-up's answer
 	// Status is continuing or ended for a show; announced, inCinemas, or
 	// released for a movie.
 	Status string `json:"status"`
@@ -533,6 +552,11 @@ func (a Arr) Tools() []Tool {
 	if a.movies {
 		search, what = `{"title":"string"}`, "\"title\" is one movie's name; leave it empty for every missing movie."
 	}
+	add := `{"title":"string","year":"integer","episodes":"string"}`
+	addWhat := "\"year\" tells apart shows with one name. \"episodes\" is all (the default), new for only those still to air, or latest for the latest season."
+	if a.movies {
+		add, addWhat = `{"title":"string","year":"integer"}`, "\"year\" tells apart movies with one name."
+	}
 	return []Tool{
 		{
 			Def: tools.Definition{ID: a.ID() + ".overview", Name: "Check " + a.Name(), Capability: a.ID(), Risk: tools.RiskRead, DefaultPolicy: tools.PolicyAllow, Prefetch: true,
@@ -545,6 +569,12 @@ func (a Arr) Tools() []Tool {
 				Description: fmt.Sprintf("Have %s look for missing %s now and download what it finds. %s Only for a %s already in %s.", a.Name(), items, what, item, a.Name()),
 				Schema:      search},
 			Run: a.search,
+		},
+		{
+			Def: tools.Definition{ID: a.ID() + ".add", Name: "Add to " + a.Name(), Capability: a.ID(), Risk: tools.RiskWrite, DefaultPolicy: tools.PolicyAsk,
+				Description: fmt.Sprintf("Add a %s to %s and have it download. %s", item, a.Name(), addWhat),
+				Schema:      add},
+			Run: a.add,
 		},
 	}
 }
@@ -597,7 +627,7 @@ func (a Arr) search(ctx context.Context, c *http.Client, cred Credential, args m
 		}
 		found := arrFind(list, title)
 		if len(found) == 0 {
-			return nil, fmt.Errorf("%q isn't in %s. Add it there first", clip(title, 100), a.Name())
+			return nil, fmt.Errorf("%q isn't in %s. Add it first", clip(title, 100), a.Name())
 		}
 		if len(found) > 1 {
 			names := []string{}
@@ -627,6 +657,133 @@ func (a Arr) search(ctx context.Context, c *http.Client, cred Credential, args m
 		return nil, err
 	}
 	return map[string]any{"searching_for": looking, "note": a.Name() + " started looking. What it finds downloads on its own and takes a while; it may find nothing."}, nil
+}
+
+// arrEpisodes are the episodes to download of a show being added, as
+// Sonarr names them.
+var arrEpisodes = map[string]string{"": "all", "all": "all", "new": "future", "future": "future", "latest": "latestSeason", "latest season": "latestSeason"}
+
+// add puts a show or movie in the library, as the service's own Add page
+// does: found by its name there, in the folder and quality the library
+// mostly uses, and searched for at once.
+func (a Arr) add(ctx context.Context, c *http.Client, cred Credential, args map[string]any) (map[string]any, error) {
+	title, year := str(args, "title"), num(args, "year")
+	if title == "" {
+		return nil, errors.New("title is required")
+	}
+	episodes, ok := arrEpisodes[strings.ToLower(str(args, "episodes"))]
+	if !ok {
+		return nil, errors.New("episodes is all, new, or latest")
+	}
+	path := "/series"
+	if a.movies {
+		path = "/movie"
+	}
+	// The answer to a look-up is sent back whole to add it.
+	var raw []json.RawMessage
+	if err := a.call(ctx, c, cred, http.MethodGet, path+"/lookup", url.Values{"term": {title}}, nil, &raw); err != nil {
+		return nil, err
+	}
+	var list []arrTitle
+	for i, r := range raw {
+		var t arrTitle
+		if json.Unmarshal(r, &t) != nil || (year > 0 && t.Year != year) {
+			continue
+		}
+		t.at = i
+		list = append(list, t)
+	}
+	if len(list) == 0 {
+		return nil, fmt.Errorf("%s found nothing called %q", a.Name(), clip(title, 100))
+	}
+	found := arrFind(list, title)
+	if len(found) != 1 {
+		// The search's own order is its best guess, so its first few are
+		// what to ask about.
+		if len(found) == 0 {
+			found = list
+		}
+		names := []string{}
+		for _, t := range found[:min(len(found), 5)] {
+			names = append(names, t.name())
+		}
+		return nil, fmt.Errorf("%q could be %s. Ask which one, then add it with its year", clip(title, 100), strings.Join(names, ", "))
+	}
+	t := found[0]
+	if t.ID > 0 {
+		return nil, fmt.Errorf("%s is in %s already", t.name(), a.Name())
+	}
+	folder, quality, err := a.place(ctx, c, cred)
+	if err != nil {
+		return nil, err
+	}
+	body := map[string]any{}
+	if err := json.Unmarshal(raw[t.at], &body); err != nil {
+		return nil, err
+	}
+	body["qualityProfileId"], body["rootFolderPath"], body["monitored"] = quality, folder, true
+	if a.movies {
+		body["minimumAvailability"] = "released"
+		body["addOptions"] = map[string]any{"monitor": "movieOnly", "searchForMovie": true}
+	} else {
+		body["seasonFolder"] = true
+		body["addOptions"] = map[string]any{"monitor": episodes, "searchForMissingEpisodes": true}
+	}
+	if err := a.call(ctx, c, cred, http.MethodPost, path, nil, body, nil); err != nil {
+		return nil, err
+	}
+	return map[string]any{"added": t.name(), "folder": folder, "note": a.Name() + " is looking for it now. What it finds downloads on its own and takes a while."}, nil
+}
+
+// place is the folder and quality profile most of the library has, or the
+// first of each in an empty one.
+func (a Arr) place(ctx context.Context, c *http.Client, cred Credential) (string, int, error) {
+	var folders []struct {
+		Path       string `json:"path"`
+		Accessible bool   `json:"accessible"`
+	}
+	if err := a.call(ctx, c, cred, http.MethodGet, "/rootfolder", nil, nil, &folders); err != nil {
+		return "", 0, err
+	}
+	var profiles []struct {
+		ID int `json:"id"`
+	}
+	if err := a.call(ctx, c, cred, http.MethodGet, "/qualityprofile", nil, nil, &profiles); err != nil {
+		return "", 0, err
+	}
+	library, err := a.library(ctx, c, cred)
+	if err != nil {
+		return "", 0, err
+	}
+	folder, quality, most := "", 0, -1
+	for _, f := range folders {
+		n := 0
+		for _, t := range library {
+			rest, in := strings.CutPrefix(t.Path, strings.TrimRight(f.Path, `/\`))
+			if in && strings.IndexAny(rest, `/\`) == 0 {
+				n++
+			}
+		}
+		if f.Accessible && n > most {
+			folder, most = f.Path, n
+		}
+	}
+	most = -1
+	for _, p := range profiles {
+		n := 0
+		for _, t := range library {
+			if t.Quality == p.ID {
+				n++
+			}
+		}
+		if n > most {
+			quality, most = p.ID, n
+		}
+	}
+	if folder == "" || quality == 0 {
+		return "", 0, fmt.Errorf("%s has no folder to put it in. Add a root folder under its Settings › Media Management", a.Name())
+	}
+	return folder, quality, nil
 }
 
 // What an automation can wait for, after the service's name: sonarr/ready.

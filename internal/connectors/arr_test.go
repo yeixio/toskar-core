@@ -29,6 +29,8 @@ type fakeArr struct {
 	app      string
 	answers  map[string]string
 	commands []string
+	added    []string
+	refuse   string // what it says to anything added
 	asked    int
 }
 
@@ -51,6 +53,13 @@ func newFakeArr(t *testing.T, app string, answers map[string]string) *fakeArr {
 			f.commands = append(f.commands, string(body))
 			w.WriteHeader(http.StatusCreated)
 			_, _ = w.Write([]byte(`{"id": 9, "status": "queued"}`))
+		case r.Method == http.MethodPost && f.refuse != "":
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(f.refuse))
+		case r.Method == http.MethodPost:
+			body, _ := io.ReadAll(r.Body)
+			f.added = append(f.added, string(body))
+			w.WriteHeader(http.StatusCreated)
 		case f.answers[path] != "":
 			if path == "/history" {
 				f.asked++
@@ -308,5 +317,58 @@ func TestArrWatchTellsOfWhatsNewOnce(t *testing.T) {
 	stop()
 	if len(changes) > 0 {
 		t.Errorf("told again of %+v", <-changes)
+	}
+}
+
+// A title is added as the service's own page does, where the library's
+// others are, and never when it could be another.
+func TestArrAdds(t *testing.T) {
+	f := newFakeArr(t, "Radarr", map[string]string{
+		"/movie/lookup": `[{"title": "Dune", "year": 2021, "tmdbId": 438631, "images": []}, {"title": "Dune", "year": 1984, "tmdbId": 841}, {"title": "Dune: Part Two", "year": 2024, "tmdbId": 693134}, {"id": 5, "title": "Heat", "year": 1995}]`,
+		"/movie":        `[{"id": 5, "title": "Heat", "year": 1995, "path": "/films/Heat", "qualityProfileId": 4}]`,
+		"/rootfolder":   `[{"path": "/gone", "accessible": false}, {"path": "/film", "accessible": true}, {"path": "/films", "accessible": true}]`, "/qualityprofile": `[{"id": 1}, {"id": 4}]`,
+	})
+	add := func(args map[string]any) (map[string]any, error) {
+		return Radarr.add(context.Background(), f.Client(), f.cred(), args)
+	}
+	for want, args := range map[string]map[string]any{
+		"Dune (2021), Dune (1984). Ask": {"title": "dune"}, "in Radarr already": {"title": "Heat"},
+		"nothing called": {"title": "Dune", "year": 1999.0}, "title is required": {},
+	} {
+		if _, err := add(args); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%v: %v, want %s", args, err, want)
+		}
+	}
+	if len(f.added) > 0 {
+		t.Fatalf("added %v", f.added)
+	}
+	out, err := add(map[string]any{"title": "Dune", "year": 2021.0})
+	if err != nil || out["added"] != "Dune (2021)" {
+		t.Fatalf("got %v, %v", out, err)
+	}
+	var sent map[string]any
+	_ = json.Unmarshal([]byte(f.added[0]), &sent)
+	if sent["tmdbId"] != 438631.0 || sent["rootFolderPath"] != "/films" || sent["qualityProfileId"] != 4.0 || sent["monitored"] != true || sent["addOptions"].(map[string]any)["searchForMovie"] != true {
+		t.Errorf("sent %v", sent)
+	}
+
+	s := newFakeArr(t, "Sonarr", map[string]string{
+		"/series/lookup": `[{"title": "Severance", "year": 2022, "tvdbId": 371980, "seasons": [{"seasonNumber": 1}]}]`,
+		"/series":        `[]`, "/rootfolder": `[{"path": "/tv", "accessible": true}]`, "/qualityprofile": `[{"id": 6}, {"id": 1}]`,
+	})
+	if _, err := Sonarr.add(context.Background(), s.Client(), s.cred(), map[string]any{"title": "severance", "episodes": "new"}); err != nil {
+		t.Fatal(err)
+	}
+	_ = json.Unmarshal([]byte(s.added[0]), &sent)
+	if sent["tvdbId"] != 371980.0 || sent["addOptions"].(map[string]any)["monitor"] != "future" || sent["qualityProfileId"] != 6.0 {
+		t.Errorf("sent %v", sent)
+	}
+	s.refuse = `[{"propertyName": "Path", "errorMessage": "Folder is not writable by user 'sonarr'"}]`
+	if _, err := Sonarr.add(context.Background(), s.Client(), s.cred(), map[string]any{"title": "severance"}); err == nil || !strings.Contains(err.Error(), "not writable") {
+		t.Errorf("a refusal said %v", err)
+	}
+	s.set("/rootfolder", `[]`)
+	if _, err := Sonarr.add(context.Background(), s.Client(), s.cred(), map[string]any{"title": "severance"}); err == nil || !strings.Contains(err.Error(), "root folder") {
+		t.Errorf("without a folder: %v", err)
 	}
 }
