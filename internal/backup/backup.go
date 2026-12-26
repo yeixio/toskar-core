@@ -46,7 +46,12 @@ var skipped = map[string]bool{
 	"models": true, "runtimes": true, "logs": true, "browser": true,
 	"code-runs": true, "image-jobs": true, "video-jobs": true, "cache": true,
 	"backups": true, "restore-uploads": true, "tmp": true, "python": true, "pyenvs": true,
+	SpeedsFile: true,
 }
+
+// SpeedsFile is where Toskar keeps how fast models ran on the computers it
+// knows. A backup may be restored on a faster or slower one.
+const SpeedsFile = "computer-speeds.json"
 
 // skippedPaths are deeper paths left out, slash-separated from the data folder.
 var skippedPaths = map[string]bool{"training/hf-cache": true}

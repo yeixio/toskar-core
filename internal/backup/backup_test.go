@@ -58,6 +58,7 @@ func TestBackupLeavesOutModelsAndRestoresWithoutLosingAnything(t *testing.T) {
 	writeFile(t, filepath.Join(data, "knowledge", "notes.md"), "notes")
 	writeFile(t, filepath.Join(data, "models", "big.gguf"), "weights")
 	writeFile(t, filepath.Join(data, "logs", "toskar.log"), "log")
+	writeFile(t, filepath.Join(data, SpeedsFile), "[]")
 	writeFile(t, filepath.Join(data, "training", "hf-cache", "x"), "cache")
 	writeFile(t, filepath.Join(data, "config.json"), `{"data_dir":"/old/computer","api_port":7331}`)
 	folder := filepath.Join(data, "my-backups")
