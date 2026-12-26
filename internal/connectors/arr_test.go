@@ -200,9 +200,9 @@ func TestArrConnects(t *testing.T) {
 		t.Errorf("devices %v, %v", devices, err)
 	}
 	for want, values := range map[string]map[string]string{
-		"ARR_KEY":         {"url": sonarr.URL, "key": "wrong"},
-		"ARR_OTHER_APP":   {"url": radarr.URL, "key": arrSecret},
-		"ARR_UNREACHABLE": {"url": "ftp://nas", "key": arrSecret},
+		"LOCAL_APP_KEY":         {"url": sonarr.URL, "key": "wrong"},
+		"LOCAL_APP_OTHER":       {"url": radarr.URL, "key": arrSecret},
+		"LOCAL_APP_UNREACHABLE": {"url": "ftp://nas", "key": arrSecret},
 	} {
 		_, err := m.Connect(context.Background(), "sonarr", values)
 		if code, _ := contracts.ErrorCode(err); code != want {
@@ -219,7 +219,7 @@ func TestArrAddresses(t *testing.T) {
 		"https://tv.example.ts": "https://tv.example.ts",
 		"http://nas/?apikey=x":  "", "": "",
 	} {
-		got, _ := Sonarr.addresses(typed)
+		got, _ := Sonarr.app().addresses(typed)
 		if strings.Join(got, " ") != want {
 			t.Errorf("%q: %v, want %s", typed, got, want)
 		}
@@ -253,9 +253,9 @@ func arrImported(id int, kind string, episode int) string {
 // A season arriving over several looks starts one run, with every episode,
 // and what was there before isn't news, nor is it news again after a drop.
 func TestArrWatchTellsOfWhatsNewOnce(t *testing.T) {
-	poll := arrPoll
-	arrPoll = 20 * time.Millisecond
-	t.Cleanup(func() { arrPoll = poll })
+	poll := newsPoll
+	newsPoll = 20 * time.Millisecond
+	t.Cleanup(func() { newsPoll = poll })
 	answers := sonarrAnswers()
 	old := arrImported(7, "downloadFolderImported", 1)
 	answers["/history"] = arrHistory(old)
@@ -267,7 +267,7 @@ func TestArrWatchTellsOfWhatsNewOnce(t *testing.T) {
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			_ = m.watchArr(ctx, Sonarr, f.cred(), []string{"sonarr/ready", "sonarr/failed", "sonarr/problem"}, func(c DeviceChange) { changes <- c })
+			_ = m.watchNews(ctx, "sonarr", []string{"sonarr/ready", "sonarr/failed", "sonarr/problem"}, Sonarr.whatsNew(ctx, m.client, f.cred()), func(c DeviceChange) { changes <- c })
 		}()
 		return func() { cancel(); <-done }
 	}

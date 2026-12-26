@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isDownloads } from './ideas'
+import { isEvent } from './ideas'
 import type { AutomationAction, Device } from '@/types/api'
 
 const HA_CALL = 'homeassistant.call'
@@ -26,7 +26,7 @@ const SEARCHERS: Record<string, string> = { sonarr: 'Sonarr', radarr: 'Radarr' }
 
 /** A device's services; scenes and scripts can be turned on. */
 function servicesFor(d: Device): string[] {
-  if (isDownloads(d.connector)) return [SEARCH]
+  if (isEvent(d.connector)) return [SEARCH]
   if (SERVICES[d.kind]) return SERVICES[d.kind]!
   if (d.device.startsWith('scene.') || d.device.startsWith('script.')) return ['turn_on']
   return []
@@ -70,7 +70,7 @@ export function AutomationActions({ devices, value, onChange }: { devices: Devic
   }
   const add = () => {
     if (!picked || !chosenService) return
-    if (isDownloads(picked.connector)) {
+    if (isEvent(picked.connector)) {
       const tool = `${picked.connector}.search`
       if (!value.some((a) => a.tool === tool && !Object.keys(a.args ?? {}).length)) onChange([...value, { tool }])
       setDevice('')

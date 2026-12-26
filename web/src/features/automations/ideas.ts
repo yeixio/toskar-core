@@ -41,9 +41,9 @@ export function isRing(device: string | undefined, connector?: string): boolean 
   return d.includes('doorbell') || d.includes('visitor')
 }
 
-/** Whether a device is something Sonarr or Radarr did (#1309), which only happens: there's no state to wait for. */
-export function isDownloads(connector?: string): boolean {
-  return connector === 'sonarr' || connector === 'radarr'
+/** Whether a device is something Sonarr or Radarr did, or a new request in Seerr (#1309), which only happens: there's no state to wait for. */
+export function isEvent(connector?: string): boolean {
+  return connector === 'sonarr' || connector === 'radarr' || connector === 'seerr'
 }
 
 /** The doorbell button and the camera beside it, among the connected devices. */

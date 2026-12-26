@@ -236,3 +236,28 @@ func TestToolsForSonarr(t *testing.T) {
 		}
 	}
 }
+
+// Jellyfin is looked at for what the person has or could watch, and a Seerr
+// request is answered only when they ask to (#1309).
+func TestToolsForJellyfinAndSeerr(t *testing.T) {
+	available := []string{"internet.search", "jellyfin.library", "seerr.requests", "seerr.answer"}
+	tools.SetConnected("jellyfin", []tools.Definition{{ID: "jellyfin.library", Risk: tools.RiskRead}})
+	tools.SetConnected("seerr", []tools.Definition{{ID: "seerr.requests", Risk: tools.RiskRead}, {ID: "seerr.answer", Risk: tools.RiskWrite}})
+	t.Cleanup(func() { tools.SetConnected("jellyfin", nil); tools.SetConnected("seerr", nil) })
+	for message, want := range map[string][3]bool{
+		"Do we have Dune in Jellyfin?":                   {true, false, false},
+		"Do I have any Batman movies?":                   {true, false, false},
+		"What's a good comedy to watch tonight?":         {true, false, false},
+		"What should we watch tonight?":                  {true, false, false},
+		"Any new movie requests?":                        {false, true, false},
+		"Approve the request for Dune in Seerr":          {false, true, true},
+		"Which stocks should I watch out for this year?": {false, false, false},
+		"Write a feature request for a dark mode":        {false, false, false},
+		"What are the best movies of 2024?":              {false, false, false},
+	} {
+		got := ToolsFor(Chat, message, available)
+		if has := [3]bool{slices.Contains(got, "jellyfin.library"), slices.Contains(got, "seerr.requests"), slices.Contains(got, "seerr.answer")}; has != want {
+			t.Errorf("%q was offered %v", message, got)
+		}
+	}
+}

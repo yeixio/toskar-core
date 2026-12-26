@@ -124,6 +124,15 @@ func (t *Trigger) Validate() error {
 			if !ok || !slices.Contains([]string{"ready", "downloading", "failed", "problem"}, what) {
 				return fmt.Errorf("a %s device is %s/ready, %s/downloading, %s/failed, or %s/problem", t.Connector, t.Connector, t.Connector, t.Connector, t.Connector)
 			}
+		case "jellyfin":
+			// Something playing, anywhere or in one app (#1309).
+			if app, ok := strings.CutPrefix(t.Device, "jellyfin/playing"); !ok || app != "" && (len(app) < 2 || app[0] != '/' || len(app) > 301 || strings.ContainsAny(app[1:], "/?# ")) {
+				return errors.New("a Jellyfin device is jellyfin/playing, or that and an app's ID, such as jellyfin/playing/3f2a")
+			}
+		case "seerr":
+			if t.Device != "seerr/request" {
+				return errors.New("the device for Seerr is seerr/request")
+			}
 		default:
 			return fmt.Errorf("unsupported device connector %q", t.Connector)
 		}

@@ -64,11 +64,22 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 			out = append(out, cams...)
 		}
 	}
-	for _, id := range []string{"sonarr", "radarr"} {
-		if s, err := m.service(id); err == nil {
-			if _, err := m.credential(id); err == nil {
-				out = append(out, s.(Arr).devices()...)
-			}
+	for _, id := range []string{"sonarr", "radarr", "jellyfin", "seerr"} {
+		s, err := m.service(id)
+		if err != nil {
+			continue
+		}
+		cred, err := m.credential(id)
+		if err != nil {
+			continue
+		}
+		switch s := s.(type) {
+		case Arr:
+			out = append(out, s.devices()...)
+		case Jellyfin:
+			out = append(out, jellyfinDevices(ctx, m.client, cred)...)
+		case Seerr:
+			out = append(out, seerrDevices()...)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
