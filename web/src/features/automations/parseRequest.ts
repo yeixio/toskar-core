@@ -1,7 +1,7 @@
 import i18n from '@/i18n'
 import { formatDate, formatList, formatPrice } from '@/i18n/format'
 import type { AutomationClockTime, AutomationCondition, AutomationNotification, AutomationSchedule, AutomationTrigger } from '@/types/api'
-import { isDownloads, isRing } from './ideas'
+import { isEvent, isRing } from './ideas'
 // Labels and prompt helpers for automations. Requests are read on the
 // computer (POST /api/v1/automations/parse, #204), with the words in
 // i18n/requests; what this shows, such as schedules, is in the App language.
@@ -74,7 +74,7 @@ export function whenLabel(item: { schedule: AutomationSchedule; trigger?: Automa
     const device = names[trigger.device ?? ''] ?? trigger.device ?? ''
     // A doorbell's button: "When someone rings Front Door" (#1341).
     if (isRing(trigger.device, trigger.connector) && !trigger.to) return i18n.t('automations:trigger.ring', { door: doorName(device) })
-    if (isDownloads(trigger.connector)) return i18n.t('automations:trigger.happens', { device })
+    if (isEvent(trigger.connector)) return i18n.t('automations:trigger.happens', { device })
     return trigger.to ? i18n.t('automations:trigger.deviceTo', { device, to: trigger.to }) : i18n.t('automations:trigger.device', { device })
   }
   if (trigger?.kind === 'after') {

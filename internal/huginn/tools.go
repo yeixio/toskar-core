@@ -249,6 +249,8 @@ var serviceCues = map[string]*regexp.Regexp{
 	// isn't.
 	"sonarr":        regexp.MustCompile(`(?i)\b(my (tv )?(shows|series)|(new|next|latest|missing) episodes?|episodes? (of|air|airs|airing)|tv shows? (tonight|this week|today|tomorrow)|what'?s downloading)\b`),
 	"radarr":        regexp.MustCompile(`(?i)\b(my movies?|missing movies?|movies? (library|coming|tonight|this week|this month)|what'?s downloading)\b`),
+	"jellyfin":      regexp.MustCompile(`(?i)\b(my (tv )?(movies?|films?|shows|series)|((what|something|anything|movies?|films?|shows?|series|comedy|thriller|documentary) (\w+ ){0,3}(to|should (i|we)) watch|(recently|newly) added|movie night)|do (i|we) have .{0,40}\b(movies?|films?|shows?|series|episodes?)|who'?s watching)\b`),
+	"seerr":         regexp.MustCompile(`(?i)\b(overseerr|jellyseerr|(movie|film|show|series|media) requests?|requested (a |any |the )?(movies?|films?|shows?|series))\b`),
 	"homeassistant": regexp.MustCompile(`(?i)(\bhome ?assistant\b|\b(lights?|lamps?|thermostat|heating|switch(es)?|sensors?|garage door|front door|locks?|fans?|blinds)\b)`),
 }
 
@@ -259,10 +261,16 @@ var cueAction = regexp.MustCompile(`(?i)\b(turn|switch|set|dim|brighten|open|clo
 // services these words only read.
 var cueSearch = regexp.MustCompile(`(?i)\b(search|download|look for|find|get|grab|start|add|put)\b`)
 
+// cueAnswer is what answers a request in Seerr.
+var cueAnswer = regexp.MustCompile(`(?i)\b(approve|accept|allow|decline|deny|reject|answer)\b`)
+
 // asksToAct reports a message that asks a service to do something.
 func asksToAct(service, message string) bool {
 	if service == "sonarr" || service == "radarr" {
 		return cueSearch.MatchString(message)
+	}
+	if service == "seerr" {
+		return cueAnswer.MatchString(message)
 	}
 	return cueAction.MatchString(message)
 }

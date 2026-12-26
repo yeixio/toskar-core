@@ -1,14 +1,11 @@
 package connectors
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -17,7 +14,6 @@ import (
 	"unicode"
 
 	"github.com/yeixio/toskar-core/internal/tools"
-	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // Arr is Sonarr, for TV shows, or Radarr, for movies (#1309). Both have the
@@ -66,160 +62,32 @@ func (a Arr) Fields() []Field {
 	}
 }
 
-func (a Arr) unreachable() error {
-	return contracts.NewError("ARR_UNREACHABLE", map[string]any{"field": "url", "service": a.Name(), "port": a.port()},
-		fmt.Errorf("couldn't reach %s at that address. Check the address, such as 192.168.1.20:%s, and that %s is running", a.Name(), a.port(), a.Name()))
-}
-
-func (a Arr) refused() error {
-	return contracts.NewError("ARR_KEY", map[string]any{"field": "key", "service": a.Name()},
-		fmt.Errorf("%s didn't accept the API key. Copy it again from its Settings › General", a.Name()))
-}
-
-// addresses are where the service may be, for the address typed.
-func (a Arr) addresses(raw string) ([]string, error) {
-	raw = strings.TrimRight(strings.TrimSpace(raw), "/")
-	if !strings.Contains(raw, "://") {
-		// It may have a path of its own behind a proxy, such as nas/sonarr.
-		host, path, proxied := strings.Cut(raw, "/")
-		if _, _, err := net.SplitHostPort(host); err != nil && !proxied {
-			return a.addressesOf("http://"+host+":"+a.port(), "https://"+host, "http://"+host)
-		}
-		if proxied {
-			host += "/" + path
-		}
-		return a.addressesOf("http://"+host, "https://"+host)
-	}
-	return a.addressesOf(raw)
-}
-
-func (a Arr) addressesOf(list ...string) ([]string, error) {
-	for _, s := range list {
-		u, err := url.Parse(s)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" {
-			return nil, a.unreachable()
-		}
-	}
-	return list, nil
+// app is the service as an app on this network.
+func (a Arr) app() localApp {
+	return localApp{name: a.Name(), port: a.port(), where: "Settings › General"}
 }
 
 func (a Arr) Check(ctx context.Context, c *http.Client, cred Credential) (string, error) {
-	typed := cred["url"]
-	list, err := a.addresses(typed)
-	if err != nil {
-		return "", err
-	}
-	first := err
-	for _, base := range list {
-		cred["url"] = base
+	return a.app().find(cred, func() (string, error) {
 		var status struct {
 			App     string `json:"appName"`
 			Name    string `json:"instanceName"`
 			Version string `json:"version"`
 		}
-		err := a.call(ctx, c, cred, http.MethodGet, "/system/status", nil, nil, &status)
-		if err == nil && status.App == a.Name() {
-			return strings.TrimSpace(clip(cmp.Or(status.Name, a.Name()), 40) + " " + clip(status.Version, 20)), nil
+		if err := a.call(ctx, c, cred, http.MethodGet, "/system/status", nil, nil, &status); err != nil {
+			return "", err
 		}
-		if err == nil {
-			// Something else answered: often the other of the two.
-			err = a.unreachable()
-			if status.App != "" {
-				err = contracts.NewError("ARR_OTHER_APP", map[string]any{"field": "url", "service": a.Name(), "other": clip(status.App, 40)},
-					fmt.Errorf("that's %s, not %s", clip(status.App, 40), a.Name()))
-			}
+		// Something else answered: often the other of the two.
+		if status.App != a.Name() {
+			return "", a.app().another(status.App)
 		}
-		// The most telling answer is kept: a refused key, not that
-		// nothing was at the next address tried.
-		if code, _ := contracts.ErrorCode(err); first == nil || code != "ARR_UNREACHABLE" {
-			first = err
-		}
-		if code, _ := contracts.ErrorCode(err); code != "ARR_UNREACHABLE" {
-			break
-		}
-	}
-	cred["url"] = typed
-	return "", first
+		return strings.TrimSpace(clip(cmp.Or(status.Name, a.Name()), 40) + " " + clip(status.Version, 20)), nil
+	})
 }
-
-// maxArrBody is the largest answer read: a library of thousands of shows
-// lists every season and picture address.
-const maxArrBody = 64 << 20
 
 // call asks the service's API, with its key in a header.
 func (a Arr) call(ctx context.Context, c *http.Client, cred Credential, method, path string, query url.Values, body, out any) error {
-	var rd io.Reader
-	if body != nil {
-		raw, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		rd = bytes.NewReader(raw)
-	}
-	u := strings.TrimRight(cred["url"], "/") + "/api/v3" + path
-	if len(query) > 0 {
-		u += "?" + query.Encode()
-	}
-	req, err := http.NewRequestWithContext(ctx, method, u, rd)
-	if err != nil {
-		return a.unreachable()
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "Toskar")
-	req.Header.Set("X-Api-Key", cred["key"])
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	// A redirect takes the key along, so only one on the same host is
-	// followed, such as to the service's own base path.
-	own := *c
-	own.CheckRedirect = func(next *http.Request, via []*http.Request) error {
-		if next.URL.Host != req.URL.Host || next.URL.Scheme != req.URL.Scheme || len(via) >= 5 {
-			return http.ErrUseLastResponse
-		}
-		return nil
-	}
-	resp, err := own.Do(req)
-	if err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		return a.unreachable()
-	}
-	defer resp.Body.Close()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxArrBody+1))
-	switch {
-	case err != nil:
-		return a.unreachable()
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		return a.refused()
-	case resp.StatusCode >= 500:
-		// Such as a look-up while its own search service is down.
-		var why struct {
-			Message string `json:"message"`
-		}
-		if json.Unmarshal(raw, &why) == nil && why.Message != "" {
-			return fmt.Errorf("%s said: %s", a.Name(), clip(why.Message, 300))
-		}
-		return fmt.Errorf("%s answered %d; its own log says why", a.Name(), resp.StatusCode)
-	case resp.StatusCode == http.StatusBadRequest:
-		// What's wrong with a title being added, a line for each problem.
-		var why []struct {
-			Message string `json:"errorMessage"`
-		}
-		if json.Unmarshal(raw, &why) == nil && len(why) > 0 && why[0].Message != "" {
-			return fmt.Errorf("%s said: %s", a.Name(), clip(why[0].Message, 300))
-		}
-		return fmt.Errorf("%s refused that", a.Name())
-	case resp.StatusCode >= 300:
-		return a.unreachable() // something else is at that address
-	case len(raw) > maxArrBody:
-		return fmt.Errorf("%s's answer was over %d MB", a.Name(), maxArrBody>>20)
-	}
-	if out != nil && json.Unmarshal(raw, out) != nil {
-		return a.unreachable()
-	}
-	return nil
+	return a.app().call(ctx, c, method, cred["url"]+"/api/v3"+path, query, map[string]string{"X-Api-Key": cred["key"]}, body, out)
 }
 
 // arrTitle is a show or a movie, as the API gives it.
@@ -807,23 +675,6 @@ func (a Arr) devices() []Device {
 	return out
 }
 
-// arrPoll is how often a watch asks what's new, arrHold the longest it
-// keeps news while more comes, so a season's episodes start one run, and
-// arrRemember how long a watch that stopped keeps its place.
-var (
-	arrPoll     = 35 * time.Second
-	arrHold     = 2 * time.Minute
-	arrRemember = 10 * time.Minute
-)
-
-// arrPlace is how far a watch has read: the newest event, and the problems
-// there were.
-type arrPlace struct {
-	event    int
-	problems []string
-	at       time.Time
-}
-
 // arrEvents are the history's events an automation can wait for.
 var arrEvents = map[string]string{"downloadFolderImported": ArrReady, "grabbed": ArrDownloading, "downloadFailed": ArrFailed}
 
@@ -883,108 +734,30 @@ func (a Arr) news(ctx context.Context, c *http.Client, cred Credential, after in
 	return out, newest, nil
 }
 
-// watch tells onChange of what happened to the devices named, until ctx
-// ends or the service stops answering. The service pushes only to a
-// webhook set up in it, which couldn't reach a Toskar that keeps to its own
-// computer, so it's asked instead.
-func (a Arr) watch(ctx context.Context, c *http.Client, cred Credential, devices []string, place *arrPlace, keep func(arrPlace), onChange func(DeviceChange)) error {
-	read := func(after int) ([]arrEvent, arrPlace, error) {
-		events, newest, err := a.news(ctx, c, cred, after)
+// whatsNew are the events and problems since a watch last read. The service
+// pushes only to a webhook set up in it, which couldn't reach a Toskar that
+// keeps to its own computer, so it's asked instead.
+func (a Arr) whatsNew(ctx context.Context, c *http.Client, cred Credential) newsReader {
+	return func(place newsPlace) ([]newsItem, newsPlace, error) {
+		events, newest, err := a.news(ctx, c, cred, place.event)
 		if err != nil {
-			return nil, arrPlace{}, err
+			return nil, place, err
 		}
 		problems, err := a.problems(ctx, c, cred)
-		return events, arrPlace{event: newest, problems: problems, at: time.Now()}, err
-	}
-	if place == nil {
-		// What happened before isn't news.
-		_, now, err := read(0)
 		if err != nil {
-			return err
+			return nil, place, err
 		}
-		place = &now
-		keep(now)
-	}
-	at := *place
-	held := map[string][]string{}
-	var since time.Time
-	tick := time.NewTicker(arrPoll)
-	defer tick.Stop()
-	for {
-		events, now, err := read(at.event)
-		if err != nil {
-			return err
-		}
-		fresh := false
-		hold := func(what, line string) {
-			device := a.ID() + "/" + what
-			if !slices.Contains(devices, device) {
-				return
-			}
-			if len(held) == 0 {
-				since = time.Now()
-			}
-			if !slices.Contains(held[device], line) {
-				held[device] = append(held[device], line)
-			}
-			fresh = true
-		}
+		var out []newsItem
 		for _, e := range events {
 			if what := arrEvents[e.Type]; what != "" {
-				hold(what, e.line())
+				out = append(out, newsItem{what, e.line()})
 			}
 		}
-		for _, p := range now.problems {
-			if !slices.Contains(at.problems, p) {
-				hold(ArrProblem, p)
+		for _, p := range problems {
+			if !slices.Contains(place.problems, p) {
+				out = append(out, newsItem{ArrProblem, p})
 			}
 		}
-		at = now
-		if len(held) > 0 && (!fresh || time.Since(since) >= arrHold) {
-			for _, device := range devices {
-				if lines := held[device]; len(lines) > 0 {
-					onChange(DeviceChange{Device: device, From: "off", To: "on", At: time.Now(), Detail: arrDetail(lines)})
-				}
-			}
-			held = map[string][]string{}
-		}
-		// News still held is read again if the watch stops here.
-		if len(held) == 0 {
-			keep(at)
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-tick.C:
-		}
+		return out, newsPlace{event: newest, problems: problems}, nil
 	}
-}
-
-// arrDetail lists what happened, short enough for a small model.
-func arrDetail(lines []string) string {
-	more := len(lines) - arrMost
-	if more > 0 {
-		lines = append(slices.Clone(lines[:arrMost]), fmt.Sprintf("and %d more", more))
-	}
-	return "- " + strings.Join(lines, "\n- ")
-}
-
-// watchArr watches Sonarr or Radarr from where the last watch stopped, when
-// that was just now: every service's watch starts again when one drops, and
-// nothing that finished meanwhile should be lost.
-func (m *Manager) watchArr(ctx context.Context, a Arr, cred Credential, devices []string, onChange func(DeviceChange)) error {
-	m.arrMu.Lock()
-	var place *arrPlace
-	if p, ok := m.arrPlaces[a.ID()]; ok && time.Since(p.at) < arrRemember {
-		place = &p
-	}
-	m.arrMu.Unlock()
-	return a.watch(ctx, m.client, cred, devices, place, func(p arrPlace) {
-		m.arrMu.Lock()
-		defer m.arrMu.Unlock()
-		if m.arrPlaces == nil {
-			m.arrPlaces = map[string]arrPlace{}
-		}
-		m.arrPlaces[a.ID()] = p
-	}, onChange)
 }

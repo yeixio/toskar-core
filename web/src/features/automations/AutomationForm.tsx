@@ -26,7 +26,7 @@ import {
   visibleTask,
   weekdayName,
 } from './parseRequest'
-import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isDownloads, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
+import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isEvent, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { profileName } from '@/features/profiles/profilePresentation'
 
@@ -318,7 +318,17 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   }
 
   function connectorOf(device: string): DeviceConnector {
-    return (devices.find((d) => d.device === device)?.connector ?? 'homeassistant') as DeviceConnector
+    // One that's no longer listed, such as an old TV's app, keeps its service.
+    const saved = initial?.trigger?.device === device ? initial.trigger.connector : undefined
+    return (devices.find((d) => d.device === device)?.connector ?? saved ?? 'homeassistant') as DeviceConnector
+  }
+
+  /** Watches a device. One in Jellyfin starts at what's usually wanted: something starts to play (#1309). */
+  function pickDevice(device: string) {
+    const [from, to] = [connectorOf(triggerURL), connectorOf(device)]
+    setTriggerURL(device)
+    if (to === 'jellyfin' && !deviceTo) setDeviceTo('on')
+    else if (from === 'jellyfin' && to !== 'jellyfin') setDeviceTo('')
   }
 
   function currentNotification(): AutomationInput['notification'] {
@@ -469,7 +479,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
               setTriggerKind(next)
               // The link, folder, or automation is the kind's own.
               if (next === 'after' && triggerKind !== 'after') setTriggerURL(others[0]?.id ?? '')
-              else if (next === 'device' && triggerKind !== 'device') setTriggerURL(watchable[0]?.device ?? '')
+              else if (next === 'device' && triggerKind !== 'device') pickDevice(watchable[0]?.device ?? '')
               else if ((triggerKind === 'after' || triggerKind === 'device') && next !== triggerKind) setTriggerURL('')
               // A webhook, a follower, or a device runs only when started; watching checks every hour to start with.
               if (next === 'webhook' || next === 'after' || next === 'device') {
@@ -493,7 +503,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
           <>
             <label className="block space-y-1 text-sm">
               <span className="text-ink-muted">{t('form.device')}</span>
-              <select className="field w-full" value={triggerURL} onChange={(event) => setTriggerURL(event.target.value)} required>
+              <select className="field w-full" value={triggerURL} onChange={(event) => pickDevice(event.target.value)} required>
                 {triggerURL && !watchable.some((d) => d.device === triggerURL) ? <option value={triggerURL}>{triggerURL}</option> : null}
                 {deviceKinds(watchable).map((kind) => (
                   <optgroup key={kind} label={t(`form.deviceKinds.${kind}`)}>
@@ -508,8 +518,8 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 ))}
               </select>
             </label>
-            {/* A doorbell's button (#1341) and a finished download have nothing sensible to type here. */}
-            {((connectorOf(triggerURL) === 'reolink' && isRing(triggerURL)) || isDownloads(connectorOf(triggerURL))) && !deviceTo ? null : (
+            {/* A doorbell's button (#1341), a finished download, and a new request have nothing sensible to type here. */}
+            {((connectorOf(triggerURL) === 'reolink' && isRing(triggerURL)) || isEvent(connectorOf(triggerURL))) && !deviceTo ? null : (
             <label className="block space-y-1 text-sm">
               <span className="text-ink-muted">{t('form.deviceTo')}</span>
               <input
@@ -521,7 +531,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 onChange={(event) => setDeviceTo(event.target.value)}
               />
               <datalist id="automation-device-states">
-                {deviceStates(watchable.find((d) => d.device === triggerURL)?.state).map((state) => (
+                {deviceStates(watchable.find((d) => d.device === triggerURL)).map((state) => (
                   <option key={state} value={state} />
                 ))}
               </datalist>
@@ -1220,7 +1230,10 @@ function deviceKinds(list: Device[]): Device['kind'][] {
 }
 
 /** States to suggest: common ones, and the device's own now. */
-function deviceStates(current?: string): string[] {
+function deviceStates(device?: Device): string[] {
+  // Something playing in Jellyfin (#1309).
+  if (device?.connector === 'jellyfin') return ['on', 'paused', 'off']
+  const current = device?.state
   const common = ['on', 'off', 'open', 'closed', 'locked', 'unlocked', 'home', 'not_home']
   return current && !common.includes(current) ? [current, ...common] : common
 }

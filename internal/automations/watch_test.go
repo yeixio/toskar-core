@@ -176,3 +176,22 @@ func TestArrDevices(t *testing.T) {
 		}
 	}
 }
+
+// A Jellyfin trigger is something playing, anywhere or in one app, and
+// Seerr's is a new request (#1309).
+func TestMediaDevices(t *testing.T) {
+	for d, want := range map[[2]string]bool{
+		{"jellyfin", "jellyfin/playing"}:            true,
+		{"jellyfin", "jellyfin/playing/TW96aWxsYQ"}: true,
+		{"seerr", "seerr/request"}:                  true,
+		{"jellyfin", "jellyfin/playing/"}:           false,
+		{"jellyfin", "jellyfin/playing/a/b"}:        false,
+		{"jellyfin", "jellyfin/playingx"}:           false,
+		{"jellyfin", "seerr/request"}:               false,
+		{"seerr", "seerr/answer"}:                   false,
+	} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: d[0], Device: d[1]}).Validate(); (err == nil) != want {
+			t.Errorf("%v: %v", d, err)
+		}
+	}
+}

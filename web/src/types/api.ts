@@ -2554,8 +2554,8 @@ export interface AnimalAlerts {
   model?: { id?: string; name?: string; size_bytes?: number; state: 'ready' | 'missing' | 'downloading' | 'none' }
 }
 
-/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person, or Sonarr and Radarr (contract 1.206), whose devices are what they did, such as sonarr/ready. */
-export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate' | 'sonarr' | 'radarr'
+/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person, or Sonarr and Radarr (contract 1.206), whose devices are what they did, such as sonarr/ready, or Jellyfin, whose devices are what plays, jellyfin/playing and that with an app's ID, or Seerr, whose device is seerr/request (contract 1.207). */
+export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate' | 'sonarr' | 'radarr' | 'jellyfin' | 'seerr'
 
 /** A connected service's camera (#667): device is the camera as that service names it, such as Home Assistant's camera.driveway. */
 export interface AutomationCamera {

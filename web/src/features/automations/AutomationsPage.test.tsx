@@ -396,6 +396,33 @@ describe('AutomationsPage', () => {
     expect(body.cameras).toEqual([{ connector: 'homeassistant', device: 'camera.porch' }])
   })
 
+  it('starts when something plays in Jellyfin, unless told otherwise (#1309)', async () => {
+    vi.mocked(api.listDevices).mockResolvedValue([
+      { connector: 'seerr', device: 'seerr/request', name: 'Seerr new request', kind: 'sensor', state: 'off' },
+      { connector: 'jellyfin', device: 'jellyfin/playing/tv-1', name: 'Jellyfin on Living Room TV', kind: 'sensor', state: 'off' },
+    ])
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'New automation' }))
+    fireEvent.change(screen.getByPlaceholderText(/Every morning at 8:00 AM/), {
+      target: { value: 'Every morning at 8:00 AM, check this product and tell me if the price is below $500.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in the details' }))
+    expect(await screen.findByDisplayValue('Price below $500')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Runs' }), { target: { value: 'device' } })
+    // A request only happens; what plays has a state.
+    expect(screen.queryByRole('combobox', { name: 'Changes to' })).not.toBeInTheDocument()
+    const device = screen.getByRole('combobox', { name: 'Device' })
+    fireEvent.change(device, { target: { value: 'jellyfin/playing/tv-1' } })
+    expect(screen.getByRole('combobox', { name: 'Changes to' })).toHaveValue('on')
+    fireEvent.change(device, { target: { value: 'seerr/request' } })
+    expect(screen.queryByRole('combobox', { name: 'Changes to' })).not.toBeInTheDocument()
+    fireEvent.change(device, { target: { value: 'jellyfin/playing/tv-1' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Changes to' }), { target: { value: 'paused' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create automation' }))
+    await waitFor(() => expect(api.createAutomation).toHaveBeenCalled())
+    expect(vi.mocked(api.createAutomation).mock.calls[0][0].trigger).toMatchObject({ kind: 'device', connector: 'jellyfin', device: 'jellyfin/playing/tv-1', to: 'paused' })
+  })
+
   it('greets a person at the door through a Reolink doorbell, with quiet hours (#667)', async () => {
     vi.mocked(api.listDevices).mockResolvedValue([
       { connector: 'reolink', device: 'camera', name: 'Front Door', kind: 'camera', state: 'on' },

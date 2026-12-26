@@ -289,6 +289,21 @@ It can also speak through the camera (#667). Reolink's HTTP API has no talkback,
 - **Device triggers:** `sonarr/ready` (downloaded and in the library), `sonarr/downloading`, `sonarr/failed`, and `sonarr/problem`, and Radarr's the same. Toskar asks the service every 35 seconds, and holds what it finds until nothing new comes, two minutes at most, so a season starts one run that lists its episodes. What happened before Toskar connected doesn't start one.
 - **Actions:** an automation may be allowed `sonarr.search` or `radarr.search`, so one that hears of a failed download can look again.
 
+### Jellyfin
+
+**Jellyfin** (#1309) connects with the address you open it at and an API key you make under its Dashboard › API Keys. Without a port, Toskar tries Jellyfin's own, 8096. Jellyfin's keys can do everything there; Toskar only reads with it.
+
+- **`jellyfin.library`** reads: what was added lately, what's playing now and where, and how much there is. `title` says whether something is in the library, and `genre` picks ten from it at random, with their length, rating, and what they're about.
+- **Device triggers:** `jellyfin/playing` for anything playing on the server, and `jellyfin/playing/<ID>` for one app, such as the living room TV's. Each is `on`, `paused`, or `off`. An app is listed once it has signed in and said it can play, and for 90 days after it was last used. Toskar asks Jellyfin every 4 seconds, and says something stopped only when it's still stopped the next time, so going on to the next episode isn't a stop. The run is told who plays what, and where.
+
+### Seerr
+
+**Seerr** (#1309), the app Overseerr and Jellyseerr became, connects with its address and the API key from its Settings › General. Without a port, Toskar tries its own, 5055. Overseerr and Jellyseerr connect the same way.
+
+- **`seerr.requests`** reads the newest 20 requests that wait for an answer: the title, who asked, and when.
+- **`seerr.answer`** asks first: it approves or declines one of them, by its `title`. A title that fits several is refused.
+- **Device trigger:** `seerr/request`, when someone asks for something that needs an answer. Toskar asks Seerr every 35 seconds. Requests from before it connected don't start one.
+
 ### Frigate
 
 **Frigate** (#1309) connects to a [Frigate](https://frigate.video) NVR on your network, with no Home Assistant or MQTT broker in between. Give the address you open Frigate at. Without a port, Toskar tries Frigate's own: 8971, which signs people in, then 5000, which doesn't. On 8971, add a user for Toskar in Frigate; the `viewer` role is enough, since Toskar only reads. A certificate Frigate made itself is pinned the first time and refused if it changes, so keep it when you recreate Frigate's container (its `/etc/letsencrypt/live/frigate` folder), or connect again after. One an authority signed, such as a reverse proxy's, is checked as usual.
