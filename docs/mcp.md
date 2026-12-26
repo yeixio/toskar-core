@@ -48,14 +48,27 @@ An [MCP bundle](https://github.com/modelcontextprotocol/mcpb) (`.mcpb`, or the o
 
 Choose the file on **From a file**. Toskar reads it without running anything, and shows who made it, the tools it lists, and its settings. Its author, name, and version are the file's own word: Toskar doesn't check signatures yet. Then **Add** unpacks it and starts it, and it is a tool source like any other.
 
-- **It runs with your own access**, as every tool source on this computer does. It can read your files and use the internet, so add only what you trust. A sandbox for plugins is [planned](plugins.md#safety).
+- **On Linux it runs in a sandbox**, made by bubblewrap (`bwrap`, from your package manager; restart Toskar after installing it). It sees the system's programs, its own files, and the folders you choose in its settings, and none of the rest of yours or Toskar's. It has no network but the addresses on the page: ones it asks for, or, when the file doesn't say, ones you choose. Change them later on the source's card.
+- **Elsewhere it runs with your own access**, as every other tool source on this computer does. It can read your files and use the internet, so add only what you trust. The page says which it is. A sandbox for macOS is [next](plugins.md#building-it). One added in a sandbox never starts without it.
 - **Every tool asks first**, even one that says it only reads, until you allow it on the source's card. Listing and reading the documents a server offers, its [resources](#using-them), doesn't ask.
 - **What it needs.** One written for Node.js needs Node.js on this computer, and one for Python needs Python or uv. The page says so before you add it.
 - **Settings marked as secrets** go to the secret store.
 - **Files** are in `plugins/<name>` in Toskar's data folder. **Remove** deletes them, with what the plugin kept in its `data` folder there. Backups include them.
+- **What it reached** is in What left this computer, by address. What it was refused is in its log.
 - **To update one**, remove it and add the new file.
 
 Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
+
+#### What a plugin in a sandbox may reach
+
+An address is a name (`api.example.com`), all names under one (`*.example.com`), either with a port (`192.168.1.20:8123`), or `*` for any site on the internet.
+
+- A plugin's own list, without a port, means ports 80 and 443. One you type means any port.
+- `*` is the internet, not your home network. Neither is a public name the plugin asked for, wherever that name leads: only an address you typed, a name such as `nas.local`, or an IP address reaches your network.
+- This computer is reached only by `localhost` or its IP address, and Toskar itself never.
+- Its programs go online through a proxy in Toskar. Most follow the usual proxy settings, and Node.js does from version 22.21. One that doesn't reaches nothing.
+- **Nothing leaves this computer**, when it's on, applies to it too.
+- A plugin for `uv` may also reach `pypi.org` and `files.pythonhosted.org`, for its packages.
 
 ### Google and Slack
 
@@ -236,8 +249,8 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/api/v1/mcp/servers` | Tool sources, with status, tools, and masked values |
-| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, `{"import": {"app", "name"}}`, or `{"bundle", "values"}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
-| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
+| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, `{"import": {"app", "name"}}`, or `{"bundle", "values", "network"}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
+| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`, and `network`, what a plugin in a sandbox may reach); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
 | POST | `/api/v1/mcp/servers/{id}/check` | Connect again and list the tools |
 | POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`, and `paste_back` when only this computer's own browser can finish it), or forget it |
 | POST | `/api/v1/mcp/sign-in/finish` | Finish a sign-in from the address the browser ended on (`{"address"}`, returns `name`) |

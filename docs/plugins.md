@@ -1,6 +1,6 @@
 # Plugins
 
-> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built. The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
+> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built, and so is step 2, its sandbox, on Linux. The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
 
 A plugin adds tools, automation triggers, and pages to Toskar without changing Toskar. Someone installs one file, reads what it asks for, and turns it on.
 
@@ -46,13 +46,14 @@ An ordinary `manifest.json`, version 0.3 or later, with Toskar's part under `_me
   },
   "user_config": {
     "address": { "type": "string", "title": "Station address", "required": true },
-    "key": { "type": "string", "title": "Key", "sensitive": true }
+    "key": { "type": "string", "title": "Key", "sensitive": true },
+    "reports": { "type": "directory", "title": "Where to save reports" }
   },
   "compatibility": { "toskar": ">=1.19.0" },
   "_meta": {
     "ai.toskar": {
       "network": ["${user_config.address}", "api.weather.example"],
-      "folders": [],
+      "folders": [{ "setting": "reports", "write": true }],
       "keywords": ["weather station", "rain gauge"]
     }
   }
@@ -60,7 +61,7 @@ An ordinary `manifest.json`, version 0.3 or later, with Toskar's part under `_me
 ```
 
 - **`network`** lists the hosts it may reach. A setting may stand in for one, since the address of a person's own station isn't known in advance. `"*"` is any host, and the install page says so plainly.
-- **`folders`** names `user_config` entries of the type `directory` or `file`, each with `"write": true` if it writes there.
+- **`folders`** names the settings of the type `directory` or `file` it writes to, with `"write": true`. It can read the others.
 - **`keywords`** are words that show a message is about the plugin, as for any [tool source](mcp.md#using-them).
 - **`compatibility.toskar`** is the oldest Toskar it works with. Events and Apps are found the way MCP finds them, when the server starts, so no contract version of ours is needed.
 
@@ -86,7 +87,7 @@ A bundle without `_meta["ai.toskar"]` still installs. Toskar can't tell what it 
 
 | | How | State |
 | --- | --- | --- |
-| Linux | bubblewrap, as for Python the AI writes (`internal/codeexec`): its folders and nothing else, no network of its own | Built, for Python |
+| Linux | bubblewrap, as for Python the AI writes (`internal/codeexec`): its folders and nothing else, no network of its own | Built (`internal/plugbox`) |
 | macOS | `sandbox-exec`, likewise | Built, for Python |
 | Windows | Nothing yet | Plugins with a program aren't offered. Ones that only reach a web address are |
 | Mac App Store app | Can't run programs it downloads | The same |
@@ -121,7 +122,7 @@ A tool with a `ui://` page shows it under its answer, in a frame with no access 
 One pull request each, in this order. The first two are useful alone.
 
 1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
-2. **The sandbox for servers and the network proxy,** on Linux and macOS. Then that warning goes away there.
+2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
 3. **Events as triggers.**
 4. **Updates, signatures, and the organization's list.**
 5. **Pages** under an answer.

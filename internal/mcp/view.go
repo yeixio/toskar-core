@@ -59,6 +59,10 @@ type View struct {
 type PluginView struct {
 	Version string `json:"version"`
 	Author  string `json:"author,omitempty"`
+	// Sandboxed is set for one that runs in a sandbox, where Network is
+	// all it may reach.
+	Sandboxed bool     `json:"sandboxed"`
+	Network   []string `json:"network"`
 }
 
 // Variable is an environment variable or header; secret values show only
@@ -125,7 +129,10 @@ func (m *Manager) viewLocked(s *server) View {
 		v.Description = p.Description
 	}
 	if b := s.spec.Bundle; b != nil {
-		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author}
+		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author, Sandboxed: b.Sandboxed, Network: []string{}}
+		for _, h := range b.Hosts {
+			v.Plugin.Network = append(v.Plugin.Network, h.String())
+		}
 	}
 	if s.client != nil {
 		v.LastUsed = s.lastUsed

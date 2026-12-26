@@ -13,12 +13,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/outbound"
+	"github.com/yeixio/toskar-core/internal/plugbox"
 	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -84,7 +86,9 @@ type Manager struct {
 	PluginsDir string
 	// BundlesOff, when set, says why bundles can't be installed here.
 	BundlesOff string
-	bundleMu   sync.Mutex
+	// OwnPorts are the ones Toskar listens on, which no plugin may reach.
+	OwnPorts func() []int
+	bundleMu sync.Mutex
 
 	mu      sync.Mutex
 	servers map[string]*server
@@ -259,8 +263,11 @@ type AddRequest struct {
 	Spec   *Spec      `json:"spec,omitempty"`
 	Import *ImportRef `json:"import,omitempty"`
 	// Bundle is the ID ReadBundle gave a file.
-	Bundle string            `json:"bundle,omitempty"`
-	Values map[string]string `json:"values,omitempty"`
+	Bundle string `json:"bundle,omitempty"`
+	// Network is what a bundle that doesn't say what it needs may reach:
+	// hosts, * for any site, or none.
+	Network *[]string         `json:"network,omitempty"`
+	Values  map[string]string `json:"values,omitempty"`
 	// RedirectBase is the address the browser reaches Yggdrasil at, for a
 	// sign-in that has to come back to it.
 	RedirectBase string `json:"redirect_base,omitempty"`
@@ -472,6 +479,8 @@ type Update struct {
 	SharePaired   *bool             `json:"share_paired,omitempty"`
 	Keywords      *[]string         `json:"keywords,omitempty"`
 	Policies      map[string]string `json:"policies,omitempty"`
+	// Network replaces what a plugin in a sandbox may reach.
+	Network *[]string `json:"network,omitempty"`
 }
 
 // Update changes settings that need no new connection.
@@ -481,6 +490,11 @@ func (m *Manager) Update(ctx context.Context, id string, u Update) (View, error)
 	srv, ok := m.servers[id]
 	if !ok {
 		return View{}, fmt.Errorf("%w %q", ErrUnknown, id)
+	}
+	if u.Network != nil {
+		if err := srv.setNetwork(*u.Network); err != nil {
+			return View{}, err
+		}
 	}
 	if u.Name != nil && strings.TrimSpace(*u.Name) != "" {
 		srv.spec.Name = strings.TrimSpace(*u.Name)
@@ -528,6 +542,41 @@ func (m *Manager) Update(ctx context.Context, id string, u Update) (View, error)
 		m.unregisterLocked(srv)
 	}
 	return m.viewLocked(srv), nil
+}
+
+// setNetwork changes what a plugin may reach from its next start, which is
+// now if it runs. The caller holds the lock.
+func (srv *server) setNetwork(list []string) error {
+	if srv.spec.Bundle == nil || !srv.spec.Bundle.Sandboxed {
+		return errors.New("only a plugin in a sandbox has a list of addresses it may reach")
+	}
+	ref := *srv.spec.Bundle
+	old := ref.Hosts
+	ref.Hosts = nil
+	for _, raw := range list {
+		if strings.TrimSpace(raw) == "" {
+			continue
+		}
+		h, err := plugbox.ParseHost(raw, true)
+		if err != nil {
+			return err
+		}
+		// One that stays as the plugin asked for it isn't the person's.
+		asked := h
+		asked.Typed = false
+		if slices.Contains(old, asked) {
+			h = asked
+		}
+		if !slices.Contains(ref.Hosts, h) {
+			ref.Hosts = append(ref.Hosts, h)
+		}
+	}
+	srv.spec.Bundle = &ref
+	if srv.client != nil {
+		go srv.client.Close()
+		srv.client = nil
+	}
+	return nil
 }
 
 func cleanKeywords(in []string) []string {
@@ -762,13 +811,22 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 	}
 	// What a program sends can't be seen, so none runs while nothing may
 	// leave this computer (#232).
-	if err := outbound.Program(); err != nil {
+	// A plugin in a sandbox goes out through Toskar, which refuses it then.
+	sandboxed := spec.Bundle != nil && spec.Bundle.Sandboxed
+	if err := outbound.Program(); err != nil && !sandboxed {
 		return nil, err
 	}
 	spec = m.placed(spec)
 	args := make([]string, len(spec.Args))
 	for i, a := range spec.Args {
 		args[i] = expandHome(a)
+	}
+	if sandboxed {
+		t, err := m.startSandboxed(ctx, srv, spec, args)
+		if err != nil {
+			return nil, err
+		}
+		return Connect(ctx, t, hooks, m.version)
 	}
 	t, err := StartProcess(spec.Command, args, spec.Env, expandHome(spec.Dir), func(line string) { srv.logs.add("output", line) })
 	if err != nil {
@@ -1063,6 +1121,9 @@ func (m *Manager) registerLocked(srv *server) {
 		if u, err := url.Parse(srv.spec.URL); err == nil {
 			host = u.Host
 		}
+	} else if srv.spec.Bundle != nil && srv.spec.Bundle.Sandboxed {
+		// Its connections go through the gate one by one.
+		host = "localhost"
 	}
 	m.hosts.Store(srv.id, host)
 }
@@ -1314,6 +1375,10 @@ func (m *Manager) reached(ctx context.Context, spec Spec, what string) {
 		return
 	}
 	if registry, ok := fetchers[filepath.Base(spec.Command)]; ok {
+		if spec.Bundle != nil && spec.Bundle.Sandboxed {
+			// Told as it connects.
+			return
+		}
 		if spec.Bundle != nil {
 			m.Reached(ctx, true, registry, "the packages "+spec.Name+" needs, when they aren't kept from before")
 			return

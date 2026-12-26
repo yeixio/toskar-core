@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/plugbox"
 	"github.com/yeixio/toskar-core/internal/tools"
 )
 
@@ -108,7 +109,8 @@ func TestBundleInstallsAndGoes(t *testing.T) {
 		t.Fatalf("over the most allowed: %v", err)
 	}
 	const pin = "blue-horse-42"
-	added, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Values: map[string]string{"pin": pin, "folders": "/x\n/y z\n", "round": "true", "count": "7"}})
+	none := []string{}
+	added, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Network: &none, Values: map[string]string{"pin": pin, "folders": "/x\n/y z\n", "round": "true", "count": "7"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +187,7 @@ func TestBundleThatCannotStartLeavesNothing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.m.Add(context.Background(), AddRequest{Bundle: b.ID}); err == nil {
+	if _, err := h.m.Add(context.Background(), AddRequest{Bundle: b.ID, Network: &[]string{}}); err == nil || strings.Contains(err.Error(), "Choose what") {
 		t.Fatal("it started")
 	}
 	if _, err := os.Stat(filepath.Join(h.m.PluginsDir, "weather-station")); !os.IsNotExist(err) || len(h.sec.m) != 0 {
@@ -275,5 +277,91 @@ func TestBundleStartsWithoutConfig(t *testing.T) {
 		Overrides: map[string]bundleConfig{bundlePlatform(): {Command: "b", Env: map[string]string{"K": "here"}}}}
 	if c := m.config(); c.Command != "b" || c.Args[0] != "1" || c.Env["K"] != "here" {
 		t.Errorf("for this system: %+v", c)
+	}
+}
+
+// A plugin in its sandbox: what the page asks, what it's given, and that it
+// still answers.
+func TestBundleInSandbox(t *testing.T) {
+	if err := plugbox.Available(); err != nil {
+		t.Skip(err)
+	}
+	h := bundleHarness(t)
+	ctx := context.Background()
+	docs := t.TempDir()
+	says := func(m map[string]any) {
+		m["_meta"] = map[string]any{"ai.toskar": map[string]any{
+			"network": []string{"${user_config.address}", "api.weather.example"},
+			"folders": []any{map[string]any{"setting": "out", "write": true}},
+		}}
+		m["user_config"] = json.RawMessage(`{
+			"address": {"type": "string", "title": "Station address", "required": true},
+			"in": {"type": "directory", "title": "Reads"},
+			"out": {"type": "directory", "title": "Writes"}
+		}`)
+	}
+	b, err := h.m.ReadBundle(fakeBundle(t, says))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Sandbox != "on" || b.Network == nil || strings.Join(*b.Network, " ") != "{Station address} api.weather.example" {
+		t.Fatalf("bundle = %+v", b)
+	}
+	if len(b.Folders) != 2 || b.Folders[0].Write || !b.Folders[1].Write {
+		t.Fatalf("folders = %+v", b.Folders)
+	}
+	if _, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Values: map[string]string{"address": "x", "in": "/"}}); err == nil || !strings.Contains(err.Error(), "can't be given") {
+		t.Fatalf("the whole disk: %v", err)
+	}
+	added, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Values: map[string]string{"address": "http://192.168.1.20:8080/api", "out": docs}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := added.Server.Plugin
+	if !p.Sandboxed || strings.Join(p.Network, " ") != "192.168.1.20:8080 api.weather.example" || len(added.Server.Tools) == 0 {
+		t.Fatalf("added = %+v", added.Server)
+	}
+	h.m.mu.Lock()
+	ref := h.m.servers[added.Server.ID].spec.Bundle
+	h.m.mu.Unlock()
+	if len(ref.Folders) != 1 || ref.Folders[0].Path != docs || !ref.Folders[0].Write || !ref.Hosts[0].Typed || ref.Hosts[1].Typed {
+		t.Fatalf("ref = %+v", ref)
+	}
+	got, err := h.m.Call(ctx, added.Server.ID, "get_weather", map[string]any{"city": "Oslo"})
+	if err != nil {
+		t.Fatalf("call = %v, %v", got, err)
+	}
+
+	// A list that changes keeps what the plugin asked for as its own.
+	list := []string{"api.weather.example", "nas.local", " "}
+	v, err := h.m.Update(ctx, added.Server.ID, Update{Network: &list})
+	if err != nil || strings.Join(v.Plugin.Network, " ") != "api.weather.example nas.local" || v.Running {
+		t.Fatalf("changed = %+v, %v", v, err)
+	}
+	h.m.mu.Lock()
+	ref = h.m.servers[added.Server.ID].spec.Bundle
+	h.m.mu.Unlock()
+	if ref.Hosts[0].Typed || !ref.Hosts[1].Typed {
+		t.Fatalf("hosts = %+v", ref.Hosts)
+	}
+	if h.m.GoesOnline(added.Server.ID) != false {
+		t.Fatal("it counts as something Toskar can't see")
+	}
+
+	// One that says nothing gets nothing until a person chooses.
+	silent, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) { m["name"] = "other"; delete(m, "_meta"); delete(m, "user_config") }))
+	if err != nil || silent.Network != nil {
+		t.Fatalf("silent = %+v, %v", silent, err)
+	}
+	if _, err := h.m.Add(ctx, AddRequest{Bundle: silent.ID}); err == nil || !strings.Contains(err.Error(), "Choose what it may") {
+		t.Fatalf("not chosen: %v", err)
+	}
+	plain := fakeStdioSpec("Plain", nil)
+	other, err := h.m.Add(ctx, AddRequest{Spec: &plain})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.m.Update(ctx, other.Server.ID, Update{Network: &list}); err == nil {
+		t.Fatal("a source with no sandbox took a list")
 	}
 }

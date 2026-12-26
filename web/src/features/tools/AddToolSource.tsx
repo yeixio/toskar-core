@@ -15,7 +15,7 @@ import type {
 } from '@/types/api'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
 import { FinishSignIn } from './FinishSignIn'
-import { linesToMap, openSignIn, SOURCES_KEY, specSummary, splitArgs } from './mcpShared'
+import { lines, linesToMap, openSignIn, SOURCES_KEY, specSummary, splitArgs } from './mcpShared'
 import { rovingKeyDown } from '@/lib/roving'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { LoadError } from '@/components/ui/LoadError'
@@ -387,13 +387,20 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
     Object.fromEntries(bundle.fields.map((f) => [f.key, f.default ?? ''])),
   )
   const add = useAdd(onAdded)
+  const sandboxed = bundle.sandbox === 'on'
+  // Asked only when the file doesn't say what it needs.
+  const [reach, setReach] = useState<'' | 'none' | 'any' | 'some'>('')
+  const [addresses, setAddresses] = useState('')
+  const asks = sandboxed && !bundle.network
+  const chosen = reach === 'any' ? ['*'] : reach === 'some' ? lines(addresses) : []
+  const undecided = asks && (reach === '' || (reach === 'some' && chosen.length === 0))
   const blank = bundle.fields.some((f) => !f.optional && f.kind !== 'switch' && !values[f.key]?.trim())
   return (
     <form
       className="space-y-3 rounded-lg border border-line/60 p-3"
       onSubmit={(e) => {
         e.preventDefault()
-        add.mutate({ body: { bundle: bundle.id, values } })
+        add.mutate({ body: { bundle: bundle.id, values, ...(asks ? { network: chosen } : {}) } })
       }}
     >
       <div>
@@ -429,7 +436,13 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
         </p>
       ) : (
         <>
-          <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">{t('add.file.trust')}</p>
+          {sandboxed ? (
+            <Permissions bundle={bundle} reachesOut={asks ? reach === 'any' || reach === 'some' : bundle.network?.length !== 0} />
+          ) : (
+            <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+              {t('add.file.trust')} {bundle.sandbox === 'missing' && t('add.file.installBwrap')}
+            </p>
+          )}
           {bundle.missing && <MissingRuntime name={bundle.missing} />}
           {bundle.fields.map((f) => (
             <FieldInput
@@ -439,15 +452,72 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
               onChange={(v) => setValues((cur) => ({ ...cur, [f.key]: v }))}
             />
           ))}
+          {asks && (
+            <fieldset className="space-y-1.5 text-sm">
+              <legend className="text-ink-muted">{t('add.file.asks')}</legend>
+              {(['none', 'some', 'any'] as const).map((r) => (
+                <label key={r} className="flex items-center gap-2 text-ink">
+                  <input type="radio" name="plugin-reach" checked={reach === r} onChange={() => setReach(r)} />
+                  {t(`add.file.reach.${r}`)}
+                </label>
+              ))}
+              {reach === 'some' && (
+                <label className="block">
+                  <span className="text-xs text-ink-faint">{t('add.file.addressesHint')}</span>
+                  <textarea
+                    className="field mt-1 min-h-16 w-full font-mono text-xs"
+                    value={addresses}
+                    spellCheck={false}
+                    onChange={(e) => setAddresses(e.target.value)}
+                  />
+                </label>
+              )}
+            </fieldset>
+          )}
           {bundle.fields.some((f) => f.secret) && <p className="text-[11px] text-ink-faint">{t('add.secretsKept')}</p>}
           {add.isPending && <Working local />}
           {add.isError && <ShownError {...shownError(add.error)} className="text-xs text-danger" />}
-          <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank}>
+          <button type="submit" className="btn-primary px-3 py-1.5 text-xs" disabled={add.isPending || blank || undecided}>
             {add.isPending ? t('add.adding') : t('add.addName', { name: bundle.name })}
           </button>
         </>
       )}
     </form>
+  )
+}
+
+/** What a plugin in a sandbox gets, before it is added. */
+function Permissions({ bundle, reachesOut }: { bundle: MCPBundle; reachesOut: boolean }) {
+  const { t } = useTranslation('tools')
+  const network = bundle.network
+  return (
+    <div className="space-y-2 rounded-md bg-info/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+      <p>{t('add.file.sandbox')}</p>
+      {bundle.folders.length > 0 && (
+        <div>
+          <p className="font-medium">{t('add.file.folders')}</p>
+          <ul className="list-disc ps-4">
+            {bundle.folders.map((f) => (
+              <li key={f.label}>{t(f.write ? 'add.file.changes' : 'add.file.reads', { name: f.label })}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {network && (
+        <div>
+          <p className="font-medium">{t('add.file.reaches')}</p>
+          <ul className="list-disc ps-4">
+            {network.length === 0 && <li>{t('add.file.reach.none')}</li>}
+            {network.map((n) => (
+              <li key={n} className="break-anywhere">
+                {n === '*' ? t('add.file.reach.any') : n.startsWith('{') ? t('add.file.settingAddress', { name: n.slice(1, -1) }) : n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {bundle.folders.length > 0 && reachesOut && <p>{t('add.file.both')}</p>}
+    </div>
   )
 }
 

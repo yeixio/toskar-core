@@ -14,11 +14,13 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/leakcheck"
+	"github.com/yeixio/toskar-core/internal/plugbox"
 )
 
 // The test binary doubles as an MCP server over stdio when MCP_FAKE is
 // set, so the stdio transport runs a real child process.
 func TestMain(m *testing.M) {
+	plugbox.Bridge()
 	if os.Getenv("MCP_FAKE_CHILD") == "1" {
 		// A helper process a server started, as npx starts node.
 		time.Sleep(time.Hour)

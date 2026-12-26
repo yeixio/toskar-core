@@ -3566,17 +3566,18 @@
           "items": [
             "Open Settings › Tools, then Add more, then Add tools, and choose From a file.",
             "Choose the file. Toskar shows what it is, who it says made it, and the tools it lists. Nothing of it has run yet.",
+            "Look at what it may reach and which folders it may use. If its file doesn't say, you choose what it may reach.",
             "Fill in its settings, such as an address or a key, and add it."
           ]
         },
         {
           "type": "note",
           "tone": "warning",
-          "text": "A plugin's program runs with your own access to this computer, so it can read your files and use the internet. Add one only if you trust who made it."
+          "text": "On Linux with bubblewrap installed, a plugin runs in a sandbox: it sees only its own files, the folders you choose, and the addresses on the page. Anywhere else, its program runs with your own access to this computer, so it can read your files and use the internet. Toskar says which it is before you add it. Add one only if you trust who made it."
         },
         {
           "type": "paragraph",
-          "text": "Each of its tools asks before it runs, until you allow it under Tool sources. To update a plugin, remove it there and add the new file. Removing it deletes its files."
+          "text": "Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. To update a plugin, remove it there and add the new file. Removing it deletes its files."
         },
         {
           "type": "heading",

@@ -202,7 +202,10 @@
     "command": "Commande",
     "stored": "Enregistré ({{value}}). Laissez vide pour le conserver.",
     "saveAndCheck": "Enregistrer et vérifier",
-    "plugin": "plugin, version {{version}}"
+    "plugin": "plugin, version {{version}}",
+    "pluginSandboxed": "plugin, version {{version}}, dans un bac à sable",
+    "network": "Adresses qu'il peut joindre",
+    "networkHelp": "Une par ligne, comme api.example.com ou 192.168.1.20:8123. * désigne n'importe quel site sur Internet. L'enregistrement arrête le plugin ; il redémarre au besoin."
   },
   "add": {
     "title": "Ajouter des outils",
@@ -286,7 +289,22 @@
       "tools": "Outils annoncés",
       "installed": "La version {{version}} est déjà installée. Supprimez-la d'abord dans Sources d'outils, puis ajoutez celle-ci.",
       "trust": "Son programme s'exécute avec vos propres droits sur cet ordinateur : il peut lire vos fichiers et utiliser Internet. Ne l'ajoutez que si vous faites confiance à son auteur.",
-      "onePerLine": "Un par ligne."
+      "onePerLine": "Un par ligne.",
+      "reach": {
+        "none": "Rien sur le réseau",
+        "some": "Ces adresses seulement",
+        "any": "N'importe quel site sur Internet"
+      },
+      "sandbox": "Il s'exécute dans un bac à sable : il ne voit que ses propres fichiers, les dossiers choisis ici et les adresses autorisées.",
+      "installBwrap": "Installez bubblewrap sur cet ordinateur et redémarrez Toskar : les plugins s'exécuteront alors dans un bac à sable.",
+      "folders": "Dossiers et fichiers qu'il peut utiliser",
+      "reads": "{{name}} : il les lit",
+      "changes": "{{name}} : il les lit et les modifie",
+      "reaches": "Ce qu'il peut joindre",
+      "settingAddress": "L'adresse dans « {{name}} »",
+      "both": "Il peut envoyer ce qu'il y lit aux adresses autorisées.",
+      "asks": "Il ne dit pas ce qu'il doit joindre. Que peut-il joindre ?",
+      "addressesHint": "Une par ligne, comme api.example.com ou 192.168.1.20:8123."
     }
   },
   "comfyui": {

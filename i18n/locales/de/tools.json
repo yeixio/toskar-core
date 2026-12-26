@@ -201,7 +201,10 @@
     "command": "Befehl",
     "stored": "Gespeichert ({{value}}). Leer lassen, um es zu behalten.",
     "saveAndCheck": "Speichern und prüfen",
-    "plugin": "Plugin, Version {{version}}"
+    "plugin": "Plugin, Version {{version}}",
+    "pluginSandboxed": "Plugin, Version {{version}}, in einer Sandbox",
+    "network": "Adressen, die es erreichen darf",
+    "networkHelp": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123. * ist jede Website im Internet. Beim Speichern stoppt das Plugin; es startet bei Bedarf wieder."
   },
   "add": {
     "title": "Werkzeuge hinzufügen",
@@ -283,7 +286,22 @@
       "tools": "Werkzeuge, die es nennt",
       "installed": "Version {{version}} davon ist schon installiert. Entferne sie zuerst unter Werkzeugquellen und füge dann diese hinzu.",
       "trust": "Sein Programm läuft mit deinen eigenen Rechten auf diesem Computer: Es kann deine Dateien lesen und das Internet nutzen. Füge es nur hinzu, wenn du dem Hersteller vertraust.",
-      "onePerLine": "Eins pro Zeile."
+      "onePerLine": "Eins pro Zeile.",
+      "reach": {
+        "none": "Nichts im Netzwerk",
+        "some": "Nur diese Adressen",
+        "any": "Jede Website im Internet"
+      },
+      "sandbox": "Es läuft in einer Sandbox: Es sieht nur seine eigenen Dateien, die hier gewählten Ordner und die erlaubten Adressen.",
+      "installBwrap": "Installiere bubblewrap auf diesem Computer und starte Toskar neu, dann laufen Plugins stattdessen in einer Sandbox.",
+      "folders": "Ordner und Dateien, die es nutzen darf",
+      "reads": "{{name}}: liest sie",
+      "changes": "{{name}}: liest und ändert sie",
+      "reaches": "Was es erreichen darf",
+      "settingAddress": "Die Adresse in „{{name}}“",
+      "both": "Es kann, was es dort liest, an die erlaubten Adressen senden.",
+      "asks": "Es sagt nicht, was es erreichen muss. Was darf es erreichen?",
+      "addressesHint": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123."
     }
   },
   "comfyui": {

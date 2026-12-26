@@ -200,7 +200,10 @@
     "command": "命令",
     "stored": "已保存（{{value}}）。留空则保持不变。",
     "saveAndCheck": "保存并检查",
-    "plugin": "插件，版本 {{version}}"
+    "plugin": "插件，版本 {{version}}",
+    "pluginSandboxed": "插件，版本 {{version}}，在沙盒中",
+    "network": "它可以访问的地址",
+    "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。"
   },
   "add": {
     "title": "添加工具",
@@ -280,7 +283,22 @@
       "tools": "它列出的工具",
       "installed": "版本 {{version}} 已安装。请先在“工具来源”中移除它，再添加这一个。",
       "trust": "它的程序以你自己的权限在这台电脑上运行：可以读取你的文件并使用互联网。只有在信任作者时才添加。",
-      "onePerLine": "每行一个。"
+      "onePerLine": "每行一个。",
+      "reach": {
+        "none": "不访问网络",
+        "some": "仅限这些地址",
+        "any": "互联网上的任何网站"
+      },
+      "sandbox": "它在沙盒中运行：只能看到自己的文件、你在这里选择的文件夹，以及允许访问的地址。",
+      "installBwrap": "在这台电脑上安装 bubblewrap 并重新启动 Toskar 后，插件就会在沙盒中运行。",
+      "folders": "它可以使用的文件夹和文件",
+      "reads": "{{name}}：读取",
+      "changes": "{{name}}：读取和更改",
+      "reaches": "它可以访问的地址",
+      "settingAddress": "“{{name}}”中的地址",
+      "both": "它可以把在那里读到的内容发送到允许访问的地址。",
+      "asks": "它没有说明需要访问什么。允许它访问什么？",
+      "addressesHint": "每行一个，例如 api.example.com 或 192.168.1.20:8123。"
     }
   },
   "comfyui": {

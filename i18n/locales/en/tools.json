@@ -201,7 +201,10 @@
     "command": "Command",
     "stored": "Stored ({{value}}). Leave blank to keep it.",
     "saveAndCheck": "Save and check",
-    "plugin": "plugin, version {{version}}"
+    "plugin": "plugin, version {{version}}",
+    "pluginSandboxed": "plugin, version {{version}}, in a sandbox",
+    "network": "Addresses it may reach",
+    "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed."
   },
   "add": {
     "title": "Add tools",
@@ -283,7 +286,22 @@
       "tools": "Tools it lists",
       "installed": "Version {{version}} of this is already installed. Remove it under Tool sources first, then add this one.",
       "trust": "Its program runs with your own access to this computer: it can read your files and use the internet. Add it only if you trust who made it.",
-      "onePerLine": "One per line."
+      "onePerLine": "One per line.",
+      "reach": {
+        "none": "Nothing on the network",
+        "some": "Only these addresses",
+        "any": "Any site on the internet"
+      },
+      "sandbox": "It runs in a sandbox: it sees only its own files, the folders you choose here, and the addresses it may reach.",
+      "installBwrap": "Install bubblewrap on this computer and start Toskar again, and plugins run in a sandbox instead.",
+      "folders": "Folders and files it may use",
+      "reads": "{{name}}: it reads them",
+      "changes": "{{name}}: it reads and changes them",
+      "reaches": "What it may reach",
+      "settingAddress": "The address in “{{name}}”",
+      "both": "It can send what it reads there to the addresses it may reach.",
+      "asks": "It doesn't say what it needs to reach. What may it reach?",
+      "addressesHint": "One per line, such as api.example.com or 192.168.1.20:8123."
     }
   },
   "comfyui": {

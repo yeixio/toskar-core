@@ -270,6 +270,14 @@ func (c *gatedConn) Close() error {
 	return c.Conn.Close()
 }
 
+// CloseWrite says this end is done, where the connection can.
+func (c *gatedConn) CloseWrite() error {
+	if half, ok := c.Conn.(interface{ CloseWrite() error }); ok {
+		return half.CloseWrite()
+	}
+	return c.Close()
+}
+
 type connections struct {
 	mu   sync.Mutex
 	open map[*gatedConn]struct{}

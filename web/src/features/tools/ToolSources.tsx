@@ -8,7 +8,7 @@ import type { MCPPrompt, MCPServer, MCPSpec, MCPUpdate } from '@/types/api'
 import { AddToolSource } from './AddToolSource'
 import { FinishSignIn } from './FinishSignIn'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
-import { errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
+import { lines, errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
 import { formatDate } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { ShownError, shownError } from '@/components/ui/ShownError'
@@ -135,7 +135,7 @@ function SourceCard({ source }: { source: MCPServer }) {
             <span className="truncate font-medium text-ink">{source.name}</span>
             <span className="text-[11px] text-ink-faint">{source.where === 'remote' ? t('sources.onWeb') : t('sources.onComputer')}</span>
             {source.plugin && (
-              <span className="text-[11px] text-ink-faint">{t('sources.plugin', { version: source.plugin.version })}</span>
+              <span className="text-[11px] text-ink-faint">{t(source.plugin.sandboxed ? 'sources.pluginSandboxed' : 'sources.plugin', { version: source.plugin.version })}</span>
             )}
           </span>
           {source.description && <span className="mt-0.5 block text-xs text-ink-muted">{source.description}</span>}
@@ -265,6 +265,8 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         </form>
       </div>
 
+      {source.plugin?.sandboxed && <PluginNetwork key={source.plugin.network.join()} network={source.plugin.network} m={m} />}
+
       {source.has_prompts && <Prompts source={source} />}
       <SourceLog id={source.id} />
 
@@ -320,6 +322,35 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         {editing && <EditSource source={source} onDone={() => setEditing(false)} />}
       </div>
     </div>
+  )
+}
+
+/** What a plugin in a sandbox may reach, to change. */
+function PluginNetwork({ network, m }: { network: string[]; m: Mutations }) {
+  const { t } = useTranslation('tools')
+  const [text, setText] = useState(network.join('\n'))
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        m.update.mutate({ network: lines(text) })
+      }}
+    >
+      <label className="block text-sm">
+        <span className="label-caps">{t('sources.network')}</span>
+        <textarea
+          className="field mt-1 min-h-16 w-full font-mono text-xs"
+          value={text}
+          spellCheck={false}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <span className="mt-1 block text-xs text-ink-faint">{t('sources.networkHelp')}</span>
+      </label>
+      <button type="submit" className="btn-secondary px-3 py-1.5 text-xs" disabled={m.update.isPending}>
+        {t('sources.save')}
+      </button>
+    </form>
   )
 }
 
