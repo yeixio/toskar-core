@@ -110,4 +110,79 @@ See [privacy.md](privacy.md).
 
 ## Adding an adapter
 
-Implement the runtime interface, register it where the app constructs the runtime registry, and cover detection plus start/stop with tests. Open a runtime request or a pull request using the forms in `.github/`. Licensing of the upstream runtime should be compatible with shipping and downloading it. Code contributions are covered by the [Toskar Contributor License Agreement](../CLA.md).
+An adapter is a Go type that implements `Runtime` in `pkg/pluginapi/runtime.go`, in a package of its own under `internal/runtimes`. Two are worth copying:
+
+- **`internal/runtimes/llamacpp`** is the reference: it downloads the runtime, picks a build, starts one process for each model, and handles everything below.
+- **`internal/runtimes/mlx`** is the smallest whole one, about 400 lines, for a runtime with its own model format.
+
+`internal/runtimes/external` isn't a model for a new adapter: it starts nothing and installs nothing.
+
+### The methods
+
+| Method | What it must do |
+| --- | --- |
+| `ID` | A short name that never changes, such as `llamacpp`. It's in the API and the database |
+| `DisplayName` | The name people see |
+| `Detect` | Say whether the runtime is on this computer, where, its version, and in `Backends` what the installed build runs on. It's called often, before each start and for the Runtimes page, so look at files and start nothing. When it isn't installed, return `Installed: false` with a `Message` that says what to do, not an error |
+| `Install` | Download it, check it, and put it in place, so a failed install leaves the old one as it was. Toskar skips the call when `Detect` says it's installed, unless `Force` is set |
+| `Update` | Install the newest version over the one here, or nothing when versions come with Toskar's releases, as for MLX |
+| `Capabilities` | What the installed build can do: `Backends` (`cpu`, `metal`, `vulkan`, `cuda`), `SupportsStreaming`, `SupportsTools`, and `SupportsGPU`, which is true only when the installed build has a GPU backend, not because the computer has a graphics card |
+| `StartModel` | Load a model and return once it answers, as below |
+| `StopModel` | Stop one instance by the ID `StartModel` returned, with every process it started. An ID that isn't running is an error |
+| `ListRunning` | Every instance that runs now, with the same facts `StartModel` returned |
+| `Health` | `nil` when the runtime is ready to start a model, or an error that says what's missing. It's about the runtime; whether a loaded model still answers is checked apart from it, at the model's address |
+
+`Detect` answers "is it here?" and changes nothing. `Install` is the only one that puts it there. Nothing in Toskar asks an adapter for `Update`, `Capabilities`, or `Health` today, but the interface has them, so they must be right.
+
+### Starting a model
+
+`StartModel` gets a `ModelStartConfig` and returns a `RunningModel`. It must:
+
+1. **Refuse what it can't do**, before starting anything: a `Mode` (embedding or reranking), `Adapters`, or a `Projector` it has no support for.
+2. **Use what already runs.** When the model runs with the same window (`Context`) and `Slots`, return that instance. When they differ, stop it and start again. Two calls at once for one model must not start two.
+3. **Listen on 127.0.0.1 only**, on a free port unless `Port` is set, and return the address as `Endpoint`.
+4. **Wait until it answers**, and return at once when the process ends or the context is cancelled, leaving nothing behind.
+5. **Wrap a failed load in `pluginapi.LoadFailed`**, when the runtime ran but the model didn't load. Toskar counts that against the model on this computer, in the ratings people choose to share, and no other error. A runtime that isn't installed is the error `RUNTIME_NOT_INSTALLED`.
+6. **Say where it runs** in `Acceleration`, from the runtime's own report rather than from the graphics card that's there, with the `Context` and `Slots` it got.
+
+Chats go to the instance's address, through one client for every local runtime (`internal/runtimes/llamacpp/client.go`), so its server must speak what llama-server does:
+
+| Path | For |
+| --- | --- |
+| `POST /v1/chat/completions` | Chats, streamed, with tools and `response_format`, and thinking as `reasoning_content` |
+| `GET /health` | Whether it still answers |
+| `GET /props`, `POST /tokenize` | The window it got, and counting tokens |
+| `POST /v1/embeddings`, `POST /v1/rerank` | Only with `Mode` |
+
+MLX's server doesn't, so `internal/runtimes/mlx/serve.py` stands in between.
+
+### Optional interfaces
+
+They're in `internal/runtimes/manager.go`, and an adapter has them by having the methods:
+
+- **`Loader`** (`Loads(path)`): it runs a model format of its own. Without it, an adapter's models are never started by chats: Toskar picks the first adapter whose `Loads` says yes, and llama.cpp otherwise.
+- **`Updatable`** (`UpdateRelease`): Toskar keeps it up to date by itself.
+- **`Upgradable`** (`UpgradeAvailable`, `UpgradeBuild`): it has a better build for some computers, such as one for the GPU.
+
+### Registering it
+
+`New` in `internal/app/app.go` makes the runtimes, right after `rtRegistry := runtimes.NewRegistry()`, and calls `rtRegistry.Register` for each. Register one only where it can run, as MLX does with `mlx.Supported()`. Below that, pass `exited` to its `OnProcessExit`, so a model that stops by itself is noticed.
+
+What it downloads goes through the default HTTP client or `internal/outbound`, so Nothing leaves this computer can stop it, and gets a row in [privacy.md](privacy.md#what-can-leave-the-machine).
+
+### Testing it
+
+No test downloads a runtime or a model. The test binary acts as the runtime instead: `TestMain` sees an environment variable and becomes the fake server. Cover what these do:
+
+| What | Where |
+| --- | --- |
+| Start, use again, start with another window, stop, list | `TestStartAndStop` in `mlx/mlx_test.go` |
+| A model that doesn't load | `TestLoadFailure` in `mlx/mlx_test.go`, `TestWaitReadyStopsWhenTheProcessExits` in `llamacpp/waitready_test.go` |
+| A process that ends by itself, and one with children | `TestExitIsReported` in `mlx/mlx_test.go`, `llamacpp/reap_unix_test.go` |
+| Not installed, and what `Health` says | `llamacpp/process_test.go` |
+| Which build is picked, for each system | `TestChooseAsset` in `llamacpp/build_test.go` |
+| `Capabilities` of what's installed | `TestCapabilitiesFollowInstalledBuild` in `llamacpp/build_test.go` |
+| A download that fails, or isn't the file listed | `llamacpp/release_errors_test.go`, `llamacpp/checksum_test.go` |
+| Toskar picks it for its format | `TestLocalPicksTheRuntime` in `mlx/mlx_test.go` |
+
+Open a runtime request first, or a pull request, with the forms in `.github/`. The runtime's licence must allow Toskar to download it. Code contributions are covered by the [Toskar Contributor License Agreement](../CLA.md).
