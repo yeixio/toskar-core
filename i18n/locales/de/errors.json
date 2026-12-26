@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "Die Engine des Modells hat einen Fehler gemeldet.",
+  "RUNTIME_LIBRARY_MISSING": "llama.cpp kann nicht starten, weil auf diesem Computer {{library}} fehlt. Installiere es in einem Terminal mit: {{command}}. Starte das Modell danach erneut.",
+  "RUNTIME_LIBRARY_UNKNOWN": "llama.cpp kann nicht starten, weil auf diesem Computer {{library}} fehlt. Installiere das Paket, das es enthält, und starte das Modell erneut.",
   "RUNTIME_NOT_INSTALLED": "{{runtime}} ist noch nicht eingerichtet. Wähle unter „Modelle“ bei einem Modell „Starten“, dann richtet Toskar es ein.",
   "RUNTIME_SETUP_FAILED": "{{runtime}} konnte nicht eingerichtet werden, daher kann das Modell nicht starten ({{reason}}). Prüfe die Internetverbindung dieses Computers und wähle dann erneut „Starten“.",
   "RUN_NOT_FOUND": "Dieser Durchlauf ist nicht protokolliert, oder sein Protokoll wurde entfernt.",

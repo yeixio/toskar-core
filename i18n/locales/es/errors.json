@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "El entorno de ejecución del modelo tuvo un error.",
+  "RUNTIME_LIBRARY_MISSING": "llama.cpp no puede iniciarse porque a esta computadora le falta {{library}}. Instálalo en una terminal con: {{command}}. Luego vuelve a iniciar el modelo.",
+  "RUNTIME_LIBRARY_UNKNOWN": "llama.cpp no puede iniciarse porque a esta computadora le falta {{library}}. Instala el paquete que lo incluye y vuelve a iniciar el modelo.",
   "RUNTIME_NOT_INSTALLED": "{{runtime}} aún no está configurado. Elige Iniciar en un modelo en Modelos y Toskar lo configura.",
   "RUNTIME_SETUP_FAILED": "No se pudo configurar {{runtime}}, así que el modelo no puede iniciarse ({{reason}}). Revisa la conexión a internet de este equipo y elige Iniciar de nuevo.",
   "RUN_NOT_FOUND": "Esa ejecución no está registrada o su registro se eliminó.",

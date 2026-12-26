@@ -136,6 +136,8 @@
   "RUNS_FAILED": "{{detail}}",
   "RUNTIMES_LIST_FAILED": "{{detail}}",
   "RUNTIME_ERROR": "모델 엔진에 오류가 발생했어요.",
+  "RUNTIME_LIBRARY_MISSING": "이 컴퓨터에 {{library}}이(가) 없어 llama.cpp를 시작할 수 없어요. 터미널에서 다음 명령으로 설치하세요: {{command}} 그런 다음 모델을 다시 시작하세요.",
+  "RUNTIME_LIBRARY_UNKNOWN": "이 컴퓨터에 {{library}}이(가) 없어 llama.cpp를 시작할 수 없어요. 이 파일이 든 패키지를 설치한 다음 모델을 다시 시작하세요.",
   "RUNTIME_NOT_INSTALLED": "{{runtime}}이(가) 아직 설정되지 않았어요. 모델에서 모델의 시작을 선택하면 Toskar가 설정해요.",
   "RUNTIME_SETUP_FAILED": "{{runtime}}을(를) 설정하지 못해 모델을 시작할 수 없어요({{reason}}). 이 컴퓨터의 인터넷 연결을 확인한 다음 다시 시작을 선택하세요.",
   "RUN_NOT_FOUND": "해당 실행 기록이 없거나 기록이 삭제되었어요.",

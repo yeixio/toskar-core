@@ -82,6 +82,8 @@ cat >"$work/issuer/config.json" <<EOF
 {"data_dir":"$work/issuer","models_dir":"$work/issuer/models","runtimes_dir":"$work/issuer/runtimes","logs_dir":"$work/issuer/logs",
  "api_host":"127.0.0.1","api_port":17431,"internal_port":17432,"discovery_enabled":true,"node_name":"issuer"}
 EOF
+# llama.cpp doesn't start without it, and Ubuntu Server doesn't have it (#68).
+dpkg-deb -f dist/toskar_*.deb Depends | grep -qw libgomp1
 stage="$(mktemp -d)"
 dpkg-deb -x dist/toskar_*.deb "$stage"
 "$stage/usr/bin/toskar" --data-dir "$work/issuer" >"$work/issuer.log" 2>&1 &

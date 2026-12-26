@@ -154,7 +154,7 @@ The key keeps others on the network out. Use `https://` with the same port to en
 
 ### Build from source
 
-Go 1.26.3 or newer, Node.js 26, and pnpm 9.
+Git, make, Go 1.26.3 or newer, [Node.js 26](https://nodejs.org/en/download), and pnpm 9 (`npm install -g pnpm@9`). Any Go from 1.21 on downloads the version it needs by itself. On Debian and Ubuntu, `sudo apt-get install git make golang-go libatomic1 libgomp1` has all but Node.js and pnpm: Node.js needs libatomic, and llama.cpp needs libgomp to run models.
 
 ```bash
 git clone https://github.com/yeixio/toskar-core.git
