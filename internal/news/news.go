@@ -45,6 +45,9 @@ type Item struct {
 	} `json:"source"`
 	// ModelID is the catalog model it's about, so an Admin can install it.
 	ModelID string `json:"model_id,omitempty"`
+	// Translated is set when Title and Summary are the computer's own
+	// model's translation, not toskar.ai's English.
+	Translated bool `json:"translated,omitempty"`
 }
 
 // Feed is toskar.ai's news.json.
@@ -66,6 +69,10 @@ type View struct {
 	// Stale is set when the news couldn't be read just now and the copy
 	// kept from before is shown.
 	Stale bool `json:"stale,omitempty"`
+	// Translation is how translating into the language asked for goes:
+	// TranslationWorking, TranslationFailed, or TranslationDone. Empty when
+	// none was asked for, or English was.
+	Translation string `json:"translation,omitempty"`
 }
 
 // Reader reads the news and keeps the last copy in Dir.

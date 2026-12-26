@@ -20,10 +20,18 @@ import type { Model, ModelFit, NewsItem } from '@/types/api'
  */
 export function NewsPage() {
   const { t } = useTranslation('news')
+  const language = useTranslation().i18n.language
   const { role, atLeast } = useRole()
   const admin = role === undefined || atLeast('admin')
   const queryClient = useQueryClient()
-  const news = useQuery({ queryKey: ['news'], queryFn: () => api.getNews(), retry: false })
+  const news = useQuery({
+    queryKey: ['news', language],
+    queryFn: () => api.getNews(language),
+    retry: false,
+    // The computer translates it a few lines at a time (#794).
+    refetchInterval: (q) => (q.state.data?.translation === 'working' ? 5000 : false),
+  })
+  const translation = news.data?.enabled ? news.data.translation : undefined
   const items = news.data?.items ?? []
   const wantsModels = items.some((i) => i.model_id)
   const models = useQuery({ queryKey: ['models'], queryFn: () => api.getModels(), enabled: wantsModels })
@@ -55,6 +63,7 @@ export function NewsPage() {
         <p className="page-subtitle mt-1">{t('page.description')}</p>
         <p className="mt-2 text-xs text-ink-faint">
           {t('page.byAI')}
+          {items.some((i) => i.translated) ? ` ${t('page.translated')}` : ''}
           {news.data?.updated ? ` ${t('page.updated', { when: formatDateTime(news.data.updated) })}` : ''}
         </p>
       </div>
@@ -78,6 +87,12 @@ export function NewsPage() {
       {news.data?.enabled && news.data.stale && news.data.fetched_at ? (
         <p role="status" className="max-w-2xl rounded-xl border border-line px-4 py-2 text-sm text-ink-muted">
           {t('page.stale', { when: formatDateTime(news.data.fetched_at) })}
+        </p>
+      ) : null}
+
+      {translation === 'working' || translation === 'failed' ? (
+        <p role="status" className="max-w-2xl rounded-xl border border-line px-4 py-2 text-sm text-ink-muted">
+          {translation === 'working' ? t('page.translating') : t('page.notTranslated')}
         </p>
       ) : null}
 
@@ -126,6 +141,8 @@ function NewsRow({ item, model, fit, admin }: { item: NewsItem; model?: Model; f
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['models'] }),
   })
   const action = installAction(fit)
+  // Not translated yet: a screen reader should still say it in English.
+  const english = !item.translated
   const installing = install.isSuccess || model?.status === 'downloading'
   return (
     <li className="py-3">
@@ -133,10 +150,12 @@ function NewsRow({ item, model, fit, admin }: { item: NewsItem; model?: Model; f
         <span className="status-chip">{t(`kinds.${item.kind}`)}</span>
         <span className="text-ink-faint">{item.source.name}</span>
       </p>
-      <a href={item.source.url} target="_blank" rel="noreferrer" className="mt-1.5 block font-medium text-ink hover:text-accent">
+      <a href={item.source.url} target="_blank" rel="noreferrer" lang={english ? 'en' : undefined} className="mt-1.5 block font-medium text-ink hover:text-accent">
         {item.title}
       </a>
-      <p className="mt-1 text-sm text-ink-muted">{item.summary}</p>
+      <p lang={english ? 'en' : undefined} className="mt-1 text-sm text-ink-muted">
+        {item.summary}
+      </p>
       {model ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           {model.installed ? (

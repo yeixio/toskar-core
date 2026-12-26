@@ -24,7 +24,8 @@
     "automation": "Automation",
     "privacy": "Datenschutz",
     "voice": "Stimme",
-    "features": "Funktionen"
+    "features": "Funktionen",
+    "news": "KI-Neuigkeiten"
   },
   "units": {
     "megabytes": "{{value}} MB",
@@ -1281,7 +1282,9 @@
     "voice": "Stimme",
     "voiceMeta": "Die Stimme, in der jede Sprache vorgelesen wird",
     "features": "Funktionen",
-    "featuresMeta": "Was jede Funktion braucht, in einem Schritt eingerichtet"
+    "featuresMeta": "Was jede Funktion braucht, in einem Schritt eingerichtet",
+    "news": "KI-Neuigkeiten",
+    "newsMeta": "Neue Modelle, Runtime-Versionen und Ankündigungen von KI-Laboren"
   },
   "privacy": {
     "title": "Deine Daten bleiben privat",
@@ -1831,5 +1834,43 @@
     "working_other": "{{mode}} · {{count}} Agenten arbeiten",
     "worked_one": "{{mode}} · mit {{count}} Agenten gearbeitet",
     "worked_other": "{{mode}} · mit {{count}} Agenten gearbeitet"
+  },
+  "news": {
+    "intro": "Neue offene Modelle, Runtime-Versionen und Ankündigungen von KI-Laboren, jeweils in wenigen Zeilen. Jeden Morgen auf toskar.ai aktualisiert.",
+    "byAI": "Die Zusammenfassungen schreibt eine KI, und sie werden automatisch geprüft.",
+    "translated": "Von deinem Computer übersetzt.",
+    "updated": "Aktualisiert {{when}}.",
+    "loading": "Neuigkeiten werden geladen …",
+    "empty": "Noch keine Neuigkeiten. Sie werden jeden Morgen aktualisiert.",
+    "stale": "toskar.ai war nicht erreichbar, daher sind das die Neuigkeiten vom {{when}}.",
+    "translating": "Dein Computer übersetzt die Nachrichten. Was noch nicht übersetzt ist, steht auf Englisch da.",
+    "notTranslated": "Einige Meldungen sind auf Englisch, weil dein Computer sie gerade nicht übersetzen konnte.",
+    "off": {
+      "title": "KI-Neuigkeiten sind aus",
+      "admin": "Schalte sie ein, um die Neuigkeiten von toskar.ai zu lesen, wenn diese Seite geöffnet wird. Gesendet wird nur die Anfrage.",
+      "member": "Ein Admin hat die KI-Neuigkeiten auf diesem Computer ausgeschaltet.",
+      "turnOn": "KI-Neuigkeiten einschalten"
+    },
+    "kinds": {
+      "model": "Modell",
+      "runtime": "Runtime",
+      "announcement": "Ankündigung"
+    },
+    "model": {
+      "installed": "Installiert",
+      "installing": "Wird installiert … siehe Modelle",
+      "inCatalog": "In Toskars Katalog",
+      "install": "Installieren",
+      "installAnyway": "Trotzdem installieren"
+    },
+    "show": "KI-Neuigkeiten anzeigen",
+    "showHint": "Von toskar.ai gelesen, wenn „Neuigkeiten“ geöffnet wird, höchstens alle sechs Stunden. Gesendet wird nur die Anfrage.",
+    "fit": {
+      "excellent": "Passt sehr gut",
+      "good": "Passt gut",
+      "tight": "Passt knapp",
+      "heavy": "Läuft evtl. langsam",
+      "unsupported": "Nicht unterstützt"
+    }
   }
 }

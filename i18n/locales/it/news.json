@@ -6,7 +6,10 @@
     "updated": "Aggiornate {{when}}.",
     "loading": "Caricamento delle notizie…",
     "empty": "Ancora nessuna notizia. Vengono aggiornate ogni mattina.",
-    "stale": "toskar.ai non è raggiungibile, quindi queste sono le notizie del {{when}}."
+    "stale": "toskar.ai non è raggiungibile, quindi queste sono le notizie del {{when}}.",
+    "translating": "Il tuo computer sta traducendo le notizie. Quelle non ancora tradotte sono in inglese.",
+    "notTranslated": "Alcune notizie sono in inglese perché il tuo computer non è riuscito a tradurle in questo momento.",
+    "translated": "Tradotto dal tuo computer."
   },
   "off": {
     "title": "Le notizie sull’IA sono disattivate",

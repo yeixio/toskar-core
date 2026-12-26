@@ -100,4 +100,25 @@ describe('NewsPage (#750)', () => {
     renderIt()
     expect(await screen.findByText(/couldn't be reached/)).toBeInTheDocument()
   })
+
+  it('shows the news in the App language as the computer translates it (#794)', async () => {
+    await applyLanguage('fr')
+    vi.mocked(api.getNews).mockResolvedValue({
+      enabled: true,
+      translation: 'working',
+      items: [item('a/one', { title: 'Un modèle', translated: true }), item('a/two')],
+    })
+    renderIt()
+    expect(await screen.findByText('Un modèle')).not.toHaveAttribute('lang')
+    expect(screen.getByText('Title a/two')).toHaveAttribute('lang', 'en')
+    expect(screen.getByRole('status')).toHaveTextContent('Votre ordinateur traduit')
+    expect(api.getNews).toHaveBeenLastCalledWith('fr')
+  })
+
+  it('says when some of the news stays in English (#794)', async () => {
+    await applyLanguage('fr')
+    vi.mocked(api.getNews).mockResolvedValue({ enabled: true, translation: 'failed', items: [item('a/two')] })
+    renderIt()
+    expect(await screen.findByText(/sont en anglais/)).toBeInTheDocument()
+  })
 })

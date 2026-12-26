@@ -423,6 +423,7 @@ type Server struct {
 	access          AccessRecord
 	updates         Updates
 	news            News
+	newsTranslator  NewsTranslator
 	license         License
 	shellSecret     string
 	ratings         Ratings

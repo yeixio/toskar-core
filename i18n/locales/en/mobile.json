@@ -24,7 +24,8 @@
     "automation": "Automation",
     "privacy": "Privacy",
     "voice": "Voice",
-    "features": "Features"
+    "features": "Features",
+    "news": "AI news"
   },
   "units": {
     "megabytes": "{{value}} MB",
@@ -1381,7 +1382,9 @@
     "voice": "Voice",
     "voiceMeta": "The voice each language is read aloud in",
     "features": "Features",
-    "featuresMeta": "What each feature needs, set up in one step"
+    "featuresMeta": "What each feature needs, set up in one step",
+    "news": "AI news",
+    "newsMeta": "New models, runtime releases, and AI labs' announcements"
   },
   "privacy": {
     "title": "Your data stays private",
@@ -1831,5 +1834,43 @@
     "working_other": "{{mode}} · {{count}} agents working",
     "worked_one": "{{mode}} · worked with {{count}} agent",
     "worked_other": "{{mode}} · worked with {{count}} agents"
+  },
+  "news": {
+    "intro": "New open models, runtime releases, and AI labs' announcements, a few lines each. Updated every morning on toskar.ai.",
+    "byAI": "Summaries are written by AI and checked automatically.",
+    "translated": "Translated by your computer.",
+    "updated": "Updated {{when}}.",
+    "loading": "Loading the news…",
+    "empty": "No news yet. It's updated every morning.",
+    "stale": "toskar.ai couldn't be reached, so this is the news from {{when}}.",
+    "translating": "Your computer is translating the news. Items it hasn't reached yet are in English.",
+    "notTranslated": "Some items are in English, because your computer couldn't translate them just now.",
+    "off": {
+      "title": "AI news is off",
+      "admin": "Turn it on to read the news from toskar.ai when this page is opened. Nothing is sent but the request.",
+      "member": "An Admin turned off AI news on this computer.",
+      "turnOn": "Turn on AI news"
+    },
+    "kinds": {
+      "model": "Model",
+      "runtime": "Runtime",
+      "announcement": "Announcement"
+    },
+    "model": {
+      "installed": "Installed",
+      "installing": "Installing… see Models",
+      "inCatalog": "In Toskar's catalog",
+      "install": "Install",
+      "installAnyway": "Install anyway"
+    },
+    "show": "Show AI news",
+    "showHint": "Read from toskar.ai when News is opened, at most every six hours. Nothing is sent but the request.",
+    "fit": {
+      "excellent": "Excellent fit",
+      "good": "Good fit",
+      "tight": "Tight fit",
+      "heavy": "May run slowly",
+      "unsupported": "Unsupported"
+    }
   }
 }

@@ -952,7 +952,8 @@ export const api = {
   updateDependency: (id: string) => request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}/update`, { method: 'POST' }),
   setDependencyUpdates: (id: string, updates: 'automatic' | 'off') =>
     request<Dependency>(`/api/v1/dependencies/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ updates }) }),
-  getNews: () => request<NewsView>('/api/v1/news'),
+  /** In an App language other than English, Core's own model translates it; ask again while translation is working (#794). */
+  getNews: (language?: string) => request<NewsView>(`/api/v1/news${language && language !== 'en' ? `?language=${encodeURIComponent(language)}` : ''}`),
   getLicense: () => request<ProLicense>('/api/v1/license'),
 
   getHardware: () => request<HardwareInventory>('/api/v1/hardware'),

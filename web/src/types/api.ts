@@ -4063,6 +4063,8 @@ export interface NewsItem {
   source: { name: string; url: string }
   /** The catalog model it's about, for Install. */
   model_id?: string
+  /** title and summary are this computer's translation (#794, contract 1.196). */
+  translated?: boolean
 }
 
 /** GET /api/v1/news */
@@ -4074,6 +4076,8 @@ export interface NewsView {
   fetched_at?: string
   /** toskar.ai couldn't be reached; this is the copy kept from before. */
   stale?: boolean
+  /** How translating into the App language goes; left out in English (#794, contract 1.196). */
+  translation?: 'working' | 'failed' | 'done'
 }
 
 /** The model a new chat on the default profile uses, and what keeping it ready costs (#1472, contract 1.132). */

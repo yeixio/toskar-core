@@ -24,7 +24,8 @@
     "automation": "Automatisation",
     "privacy": "Confidentialité",
     "voice": "Voix",
-    "features": "Fonctions"
+    "features": "Fonctions",
+    "news": "Actualités de l’IA"
   },
   "units": {
     "megabytes": "{{value}} Mo",
@@ -1297,7 +1298,9 @@
     "voice": "Voix",
     "voiceMeta": "La voix dans laquelle chaque langue est lue",
     "features": "Fonctions",
-    "featuresMeta": "Ce dont chaque fonctionnalité a besoin, configuré en une étape"
+    "featuresMeta": "Ce dont chaque fonctionnalité a besoin, configuré en une étape",
+    "news": "Actualités de l’IA",
+    "newsMeta": "Nouveaux modèles, versions des runtimes et annonces des laboratoires d’IA"
   },
   "privacy": {
     "title": "Vos données restent privées",
@@ -1856,5 +1859,43 @@
     "worked_one": "{{mode}} · {{count}} agent a travaillé",
     "worked_many": "{{mode}} · {{count}} agents ont travaillé",
     "worked_other": "{{mode}} · {{count}} agents ont travaillé"
+  },
+  "news": {
+    "intro": "Nouveaux modèles ouverts, versions des runtimes et annonces des laboratoires d’IA, en quelques lignes chacun. Mis à jour chaque matin sur toskar.ai.",
+    "byAI": "Les résumés sont écrits par une IA et vérifiés automatiquement.",
+    "translated": "Traduit par votre ordinateur.",
+    "updated": "Mis à jour {{when}}.",
+    "loading": "Chargement des actualités…",
+    "empty": "Pas encore d’actualités. Elles sont mises à jour chaque matin.",
+    "stale": "toskar.ai est injoignable, voici donc les actualités du {{when}}.",
+    "translating": "Votre ordinateur traduit les actualités. Celles qui ne sont pas encore traduites sont en anglais.",
+    "notTranslated": "Certaines actualités sont en anglais, car votre ordinateur n'a pas pu les traduire pour le moment.",
+    "off": {
+      "title": "Les actualités de l’IA sont désactivées",
+      "admin": "Activez-les pour lire les actualités de toskar.ai à l’ouverture de cette page. Seule la requête est envoyée.",
+      "member": "Un administrateur a désactivé les actualités de l’IA sur cet ordinateur.",
+      "turnOn": "Activer les actualités de l’IA"
+    },
+    "kinds": {
+      "model": "Modèle",
+      "runtime": "Runtime",
+      "announcement": "Annonce"
+    },
+    "model": {
+      "installed": "Installé",
+      "installing": "Installation… voir Modèles",
+      "inCatalog": "Dans le catalogue de Toskar",
+      "install": "Installer",
+      "installAnyway": "Installer quand même"
+    },
+    "show": "Afficher les actualités de l’IA",
+    "showHint": "Lues sur toskar.ai à l’ouverture d’Actualités, au plus toutes les six heures. Seule la requête est envoyée.",
+    "fit": {
+      "excellent": "Parfaitement adapté",
+      "good": "Bien adapté",
+      "tight": "Juste",
+      "heavy": "Peut être lent",
+      "unsupported": "Non pris en charge"
+    }
   }
 }
