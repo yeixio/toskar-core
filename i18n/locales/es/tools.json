@@ -202,7 +202,10 @@
     "command": "Comando",
     "stored": "Guardado ({{value}}). Déjalo en blanco para conservarlo.",
     "saveAndCheck": "Guardar y comprobar",
-    "plugin": "plugin, versión {{version}}"
+    "plugin": "plugin, versión {{version}}",
+    "pluginSandboxed": "plugin, versión {{version}}, en un entorno aislado",
+    "network": "Direcciones a las que puede conectarse",
+    "networkHelp": "Una por línea, como api.example.com o 192.168.1.20:8123. * es cualquier sitio de internet. Al guardar, el plugin se detiene; vuelve a iniciarse cuando hace falta."
   },
   "add": {
     "title": "Agregar herramientas",
@@ -286,7 +289,22 @@
       "tools": "Herramientas que indica",
       "installed": "La versión {{version}} ya está instalada. Quítala primero en Fuentes de herramientas y luego añade esta.",
       "trust": "Su programa se ejecuta con tu propio acceso a esta computadora: puede leer tus archivos y usar internet. Añádelo solo si confías en quien lo hizo.",
-      "onePerLine": "Uno por línea."
+      "onePerLine": "Uno por línea.",
+      "reach": {
+        "none": "A nada en la red",
+        "some": "Solo a estas direcciones",
+        "any": "A cualquier sitio de internet"
+      },
+      "sandbox": "Se ejecuta en un entorno aislado: solo ve sus propios archivos, las carpetas que elijas aquí y las direcciones permitidas.",
+      "installBwrap": "Instala bubblewrap en esta computadora y vuelve a iniciar Toskar para que los plugins se ejecuten en un entorno aislado.",
+      "folders": "Carpetas y archivos que puede usar",
+      "reads": "{{name}}: los lee",
+      "changes": "{{name}}: los lee y los cambia",
+      "reaches": "A qué puede conectarse",
+      "settingAddress": "La dirección de «{{name}}»",
+      "both": "Puede enviar lo que lea ahí a las direcciones permitidas.",
+      "asks": "No indica a qué necesita conectarse. ¿A qué puede conectarse?",
+      "addressesHint": "Una por línea, como api.example.com o 192.168.1.20:8123."
     }
   },
   "comfyui": {

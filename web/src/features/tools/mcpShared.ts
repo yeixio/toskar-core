@@ -32,6 +32,14 @@ export function specSummary(spec: Pick<MCPSpec, 'command' | 'args' | 'url'>): st
   return [spec.command, ...(spec.args ?? []).map((a) => (a === '' ? '••••' : a))].join(' ')
 }
 
+/** The lines of a text that say something. */
+export function lines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+}
+
 /** Lines of KEY=value or Name: value into a map. */
 export function linesToMap(text: string, sep: '=' | ':'): Record<string, string> {
   const out: Record<string, string> = {}

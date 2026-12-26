@@ -3671,7 +3671,13 @@ export interface MCPServer {
   description?: string
   preset?: string
   /** Set for one installed from an MCP bundle (#587). */
-  plugin?: { version: string; author?: string }
+  plugin?: {
+    version: string
+    author?: string
+    /** It runs in a sandbox, where network is all it may reach. */
+    sandboxed: boolean
+    network: string[]
+  }
   where: 'local' | 'remote'
   command?: string
   args?: string[]
@@ -3786,6 +3792,12 @@ export interface MCPBundle {
   missing?: string
   /** The version of it that is already here. */
   installed?: string
+  /** missing: this computer could have a sandbox, and lacks a program for it. */
+  sandbox: 'on' | 'missing' | 'off'
+  /** What it asks to reach: hosts, * for any site, or {Label} for a setting's address. Unset when it doesn't say. */
+  network?: string[]
+  /** The settings whose folders and files it may use. */
+  folders: { label: string; write: boolean }[]
 }
 
 export interface MCPAddRequest {
@@ -3794,6 +3806,8 @@ export interface MCPAddRequest {
   import?: { app: string; name: string }
   /** MCPBundle's id. */
   bundle?: string
+  /** What a bundle that doesn't say what it needs may reach. */
+  network?: string[]
   values?: Record<string, string>
   redirect_base?: string
 }
@@ -3823,6 +3837,8 @@ export interface MCPUpdate {
   keywords?: string[]
   /** Tool name to allow, ask, or default. */
   policies?: Record<string, string>
+  /** Replaces what a plugin in a sandbox may reach. */
+  network?: string[]
 }
 
 export interface MCPLogLine {

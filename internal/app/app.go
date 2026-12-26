@@ -672,6 +672,7 @@ func New(opts Options) (*App, error) {
 	a.MCP = mcp.NewManager(db.SQL, secrets, toolReg, version.Version, logger)
 	a.MCP.Sample = a.mcpSample
 	a.MCP.PluginsDir = filepath.Join(cfg.DataDir, "plugins")
+	a.MCP.OwnPorts = func() []int { return []int{cfg.APIPort, cfg.InternalPort} }
 	if pyenv.Sandboxed() || pyenv.InContainer(cfg.DataDir) {
 		a.MCP.BundlesOff = "the Mac App Store's Toskar can't run programs from a file; the one from toskar.ai can"
 	}

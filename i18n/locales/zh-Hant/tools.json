@@ -200,7 +200,10 @@
     "command": "指令",
     "stored": "已儲存（{{value}}）。留空即可保留原值。",
     "saveAndCheck": "儲存並檢查",
-    "plugin": "外掛程式，版本 {{version}}"
+    "plugin": "外掛程式，版本 {{version}}",
+    "pluginSandboxed": "外掛程式，版本 {{version}}，在沙箱中",
+    "network": "它可以連線的位址",
+    "networkHelp": "每行一個，例如 api.example.com 或 192.168.1.20:8123。* 表示網際網路上的任何網站。儲存後外掛程式會停止，需要時再次啟動。"
   },
   "add": {
     "title": "加入工具",
@@ -280,7 +283,22 @@
       "tools": "它列出的工具",
       "installed": "版本 {{version}} 已安裝。請先在「工具來源」中移除它，再新增這一個。",
       "trust": "它的程式以你自己的權限在這台電腦上執行：可以讀取你的檔案並使用網際網路。只有在信任作者時才新增。",
-      "onePerLine": "每行一個。"
+      "onePerLine": "每行一個。",
+      "reach": {
+        "none": "不使用網路",
+        "some": "僅限這些位址",
+        "any": "網際網路上的任何網站"
+      },
+      "sandbox": "它在沙箱中執行：只能看到自己的檔案、你在這裡選擇的資料夾，以及允許連線的位址。",
+      "installBwrap": "在這台電腦上安裝 bubblewrap 並重新啟動 Toskar 後，外掛程式就會在沙箱中執行。",
+      "folders": "它可以使用的資料夾和檔案",
+      "reads": "{{name}}：讀取",
+      "changes": "{{name}}：讀取和變更",
+      "reaches": "它可以連線的位址",
+      "settingAddress": "「{{name}}」中的位址",
+      "both": "它可以把在那裡讀到的內容傳送到允許連線的位址。",
+      "asks": "它沒有說明需要連線到哪裡。允許它連線到哪裡？",
+      "addressesHint": "每行一個，例如 api.example.com 或 192.168.1.20:8123。"
     }
   },
   "comfyui": {

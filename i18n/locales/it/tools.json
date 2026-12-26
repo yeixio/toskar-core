@@ -202,7 +202,10 @@
     "command": "Comando",
     "stored": "Salvato ({{value}}). Lascia vuoto per mantenerlo.",
     "saveAndCheck": "Salva e controlla",
-    "plugin": "plugin, versione {{version}}"
+    "plugin": "plugin, versione {{version}}",
+    "pluginSandboxed": "plugin, versione {{version}}, in una sandbox",
+    "network": "Indirizzi che può raggiungere",
+    "networkHelp": "Uno per riga, come api.example.com o 192.168.1.20:8123. * indica qualsiasi sito su internet. Salvando, il plugin si ferma; riparte quando serve."
   },
   "add": {
     "title": "Aggiungi strumenti",
@@ -286,7 +289,22 @@
       "tools": "Strumenti che elenca",
       "installed": "La versione {{version}} è già installata. Rimuovila prima in Fonti di strumenti, poi aggiungi questa.",
       "trust": "Il suo programma funziona con il tuo stesso accesso a questo computer: può leggere i tuoi file e usare internet. Aggiungilo solo se ti fidi di chi l'ha fatto.",
-      "onePerLine": "Uno per riga."
+      "onePerLine": "Uno per riga.",
+      "reach": {
+        "none": "Niente in rete",
+        "some": "Solo questi indirizzi",
+        "any": "Qualsiasi sito su internet"
+      },
+      "sandbox": "Funziona in una sandbox: vede solo i propri file, le cartelle che scegli qui e gli indirizzi consentiti.",
+      "installBwrap": "Installa bubblewrap su questo computer e riavvia Toskar: i plugin funzioneranno in una sandbox.",
+      "folders": "Cartelle e file che può usare",
+      "reads": "{{name}}: li legge",
+      "changes": "{{name}}: li legge e li modifica",
+      "reaches": "Che cosa può raggiungere",
+      "settingAddress": "L'indirizzo in “{{name}}”",
+      "both": "Può inviare ciò che legge lì agli indirizzi consentiti.",
+      "asks": "Non dice che cosa deve raggiungere. Che cosa può raggiungere?",
+      "addressesHint": "Uno per riga, come api.example.com o 192.168.1.20:8123."
     }
   },
   "comfyui": {

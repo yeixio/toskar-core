@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.210"
+  version: "1.211"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2627,6 +2627,12 @@ paths:
                 bundle:
                   type: string
                   description: The id POST /api/v1/mcp/bundles gave a file (contract 1.210)
+                network:
+                  type: array
+                  items: {type: string}
+                  description: >-
+                    For a bundle in a sandbox that doesn't say what it needs to reach, what it may:
+                    hosts, * for any site on the internet, or none (contract 1.211)
                 values:
                   type: object
                   additionalProperties:
@@ -15490,7 +15496,7 @@ components:
     MCPBundle:
       type: object
       description: What an MCP bundle's file says about itself, before anything of it runs (#587, contract 1.210).
-      required: [fields, id, name, tools, version]
+      required: [fields, folders, id, name, sandbox, tools, version]
       properties:
         id: {type: string, description: The file's SHA-256. Give it as bundle to add the file.}
         name: {type: string}
@@ -15523,6 +15529,20 @@ components:
               description: {type: string}
         missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
         installed: {type: string, description: The version of it that is already here.}
+        sandbox: {type: string, enum: ["on", missing, "off"], description: 'Whether it will run in a sandbox: missing is a computer that could and lacks bubblewrap (contract 1.211).'}
+        network:
+          type: array
+          items: {type: string}
+          description: 'What it asks to reach: hosts, * for any site, or a setting''s label in braces. Left out when the file doesn''t say (contract 1.211).'
+        folders:
+          type: array
+          description: The folder and file settings it may use, by label (contract 1.211).
+          items:
+            type: object
+            required: [label, write]
+            properties:
+              label: {type: string}
+              write: {type: boolean}
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
@@ -15535,10 +15555,15 @@ components:
         plugin:
           type: object
           description: Set for a source installed from an MCP bundle (contract 1.210).
-          required: [version]
+          required: [network, sandboxed, version]
           properties:
             version: {type: string}
             author: {type: string}
+            sandboxed: {type: boolean, description: It runs in a sandbox (contract 1.211).}
+            network:
+              type: array
+              items: {type: string}
+              description: All it may reach in the sandbox (contract 1.211).
         where: {type: string, description: '"local" for a program on this computer, "remote" for a web address.'}
         command: {type: string}
         args:

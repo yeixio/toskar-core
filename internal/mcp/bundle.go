@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/plugbox"
 	"github.com/yeixio/toskar-core/internal/updates"
 )
 
@@ -50,6 +52,12 @@ type BundleRef struct {
 	// Folder is where it is unpacked, slash-separated from the plugins
 	// folder.
 	Folder string `json:"folder"`
+
+	// Sandboxed is set for one that only ever starts in a sandbox, where
+	// it sees Folders and reaches Hosts, and nothing else of the person's.
+	Sandboxed bool             `json:"sandboxed,omitempty"`
+	Hosts     []plugbox.Host   `json:"hosts,omitempty"`
+	Folders   []plugbox.Folder `json:"folders,omitempty"`
 }
 
 // Bundle is what a file says about itself, for the person to read before
@@ -68,6 +76,23 @@ type Bundle struct {
 	Missing string `json:"missing,omitempty"`
 	// Installed is the version of it that is already here.
 	Installed string `json:"installed,omitempty"`
+
+	// Sandbox is on when it will run in a sandbox here, missing when this
+	// computer could have one but lacks a program for it, or off.
+	Sandbox string `json:"sandbox"`
+	// Network is what it asks to reach: hosts, * for any site, and the
+	// label of a setting for the address given there, in braces. It is
+	// nil when the file doesn't say, and the person chooses.
+	Network *[]string `json:"network,omitempty"`
+	// Folders are the settings whose folders and files it may use, by
+	// label.
+	Folders []BundleFolder `json:"folders"`
+}
+
+// BundleFolder is a folder or file setting, and what a bundle does there.
+type BundleFolder struct {
+	Label string `json:"label"`
+	Write bool   `json:"write"`
 }
 
 // BundleTool is a tool a bundle's manifest lists.
@@ -100,6 +125,12 @@ type bundleManifest struct {
 	Meta struct {
 		Toskar struct {
 			Keywords []string `json:"keywords"`
+			// Network and Folders are nil when the file doesn't say.
+			Network *[]string `json:"network"`
+			Folders *[]struct {
+				Setting string `json:"setting"`
+				Write   bool   `json:"write"`
+			} `json:"folders"`
 		} `json:"ai.toskar"`
 	} `json:"_meta"`
 }
@@ -344,10 +375,96 @@ func (b *bundleManifest) config() bundleConfig {
 
 var bundleValueRe = regexp.MustCompile(`\$\{user_config\.([^}]+)\}`)
 
+// writes says whether it asks to change things in the folder chosen for a
+// setting. One that doesn't say might.
+func (b *bundleManifest) writes(key string) bool {
+	folders := b.Meta.Toskar.Folders
+	if folders == nil {
+		return true
+	}
+	for _, f := range *folders {
+		if f.Setting == key {
+			return f.Write
+		}
+	}
+	return false
+}
+
+// uvHosts are where uv gets the packages a bundle lists.
+var uvHosts = []string{"pypi.org", "files.pythonhosted.org"}
+
+// asks is the network part of the install page, or nil when the bundle
+// doesn't say what it needs.
+func (b *bundleManifest) asks() *[]string {
+	if b.Meta.Toskar.Network == nil {
+		return nil
+	}
+	out := []string{}
+	for _, n := range *b.Meta.Toskar.Network {
+		for _, s := range b.UserConfig {
+			if n == "${user_config."+s.key+"}" {
+				n = "{" + s.label() + "}"
+			}
+		}
+		out = append(out, n)
+	}
+	if b.Server.Type == "uv" {
+		out = append(out, uvHosts...)
+	}
+	return &out
+}
+
+// hosts are the addresses it may reach: the ones it asks for, with the
+// person's settings in place, or the ones they chose when it doesn't say.
+func (b *bundleManifest) hosts(values map[string][]string, chosen *[]string) ([]plugbox.Host, error) {
+	var out []plugbox.Host
+	add := func(raw string, typed bool) error {
+		h, err := plugbox.ParseHost(raw, typed)
+		if err == nil && !slices.Contains(out, h) {
+			out = append(out, h)
+		}
+		return err
+	}
+	if b.Meta.Toskar.Network == nil {
+		if chosen == nil {
+			return nil, fmt.Errorf("%s doesn't say what it needs to reach. Choose what it may", b.title())
+		}
+		for _, raw := range *chosen {
+			if err := add(raw, true); err != nil {
+				return nil, err
+			}
+		}
+	} else {
+		for _, raw := range *b.Meta.Toskar.Network {
+			m := bundleValueRe.FindStringSubmatch(raw)
+			if m == nil {
+				if err := add(raw, false); err != nil {
+					return nil, fmt.Errorf("its manifest.json isn't right: %w", err)
+				}
+				continue
+			}
+			if m[0] != raw {
+				return nil, fmt.Errorf("its manifest.json isn't right: %q mixes a setting with an address", raw)
+			}
+			for _, v := range values[m[1]] {
+				if err := add(v, true); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	if b.Server.Type == "uv" {
+		for _, raw := range uvHosts {
+			_ = add(raw, false)
+		}
+	}
+	return out, nil
+}
+
 // spec is the source to add, with the person's values in place. The bundle's
 // own folder stays as ${__dirname} until the server starts, so a data folder
 // that moves takes its plugins along.
-func (b *bundleManifest) spec(typed map[string]string) (Spec, error) {
+func (b *bundleManifest) spec(typed map[string]string, network *[]string, sandboxed bool) (Spec, error) {
 	values, secret := map[string][]string{}, map[string]bool{}
 	for _, s := range b.UserConfig {
 		text, given := typed[s.key]
@@ -371,6 +488,24 @@ func (b *bundleManifest) spec(typed map[string]string) (Spec, error) {
 		Name: b.title(), Command: c.Command, Env: map[string]string{}, Headers: map[string]string{},
 		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{},
 		Bundle: &BundleRef{Name: b.Name, Version: b.Version, Author: b.Author.Name, Description: truncate(b.Description, 600), Folder: b.folder()},
+	}
+	if ref := out.Bundle; sandboxed {
+		hosts, err := b.hosts(values, network)
+		if err != nil {
+			return Spec{}, err
+		}
+		ref.Sandboxed, ref.Hosts = true, hosts
+		for _, s := range b.UserConfig {
+			if !s.path() {
+				continue
+			}
+			for _, p := range values[s.key] {
+				if err := plugbox.CheckFolder(p); err != nil {
+					return Spec{}, err
+				}
+				ref.Folders = append(ref.Folders, plugbox.Folder{Path: filepath.Clean(p), Write: b.writes(s.key)})
+			}
+		}
 	}
 	for _, a := range c.Args {
 		if m := bundleValueRe.FindStringSubmatch(a); m != nil && m[0] == a && b.UserConfig.several(m[1]) {
@@ -551,7 +686,7 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if err := os.Rename(tmp.Name(), filepath.Join(uploads, id)); err != nil {
 		return Bundle{}, err
 	}
-	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Fields: []Field{}, Tools: []BundleTool{}}
+	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
 	for _, page := range []string{b.Homepage, b.Documentation} {
 		if out.Homepage == "" && strings.HasPrefix(page, "https://") {
 			out.Homepage = page
@@ -559,6 +694,9 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	}
 	for _, s := range b.UserConfig {
 		out.Fields = append(out.Fields, s.field())
+		if s.path() {
+			out.Folders = append(out.Folders, BundleFolder{Label: s.label(), Write: b.writes(s.key)})
+		}
 	}
 	out.Tools = append(out.Tools, b.Tools...)
 	if c := b.config().Command; !inBundle(c) && (c != "python" || MissingRuntime("python3") != "") {
@@ -570,6 +708,16 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 		out.Installed = old.spec.Bundle.Version
 	}
 	return out, nil
+}
+
+func sandboxHere() string {
+	switch err := plugbox.Available(); {
+	case err == nil:
+		return "on"
+	case errors.Is(err, plugbox.ErrNoBubblewrap):
+		return "missing"
+	}
+	return "off"
 }
 
 // dropUploads deletes files that were read before a time and not installed.
@@ -615,10 +763,6 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 		return Added{}, err
 	}
 	defer z.Close()
-	spec, err := b.spec(req.Values)
-	if err != nil {
-		return Added{}, err
-	}
 	// One at a time, so two can't unpack to the same folder.
 	m.bundleMu.Lock()
 	defer m.bundleMu.Unlock()
@@ -627,6 +771,10 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 	m.mu.Unlock()
 	if old != nil {
 		return Added{}, fmt.Errorf("%s is already installed, version %s. Remove it first, then add this one", old.spec.Name, old.spec.Bundle.Version)
+	}
+	spec, err := b.spec(req.Values, req.Network, plugbox.Available() == nil)
+	if err != nil {
+		return Added{}, err
 	}
 	own := filepath.Join(m.PluginsDir, b.slug())
 	// What an install that was cut short left behind.
@@ -670,7 +818,11 @@ func (m *Manager) placed(s Spec) Spec {
 		return s
 	}
 	s = s.clone()
-	dir := filepath.Join(m.PluginsDir, filepath.FromSlash(s.Bundle.Folder))
+	plugins := m.PluginsDir
+	if real, err := filepath.EvalSymlinks(plugins); err == nil {
+		plugins = real
+	}
+	dir := filepath.Join(plugins, filepath.FromSlash(s.Bundle.Folder))
 	vars := bundleVars(dir)
 	s.Dir, s.Command = dir, vars.Replace(s.Command)
 	for i, a := range s.Args {
@@ -701,4 +853,75 @@ func (m *Manager) placed(s Spec) Spec {
 		s.Env["UV_PROJECT_ENVIRONMENT"] = filepath.Join(filepath.Dir(dir), "data", "venv")
 	}
 	return s
+}
+
+// sandboxEnv is what a program in the sandbox is told: the language and time
+// zone, the network's own certificates, and the plugin's settings.
+func sandboxEnv(base []string, data string, add map[string]string) []string {
+	var out []string
+	for _, kv := range base {
+		k, _, _ := strings.Cut(kv, "=")
+		if _, given := add[k]; given || !slices.Contains([]string{"LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ", "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "REQUESTS_CA_BUNDLE"}, k) {
+			continue
+		}
+		out = append(out, kv)
+	}
+	path := "/usr/local/bin:/usr/bin:/bin"
+	if add["PATH"] != "" {
+		path = add["PATH"] + ":" + path
+	}
+	out = append(out, "HOME="+data, "TMPDIR=/tmp", "PATH="+path)
+	for _, k := range sortedKeys(add) {
+		if !slices.Contains([]string{"PATH", "HOME", "TMPDIR"}, k) {
+			out = append(out, k+"="+add[k])
+		}
+	}
+	return out
+}
+
+// startSandboxed starts a placed bundle's program in its sandbox. It never
+// starts without one.
+func (m *Manager) startSandboxed(ctx context.Context, srv *server, spec Spec, args []string) (Transport, error) {
+	if err := plugbox.Available(); err != nil {
+		return nil, fmt.Errorf("%s only runs in a sandbox: %w", spec.Name, err)
+	}
+	program, err := lookPath(spec.Command, searchPath())
+	if err != nil {
+		return nil, err
+	}
+	data := filepath.Join(filepath.Dir(spec.Dir), "data")
+	if err := os.MkdirAll(data, 0o700); err != nil {
+		return nil, err
+	}
+	env := maps.Clone(spec.Env)
+	uv := baseCommand(spec.Command) == "uv"
+	if uv {
+		env["UV_CACHE_DIR"] = filepath.Join(data, "uv")
+		// It uses the Python that's here.
+		env["UV_PYTHON_DOWNLOADS"] = "never"
+	}
+	// Toskar's own data folder is hidden, also when it is inside a folder
+	// the plugin was given.
+	hidden := filepath.Dir(filepath.Dir(filepath.Dir(spec.Dir)))
+	box := plugbox.Box{
+		Dir: spec.Dir, Data: data, DirWritable: uv, Folders: spec.Bundle.Folders, Hosts: spec.Bundle.Hosts, Hidden: []string{hidden},
+		Program: program, Args: args, Env: sandboxEnv(os.Environ(), data, env),
+		Told: func(addr string, refused bool) {
+			if refused {
+				srv.logs.add("error", "Refused: it may not reach "+addr+".")
+				return
+			}
+			if m.Reached != nil {
+				m.Reached(context.WithoutCancel(ctx), false, spec.Name+" ("+addr+")", "the plugin connected")
+			}
+		},
+	}
+	if m.OwnPorts != nil {
+		box.OwnPorts = m.OwnPorts()
+	}
+	cmd, ended, err := box.Command()
+	if err != nil {
+		return nil, err
+	}
+	return startCommand(cmd, spec.Command, ended, func(line string) { srv.logs.add("output", line) })
 }
