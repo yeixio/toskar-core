@@ -45,9 +45,11 @@ const (
 
 // BundleRef is the bundle a source was installed from.
 type BundleRef struct {
-	Name        string `json:"name"`
-	Version     string `json:"version"`
-	Author      string `json:"author,omitempty"`
+	Name    string `json:"name"`
+	Version string `json:"version"`
+	Author  string `json:"author,omitempty"`
+	// Publisher is who signed it, by a name an authority vouched for.
+	Publisher   string `json:"publisher,omitempty"`
 	Description string `json:"description,omitempty"`
 	// Folder is where it is unpacked, slash-separated from the plugins
 	// folder.
@@ -67,14 +69,20 @@ type BundleRef struct {
 // anything of it runs.
 type Bundle struct {
 	// ID is the file's SHA-256. Give it to Add to install the file.
-	ID          string       `json:"id"`
-	Name        string       `json:"name"`
-	Version     string       `json:"version"`
-	Description string       `json:"description,omitempty"`
-	Author      string       `json:"author,omitempty"`
-	Homepage    string       `json:"homepage,omitempty"`
-	Fields      []Field      `json:"fields"`
-	Tools       []BundleTool `json:"tools"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Description string `json:"description,omitempty"`
+	Author      string `json:"author,omitempty"`
+	Homepage    string `json:"homepage,omitempty"`
+	// Signature is none, unknown when nobody trusted vouches for the
+	// signer, signed, or expired. The last two come with a Publisher, and
+	// the Issuer who vouches for that name.
+	Signature string       `json:"signature"`
+	Publisher string       `json:"publisher,omitempty"`
+	Issuer    string       `json:"issuer,omitempty"`
+	Fields    []Field      `json:"fields"`
+	Tools     []BundleTool `json:"tools"`
 	// Missing names a program it needs that is not installed.
 	Missing string `json:"missing,omitempty"`
 	// Installed is the version of it that is already here.
@@ -82,6 +90,9 @@ type Bundle struct {
 	// InstalledAuthor is who made the installed version, when that is
 	// someone else.
 	InstalledAuthor string `json:"installed_author,omitempty"`
+	// InstalledPublisher is who signed the installed version, when this
+	// file isn't signed by them.
+	InstalledPublisher string `json:"installed_publisher,omitempty"`
 	// NewNetwork is what of Network the installed version didn't ask for.
 	NewNetwork []string `json:"new_network,omitempty"`
 	// Reaches is what the installed version may reach, when the person
@@ -115,6 +126,7 @@ type BundleTool struct {
 }
 
 type bundleManifest struct {
+	signed          signature
 	ManifestVersion string       `json:"manifest_version"`
 	DXTVersion      string       `json:"dxt_version"`
 	Name            string       `json:"name"`
@@ -506,7 +518,7 @@ func (b *bundleManifest) spec(typed map[string]string, network *[]string, sandbo
 	out := Spec{
 		Name: b.title(), Command: c.Command, Env: map[string]string{}, Headers: map[string]string{},
 		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{}, secretSettings: hiddenSettings,
-		Bundle: &BundleRef{Settings: plain, Name: b.Name, Version: b.Version, Author: b.Author.Name, Description: truncate(b.Description, 600), Folder: b.folder()},
+		Bundle: &BundleRef{Settings: plain, Name: b.Name, Version: b.Version, Author: b.Author.Name, Publisher: b.signed.Publisher, Description: truncate(b.Description, 600), Folder: b.folder()},
 	}
 	if ref := out.Bundle; sandboxed {
 		hosts, err := b.hosts(values, network)
@@ -570,19 +582,46 @@ func (b *bundleManifest) folder() string {
 	return path.Join(b.slug(), "v"+v)
 }
 
-// openBundle reads a file's manifest and checks every path in it, without
-// unpacking anything.
-func openBundle(file, version string) (*zip.ReadCloser, *bundleManifest, error) {
-	z, err := zip.OpenReader(file)
+// bundleFile is an open bundle.
+type bundleFile struct {
+	*zip.Reader
+	io.Closer
+}
+
+// openBundle reads a file's signature and manifest and checks every path in
+// it, without unpacking anything.
+func (m *Manager) openBundle(file string) (*bundleFile, *bundleManifest, error) {
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, nil, err
+	}
+	z, b, err := m.readBundleFile(f)
+	if err != nil {
+		f.Close()
+		return nil, nil, err
+	}
+	return &bundleFile{Reader: z, Closer: f}, b, nil
+}
+
+func (m *Manager) readBundleFile(f *os.File) (*zip.Reader, *bundleManifest, error) {
+	info, err := f.Stat()
+	if err != nil {
+		return nil, nil, err
+	}
+	signed, end, err := m.checkSignature(f, info.Size())
+	if err != nil {
+		return nil, nil, err
+	}
+	z, err := zip.NewReader(unsignedPart{f, end}, info.Size())
 	if err != nil {
 		return nil, nil, errors.New("that file isn't an MCP bundle: it can't be opened as a ZIP")
 	}
-	m, err := readBundle(&z.Reader, version)
+	b, err := readBundle(z, m.version)
 	if err != nil {
-		z.Close()
 		return nil, nil, err
 	}
-	return z, m, nil
+	b.signed = signed
+	return z, b, nil
 }
 
 func readBundle(z *zip.Reader, version string) (*bundleManifest, error) {
@@ -696,7 +735,7 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if err = errors.Join(err, tmp.Close()); err != nil {
 		return Bundle{}, fmt.Errorf("the file couldn't be read: %w", err)
 	}
-	z, b, err := openBundle(tmp.Name(), m.version)
+	z, b, err := m.openBundle(tmp.Name())
 	if err != nil {
 		return Bundle{}, err
 	}
@@ -705,7 +744,7 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if err := os.Rename(tmp.Name(), filepath.Join(uploads, id)); err != nil {
 		return Bundle{}, err
 	}
-	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
+	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Signature: b.signed.State, Publisher: b.signed.Publisher, Issuer: b.signed.Issuer, Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
 	for _, page := range []string{b.Homepage, b.Documentation} {
 		if out.Homepage == "" && strings.HasPrefix(page, "https://") {
 			out.Homepage = page
@@ -783,7 +822,7 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 	if _, err := os.Stat(file); errors.Is(err, fs.ErrNotExist) {
 		return Added{}, errors.New("choose the file again: it waited too long to be installed")
 	}
-	z, b, err := openBundle(file, m.version)
+	z, b, err := m.openBundle(file)
 	if err != nil {
 		return Added{}, err
 	}
@@ -798,7 +837,7 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 		if !req.Update {
 			return Added{}, fmt.Errorf("%s is already installed, version %s. Choose the file again to update it", old.spec.Name, old.spec.Bundle.Version)
 		}
-		if err := m.updateBundle(ctx, old, &z.Reader, b, req); err != nil {
+		if err := m.updateBundle(ctx, old, z.Reader, b, req); err != nil {
 			return Added{}, err
 		}
 		z.Close()
@@ -814,7 +853,7 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 	if err := os.RemoveAll(own); err != nil {
 		return Added{}, err
 	}
-	err = unpack(&z.Reader, filepath.Join(m.PluginsDir, filepath.FromSlash(spec.Bundle.Folder)))
+	err = unpack(z.Reader, filepath.Join(m.PluginsDir, filepath.FromSlash(spec.Bundle.Folder)))
 	var added Added
 	if err == nil {
 		err = os.MkdirAll(filepath.Join(own, "data"), 0o700)

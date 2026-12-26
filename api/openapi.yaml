@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.213"
+  version: "1.214"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -15525,7 +15525,7 @@ components:
     MCPBundle:
       type: object
       description: What an MCP bundle's file says about itself, before anything of it runs (#587, contract 1.210).
-      required: [fields, folders, id, name, sandbox, tools, version]
+      required: [fields, folders, id, name, sandbox, signature, tools, version]
       properties:
         id: {type: string, description: The file's SHA-256. Give it as bundle to add the file.}
         name: {type: string}
@@ -15559,6 +15559,10 @@ components:
               description: {type: string}
         missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
         installed: {type: string, description: 'The version of it that is already here. Its settings are the fields'' defaults (contract 1.213).'}
+        signature: {type: string, enum: [none, unknown, signed, expired], description: 'What its signature amounts to: unknown is one nobody this computer trusts vouches for, and expired one whose certificate has ended since (contract 1.214).'}
+        publisher: {type: string, description: 'Who signed it, when signature is signed or expired (contract 1.214).'}
+        issuer: {type: string, description: 'The authority that vouches for publisher (contract 1.214).'}
+        installed_publisher: {type: string, description: 'Who signed the installed version, when this file isn''t signed by them (contract 1.214).'}
         installed_author: {type: string, description: 'Who made that one, when it is someone else (contract 1.213).'}
         new_network:
           type: array
@@ -15599,6 +15603,7 @@ components:
           properties:
             version: {type: string}
             author: {type: string}
+            publisher: {type: string, description: 'Who signed it, when an authority this computer trusts vouches for the name (contract 1.214).'}
             sandboxed: {type: boolean, description: It runs in a sandbox (contract 1.211).}
             network:
               type: array

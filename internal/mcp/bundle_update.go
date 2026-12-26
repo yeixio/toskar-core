@@ -32,7 +32,10 @@ func (m *Manager) installedManifest(ref BundleRef) *bundleManifest {
 func (m *Manager) compare(out *Bundle, b *bundleManifest, id string, ref BundleRef) {
 	was := m.installedManifest(ref)
 	out.Installed = ref.Version
-	if ref.Author != b.Author.Name {
+	switch by := b.signed.Publisher; {
+	case ref.Publisher != "" && !strings.EqualFold(ref.Publisher, by):
+		out.InstalledPublisher = ref.Publisher
+	case ref.Publisher == "" && ref.Author != b.Author.Name:
 		out.InstalledAuthor = ref.Author
 	}
 	sec, _ := m.readSecrets(id)

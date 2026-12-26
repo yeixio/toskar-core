@@ -265,7 +265,12 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         </form>
       </div>
 
-      {source.plugin && <p className="text-xs text-ink-faint">{t('sources.updatePlugin')}</p>}
+      {source.plugin && (
+        <p className="text-xs text-ink-faint">
+          {source.plugin.publisher && <>{t('sources.pluginSigned', { publisher: source.plugin.publisher })} </>}
+          {t('sources.updatePlugin')}
+        </p>
+      )}
       {source.plugin?.sandboxed && <PluginNetwork key={source.plugin.network.join()} network={source.plugin.network} m={m} />}
 
       {(source.events?.length ?? 0) > 0 && (

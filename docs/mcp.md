@@ -46,7 +46,7 @@ An entry whose program is missing says so ("Needs uv") and links to the installe
 
 An [MCP bundle](https://github.com/modelcontextprotocol/mcpb) (`.mcpb`, or the older `.dxt`) is one file with a server and the settings it asks for. Bundles made for other apps, such as Claude Desktop, work too.
 
-Choose the file on **From a file**. Toskar reads it without running anything, and shows who made it, the tools it lists, and its settings. Its author, name, and version are the file's own word: Toskar doesn't check signatures yet. Then **Add** unpacks it and starts it, and it is a tool source like any other.
+Choose the file on **From a file**. Toskar reads it without running anything, and shows who made it, the tools it lists, and its settings. Its author, name, and version are the file's own word. Who [signed](#who-signed-a-plugin) it is checked. Then **Add** unpacks it and starts it, and it is a tool source like any other.
 
 - **On Linux it runs in a sandbox**, made by bubblewrap (`bwrap`, from your package manager; restart Toskar after installing it). It sees the system's programs, its own files, and the folders you choose in its settings, and none of the rest of yours or Toskar's. It has no network but the addresses on the page: ones it asks for, or, when the file doesn't say, ones you choose. Change them later on the source's card.
 - **Elsewhere it runs with your own access**, as every other tool source on this computer does. It can read your files and use the internet, so add only what you trust. The page says which it is. A sandbox for macOS is [next](plugins.md#building-it). One added in a sandbox never starts without it.
@@ -55,9 +55,24 @@ Choose the file on **From a file**. Toskar reads it without running anything, an
 - **Settings marked as secrets** go to the secret store.
 - **Files** are in `plugins/<name>` in Toskar's data folder. **Remove** deletes them, with what the plugin kept in its `data` folder there. Backups include them.
 - **What it reached** is in What left this computer, by address. What it was refused is in its log.
-- **To update one**, choose the newer file the same way. The page marks what it asks for that the installed version didn't, and says when it names another author. Its settings, the tools you allowed, and its data stay. When the new version can't start, the old one does as before.
+- **To update one**, choose the newer file the same way. The page marks what it asks for that the installed version didn't, and says when someone else signed it, or when an unsigned one names another author. Its settings, the tools you allowed, and its data stay. When the new version can't start, the old one does as before.
 
 Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
+
+#### Who signed a plugin
+
+A signature says who made a file, not that it's safe. `mcpb sign` adds one, and Toskar checks it before showing anything:
+
+| The page says | It means |
+| --- | --- |
+| Signed by a name | An authority this computer trusts for signing programs vouches for that name. |
+| Signed, with a certificate that has ended since | The name was checked, and nothing proves the file was signed while the certificate still counted. A bundle has no trusted time in it. |
+| Signed by someone this computer can't check | Often a certificate someone made for themselves. It proves nothing, so its name isn't shown. |
+| Not signed | Most plugins today. |
+
+A file that was changed after it was signed isn't read at all. Toskar remembers who signed the installed version, and warns when an update is signed by someone else or not signed.
+
+The authorities are the computer's own: the system's certificates on Linux and Windows, and the Keychain on a Mac. A company's own authority counts once it's installed there. Linux lists authorities for websites, and one that only signs programs can be missing. Toskar doesn't ask the internet whether a certificate was withdrawn.
 
 #### What a plugin in a sandbox may reach
 

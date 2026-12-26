@@ -141,7 +141,7 @@ describe('ToolSources', () => {
 
   it('adds a plugin from its file, once its settings are filled in', async () => {
     const bundle = {
-      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [{ name: 'get_weather' }], sandbox: 'missing' as const, folders: [],
+      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [{ name: 'get_weather' }], sandbox: 'missing' as const, signature: 'none' as const, folders: [],
       fields: [
         { key: 'pin', label: 'PIN', secret: true },
         { key: 'round', label: 'Round', kind: 'switch' as const, optional: true, default: 'false' },
@@ -171,7 +171,7 @@ describe('ToolSources', () => {
 
   it('shows what a plugin in a sandbox may do, and changes it later', async () => {
     vi.mocked(api.readMCPBundle).mockResolvedValue({
-      id: 'abc', name: 'Weather station', version: '1.0.0', tools: [], sandbox: 'on',
+      id: 'abc', name: 'Weather station', version: '1.0.0', tools: [], sandbox: 'on', signature: 'none' as const,
       fields: [{ key: 'out', label: 'Reports', kind: 'folder', optional: true }],
       folders: [{ label: 'Reports', write: true }], network: ['{Station address}', 'api.weather.example'],
     })
@@ -200,7 +200,7 @@ describe('ToolSources', () => {
   })
 
   it('asks what a plugin may reach when its file does not say', async () => {
-    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '1', tools: [], sandbox: 'on', fields: [], folders: [] })
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '1', tools: [], sandbox: 'on', signature: 'none' as const, fields: [], folders: [] })
     vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({}) })
     renderIt()
     fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
@@ -217,7 +217,7 @@ describe('ToolSources', () => {
 
   it('updates an installed plugin, marking what is new', async () => {
     vi.mocked(api.readMCPBundle).mockResolvedValue({
-      id: 'abc', name: 'Weather station', version: '1.1.0', author: 'Bo', installed: '1.0.0', installed_author: 'Ana', tools: [], sandbox: 'on',
+      id: 'abc', name: 'Weather station', version: '1.1.0', author: 'Bo', installed: '1.0.0', installed_author: 'Ana', tools: [], sandbox: 'on', signature: 'none' as const,
       fields: [
         { key: 'pin', label: 'PIN', help: 'On the back', secret: true, kept: true },
         { key: 'count', label: 'Readings', default: '7' },
@@ -238,8 +238,25 @@ describe('ToolSources', () => {
     await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '', count: '7' }, update: true }))
   })
 
+  it('says who signed a plugin, and when the publisher changes', async () => {
+    const file = { id: 'abc', name: 'Adder', version: '2', author: 'Ana', installed: '1', tools: [], sandbox: 'on' as const, fields: [], folders: [], network: [] }
+    vi.mocked(api.readMCPBundle)
+      .mockResolvedValueOnce({ ...file, signature: 'signed', publisher: 'Bo Ltd', issuer: 'Test Authority', installed_publisher: 'Ana Ltd' })
+      .mockResolvedValueOnce({ ...file, id: 'abd', signature: 'unknown', installed_publisher: 'Ana Ltd' })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    const choose = () => fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'adder.mcpb')] } })
+    choose()
+    expect(await screen.findByText('Signed by Bo Ltd. Test Authority checked the name.')).toBeInTheDocument()
+    expect(screen.getByText(/was signed by Ana Ltd. This file is signed by Bo Ltd/)).toBeInTheDocument()
+    choose()
+    expect(await screen.findByText(/was signed by Ana Ltd. This file isn't/)).toBeInTheDocument()
+    expect(screen.getByText(/signed by someone this computer can't check/)).toBeInTheDocument()
+  })
+
   it('starts an update from what the plugin may reach', async () => {
-    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '2', installed: '1', tools: [], sandbox: 'on', fields: [], folders: [], reaches: ['nas.local:8123'] })
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '2', installed: '1', tools: [], sandbox: 'on', signature: 'none' as const, fields: [], folders: [], reaches: ['nas.local:8123'] })
     vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({ id: 'adder', name: 'Adder' }) })
     renderIt()
     fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))

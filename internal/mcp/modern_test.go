@@ -65,6 +65,26 @@ func TestNewestVersion(t *testing.T) {
 	}
 }
 
+// A server may say its tools changed before Toskar is done starting it.
+func TestToolsChangedWhileStarting(t *testing.T) {
+	h := newHarness(t)
+	ctx := context.Background()
+	spec := fakeStdioSpec("Notes", map[string]string{"MCP_FAKE_SPEAKS": "older"})
+	if _, err := h.m.Add(ctx, AddRequest{Spec: &spec}); err != nil {
+		t.Fatal(err)
+	}
+	h.m.IdleAfter = -time.Second
+	h.m.stopIdle()
+	h.m.refreshTools(ctx, h.m.servers["notes"])
+	if logs, _ := h.m.Logs("notes"); hasLog(logs, "Tool list changed") {
+		t.Fatal("listed the tools of a stopped server")
+	}
+	if _, err := h.m.Call(ctx, "notes", "get_weather", map[string]any{"city": "Bergen"}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { logs, _ := h.m.Logs("notes"); return hasLog(logs, "Tool list changed") })
+}
+
 // A server that never stops asking gets an end.
 func TestServerThatOnlyAsks(t *testing.T) {
 	h := newHarness(t)

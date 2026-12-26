@@ -208,7 +208,8 @@
     "pluginSandboxed": "plugin, version {{version}}, dans un bac à sable",
     "network": "Adresses qu'il peut joindre",
     "networkHelp": "Une par ligne, comme api.example.com ou 192.168.1.20:8123. * désigne n'importe quel site sur Internet. L'enregistrement arrête le plugin ; il redémarre au besoin.",
-    "updatePlugin": "Pour le mettre à jour, choisissez son fichier plus récent dans Ajouter des outils › Depuis un fichier."
+    "updatePlugin": "Pour le mettre à jour, choisissez son fichier plus récent dans Ajouter des outils › Depuis un fichier.",
+    "pluginSigned": "Signé par {{publisher}}."
   },
   "add": {
     "title": "Ajouter des outils",
@@ -312,7 +313,13 @@
       "new": "nouveau",
       "update": "Mettre à jour {{name}}",
       "updating": "Mise à jour…",
-      "keep": "Laissez vide pour garder la valeur actuelle."
+      "keep": "Laissez vide pour garder la valeur actuelle.",
+      "signed": "Signé par {{publisher}}. {{issuer}} a vérifié ce nom.",
+      "signedExpired": "Signé par {{publisher}}, avec un certificat qui a expiré depuis.",
+      "notSigned": "Non signé : rien ne prouve qui l'a créé.",
+      "signedUnknown": "Signé par quelqu'un que cet ordinateur ne peut pas vérifier : rien ne prouve qui l'a créé.",
+      "otherPublisher": "La version installée était signée par {{old}}. Ce fichier est signé par {{new}}. Ne mettez à jour que si vous savez pourquoi.",
+      "noPublisher": "La version installée était signée par {{old}}. Ce fichier ne l'est pas. Ne mettez à jour que si vous savez pourquoi."
     }
   },
   "comfyui": {

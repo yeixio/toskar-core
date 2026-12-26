@@ -3683,6 +3683,8 @@ export interface MCPServer {
   plugin?: {
     version: string
     author?: string
+    /** Who signed it, when an authority vouches for the name. */
+    publisher?: string
     /** It runs in a sandbox, where network is all it may reach. */
     sandboxed: boolean
     network: string[]
@@ -3805,7 +3807,14 @@ export interface MCPBundle {
   missing?: string
   /** The version of it that is already here. */
   installed?: string
-  /** Who made that one, when it is someone else. */
+  /** unknown: signed, and nobody this computer trusts vouches for by whom. expired: the certificate has ended since. */
+  signature: 'none' | 'unknown' | 'signed' | 'expired'
+  /** Who signed it, and the authority that vouches for the name. */
+  publisher?: string
+  issuer?: string
+  /** Who signed the installed version, when this file isn't signed by them. */
+  installed_publisher?: string
+  /** Who made the installed version, when it is someone else. */
   installed_author?: string
   /** What of network the installed one didn't ask for. */
   new_network?: string[]

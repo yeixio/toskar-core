@@ -208,7 +208,8 @@
     "pluginSandboxed": "plugin, versão {{version}}, em uma sandbox",
     "network": "Endereços que ele pode acessar",
     "networkHelp": "Um por linha, como api.example.com ou 192.168.1.20:8123. * é qualquer site da internet. Ao salvar, o plugin para; ele volta a iniciar quando for preciso.",
-    "updatePlugin": "Para atualizar, escolha o arquivo mais novo em Adicionar ferramentas › De um arquivo."
+    "updatePlugin": "Para atualizar, escolha o arquivo mais novo em Adicionar ferramentas › De um arquivo.",
+    "pluginSigned": "Assinado por {{publisher}}."
   },
   "add": {
     "title": "Adicionar ferramentas",
@@ -312,7 +313,13 @@
       "new": "novo",
       "update": "Atualizar {{name}}",
       "updating": "Atualizando…",
-      "keep": "Deixe em branco para manter o atual."
+      "keep": "Deixe em branco para manter o atual.",
+      "signed": "Assinado por {{publisher}}. {{issuer}} verificou o nome.",
+      "signedExpired": "Assinado por {{publisher}}, com um certificado que já expirou.",
+      "notSigned": "Não assinado, então nada prova quem o fez.",
+      "signedUnknown": "Foi assinado por alguém que este computador não consegue verificar, então nada prova quem o fez.",
+      "otherPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo foi assinado por {{new}}. Atualize só se souber o motivo.",
+      "noPublisher": "A versão instalada foi assinada por {{old}}. Este arquivo não foi. Atualize só se souber o motivo."
     }
   },
   "comfyui": {

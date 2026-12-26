@@ -103,7 +103,7 @@ Two limits to be honest about. The proxy sees a host's name, not what is sent to
 - A plugin can't add to what an automation may do. Its tools go on an automation's allowed actions one by one, by a person.
 - It gets no key to Toskar's own API. If one needs chats or knowledge later, that is a permission of its own, designed then.
 
-**Signatures** say who made it, not that it's safe. An `.mcpb` can carry a PKCS#7 signature. Toskar shows the name from a certificate it can trace to a known authority, says "Not signed" for the rest, and treats a self-signed one as not signed. It remembers the publisher so an update from another stands out.
+**Signatures** say who made it, not that it's safe ([built](mcp.md#who-signed-a-plugin)). An `.mcpb` can carry a PKCS#7 signature. Toskar shows the name from a certificate it can trace to a known authority, and says for the rest that nothing proves who made it. It remembers the publisher so an update from another stands out.
 
 **Organizations** can turn plugins off, or allow only the ones on a list.
 
@@ -124,7 +124,7 @@ One pull request each, in this order. The first two are useful alone.
 1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
 2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
 3. **Events as triggers** (built).
-4. **Updates** (from a file: built), **signatures, and the organization's list.**
+4. **Updates** (from a file: built), **signatures** (built), **and the organization's list.**
 5. **Pages** under an answer.
 6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.
 7. **A tutorial:** the weather station above, from an empty folder to installed.

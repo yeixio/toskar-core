@@ -207,7 +207,8 @@
     "pluginSandboxed": "plugin, version {{version}}, in a sandbox",
     "network": "Addresses it may reach",
     "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed.",
-    "updatePlugin": "To update it, choose its newer file under Add tools › From a file."
+    "updatePlugin": "To update it, choose its newer file under Add tools › From a file.",
+    "pluginSigned": "Signed by {{publisher}}."
   },
   "add": {
     "title": "Add tools",
@@ -309,7 +310,13 @@
       "new": "new",
       "update": "Update {{name}}",
       "updating": "Updating…",
-      "keep": "Leave it blank to keep the one you have."
+      "keep": "Leave it blank to keep the one you have.",
+      "signed": "Signed by {{publisher}}. {{issuer}} checked the name.",
+      "signedExpired": "Signed by {{publisher}}, with a certificate that has ended since.",
+      "notSigned": "Not signed, so nothing proves who made it.",
+      "signedUnknown": "It's signed by someone this computer can't check, so nothing proves who made it.",
+      "otherPublisher": "The installed version was signed by {{old}}. This file is signed by {{new}}. Update only if you know why.",
+      "noPublisher": "The installed version was signed by {{old}}. This file isn't. Update only if you know why."
     }
   },
   "comfyui": {
