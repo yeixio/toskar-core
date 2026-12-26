@@ -1045,7 +1045,19 @@
     "instructionsPlaceholder": "Zeig Codebeispiele in Go. Nenne am Ende die Quellen.",
     "save": "Speichern",
     "saving": "Wird gespeichert …",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "location": "Dein Standort",
+    "locationPlaceholder": "Hamburg-Altona",
+    "locationHint": "Wird nur für Fragen zu Orten in der Nähe, zum Wetter und zu Wegbeschreibungen verwendet. Lass das Feld leer, um jedes Mal einen Ort zu nennen.",
+    "device": {
+      "label": "Standort dieses Geräts verwenden",
+      "hint": "Bei Orten in der Nähe, Wetter und Wegbeschreibungen dort beginnen, wo dieses Gerät gerade ist. Der Standort geht mit jeder Nachricht an deinen eigenen Computer und wird nicht gespeichert. Eine Suche nach Orten in der Nähe schickt diesen Punkt an einen Kartendienst.",
+      "asking": "Dieses Gerät wird gefragt…",
+      "denied": "Toskar darf den Standort dieses Geräts nicht verwenden. Erlaube es in den Geräteeinstellungen und versuche es noch einmal.",
+      "failed": "Dieses Gerät konnte nicht sagen, wo es ist. Versuche es gleich noch einmal.",
+      "using": "Verwendet, wo dieses Gerät ist, auf etwa {{meters}} m genau.",
+      "openSettings": "Einstellungen öffnen"
+    }
   },
   "whatLeft": {
     "nothing": "In den letzten 30 Tagen hat nichts diesen Computer verlassen.",

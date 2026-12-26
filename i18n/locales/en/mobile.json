@@ -1145,7 +1145,19 @@
     "instructionsPlaceholder": "Show code examples in Go. Mention sources at the end.",
     "save": "Save",
     "saving": "Saving…",
-    "saved": "Saved"
+    "saved": "Saved",
+    "location": "Your location",
+    "locationPlaceholder": "Juneau, AK",
+    "locationHint": "Used only for questions about nearby places, weather, and directions. Leave it empty to name a place each time.",
+    "device": {
+      "label": "Use this device's location",
+      "hint": "For nearby places, weather, and directions, start from where this device is now. It goes with each message to your own computer and isn't kept. A search for places near you sends that point to a map service.",
+      "asking": "Asking this device…",
+      "denied": "Toskar isn't allowed to use this device's location. Allow it in the device's settings, then try again.",
+      "failed": "This device couldn't say where it is. Try again in a moment.",
+      "using": "Using where this device is, within about {{meters}} m.",
+      "openSettings": "Open settings"
+    }
   },
   "whatLeft": {
     "nothing": "Nothing left this computer in the last 30 days.",
