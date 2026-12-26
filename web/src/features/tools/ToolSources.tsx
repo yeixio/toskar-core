@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { Toggle } from '@/components/ui/Toggle'
 import { api } from '@/lib/api'
 import type { MCPPrompt, MCPServer, MCPSpec, MCPUpdate } from '@/types/api'
-import { AddToolSource } from './AddToolSource'
+import { AddToolSource, BundleSetup } from './AddToolSource'
 import { FinishSignIn } from './FinishSignIn'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
 import { lines, errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
@@ -171,6 +171,9 @@ function SourceCard({ source }: { source: MCPServer }) {
         </div>
       )}
       {source.status === 'sign_in' && m.signIn.data?.paste_back && <FinishSignIn />}
+      {source.plugin?.listed && source.plugin.newer && (
+        <NewerPlugin key={source.plugin.newer} name={source.plugin.listed} version={source.plugin.newer} />
+      )}
       {m.error && <ShownError error={m.error} className="text-xs text-danger" />}
       {open && <SourceDetails source={source} m={m} onSignIn={startSignIn} />}
     </div>
@@ -271,7 +274,7 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
       {source.plugin && (
         <p className="text-xs text-ink-faint">
           {source.plugin.publisher && <>{t('sources.pluginSigned', { publisher: source.plugin.publisher })} </>}
-          {t('sources.updatePlugin')}
+          {!source.plugin.listed && t('sources.updatePlugin')}
         </p>
       )}
       {source.plugin?.sandboxed && <PluginNetwork key={source.plugin.network.join()} network={source.plugin.network} m={m} />}
@@ -345,6 +348,26 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         </div>
         {editing && <EditSource source={source} onDone={() => setEditing(false)} />}
       </div>
+    </div>
+  )
+}
+
+/** A newer version the directory has. It's downloaded, and then put in, only when asked. */
+function NewerPlugin({ name, version }: { name: string; version: string }) {
+  const { t } = useTranslation('tools')
+  const read = useMutation({ mutationFn: () => api.readListedPlugin(name) })
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-ink">
+        <span>{t('sources.pluginNewer', { version })}</span>
+        {!read.data && (
+          <button type="button" className="btn-secondary px-3 py-1.5 text-xs" disabled={read.isPending} onClick={() => read.mutate()}>
+            {t(read.isPending ? 'add.directory.downloading' : 'add.directory.download')}
+          </button>
+        )}
+      </div>
+      {read.isError && <ShownError {...shownError(read.error)} className="text-xs text-danger" />}
+      {read.data && <BundleSetup key={read.data.id} bundle={read.data} onAdded={() => read.reset()} />}
     </div>
   )
 }

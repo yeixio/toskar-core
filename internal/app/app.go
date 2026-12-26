@@ -1851,6 +1851,11 @@ func (a *App) Start(ctx context.Context) error {
 			defer a.wg.Done()
 			a.MCP.Run(ctx)
 		}()
+		a.wg.Add(1)
+		go func() {
+			defer a.wg.Done()
+			a.newerPluginsLoop(ctx)
+		}()
 	}
 	a.indexKnowledge(ctx)
 	// Admins hear once of a newer generation of an installed model (#593).

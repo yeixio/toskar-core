@@ -135,6 +135,8 @@ type server struct {
 	// stale is set when it said its tools changed while it was still
 	// starting.
 	stale bool
+	// newer is the version the directory has of a plugin that is behind it.
+	newer string
 	// waiting counts the automations waiting for its events, which keep it
 	// running (#587).
 	waiting int

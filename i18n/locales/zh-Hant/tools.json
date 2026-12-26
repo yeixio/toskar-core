@@ -210,7 +210,8 @@
     "network": "它可以連線的位址",
     "networkHelp": "每行一個，例如 api.example.com 或 192.168.1.20:8123。* 表示網際網路上的任何網站。儲存後外掛程式會停止，需要時再次啟動。",
     "updatePlugin": "要更新它，請在「加入工具 › 來自檔案」中選擇較新的檔案。",
-    "pluginSigned": "由 {{publisher}} 簽署。"
+    "pluginSigned": "由 {{publisher}} 簽署。",
+    "pluginNewer": "版本 {{version}} 已推出。"
   },
   "add": {
     "title": "加入工具",

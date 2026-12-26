@@ -210,7 +210,8 @@
     "network": "它可以访问的地址",
     "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。",
     "updatePlugin": "要更新它，请在“添加工具 › 来自文件”中选择较新的文件。",
-    "pluginSigned": "由 {{publisher}} 签名。"
+    "pluginSigned": "由 {{publisher}} 签名。",
+    "pluginNewer": "版本 {{version}} 已发布。"
   },
   "add": {
     "title": "添加工具",

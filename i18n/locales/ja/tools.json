@@ -210,7 +210,8 @@
     "network": "接続できるアドレス",
     "networkHelp": "1行に1つ。例：api.example.com、192.168.1.20:8123。*はインターネット上のすべてのサイトです。保存するとプラグインは停止し、必要なときに再び起動します。",
     "updatePlugin": "更新するには、「ツールを追加 › ファイルから」で新しいファイルを選んでください。",
-    "pluginSigned": "{{publisher}} の署名があります。"
+    "pluginSigned": "{{publisher}} の署名があります。",
+    "pluginNewer": "バージョン{{version}}が出ました。"
   },
   "add": {
     "title": "ツールを追加",

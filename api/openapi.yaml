@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.217"
+  version: "1.218"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -15885,6 +15885,8 @@ components:
               type: array
               items: {type: string}
               description: All it may reach in the sandbox (contract 1.211).
+            listed: {type: string, description: 'Its name in the directory, when it''s there (contract 1.218).'}
+            newer: {type: string, description: 'The version the directory has, when it''s later than this one. Download it with POST /api/v1/mcp/directory/bundle (contract 1.218).'}
         where: {type: string, description: '"local" for a program on this computer, "remote" for a web address.'}
         command: {type: string}
         args:

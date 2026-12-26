@@ -3568,6 +3568,10 @@
           ]
         },
         {
+          "type": "paragraph",
+          "text": "When a plugin from the directory has a newer version, Admins get a notice, and its card under Tool sources says so. Choose Download and look at it there to see what the new version asks for, then Update. Its settings stay."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "The plugins come from the Official MCP Registry, where anyone can list one. Nobody at Toskar has checked them, except ones marked Reviewed. Open Its code or Website first, and add a plugin only if you trust who made it."

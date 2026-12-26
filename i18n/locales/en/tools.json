@@ -211,7 +211,8 @@
     "network": "Addresses it may reach",
     "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed.",
     "updatePlugin": "To update it, choose its newer file under Add tools › From a file.",
-    "pluginSigned": "Signed by {{publisher}}."
+    "pluginSigned": "Signed by {{publisher}}.",
+    "pluginNewer": "Version {{version}} is out."
   },
   "add": {
     "title": "Add tools",

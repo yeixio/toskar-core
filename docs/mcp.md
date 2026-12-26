@@ -64,10 +64,10 @@ Only an Admin can add one. The Mac App Store's Toskar can't run programs from a 
 **Directory** in Add tools lists the plugins of the [Official MCP Registry](https://modelcontextprotocol.io/registry/about) that have a file for your computer, about 2,800 in December 2026. Search by name or by what it does.
 
 - **Anyone can list a plugin there.** The registry checks that the maker owns the first part of the name, such as `io.github.ana`, and not what the plugin does. **Reviewed** marks a version Toskar's makers looked at. None is marked yet.
-- **The list comes from toskar.ai**, which makes it from the registry once a day. Toskar reads it when you open the directory and its copy is over 12 hours old. What you search for stays on your computer. Without the internet you see the last copy.
+- **The list comes from toskar.ai**, which makes it from the registry once a day. Toskar reads it when you open the directory and its copy is over 12 hours old, and once a day while you have a plugin of it. What you search for stays on your computer. Without the internet you see the last copy.
 - **Download and look at it** fetches the file from its maker's GitHub release. Toskar keeps it only if its SHA-256 is the one the registry lists, then shows the same page as for a file you choose. Nothing of it runs until you add it. A listing often doesn't say which systems it's for, so for some you learn only here that they don't run on yours.
 - **Only bundles on GitHub releases** are listed. For another, download it yourself and use **From a file**.
-- **Updates**: open the newer version in the directory and choose **Update**.
+- **Updates**: while you have a plugin of the directory, Toskar reads the list once a day. When it has a newer version, Admins get one notice, and the plugin's card under **Tool sources** says so. **Download and look at it** there shows what the new version asks for, and **Update** puts it in. Nothing is downloaded or changed before that. To not have Toskar look, turn off **Notify when a newer version of an installed model or plugin is out** under Settings › Notifications.
 
 #### Who signed a plugin
 

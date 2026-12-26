@@ -77,7 +77,7 @@ A bundle without `_meta["ai.toskar"]` still installs. Toskar can't tell what it 
 4. **Unpack** to a folder of its own for each version, `plugins/<name>/<version>`, that the plugin can only read. What it writes goes to `plugins/<name>/data`.
 5. **Fill in its settings, then start it.** From here it is a tool source: it starts when first needed, stops when idle, and has a log.
 
-**Updates** are looked for as model updates are. One that asks for nothing new, signed by the same publisher, may install on its own if the Admin allows that. One that asks for more, or whose publisher changed, waits for the Admin, and the old version runs until then. The old version is kept until the new one has started once, so going back is one click.
+**Updates** are looked for once a day, for plugins of the directory ([built](mcp.md#the-directory)): Admins hear of each newer version once, and the old one runs until one of them looks at the new one and chooses it. The old version is kept until the new one has started once. Later: one that asks for nothing new, signed by the same publisher, may install on its own if the Admin allows that. One that asks for more, or whose publisher changed, still waits.
 
 **Turning one off** stops its server and takes away its tools and triggers; automations that use it say why they wait. **Removing it** also deletes its folders and secrets, after asking.
 

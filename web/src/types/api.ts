@@ -3717,6 +3717,9 @@ export interface MCPServer {
     /** It runs in a sandbox, where network is all it may reach. */
     sandboxed: boolean
     network: string[]
+    /** Its name in the directory, and the version there when it's newer. */
+    listed?: string
+    newer?: string
   }
   where: 'local' | 'remote'
   command?: string

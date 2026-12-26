@@ -6,6 +6,8 @@
 - Find plugins under Settings › Tools › Add tools › Directory, which lists the
   Official MCP Registry's plugins for your computer. Toskar checks each download
   against the registry, and shows what it asks for before any of it runs (#587).
+- When a plugin from the directory has a newer version, Admins get a notice, and its
+  card updates it once you've seen what the new one asks for (#587).
 - A newer file updates a plugin and keeps its settings. What it asks for that the
   old one didn't is marked, and the old one stays if the new one can't start
   (#587).

@@ -53,6 +53,8 @@ type BundleRef struct {
 	Description string `json:"description,omitempty"`
 	// File is the SHA-256 of the file it came in.
 	File string `json:"file,omitempty"`
+	// Listed is which plugin of the directory it is, when it's one.
+	Listed *Listing `json:"listed,omitempty"`
 	// Folder is where it is unpacked, slash-separated from the plugins
 	// folder.
 	Folder string `json:"folder"`
@@ -857,6 +859,7 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 		}
 		z.Close()
 		_ = os.Remove(file)
+		m.matchListed(ctx, m.keptPlugins())
 		return Added{Server: m.view(old)}, nil
 	}
 	spec, err := b.spec(req.Values, req.Network, plugbox.Available() == nil)
@@ -882,6 +885,7 @@ func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) 
 	}
 	z.Close()
 	_ = os.Remove(file)
+	m.matchListed(ctx, m.keptPlugins())
 	return added, nil
 }
 

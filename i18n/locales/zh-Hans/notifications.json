@@ -192,7 +192,9 @@
     "answerReadyUntitled": "你的回答已准备好",
     "answerReadyBody": "你等待的模型已作出回答，打开聊天即可阅读。",
     "moveAsked": "{{name}} 请求接管这台电脑",
-    "moveAskedBody": "只有在你从那台电脑上发起搬迁时，才在设置 › 电脑中允许。"
+    "moveAskedBody": "只有在你从那台电脑上发起搬迁时，才在设置 › 电脑中允许。",
+    "newerPlugin": "{{name}} {{version}} 已发布",
+    "newerPluginBody": "你现在的版本是 {{installed}}。在“工具 › 添加更多 › 工具来源”中可以查看新版本需要什么，并进行更新。"
   },
   "sent": {
     "times": "{{title}}（{{count}} 次）",

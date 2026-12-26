@@ -71,6 +71,10 @@ type PluginView struct {
 	// all it may reach.
 	Sandboxed bool     `json:"sandboxed"`
 	Network   []string `json:"network"`
+	// Listed is its name in the directory, when it's there, and Newer the
+	// version the directory has when this one is older (contract 1.218).
+	Listed string `json:"listed,omitempty"`
+	Newer  string `json:"newer,omitempty"`
 }
 
 // Variable is an environment variable or header; secret values show only
@@ -150,6 +154,9 @@ func (m *Manager) viewLocked(s *server) View {
 	}
 	if b := s.spec.Bundle; b != nil {
 		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author, Publisher: b.Publisher, Blocked: m.pluginBlockedLocked(s), Sandboxed: b.Sandboxed, Network: []string{}}
+		if b.Listed != nil {
+			v.Plugin.Listed, v.Plugin.Newer = b.Listed.Name, s.newer
+		}
 		for _, h := range b.Hosts {
 			v.Plugin.Network = append(v.Plugin.Network, h.String())
 		}

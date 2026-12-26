@@ -210,7 +210,8 @@
     "network": "연결할 수 있는 주소",
     "networkHelp": "한 줄에 하나씩, 예: api.example.com 또는 192.168.1.20:8123. *는 인터넷의 모든 사이트예요. 저장하면 플러그인이 멈추고, 필요할 때 다시 시작돼요.",
     "updatePlugin": "업데이트하려면 도구 추가 › 파일에서에서 새 파일을 선택하세요.",
-    "pluginSigned": "{{publisher}}이(가) 서명했습니다."
+    "pluginSigned": "{{publisher}}이(가) 서명했습니다.",
+    "pluginNewer": "버전 {{version}}이(가) 나왔습니다."
   },
   "add": {
     "title": "도구 추가",
