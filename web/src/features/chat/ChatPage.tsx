@@ -37,6 +37,7 @@ import { ChatActivity } from './ChatActivity'
 import { MediaProgress } from './MediaProgress'
 import { mediaKindOf, mediaProgressFrom, type MediaKind, type MediaProgressState } from './mediaProgressState'
 import { ChatHistoryDrawer, useCanPinChatHistory } from './ChatHistoryDrawer'
+import { ChatWorkPanel, useCanShowWorkPanel } from './ChatWorkPanel'
 import { AnswerDetails } from './AnswerDetails'
 import { FileChip, PendingFileChip, type PendingFile } from './FileChips'
 import { MemoryToggle } from './MemoryToggle'
@@ -293,6 +294,11 @@ export function ChatPage() {
   const pinnedConversationIds = useUIStore((s) => s.pinnedConversationIds)
   const togglePinnedConversation = useUIStore((s) => s.togglePinnedConversation)
   const canPinHistory = useCanPinChatHistory()
+  // The experimental layout's panel beside the chat (see ChatWorkPanel).
+  const experimentalLayout = useUIStore((s) => s.experimentalLayout)
+  const workPanelOpen = useUIStore((s) => s.workPanelOpen)
+  const setWorkPanelOpen = useUIStore((s) => s.setWorkPanelOpen)
+  const canShowWorkPanel = useCanShowWorkPanel() && experimentalLayout
 
   const setLastChat = useUIStore((s) => s.setLastChat)
   // Coming back to Chat soon after leaving reopens the chat that was open,
@@ -564,11 +570,12 @@ export function ChatPage() {
       setStreamingContent(null)
       setTeamSteps([])
       setPlanSteps([])
-      setDraft('')
+      // A question brought along, as Home's Ask does, starts the new chat's box.
+      setDraft((location.state as { draft?: string } | null)?.draft ?? '')
       setListError(null)
     }
     setSearchParams({}, { replace: true })
-  }, [searchParams, setSearchParams])
+  }, [searchParams, setSearchParams, location.state])
 
   const conversations = conversationsQuery.data ?? []
   const visibleConversations = useMemo(() => {
@@ -2519,6 +2526,21 @@ export function ChatPage() {
                 </svg>
               </button>
             ) : null}
+            {canShowWorkPanel && selectedId ? (
+              <button
+                type="button"
+                className={['chat-header-button', workPanelOpen ? 'bg-primary-soft text-primary-active' : ''].join(' ')}
+                aria-pressed={workPanelOpen}
+                title={t('workPanel.title')}
+                onClick={() => setWorkPanelOpen(!workPanelOpen)}
+              >
+                <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" aria-hidden>
+                  <rect x="2" y="3" width="12" height="10" rx="1.5" />
+                  <path d="M10 3v10" />
+                </svg>
+                <span className="sr-only">{t('workPanel.title')}</span>
+              </button>
+            ) : null}
             <button
               type="button"
               className="chat-header-button text-ink"
@@ -2985,6 +3007,7 @@ export function ChatPage() {
             </div>
           </div>
         </section>
+        {canShowWorkPanel && workPanelOpen && selectedId ? <ChatWorkPanel messages={messages} /> : null}
       </div>
 
       {pendingDelete && (

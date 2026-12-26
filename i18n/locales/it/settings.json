@@ -20,7 +20,9 @@
     "description": "Scegli chiaro, scuro o segui il sistema.",
     "dark": "Scuro",
     "light": "Chiaro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "experimental": "Nuovo layout (sperimentale)",
+    "experimentalHint": "Aggiunge una pagina Home che puoi riordinare e, su uno schermo largo, tiene chat, fonti e file accanto alla chat. Solo su questo dispositivo. Puoi disattivarlo in qualsiasi momento."
   },
   "language": {
     "title": "Lingua",

@@ -4,6 +4,7 @@
     "label": "Main",
     "open": "Open menu",
     "skip": "Skip to content",
+    "home": "Home",
     "dashboard": "Dashboard",
     "chat": "Chat",
     "automations": "Automations",
@@ -188,5 +189,59 @@
   "nothingLeavesNotice": {
     "on": "Nothing leaves this computer",
     "open": "Privacy settings"
+  },
+  "home": {
+    "subtitle": "What you use most, on one page. Edit layout changes the order.",
+    "editLayout": "Edit layout",
+    "doneEditing": "Done",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "hide": "Hide {{name}}",
+    "hideShort": "Hide",
+    "show": "Show {{name}}",
+    "hidden": "Hidden",
+    "loading": "Loading…",
+    "modules": {
+      "ask": "Ask",
+      "continue": "Continue",
+      "automations": "Automations",
+      "model": "Model",
+      "knowledge": "Knowledge",
+      "privacy": "Privacy"
+    },
+    "ask": {
+      "placeholder": "Ask Toskar anything…",
+      "start": "Start chat"
+    },
+    "continue": {
+      "empty": "No chats yet.",
+      "untitled": "Chat",
+      "all": "All chats"
+    },
+    "automations": {
+      "empty": "No automations yet.",
+      "off": "Off",
+      "failed": "Failed",
+      "notYet": "Not run yet",
+      "all": "All automations"
+    },
+    "model": {
+      "automatic": "Chosen automatically",
+      "installed": "Models installed: {{n}}",
+      "all": "All models"
+    },
+    "knowledge": {
+      "empty": "Nothing added yet.",
+      "ready": "Ready",
+      "failed": "Failed",
+      "indexing": "Reading…",
+      "all": "All knowledge"
+    },
+    "privacy": {
+      "nothing": "Nothing left this computer in the last 30 days",
+      "count": "Requests that left this computer in the last 30 days: {{n}}",
+      "hint": "Chats, files and models run on your own computers.",
+      "see": "See what left"
+    }
   }
 }

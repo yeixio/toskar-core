@@ -1115,5 +1115,14 @@
     "creditToskar": "Scritto con Toskar. L'IA può sbagliare: verifica i fatti importanti.",
     "cut": "… La risposta continua nella chat.",
     "fileName": "Risposta di Toskar"
+  },
+  "workPanel": {
+    "title": "Fonti e file",
+    "sources": "Fonti",
+    "files": "File",
+    "steps": "Passaggi",
+    "noSources": "Quando una risposta usa il web, la tua conoscenza o la memoria, le sue fonti sono elencate qui.",
+    "noFiles": "I file che alleghi e quelli creati da Toskar sono elencati qui.",
+    "noSteps": "I passaggi dell’ultima risposta sono elencati qui."
   }
 }

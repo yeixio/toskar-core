@@ -4,6 +4,7 @@
     "label": "Principal",
     "open": "Abrir el menú",
     "skip": "Saltar al contenido",
+    "home": "Inicio",
     "dashboard": "Panel",
     "chat": "Chat",
     "automations": "Automatizaciones",
@@ -192,5 +193,59 @@
   "nothingLeavesNotice": {
     "on": "Nada sale de este equipo",
     "open": "Ajustes de privacidad"
+  },
+  "home": {
+    "subtitle": "Lo que más usas, en una sola página. Con Editar diseño cambias el orden.",
+    "editLayout": "Editar diseño",
+    "doneEditing": "Listo",
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Bajar {{name}}",
+    "hide": "Ocultar {{name}}",
+    "hideShort": "Ocultar",
+    "show": "Mostrar {{name}}",
+    "hidden": "Ocultos",
+    "loading": "Cargando…",
+    "modules": {
+      "ask": "Preguntar",
+      "continue": "Continuar",
+      "automations": "Automatizaciones",
+      "model": "Modelo",
+      "knowledge": "Conocimiento",
+      "privacy": "Privacidad"
+    },
+    "ask": {
+      "placeholder": "Pregunta lo que quieras a Toskar…",
+      "start": "Iniciar chat"
+    },
+    "continue": {
+      "empty": "Aún no hay chats.",
+      "untitled": "Chat",
+      "all": "Todos los chats"
+    },
+    "automations": {
+      "empty": "Aún no hay automatizaciones.",
+      "off": "Desactivada",
+      "failed": "Falló",
+      "notYet": "Aún no se ha ejecutado",
+      "all": "Todas las automatizaciones"
+    },
+    "model": {
+      "automatic": "Elegido automáticamente",
+      "installed": "Modelos instalados: {{n}}",
+      "all": "Todos los modelos"
+    },
+    "knowledge": {
+      "empty": "Aún no se ha añadido nada.",
+      "ready": "Listo",
+      "failed": "Falló",
+      "indexing": "Leyendo…",
+      "all": "Todo el conocimiento"
+    },
+    "privacy": {
+      "nothing": "Nada ha salido de este ordenador en los últimos 30 días",
+      "count": "Solicitudes que salieron de este ordenador en los últimos 30 días: {{n}}",
+      "hint": "Los chats, archivos y modelos funcionan en tus propios ordenadores.",
+      "see": "Ver qué salió"
+    }
   }
 }

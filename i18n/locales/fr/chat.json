@@ -1115,5 +1115,14 @@
     "creditToskar": "Rédigé avec Toskar. L'IA peut se tromper : vérifiez les faits importants.",
     "cut": "… La réponse continue dans la discussion.",
     "fileName": "Réponse de Toskar"
+  },
+  "workPanel": {
+    "title": "Sources et fichiers",
+    "sources": "Sources",
+    "files": "Fichiers",
+    "steps": "Étapes",
+    "noSources": "Quand une réponse utilise le web, vos connaissances ou la mémoire, ses sources sont listées ici.",
+    "noFiles": "Les fichiers que vous joignez et ceux que Toskar crée sont listés ici.",
+    "noSteps": "Les étapes de la dernière réponse sont listées ici."
   }
 }

@@ -20,7 +20,9 @@
     "description": "Choose light, dark, or follow the system.",
     "dark": "Dark",
     "light": "Light",
-    "system": "System"
+    "system": "System",
+    "experimental": "New layout (experimental)",
+    "experimentalHint": "Adds a Home page you can rearrange, and keeps your chats, sources and files beside the chat on a wide screen. Only on this device. You can turn it off at any time."
   },
   "language": {
     "title": "Language",

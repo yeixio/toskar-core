@@ -4,6 +4,7 @@
     "label": "Principal",
     "open": "Abrir menu",
     "skip": "Pular para o conteúdo",
+    "home": "Início",
     "dashboard": "Painel",
     "chat": "Chat",
     "automations": "Automações",
@@ -192,5 +193,59 @@
   "nothingLeavesNotice": {
     "on": "Nada sai deste computador",
     "open": "Configurações de privacidade"
+  },
+  "home": {
+    "subtitle": "O que você mais usa, em uma só página. Editar layout muda a ordem.",
+    "editLayout": "Editar layout",
+    "doneEditing": "Concluir",
+    "moveUp": "Mover {{name}} para cima",
+    "moveDown": "Mover {{name}} para baixo",
+    "hide": "Ocultar {{name}}",
+    "hideShort": "Ocultar",
+    "show": "Mostrar {{name}}",
+    "hidden": "Ocultos",
+    "loading": "Carregando…",
+    "modules": {
+      "ask": "Perguntar",
+      "continue": "Continuar",
+      "automations": "Automações",
+      "model": "Modelo",
+      "knowledge": "Conhecimento",
+      "privacy": "Privacidade"
+    },
+    "ask": {
+      "placeholder": "Pergunte qualquer coisa ao Toskar…",
+      "start": "Iniciar chat"
+    },
+    "continue": {
+      "empty": "Ainda não há chats.",
+      "untitled": "Chat",
+      "all": "Todos os chats"
+    },
+    "automations": {
+      "empty": "Ainda não há automações.",
+      "off": "Desativada",
+      "failed": "Falhou",
+      "notYet": "Ainda não executada",
+      "all": "Todas as automações"
+    },
+    "model": {
+      "automatic": "Escolhido automaticamente",
+      "installed": "Modelos instalados: {{n}}",
+      "all": "Todos os modelos"
+    },
+    "knowledge": {
+      "empty": "Nada adicionado ainda.",
+      "ready": "Pronto",
+      "failed": "Falhou",
+      "indexing": "Lendo…",
+      "all": "Todo o conhecimento"
+    },
+    "privacy": {
+      "nothing": "Nada saiu deste computador nos últimos 30 dias",
+      "count": "Solicitações que saíram deste computador nos últimos 30 dias: {{n}}",
+      "hint": "Chats, arquivos e modelos rodam nos seus próprios computadores.",
+      "see": "Ver o que saiu"
+    }
   }
 }

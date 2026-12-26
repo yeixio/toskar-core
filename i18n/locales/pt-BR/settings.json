@@ -20,7 +20,9 @@
     "description": "Escolha claro, escuro ou seguir o sistema.",
     "dark": "Escuro",
     "light": "Claro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "experimental": "Novo layout (experimental)",
+    "experimentalHint": "Adiciona uma página inicial que você pode reorganizar e, em telas largas, mantém seus chats, fontes e arquivos ao lado do chat. Só neste dispositivo. Você pode desativar quando quiser."
   },
   "language": {
     "title": "Idioma",
