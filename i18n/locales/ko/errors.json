@@ -378,5 +378,8 @@
   "BENCHMARK_SHARE_FAILED": "{{detail}}",
   "MODEL_LINK_UNSUPPORTED": "이 링크는 Toskar가 다운로드할 수 있는 모델의 링크가 아닙니다. .gguf 파일 링크나 MLX 형식 모델의 Hugging Face 페이지를 사용하세요.",
   "MLX_NOT_IN_REPO": "이 Hugging Face 페이지에는 MLX 형식 모델이 없습니다. 파일 목록을 열고 대신 .gguf 파일 중 하나의 링크를 사용하세요.",
-  "MODEL_REPO_UNREADABLE": "Toskar가 Hugging Face에서 이 페이지를 읽지 못했습니다. 링크와 인터넷 연결을 확인하세요. 모델이 비공개이거나 먼저 이용 조건에 동의해야 할 수도 있습니다."
+  "MODEL_REPO_UNREADABLE": "Toskar가 Hugging Face에서 이 페이지를 읽지 못했습니다. 링크와 인터넷 연결을 확인하세요. 모델이 비공개이거나 먼저 이용 조건에 동의해야 할 수도 있습니다.",
+  "ARR_UNREACHABLE": "해당 주소의 {{service}}에 연결할 수 없습니다. 주소(예: 192.168.1.20:{{port}})와 {{service}} 실행 여부를 확인하세요.",
+  "ARR_KEY": "{{service}}에서 API 키를 거부했습니다. Settings › General에서 다시 복사하세요.",
+  "ARR_OTHER_APP": "{{service}}이(가) 아니라 {{other}}입니다. 주소를 확인하세요."
 }

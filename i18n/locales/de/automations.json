@@ -450,7 +450,8 @@
       "lock": "Verriegeln",
       "unlock": "Entriegeln",
       "open_cover": "Öffnen",
-      "close_cover": "Schließen"
+      "close_cover": "Schließen",
+      "search_missing": "Nach Fehlendem suchen"
     },
     "sayVoice": "Stimme",
     "sayThrough": "Sprechen über",
@@ -492,7 +493,8 @@
     "after": "Nachdem {{name}} fertig ist",
     "afterNotified": "Nachdem {{name}} benachrichtigt",
     "anotherAutomation": "einer anderen Automation",
-    "ring": "Wenn jemand an {{door}} klingelt"
+    "ring": "Wenn jemand an {{door}} klingelt",
+    "happens": "Sobald es passiert: {{device}}"
   },
   "webhook": {
     "title": "Webhook-Link",

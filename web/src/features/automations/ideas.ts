@@ -41,6 +41,11 @@ export function isRing(device: string | undefined, connector?: string): boolean 
   return d.includes('doorbell') || d.includes('visitor')
 }
 
+/** Whether a device is something Sonarr or Radarr did (#1309), which only happens: there's no state to wait for. */
+export function isDownloads(connector?: string): boolean {
+  return connector === 'sonarr' || connector === 'radarr'
+}
+
 /** The doorbell button and the camera beside it, among the connected devices. */
 export function doorbellOf(devices: Device[]): { ring: Device; camera?: Device } | null {
   const ring = devices.find((d) => d.kind !== 'camera' && isRing(d.device, d.connector))

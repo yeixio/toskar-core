@@ -17,6 +17,9 @@ type DeviceChange struct {
 	From   string
 	To     string
 	At     time.Time
+	// Detail is what happened, for a change that says more than a state,
+	// such as the episodes that are ready (#1309).
+	Detail string
 }
 
 // WatchDevices tells onChange of each state change of devices, as it
@@ -27,7 +30,7 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 	if err != nil {
 		return err
 	}
-	if service != "homeassistant" && service != "reolink" && service != "frigate" {
+	if service != "homeassistant" && service != "reolink" && service != "frigate" && service != "sonarr" && service != "radarr" {
 		return fmt.Errorf("%s has no devices to watch", s.Name())
 	}
 	cred, err := m.credential(service)
@@ -40,6 +43,8 @@ func (m *Manager) WatchDevices(ctx context.Context, service string, devices []st
 		watch = func() error { return reolinkWatchAll(ctx, m, cred, devices, onChange) }
 	case "frigate":
 		watch = func() error { return frigateWatch(ctx, m.client, cred, devices, onChange) }
+	case "sonarr", "radarr":
+		watch = func() error { return m.watchArr(ctx, s.(Arr), cred, devices, onChange) }
 	}
 	if err := watch(); err != nil && ctx.Err() == nil {
 		return sanitizeErr(err, secretsOnly(s, cred))

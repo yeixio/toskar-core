@@ -64,6 +64,13 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 			out = append(out, cams...)
 		}
 	}
+	for _, id := range []string{"sonarr", "radarr"} {
+		if s, err := m.service(id); err == nil {
+			if _, err := m.credential(id); err == nil {
+				out = append(out, s.(Arr).devices()...)
+			}
+		}
+	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Kind != out[j].Kind {
 			return out[i].Kind < out[j].Kind

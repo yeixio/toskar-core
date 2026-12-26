@@ -225,8 +225,9 @@ func ToolsFor(k Kind, message string, available []string) []string {
 			continue
 		}
 		def, known := tools.Lookup(id)
-		if (known && def.Always) || aboutService(strings.SplitN(id, ".", 2)[0], message) {
-			if known && def.Risk == tools.RiskWrite && !cueAction.MatchString(message) {
+		service, _, _ := strings.Cut(id, ".")
+		if (known && def.Always) || aboutService(service, message) {
+			if known && def.Risk == tools.RiskWrite && !asksToAct(service, message) {
 				continue
 			}
 			out = append(out, id)
@@ -242,12 +243,29 @@ var serviceCues = map[string]*regexp.Regexp{
 	"email":    regexp.MustCompile(`(?i)\b(e-?mails?|inbox|mail|messages? from|unread|newsletters?|replies|reply to)\b`),
 	"calendar": regexp.MustCompile(`(?i)\b(calendar|schedule|meetings?|appointments?|events?|agenda|free (time|on|at|this|next|tomorrow)|busy|available|availability|book (a|an|time)|reschedule|tomorrow|this week|next week)\b`),
 	// A flight's number, or a question about one's gate or times (#710).
-	"flights":       regexp.MustCompile(`(?i:\b(flights?|gates?|boarding|departures?|arrivals?|layover|delayed)\b)|\b([A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,4}\b|\b[A-Z]{2} [0-9]{2,4}\b`),
+	"flights": regexp.MustCompile(`(?i:\b(flights?|gates?|boarding|departures?|arrivals?|layover|delayed)\b)|\b([A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,4}\b|\b[A-Z]{2} [0-9]{2,4}\b`),
+	// The person's own shows and movies, not any (#1309): "when is the new
+	// episode of Severance?" is worth a look there, "best movies of 2024"
+	// isn't.
+	"sonarr":        regexp.MustCompile(`(?i)\b(my (tv )?(shows|series)|(new|next|latest|missing) episodes?|episodes? (of|air|airs|airing)|tv shows? (tonight|this week|today|tomorrow)|what'?s downloading)\b`),
+	"radarr":        regexp.MustCompile(`(?i)\b(my movies?|missing movies?|movies? (library|coming|tonight|this week|this month)|what'?s downloading)\b`),
 	"homeassistant": regexp.MustCompile(`(?i)(\bhome ?assistant\b|\b(lights?|lamps?|thermostat|heating|switch(es)?|sensors?|garage door|front door|locks?|fans?|blinds)\b)`),
 }
 
 // cueAction is a message asking to change something rather than to know.
 var cueAction = regexp.MustCompile(`(?i)\b(turn|switch|set|dim|brighten|open|close|lock|unlock|start|stop|toggle|activate|run|comment|reply|respond|post|write|add|reopen|label|assign|tell them|send|draft|archive|schedule|book|reschedule|move|cancel|create|put)\b`)
+
+// cueSearch is what asks Sonarr or Radarr to look for something. In other
+// services these words only read.
+var cueSearch = regexp.MustCompile(`(?i)\b(search|download|look for|find|get|grab|start)\b`)
+
+// asksToAct reports a message that asks a service to do something.
+func asksToAct(service, message string) bool {
+	if service == "sonarr" || service == "radarr" {
+		return cueSearch.MatchString(message)
+	}
+	return cueAction.MatchString(message)
+}
 
 func aboutService(service, message string) bool {
 	lower := strings.ToLower(message)

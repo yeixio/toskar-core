@@ -378,5 +378,8 @@
   "BENCHMARK_SHARE_FAILED": "{{detail}}",
   "MODEL_LINK_UNSUPPORTED": "Este link não leva a um modelo que o Toskar possa baixar. Use o link de um arquivo .gguf ou a página do Hugging Face de um modelo no formato MLX.",
   "MLX_NOT_IN_REPO": "Esta página do Hugging Face não tem nenhum modelo no formato MLX. Abra a lista de arquivos dela e use o link de um dos arquivos .gguf.",
-  "MODEL_REPO_UNREADABLE": "O Toskar não conseguiu ler esta página no Hugging Face. Confira o link e sua conexão com a internet. O modelo também pode ser privado ou pedir que você aceite os termos antes."
+  "MODEL_REPO_UNREADABLE": "O Toskar não conseguiu ler esta página no Hugging Face. Confira o link e sua conexão com a internet. O modelo também pode ser privado ou pedir que você aceite os termos antes.",
+  "ARR_UNREACHABLE": "O Toskar não conseguiu acessar o {{service}} nesse endereço. Confira o endereço, como 192.168.1.20:{{port}}, e se o {{service}} está em execução.",
+  "ARR_KEY": "O {{service}} não aceitou a chave de API. Copie-a de novo em Settings › General.",
+  "ARR_OTHER_APP": "Isso é o {{other}}, não o {{service}}. Confira o endereço."
 }

@@ -1,6 +1,7 @@
 package huginn
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -209,6 +210,29 @@ func TestToolsForFlights(t *testing.T) {
 	for _, msg := range []string{"Count to 100", "What happened in 2024?", "Turn the volume up to 40"} {
 		if offered(msg) {
 			t.Errorf("%q was offered the flight look-up", msg)
+		}
+	}
+}
+
+// Sonarr is looked at for the person's own shows, and offered a search only
+// when they ask for one (#1309).
+func TestToolsForSonarr(t *testing.T) {
+	available := []string{"internet.search", "sonarr.overview", "sonarr.search"}
+	tools.SetConnected("sonarr", []tools.Definition{{ID: "sonarr.overview", Risk: tools.RiskRead}, {ID: "sonarr.search", Risk: tools.RiskWrite}})
+	t.Cleanup(func() { tools.SetConnected("sonarr", nil) })
+	for message, want := range map[string][2]bool{
+		"What's on this week in Sonarr?":                         {true, false},
+		"When is the next episode of Severance?":                 {true, false},
+		"Search Sonarr for the missing episodes of Severance":    {true, true},
+		"Which of my shows are missing episodes?":                {true, false},
+		"My laptop is slow while downloading a big file":         {false, false},
+		"Search for a good recipe with leeks":                    {false, false},
+		"What are the best movies of 2024, and who made them?":   {false, false},
+		"Find me the missing key in this JSON: {\"a\": 1, \"b\"": {false, false},
+	} {
+		got := ToolsFor(Chat, message, available)
+		if has := [2]bool{slices.Contains(got, "sonarr.overview"), slices.Contains(got, "sonarr.search")}; has != want {
+			t.Errorf("%q was offered %v", message, got)
 		}
 	}
 }

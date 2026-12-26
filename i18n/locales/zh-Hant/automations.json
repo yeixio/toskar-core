@@ -450,7 +450,8 @@
       "lock": "上鎖",
       "unlock": "解鎖",
       "open_cover": "打開",
-      "close_cover": "關上"
+      "close_cover": "關上",
+      "search_missing": "搜尋缺少的內容"
     },
     "sayVoice": "語音",
     "sayThrough": "透過此攝影機說話",
@@ -490,7 +491,8 @@
     "after": "{{name}} 完成後",
     "afterNotified": "{{name}} 發出通知後",
     "anotherAutomation": "另一個自動化",
-    "ring": "有人按 {{door}} 的門鈴時"
+    "ring": "有人按 {{door}} 的門鈴時",
+    "happens": "發生時：{{device}}"
   },
   "webhook": {
     "title": "Webhook 連結",

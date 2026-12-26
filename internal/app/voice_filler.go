@@ -53,7 +53,7 @@ func fillerKind(toolID string) string {
 		return "messages"
 	case "git", "github", "code", "terminal", "shell":
 		return "code"
-	case "image", "video", "comfyui", "speech", "music", "audio":
+	case "image", "video", "comfyui", "speech", "music", "audio", "sonarr", "radarr":
 		return "media"
 	}
 	return "other"

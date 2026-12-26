@@ -162,3 +162,17 @@ func TestFrigateDevices(t *testing.T) {
 		t.Error("a person seen counts as a ring")
 	}
 }
+
+// A Sonarr or Radarr trigger is something that service did (#1309).
+func TestArrDevices(t *testing.T) {
+	for _, d := range []string{"sonarr/ready", "sonarr/downloading", "sonarr/failed", "sonarr/problem"} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: "sonarr", Device: d}).Validate(); err != nil {
+			t.Errorf("%s: %v", d, err)
+		}
+	}
+	for _, d := range []string{"", "ready", "radarr/ready", "sonarr/", "sonarr/deleted"} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: "sonarr", Device: d}).Validate(); err == nil {
+			t.Errorf("the trigger %q was accepted", d)
+		}
+	}
+}

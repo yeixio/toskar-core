@@ -450,7 +450,8 @@
       "lock": "Lock",
       "unlock": "Unlock",
       "open_cover": "Open",
-      "close_cover": "Close"
+      "close_cover": "Close",
+      "search_missing": "Search for what's missing"
     },
     "sayVoice": "Voice",
     "sayThrough": "Speak through",
@@ -492,7 +493,8 @@
     "after": "After {{name}} finishes",
     "afterNotified": "After {{name}} notifies",
     "anotherAutomation": "another automation",
-    "ring": "When someone rings {{door}}"
+    "ring": "When someone rings {{door}}",
+    "happens": "As it happens: {{device}}"
   },
   "webhook": {
     "title": "Webhook link",

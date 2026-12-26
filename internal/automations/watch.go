@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -116,6 +117,12 @@ func (t *Trigger) Validate() error {
 			// What Frigate sees in a camera or zone (#1309).
 			if !frigateDevice(t.Device, true) {
 				return errors.New("a Frigate device is a camera or zone and what it sees there, such as driveway/person")
+			}
+		case "sonarr", "radarr":
+			// What Sonarr or Radarr did (#1309).
+			what, ok := strings.CutPrefix(t.Device, t.Connector+"/")
+			if !ok || !slices.Contains([]string{"ready", "downloading", "failed", "problem"}, what) {
+				return fmt.Errorf("a %s device is %s/ready, %s/downloading, %s/failed, or %s/problem", t.Connector, t.Connector, t.Connector, t.Connector, t.Connector)
 			}
 		default:
 			return fmt.Errorf("unsupported device connector %q", t.Connector)

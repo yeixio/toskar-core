@@ -187,5 +187,9 @@ func (d *deviceTriggers) due(id string, cooldown time.Duration) bool {
 
 // deviceNote tells the run what changed.
 func deviceNote(c connectors.DeviceChange) string {
+	if c.Detail != "" {
+		service, what, _ := strings.Cut(c.Device, "/")
+		return fmt.Sprintf("From %s, %s, at %s:\n%s", service, what, c.At.Format("15:04:05"), c.Detail)
+	}
 	return fmt.Sprintf("The device %s changed from %q to %q at %s.", c.Device, c.From, c.To, c.At.Format("15:04:05"))
 }
