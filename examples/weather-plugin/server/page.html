@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Weather now</title>
+<style>
+  :root { color-scheme: light dark; font: 15px system-ui, sans-serif }
+  :root[data-theme='light'] { color-scheme: light }
+  :root[data-theme='dark'] { color-scheme: dark }
+  body { margin: 0; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline }
+  #temperature { font-size: 32px; font-weight: 600 }
+</style>
+<span id="temperature">–</span>
+<span id="rest"></span>
+<button id="again">Measure again</button>
+<script>
+  // A page talks to the app that shows it in JSON-RPC messages.
+  const $ = (id) => document.getElementById(id)
+  const waiting = new Map()
+  let last = 0
+  const send = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*')
+  const ask = (method, params) =>
+    new Promise((resolve, reject) => {
+      waiting.set(++last, { resolve, reject })
+      send({ id: last, method, params })
+    })
+
+  function show(now) {
+    if (!now) return
+    $('temperature').textContent = `${now.temperature} °C`
+    $('rest').textContent = `${now.humidity} % humidity · ${now.wind} km/h wind · ${now.rain_since ? 'raining' : 'dry'}`
+    send({ method: 'ui/notifications/size-changed', params: { height: document.documentElement.offsetHeight } })
+  }
+  const look = (context) => {
+    if (context?.theme) document.documentElement.dataset.theme = context.theme
+  }
+
+  addEventListener('message', (event) => {
+    if (event.source !== parent) return
+    const { id, method, params, result, error } = event.data ?? {}
+    if (method === 'ui/notifications/tool-result') show(params.structuredContent)
+    else if (method === 'ui/notifications/host-context-changed') look(params)
+    else if (!method && waiting.has(id)) {
+      const { resolve, reject } = waiting.get(id)
+      waiting.delete(id)
+      if (error) reject(new Error(error.message))
+      else resolve(result)
+    }
+  })
+
+  $('again').onclick = async () => {
+    try {
+      const result = await ask('tools/call', { name: 'current_weather', arguments: {} })
+      if (result.isError) throw new Error(result.content[0].text)
+      show(result.structuredContent)
+    } catch (err) {
+      $('rest').textContent = err.message
+    }
+  }
+
+  ask('ui/initialize', {
+    protocolVersion: '2026-01-26',
+    appInfo: { name: 'weather-station', version: '1.0.0' },
+    appCapabilities: {},
+  }).then(({ hostContext }) => {
+    look(hostContext)
+    send({ method: 'ui/notifications/initialized' })
+  })
+</script>

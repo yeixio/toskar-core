@@ -171,6 +171,8 @@ A tool of your own is a small program that speaks MCP over standard input and ou
 - `readOnlyHint: true`: it only reads, so it runs without asking.
 - `readOnlyHint: false`: it changes something, so Toskar asks first. Add `destructiveHint: true` when the change can't be undone, such as a delete.
 
+To give a tool to others as one file with a settings form, make it a [plugin](plugin-tutorial.md).
+
 Without annotations, a name such as `get_…`, `list_…` or `search_…` reads, and any other name asks first.
 
 Python, with `pip install mcp` (version 2):

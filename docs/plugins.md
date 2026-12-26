@@ -1,6 +1,6 @@
 # Plugins
 
-> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built, and so are step 2, its sandbox, on Linux, and step 3, [events](mcp.md#using-them). The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
+> **Status (#587).** Built, but for a sandbox on macOS and Windows and the points under [Left open](#left-open). This page says why plugins are the way they are. To make one, follow the [tutorial](plugin-tutorial.md). To use one, see [MCP](mcp.md#plugins-from-a-file).
 
 A plugin adds tools, automation triggers, and pages to Toskar without changing Toskar. Someone installs one file, reads what it asks for, and turns it on.
 
@@ -135,7 +135,7 @@ One pull request each, in this order. The first two are useful alone.
 4. **Updates** (from a file: built), **signatures** (built), **and the organization's list** (built).
 5. **Pages** under an answer (built).
 6. **The directory** (built): the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry asks apps to read it through a list someone keeps, so toskar.ai makes one every day (`plugins.json`). It has the bundles that are on a GitHub release and have a SHA-256.
-7. **A tutorial:** the weather station above, from an empty folder to installed.
+7. **A tutorial** (built): [the weather station](plugin-tutorial.md), with its code in `examples/weather-plugin`.
 
 ## Left open
 
