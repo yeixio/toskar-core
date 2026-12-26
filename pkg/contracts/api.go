@@ -2242,14 +2242,17 @@ func (n NetworkAccess) Anyone() bool {
 type SettingsView struct {
 	// NothingLeaves is whether Toskar refuses to connect to any other
 	// computer but the ones an Admin allowed (#232, contract 1.189).
-	NothingLeaves bool   `json:"nothing_leaves"`
-	DataDir       string `json:"data_dir"`
-	ModelsDir     string `json:"models_dir"`
-	RuntimesDir   string `json:"runtimes_dir"`
-	LogsDir       string `json:"logs_dir"`
-	APIHost       string `json:"api_host"`
-	APIPort       int    `json:"api_port"`
-	LANAPIEnabled bool   `json:"lan_api_enabled"`
+	NothingLeaves bool `json:"nothing_leaves"`
+	// SignOutMinutes signs a browser out after that long without use; 0
+	// never does (#232, contract 1.191).
+	SignOutMinutes int    `json:"sign_out_minutes"`
+	DataDir        string `json:"data_dir"`
+	ModelsDir      string `json:"models_dir"`
+	RuntimesDir    string `json:"runtimes_dir"`
+	LogsDir        string `json:"logs_dir"`
+	APIHost        string `json:"api_host"`
+	APIPort        int    `json:"api_port"`
+	LANAPIEnabled  bool   `json:"lan_api_enabled"`
 	// NetworkAccess is who could use Toskar from another computer (#711,
 	// contract 1.42). Settings show it so an Admin knows that people sign in
 	// with a password, devices with a code, and apps with an API key.

@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"sync/atomic"
 	"time"
 )
 
@@ -27,8 +28,33 @@ var ErrNoSession = errors.New("not signed in")
 // Sessions are browsers signed in as a person. Only a hash of each cookie
 // is kept, so the database can't sign anyone in.
 type Sessions struct {
-	db  *sql.DB
-	now func() time.Time
+	db   *sql.DB
+	now  func() time.Time
+	idle atomic.Pointer[idleLimit]
+}
+
+// idleLimit signs out a browser nobody used for after (#232). since is when
+// it began: a session's last use was written only hourly before.
+type idleLimit struct {
+	after time.Duration
+	since time.Time
+}
+
+// idleTouch is how often a session's last use is written while there's a
+// limit, so a session may last that much less than it says.
+const idleTouch = 30 * time.Second
+
+// SetIdle signs people out after d without a request; 0 never does.
+func (s *Sessions) SetIdle(d time.Duration) {
+	if d <= 0 {
+		s.idle.Store(nil)
+		return
+	}
+	since := s.now()
+	if old := s.idle.Load(); old != nil {
+		since = old.since
+	}
+	s.idle.Store(&idleLimit{after: d, since: since})
 }
 
 // NewSessions keeps sessions in db.
@@ -69,6 +95,17 @@ func (s *Sessions) Create(ctx context.Context, personID, userAgent, address stri
 // Person is who a session's cookie signs in, while it hasn't expired. Use
 // keeps it alive.
 func (s *Sessions) Person(ctx context.Context, token string) (string, error) {
+	return s.person(ctx, token, nil)
+}
+
+// PersonInUse is Person for a session that ends when it isn't used, as
+// SetIdle says. A portal's visitor has no password to sign in with again,
+// so theirs is Person.
+func (s *Sessions) PersonInUse(ctx context.Context, token string) (string, error) {
+	return s.person(ctx, token, s.idle.Load())
+}
+
+func (s *Sessions) person(ctx context.Context, token string, limit *idleLimit) (string, error) {
 	if token == "" {
 		return "", ErrNoSession
 	}
@@ -79,11 +116,20 @@ func (s *Sessions) Person(ctx context.Context, token string) (string, error) {
 		return "", ErrNoSession
 	}
 	now := s.now().UTC()
-	if !now.Before(parseTime(expires)) {
+	touch, unused := sessionTouch, false
+	if limit != nil {
+		touch = idleTouch
+		used := parseTime(lastSeen)
+		if used.Before(limit.since) {
+			used = limit.since
+		}
+		unused = now.Sub(used) > limit.after
+	}
+	if unused || !now.Before(parseTime(expires)) {
 		_, _ = s.db.ExecContext(ctx, `DELETE FROM sessions WHERE id_hash = ?`, secretHash(token))
 		return "", ErrNoSession
 	}
-	if now.Sub(parseTime(lastSeen)) > sessionTouch {
+	if now.Sub(parseTime(lastSeen)) > touch {
 		_, _ = s.db.ExecContext(ctx, `UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id_hash = ?`,
 			stamp(now), stamp(now.Add(SessionTTL)), secretHash(token))
 	}

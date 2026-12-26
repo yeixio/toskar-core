@@ -474,6 +474,16 @@
       "record_changed": "Cambió el registro de accesos"
     }
   },
+  "signOut": {
+    "title": "Cerrar sesión por inactividad",
+    "description": "Cierra la sesión de un navegador que nadie ha usado durante un rato, para que un equipo abierto no muestre los chats de nadie.",
+    "after": "Cerrar sesión después de",
+    "never": "Nunca",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minutos",
+    "minutes_other": "{{count}} minutos",
+    "thisComputer": "Los teléfonos siguen conectados. También el equipo donde funciona Toskar: haz que bloquee su propia pantalla."
+  },
   "storage": {
     "folders": "Directorios de datos",
     "data": "Datos",

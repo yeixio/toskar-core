@@ -7566,6 +7566,14 @@
         },
         {
           "type": "heading",
+          "text": "Sign out when unused"
+        },
+        {
+          "type": "paragraph",
+          "text": "In Settings › Privacy & security, an Admin can have browsers signed out after 5 minutes to an hour without use. An answer being written goes on, and is there after signing in again. Phones stay connected, and so does the computer Toskar runs on, so have those lock their own screens."
+        },
+        {
+          "type": "heading",
           "text": "Encryption"
         },
         {

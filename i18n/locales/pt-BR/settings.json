@@ -474,6 +474,16 @@
       "record_changed": "Alterou o registro de acessos"
     }
   },
+  "signOut": {
+    "title": "Sair quando não usado",
+    "description": "Encerra a sessão de um navegador que ninguém usa há algum tempo, para que um computador aberto não mostre os chats de ninguém.",
+    "after": "Sair após",
+    "never": "Nunca",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minutos",
+    "minutes_other": "{{count}} minutos",
+    "thisComputer": "Celulares continuam conectados. O computador onde o Toskar roda também: faça com que ele bloqueie a própria tela."
+  },
   "storage": {
     "folders": "Pastas de dados",
     "data": "Dados",

@@ -474,6 +474,16 @@
       "record_changed": "Registro degli accessi modificato"
     }
   },
+  "signOut": {
+    "title": "Disconnetti se inutilizzato",
+    "description": "Disconnette un browser che nessuno usa da un po', così un computer lasciato aperto non mostra le chat di nessuno.",
+    "after": "Disconnetti dopo",
+    "never": "Mai",
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minuti",
+    "minutes_other": "{{count}} minuti",
+    "thisComputer": "I telefoni restano collegati. Anche il computer su cui gira Toskar: fai in modo che blocchi il proprio schermo."
+  },
   "storage": {
     "folders": "Cartelle dei dati",
     "data": "Dati",

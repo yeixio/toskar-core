@@ -127,6 +127,7 @@ Settings are stored in `toskar.db`. The app's Settings page shows them, and `GET
 | `model_storage_limit_gb` | `0` | Most disk space models may use; `0` is unlimited |
 | `save_chat_history` | `true` | Keep chats after they end |
 | `save_task_history` | `true` | Keep task history |
+| `sign_out_minutes` | `0` | Sign a browser out after this many minutes without use, 5 to 720; `0` keeps people signed in for 30 days from their last use |
 | `memory_enabled` | `true` | Persistent memory for chats. Each chat can still turn it off. |
 | `notify_task_finish` | `true` | Desktop notices for finished automations and tasks |
 | `notify_peer_offline` | `true` | A notice when a paired computer goes offline |

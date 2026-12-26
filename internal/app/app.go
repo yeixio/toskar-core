@@ -183,7 +183,9 @@ type App struct {
 	// Egress records what left this computer (§63).
 	Egress *egress.Log
 	// Access is who did what, while recording is on (#232).
-	Access    *access.Log
+	Access *access.Log
+	// sessions are the browsers signed in.
+	sessions  *auth.Sessions
 	recording atomic.Bool
 	// Updates says when a newer Toskar is out.
 	Updates *updates.Checker
@@ -636,6 +638,8 @@ func New(opts Options) (*App, error) {
 	// as they run, and chats sent to servers elsewhere (§63).
 	a.Egress = egress.New(db.SQL)
 	a.Access = access.New(db.SQL)
+	a.sessions = auth.NewSessions(db.SQL)
+	a.restoreSignOut(context.Background())
 	if err := a.restoreAccessRecord(context.Background()); err != nil {
 		return nil, err
 	}
@@ -1075,7 +1079,7 @@ func New(opts Options) (*App, error) {
 		VerifyAPIKey:         apiKeyMgr.Verify,
 		People:               a.People,
 		Portals:              a.Portals,
-		Sessions:             auth.NewSessions(db.SQL),
+		Sessions:             a.sessions,
 		Invites:              auth.NewInvites(db.SQL),
 		PeopleActivity:       auth.NewActivity(db.SQL),
 		RemovePerson:         a.RemovePerson,
@@ -2053,8 +2057,8 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	return contracts.SettingsView{
 		NetworkAccess: network,
 		DataDir:       cfg.DataDir, ModelsDir: cfg.ModelsDir, RuntimesDir: cfg.RuntimesDir,
-		NothingLeaves: outbound.On(),
-		LogsDir:       cfg.LogsDir, APIHost: cfg.APIHost, APIPort: cfg.APIPort,
+		NothingLeaves: outbound.On(), SignOutMinutes: a.signOutMinutes(ctx),
+		LogsDir: cfg.LogsDir, APIHost: cfg.APIHost, APIPort: cfg.APIPort,
 		LANAPIEnabled: cfg.LANAPIEnabled, WebUIEnabled: cfg.WebUIEnabled,
 		RemoteAccessEnabled: cfg.RemoteAccess.Enabled, RemoteAccessPort: cfg.RemotePort(), RemoteAccessAddress: cfg.RemoteAccess.Address,
 		RemoteAccessPortMapping: !cfg.RemoteAccess.NoPortMapping,
@@ -2256,6 +2260,11 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err
 			}
+		}
+	}
+	if v, ok := patch[settingSignOut]; ok {
+		if err := a.setSignOutMinutes(ctx, v); err != nil {
+			return err
 		}
 	}
 	if v, ok := patch["compact_at"].(string); ok {

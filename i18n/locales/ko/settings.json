@@ -447,6 +447,14 @@
       "record_changed": "접근 기록 설정 변경"
     }
   },
+  "signOut": {
+    "title": "사용하지 않으면 로그아웃",
+    "description": "한동안 아무도 쓰지 않은 브라우저를 로그아웃해, 열어 둔 컴퓨터에 채팅이 보이지 않게 합니다.",
+    "after": "로그아웃까지 시간",
+    "never": "안 함",
+    "minutes_other": "{{count}}분",
+    "thisComputer": "휴대폰은 연결이 유지됩니다. Toskar가 실행되는 컴퓨터도 마찬가지이니 화면 잠금을 설정하세요."
+  },
   "storage": {
     "folders": "데이터 디렉터리",
     "data": "데이터",

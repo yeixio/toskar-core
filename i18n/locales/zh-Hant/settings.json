@@ -447,6 +447,14 @@
       "record_changed": "變更存取記錄設定"
     }
   },
+  "signOut": {
+    "title": "不使用時登出",
+    "description": "當一段時間沒有人使用瀏覽器時將其登出，這樣沒關的電腦就不會顯示任何人的對話。",
+    "after": "多久後登出",
+    "never": "永不",
+    "minutes_other": "{{count}} 分鐘",
+    "thisComputer": "手機會保持連線。執行 Toskar 的電腦也是如此：請讓它鎖定自己的螢幕。"
+  },
   "storage": {
     "folders": "資料目錄",
     "data": "資料",

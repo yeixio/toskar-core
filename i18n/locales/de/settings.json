@@ -456,6 +456,15 @@
       "record_changed": "Zugriffsprotokoll geändert"
     }
   },
+  "signOut": {
+    "title": "Bei Nichtnutzung abmelden",
+    "description": "Meldet einen Browser ab, den eine Weile niemand benutzt hat, damit ein offen gelassener Computer keine Chats zeigt.",
+    "after": "Abmelden nach",
+    "never": "Nie",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten",
+    "thisComputer": "Telefone bleiben verbunden. Das gilt auch für den Computer, auf dem Toskar läuft: Lass ihn seinen eigenen Bildschirm sperren."
+  },
   "storage": {
     "folders": "Datenordner",
     "data": "Daten",

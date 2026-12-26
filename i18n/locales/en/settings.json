@@ -456,6 +456,15 @@
       "record_changed": "Changed the access record"
     }
   },
+  "signOut": {
+    "title": "Sign out when unused",
+    "description": "Signs a browser out when nobody has used it for a while, so a computer left open doesn't show anyone's chats.",
+    "after": "Sign out after",
+    "never": "Never",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "thisComputer": "Phones stay connected. So does the computer Toskar runs on: have it lock its own screen."
+  },
   "storage": {
     "folders": "Data directories",
     "data": "Data",
