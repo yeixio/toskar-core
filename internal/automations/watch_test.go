@@ -183,6 +183,8 @@ func TestMediaDevices(t *testing.T) {
 	for d, want := range map[[2]string]bool{
 		{"jellyfin", "jellyfin/playing"}:            true,
 		{"jellyfin", "jellyfin/playing/TW96aWxsYQ"}: true,
+		{"plex", "plex/playing/3f2a"}:               true,
+		{"plex", "jellyfin/playing"}:                false,
 		{"seerr", "seerr/request"}:                  true,
 		{"jellyfin", "jellyfin/playing/"}:           false,
 		{"jellyfin", "jellyfin/playing/a/b"}:        false,

@@ -261,3 +261,16 @@ func TestToolsForJellyfinAndSeerr(t *testing.T) {
 		}
 	}
 }
+
+// Plex's name is part of other words, which aren't about it (#1309).
+func TestAboutPlex(t *testing.T) {
+	for message, want := range map[string]bool{
+		"What's new on Plex?":          true,
+		"Explain this complex theorem": false,
+		"Ask Perplexity":               false,
+	} {
+		if got := aboutService("plex", message); got != want {
+			t.Errorf("%q about Plex: %v", message, got)
+		}
+	}
+}

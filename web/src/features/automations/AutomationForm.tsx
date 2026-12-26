@@ -26,7 +26,7 @@ import {
   visibleTask,
   weekdayName,
 } from './parseRequest'
-import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isEvent, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
+import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isEvent, isPlayer, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { profileName } from '@/features/profiles/profilePresentation'
 
@@ -323,12 +323,12 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
     return (devices.find((d) => d.device === device)?.connector ?? saved ?? 'homeassistant') as DeviceConnector
   }
 
-  /** Watches a device. One in Jellyfin starts at what's usually wanted: something starts to play (#1309). */
+  /** Watches a device. One on a media server starts at what's usually wanted: something starts to play (#1309). */
   function pickDevice(device: string) {
     const [from, to] = [connectorOf(triggerURL), connectorOf(device)]
     setTriggerURL(device)
-    if (to === 'jellyfin' && !deviceTo) setDeviceTo('on')
-    else if (from === 'jellyfin' && to !== 'jellyfin') setDeviceTo('')
+    if (isPlayer(to) && !deviceTo) setDeviceTo('on')
+    else if (isPlayer(from) && !isPlayer(to)) setDeviceTo('')
   }
 
   function currentNotification(): AutomationInput['notification'] {
@@ -1231,8 +1231,7 @@ function deviceKinds(list: Device[]): Device['kind'][] {
 
 /** States to suggest: common ones, and the device's own now. */
 function deviceStates(device?: Device): string[] {
-  // Something playing in Jellyfin (#1309).
-  if (device?.connector === 'jellyfin') return ['on', 'paused', 'off']
+  if (isPlayer(device?.connector)) return ['on', 'paused', 'off']
   const current = device?.state
   const common = ['on', 'off', 'open', 'closed', 'locked', 'unlocked', 'home', 'not_home']
   return current && !common.includes(current) ? [current, ...common] : common
