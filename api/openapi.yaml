@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.200"
+  version: "1.201"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -4565,10 +4565,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/URLPreview"
         "400":
-          description: Not a GGUF URL
+          description: Not a link to a GGUF file or an MLX model's repository, or a model this computer can't run
   /api/v1/models/install-from-url:
     post:
-      summary: Download a GGUF from a URL
+      summary: Download a GGUF from a URL, or an MLX model from its Hugging Face repository
       operationId: installModelFromURL
       tags: [Models]
       parameters:
@@ -14540,7 +14540,7 @@ components:
             installed: {type: boolean}
     BrowseModel:
       type: object
-      description: A Hugging Face browse-all hit (GGUF filtered).
+      description: A Hugging Face browse-all hit, a GGUF file or, on a Mac that runs them, a model in Apple's MLX format (#1709).
       required: [display_name, filename, id, repo_id, source_url]
       properties:
         id: {type: string}
@@ -14549,6 +14549,7 @@ components:
         repo_id: {type: string}
         filename: {type: string}
         source_url: {type: string}
+        format: {type: string, description: 'Mlx for a model in Apple''s MLX format, whose SourceURL is its repository''s page (#1709, contract 1.201); empty for a GGUF file.'}
         size_bytes: {type: integer, format: int64}
         parameters: {type: string}
         variant: {type: string}
@@ -14559,10 +14560,11 @@ components:
     URLPreview:
       type: object
       description: 'What a download from a link would bring, shown before it starts (#611): the file and its size, the free space where models are kept, and a copy of the same file another app already has, which can be used where it is instead of downloaded again.'
-      required: [filename, model_id]
+      required: [filename, format, model_id]
       properties:
         model_id: {type: string}
         filename: {type: string}
+        format: {type: string, description: 'Gguf, or mlx for a model in Apple''s MLX format, whose Filename is its repository''s name (#1709, contract 1.201).'}
         size_bytes: {type: integer, format: int64, description: 'The model file''s size, and ProjectorBytes its vision projector''s, both from the repository; 0 when it didn''t say.'}
         projector_bytes: {type: integer, format: int64}
         free_bytes: {type: integer, format: int64, description: The space left where models are kept; 0 when unknown.}

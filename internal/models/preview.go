@@ -7,6 +7,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/yeixio/toskar-core/internal/models/hfclient"
 )
 
 // URLPreview is what a download from a link would bring, shown before it
@@ -16,6 +18,9 @@ import (
 type URLPreview struct {
 	ModelID  string `json:"model_id"`
 	Filename string `json:"filename"`
+	// Format is gguf, or mlx for a model in Apple's MLX format, whose
+	// Filename is its repository's name (#1709, contract 1.201).
+	Format string `json:"format"`
 	// SizeBytes is the model file's size, and ProjectorBytes its vision
 	// projector's, both from the repository; 0 when it didn't say.
 	SizeBytes      uint64 `json:"size_bytes,omitempty"`
@@ -41,10 +46,13 @@ func (m *Manager) PreviewURL(ctx context.Context, src string) (URLPreview, error
 	if src == "" {
 		return URLPreview{}, fmt.Errorf("source_url required")
 	}
-	if !strings.Contains(strings.ToLower(src), ".gguf") {
-		return URLPreview{}, fmt.Errorf("only GGUF URLs are supported")
+	if _, _, ok := hfclient.ParseRepoURL(src); ok {
+		return m.previewMLX(ctx, src)
 	}
-	p := URLPreview{ModelID: deriveIDFromURL(src, "", "")}
+	if !strings.Contains(strings.ToLower(src), ".gguf") {
+		return URLPreview{}, errLink()
+	}
+	p := URLPreview{ModelID: deriveIDFromURL(src, "", ""), Format: "gguf"}
 	if u, err := url.Parse(src); err == nil {
 		p.Filename = path.Base(u.Path)
 	}
@@ -57,6 +65,15 @@ func (m *Manager) PreviewURL(ctx context.Context, src string) (URLPreview, error
 			}
 		}
 	}
+	m.previewHere(ctx, &p, func(f FoundModel) bool {
+		return f.Format != "mlx" && sameFile(f, p.Filename, sha, p.SizeBytes)
+	})
+	return p, nil
+}
+
+// previewHere fills in what this computer has: the free space, whether the
+// model is here already, and other apps' copies of it, which same tells.
+func (m *Manager) previewHere(ctx context.Context, p *URLPreview, same func(FoundModel) bool) {
 	if m.FreeDisk != nil && m.storage != nil {
 		if free, err := m.FreeDisk(m.storage.ModelsDir()); err == nil {
 			p.FreeBytes = free
@@ -66,10 +83,7 @@ func (m *Manager) PreviewURL(ctx context.Context, src string) (URLPreview, error
 		p.Installed, p.InstalledAs = true, p.ModelID
 	}
 	for _, f := range m.FindOtherApps(ctx) {
-		if f.Format == "mlx" {
-			continue // a link is a GGUF file's
-		}
-		if !sameFile(f, p.Filename, sha, p.SizeBytes) {
+		if !same(f) {
 			continue
 		}
 		if f.ModelID != "" {
@@ -79,7 +93,6 @@ func (m *Manager) PreviewURL(ctx context.Context, src string) (URLPreview, error
 		}
 		p.Elsewhere = append(p.Elsewhere, f)
 	}
-	return p, nil
 }
 
 // sameFile reports a file another app has that is the one a link points

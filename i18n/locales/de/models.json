@@ -376,7 +376,7 @@
       "toskarFolder": "Toskars Modellordner"
     },
     "link": {
-      "description": "Ein direkter Link zu einer .gguf-Datei. Ein Hugging-Face-Link wird mit der Prüfsumme der Datei abgeglichen, und die Bildunterstützung eines Bildmodells kommt mit.",
+      "description": "Ein direkter Link zu einer .gguf-Datei. Auf einem Mac mit M1-Chip oder neuer geht auch die Hugging-Face-Seite eines Modells in Apples MLX-Format. Ein Hugging-Face-Link wird mit der Prüfsumme der Datei abgeglichen, und die Bildunterstützung eines Bildmodells kommt mit.",
       "url": "Link",
       "name": "Name (optional)",
       "check": "Link prüfen",

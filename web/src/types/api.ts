@@ -279,6 +279,8 @@ export interface BrowseModel {
   repo_id: string
   filename: string
   source_url: string
+  /** mlx for a model in Apple's MLX format; missing for a GGUF file (#1709, contract 1.201). */
+  format?: 'mlx' | string
   size_bytes?: number
   parameters?: string
   variant?: string
@@ -714,6 +716,8 @@ export interface ModelImportResult {
 export interface ModelURLPreview {
   model_id: string
   filename: string
+  /** mlx is a model in Apple's MLX format, from its repository's page (#1709, contract 1.201). */
+  format?: 'gguf' | 'mlx' | string
   /** From the repository; missing when it didn't say. */
   size_bytes?: number
   projector_bytes?: number

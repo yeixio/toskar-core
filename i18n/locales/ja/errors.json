@@ -373,5 +373,8 @@
   "BENCHMARK_NOT_DONE": "このベンチマークはまだ終わっていないため、共有するものはありません。",
   "BENCHMARK_NOT_SHAREABLE": "この速度はほかの人の結果と比べられないため、共有するものはありません。",
   "BENCHMARK_NOT_SHARED": "このモデルの結果は共有されていません。",
-  "BENCHMARK_SHARE_FAILED": "{{detail}}"
+  "BENCHMARK_SHARE_FAILED": "{{detail}}",
+  "MODEL_LINK_UNSUPPORTED": "このリンクは Toskar がダウンロードできるモデルのものではありません。.gguf ファイルへのリンクか、MLX 形式のモデルの Hugging Face ページを使ってください。",
+  "MLX_NOT_IN_REPO": "この Hugging Face ページには MLX 形式のモデルがありません。ファイル一覧を開き、代わりに .gguf ファイルへのリンクを使ってください。",
+  "MODEL_REPO_UNREADABLE": "Hugging Face のこのページを読み込めませんでした。リンクとインターネット接続を確認してください。モデルが非公開か、先に利用条件への同意が必要な場合もあります。"
 }
