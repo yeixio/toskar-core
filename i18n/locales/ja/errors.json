@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "API キーではプライベートメモを読めません。Toskar で開いてください。",
   "NOTHING_LEAVES": "「このコンピュータから何も送信しない」がオンのため、Toskar は接続できません。管理者が設定の「プライバシーとセキュリティ」で変更できます。",
   "NOTHING_LEAVES_FIXED": "Toskar の導入時に設定されているため、設定では変更できません。",
-  "INVALID_ADDRESS": "アドレスではありません。nas.local のような名前、IP アドレス、または 192.168.1.0/24 のような範囲を入力してください。"
+  "INVALID_ADDRESS": "アドレスではありません。nas.local のような名前、IP アドレス、または 192.168.1.0/24 のような範囲を入力してください。",
+  "BENCHMARK_SHARE_UNREACHABLE": "評価サービスに接続できませんでした。あとでもう一度お試しください。",
+  "BENCHMARK_SHARE_UNSUPPORTED": "評価サービスはまだベンチマークを受け付けていません。次の更新のあとにもう一度お試しください。",
+  "BENCHMARK_NOT_DONE": "このベンチマークはまだ終わっていないため、共有するものはありません。",
+  "BENCHMARK_NOT_SHAREABLE": "この速度はほかの人の結果と比べられないため、共有するものはありません。",
+  "BENCHMARK_NOT_SHARED": "このモデルの結果は共有されていません。",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

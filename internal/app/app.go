@@ -760,6 +760,7 @@ func New(opts Options) (*App, error) {
 			PrefillPerSec: m.PromptTokPerSec, DecodePerSec: m.EvalTokPerSec,
 		})
 	}
+	bench.Done = a.benchmarkDone
 	a.Benchmarks = bench
 
 	a.Nodes = nodes.NewManager(db.SQL, bus, pairing, cfg.NodeID, cfg.NodeName, a.detectHardware)
@@ -2015,6 +2016,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	communityRatings, _ := a.Settings.GetBool(ctx, ratings.SettingShow, false)
 	qualityResults, _ := a.Settings.GetBool(ctx, ratings.SettingQuality, true)
 	ratingsPrompts, _ := a.Settings.GetBool(ctx, ratings.SettingAsk, true)
+	shareBenchmarks, _ := a.Settings.GetBool(ctx, ratings.SettingShareBenchmarks, false)
 	updateCheck, _ := a.Settings.GetBool(ctx, updates.Setting, true)
 	dependencyUpdates, _ := a.Settings.GetBool(ctx, settingDependencyUpdates, true)
 	aiNews, _ := a.Settings.GetBool(ctx, news.Setting, false)
@@ -2097,6 +2099,7 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 		CommunityRatings:        communityRatings,
 		QualityResults:          qualityResults,
 		RatingsPrompts:          ratingsPrompts,
+		ShareBenchmarks:         shareBenchmarks,
 		UpdateCheck:             updateCheck,
 		DependencyUpdates:       dependencyUpdates,
 		StepAside:               a.stepsAside(ctx),
@@ -2263,7 +2266,7 @@ func (a *App) applySettingsPatch(ctx context.Context, patch map[string]any) erro
 			return err
 		}
 	}
-	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn, settingStepAside, settingNearby} {
+	for _, key := range []string{"save_chat_history", "save_task_history", "notify_peer_offline", settingNotifyNewer, "launch_at_login", ratings.SettingShow, ratings.SettingAsk, ratings.SettingQuality, ratings.SettingShareBenchmarks, updates.Setting, settingDependencyUpdates, news.Setting, settingProblemReports, settingCheckLinks, settingSmartTurn, settingStepAside, settingNearby} {
 		if v, ok := patch[key].(bool); ok {
 			if err := a.Settings.SetBool(ctx, key, v); err != nil {
 				return err

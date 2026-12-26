@@ -263,5 +263,33 @@
     "faster": "{{percent}} plus rapide que le plus rapide seul",
     "same": "Pas plus rapide que le plus rapide seul",
     "hint": "Chaque ordinateur prend la question suivante dès qu’il en a terminé une. Le modèle lui-même n’est pas réparti entre les ordinateurs."
+  },
+  "share": {
+    "title": "Partager ces résultats",
+    "description": "Aidez les autres à voir à quelle vitesse un modèle tourne sur un ordinateur comme le leur. Rien n’est envoyé tant que vous n’avez pas choisi Partager.",
+    "see": "Voir ce qui serait envoyé",
+    "hide": "Masquer",
+    "share": "Partager",
+    "sharing": "Partage…",
+    "shared": "Partagé : {{when}}",
+    "cant": "Ces vitesses ne peuvent pas être comparées à celles des autres, il n’y a donc rien à partager.",
+    "speeds": "Vitesses",
+    "exact": "Exactement ce qui est envoyé",
+    "idValue": "Un identifiant aléatoire pour que vous puissiez retirer les résultats ; il n’est pas tiré de votre ordinateur",
+    "never": "Jamais les questions ou les réponses, les noms de fichiers, le nom de l’ordinateur, votre nom d’utilisateur ni votre adresse réseau. Le service n’enregistre pas votre adresse IP.",
+    "mine": "Partagé avec la communauté",
+    "mineHint": "Retirez les résultats d’un modèle quand vous voulez. Partager à nouveau un modèle les remplace.",
+    "takeBack": "Retirer",
+    "takeBackLabel": "Retirer les résultats de {{model}}",
+    "workloads": {
+      "coding": "Programmation",
+      "writing": "Rédaction",
+      "chat": "Discussion",
+      "reasoning": "Raisonnement",
+      "summarization": "Résumé",
+      "quick": "Test rapide",
+      "long_prompt": "Longue requête",
+      "long_chat": "Une longue discussion"
+    }
   }
 }

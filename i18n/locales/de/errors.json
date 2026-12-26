@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "Ein API-Schlüssel kommt nicht an private Notizen. Öffne sie in Toskar.",
   "NOTHING_LEAVES": "„Nichts verlässt diesen Computer“ ist eingeschaltet, daher kann Toskar sich nicht damit verbinden. Ein Admin kann das in den Einstellungen unter Datenschutz & Sicherheit ändern.",
   "NOTHING_LEAVES_FIXED": "Das wurde bei der Bereitstellung von Toskar festgelegt und lässt sich in den Einstellungen nicht ändern.",
-  "INVALID_ADDRESS": "Das ist keine Adresse. Schreib einen Namen wie nas.local, eine IP-Adresse oder einen Bereich wie 192.168.1.0/24."
+  "INVALID_ADDRESS": "Das ist keine Adresse. Schreib einen Namen wie nas.local, eine IP-Adresse oder einen Bereich wie 192.168.1.0/24.",
+  "BENCHMARK_SHARE_UNREACHABLE": "Der Bewertungsdienst war nicht erreichbar. Versuche es später noch einmal.",
+  "BENCHMARK_SHARE_UNSUPPORTED": "Der Bewertungsdienst nimmt noch keine Benchmarks an. Versuche es nach seinem nächsten Update noch einmal.",
+  "BENCHMARK_NOT_DONE": "Dieser Benchmark ist noch nicht fertig, daher gibt es nichts zu teilen.",
+  "BENCHMARK_NOT_SHAREABLE": "Diese Geschwindigkeiten lassen sich nicht mit denen anderer vergleichen, daher gibt es nichts zu teilen.",
+  "BENCHMARK_NOT_SHARED": "Von diesem Modell sind keine Ergebnisse geteilt.",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

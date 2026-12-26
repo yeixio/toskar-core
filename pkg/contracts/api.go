@@ -2397,6 +2397,9 @@ type SettingsView struct {
 	ProblemReports bool `json:"problem_reports"`
 	// RatingsPrompts asks for a rating after a model has been used a while.
 	RatingsPrompts bool `json:"ratings_prompts"`
+	// ShareBenchmarks shares every benchmark's speeds with the community
+	// once it's done (contract 1.194, #964). Off by default.
+	ShareBenchmarks bool `json:"share_benchmarks"`
 	// Tool defaults: deny | ask | allow | allow-for-session
 	ToolTerminal   string `json:"tool_terminal"`
 	ToolFileWrites string `json:"tool_file_writes"`

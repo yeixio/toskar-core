@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "API 金鑰無法存取私密筆記。請在 Toskar 中開啟。",
   "NOTHING_LEAVES": "「任何內容都不離開這台電腦」已開啟，因此 Toskar 無法連線。管理員可以在「設定」的「隱私權與安全性」中變更。",
   "NOTHING_LEAVES_FIXED": "這是在部署 Toskar 時設定的，無法在「設定」中變更。",
-  "INVALID_ADDRESS": "這不是位址。請輸入名稱（例如 nas.local）、IP 位址或範圍（例如 192.168.1.0/24）。"
+  "INVALID_ADDRESS": "這不是位址。請輸入名稱（例如 nas.local）、IP 位址或範圍（例如 192.168.1.0/24）。",
+  "BENCHMARK_SHARE_UNREACHABLE": "無法連線到評分服務。請稍後再試。",
+  "BENCHMARK_SHARE_UNSUPPORTED": "評分服務尚未接收基準測試結果。請在其下次更新後再試。",
+  "BENCHMARK_NOT_DONE": "此基準測試尚未完成，因此沒有可分享的內容。",
+  "BENCHMARK_NOT_SHAREABLE": "這些速度無法與他人的結果比較，因此沒有可分享的內容。",
+  "BENCHMARK_NOT_SHARED": "此模型沒有已分享的結果。",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

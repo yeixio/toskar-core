@@ -8,6 +8,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/yeixio/toskar-core/internal/ratings"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // Ratings is community model ratings (#37).
@@ -17,6 +18,10 @@ type Ratings interface {
 	Delete(ctx context.Context, modelID string) error
 	Dismiss(ctx context.Context, modelID string) error
 	Community(ctx context.Context) (ratings.Community, error)
+	BenchmarkShares(ctx context.Context, job contracts.BenchmarkJob) ([]ratings.BenchmarkShare, error)
+	ShareBenchmark(ctx context.Context, job contracts.BenchmarkJob, modelIDs []string) ([]ratings.BenchmarkShare, error)
+	SharedBenchmarks(ctx context.Context) ([]ratings.SharedBenchmark, error)
+	WithdrawBenchmarks(ctx context.Context, modelID string) error
 }
 
 // BindRatings attaches the ratings routes.

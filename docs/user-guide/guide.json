@@ -8359,6 +8359,18 @@
           "text": "For many separate questions, such as a swarm's, yes. For one chat, no: a single computer writes each answer. Once a paired computer has the same model, choose Several computers together under Choose workloads. Each computer answers a few questions alone, then all of them share a pile, and the result says how much faster that was than your fastest computer alone. The paired computers load the model and are busy while it runs."
         },
         {
+          "type": "heading",
+          "text": "Share your results"
+        },
+        {
+          "type": "paragraph",
+          "text": "When a benchmark is done, an Admin can share its speeds with the community, so others can see how fast a model runs on a computer like theirs. Under Share these results, choose See what would be sent to read all of it: the model, what kind of computer this is, such as Apple M4 Max with 32 to 64 GB, and the speeds. What was asked and answered is never sent, nor are file names or your name. Nothing leaves until you choose Share."
+        },
+        {
+          "type": "paragraph",
+          "text": "Results you shared are listed under Shared with the community on the same page. Choose Take back to delete a model's results from the service. To share every benchmark when it finishes, turn on Share every benchmark on the Models page, under Community ratings."
+        },
+        {
           "type": "note",
           "tone": "warning",
           "text": "A benchmark loads and unloads models, so chats can be slower until it's done. Several people at once can take from a few minutes to an hour: each prompt length loads the model again, and the longest takes most of the time, so untick it for a quicker look. A chat goes first: the test waits for it, then measures what's left."

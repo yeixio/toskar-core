@@ -254,5 +254,33 @@
     "faster": "{{percent}} faster than the fastest one alone",
     "same": "No faster than the fastest one alone",
     "hint": "Each computer takes the next question when it's done with one. The model itself isn't split across computers."
+  },
+  "share": {
+    "title": "Share these results",
+    "description": "Help others see how fast a model runs on a computer like theirs. Nothing is sent until you choose Share.",
+    "see": "See what would be sent",
+    "hide": "Hide",
+    "share": "Share",
+    "sharing": "Sharing…",
+    "shared": "Shared {{when}}",
+    "cant": "These speeds can’t be compared with others’, so there is nothing to share.",
+    "speeds": "Speeds",
+    "exact": "Exactly what is sent",
+    "idValue": "A random ID, so you can take the results back; not made from your computer",
+    "never": "Never what was asked or answered, file names, computer name, user name, or network address. The service doesn’t store your IP address.",
+    "mine": "Shared with the community",
+    "mineHint": "Take a model’s results back whenever you like. Sharing a model again replaces them.",
+    "takeBack": "Take back",
+    "takeBackLabel": "Take back the results of {{model}}",
+    "workloads": {
+      "coding": "Coding",
+      "writing": "Writing",
+      "chat": "Chat",
+      "reasoning": "Reasoning",
+      "summarization": "Summarization",
+      "quick": "Quick check",
+      "long_prompt": "Long prompt",
+      "long_chat": "A long chat"
+    }
   }
 }

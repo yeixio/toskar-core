@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"sync"
@@ -68,6 +69,20 @@ func (a *App) newRatings(cfg config.Config) *ratings.Service {
 		OutOfMemory: modelhealth.OutOfMemory,
 		LocalNode:   func() string { return a.Config.Get().NodeID },
 		AppVersion:  version.Version,
+	}
+}
+
+// benchmarkDone shares a finished benchmark when the person chose to share
+// every one (#964). A failure is only logged: the results are still on this
+// computer, with a Share button.
+func (a *App) benchmarkDone(job contracts.BenchmarkJob) {
+	if a.Ratings == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	if err := a.Ratings.BenchmarkDone(ctx, job); err != nil {
+		slog.Warn("a benchmark could not be shared", "error", err)
 	}
 }
 

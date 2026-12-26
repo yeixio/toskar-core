@@ -568,6 +568,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/benchmarks/workloads", s.handleListBenchmarkWorkloads).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/benchmarks", s.handleListBenchmarks).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/benchmarks", s.handleStartBenchmark).Methods(http.MethodPost)
+	s.sharedBenchmarkRoutes(api)
 	api.HandleFunc("/benchmarks/{id}", s.handleGetBenchmark).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/benchmarks/{id}/cancel", s.handleCancelBenchmark).Methods(http.MethodPost)
 	api.HandleFunc("/diagnostics", s.handleDiagnostics).Methods(http.MethodGet, http.MethodPost, http.MethodOptions)

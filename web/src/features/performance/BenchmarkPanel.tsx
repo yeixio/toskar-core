@@ -7,6 +7,7 @@ import { GuessingResults } from './GuessingResults'
 import { OffloadResults } from './OffloadResults'
 import { RanOnTag } from './RanOnTag'
 import { SessionResults } from './SessionResults'
+import { ShareBenchmark, SharedBenchmarks } from './ShareBenchmark'
 import { SweepResults } from './SweepResults'
 import { TogetherResults } from './TogetherResults'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -338,6 +339,7 @@ function BenchmarkResults({
       <OffloadResults job={job} models={models} />
       <ExtrasResults job={job} models={models} />
       <TogetherResults job={job} models={models} />
+      {job.status === 'completed' ? <ShareBenchmark key={job.id} jobId={job.id} /> : null}
 
       {(job.status === 'running' || job.status === 'pending') && byWorkload.length === 0 && !job.points?.length && !job.turns?.length && !job.guesses?.length && !job.offloads?.length && !job.extras?.length && !job.together?.length && (
         <LoadingSpinner label={job.progress.message || t('benchmark.running')} />
@@ -747,6 +749,7 @@ export function BenchmarkPanel() {
           </ul>
         </section>
       )}
+      <SharedBenchmarks />
     </div>
   )
 }
