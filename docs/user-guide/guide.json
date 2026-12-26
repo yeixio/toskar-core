@@ -8767,7 +8767,7 @@
       "kind": "task",
       "summary": "Tell the Toskar team what went wrong, and see everything the report says before it goes.",
       "paragraphs": [
-        "Most errors have Report this beside them: in the app and the desktop app, on the phone and tablet, and on the TV. For something wrong that no error shows, such as an answer that stops early, use Report a problem on the Diagnostics page.",
+        "Most errors have Report this beside them: in the app and the desktop app, on the phone and tablet, and on the TV. So do notifications about an error, such as a model that keeps crashing. For something wrong that no error shows, such as an answer that stops early, use Report a problem on the Diagnostics page.",
         "Toskar doesn't send reports, crash data, or usage data on its own. A report leaves only when you send it, and only with what it showed you."
       ],
       "blocks": [

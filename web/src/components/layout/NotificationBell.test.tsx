@@ -11,6 +11,8 @@ vi.mock('@/lib/api', () => ({
     listNotifications: vi.fn(),
     markNotificationsRead: vi.fn(),
     dismissNotification: vi.fn(),
+    getReport: vi.fn(async () => ({})),
+    getSettings: vi.fn(async () => ({ problem_reports: true })),
   },
 }))
 
@@ -106,5 +108,23 @@ describe('NotificationBell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss Model ready' }))
     await waitFor(() => expect(api.dismissNotification).toHaveBeenCalledWith('n2'))
     await waitFor(() => expect(screen.queryByText('Model ready')).not.toBeInTheDocument())
+  })
+
+  it('offers to report an error, and only an error', async () => {
+    const crashed: AppNotification = {
+      ...ready,
+      id: 'n3',
+      severity: 'error',
+      title: 'Qwen keeps crashing',
+      body: 'It stopped 2 times in 30 minutes',
+    }
+    vi.mocked(api.listNotifications).mockResolvedValue({ notifications: [skipped, crashed], unread: 1 })
+    renderBell()
+    fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Report this' }))
+    // The list makes way for the review, which sends nothing by itself.
+    expect(screen.queryByRole('dialog', { name: 'Notifications' })).not.toBeInTheDocument()
+    const review = screen.getByRole('dialog', { name: 'Report this problem' })
+    await waitFor(() => expect(review).toHaveTextContent('Qwen keeps crashing. It stopped 2 times in 30 minutes'))
   })
 })
