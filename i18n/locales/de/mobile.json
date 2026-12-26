@@ -1896,14 +1896,15 @@
   },
   "privateNotes": {
     "title": "Private Notizen",
-    "meta": "Notizen und Checklisten, die nur du lesen kannst",
-    "intro": "Notizen und Checklisten, die nur du lesen kannst. Sie sind auf deinem Computer verschlüsselt, und niemand sonst, der ihn nutzt, kann sie öffnen, auch kein Admin.",
+    "meta": "Notizen, Checklisten und Tabellen, die nur du lesen kannst",
+    "intro": "Notizen, Checklisten und Tabellen, die nur du lesen kannst. Sie sind auf deinem Computer verschlüsselt, und niemand sonst, der ihn nutzt, kann sie öffnen, auch kein Admin.",
     "loading": "Private Notizen werden geladen…",
     "none": "Hier ist noch nichts. Schreibe eine Notiz oder lege eine Checkliste an, etwa zum Packen.",
     "noMatch": "Nichts gefunden.",
     "search": "Private Notizen durchsuchen",
     "newNote": "Neue Notiz",
     "newChecklist": "Neue Checkliste",
+    "newTable": "Neue Tabelle",
     "delete": "Löschen",
     "deleteAsk_one": "{{count}} Eintrag löschen?",
     "deleteAsk_other": "{{count}} Einträge löschen?",
@@ -1927,6 +1928,15 @@
       "text": "Text",
       "entries": "Punkte",
       "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt."
+    },
+    "table": {
+      "columns": "Spalten",
+      "column": "Spalte {{number}}",
+      "row": "Zeile {{number}}",
+      "addRow": "Zeile hinzufügen",
+      "addColumn": "Spalte hinzufügen",
+      "removeRow": "Zeile {{number}} entfernen",
+      "removeColumn": "{{column}} entfernen"
     },
     "passphrase": {
       "add": "Mit Passphrase sperren",

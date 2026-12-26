@@ -363,6 +363,7 @@
   "PRIVATE_PASSPHRASE_SHORT": "Eine Passphrase braucht mindestens {{min}} Zeichen.",
   "PRIVATE_ITEM": "Schreibe etwas: einen Titel mit bis zu {{title}} Zeichen, bis zu {{text}} Zeichen Text und bis zu {{entries}} Punkte mit je {{entry}} Zeichen.",
   "PRIVATE_TAGS": "Ein Eintrag kann bis zu {{tags}} Tags mit je bis zu {{tag}} Zeichen haben.",
+  "PRIVATE_TABLE": "Eine Tabelle kann bis zu {{rows}} Zeilen und {{columns}} Spalten haben, mit bis zu {{cell}} Zeichen pro Zelle.",
   "PRIVATE_FULL": "Du kannst {{max}} private Notizen aufbewahren. Lösche zuerst einige.",
   "PRIVATE_NO_ONE": "Private Notizen gehören einer Person, die als Mitglied oder Admin angemeldet ist.",
   "KEY_NOT_PRIVATE": "Ein API-Schlüssel kommt nicht an private Notizen. Öffne sie in Toskar.",

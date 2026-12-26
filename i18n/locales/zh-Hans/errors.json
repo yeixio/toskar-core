@@ -363,6 +363,7 @@
   "PRIVATE_PASSPHRASE_SHORT": "密码短语至少需要 {{min}} 个字符。",
   "PRIVATE_ITEM": "请写点内容：标题最多 {{title}} 个字符，正文最多 {{text}} 个字符，条目最多 {{entries}} 个，每个最多 {{entry}} 个字符。",
   "PRIVATE_TAGS": "一条笔记最多可以有 {{tags}} 个标签，每个最多 {{tag}} 个字符。",
+  "PRIVATE_TABLE": "表格最多可以有 {{rows}} 行、{{columns}} 列，每个单元格最多 {{cell}} 个字符。",
   "PRIVATE_FULL": "最多可保存 {{max}} 条私密笔记。请先删除一些。",
   "PRIVATE_NO_ONE": "私密笔记属于以成员或管理员身份登录的人。",
   "KEY_NOT_PRIVATE": "API 密钥无法访问私密笔记。请在 Toskar 中打开。",

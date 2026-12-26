@@ -95,7 +95,10 @@
   "noteWord": [
     "note",
     "note de",
-    "note sur"
+    "note sur",
+    "tableau",
+    "tableau de",
+    "tableau des"
   ],
   "note": [
     "note privée{:}{item}",
@@ -111,6 +114,6 @@
     "(supprime|efface|supprimez) {the}{list}"
   ],
   "all": [
-    "(montre-moi|montre|affiche|ouvre|lis-moi|lis) mes (notes|listes) privées"
+    "(montre-moi|montre|affiche|ouvre|lis-moi|lis) mes (notes|listes|tableaux) privées"
   ]
 }

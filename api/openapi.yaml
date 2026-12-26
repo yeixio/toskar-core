@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.203"
+  version: "1.204"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -7451,7 +7451,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateRecovery'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -7529,7 +7529,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
     post:
-      summary: Keep a private note or checklist (#453)
+      summary: Keep a private note, checklist, or table (#453)
       operationId: createPrivateItem
       tags: [Private items]
       requestBody:
@@ -7544,7 +7544,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateItem'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -7626,7 +7626,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateItem'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -14941,16 +14941,17 @@ components:
         error_details: {type: object, additionalProperties: true}
     PrivateItem:
       type: object
-      description: "One of a person's own encrypted notes or checklists (#453, contract 1.188)."
+      description: "One of a person's own encrypted notes, checklists, or tables (#453, contract 1.188)."
       required: [id, kind, title, entries, pinned, tags, created_at, updated_at]
       properties:
         id: {type: string}
-        kind: {type: string, enum: [note, checklist]}
+        kind: {type: string, enum: [note, checklist, table]}
         title: {type: string}
         text: {type: string}
         entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
         pinned: {type: boolean}
         tags: {type: array, items: {type: string}, description: "The words its person sorts it by (contract 1.203)."}
+        rows: {type: array, items: {type: array, items: {type: string}}, description: "A table's rows, all as long as the first, which names the columns (contract 1.204)."}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
     PrivateEntry:
@@ -14965,12 +14966,13 @@ components:
       description: "A private item to keep, or what one becomes."
       required: [kind]
       properties:
-        kind: {type: string, enum: [note, checklist]}
+        kind: {type: string, enum: [note, checklist, table]}
         title: {type: string}
         text: {type: string}
         entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
         pinned: {type: boolean}
         tags: {type: array, items: {type: string}, description: "Up to 10, of up to 40 characters each. Left out, a changed item keeps its own (contract 1.203)."}
+        rows: {type: array, items: {type: array, items: {type: string}}, description: "A table's rows, the first naming the columns: up to 200, of up to 12 cells of up to 200 characters. Empty rows and columns are dropped. Left out, a changed table keeps its own (contract 1.204)."}
     PrivateStatus:
       type: object
       description: "Whether a passphrase locks a person's private items, and whether they are locked now."

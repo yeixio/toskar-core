@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
 import type { PrivateItem } from '@/types/api'
 import { PrivatePage } from './PrivatePage'
-import { fromLines, matches, toLines } from './privateItems'
+import { fromCells, fromLines, matches, toLines, withCells } from './privateItems'
 
 vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
@@ -188,5 +188,42 @@ describe('private items as text', () => {
     expect(matches(packing, 'STOVE pack')).toBe(true)
     expect(matches(packing, 'stove garage')).toBe(false)
     expect(matches(packing, ' ')).toBe(true)
+  })
+
+  it('writes a table, with cells pasted from a spreadsheet', async () => {
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'New table' }))
+    const dialog = screen.getByRole('dialog', { name: 'New table' })
+    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled()
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Column 1' }), { target: { value: 'Date' } })
+    fireEvent.paste(within(dialog).getByRole('textbox', { name: 'Date, row 1' }), { clipboardData: { getData: () => 'Mar 4\tOil change\nJul 19\tNew tires\n' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove Column 3' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add a row' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove row 3' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(api.createPrivateItem).toHaveBeenCalledWith({
+        kind: 'table', title: '', text: undefined, entries: [], pinned: false, tags: [], rows: [['Date', ''], ['Mar 4', 'Oil change'], ['Jul 19', 'New tires']],
+      }),
+    )
+  })
+
+  it('shows a table, and keeps its rows when it is pinned', async () => {
+    const rows = [['Date', 'Work'], ['Mar 4', 'Oil change']]
+    vi.mocked(api.listPrivateItems).mockResolvedValue([{ ...garage, id: 'p3', kind: 'table', title: 'Truck', text: undefined, rows }])
+    show()
+    expect(await screen.findByRole('columnheader', { name: 'Work' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'oil mar' } })
+    expect(screen.getByRole('cell', { name: 'Oil change' })).toBeInTheDocument()
+    fireEvent.click(button('Pin Truck to the top'))
+    await waitFor(() => expect(api.updatePrivateItem).toHaveBeenCalledWith('p3', expect.objectContaining({ kind: 'table', pinned: true, rows })))
+  })
+
+  it('reads copied cells, and grows a table no further than it can', () => {
+    expect(fromCells('one cell, with "quotes"')).toBeUndefined()
+    expect(fromCells('\tb\r\n"a\nb ""c"""\t\r\n')).toEqual([['', 'b'], ['a b "c"', '']])
+    expect(withCells([['a', 'b'], ['c', 'd']], 1, 1, [['x', 'y'], ['z']])).toEqual([['a', 'b', ''], ['c', 'x', 'y'], ['', 'z', '']])
+    const big = withCells([['']], 0, 0, Array.from({ length: 300 }, () => Array<string>(20).fill('x')))
+    expect([big.length, big[0].length]).toEqual([200, 12])
   })
 })

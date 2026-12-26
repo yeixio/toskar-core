@@ -1921,14 +1921,15 @@
   },
   "privateNotes": {
     "title": "Note private",
-    "meta": "Note ed elenchi che solo tu puoi leggere",
-    "intro": "Note ed elenchi che solo tu puoi leggere. Sono cifrati sul tuo computer e nessun altro che lo usa può aprirli, nemmeno un amministratore.",
+    "meta": "Note, elenchi e tabelle che solo tu puoi leggere",
+    "intro": "Note, elenchi e tabelle che solo tu puoi leggere. Sono cifrati sul tuo computer e nessun altro che lo usa può aprirli, nemmeno un amministratore.",
     "loading": "Caricamento delle note private…",
     "none": "Ancora niente qui. Scrivi una nota o crea un elenco, per esempio di cose da mettere in valigia.",
     "noMatch": "Nessun risultato.",
     "search": "Cerca nelle note private",
     "newNote": "Nuova nota",
     "newChecklist": "Nuovo elenco",
+    "newTable": "Nuova tabella",
     "delete": "Elimina",
     "deleteAsk_one": "Eliminare {{count}} elemento?",
     "deleteAsk_other": "Eliminare {{count}} elementi?",
@@ -1953,6 +1954,15 @@
       "text": "Testo",
       "entries": "Voci",
       "linesHint": "Una voce per riga. Una riga che inizia con “x ” è spuntata."
+    },
+    "table": {
+      "columns": "Colonne",
+      "column": "Colonna {{number}}",
+      "row": "Riga {{number}}",
+      "addRow": "Aggiungi una riga",
+      "addColumn": "Aggiungi una colonna",
+      "removeRow": "Rimuovi la riga {{number}}",
+      "removeColumn": "Rimuovi {{column}}"
     },
     "passphrase": {
       "add": "Blocca con una passphrase",

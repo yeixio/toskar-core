@@ -1,5 +1,5 @@
-// Package private keeps each person's private items (#453): notes and
-// checklists, encrypted in the database with a key of their own. No one
+// Package private keeps each person's private items (#453): notes,
+// checklists, and tables, encrypted in the database with a key of their own. No one
 // else on the same Toskar can read them, whatever their role.
 //
 // Without a passphrase, a person's key is sealed by a key file in secrets/,
@@ -26,14 +26,17 @@ import (
 )
 
 const (
-	// MaxTitleRunes, MaxTextRunes, MaxEntries, MaxEntryRunes, MaxTags, and
-	// MaxTagRunes cap one item, and MaxItems how many a person keeps.
+	// These cap one item, and MaxItems how many a person keeps. MaxRows
+	// counts a table's column names too.
 	MaxTitleRunes = 120
 	MaxTextRunes  = 50_000
 	MaxEntries    = 500
 	MaxEntryRunes = 500
 	MaxTags       = 10
 	MaxTagRunes   = 40
+	MaxRows       = 200
+	MaxColumns    = 12
+	MaxCellRunes  = 200
 	MaxItems      = 2000
 	// MinPassphrase is the shortest passphrase.
 	MinPassphrase = 10
@@ -51,7 +54,9 @@ var (
 	ErrPassphrase = contracts.Errorf("PRIVATE_PASSPHRASE_SHORT", map[string]any{"min": MinPassphrase}, "a passphrase needs at least %d characters", MinPassphrase)
 	ErrItem       = contracts.Errorf("PRIVATE_ITEM", map[string]any{"title": MaxTitleRunes, "text": MaxTextRunes, "entries": MaxEntries, "entry": MaxEntryRunes},
 		"an item is a note or a checklist with a title of up to %d characters, %d characters of text, and %d entries of %d characters", MaxTitleRunes, MaxTextRunes, MaxEntries, MaxEntryRunes)
-	ErrTags = contracts.Errorf("PRIVATE_TAGS", map[string]any{"tags": MaxTags, "tag": MaxTagRunes}, "an item has up to %d tags of up to %d characters", MaxTags, MaxTagRunes)
+	ErrTags  = contracts.Errorf("PRIVATE_TAGS", map[string]any{"tags": MaxTags, "tag": MaxTagRunes}, "an item has up to %d tags of up to %d characters", MaxTags, MaxTagRunes)
+	ErrTable = contracts.Errorf("PRIVATE_TABLE", map[string]any{"rows": MaxRows, "columns": MaxColumns, "cell": MaxCellRunes},
+		"a table has up to %d rows and %d columns, with up to %d characters in each cell", MaxRows, MaxColumns, MaxCellRunes)
 	ErrFull = contracts.Errorf("PRIVATE_FULL", map[string]any{"max": MaxItems}, "you can keep %d private items", MaxItems)
 	// ErrNoOne is a request from no one person, who has no items.
 	ErrNoOne = contracts.NewError("PRIVATE_NO_ONE", nil, errors.New("private items belong to a person who is signed in"))
@@ -370,12 +375,13 @@ type body struct {
 	Entries []contracts.PrivateEntry `json:"entries,omitempty"`
 	Pinned  bool                     `json:"pinned,omitempty"`
 	Tags    []string                 `json:"tags,omitempty"`
+	Rows    [][]string               `json:"rows,omitempty"`
 }
 
 func about(person, id string) string { return "item:" + person + ":" + id }
 
 // List is the person's items, pinned first, then what changed last. With
-// words, only those whose title, text, entries, or tags have every one of them.
+// words, only those that have every one of them, in any part.
 // The search happens in memory: no index of the items is on disk.
 func (s *Store) List(ctx context.Context, words string) ([]contracts.PrivateItem, error) {
 	person, err := me(ctx)
@@ -425,6 +431,9 @@ func has(item contracts.PrivateItem, want []string) bool {
 	for _, e := range item.Entries {
 		text = append(text, e.Text)
 	}
+	for _, row := range item.Rows {
+		text = append(text, row...)
+	}
 	all := strings.ToLower(strings.Join(text, "\n"))
 	return !slices.ContainsFunc(want, func(w string) bool { return !strings.Contains(all, w) })
 }
@@ -444,7 +453,7 @@ func read(row interface{ Scan(...any) error }, key []byte, person string) (contr
 	if err := json.Unmarshal(plain, &b); err != nil {
 		return item, err
 	}
-	item.Kind, item.Title, item.Text, item.Entries, item.Pinned = b.Kind, b.Title, b.Text, b.Entries, b.Pinned
+	item.Kind, item.Title, item.Text, item.Entries, item.Pinned, item.Rows = b.Kind, b.Title, b.Text, b.Entries, b.Pinned, b.Rows
 	if item.Entries == nil {
 		item.Entries = []contracts.PrivateEntry{}
 	}
@@ -489,11 +498,68 @@ func tidyTags(in []string) []string {
 	return out
 }
 
-// checked is an item's body, tidied, or ErrItem or ErrTags.
+// tidyRows are a table's rows without its empty rows and columns, each as
+// long as the others. The first row names the columns, so it stays as long
+// as any other does. It is false when there are too many, or a cell is too
+// long.
+func tidyRows(in [][]string) ([][]string, bool) {
+	var rows [][]string
+	var used []bool
+	for i, from := range in {
+		row, empty := make([]string, len(from)), true
+		for at, cell := range from {
+			row[at] = strings.Join(strings.Fields(cell), " ")
+			for len(used) <= at {
+				used = append(used, false)
+			}
+			if row[at] != "" {
+				used[at], empty = true, false
+			}
+			if utf8.RuneCountInString(row[at]) > MaxCellRunes {
+				return nil, false
+			}
+		}
+		if !empty || i == 0 {
+			rows = append(rows, row)
+		}
+	}
+	columns := 0
+	for _, has := range used {
+		if has {
+			columns++
+		}
+	}
+	if columns == 0 {
+		return nil, true
+	}
+	if len(rows) > MaxRows || columns > MaxColumns {
+		return nil, false
+	}
+	for i, row := range rows {
+		kept := make([]string, 0, columns)
+		for at, has := range used {
+			switch {
+			case !has:
+			case at < len(row):
+				kept = append(kept, row[at])
+			default:
+				kept = append(kept, "")
+			}
+		}
+		rows[i] = kept
+	}
+	return rows, true
+}
+
+// checked is an item's body, tidied, or ErrItem, ErrTags, or ErrTable.
 func checked(in contracts.PrivateItemInput) (body, error) {
 	b := body{Kind: in.Kind, Title: strings.TrimSpace(in.Title), Text: strings.TrimSpace(in.Text), Pinned: in.Pinned, Tags: tidyTags(in.Tags)}
 	if len(b.Tags) > MaxTags || slices.ContainsFunc(b.Tags, func(tag string) bool { return utf8.RuneCountInString(tag) > MaxTagRunes }) {
 		return b, ErrTags
+	}
+	var ok bool
+	if b.Rows, ok = tidyRows(in.Rows); !ok {
+		return b, ErrTable
 	}
 	for _, e := range in.Entries {
 		if e.Text = strings.TrimSpace(e.Text); e.Text != "" {
@@ -501,9 +567,10 @@ func checked(in contracts.PrivateItemInput) (body, error) {
 		}
 	}
 	switch {
-	case b.Kind != contracts.PrivateNote && b.Kind != contracts.PrivateChecklist,
-		b.Kind == contracts.PrivateNote && len(b.Entries) > 0,
-		b.Title == "" && b.Text == "" && len(b.Entries) == 0,
+	case b.Kind != contracts.PrivateNote && b.Kind != contracts.PrivateChecklist && b.Kind != contracts.PrivateTable,
+		b.Kind != contracts.PrivateChecklist && len(b.Entries) > 0,
+		b.Kind != contracts.PrivateTable && len(b.Rows) > 0,
+		b.Title == "" && b.Text == "" && len(b.Entries) == 0 && len(b.Rows) == 0,
 		utf8.RuneCountInString(b.Title) > MaxTitleRunes,
 		utf8.RuneCountInString(b.Text) > MaxTextRunes,
 		len(b.Entries) > MaxEntries,
@@ -554,13 +621,10 @@ func sealBody(key []byte, b body, person, id string) ([]byte, error) {
 	return seal(key, plain, about(person, id))
 }
 
-// Update replaces an item's contents. Without tags, it keeps those it has.
+// Update replaces an item's contents. Without tags, or a table's rows, it
+// keeps those it has.
 func (s *Store) Update(ctx context.Context, id string, in contracts.PrivateItemInput) (contracts.PrivateItem, error) {
 	person, err := me(ctx)
-	if err != nil {
-		return contracts.PrivateItem{}, err
-	}
-	b, err := checked(in)
 	if err != nil {
 		return contracts.PrivateItem{}, err
 	}
@@ -568,12 +632,22 @@ func (s *Store) Update(ctx context.Context, id string, in contracts.PrivateItemI
 	if err != nil {
 		return contracts.PrivateItem{}, err
 	}
-	if in.Tags == nil {
+	noRows := in.Kind == contracts.PrivateTable && in.Rows == nil
+	if in.Tags == nil || noRows {
 		old, err := s.get(ctx, key, person, id)
 		if err != nil {
 			return contracts.PrivateItem{}, err
 		}
-		b.Tags = old.Tags
+		if in.Tags == nil {
+			in.Tags = old.Tags
+		}
+		if noRows {
+			in.Rows = old.Rows
+		}
+	}
+	b, err := checked(in)
+	if err != nil {
+		return contracts.PrivateItem{}, err
 	}
 	sealed, err := sealBody(key, b, person, id)
 	if err != nil {

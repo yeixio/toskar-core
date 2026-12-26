@@ -1,6 +1,6 @@
 {
   "title": "Private notes",
-  "description": "Notes and checklists only you can read. They're encrypted on this computer, and no one else here can open them, not even an Admin.",
+  "description": "Notes, checklists and tables only you can read. They're encrypted on this computer, and no one else here can open them, not even an Admin.",
   "loading": "Loading your private notes…",
   "none": "Nothing here yet. Write a note, or make a checklist such as things to pack.",
   "noMatch": "Nothing matches.",
@@ -8,6 +8,7 @@
   "search": "Search private notes",
   "newNote": "New note",
   "newChecklist": "New checklist",
+  "newTable": "New table",
   "choose": "Select",
   "chooseAll": "Select all",
   "chooseItem": "Select {{item}}",
@@ -37,6 +38,15 @@
     "linesHint": "One entry on each line. A line that starts with “x ” is checked off.",
     "tags": "Tags",
     "tagsHint": "Separate them with commas, such as travel, house."
+  },
+  "table": {
+    "column": "Column {{number}}",
+    "cell": "{{column}}, row {{number}}",
+    "addRow": "Add a row",
+    "addColumn": "Add a column",
+    "removeRow": "Remove row {{number}}",
+    "removeColumn": "Remove {{column}}",
+    "hint": "The first row names the columns. You can paste cells copied from a spreadsheet."
   },
   "passphrase": {
     "add": "Lock with a passphrase",
@@ -79,6 +89,7 @@
     "elsewhere": "That's in Private notes, in Toskar on your computer. Private notes aren't shown here.",
     "none": "You have no private notes yet. Say “Private note:” and what to write.",
     "delete": "To delete it for good, choose Delete.",
+    "table": "That's a table, and I can't tell where it goes. Choose Edit to change it.",
     "missing": "I couldn't find a private note or list by that name. Say “Show my private notes” to see them.",
     "notFound": "I couldn't tell which entry you mean. Say it as it's written on the list.",
     "unclear": "Tell me each entry by name, such as “add milk and eggs to my private grocery list”.",

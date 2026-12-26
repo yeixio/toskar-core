@@ -1,6 +1,6 @@
 {
   "title": "Private Notizen",
-  "description": "Notizen und Checklisten, die nur du lesen kannst. Sie sind auf diesem Computer verschlüsselt, und niemand sonst hier kann sie öffnen, auch kein Admin.",
+  "description": "Notizen, Checklisten und Tabellen, die nur du lesen kannst. Sie sind auf diesem Computer verschlüsselt, und niemand sonst hier kann sie öffnen, auch kein Admin.",
   "loading": "Private Notizen werden geladen…",
   "none": "Hier ist noch nichts. Schreibe eine Notiz oder lege eine Checkliste an, etwa zum Packen.",
   "noMatch": "Nichts gefunden.",
@@ -8,6 +8,7 @@
   "search": "Private Notizen durchsuchen",
   "newNote": "Neue Notiz",
   "newChecklist": "Neue Checkliste",
+  "newTable": "Neue Tabelle",
   "choose": "Auswählen",
   "chooseAll": "Alle auswählen",
   "chooseItem": "{{item}} auswählen",
@@ -37,6 +38,15 @@
     "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt.",
     "tags": "Tags",
     "tagsHint": "Mit Kommas trennen, zum Beispiel Reise, Haus."
+  },
+  "table": {
+    "column": "Spalte {{number}}",
+    "cell": "{{column}}, Zeile {{number}}",
+    "addRow": "Zeile hinzufügen",
+    "addColumn": "Spalte hinzufügen",
+    "removeRow": "Zeile {{number}} entfernen",
+    "removeColumn": "{{column}} entfernen",
+    "hint": "Die erste Zeile benennt die Spalten. Du kannst Zellen aus einer Tabellenkalkulation einfügen."
   },
   "passphrase": {
     "add": "Mit Passphrase sperren",
@@ -79,6 +89,7 @@
     "elsewhere": "Das steht in „Private Notizen“, in Toskar auf deinem Computer. Hier werden private Notizen nicht angezeigt.",
     "none": "Du hast noch keine privaten Notizen. Sag „Private Notiz:“ und was darin stehen soll.",
     "delete": "Wähle „Löschen“, um es endgültig zu löschen.",
+    "table": "Das ist eine Tabelle, und ich weiß nicht, wohin es gehört. Wähle „Bearbeiten“, um sie zu ändern.",
     "missing": "Ich habe keine private Notiz oder Liste mit diesem Namen gefunden. Mit „Zeig mir meine privaten Notizen“ siehst du sie.",
     "notFound": "Ich weiß nicht, welchen Eintrag du meinst. Nenne ihn so, wie er auf der Liste steht.",
     "unclear": "Nenne mir jeden Eintrag, zum Beispiel „Setz Milch und Eier auf meine private Einkaufsliste“.",

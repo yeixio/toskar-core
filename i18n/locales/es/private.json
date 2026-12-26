@@ -1,6 +1,6 @@
 {
   "title": "Notas privadas",
-  "description": "Notas y listas que solo tú puedes leer. Están cifradas en esta computadora y nadie más aquí puede abrirlas, ni siquiera un administrador.",
+  "description": "Notas, listas y tablas que solo tú puedes leer. Están cifradas en esta computadora y nadie más aquí puede abrirlas, ni siquiera un administrador.",
   "loading": "Cargando tus notas privadas…",
   "none": "Aún no hay nada. Escribe una nota o haz una lista, por ejemplo de lo que vas a empacar.",
   "noMatch": "No hay coincidencias.",
@@ -8,6 +8,7 @@
   "search": "Buscar en las notas privadas",
   "newNote": "Nueva nota",
   "newChecklist": "Nueva lista",
+  "newTable": "Nueva tabla",
   "choose": "Seleccionar",
   "chooseAll": "Seleccionar todo",
   "chooseItem": "Seleccionar {{item}}",
@@ -39,6 +40,15 @@
     "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha.",
     "tags": "Etiquetas",
     "tagsHint": "Sepáralas con comas, por ejemplo viaje, casa."
+  },
+  "table": {
+    "column": "Columna {{number}}",
+    "cell": "{{column}}, fila {{number}}",
+    "addRow": "Agregar una fila",
+    "addColumn": "Agregar una columna",
+    "removeRow": "Quitar la fila {{number}}",
+    "removeColumn": "Quitar {{column}}",
+    "hint": "La primera fila da nombre a las columnas. Puedes pegar celdas copiadas de una hoja de cálculo."
   },
   "passphrase": {
     "add": "Bloquear con una frase de contraseña",
@@ -82,6 +92,7 @@
     "elsewhere": "Está en Notas privadas, en Toskar en tu ordenador. Aquí no se muestran las notas privadas.",
     "none": "Aún no tienes notas privadas. Di «Nota privada:» y lo que quieras escribir.",
     "delete": "Para eliminarla definitivamente, elige Eliminar.",
+    "table": "Eso es una tabla y no sé dónde va. Elige Editar para cambiarla.",
     "missing": "No he encontrado ninguna nota o lista privada con ese nombre. Di «Muéstrame mis notas privadas» para verlas.",
     "notFound": "No sé a qué elemento te refieres. Dilo tal como está escrito en la lista.",
     "unclear": "Dime cada elemento por su nombre, por ejemplo «añade leche y huevos a mi lista privada de la compra».",

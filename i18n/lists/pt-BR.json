@@ -97,7 +97,9 @@
     "nota",
     "nota de",
     "nota sobre",
-    "anotação"
+    "anotação",
+    "tabela",
+    "tabela de"
   ],
   "note": [
     "(nota|anotação) (privada|particular){:}{item}",
@@ -113,6 +115,6 @@
     "(apaga|apague|exclui|exclua|remove|remova) {the}{list}"
   ],
   "all": [
-    "(mostra|mostre|me mostra|me mostre|abre|abra|leia) (as |)minhas (notas|listas|anotações) (privadas|particulares)"
+    "(mostra|mostre|me mostra|me mostre|abre|abra|leia) (as |)minhas (notas|listas|anotações|tabelas) (privadas|particulares)"
   ]
 }

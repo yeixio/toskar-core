@@ -1896,14 +1896,15 @@
   },
   "privateNotes": {
     "title": "Private notes",
-    "meta": "Notes and checklists only you can read",
-    "intro": "Notes and checklists only you can read. They're encrypted on your computer, and no one else who uses it can open them, not even an Admin.",
+    "meta": "Notes, checklists and tables only you can read",
+    "intro": "Notes, checklists and tables only you can read. They're encrypted on your computer, and no one else who uses it can open them, not even an Admin.",
     "loading": "Loading your private notes…",
     "none": "Nothing here yet. Write a note, or make a checklist such as things to pack.",
     "noMatch": "Nothing matches.",
     "search": "Search private notes",
     "newNote": "New note",
     "newChecklist": "New checklist",
+    "newTable": "New table",
     "delete": "Delete",
     "deleteAsk_one": "Delete {{count}} item?",
     "deleteAsk_other": "Delete {{count}} items?",
@@ -1927,6 +1928,15 @@
       "text": "Text",
       "entries": "Entries",
       "linesHint": "One entry on each line. A line that starts with “x ” is checked off."
+    },
+    "table": {
+      "columns": "Columns",
+      "column": "Column {{number}}",
+      "row": "Row {{number}}",
+      "addRow": "Add a row",
+      "addColumn": "Add a column",
+      "removeRow": "Remove row {{number}}",
+      "removeColumn": "Remove {{column}}"
     },
     "passphrase": {
       "add": "Lock with a passphrase",

@@ -14,8 +14,8 @@ import { allTags, hasTag, matches } from './privateItems'
 import { usePrivateItems, usePrivateStatus } from './usePrivate'
 
 /**
- * A person's own notes and checklists (#453), encrypted on the computer and
- * readable by no one else on the same Toskar. With a passphrase they lock
+ * A person's own notes, checklists, and tables (#453), encrypted on the
+ * computer and readable by no one else on the same Toskar. With a passphrase they lock
  * by themselves, and the page then forgets what it showed.
  */
 export function PrivatePage() {
@@ -85,6 +85,9 @@ function Items({ passphrase }: { passphrase: boolean }) {
             </button>
             <button type="button" className="btn-secondary btn-sm" onClick={() => setEditing('checklist')}>
               {t('newChecklist')}
+            </button>
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setEditing('table')}>
+              {t('newTable')}
             </button>
             {all.length > 0 ? (
               <>
