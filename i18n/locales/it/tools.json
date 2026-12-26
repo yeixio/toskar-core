@@ -201,7 +201,8 @@
     "address": "Indirizzo",
     "command": "Comando",
     "stored": "Salvato ({{value}}). Lascia vuoto per mantenerlo.",
-    "saveAndCheck": "Salva e controlla"
+    "saveAndCheck": "Salva e controlla",
+    "plugin": "plugin, versione {{version}}"
   },
   "add": {
     "title": "Aggiungi strumenti",
@@ -209,6 +210,7 @@
     "close": "Chiudi",
     "tabs": {
       "gallery": "Galleria",
+      "file": "Da un file",
       "paste": "Incolla",
       "apps": "Dalle tue altre app",
       "custom": "Personalizzato"
@@ -276,7 +278,16 @@
     "pasteBack": "Indirizzo della pagina che non si è aperta",
     "finishSignIn": "Completa l’accesso",
     "finishing": "Completamento…",
-    "signedIn": "Accesso a {{name}} eseguito."
+    "signedIn": "Accesso a {{name}} eseguito.",
+    "file": {
+      "choose": "Il file di un plugin (.mcpb)",
+      "versionBy": "Versione {{version}}, di {{author}}",
+      "version": "Versione {{version}}",
+      "tools": "Strumenti che elenca",
+      "installed": "La versione {{version}} è già installata. Rimuovila prima in Fonti di strumenti, poi aggiungi questa.",
+      "trust": "Il suo programma funziona con il tuo stesso accesso a questo computer: può leggere i tuoi file e usare internet. Aggiungilo solo se ti fidi di chi l'ha fatto.",
+      "onePerLine": "Uno per riga."
+    }
   },
   "comfyui": {
     "title": "ComfyUI",

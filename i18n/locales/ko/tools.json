@@ -199,7 +199,8 @@
     "address": "주소",
     "command": "명령",
     "stored": "저장됨({{value}}). 유지하려면 비워 두세요.",
-    "saveAndCheck": "저장하고 확인"
+    "saveAndCheck": "저장하고 확인",
+    "plugin": "플러그인, 버전 {{version}}"
   },
   "add": {
     "title": "도구 추가",
@@ -207,6 +208,7 @@
     "close": "닫기",
     "tabs": {
       "gallery": "갤러리",
+      "file": "파일에서",
       "paste": "붙여넣기",
       "apps": "다른 앱에서",
       "custom": "사용자 지정"
@@ -270,7 +272,16 @@
     "pasteBack": "열리지 않은 페이지의 주소",
     "finishSignIn": "로그인 완료",
     "finishing": "완료하는 중…",
-    "signedIn": "{{name}}에 로그인했습니다."
+    "signedIn": "{{name}}에 로그인했습니다.",
+    "file": {
+      "choose": "플러그인 파일(.mcpb)",
+      "versionBy": "버전 {{version}}, 제작자: {{author}}",
+      "version": "버전 {{version}}",
+      "tools": "포함된 도구",
+      "installed": "버전 {{version}}이(가) 이미 설치되어 있어요. 먼저 도구 소스에서 제거한 다음 이 파일을 추가하세요.",
+      "trust": "이 프로그램은 이 컴퓨터에서 나와 같은 권한으로 실행돼요. 내 파일을 읽고 인터넷을 사용할 수 있어요. 만든 사람을 신뢰할 때만 추가하세요.",
+      "onePerLine": "한 줄에 하나씩."
+    }
   },
   "comfyui": {
     "title": "ComfyUI",

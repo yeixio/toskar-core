@@ -3670,6 +3670,8 @@ export interface MCPServer {
   name: string
   description?: string
   preset?: string
+  /** Set for one installed from an MCP bundle (#587). */
+  plugin?: { version: string; author?: string }
   where: 'local' | 'remote'
   command?: string
   args?: string[]
@@ -3708,7 +3710,7 @@ export interface MCPField {
   optional?: boolean
   placeholder?: string
   default?: string
-  kind?: '' | 'text' | 'folder' | 'file' | 'folders'
+  kind?: '' | 'text' | 'folder' | 'file' | 'folders' | 'number' | 'switch'
 }
 
 /** A gallery entry: a well-known server set up with a few plain questions. */
@@ -3771,10 +3773,27 @@ export interface MCPImportCandidate {
   added: boolean
 }
 
+/** What an MCP bundle's file says about itself. Nothing of it has run (#587). */
+export interface MCPBundle {
+  id: string
+  name: string
+  version: string
+  description?: string
+  author?: string
+  homepage?: string
+  fields: MCPField[]
+  tools: { name: string; description?: string }[]
+  missing?: string
+  /** The version of it that is already here. */
+  installed?: string
+}
+
 export interface MCPAddRequest {
   preset?: string
   spec?: MCPSpec
   import?: { app: string; name: string }
+  /** MCPBundle's id. */
+  bundle?: string
   values?: Record<string, string>
   redirect_base?: string
 }

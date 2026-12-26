@@ -10,6 +10,7 @@ vi.mock('@/lib/api', () => ({
   api: {
     listMCPServers: vi.fn(),
     addMCPServer: vi.fn(),
+    readMCPBundle: vi.fn(),
     updateMCPServer: vi.fn(),
     checkMCPServer: vi.fn(),
     removeMCPServer: vi.fn(),
@@ -136,6 +137,46 @@ describe('ToolSources', () => {
     expect(screen.getByText(/1 that read, and 1 that change things and ask you first/)).toBeInTheDocument()
     expect(api.addMCPServer).toHaveBeenCalledWith({ preset: 'folders', values: { folders: '~/Projects' } })
     expect(await screen.findByText(/Ready · 2 tools · starts when needed/)).toBeInTheDocument()
+  })
+
+  it('adds a plugin from its file, once its settings are filled in', async () => {
+    const bundle = {
+      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [{ name: 'get_weather' }],
+      fields: [
+        { key: 'pin', label: 'PIN', secret: true },
+        { key: 'round', label: 'Round', kind: 'switch' as const, optional: true, default: 'false' },
+      ],
+    }
+    vi.mocked(api.readMCPBundle).mockResolvedValue(bundle)
+    vi.mocked(api.addMCPServer).mockImplementation(async () => {
+      current = [server({ name: 'Weather station', plugin: { version: '1.0.0' } })]
+      return { server: current[0] }
+    })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    const file = new File(['zip'], 'weather.mcpb')
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [file] } })
+    expect(await screen.findByText('Version 1.0.0, by Ana')).toBeInTheDocument()
+    expect(screen.getByText(/runs with your own access/)).toBeInTheDocument()
+    const add = screen.getByRole('button', { name: 'Add Weather station' })
+    expect(add).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '1234' } })
+    fireEvent.click(screen.getByLabelText('Round'))
+    fireEvent.click(add)
+    await screen.findByText(/is ready with 2 tools/)
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '1234', round: 'true' } })
+    expect(await screen.findByText('plugin, version 1.0.0')).toBeInTheDocument()
+  })
+
+  it('says a plugin is already installed instead of adding it again', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Weather station', version: '1.1.0', installed: '1.0.0', fields: [], tools: [] })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'weather.mcpb')] } })
+    expect(await screen.findByText(/Version 1.0.0 of this is already installed/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add Weather station' })).toBeNull()
   })
 
   it('opens the sign-in for a service that needs one', async () => {

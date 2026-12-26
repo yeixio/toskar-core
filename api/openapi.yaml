@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.209"
+  version: "1.210"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2601,7 +2601,8 @@ paths:
       summary: Check a tool source connects and list its tools, then store it and add the tools
       description: >-
         Send a gallery entry ({"preset", "values"}), a spec ({"spec", "values"}), or a server from
-        another app ({"import": {"app", "name"}}). redirect_base is the address the browser uses, for a
+        another app ({"import": {"app", "name"}}), or a bundle file's id
+        ({"bundle", "values"}, contract 1.210). redirect_base is the address the browser uses, for a
         sign-in. When the service needs a sign-in, the source is stored and sign_in_url is returned.
       operationId: addMCPServer
       tags: [Tools]
@@ -2623,6 +2624,9 @@ paths:
                       type: string
                     name:
                       type: string
+                bundle:
+                  type: string
+                  description: The id POST /api/v1/mcp/bundles gave a file (contract 1.210)
                 values:
                   type: object
                   additionalProperties:
@@ -2890,6 +2894,30 @@ paths:
           description: Parsed servers
         "400":
           description: Nothing could be read
+  /api/v1/mcp/bundles:
+    post:
+      summary: Read an MCP bundle (.mcpb), without running it
+      description: >-
+        The body is the file, up to 512 MB. The answer says what it is, the settings to ask for, and
+        the id to add it with, POST /api/v1/mcp/servers. It is kept for an hour. Admin (#587, contract 1.210).
+      operationId: readMCPBundle
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "200":
+          description: What the file says about itself
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPBundle"
+        "400":
+          description: It isn't a bundle, or can't run here
+        "413":
+          description: The file is too big
   /api/v1/mcp/share:
     get:
       summary: The address and command other apps use to reach Toskar's MCP server
@@ -15459,6 +15487,42 @@ components:
         size_bytes: {type: integer, format: int64}
         modified_at: {type: string, format: date-time}
         label: {type: string}
+    MCPBundle:
+      type: object
+      description: What an MCP bundle's file says about itself, before anything of it runs (#587, contract 1.210).
+      required: [fields, id, name, tools, version]
+      properties:
+        id: {type: string, description: The file's SHA-256. Give it as bundle to add the file.}
+        name: {type: string}
+        version: {type: string}
+        description: {type: string}
+        author: {type: string}
+        homepage: {type: string}
+        fields:
+          type: array
+          description: The settings it asks for, in the form's order.
+          items:
+            type: object
+            required: [key, label]
+            properties:
+              key: {type: string}
+              label: {type: string}
+              help: {type: string}
+              secret: {type: boolean}
+              optional: {type: boolean}
+              placeholder: {type: string}
+              default: {type: string}
+              kind: {type: string, description: 'text, folder, file, folders (one per line), number, or switch ("true" when on).'}
+        tools:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string}
+              description: {type: string}
+        missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
+        installed: {type: string, description: The version of it that is already here.}
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
@@ -15468,6 +15532,13 @@ components:
         name: {type: string}
         description: {type: string}
         preset: {type: string}
+        plugin:
+          type: object
+          description: Set for a source installed from an MCP bundle (contract 1.210).
+          required: [version]
+          properties:
+            version: {type: string}
+            author: {type: string}
         where: {type: string, description: '"local" for a program on this computer, "remote" for a web address.'}
         command: {type: string}
         args:

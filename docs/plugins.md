@@ -1,6 +1,6 @@
 # Plugins
 
-> **Status: design (#587).** None of this is built. It says how plugins will work, so the pieces can be built one at a time. To add your own tools today, see [MCP](mcp.md#make-your-own-tool).
+> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built. The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
 
 A plugin adds tools, automation triggers, and pages to Toskar without changing Toskar. Someone installs one file, reads what it asks for, and turns it on.
 
@@ -120,7 +120,7 @@ A tool with a `ui://` page shows it under its answer, in a frame with no access 
 
 One pull request each, in this order. The first two are useful alone.
 
-1. **Install an `.mcpb`:** the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
+1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
 2. **The sandbox for servers and the network proxy,** on Linux and macOS. Then that warning goes away there.
 3. **Events as triggers.**
 4. **Updates, signatures, and the organization's list.**

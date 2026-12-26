@@ -200,7 +200,8 @@
     "address": "Address",
     "command": "Command",
     "stored": "Stored ({{value}}). Leave blank to keep it.",
-    "saveAndCheck": "Save and check"
+    "saveAndCheck": "Save and check",
+    "plugin": "plugin, version {{version}}"
   },
   "add": {
     "title": "Add tools",
@@ -208,6 +209,7 @@
     "close": "Close",
     "tabs": {
       "gallery": "Gallery",
+      "file": "From a file",
       "paste": "Paste",
       "apps": "From your other apps",
       "custom": "Custom"
@@ -273,7 +275,16 @@
     "pasteBack": "Address of the page that didn't open",
     "finishSignIn": "Finish signing in",
     "finishing": "Finishing…",
-    "signedIn": "Signed in to {{name}}."
+    "signedIn": "Signed in to {{name}}.",
+    "file": {
+      "choose": "A plugin's file (.mcpb)",
+      "versionBy": "Version {{version}}, by {{author}}",
+      "version": "Version {{version}}",
+      "tools": "Tools it lists",
+      "installed": "Version {{version}} of this is already installed. Remove it under Tool sources first, then add this one.",
+      "trust": "Its program runs with your own access to this computer: it can read your files and use the internet. Add it only if you trust who made it.",
+      "onePerLine": "One per line."
+    }
   },
   "comfyui": {
     "title": "ComfyUI",

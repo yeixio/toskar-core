@@ -9,11 +9,12 @@ Neither needs a config file. Both use the same tool registry, permissions, and c
 
 ## Adding tools
 
-Open **Tools → Add tools**. There are four ways in, and each ends the same way: Toskar connects, lists the tools, and says what it found ("ready with 14 tools: 10 that read, and 4 that change things and ask you first").
+Open **Tools → Add tools**. There are five ways in, and each ends the same way: Toskar connects, lists the tools, and says what it found ("ready with 14 tools: 10 that read, and 4 that change things and ask you first").
 
 | Way | What you do |
 | --- | --- |
 | Gallery | Pick an entry and answer at most one or two questions: a folder, a key, or nothing. Services such as Notion, Linear, Jira and Confluence, and Sentry open a sign-in window instead. Google's services and Slack first need [an app of your own](#google-and-slack). |
+| From a file | Choose a plugin's file, an MCP bundle. See [Plugins from a file](#plugins-from-a-file). |
 | Paste | Paste whatever a server's instructions say. That can be JSON for Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, or Zed, a fragment of it, one server object, a web address, a command line, or a `claude mcp add` line. Placeholders such as `<your-api-key>` or `YOUR_TOKEN_HERE` become fields to fill in. |
 | From your other apps | Servers you already set up in Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini CLI, or LM Studio on this computer. Toskar reads them from the app again when you add one, so their secrets never pass through the browser. |
 | Custom | A command to run, or a web address, with environment variables or headers. |
@@ -40,6 +41,21 @@ Nothing is stored if the server cannot be reached. The error says what to do: in
 | MCP test server | on this computer (`@modelcontextprotocol/server-everything`) | Node.js |
 
 An entry whose program is missing says so ("Needs uv") and links to the installer.
+
+### Plugins from a file
+
+An [MCP bundle](https://github.com/modelcontextprotocol/mcpb) (`.mcpb`, or the older `.dxt`) is one file with a server and the settings it asks for. Bundles made for other apps, such as Claude Desktop, work too.
+
+Choose the file on **From a file**. Toskar reads it without running anything, and shows who made it, the tools it lists, and its settings. Its author, name, and version are the file's own word: Toskar doesn't check signatures yet. Then **Add** unpacks it and starts it, and it is a tool source like any other.
+
+- **It runs with your own access**, as every tool source on this computer does. It can read your files and use the internet, so add only what you trust. A sandbox for plugins is [planned](plugins.md#safety).
+- **Every tool asks first**, even one that says it only reads, until you allow it on the source's card. Listing and reading the documents a server offers, its [resources](#using-them), doesn't ask.
+- **What it needs.** One written for Node.js needs Node.js on this computer, and one for Python needs Python or uv. The page says so before you add it.
+- **Settings marked as secrets** go to the secret store.
+- **Files** are in `plugins/<name>` in Toskar's data folder. **Remove** deletes them, with what the plugin kept in its `data` folder there. Backups include them.
+- **To update one**, remove it and add the new file.
+
+Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
 
 ### Google and Slack
 
@@ -220,7 +236,7 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/api/v1/mcp/servers` | Tool sources, with status, tools, and masked values |
-| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, or `{"import": {"app", "name"}}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
+| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, `{"import": {"app", "name"}}`, or `{"bundle", "values"}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
 | GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
 | POST | `/api/v1/mcp/servers/{id}/check` | Connect again and list the tools |
 | POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`, and `paste_back` when only this computer's own browser can finish it), or forget it |
@@ -231,6 +247,7 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | GET | `/api/v1/mcp/gallery` | Gallery entries, with `missing` programs and `added` sources. With `redirect_base`, the address your browser reaches Toskar at, an entry that needs an app of your own gets its `redirect_uri`; `shares_app` names a source whose app it can use |
 | GET | `/api/v1/mcp/import` | Servers in other apps on this computer, secrets hidden |
 | POST | `/api/v1/mcp/parse` | Read pasted text (`{"text"}`) into specs and what each still needs |
+| POST | `/api/v1/mcp/bundles` | Read a bundle file, sent as the body, without running it. Returns its `id` for adding it, `fields` to ask for, and `tools` |
 | GET | `/api/v1/mcp/share` | The address and command other apps use |
 | POST, DELETE | `/mcp` | Toskar's MCP server |
 | GET | `/mcp/oauth/callback` | Where a sign-in returns |
