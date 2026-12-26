@@ -977,6 +977,27 @@ export interface MessageMeta {
   deliberation?: Deliberation
   /** How long a reasoning model thought first, and what it thought (#701, contract 1.43). */
   reasoning?: { ms: number; text?: string }
+  /** What plugins and tool sources show for their tools' answers (#587, contract 1.216). */
+  pages?: AnswerPage[]
+}
+
+export interface AnswerPage {
+  id: string
+  title: string
+  source: string
+}
+
+/** An AnswerPage to show, with what its tool was asked and answered. */
+export interface ToolPage {
+  id: string
+  source: string
+  tool: string
+  title: string
+  args: unknown
+  result: unknown
+  /** The page's address, good for ten minutes. */
+  frame: string
+  border?: boolean
 }
 
 export interface Deliberation {
@@ -1825,6 +1846,10 @@ export interface OrchestrationRolePayload {
 }
 
 export interface ToolRequestedPayload {
+  /** A page under an answer asked, not the answer, and who the page is from (#587). */
+  page?: string
+  page_source?: string
+  tool_name?: string
   request_id: string
   tool_id: string
   args?: Record<string, unknown>
@@ -3671,6 +3696,8 @@ export interface MCPTool {
   policy: string
   changed: boolean
   enabled: boolean
+  /** Only the source's own page uses it, never the model (#587). */
+  page_only?: boolean
 }
 
 /** An MCP tool source. Secret values are never returned. */

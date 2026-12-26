@@ -172,6 +172,7 @@
     "events": "자동화를 시작할 수 있는 이벤트",
     "eventsHelp": "자동화의 '실행 시점'에서 고를 수 있어요.",
     "reads": "읽기",
+    "pageOnly": "페이지용",
     "changes": "변경",
     "askFirst": "먼저 묻기",
     "whenUsed": "AI가 사용할 때",

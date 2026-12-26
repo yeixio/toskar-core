@@ -172,6 +172,7 @@
     "events": "可以啟動自動化的事件",
     "eventsHelp": "在自動化的「執行方式」中選擇。",
     "reads": "讀取",
+    "pageOnly": "供其頁面使用",
     "changes": "會變更內容",
     "askFirst": "先詢問",
     "whenUsed": "AI 使用它時",

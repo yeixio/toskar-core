@@ -102,6 +102,7 @@ type RemoteTool struct {
 	Description string           `json:"description,omitempty"`
 	InputSchema json.RawMessage  `json:"inputSchema,omitempty"`
 	Annotations *ToolAnnotations `json:"annotations,omitempty"`
+	Meta        *toolMeta        `json:"_meta,omitempty"`
 }
 
 type listToolsResult struct {
@@ -124,16 +125,18 @@ type Content struct {
 
 // ResourceText is the contents of a resource.
 type ResourceText struct {
-	URI      string `json:"uri"`
-	MimeType string `json:"mimeType,omitempty"`
-	Text     string `json:"text,omitempty"`
-	Blob     string `json:"blob,omitempty"`
+	URI      string          `json:"uri"`
+	MimeType string          `json:"mimeType,omitempty"`
+	Text     string          `json:"text,omitempty"`
+	Blob     string          `json:"blob,omitempty"`
+	Meta     json.RawMessage `json:"_meta,omitempty"`
 }
 
 type callToolResult struct {
 	Content           []Content       `json:"content"`
 	StructuredContent json.RawMessage `json:"structuredContent,omitempty"`
 	IsError           bool            `json:"isError,omitempty"`
+	Meta              json.RawMessage `json:"_meta,omitempty"`
 }
 
 // Resource is a piece of context a server offers to read.

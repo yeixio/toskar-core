@@ -1066,5 +1066,16 @@
     "creditToskar": "Geschrieben mit Toskar. KI kann sich irren, prüfe wichtige Angaben.",
     "cut": "… Die Antwort geht im Chat weiter.",
     "fileName": "Toskar-Antwort"
+  },
+  "pages": {
+    "name": "{{title}}, von {{source}}",
+    "show": "Seite anzeigen",
+    "hide": "Seite ausblenden",
+    "loading": "Seite wird geöffnet…",
+    "gone": "Diese Seite ist nicht mehr verfügbar.",
+    "linkAsk": "Die Seite möchte eine Website öffnen:",
+    "linkOpen": "Öffnen",
+    "linkNo": "Nicht öffnen",
+    "asks": "Eine Seite von {{source}} bittet darum."
   }
 }

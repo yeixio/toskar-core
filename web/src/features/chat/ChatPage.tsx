@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { AnswerPages } from './AnswerPages'
 import { ToolPermissionPrompt, type PendingToolPrompt } from './ToolPermissionPrompt'
 import { shotsFrom } from './videoShots'
 import { ModelReadyCard } from './ModelReadyCard'
@@ -199,7 +200,8 @@ function promptFor(payload: ToolRequestedPayload): PendingToolPrompt {
   return {
     requestId: payload.request_id,
     toolId: payload.tool_id,
-    reason: payload.reason,
+    toolName: payload.tool_name,
+    reason: payload.page_source ? i18n.getFixedT(null, 'chat')('pages.asks', { source: payload.page_source }) : payload.reason,
     argsSummary: friendlyToolDetail(payload.args) || i18n.getFixedT(null, 'chat')('tools.noDetails'),
     rawArgs: formatToolArgs(payload.args),
     command: typeof payload.args?.command === 'string' ? payload.args.command : undefined,
@@ -998,6 +1000,9 @@ export function ChatPage() {
         // A swarm's lanes, and its agents' questions (#1135).
         swarmEvent(event)
         const eventChat = event.payload?.conversation_id as string | undefined
+        // A page under an answer uses its tools without an answer being made (#587).
+        const forPage = Boolean(event.payload?.page)
+        if (forPage && event.type.startsWith('tool.') && event.type !== 'tool.requested' && event.type !== 'tool.decided') return
         const inView = !eventChat || eventChat === selectedId || eventChat === streamingConvRef.current
         // A chat that's new here, such as one just started in the terminal.
         if (eventChat && !inView && (event.type === 'tool.started' || event.type === 'chat.complete')) {
@@ -1007,6 +1012,7 @@ export function ChatPage() {
         if (
           eventChat &&
           eventChat === selectedId &&
+          !forPage &&
           eventChat !== streamingConvRef.current &&
           eventChat !== watchedRef.current &&
           (event.type === 'tool.requested' || event.type === 'tool.started' || event.type === 'tool.output')
@@ -1039,6 +1045,7 @@ export function ChatPage() {
             return
           }
           setPendingTool(promptFor(payload))
+          if (forPage) return
           setStatusMessage(t('status.waitingForPermission', { tool: toolDisplayName(payload.tool_id) }))
         }
         if (event.type === 'tool.started') {
@@ -2627,6 +2634,18 @@ export function ChatPage() {
                           }
                         />
                         <AnswerDetails meta={message.meta} runs={admin} />
+                        {message.meta?.pages?.length ? (
+                          <AnswerPages
+                            conversationId={message.conversation_id}
+                            pages={message.meta.pages}
+                            newest={message.id === messages[messages.length - 1]?.id}
+                            onMessage={(words) => {
+                              setDraft((current) => (current.trim() ? `${current.trimEnd()}\n${words}` : words))
+                              composerRef.current?.focus()
+                              return true
+                            }}
+                          />
+                        ) : null}
                         {message.meta?.private?.ids?.length ? <PrivateAnswer ids={message.meta.private.ids} askDelete={message.meta.private.delete} /> : null}
 
                         {message.meta?.setup && admin ? (
@@ -3070,7 +3089,7 @@ export function ChatPage() {
           <div className="card w-full max-w-md space-y-4 shadow-panel">
             <ToolPermissionPrompt
               tool={pendingTool}
-              toolName={toolDisplayName(pendingTool.toolId)}
+              toolName={pendingTool.toolName ?? toolDisplayName(pendingTool.toolId)}
               showRawArgs={advancedMode}
               deciding={toolDeciding}
               onDecide={(allow, allowSession) => void decidePendingTool(allow, allowSession)}

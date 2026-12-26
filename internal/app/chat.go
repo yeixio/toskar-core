@@ -21,6 +21,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/imagegen"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/mcp"
 	"github.com/yeixio/toskar-core/internal/mimir"
 	"github.com/yeixio/toskar-core/internal/models"
 	modelhealth "github.com/yeixio/toskar-core/internal/models/health"
@@ -1821,6 +1822,7 @@ func (e *chatExecEnv) ExecuteTool(ctx context.Context, toolID string, args map[s
 		started(tools.Canonical(toolID))
 	}
 	toolStarted := time.Now()
+	ctx = mcp.WithAnswers(ctx, func(ans mcp.ToolAnswer) { e.keepPage(ctx, ans) })
 	result, err := e.app.Tools.Execute(ctx, toolID, args, policy, "chat requested tool", meta)
 	if err == nil {
 		result, err = limitWebResult(e.profile.Topics, toolID, result)

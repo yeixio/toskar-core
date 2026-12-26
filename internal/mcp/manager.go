@@ -123,6 +123,8 @@ type server struct {
 	connMu   sync.Mutex
 	client   *Client
 	lastUsed time.Time
+	// hidden are the IDs of its tools that only its page may call.
+	hidden []string
 	// stale is set when it said its tools changed while it was still
 	// starting.
 	stale bool
@@ -1018,6 +1020,7 @@ func (m *Manager) Call(ctx context.Context, serverID, name string, args map[stri
 		}
 		return nil, errors.New(redact(err.Error(), secrets))
 	}
+	m.tellAnswer(ctx, srv, name, args, res, secrets)
 	out, err := resultMap(res)
 	if err != nil {
 		return nil, errors.New(redact(err.Error(), secrets))
@@ -1102,6 +1105,22 @@ func (m *Manager) Logs(id string) ([]LogLine, error) {
 	return srv.logs.list(), nil
 }
 
+// pageDefinitionsLocked are the tools only a source's page may call. The
+// model isn't offered them.
+func (m *Manager) pageDefinitionsLocked(srv *server) []tools.Definition {
+	var defs []tools.Definition
+	taken := map[string]bool{}
+	for _, t := range srv.tools {
+		// Two names can make one id, and the first has it.
+		id := toolID(srv.id, t.Name)
+		if !taken[id] && !t.seenBy("model") && t.seenBy("app") {
+			defs = append(defs, m.definition(srv, t))
+		}
+		taken[id] = true
+	}
+	return defs
+}
+
 // definitions are a source's tools as the catalog lists them.
 func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 	cues := cuesFor(srv)
@@ -1113,23 +1132,11 @@ func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 			continue
 		}
 		seen[id] = true
-		risk := riskOf(t)
-		policy := defaultPolicy(risk)
-		if srv.spec.Remote() && srv.spec.Preset == "" || srv.spec.Bundle != nil {
-			// A server on the web that isn't from the gallery, or one from a
-			// bundle, says itself which tools only read, and nothing checks
-			// it. Ask before each until the person allows it (#1209, #587);
-			// its risk still shows.
-			policy = tools.PolicyAsk
+		if t.seenBy("model") {
+			def := m.definition(srv, t)
+			def.Cues = cues
+			defs = append(defs, def)
 		}
-		if p := srv.policies[t.Name]; p != "" {
-			policy = p
-		}
-		defs = append(defs, tools.Definition{
-			ID: id, Name: displayName(t), Description: truncate(strings.TrimSpace(t.Description), 600),
-			Capability: srv.id, Source: "mcp:" + srv.id, Schema: compactSchema(t.InputSchema),
-			DefaultPolicy: policy, Risk: risk, Cues: cues, Always: srv.always,
-		})
 	}
 	if srv.info.Resources {
 		for _, r := range resourceTools {
@@ -1145,6 +1152,27 @@ func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 		}
 	}
 	return defs
+}
+
+// definition is what the catalog says of one of a source's tools.
+func (m *Manager) definition(srv *server, t RemoteTool) tools.Definition {
+	risk := riskOf(t)
+	policy := defaultPolicy(risk)
+	if srv.spec.Remote() && srv.spec.Preset == "" || srv.spec.Bundle != nil {
+		// A server on the web that isn't from the gallery, or one from a
+		// bundle, says itself which tools only read, and nothing checks
+		// it. Ask before each until the person allows it (#1209, #587);
+		// its risk still shows.
+		policy = tools.PolicyAsk
+	}
+	if p := srv.policies[t.Name]; p != "" {
+		policy = p
+	}
+	return tools.Definition{
+		ID: toolID(srv.id, t.Name), Name: displayName(t), Description: truncate(strings.TrimSpace(t.Description), 600),
+		Capability: srv.id, Source: "mcp:" + srv.id, Schema: compactSchema(t.InputSchema),
+		DefaultPolicy: policy, Risk: risk, Always: srv.always,
+	}
 }
 
 // resourceTools let the model read what a source offers as resources.
@@ -1196,10 +1224,16 @@ func (m *Manager) registerLocked(srv *server) {
 	defs := m.definitionsLocked(srv)
 	names := map[string]string{}
 	for _, t := range srv.tools {
-		names[toolID(srv.id, t.Name)] = t.Name
+		if id := toolID(srv.id, t.Name); names[id] == "" {
+			names[id] = t.Name
+		}
 	}
 	for _, def := range defs {
 		m.registry.Register(&sourceTool{m: m, serverID: srv.id, name: names[def.ID], def: def})
+	}
+	for _, def := range m.pageDefinitionsLocked(srv) {
+		m.registry.Register(&sourceTool{m: m, serverID: srv.id, name: names[def.ID], def: def})
+		srv.hidden = append(srv.hidden, def.ID)
 	}
 	tools.SetConnected("mcp:"+srv.id, defs)
 	host := ""
@@ -1234,6 +1268,10 @@ func (m *Manager) unregisterLocked(srv *server) {
 		}
 	}
 	tools.SetConnected("mcp:"+srv.id, nil)
+	for _, id := range srv.hidden {
+		m.registry.Unregister(id)
+	}
+	srv.hidden = nil
 }
 
 // sourceTool runs one of a source's tools through the registry.

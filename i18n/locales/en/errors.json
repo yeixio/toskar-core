@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "The plugin or tool source this waits for was removed.",
   "EVENT_SOURCE_OFF": "The plugin or tool source this waits for is turned off. Turn it on in Settings › Tools.",
   "EVENT_GONE": "The plugin or tool source this waits for no longer has the event {{event}}.",
-  "EVENT_WAIT_FAILED": "Toskar can't wait for its event now and keeps trying: {{reason}}"
+  "EVENT_WAIT_FAILED": "Toskar can't wait for its event now and keeps trying: {{reason}}",
+  "TOOL_DENIED": "This tool isn't allowed."
 }

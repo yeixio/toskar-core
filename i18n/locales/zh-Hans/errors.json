@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "它等待的插件或工具来源已被移除。",
   "EVENT_SOURCE_OFF": "它等待的插件或工具来源已关闭。请在“设置”›“工具”中打开。",
   "EVENT_GONE": "它等待的插件或工具来源不再提供事件 {{event}}。",
-  "EVENT_WAIT_FAILED": "Toskar 现在无法等待该事件，正在继续尝试：{{reason}}"
+  "EVENT_WAIT_FAILED": "Toskar 现在无法等待该事件，正在继续尝试：{{reason}}",
+  "TOOL_DENIED": "不允许使用此工具。"
 }

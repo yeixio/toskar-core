@@ -549,7 +549,8 @@ func (s *Server) handleRemoveVisitor(w http.ResponseWriter, r *http.Request) {
 
 // framing lets only Toskar's own pages show its pages in a frame, so no
 // other website can dress them up to be clicked, except a portal's page in
-// the websites its Admin lists (#205).
+// the websites its Admin lists (#205). In turn it frames only pages from
+// Toskar, so a plugin's page can't take its frame to a website (#587).
 func (s *Server) framing(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ancestors := "'self'"
@@ -560,7 +561,7 @@ func (s *Server) framing(next http.Handler) http.Handler {
 				}
 			}
 		}
-		w.Header().Set("Content-Security-Policy", "frame-ancestors "+ancestors)
+		w.Header().Set("Content-Security-Policy", "frame-ancestors "+ancestors+"; frame-src 'self'")
 		next.ServeHTTP(w, r)
 	})
 }

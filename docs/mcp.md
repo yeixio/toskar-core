@@ -127,10 +127,20 @@ Tool source tools join the catalog as `<source>.<tool>`, such as `linear.list_is
 - **Results.** The model sees the text, small structured data, and links. Images and audio are left out with a note, and long text is cut at 24,000 characters.
 - **Resources.** A server that offers resources gets two more read tools, `<source>.list_resources` and `<source>.read_resource`.
 - **Events.** A server with the [events extension](https://modelcontextprotocol.io/seps/3415-events-extension) can start automations. In an automation, choose **When a device changes or something happens**, then the event, and fill in what it asks for. The run is told what the event says, as data and never as instructions, so what it may do without you is what any triggered run may. The server keeps running while an automation waits. Events that come meanwhile are told together in the next run, and ones from while Toskar was off, up to a day back, once it's on again, if the server can go back. Its events are listed on its card. Toskar uses the server's stream (`events/stream`), or asks again and again (`events/poll`) when it has none. An event only a webhook delivers isn't offered.
+- **Pages.** A tool can come with a page for its answers, such as a map or a form ([MCP Apps](https://github.com/modelcontextprotocol/ext-apps)). See [Pages](#pages).
 - **Prompts.** A server's ready-made prompts are listed on its card. **Start a chat with it** fills one in and opens a chat with it ready to send.
 - **Paired computers.** **Share with paired computers** (Admins) offers a source's tools on your other paired computers, named "(on <computer>)", with `source` `peer:<computer>:<source>`. They ask each paired computer every minute what it shares, and take the tools away when it stops sharing or goes offline. A call runs on the computer that has the source, so a program or key on one computer serves them all. The computer that asked keeps the approval, the audit, and What left this computer. A tool turned off on the sharing computer isn't shared, and a tool the asking computer has of its own keeps its own.
 - **Roots.** A server on this computer is told its roots: the folders it was given. The Folders server keeps to them.
 - **Asking the AI.** A server may ask the AI to write something as part of a tool (MCP sampling). This is off until you turn on **Let it ask your AI for help**. It then uses the model Auto picks.
+
+### Pages
+
+A page shows under the answer that used its tool, in the web and desktop apps. The newest answer's opens by itself. For an older answer, choose **Show page**. It's read from its source each time, so it needs the source to be there.
+
+- **It's the source's code**, and it runs in your browser, apart from Toskar: it can't see your chats, your sign-in, or the rest of the app. It reaches only the websites its source names, which are listed under What left this computer, and never your home network.
+- **Its tools** are the ones of its own source. They have the same permissions as in the chat, so one that changes something asks first. After a no, the page can't ask for that tool again until you open it anew. A tool only the page uses is marked **for its page** on the source's card, where you can switch **Ask first** too.
+- **Links and messages.** It asks before it opens a website. What it wants to say goes in the message box, for you to send or not.
+- **Chats that aren't saved** show no pages, and deleting a chat deletes what its pages were told. An answer shows up to four.
 
 ## Running them
 

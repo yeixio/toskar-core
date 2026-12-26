@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.215"
+  version: "1.216"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -6319,6 +6319,100 @@ paths:
                 $ref: "#/components/schemas/Automation"
         "404":
           description: This person has no such chat, or it has no such draft
+  /api/v1/conversations/{id}/pages/{page}:
+    get:
+      summary: A page a tool answered with, to show in a frame
+      description: "One of a message's meta.pages (#587, contract 1.216). It holds the page's address and what its tool was asked and answered, which the page is told over MCP Apps (2026-01-26). The page is read from its source each time, so a source that's gone or can't start has none."
+      operationId: getToolPage
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The page
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ToolPage"}
+        "400":
+          description: Its source couldn't be reached, or has no such page now
+        "404":
+          description: This person's chat has no such page
+  /api/v1/conversations/{id}/pages/{page}/call:
+    post:
+      summary: Run a tool for a page
+      description: "Only a tool of the page's own source, which the source lets its pages use (#587, contract 1.216). It has the permission it has in the chat, so this may wait for tool.requested to be answered; its events carry page, page_source and tool_name. Answers as the source did, an MCP tool result."
+      operationId: callPageTool
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: The tool's name at its source.}
+                arguments: {type: object, additionalProperties: true}
+      responses:
+        "200":
+          description: The tool's answer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MCPToolResult"}
+        "400":
+          description: No such tool for a page, or it failed
+        "403":
+          description: The tool isn't allowed, or a person said no (TOOL_DENIED)
+        "404":
+          description: This person's chat has no such page
+  /api/v1/conversations/{id}/pages/{page}/resource:
+    post:
+      summary: Read a resource of a page's source for it
+      operationId: readPageResource
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uri]
+              properties:
+                uri: {type: string}
+      responses:
+        "200":
+          description: An MCP resource, as the source has it
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MCPResourceResult"}
+        "400":
+          description: The source has no such resource
+        "404":
+          description: This person's chat has no such page
+  /api/v1/page-frames/{token}:
+    get:
+      summary: What a page's frame loads
+      description: "The address in a ToolPage's frame, good for ten minutes (#587, contract 1.216). Needs no key, since a frame can't send one: the address is the proof. The page is its source's code. Its Content-Security-Policy gives it an origin of its own and lets it reach only the websites its source names, never Toskar."
+      operationId: getPageFrame
+      tags: [Conversations]
+      security: []
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The page
+          content:
+            text/html:
+              schema: {type: string}
+        "404":
+          description: No such page, or its time is over
   /api/v1/conversations/{id}/browser:
     get:
       summary: What the chat's browser shows, live
@@ -14212,6 +14306,16 @@ components:
           properties:
             ms: {type: integer, format: int64, description: 'How long it thought, in milliseconds.'}
             text: {type: string, description: 'What it thought, cut at 20,000 characters; empty when the model didn''t say.'}
+        pages:
+          type: array
+          description: 'What plugins and tool sources show for their tools'' answers, to open with GET /api/v1/conversations/{id}/pages/{page} (#587, contract 1.216).'
+          items:
+            type: object
+            required: [id, title, source]
+            properties:
+              id: {type: string}
+              title: {type: string, description: 'The tool''s name, for people.'}
+              source: {type: string, description: Who the page is from.}
         private:
           type: object
           description: 'Marks a question and answer about the person''s private notes (#453, contract 1.188). A chat keeps which they were, never what they say; the question''s words aren''t kept either.'
@@ -15627,6 +15731,37 @@ components:
               label: {type: string}
               write: {type: boolean}
               new: {type: boolean, description: 'One the installed version didn''t use, or only read (contract 1.213).'}
+    MCPToolResult:
+      type: object
+      description: What an MCP tool answered, as the Model Context Protocol has it.
+      properties:
+        content:
+          type: array
+          items: {type: object, additionalProperties: true}
+        structuredContent: {type: object, additionalProperties: true}
+        isError: {type: boolean}
+      additionalProperties: true
+    MCPResourceResult:
+      type: object
+      description: What an MCP resource holds, as the Model Context Protocol has it.
+      required: [contents]
+      properties:
+        contents:
+          type: array
+          items: {type: object, additionalProperties: true}
+    ToolPage:
+      type: object
+      description: A page a tool answered with, to show in a frame (#587, contract 1.216).
+      required: [id, source, tool, title, args, result, frame]
+      properties:
+        id: {type: string}
+        source: {type: string}
+        tool: {type: string}
+        title: {type: string}
+        args: {type: object, additionalProperties: true, description: The tool's arguments.}
+        result: {type: object, additionalProperties: true, description: 'Its answer, an MCP tool result.'}
+        frame: {type: string, description: 'The page''s address, good for ten minutes. It holds code from the source, so show it only in a frame with sandbox="allow-scripts allow-forms".'}
+        border: {type: boolean, description: 'Whether the page asks for a border; left out when it doesn''t say.'}
     PluginRules:
       type: object
       description: Which plugins, sources installed from an MCP bundle, may run on this computer. They bind Admins too (contract 1.215).
@@ -15733,6 +15868,7 @@ components:
               policy: {type: string, description: Allow or ask; Changed is true when the person set it.}
               changed: {type: boolean}
               enabled: {type: boolean}
+              page_only: {type: boolean, description: 'A tool only the source''s own page uses, and never the model (#587, contract 1.216).'}
         added_at: {type: string, format: date-time}
         checked_at: {type: string, format: date-time}
         last_used: {type: string, format: date-time}

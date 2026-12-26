@@ -173,6 +173,7 @@
     "events": "Can start automations",
     "eventsHelp": "Choose one under Runs in an automation.",
     "reads": "reads",
+    "pageOnly": "for its page",
     "changes": "changes things",
     "askFirst": "Ask first",
     "whenUsed": "When the AI uses it",

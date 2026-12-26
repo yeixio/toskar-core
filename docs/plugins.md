@@ -115,7 +115,15 @@ Each automation has a wait of its own, so each keeps its own place. Unlike a dev
 
 ## Pages
 
-A tool with a `ui://` page shows it under its answer, in a frame with no access to Toskar's own page, cookies, or storage. The page talks to its own server through Toskar, and any tool it calls follows the same permissions as in chat. On the phone it is a link that opens the web app until the apps can show frames as safely. A page that stands alone in the menu waits until someone needs one.
+Built, for any tool source and not only plugins ([how to use them](mcp.md#pages)). A tool with a `ui://` page shows it under its answer, in a frame with no access to Toskar's own page, cookies, or storage. The page talks to its own server through Toskar, and any tool it calls follows the same permissions as in chat. The phone apps don't show pages until they can show frames as safely; the answer's text is there.
+
+What keeps a page apart:
+
+- Its frame has the sandbox `allow-scripts allow-forms`, never `allow-same-origin`, and the page's own Content-Security-Policy says the same, so it holds in a tab of its own too.
+- The policy names the websites the page asked for and nothing else. Only `https` and `wss` names on the internet count: a page runs in the person's browser, which could otherwise reach the home network. A sandboxed plugin's page gets no further than the plugin. With **Nothing leaves this computer** on, it gets nowhere.
+- Toskar's own pages may frame only Toskar, so a page can't take its frame to a website.
+- The frame's address is random and lasts ten minutes. No key goes to the page.
+- Links and messages wait for the person. A page that stands alone in the menu waits until someone needs one.
 
 ## Building it
 
@@ -125,7 +133,7 @@ One pull request each, in this order. The first two are useful alone.
 2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
 3. **Events as triggers** (built).
 4. **Updates** (from a file: built), **signatures** (built), **and the organization's list** (built).
-5. **Pages** under an answer.
+5. **Pages** under an answer (built).
 6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.
 7. **A tutorial:** the weather station above, from an empty folder to installed.
 

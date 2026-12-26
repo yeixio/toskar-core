@@ -33,6 +33,7 @@ type turnTrace struct {
 	sources []contracts.Citation
 	steps   []contracts.ActivityStep
 	files   []contracts.FileRef
+	pages   []contracts.AnswerPage
 	notice  string
 	// practice is a medical or legal profile's, whose answers carry a
 	// standing note (#232), and unmatched is set when its knowledge was
@@ -649,7 +650,7 @@ func (t *turnTrace) meta() *contracts.MessageMeta {
 		notice = t.noticeText("notInKnowledge", nil)
 	}
 	notice = withStandingNote(standingNote(t.lang, t.practice), notice)
-	if len(t.sources) == 0 && len(t.steps) == 0 && notice == "" && len(t.files) == 0 && t.runID == "" && t.automation == nil && t.deliberation == nil && t.reasoning == nil {
+	if len(t.sources) == 0 && len(t.steps) == 0 && notice == "" && len(t.files) == 0 && len(t.pages) == 0 && t.runID == "" && t.automation == nil && t.deliberation == nil && t.reasoning == nil {
 		return nil
 	}
 	return &contracts.MessageMeta{
@@ -657,12 +658,26 @@ func (t *turnTrace) meta() *contracts.MessageMeta {
 		Steps:        append([]contracts.ActivityStep(nil), t.steps...),
 		Notice:       notice,
 		Files:        append([]contracts.FileRef(nil), t.files...),
+		Pages:        append([]contracts.AnswerPage(nil), t.pages...),
 		RunID:        t.runID,
 		Contract:     contracts.ContractVersion,
 		Automation:   t.automation,
 		Deliberation: t.deliberation,
 		Reasoning:    t.reasoning,
 	}
+}
+
+// roomForPage reports whether the answer can show another page.
+func (t *turnTrace) roomForPage() bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return len(t.pages) < maxAnswerPages
+}
+
+func (t *turnTrace) page(p contracts.AnswerPage) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.pages = append(t.pages, p)
 }
 
 // thinking is what the model thought before the answer, if anything (#701).

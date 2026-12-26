@@ -202,6 +202,7 @@ import type {
   PortalUsage,
   VoicePersonaInput,
   VoicePersonas,
+  ToolPage,
 } from '@/types/api'
 import type { Upload } from '@/lib/upload'
 import { positionForMessage } from '@/lib/deviceLocation'
@@ -386,6 +387,13 @@ async function responseError(response: Response): Promise<ApiError> {
 
 function badResponse(status: number): ApiError {
   return new ApiError(status, `The service sent an answer the app couldn't read (HTTP ${status}).`, 'BAD_RESPONSE', { status })
+}
+
+/** What a page asked for, or an error when its page or source is gone. */
+async function forPage(answer: Promise<unknown>): Promise<unknown> {
+  const got = await answer
+  if (got === null) throw new Error('not found')
+  return got
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
@@ -1364,6 +1372,27 @@ export const api = {
   browserInput: (id: string, events: BrowserInput[]) =>
     request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser/input`, { method: 'POST', body: JSON.stringify({ events }) }),
   closeBrowser: (id: string) => request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser`, { method: 'DELETE' }),
+
+  /** A page a tool answered with, to show in a frame (#587). */
+  toolPage: (id: string, page: string) =>
+    request<ToolPage>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}`),
+  /** Runs one of the page's own source's tools for it; waits while the person decides. */
+  callPageTool: (id: string, page: string, name: string, args: Record<string, unknown>, signal?: AbortSignal) =>
+    forPage(
+      request<unknown>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}/call`, {
+        method: 'POST',
+        body: JSON.stringify({ name, arguments: args }),
+        signal,
+      }),
+    ),
+  readPageResource: (id: string, page: string, uri: string, signal?: AbortSignal) =>
+    forPage(
+      request<unknown>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}/resource`, {
+        method: 'POST',
+        body: JSON.stringify({ uri }),
+        signal,
+      }),
+    ),
 
   getConversationSummary: async (id: string): Promise<ConversationSummary | null> => {
     try {

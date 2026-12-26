@@ -118,6 +118,7 @@ type App struct {
 	Logger        *slog.Logger
 
 	Conversations *repositories.ConversationRepo
+	toolFrames    pageFrames
 	Settings      *repositories.SettingsRepo
 	// Portals keeps chat portals (#205).
 	Portals *portals.Store
@@ -1111,6 +1112,7 @@ func New(opts Options) (*App, error) {
 		StopChat:             a.StopChatFor,
 		ChatTurn:             a.ChatTurn,
 		BrowserView:          a.BrowserView,
+		ToolPages:            a,
 		TakeOverBrowser:      a.TakeOverBrowser,
 		HandBackBrowser:      a.HandBackBrowser,
 		BrowserInput:         a.BrowserInput,

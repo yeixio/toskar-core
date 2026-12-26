@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "O plugin ou a fonte de ferramentas que ela espera foi removido.",
   "EVENT_SOURCE_OFF": "O plugin ou a fonte de ferramentas que ela espera está desativado. Ative em Configurações › Ferramentas.",
   "EVENT_GONE": "O plugin ou a fonte de ferramentas que ela espera não tem mais o evento {{event}}.",
-  "EVENT_WAIT_FAILED": "O Toskar não consegue esperar o evento agora e continua tentando: {{reason}}"
+  "EVENT_WAIT_FAILED": "O Toskar não consegue esperar o evento agora e continua tentando: {{reason}}",
+  "TOOL_DENIED": "Esta ferramenta não é permitida."
 }

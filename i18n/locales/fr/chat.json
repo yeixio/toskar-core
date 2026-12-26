@@ -1115,5 +1115,16 @@
     "creditToskar": "Rédigé avec Toskar. L'IA peut se tromper : vérifiez les faits importants.",
     "cut": "… La réponse continue dans la discussion.",
     "fileName": "Réponse de Toskar"
+  },
+  "pages": {
+    "name": "{{title}}, de {{source}}",
+    "show": "Afficher la page",
+    "hide": "Masquer la page",
+    "loading": "Ouverture de la page…",
+    "gone": "Cette page n’est plus disponible.",
+    "linkAsk": "La page veut ouvrir un site web :",
+    "linkOpen": "Ouvrir",
+    "linkNo": "Ne pas ouvrir",
+    "asks": "Une page de {{source}} le demande."
   }
 }
