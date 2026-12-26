@@ -5,7 +5,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
+
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 func TestParseResolveURL(t *testing.T) {
@@ -114,5 +118,46 @@ func TestPickGGUFOffersSplitModels(t *testing.T) {
 	}
 	if name, _, _ := pickGGUF([]hfFile{{RFilename: "m-Q4_K_M-00001-of-00003.gguf"}, {RFilename: "m-Q4_K_M-00002-of-00003.gguf"}}); name != "" {
 		t.Fatalf("a part is missing, but picked %s", name)
+	}
+}
+
+// The daily store lists the image encoder of each model that sees pictures
+// and fits a phone, once each (toskar-apps#578).
+func TestProjectorsForPhones(t *testing.T) {
+	var mu sync.Mutex
+	asked := map[string]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		asked[r.URL.Path]++
+		mu.Unlock()
+		if strings.Contains(r.URL.Path, "Broken") {
+			http.Error(w, "no", http.StatusNotFound)
+			return
+		}
+		files := []map[string]any{{"type": "file", "path": "m-Q4_K_M.gguf", "size": 2000}}
+		if !strings.Contains(r.URL.Path, "Blind") {
+			files = append(files, map[string]any{"type": "file", "path": "mmproj-m-f16.gguf", "size": 900})
+		}
+		_ = json.NewEncoder(w).Encode(files)
+	}))
+	defer srv.Close()
+	c := New()
+	c.BaseURL, c.HTTP = srv.URL, srv.Client()
+	model := func(name string, size uint64, tags ...string) contracts.StoreModel {
+		m := contracts.StoreModel{}
+		m.ID, m.Tags, m.SizeBytes = name, tags, size
+		m.SourceURL = "https://huggingface.co/org/" + name + "/resolve/main/m-Q4_K_M.gguf"
+		return m
+	}
+	got := c.ProjectorsFor(context.Background(), []contracts.StoreModel{
+		model("Sees", 2000, "vision"), model("Sees", 2000, "vision"), model("Blind", 2000, "vision"), model("Broken", 2000, "vision"),
+		model("Text", 2000, "general"), model("Huge", 9000, "vision"), model("Unsized", 0, "vision"),
+	}, 5000)
+	want := StoreProjector{URL: "https://huggingface.co/org/Sees/resolve/main/mmproj-m-f16.gguf", SizeBytes: 900}
+	if len(got) != 1 || got["Sees"] != want {
+		t.Fatalf("got %+v", got)
+	}
+	if len(asked) != 3 || asked["/models/org/Sees/tree/main"] != 1 {
+		t.Fatalf("asked %v", asked)
 	}
 }

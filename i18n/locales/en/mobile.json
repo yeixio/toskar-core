@@ -214,8 +214,95 @@
       "failed": "The model couldn't be added."
     },
     "store": {
-      "heading": "New on Hugging Face",
-      "copy": "Small models released lately, from Toskar's daily store list. They chat in text; photos need a catalog model."
+      "heading": "From Hugging Face",
+      "copy": "Likes, downloads, and rankings are from Hugging Face. Models here run on this device.",
+      "search": "Search models",
+      "noMatch": "No models match.",
+      "showAll": "Show all {{total}}",
+      "showFewer": "Show fewer",
+      "openDetails": "Details of {{name}}",
+      "tested": "Tested by Toskar",
+      "bestOverall": "Best overall",
+      "browse": {
+        "label": "Browse by category",
+        "all": "All",
+        "coding": "Code",
+        "vision": "Sees pictures",
+        "reasoning": "Reasoning",
+        "tools": "Tool use",
+        "long_context": "Long documents",
+        "languages": "Languages"
+      },
+      "business": {
+        "label": "For business use",
+        "hint": "Show only models whose license allows business use."
+      },
+      "shelves": {
+        "popular": {
+          "title": "Popular now",
+          "hint": "What people are trying this week."
+        },
+        "top_rated": {
+          "title": "Top rated",
+          "hint": "The most liked models that run here."
+        },
+        "new": {
+          "title": "New",
+          "hint": "Released in the last two months."
+        },
+        "code": {
+          "title": "Good for code",
+          "hint": "Models that write and fix code."
+        },
+        "sees": {
+          "title": "Sees pictures",
+          "hint": "Models that can read images and screenshots."
+        },
+        "reasoning": {
+          "title": "Thinks things through",
+          "hint": "Models that reason step by step before they answer: math, logic, planning."
+        },
+        "tools": {
+          "title": "Uses tools well",
+          "hint": "Models trained to call tools and functions, for agents and automations."
+        },
+        "long_context": {
+          "title": "Reads long documents",
+          "hint": "Models that take very long inputs, such as whole books or codebases."
+        },
+        "languages": {
+          "title": "Many languages",
+          "hint": "Models made for languages beyond English, and for translation."
+        },
+        "uncensored": {
+          "title": "Uncensored",
+          "hint": "Re-uploads with their safeguards removed. They answer what the original would refuse."
+        }
+      },
+      "fit": {
+        "good": "Good fit",
+        "tight": "Tight fit"
+      },
+      "likes": "Likes on Hugging Face",
+      "downloads": "Downloads on Hugging Face",
+      "details": {
+        "fit": "On this device",
+        "memory": "Memory needed",
+        "download": "Download",
+        "license": "License",
+        "licenseUnknown": "Not listed",
+        "added": "Added",
+        "from": "From",
+        "tested": "Tested with Toskar.",
+        "untested": "From Hugging Face. It hasn't been tested with Toskar, so it may not work as well, or at all. Check its license before using it for work.",
+        "link": "View on Hugging Face",
+        "close": "Close",
+        "business": "Business use",
+        "businessYes": "Allowed",
+        "businessLimited": "Allowed, within the license's limits",
+        "businessNo": "Not allowed: personal, research, or other non-commercial use only",
+        "businessUnknown": "Unknown: check the license before using it for work"
+      }
     },
     "uncensored": "Uncensored: safeguards removed, it answers what the original would refuse.",
     "big": {

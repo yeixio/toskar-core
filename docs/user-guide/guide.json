@@ -6524,7 +6524,7 @@
         },
         {
           "type": "paragraph",
-          "text": "A phone or tablet can also run a small model of its own, for when your computer is off or out of reach. Open Models in the app and choose Install on one under On this device. These are the smaller models from the Toskar catalog, and the file stays on the device."
+          "text": "A phone or tablet can also run a small model of its own, for when your computer is off or out of reach. Open Models in the app and choose Install on one under On this device. The first ones are the smaller models from the Toskar catalog. Under them are shelves of models from Hugging Face that fit the device: popular, new, good for code, sees pictures, and more. Search, choose a category, or show only models a business may use, and tap a model's name for its size, license, and where it's from. The file stays on the device."
         },
         {
           "type": "list",

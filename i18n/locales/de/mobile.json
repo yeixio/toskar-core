@@ -214,8 +214,95 @@
       "failed": "Das Modell konnte nicht hinzugefügt werden."
     },
     "store": {
-      "heading": "Neu auf Hugging Face",
-      "copy": "Kleine Modelle, die kürzlich erschienen sind, aus Toskars täglicher Store-Liste. Sie chatten in Text; für Fotos braucht es ein Modell aus dem Katalog."
+      "heading": "Von Hugging Face",
+      "copy": "Likes, Downloads und Rankings stammen von Hugging Face. Die Modelle hier laufen auf diesem Gerät.",
+      "search": "Modelle suchen",
+      "noMatch": "Keine passenden Modelle.",
+      "showAll": "Alle {{total}} anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "openDetails": "Details zu {{name}}",
+      "tested": "Von Toskar getestet",
+      "bestOverall": "Beste Wahl",
+      "browse": {
+        "label": "Nach Kategorie durchsuchen",
+        "all": "Alle",
+        "coding": "Code",
+        "vision": "Sieht Bilder",
+        "reasoning": "Nachdenken",
+        "tools": "Werkzeuge",
+        "long_context": "Lange Dokumente",
+        "languages": "Sprachen"
+      },
+      "business": {
+        "label": "Für geschäftliche Nutzung",
+        "hint": "Nur Modelle zeigen, deren Lizenz geschäftliche Nutzung erlaubt."
+      },
+      "shelves": {
+        "popular": {
+          "title": "Gerade beliebt",
+          "hint": "Was diese Woche ausprobiert wird."
+        },
+        "top_rated": {
+          "title": "Am besten bewertet",
+          "hint": "Die beliebtesten Modelle, die hier laufen."
+        },
+        "new": {
+          "title": "Neu",
+          "hint": "In den letzten zwei Monaten erschienen."
+        },
+        "code": {
+          "title": "Gut für Code",
+          "hint": "Modelle, die Code schreiben und korrigieren."
+        },
+        "sees": {
+          "title": "Sieht Bilder",
+          "hint": "Modelle, die Bilder und Screenshots lesen können."
+        },
+        "reasoning": {
+          "title": "Denkt Dinge durch",
+          "hint": "Modelle, die Schritt für Schritt nachdenken, bevor sie antworten: Mathe, Logik, Planung."
+        },
+        "tools": {
+          "title": "Nutzt Werkzeuge gut",
+          "hint": "Modelle, die darauf trainiert sind, Werkzeuge und Funktionen aufzurufen, für Agenten und Automationen."
+        },
+        "long_context": {
+          "title": "Liest lange Dokumente",
+          "hint": "Modelle, die sehr lange Eingaben verarbeiten, etwa ganze Bücher oder Codebasen."
+        },
+        "languages": {
+          "title": "Viele Sprachen",
+          "hint": "Modelle für Sprachen außer Englisch und für Übersetzungen."
+        },
+        "uncensored": {
+          "title": "Unzensiert",
+          "hint": "Neu hochgeladene Modelle ohne Schutzmechanismen. Sie beantworten, was das Original ablehnen würde."
+        }
+      },
+      "fit": {
+        "good": "Passt gut",
+        "tight": "Passt knapp"
+      },
+      "likes": "Likes auf Hugging Face",
+      "downloads": "Downloads auf Hugging Face",
+      "details": {
+        "fit": "Auf diesem Gerät",
+        "memory": "Benötigter Speicher",
+        "download": "Download",
+        "license": "Lizenz",
+        "licenseUnknown": "Nicht angegeben",
+        "added": "Hinzugefügt",
+        "from": "Von",
+        "tested": "Mit Toskar getestet.",
+        "untested": "Von Hugging Face. Es wurde nicht mit Toskar getestet und funktioniert daher vielleicht weniger gut oder gar nicht. Prüfe vor der beruflichen Nutzung die Lizenz.",
+        "link": "Auf Hugging Face ansehen",
+        "close": "Schließen",
+        "business": "Geschäftliche Nutzung",
+        "businessYes": "Erlaubt",
+        "businessLimited": "Erlaubt, in den Grenzen der Lizenz",
+        "businessNo": "Nicht erlaubt: nur private, wissenschaftliche oder andere nicht kommerzielle Nutzung",
+        "businessUnknown": "Unbekannt: Prüfe die Lizenz, bevor du es beruflich nutzt"
+      }
     },
     "uncensored": "Unzensiert: ohne Schutzmechanismen, es beantwortet, was das Original ablehnen würde.",
     "big": {

@@ -212,8 +212,95 @@
       "failed": "모델을 추가하지 못했습니다."
     },
     "store": {
-      "heading": "Hugging Face 신규",
-      "copy": "Toskar의 일일 스토어 목록에서 가져온 최근 공개된 작은 모델입니다. 텍스트로 대화하며, 사진에는 카탈로그 모델이 필요합니다."
+      "heading": "Hugging Face에서",
+      "copy": "좋아요, 다운로드, 순위는 Hugging Face의 정보예요. 여기 있는 모델은 이 기기에서 실행돼요.",
+      "search": "모델 검색",
+      "noMatch": "일치하는 모델이 없어요.",
+      "showAll": "{{total}}개 모두 보기",
+      "showFewer": "간단히 보기",
+      "openDetails": "{{name}} 자세히",
+      "tested": "Toskar에서 테스트함",
+      "bestOverall": "종합 추천",
+      "browse": {
+        "label": "카테고리별로 보기",
+        "all": "전체",
+        "coding": "코드",
+        "vision": "이미지 이해",
+        "reasoning": "추론",
+        "tools": "도구 사용",
+        "long_context": "긴 문서",
+        "languages": "언어"
+      },
+      "business": {
+        "label": "업무용",
+        "hint": "라이선스가 업무용 사용을 허용하는 모델만 표시합니다."
+      },
+      "shelves": {
+        "popular": {
+          "title": "지금 인기",
+          "hint": "이번 주에 사람들이 사용해 보는 모델."
+        },
+        "top_rated": {
+          "title": "최고 평점",
+          "hint": "여기서 실행되는 좋아요가 많은 모델."
+        },
+        "new": {
+          "title": "신규",
+          "hint": "최근 두 달 안에 출시."
+        },
+        "code": {
+          "title": "코드에 적합",
+          "hint": "코드를 작성하고 고치는 모델."
+        },
+        "sees": {
+          "title": "이미지 인식",
+          "hint": "이미지와 스크린샷을 읽을 수 있는 모델."
+        },
+        "reasoning": {
+          "title": "깊이 생각하기",
+          "hint": "답하기 전에 단계별로 추론하는 모델: 수학, 논리, 계획."
+        },
+        "tools": {
+          "title": "도구를 잘 쓰는 모델",
+          "hint": "도구와 함수를 호출하도록 학습된 모델. 에이전트와 자동화에 적합합니다."
+        },
+        "long_context": {
+          "title": "긴 문서 읽기",
+          "hint": "책 한 권이나 코드베이스 전체처럼 아주 긴 입력을 받는 모델."
+        },
+        "languages": {
+          "title": "여러 언어",
+          "hint": "영어 외의 언어와 번역을 위한 모델."
+        },
+        "uncensored": {
+          "title": "무검열",
+          "hint": "안전 장치를 제거해 다시 올린 모델입니다. 원래 모델이 거절할 질문에도 답합니다."
+        }
+      },
+      "fit": {
+        "good": "잘 맞음",
+        "tight": "빠듯함"
+      },
+      "likes": "Hugging Face 좋아요",
+      "downloads": "Hugging Face 다운로드",
+      "details": {
+        "fit": "이 기기에서",
+        "memory": "필요한 메모리",
+        "download": "다운로드",
+        "license": "라이선스",
+        "licenseUnknown": "표시되지 않음",
+        "added": "추가일",
+        "from": "출처",
+        "tested": "Toskar에서 테스트했습니다.",
+        "untested": "Hugging Face의 모델입니다. Toskar에서 테스트하지 않아 잘 작동하지 않거나 작동하지 않을 수 있습니다. 업무에 사용하기 전에 라이선스를 확인하세요.",
+        "link": "Hugging Face에서 보기",
+        "close": "닫기",
+        "business": "업무용 사용",
+        "businessYes": "허용",
+        "businessLimited": "라이선스 한도 내에서 허용",
+        "businessNo": "허용 안 됨: 개인, 연구 또는 기타 비상업적 용도만",
+        "businessUnknown": "알 수 없음: 업무에 쓰기 전에 라이선스를 확인하세요"
+      }
     },
     "uncensored": "검열 없음: 안전장치가 제거되어 원래 모델이 거절할 내용에도 답합니다.",
     "big": {

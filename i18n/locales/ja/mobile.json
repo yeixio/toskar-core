@@ -212,8 +212,95 @@
       "failed": "モデルを追加できませんでした。"
     },
     "store": {
-      "heading": "Hugging Face の新着",
-      "copy": "Toskar の毎日のストア一覧から、最近公開された小さなモデルです。テキストで会話します。写真にはカタログのモデルが必要です。"
+      "heading": "Hugging Face から",
+      "copy": "いいね、ダウンロード数、ランキングは Hugging Face のものです。ここにあるモデルはこのデバイスで動作します。",
+      "search": "モデルを検索",
+      "noMatch": "一致するモデルはありません。",
+      "showAll": "{{total}} 件すべて表示",
+      "showFewer": "表示を減らす",
+      "openDetails": "{{name}} の詳細",
+      "tested": "Toskar でテスト済み",
+      "bestOverall": "総合おすすめ",
+      "browse": {
+        "label": "カテゴリから探す",
+        "all": "すべて",
+        "coding": "コード",
+        "vision": "画像を理解",
+        "reasoning": "推論",
+        "tools": "ツール利用",
+        "long_context": "長い文書",
+        "languages": "言語"
+      },
+      "business": {
+        "label": "業務利用",
+        "hint": "ライセンスで業務利用が認められているモデルだけを表示します。"
+      },
+      "shelves": {
+        "popular": {
+          "title": "人気",
+          "hint": "今週よく試されているモデル。"
+        },
+        "top_rated": {
+          "title": "高評価",
+          "hint": "ここで動作する、いいねの多いモデル。"
+        },
+        "new": {
+          "title": "新着",
+          "hint": "この2か月以内に公開。"
+        },
+        "code": {
+          "title": "コード向け",
+          "hint": "コードを書いて修正するモデル。"
+        },
+        "sees": {
+          "title": "画像を理解",
+          "hint": "画像やスクリーンショットを読めるモデル。"
+        },
+        "reasoning": {
+          "title": "じっくり考える",
+          "hint": "答える前に段階的に考えるモデル。数学、論理、計画に。"
+        },
+        "tools": {
+          "title": "ツールを使いこなす",
+          "hint": "ツールや関数の呼び出しを学習したモデル。エージェントや自動化に。"
+        },
+        "long_context": {
+          "title": "長い文書を読む",
+          "hint": "本やコードベース全体など、とても長い入力を扱えるモデル。"
+        },
+        "languages": {
+          "title": "多言語",
+          "hint": "英語以外の言語や翻訳向けのモデル。"
+        },
+        "uncensored": {
+          "title": "無検閲",
+          "hint": "安全対策を取り除いて再アップロードされたモデルです。元のモデルが断る質問にも答えます。"
+        }
+      },
+      "fit": {
+        "good": "適合",
+        "tight": "ぎりぎり"
+      },
+      "likes": "Hugging Face のいいね",
+      "downloads": "Hugging Face のダウンロード数",
+      "details": {
+        "fit": "このデバイスでは",
+        "memory": "必要なメモリ",
+        "download": "ダウンロード",
+        "license": "ライセンス",
+        "licenseUnknown": "記載なし",
+        "added": "追加日",
+        "from": "提供元",
+        "tested": "Toskar でテスト済みです。",
+        "untested": "Hugging Face のモデルです。Toskar ではテストしていないため、うまく動かない場合や動作しない場合があります。業務で使う前にライセンスを確認してください。",
+        "link": "Hugging Face で見る",
+        "close": "閉じる",
+        "business": "業務利用",
+        "businessYes": "可",
+        "businessLimited": "ライセンスの範囲内で可",
+        "businessNo": "不可：個人、研究、その他の非商用利用のみ",
+        "businessUnknown": "不明：仕事で使う前にライセンスを確認してください"
+      }
     },
     "uncensored": "無検閲：安全対策が外されており、元のモデルが断る内容にも答えます。",
     "big": {

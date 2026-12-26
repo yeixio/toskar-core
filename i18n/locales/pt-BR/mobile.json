@@ -216,8 +216,95 @@
       "failed": "Não foi possível adicionar o modelo."
     },
     "store": {
-      "heading": "Novo no Hugging Face",
-      "copy": "Modelos pequenos lançados recentemente, da lista diária da loja do Toskar. Conversam por texto; para fotos é preciso um modelo do catálogo."
+      "heading": "Do Hugging Face",
+      "copy": "Curtidas, downloads e classificações vêm do Hugging Face. Os modelos aqui funcionam neste dispositivo.",
+      "search": "Buscar modelos",
+      "noMatch": "Nenhum modelo corresponde.",
+      "showAll": "Mostrar todos ({{total}})",
+      "showFewer": "Mostrar menos",
+      "openDetails": "Detalhes de {{name}}",
+      "tested": "Testado pelo Toskar",
+      "bestOverall": "Melhor no geral",
+      "browse": {
+        "label": "Navegar por categoria",
+        "all": "Todos",
+        "coding": "Código",
+        "vision": "Vê imagens",
+        "reasoning": "Raciocínio",
+        "tools": "Ferramentas",
+        "long_context": "Documentos longos",
+        "languages": "Idiomas"
+      },
+      "business": {
+        "label": "Para uso comercial",
+        "hint": "Mostra só modelos cuja licença permite uso comercial."
+      },
+      "shelves": {
+        "popular": {
+          "title": "Populares agora",
+          "hint": "O que as pessoas estão testando nesta semana."
+        },
+        "top_rated": {
+          "title": "Mais bem avaliados",
+          "hint": "Os modelos mais curtidos que funcionam aqui."
+        },
+        "new": {
+          "title": "Novos",
+          "hint": "Lançados nos últimos dois meses."
+        },
+        "code": {
+          "title": "Bons para código",
+          "hint": "Modelos que escrevem e corrigem código."
+        },
+        "sees": {
+          "title": "Veem imagens",
+          "hint": "Modelos que leem imagens e capturas de tela."
+        },
+        "reasoning": {
+          "title": "Pensa antes de responder",
+          "hint": "Modelos que raciocinam passo a passo antes de responder: matemática, lógica, planejamento."
+        },
+        "tools": {
+          "title": "Usa bem ferramentas",
+          "hint": "Modelos treinados para chamar ferramentas e funções, para agentes e automações."
+        },
+        "long_context": {
+          "title": "Lê documentos longos",
+          "hint": "Modelos que aceitam entradas muito longas, como livros ou bases de código inteiras."
+        },
+        "languages": {
+          "title": "Vários idiomas",
+          "hint": "Modelos feitos para idiomas além do inglês e para tradução."
+        },
+        "uncensored": {
+          "title": "Sem censura",
+          "hint": "Versões republicadas sem as proteções. Respondem ao que o original recusaria."
+        }
+      },
+      "fit": {
+        "good": "Boa compatibilidade",
+        "tight": "No limite"
+      },
+      "likes": "Curtidas no Hugging Face",
+      "downloads": "Downloads no Hugging Face",
+      "details": {
+        "fit": "Neste dispositivo",
+        "memory": "Memória necessária",
+        "download": "Download",
+        "license": "Licença",
+        "licenseUnknown": "Não informada",
+        "added": "Adicionado",
+        "from": "De",
+        "tested": "Testado com o Toskar.",
+        "untested": "Do Hugging Face. Não foi testado com o Toskar, então pode funcionar pior ou nem funcionar. Confira a licença antes de usar no trabalho.",
+        "link": "Ver no Hugging Face",
+        "close": "Fechar",
+        "business": "Uso comercial",
+        "businessYes": "Permitido",
+        "businessLimited": "Permitido, dentro dos limites da licença",
+        "businessNo": "Não permitido: só uso pessoal, de pesquisa ou outro uso não comercial",
+        "businessUnknown": "Desconhecido: confira a licença antes de usar no trabalho"
+      }
     },
     "uncensored": "Sem censura: sem salvaguardas, responde o que o original recusaria.",
     "big": {

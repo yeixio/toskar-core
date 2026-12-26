@@ -216,8 +216,95 @@
       "failed": "Impossibile aggiungere il modello."
     },
     "store": {
-      "heading": "Novità su Hugging Face",
-      "copy": "Modelli piccoli usciti di recente, dall'elenco giornaliero dello store di Toskar. Chattano per testo; per le foto serve un modello del catalogo."
+      "heading": "Da Hugging Face",
+      "copy": "Mi piace, download e classifiche vengono da Hugging Face. I modelli qui funzionano su questo dispositivo.",
+      "search": "Cerca modelli",
+      "noMatch": "Nessun modello corrisponde.",
+      "showAll": "Mostra tutti ({{total}})",
+      "showFewer": "Mostra meno",
+      "openDetails": "Dettagli di {{name}}",
+      "tested": "Testato da Toskar",
+      "bestOverall": "Migliore in generale",
+      "browse": {
+        "label": "Sfoglia per categoria",
+        "all": "Tutti",
+        "coding": "Codice",
+        "vision": "Vede le immagini",
+        "reasoning": "Ragionamento",
+        "tools": "Strumenti",
+        "long_context": "Documenti lunghi",
+        "languages": "Lingue"
+      },
+      "business": {
+        "label": "Per uso commerciale",
+        "hint": "Mostra solo i modelli la cui licenza consente l'uso commerciale."
+      },
+      "shelves": {
+        "popular": {
+          "title": "Popolari ora",
+          "hint": "Quello che le persone provano questa settimana."
+        },
+        "top_rated": {
+          "title": "I più votati",
+          "hint": "I modelli con più mi piace che funzionano qui."
+        },
+        "new": {
+          "title": "Nuovi",
+          "hint": "Usciti negli ultimi due mesi."
+        },
+        "code": {
+          "title": "Adatti al codice",
+          "hint": "Modelli che scrivono e correggono codice."
+        },
+        "sees": {
+          "title": "Vede le immagini",
+          "hint": "Modelli che leggono immagini e screenshot."
+        },
+        "reasoning": {
+          "title": "Ragiona prima di rispondere",
+          "hint": "Modelli che ragionano passo per passo prima di rispondere: matematica, logica, pianificazione."
+        },
+        "tools": {
+          "title": "Usa bene gli strumenti",
+          "hint": "Modelli addestrati a chiamare strumenti e funzioni, per agenti e automazioni."
+        },
+        "long_context": {
+          "title": "Legge documenti lunghi",
+          "hint": "Modelli che accettano input molto lunghi, come libri o interi codebase."
+        },
+        "languages": {
+          "title": "Molte lingue",
+          "hint": "Modelli pensati per lingue oltre all’inglese e per tradurre."
+        },
+        "uncensored": {
+          "title": "Senza censura",
+          "hint": "Versioni ricaricate senza le protezioni. Rispondono a ciò che l'originale rifiuterebbe."
+        }
+      },
+      "fit": {
+        "good": "Buona compatibilità",
+        "tight": "Al limite"
+      },
+      "likes": "Mi piace su Hugging Face",
+      "downloads": "Download su Hugging Face",
+      "details": {
+        "fit": "Su questo dispositivo",
+        "memory": "Memoria necessaria",
+        "download": "Download",
+        "license": "Licenza",
+        "licenseUnknown": "Non indicata",
+        "added": "Aggiunto",
+        "from": "Da",
+        "tested": "Testato con Toskar.",
+        "untested": "Da Hugging Face. Non è stato testato con Toskar, quindi potrebbe funzionare meno bene o non funzionare. Controlla la licenza prima di usarlo per lavoro.",
+        "link": "Vedi su Hugging Face",
+        "close": "Chiudi",
+        "business": "Uso commerciale",
+        "businessYes": "Consentito",
+        "businessLimited": "Consentito, nei limiti della licenza",
+        "businessNo": "Non consentito: solo uso personale, di ricerca o altro uso non commerciale",
+        "businessUnknown": "Sconosciuto: controlla la licenza prima di usarlo per lavoro"
+      }
     },
     "uncensored": "Senza censura: senza protezioni, risponde a ciò che l'originale rifiuterebbe.",
     "big": {
