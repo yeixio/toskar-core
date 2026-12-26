@@ -3544,7 +3544,7 @@
           "type": "steps",
           "items": [
             "Open Settings › Tools, then Add more, then Add tools.",
-            "Choose a way in. Gallery has ready-made servers. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
+            "Choose a way in. Gallery has ready-made servers. From a file takes a plugin's file. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
             "Answer what it asks, such as a folder, a key, or a sign-in.",
             "Toskar connects and says what it found, such as \"ready with 14 tools: 10 that read, and 4 that change things and ask you first\"."
           ]
@@ -3552,6 +3552,31 @@
         {
           "type": "paragraph",
           "text": "Nothing is saved if the server can't be reached, and the message says what to do, such as installing Node.js. Keys and tokens are kept apart from Toskar's database and are never shown to the model. Tool sources, on the Add more tab, lists each server with its tools, its log, and a Sign in action for services that need one."
+        },
+        {
+          "type": "heading",
+          "text": "Add a plugin from a file"
+        },
+        {
+          "type": "paragraph",
+          "text": "Some tools come as one file, called an MCP bundle, whose name ends in .mcpb. Ones made for other AI apps, such as Claude Desktop, work in Toskar too."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings › Tools, then Add more, then Add tools, and choose From a file.",
+            "Choose the file. Toskar shows what it is, who it says made it, and the tools it lists. Nothing of it has run yet.",
+            "Fill in its settings, such as an address or a key, and add it."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "A plugin's program runs with your own access to this computer, so it can read your files and use the internet. Add one only if you trust who made it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each of its tools asks before it runs, until you allow it under Tool sources. To update a plugin, remove it there and add the new file. Removing it deletes its files."
         },
         {
           "type": "heading",

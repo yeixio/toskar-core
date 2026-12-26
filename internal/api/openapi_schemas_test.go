@@ -212,6 +212,7 @@ var specTypes = map[string]any{
 	"LogFile":            logs.Entry{},
 	"LogContent":         logs.Content{},
 	"MCPServer":          mcp.View{},
+	"MCPBundle":          mcp.Bundle{},
 	"News":               news.View{},
 	"UpdateStatus":       updates.Status{},
 

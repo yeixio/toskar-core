@@ -199,7 +199,8 @@
     "address": "地址",
     "command": "命令",
     "stored": "已保存（{{value}}）。留空则保持不变。",
-    "saveAndCheck": "保存并检查"
+    "saveAndCheck": "保存并检查",
+    "plugin": "插件，版本 {{version}}"
   },
   "add": {
     "title": "添加工具",
@@ -207,6 +208,7 @@
     "close": "关闭",
     "tabs": {
       "gallery": "工具库",
+      "file": "来自文件",
       "paste": "粘贴",
       "apps": "来自你的其他应用",
       "custom": "自定义"
@@ -270,7 +272,16 @@
     "pasteBack": "未能打开的页面的地址",
     "finishSignIn": "完成登录",
     "finishing": "正在完成…",
-    "signedIn": "已登录 {{name}}。"
+    "signedIn": "已登录 {{name}}。",
+    "file": {
+      "choose": "插件文件（.mcpb）",
+      "versionBy": "版本 {{version}}，作者：{{author}}",
+      "version": "版本 {{version}}",
+      "tools": "它列出的工具",
+      "installed": "版本 {{version}} 已安装。请先在“工具来源”中移除它，再添加这一个。",
+      "trust": "它的程序以你自己的权限在这台电脑上运行：可以读取你的文件并使用互联网。只有在信任作者时才添加。",
+      "onePerLine": "每行一个。"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",

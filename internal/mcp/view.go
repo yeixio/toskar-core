@@ -15,6 +15,8 @@ type View struct {
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
 	Preset      string `json:"preset,omitempty"`
+	// Plugin is set for a source installed from an MCP bundle.
+	Plugin *PluginView `json:"plugin,omitempty"`
 	// Where is "local" for a program on this computer, "remote" for a web
 	// address.
 	Where   string     `json:"where"`
@@ -51,6 +53,12 @@ type View struct {
 	AddedAt   time.Time  `json:"added_at"`
 	CheckedAt time.Time  `json:"checked_at,omitzero"`
 	LastUsed  time.Time  `json:"last_used,omitzero"`
+}
+
+// PluginView is the bundle a source was installed from.
+type PluginView struct {
+	Version string `json:"version"`
+	Author  string `json:"author,omitempty"`
 }
 
 // Variable is an environment variable or header; secret values show only
@@ -116,6 +124,9 @@ func (m *Manager) viewLocked(s *server) View {
 	if p, ok := presetByID(s.spec.Preset); ok {
 		v.Description = p.Description
 	}
+	if b := s.spec.Bundle; b != nil {
+		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author}
+	}
 	if s.client != nil {
 		v.LastUsed = s.lastUsed
 	}
@@ -126,7 +137,7 @@ func (m *Manager) viewLocked(s *server) View {
 	if s.spec.Remote() {
 		v.Where = "remote"
 	} else {
-		v.Missing = MissingRuntime(s.spec.Command)
+		v.Missing = MissingRuntime(m.placed(s.spec).Command)
 	}
 	v.Args = make([]string, len(s.spec.Args))
 	for i, a := range s.spec.Args {

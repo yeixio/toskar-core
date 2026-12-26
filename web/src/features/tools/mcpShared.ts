@@ -43,9 +43,9 @@ export function linesToMap(text: string, sep: '=' | ':'): Record<string, string>
   return out
 }
 
-/** Quotes an argument that has spaces, so splitArgs reads it back whole. */
+/** Quotes an argument that is blank or has spaces, so splitArgs reads it back whole. */
 export function quoteArg(a: string): string {
-  return /\s/.test(a) ? `"${a}"` : a
+  return a === '' || /\s/.test(a) ? `"${a}"` : a
 }
 
 /** Splits a command line on spaces, keeping quoted parts together. */

@@ -71,6 +71,7 @@ import type {
   MCPSignIn,
   MCPImportCandidate,
   MCPLogLine,
+  MCPBundle,
   MCPParsed,
   MCPPrompt,
   MCPServer,
@@ -1908,6 +1909,10 @@ export const api = {
   /** Reads pasted settings, a web address, or a command line into servers. */
   parseMCP: async (text: string) =>
     (await request<MCPParsed[]>('/api/v1/mcp/parse', { method: 'POST', body: JSON.stringify({ text }) })) ?? [],
+
+  /** Reads a plugin's file, on the Toskar computer, without running it. */
+  readMCPBundle: (file: Blob) =>
+    request<MCPBundle>('/api/v1/mcp/bundles', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
 
   mcpShare: () => request<MCPShare>('/api/v1/mcp/share'),
 

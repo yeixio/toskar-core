@@ -37,6 +37,7 @@ func (s *Server) mcpRoutes(api *mux.Router) {
 	api.HandleFunc("/mcp/gallery", s.mcpHandler(s.handleMCPGallery)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/import", s.mcpHandler(s.handleMCPImport)).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/mcp/parse", s.mcpHandler(s.handleMCPParse)).Methods(http.MethodPost)
+	api.HandleFunc("/mcp/bundles", s.mcpHandler(s.handleReadBundle)).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/mcp/share", s.mcpHandler(s.handleMCPShare)).Methods(http.MethodGet, http.MethodOptions)
 }
 
@@ -281,6 +282,21 @@ func (s *Server) handleMCPParse(w http.ResponseWriter, r *http.Request) {
 		out = append(out, p)
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// handleReadBundle takes an MCP bundle (.mcpb) and says what is in it,
+// without running anything. Adding it is POST /mcp/servers with its id (#587).
+func (s *Server) handleReadBundle(w http.ResponseWriter, r *http.Request) {
+	got, err := s.mcp.ReadBundle(http.MaxBytesReader(w, r.Body, mcp.MaxBundle))
+	var big *http.MaxBytesError
+	switch {
+	case errors.As(err, &big):
+		writeErrFrom(w, http.StatusRequestEntityTooLarge, "TOO_LARGE", err)
+	case err != nil:
+		writeMCPErr(w, err)
+	default:
+		writeJSON(w, http.StatusOK, got)
+	}
 }
 
 // handleMCPShare says how other apps reach Yggdrasil's MCP server.

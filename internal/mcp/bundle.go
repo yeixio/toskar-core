@@ -1,0 +1,704 @@
+package mcp
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/yeixio/toskar-core/internal/updates"
+)
+
+// An MCP bundle (.mcpb) is a ZIP with a server and a manifest.json that says
+// how to start it and what to ask the person (#587, docs/plugins.md). Reading
+// one runs nothing. Installing one unpacks it to a folder of its own, and from
+// there it is a tool source like any other.
+
+// MaxBundle is the largest bundle file taken.
+const MaxBundle = 512 << 20
+
+const (
+	maxUnpacked = 2 << 30
+	maxFiles    = 100_000
+	maxManifest = 1 << 20
+	// uploadKept is how long a file that was read waits to be installed.
+	uploadKept = time.Hour
+	uploadDir  = ".upload"
+)
+
+// BundleRef is the bundle a source was installed from.
+type BundleRef struct {
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Author      string `json:"author,omitempty"`
+	Description string `json:"description,omitempty"`
+	// Folder is where it is unpacked, slash-separated from the plugins
+	// folder.
+	Folder string `json:"folder"`
+}
+
+// Bundle is what a file says about itself, for the person to read before
+// anything of it runs.
+type Bundle struct {
+	// ID is the file's SHA-256. Give it to Add to install the file.
+	ID          string       `json:"id"`
+	Name        string       `json:"name"`
+	Version     string       `json:"version"`
+	Description string       `json:"description,omitempty"`
+	Author      string       `json:"author,omitempty"`
+	Homepage    string       `json:"homepage,omitempty"`
+	Fields      []Field      `json:"fields"`
+	Tools       []BundleTool `json:"tools"`
+	// Missing names a program it needs that is not installed.
+	Missing string `json:"missing,omitempty"`
+	// Installed is the version of it that is already here.
+	Installed string `json:"installed,omitempty"`
+}
+
+// BundleTool is a tool a bundle's manifest lists.
+type BundleTool struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+}
+
+type bundleManifest struct {
+	ManifestVersion string       `json:"manifest_version"`
+	DXTVersion      string       `json:"dxt_version"`
+	Name            string       `json:"name"`
+	DisplayName     string       `json:"display_name"`
+	Version         string       `json:"version"`
+	Description     string       `json:"description"`
+	Author          bundleAuthor `json:"author"`
+	Homepage        string       `json:"homepage"`
+	Documentation   string       `json:"documentation"`
+	Server          struct {
+		Type       string        `json:"type"`
+		EntryPoint string        `json:"entry_point"`
+		Config     *bundleConfig `json:"mcp_config"`
+	} `json:"server"`
+	Tools         []BundleTool   `json:"tools"`
+	UserConfig    bundleSettings `json:"user_config"`
+	Compatibility struct {
+		Toskar    string   `json:"toskar"`
+		Platforms []string `json:"platforms"`
+	} `json:"compatibility"`
+	Meta struct {
+		Toskar struct {
+			Keywords []string `json:"keywords"`
+		} `json:"ai.toskar"`
+	} `json:"_meta"`
+}
+
+type bundleConfig struct {
+	Command   string                  `json:"command"`
+	Args      []string                `json:"args"`
+	Env       map[string]string       `json:"env"`
+	Overrides map[string]bundleConfig `json:"platform_overrides"`
+}
+
+// bundleAuthor is an object, or a name alone in older files.
+type bundleAuthor struct{ Name string }
+
+func (a *bundleAuthor) UnmarshalJSON(b []byte) error {
+	var obj struct {
+		Name string `json:"name"`
+	}
+	if json.Unmarshal(b, &a.Name) == nil {
+		return nil
+	}
+	err := json.Unmarshal(b, &obj)
+	a.Name = obj.Name
+	return err
+}
+
+// bundleSetting is one value a bundle asks the person for.
+type bundleSetting struct {
+	key         string
+	Type        string          `json:"type"`
+	Title       string          `json:"title"`
+	Description string          `json:"description"`
+	Required    bool            `json:"required"`
+	Default     json.RawMessage `json:"default"`
+	Multiple    bool            `json:"multiple"`
+	Sensitive   bool            `json:"sensitive"`
+	Min         *float64        `json:"min"`
+	Max         *float64        `json:"max"`
+}
+
+// bundleSettings keeps the manifest's order, which is the form's.
+type bundleSettings []bundleSetting
+
+func (s *bundleSettings) UnmarshalJSON(b []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	if open, err := dec.Token(); err != nil || open != json.Delim('{') {
+		return err
+	}
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		var one bundleSetting
+		if err := dec.Decode(&one); err != nil {
+			return err
+		}
+		one.key, _ = key.(string)
+		*s = append(*s, one)
+	}
+	return nil
+}
+
+func (s bundleSetting) label() string {
+	if s.Title != "" {
+		return s.Title
+	}
+	return s.key
+}
+
+func (s bundleSetting) path() bool { return s.Type == "directory" || s.Type == "file" }
+
+// defaultValue is the default as the form shows it, one per line when there
+// can be several.
+func (s bundleSetting) defaultValue() string {
+	var list []any
+	if json.Unmarshal(s.Default, &list) != nil {
+		var one any
+		if json.Unmarshal(s.Default, &one) != nil || one == nil {
+			return ""
+		}
+		list = []any{one}
+	}
+	lines := make([]string, 0, len(list))
+	for _, v := range list {
+		text := fmt.Sprint(v)
+		if n, ok := v.(float64); ok {
+			text = strconv.FormatFloat(n, 'f', -1, 64)
+		}
+		lines = append(lines, bundleVars("").Replace(text))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (s bundleSetting) field() Field {
+	f := Field{Key: s.key, Label: s.label(), Help: s.Description, Secret: s.Sensitive, Optional: !s.Required, Default: s.defaultValue()}
+	switch {
+	case s.Multiple && s.path():
+		f.Kind = "folders"
+	case s.Type == "directory":
+		f.Kind = "folder"
+	case s.Type == "file":
+		f.Kind = "file"
+	case s.Type == "boolean":
+		f.Kind = "switch"
+	case s.Type == "number":
+		f.Kind = "number"
+	}
+	return f
+}
+
+// read turns what the person typed into the setting's values.
+func (s bundleSetting) read(typed string, given bool) ([]string, error) {
+	if !given {
+		typed = s.defaultValue()
+	}
+	typed = strings.TrimSpace(typed)
+	if s.Type == "boolean" {
+		return []string{strconv.FormatBool(typed == "true")}, nil
+	}
+	if typed == "" {
+		if s.Required {
+			return nil, fmt.Errorf("still needed: %s", s.label())
+		}
+		return nil, nil
+	}
+	if s.Type == "number" {
+		n, err := strconv.ParseFloat(typed, 64)
+		switch {
+		case err != nil:
+			return nil, fmt.Errorf("%s must be a number", s.label())
+		case s.Min != nil && n < *s.Min:
+			return nil, fmt.Errorf("%s can't be less than %v", s.label(), *s.Min)
+		case s.Max != nil && n > *s.Max:
+			return nil, fmt.Errorf("%s can't be more than %v", s.label(), *s.Max)
+		}
+	}
+	values := []string{typed}
+	if s.Multiple {
+		values = strings.FieldsFunc(typed, func(r rune) bool { return r == '\n' || r == '\r' })
+	}
+	var out []string
+	for _, v := range values {
+		if v = strings.TrimSpace(v); v == "" {
+			continue
+		}
+		if s.path() {
+			v = expandHome(v)
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
+
+// bundleVars replaces what a manifest may say in place of a path. dir is the
+// bundle's folder, or empty to leave that one as it is.
+func bundleVars(dir string) *strings.Replacer {
+	home, _ := os.UserHomeDir()
+	sep := string(os.PathSeparator)
+	pairs := []string{
+		"${HOME}", home, "${DESKTOP}", filepath.Join(home, "Desktop"), "${DOCUMENTS}", filepath.Join(home, "Documents"),
+		"${DOWNLOADS}", filepath.Join(home, "Downloads"), "${pathSeparator}", sep, "${/}", sep,
+	}
+	if dir != "" {
+		pairs = append(pairs, "${__dirname}", dir)
+	}
+	return strings.NewReplacer(pairs...)
+}
+
+// bundlePlatform is what manifests call this operating system.
+func bundlePlatform() string {
+	if runtime.GOOS == "windows" {
+		return "win32"
+	}
+	return runtime.GOOS
+}
+
+func (b *bundleManifest) title() string {
+	if b.DisplayName != "" {
+		return b.DisplayName
+	}
+	return b.Name
+}
+
+// check says why a manifest can't be used here.
+func (b *bundleManifest) check(version string) error {
+	switch {
+	case b.ManifestVersion == "" && b.DXTVersion == "":
+		return errors.New("its manifest.json doesn't say its manifest_version")
+	case b.slug() == "" || b.Version == "":
+		return errors.New("its manifest.json has no name or version")
+	case !slices.Contains([]string{"node", "python", "binary", "uv"}, b.Server.Type):
+		return fmt.Errorf("it needs a kind of server Toskar doesn't run: %q", b.Server.Type)
+	case b.Server.EntryPoint == "" && (b.Server.Config == nil || b.Server.Config.Command == ""):
+		return errors.New("its manifest.json doesn't say how to start it")
+	case len(b.Compatibility.Platforms) > 0 && !slices.Contains(b.Compatibility.Platforms, bundlePlatform()):
+		return fmt.Errorf("%s isn't made for this computer's operating system", b.title())
+	}
+	oldest, ok := strings.CutPrefix(strings.TrimSpace(b.Compatibility.Toskar), ">=")
+	if oldest = strings.TrimSpace(oldest); ok && !strings.HasSuffix(version, "-dev") && updates.Newer(oldest, version) {
+		return fmt.Errorf("%s needs Toskar %s or later, and this is %s", b.title(), oldest, version)
+	}
+	return nil
+}
+
+// config is how to start the server on this operating system.
+func (b *bundleManifest) config() bundleConfig {
+	var c bundleConfig
+	if b.Server.Config != nil {
+		c = *b.Server.Config
+	}
+	env := map[string]string{}
+	for k, v := range c.Env {
+		env[k] = v
+	}
+	if o, ok := c.Overrides[bundlePlatform()]; ok {
+		if o.Command != "" {
+			c.Command = o.Command
+		}
+		if o.Args != nil {
+			c.Args = o.Args
+		}
+		for k, v := range o.Env {
+			env[k] = v
+		}
+	}
+	c.Env = env
+	if c.Command != "" {
+		return c
+	}
+	entry := "${__dirname}/" + b.Server.EntryPoint
+	switch b.Server.Type {
+	case "node", "python":
+		c.Command, c.Args = b.Server.Type, []string{entry}
+	case "uv":
+		c.Command, c.Args = "uv", []string{"run", "--directory", "${__dirname}", b.Server.EntryPoint}
+	default:
+		c.Command = entry
+	}
+	return c
+}
+
+var bundleValueRe = regexp.MustCompile(`\$\{user_config\.([^}]+)\}`)
+
+// spec is the source to add, with the person's values in place. The bundle's
+// own folder stays as ${__dirname} until the server starts, so a data folder
+// that moves takes its plugins along.
+func (b *bundleManifest) spec(typed map[string]string) (Spec, error) {
+	values, secret := map[string][]string{}, map[string]bool{}
+	for _, s := range b.UserConfig {
+		text, given := typed[s.key]
+		v, err := s.read(text, given)
+		if err != nil {
+			return Spec{}, err
+		}
+		values[s.key], secret[s.key] = v, s.Sensitive
+	}
+	fill := func(text string) (string, bool) {
+		hidden := false
+		out := bundleValueRe.ReplaceAllStringFunc(text, func(m string) string {
+			key := bundleValueRe.FindStringSubmatch(m)[1]
+			hidden = hidden || secret[key] && len(values[key]) > 0
+			return strings.Join(values[key], ",")
+		})
+		return out, hidden
+	}
+	c := b.config()
+	out := Spec{
+		Name: b.title(), Command: c.Command, Env: map[string]string{}, Headers: map[string]string{},
+		Keywords: cleanKeywords(b.Meta.Toskar.Keywords), hidden: map[string]bool{},
+		Bundle: &BundleRef{Name: b.Name, Version: b.Version, Author: b.Author.Name, Description: truncate(b.Description, 600), Folder: b.folder()},
+	}
+	for _, a := range c.Args {
+		if m := bundleValueRe.FindStringSubmatch(a); m != nil && m[0] == a && b.UserConfig.several(m[1]) {
+			// Each folder chosen is an argument of its own.
+			out.Args = append(out.Args, values[m[1]]...)
+			continue
+		}
+		v, hide := fill(a)
+		if hide {
+			out.hidden["arg:"+strconv.Itoa(len(out.Args))] = true
+		}
+		out.Args = append(out.Args, v)
+	}
+	for k, a := range c.Env {
+		v, hide := fill(a)
+		if v == "" {
+			// A setting left blank is one the server never sees.
+			continue
+		}
+		out.Env[k] = v
+		if hide {
+			out.hidden["env:"+k] = true
+		}
+	}
+	return out, nil
+}
+
+func (s bundleSettings) several(key string) bool {
+	return slices.ContainsFunc(s, func(one bundleSetting) bool { return one.key == key && one.Multiple })
+}
+
+func (b *bundleManifest) slug() string {
+	return strings.Trim(slugRe.ReplaceAllString(strings.ToLower(b.Name), "-"), "-")
+}
+
+var versionRe = regexp.MustCompile(`[^A-Za-z0-9.+-]+`)
+
+func (b *bundleManifest) folder() string {
+	v := strings.Trim(versionRe.ReplaceAllString(b.Version, "-"), ".-")
+	if v == "" {
+		v = "unknown"
+	}
+	return path.Join(b.slug(), "v"+v)
+}
+
+// openBundle reads a file's manifest and checks every path in it, without
+// unpacking anything.
+func openBundle(file, version string) (*zip.ReadCloser, *bundleManifest, error) {
+	z, err := zip.OpenReader(file)
+	if err != nil {
+		return nil, nil, errors.New("that file isn't an MCP bundle: it can't be opened as a ZIP")
+	}
+	m, err := readBundle(&z.Reader, version)
+	if err != nil {
+		z.Close()
+		return nil, nil, err
+	}
+	return z, m, nil
+}
+
+func readBundle(z *zip.Reader, version string) (*bundleManifest, error) {
+	if len(z.File) > maxFiles {
+		return nil, errors.New("that bundle has too many files in it")
+	}
+	var manifest *zip.File
+	var size uint64
+	for _, f := range z.File {
+		name := strings.TrimSuffix(f.Name, "/")
+		if name == "" || strings.ContainsAny(name, "\\:\x00") || !filepath.IsLocal(filepath.FromSlash(name)) {
+			return nil, fmt.Errorf("that bundle isn't safe to unpack: %q would leave its folder", f.Name)
+		}
+		if mode := f.Mode(); !mode.IsRegular() && !mode.IsDir() {
+			return nil, fmt.Errorf("that bundle isn't safe to unpack: %q is a link", f.Name)
+		}
+		if size += f.UncompressedSize64; f.UncompressedSize64 > maxUnpacked || size > maxUnpacked {
+			return nil, errors.New("that bundle is too big to unpack")
+		}
+		if f.Name == "manifest.json" {
+			manifest = f
+		}
+	}
+	if manifest == nil {
+		return nil, errors.New("that file isn't an MCP bundle: it has no manifest.json")
+	}
+	r, err := manifest.Open()
+	if err != nil {
+		return nil, fmt.Errorf("its manifest.json can't be read: %w", err)
+	}
+	defer r.Close()
+	raw, err := io.ReadAll(io.LimitReader(r, maxManifest+1))
+	if err != nil || len(raw) > maxManifest {
+		return nil, errors.New("its manifest.json can't be read")
+	}
+	var m bundleManifest
+	if err := json.Unmarshal(bytes.TrimPrefix(raw, []byte("\ufeff")), &m); err != nil {
+		return nil, fmt.Errorf("its manifest.json isn't right: %w", err)
+	}
+	return &m, m.check(version)
+}
+
+// unpack writes the files to dir, which must not exist yet.
+func unpack(z *zip.Reader, dir string) error {
+	left := int64(maxUnpacked)
+	for _, f := range z.File {
+		to := filepath.Join(dir, filepath.FromSlash(f.Name))
+		if f.Mode().IsDir() {
+			if err := os.MkdirAll(to, 0o755); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return err
+		}
+		perm := os.FileMode(0o644)
+		if f.Mode()&0o111 != 0 {
+			perm = 0o755
+		}
+		n, err := unpackFile(f, to, perm, left)
+		if err != nil {
+			return fmt.Errorf("%s couldn't be unpacked: %w", f.Name, err)
+		}
+		left -= n
+	}
+	return nil
+}
+
+func unpackFile(f *zip.File, to string, perm os.FileMode, left int64) (int64, error) {
+	r, err := f.Open()
+	if err != nil {
+		return 0, err
+	}
+	defer r.Close()
+	// O_EXCL refuses a second file of the same name, also one that differs
+	// only by case where the disk doesn't tell them apart.
+	w, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm)
+	if err != nil {
+		return 0, err
+	}
+	// What a ZIP says about sizes may be wrong, so count.
+	n, err := io.Copy(w, io.LimitReader(r, left+1))
+	if err == nil && n > left {
+		err = errors.New("the bundle is too big")
+	}
+	return n, errors.Join(err, w.Close())
+}
+
+// ReadBundle keeps a bundle file and says what is in it. Nothing of it is
+// unpacked or run. It waits an hour to be installed.
+func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
+	if m.BundlesOff != "" {
+		return Bundle{}, errors.New(m.BundlesOff)
+	}
+	if m.PluginsDir == "" {
+		return Bundle{}, errors.New("this Toskar has no folder for plugins")
+	}
+	uploads := filepath.Join(m.PluginsDir, uploadDir)
+	m.dropUploads(m.now().Add(-uploadKept))
+	if err := os.MkdirAll(uploads, 0o700); err != nil {
+		return Bundle{}, err
+	}
+	tmp, err := os.CreateTemp(uploads, "reading-*")
+	if err != nil {
+		return Bundle{}, err
+	}
+	defer os.Remove(tmp.Name())
+	sum := sha256.New()
+	_, err = io.Copy(io.MultiWriter(tmp, sum), r)
+	if err = errors.Join(err, tmp.Close()); err != nil {
+		return Bundle{}, fmt.Errorf("the file couldn't be read: %w", err)
+	}
+	z, b, err := openBundle(tmp.Name(), m.version)
+	if err != nil {
+		return Bundle{}, err
+	}
+	z.Close()
+	id := hex.EncodeToString(sum.Sum(nil))
+	if err := os.Rename(tmp.Name(), filepath.Join(uploads, id)); err != nil {
+		return Bundle{}, err
+	}
+	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Fields: []Field{}, Tools: []BundleTool{}}
+	for _, page := range []string{b.Homepage, b.Documentation} {
+		if out.Homepage == "" && strings.HasPrefix(page, "https://") {
+			out.Homepage = page
+		}
+	}
+	for _, s := range b.UserConfig {
+		out.Fields = append(out.Fields, s.field())
+	}
+	out.Tools = append(out.Tools, b.Tools...)
+	if c := b.config().Command; !inBundle(c) && (c != "python" || MissingRuntime("python3") != "") {
+		out.Missing = MissingRuntime(c)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if old := m.bundleSourceLocked(b.slug()); old != nil {
+		out.Installed = old.spec.Bundle.Version
+	}
+	return out, nil
+}
+
+// dropUploads deletes files that were read before a time and not installed.
+func (m *Manager) dropUploads(before time.Time) {
+	if m.PluginsDir == "" {
+		return
+	}
+	entries, _ := os.ReadDir(filepath.Join(m.PluginsDir, uploadDir))
+	for _, e := range entries {
+		if info, err := e.Info(); err == nil && info.ModTime().Before(before) {
+			_ = os.Remove(filepath.Join(m.PluginsDir, uploadDir, e.Name()))
+		}
+	}
+}
+
+// bundleSourceLocked is the source installed from the bundle of that name.
+func (m *Manager) bundleSourceLocked(slug string) *server {
+	for _, s := range m.servers {
+		if s.spec.Bundle != nil && path.Dir(s.spec.Bundle.Folder) == slug {
+			return s
+		}
+	}
+	return nil
+}
+
+var bundleIDRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// addBundle installs a file ReadBundle kept: it unpacks it, then adds it as
+// any source is. Nothing stays when it can't start.
+func (m *Manager) addBundle(ctx context.Context, req AddRequest) (Added, error) {
+	if m.BundlesOff != "" {
+		return Added{}, errors.New(m.BundlesOff)
+	}
+	if !bundleIDRe.MatchString(req.Bundle) || m.PluginsDir == "" {
+		return Added{}, errors.New("choose the file again")
+	}
+	file := filepath.Join(m.PluginsDir, uploadDir, req.Bundle)
+	if _, err := os.Stat(file); errors.Is(err, fs.ErrNotExist) {
+		return Added{}, errors.New("choose the file again: it waited too long to be installed")
+	}
+	z, b, err := openBundle(file, m.version)
+	if err != nil {
+		return Added{}, err
+	}
+	defer z.Close()
+	spec, err := b.spec(req.Values)
+	if err != nil {
+		return Added{}, err
+	}
+	// One at a time, so two can't unpack to the same folder.
+	m.bundleMu.Lock()
+	defer m.bundleMu.Unlock()
+	m.mu.Lock()
+	old := m.bundleSourceLocked(b.slug())
+	m.mu.Unlock()
+	if old != nil {
+		return Added{}, fmt.Errorf("%s is already installed, version %s. Remove it first, then add this one", old.spec.Name, old.spec.Bundle.Version)
+	}
+	own := filepath.Join(m.PluginsDir, b.slug())
+	// What an install that was cut short left behind.
+	if err := os.RemoveAll(own); err != nil {
+		return Added{}, err
+	}
+	err = unpack(&z.Reader, filepath.Join(m.PluginsDir, filepath.FromSlash(spec.Bundle.Folder)))
+	var added Added
+	if err == nil {
+		err = os.MkdirAll(filepath.Join(own, "data"), 0o700)
+	}
+	if err == nil {
+		added, err = m.add(ctx, spec, req.RedirectBase)
+	}
+	if err != nil {
+		_ = os.RemoveAll(own)
+		return Added{}, err
+	}
+	z.Close()
+	_ = os.Remove(file)
+	return added, nil
+}
+
+// removeBundle deletes what a bundle was unpacked to, and what it wrote.
+func (m *Manager) removeBundle(ref *BundleRef) error {
+	slug, _, _ := strings.Cut(ref.Folder, "/")
+	if m.PluginsDir == "" || slug == "" || !filepath.IsLocal(slug) {
+		return nil
+	}
+	return os.RemoveAll(filepath.Join(m.PluginsDir, slug))
+}
+
+// inBundle reports a command that is a file of the bundle's rather than a
+// program on this computer.
+func inBundle(command string) bool { return strings.ContainsAny(command, `/\`) }
+
+// placed is a spec ready to start: a bundle's own folder put in, and its
+// program found.
+func (m *Manager) placed(s Spec) Spec {
+	if s.Bundle == nil {
+		return s
+	}
+	s = s.clone()
+	dir := filepath.Join(m.PluginsDir, filepath.FromSlash(s.Bundle.Folder))
+	vars := bundleVars(dir)
+	s.Dir, s.Command = dir, vars.Replace(s.Command)
+	for i, a := range s.Args {
+		s.Args[i] = vars.Replace(a)
+	}
+	for k, v := range s.Env {
+		s.Env[k] = vars.Replace(v)
+	}
+	switch {
+	case inBundle(s.Command):
+		s.Command = filepath.FromSlash(s.Command)
+		if !filepath.IsAbs(s.Command) {
+			s.Command = filepath.Join(dir, s.Command)
+		}
+		if runtime.GOOS == "windows" && filepath.Ext(s.Command) == "" {
+			s.Command += ".exe"
+		}
+		// A ZIP made on Windows doesn't say what may be run.
+		if rel, err := filepath.Rel(dir, s.Command); err == nil && filepath.IsLocal(rel) {
+			if info, err := os.Stat(s.Command); err == nil && info.Mode().IsRegular() && info.Mode()&0o111 == 0 {
+				_ = os.Chmod(s.Command, 0o755)
+			}
+		}
+	case s.Command == "python" && MissingRuntime("python") != "" && MissingRuntime("python3") == "":
+		s.Command = "python3"
+	case s.Command == "uv" && s.Env["UV_PROJECT_ENVIRONMENT"] == "":
+		// The packages it needs go beside the bundle, not into it.
+		s.Env["UV_PROJECT_ENVIRONMENT"] = filepath.Join(filepath.Dir(dir), "data", "venv")
+	}
+	return s
+}

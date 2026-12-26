@@ -79,6 +79,12 @@ type Manager struct {
 	// npx, uvx or bunx fetch (#1415). to is the service's name and host, or
 	// the package registry.
 	Reached func(ctx context.Context, download bool, to, detail string)
+	// PluginsDir is where MCP bundles are unpacked, each in a folder of its
+	// own (#587).
+	PluginsDir string
+	// BundlesOff, when set, says why bundles can't be installed here.
+	BundlesOff string
+	bundleMu   sync.Mutex
 
 	mu      sync.Mutex
 	servers map[string]*server
@@ -191,6 +197,7 @@ func (m *Manager) Run(ctx context.Context) {
 			return
 		case <-tick.C:
 			m.stopIdle()
+			m.dropUploads(m.now().Add(-uploadKept))
 		}
 	}
 }
@@ -245,12 +252,14 @@ func (m *Manager) closeAll() {
 }
 
 // AddRequest is one way to add a source: a gallery entry with answers, a
-// spec (from pasted text or the advanced form), or a server another app
-// on this computer has.
+// spec (from pasted text or the advanced form), a server another app on
+// this computer has, or a bundle file.
 type AddRequest struct {
-	Preset string            `json:"preset,omitempty"`
-	Spec   *Spec             `json:"spec,omitempty"`
-	Import *ImportRef        `json:"import,omitempty"`
+	Preset string     `json:"preset,omitempty"`
+	Spec   *Spec      `json:"spec,omitempty"`
+	Import *ImportRef `json:"import,omitempty"`
+	// Bundle is the ID ReadBundle gave a file.
+	Bundle string            `json:"bundle,omitempty"`
 	Values map[string]string `json:"values,omitempty"`
 	// RedirectBase is the address the browser reaches Yggdrasil at, for a
 	// sign-in that has to come back to it.
@@ -290,7 +299,10 @@ func (m *Manager) specFor(req AddRequest) (Spec, error) {
 		}
 		return Spec{}, fmt.Errorf("%s is no longer in that app's settings", req.Import.Name)
 	case req.Spec != nil:
-		return req.Spec.Fill(req.Values), nil
+		spec := req.Spec.Fill(req.Values)
+		// Only installing one says where a bundle is.
+		spec.Bundle = nil
+		return spec, nil
 	}
 	return Spec{}, errors.New("choose a gallery entry, paste a server's settings, or fill in the form")
 }
@@ -333,6 +345,9 @@ func (m *Manager) appSourceLocked(provider string) *server {
 // except a service that needs you to sign in: that is stored, and the
 // result says where to sign in.
 func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
+	if req.Bundle != "" {
+		return m.addBundle(ctx, req)
+	}
 	spec, err := m.specFor(req)
 	if err != nil {
 		return Added{}, err
@@ -354,6 +369,11 @@ func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
 		}
 		return Added{}, fmt.Errorf("still needed: %s", strings.Join(labels, ", "))
 	}
+	return m.add(ctx, spec, req.RedirectBase)
+}
+
+// add connects to a complete spec and stores it.
+func (m *Manager) add(ctx context.Context, spec Spec, redirectBase string) (Added, error) {
 	stored, sec := split(spec)
 
 	m.mu.Lock()
@@ -378,7 +398,7 @@ func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
 		if err != nil {
 			return Added{}, err
 		}
-		signIn, err := m.startSignIn(ctx, srv, req.RedirectBase, authErr)
+		signIn, err := m.startSignIn(ctx, srv, redirectBase, authErr)
 		if err != nil {
 			return Added{Server: m.view(srv)}, err
 		}
@@ -531,6 +551,11 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	}
 	old, _ := m.readSecrets(id)
 	spec = spec.Fill(values)
+	// What was a secret stays one, whatever its name.
+	spec.hidden = map[string]bool{}
+	for k := range old.Env {
+		spec.hidden["env:"+k] = true
+	}
 	if spec.Env == nil {
 		spec.Env = map[string]string{}
 	}
@@ -550,12 +575,13 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	for i, a := range spec.Args {
 		if a == "" && old.Args[i] != "" {
 			spec.Args[i] = old.Args[i]
+			spec.hidden[fmt.Sprintf("arg:%d", i)] = true
 		}
 	}
 	if spec.ClientSecret == "" {
 		spec.ClientSecret = old.ClientSecret
 	}
-	spec.Preset = srv.spec.Preset
+	spec.Preset, spec.Bundle = srv.spec.Preset, srv.spec.Bundle
 	if err := spec.Validate(); err != nil {
 		return View{}, err
 	}
@@ -599,8 +625,13 @@ func (m *Manager) Remove(ctx context.Context, id string) error {
 	if err := m.secrets.Delete(secretName(id)); err != nil {
 		return err
 	}
-	_, err := m.db.ExecContext(ctx, `DELETE FROM mcp_servers WHERE id = ?`, id)
-	return err
+	if _, err := m.db.ExecContext(ctx, `DELETE FROM mcp_servers WHERE id = ?`, id); err != nil {
+		return err
+	}
+	if srv.spec.Bundle != nil {
+		return m.removeBundle(srv.spec.Bundle)
+	}
+	return nil
 }
 
 // Check connects again, lists the tools, and records the result.
@@ -734,6 +765,7 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 	if err := outbound.Program(); err != nil {
 		return nil, err
 	}
+	spec = m.placed(spec)
 	args := make([]string, len(spec.Args))
 	for i, a := range spec.Args {
 		args[i] = expandHome(a)
@@ -942,10 +974,11 @@ func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 		seen[id] = true
 		risk := riskOf(t)
 		policy := defaultPolicy(risk)
-		if srv.spec.Remote() && srv.spec.Preset == "" {
-			// A server on the web that isn't from the gallery says itself
-			// which tools only read, and nothing checks it. Ask before each
-			// until the person allows it (#1209); its risk still shows.
+		if srv.spec.Remote() && srv.spec.Preset == "" || srv.spec.Bundle != nil {
+			// A server on the web that isn't from the gallery, or one from a
+			// bundle, says itself which tools only read, and nothing checks
+			// it. Ask before each until the person allows it (#1209, #587);
+			// its risk still shows.
 			policy = tools.PolicyAsk
 		}
 		if p := srv.policies[t.Name]; p != "" {
@@ -1258,6 +1291,7 @@ var fetchers = map[string]string{
 	"bunx": "the npm registry",
 	"uvx":  "PyPI",
 	"pipx": "PyPI",
+	"uv":   "PyPI",
 }
 
 // reached tells Reached that a source went online by itself: one on the
@@ -1280,6 +1314,10 @@ func (m *Manager) reached(ctx context.Context, spec Spec, what string) {
 		return
 	}
 	if registry, ok := fetchers[filepath.Base(spec.Command)]; ok {
+		if spec.Bundle != nil {
+			m.Reached(ctx, true, registry, "the packages "+spec.Name+" needs, when they aren't kept from before")
+			return
+		}
 		m.Reached(ctx, true, registry, spec.Command+" "+packageOf(spec.Args)+", to start "+spec.Name+"; it downloads the package when it isn't kept from before")
 	}
 }

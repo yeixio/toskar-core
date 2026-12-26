@@ -199,7 +199,8 @@
     "address": "位址",
     "command": "指令",
     "stored": "已儲存（{{value}}）。留空即可保留原值。",
-    "saveAndCheck": "儲存並檢查"
+    "saveAndCheck": "儲存並檢查",
+    "plugin": "外掛程式，版本 {{version}}"
   },
   "add": {
     "title": "加入工具",
@@ -207,6 +208,7 @@
     "close": "關閉",
     "tabs": {
       "gallery": "工具庫",
+      "file": "來自檔案",
       "paste": "貼上",
       "apps": "來自你的其他 App",
       "custom": "自訂"
@@ -270,7 +272,16 @@
     "pasteBack": "未能開啟的頁面的位址",
     "finishSignIn": "完成登入",
     "finishing": "正在完成…",
-    "signedIn": "已登入 {{name}}。"
+    "signedIn": "已登入 {{name}}。",
+    "file": {
+      "choose": "外掛程式檔案（.mcpb）",
+      "versionBy": "版本 {{version}}，作者：{{author}}",
+      "version": "版本 {{version}}",
+      "tools": "它列出的工具",
+      "installed": "版本 {{version}} 已安裝。請先在「工具來源」中移除它，再新增這一個。",
+      "trust": "它的程式以你自己的權限在這台電腦上執行：可以讀取你的檔案並使用網際網路。只有在信任作者時才新增。",
+      "onePerLine": "每行一個。"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",

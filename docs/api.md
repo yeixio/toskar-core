@@ -301,6 +301,7 @@ Control-plane routes are under `/api/v1`. The OpenAI-compatible routes are under
 | GET | `/mcp/gallery` | Known MCP servers to add |
 | GET | `/mcp/import` | MCP servers set up in other apps on this computer, with secrets hidden |
 | POST | `/mcp/parse` | Read pasted MCP configuration into sources, and what each still needs |
+| POST | `/mcp/bundles` | Read a plugin's file, an MCP bundle (`.mcpb`, sent as `application/octet-stream`): its name, version, author, settings (`fields`), and tools, without running it. `POST /mcp/servers` with its `id` as `bundle`, and `values`, installs it (#587, contract 1.210, Admin) |
 | GET | `/mcp/share` | What other apps need to use Toskar over MCP: `url`, `command`, `args`, `needs_key` |
 
 ### Knowledge

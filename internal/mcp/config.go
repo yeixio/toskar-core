@@ -30,6 +30,12 @@ type Spec struct {
 	ClientSecret string `json:"client_secret,omitempty"`
 	// Keywords are words that show a message is about this server.
 	Keywords []string `json:"keywords,omitempty"`
+	// Bundle is set for a source installed from an MCP bundle.
+	Bundle *BundleRef `json:"bundle,omitempty"`
+
+	// hidden are the values that are secrets though nothing about them
+	// shows it, named as in Need.Key.
+	hidden map[string]bool
 }
 
 // Remote reports whether the server is reached by web address.
@@ -140,7 +146,7 @@ func split(s Spec) (Spec, Secrets) {
 	s = s.clone()
 	sec := Secrets{Env: map[string]string{}, Headers: map[string]string{}, Args: map[int]string{}}
 	for k, v := range s.Env {
-		if v != "" && (secretKey(k) || secretValue(v)) {
+		if v != "" && (secretKey(k) || secretValue(v) || s.hidden["env:"+k]) {
 			sec.Env[k], s.Env[k] = v, ""
 		}
 	}
@@ -152,7 +158,7 @@ func split(s Spec) (Spec, Secrets) {
 		}
 	}
 	for i, a := range s.Args {
-		if secretValue(a) {
+		if secretValue(a) || a != "" && s.hidden[fmt.Sprintf("arg:%d", i)] {
 			sec.Args[i], s.Args[i] = a, ""
 		}
 	}

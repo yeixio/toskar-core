@@ -134,6 +134,9 @@ function SourceCard({ source }: { source: MCPServer }) {
             <span className={['h-2 w-2 shrink-0 rounded-full', toneClass[status.tone]].join(' ')} aria-hidden />
             <span className="truncate font-medium text-ink">{source.name}</span>
             <span className="text-[11px] text-ink-faint">{source.where === 'remote' ? t('sources.onWeb') : t('sources.onComputer')}</span>
+            {source.plugin && (
+              <span className="text-[11px] text-ink-faint">{t('sources.plugin', { version: source.plugin.version })}</span>
+            )}
           </span>
           {source.description && <span className="mt-0.5 block text-xs text-ink-muted">{source.description}</span>}
           <span className={['mt-1 block text-xs', status.tone === 'bad' ? 'text-danger' : 'text-ink-faint'].join(' ')}>
