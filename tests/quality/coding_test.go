@@ -222,6 +222,7 @@ func TestCodingTasks(t *testing.T) {
 	}
 	d, _ := qualityDriver(t)
 	var results []taskResult
+	var used tokensUsed
 	for _, task := range codingTasks() {
 		c := Case{ID: task.ID, What: task.What, Message: task.Message, Setup: Setup{Project: task.Project, Tools: map[string]string{"filesystem.write": "allow"},
 			// Writing in its own folder is answered yes, as a person coding
@@ -242,6 +243,7 @@ func TestCodingTasks(t *testing.T) {
 					t.Logf("asked: %v %.300s", e.Payload["tool_id"], args)
 				}
 			}
+			used.add(r)
 			res := taskResult{ID: task.ID}
 			if r.Failed != "" {
 				res.Why = r.Failed
@@ -275,7 +277,7 @@ func TestCodingTasks(t *testing.T) {
 			done++
 		}
 	}
-	t.Logf("coding tasks (%s): %d of %d done", d.Name(), done, len(results))
+	t.Logf("coding tasks (%s): %d of %d done; %s", d.Name(), done, len(results), used)
 	if path := config.Env("QUALITY_CODING_REPORT"); path != "" {
 		report := strings.Replace(tasksReport(d.Name(), results), "## Long tasks:", "## Coding tasks:", 1)
 		if err := os.WriteFile(path, []byte(report), 0o644); err != nil {

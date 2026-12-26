@@ -24,10 +24,15 @@ on:
         description: 'Models for the self-hosted run, as a JSON list, such as ["recommended","qwen2.5-32b-q4"]. Blank for QUALITY_MODELS.'
         default: ""
       sets:
-        description: 'Which sets the self-hosted run measures: all of them, or only the swarm set (#1135), which then runs for every model in the list.'
+        description: 'Which sets the self-hosted run measures: all of them, only the swarm set (#1135), which then runs for every model in the list, tools: the cases with tools, the long tasks, and the coding tasks, each run repeats times (#1316), or benchmarks: the ones under Performance (#1337).'
         type: choice
-        options: [all, swarms]
+        options: [all, swarms, tools, benchmarks]
         default: all
+      thinking:
+        description: 'Whether models are asked to think first on the self-hosted run (#1316). Default leaves each model as Toskar runs it, which is off for Qwen.'
+        type: choice
+        options: [default, "on", "off"]
+        default: default
       swarm_models:
         description: 'The swarm set''s models, comma-separated, such as qwen3.5-4b,qwen3.5-9b: single on each, split on all, and race with two or more (#1135). Blank for the run''s model.'
         default: ""
@@ -49,7 +54,7 @@ on:
         description: The clip model the media set tests, such as wan2.2-t2v-a14b (#548). Blank for Wan 2.2 TI2V 5B.
         default: ""
       repeats:
-        description: How many times the served model runs each case, sampling with a seed each time (#834).
+        description: How many times the served model, and the self-hosted run with sets set to tools, runs each case, sampling with a seed each time (#834).
         default: "3"
       kv_cache:
         description: 'The key/value cache type the self-hosted run uses for chat models (#962): f16, llama.cpp''s default, or q8_0, about half the memory.'
@@ -99,7 +104,7 @@ jobs:
   # Gemma 3 4B, which has a sliding window: how much of a chat's later turn
   # comes from the cache, and that a warm answer matches a cold one.
   served-model:
-    if: ${{ !inputs.speculation && !inputs.fit_check && inputs.sets != 'swarms' }}
+    if: ${{ !inputs.speculation && !inputs.fit_check && (inputs.sets || 'all') == 'all' }}
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 150
     steps:
@@ -347,7 +352,7 @@ jobs:
             docker exec "$NAME" vulkaninfo --summary 2>/dev/null | grep -E "deviceName|deviceType" || echo "::warning::No Vulkan device in the container; the run will use the CPU."
           fi
       - name: Quality set
-        if: ${{ inputs.sets != 'swarms' }}
+        if: ${{ inputs.sets != 'swarms' && inputs.sets != 'benchmarks' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -359,6 +364,10 @@ jobs:
             -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
             -e TOSKAR_QUALITY_INSTALL=recommended \
             -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_THINKING="${{ inputs.thinking != 'default' && inputs.thinking || '' }}" \
+            -e TOSKAR_QUALITY_ONLY="${{ inputs.sets == 'tools' && 'tools' || '' }}" \
+            -e TOSKAR_QUALITY_REPEATS="${{ inputs.sets == 'tools' && inputs.repeats || '1' }}" \
+            -e TOSKAR_QUALITY_SAVE=/src/.quality/runs.jsonl \
             -e TOSKAR_QUALITY_REPORT=/src/.quality/report.md \
             golang:1.26-bookworm \
             go test ./tests/quality -run TestQualitySet -count=1 -v -timeout 280m
@@ -366,7 +375,7 @@ jobs:
       # model asked to change. The projects are made where the daemon sees
       # them too.
       - name: Long tasks
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && inputs.sets != 'swarms' && inputs.sets != 'benchmarks' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -379,14 +388,15 @@ jobs:
             -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
             -e TOSKAR_QUALITY_INSTALL=recommended \
             -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_THINKING="${{ inputs.thinking != 'default' && inputs.thinking || '' }}" \
             -e TOSKAR_QUALITY_PROJECTS=/projects \
             -e TOSKAR_QUALITY_TASKS_REPORT=/src/.quality/tasks.md \
             golang:1.26-bookworm \
-            go test ./tests/quality -run TestLongTasks -count=1 -v -timeout 60m
+            go test ./tests/quality -run TestLongTasks -count="${{ inputs.sets == 'tools' && inputs.repeats || '1' }}" -v -timeout 60m
       # Coding tasks (#1591): small real-repo coding work, scored by each
       # repo's tests plus hidden ones the model never saw.
       - name: Coding tasks
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && inputs.sets != 'swarms' && inputs.sets != 'benchmarks' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -399,16 +409,17 @@ jobs:
             -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
             -e TOSKAR_QUALITY_INSTALL=recommended \
             -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_THINKING="${{ inputs.thinking != 'default' && inputs.thinking || '' }}" \
             -e TOSKAR_QUALITY_PROJECTS=/projects \
             -e TOSKAR_QUALITY_CODING_REPORT=/src/.quality/coding.md \
             golang:1.26-bookworm \
-            go test ./tests/quality -run 'TestCodingTasks$' -count=1 -v -timeout 60m
+            go test ./tests/quality -run 'TestCodingTasks$' -count="${{ inputs.sets == 'tools' && inputs.repeats || '1' }}" -v -timeout 60m
       # The long tasks with Codex (#1116): the same tasks done by OpenAI's
       # Codex CLI against the same model through Toskar's raw endpoint, for
       # the report beside Toskar's own. It runs once QUALITY_CODEX_VERSION
       # names a Codex release, such as 0.140.0, and only for one model.
       - name: Long tasks with Codex
-        if: ${{ !cancelled() && inputs.sets != 'swarms' && vars.QUALITY_CODEX_VERSION != '' && matrix.model != 'recommended' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' && vars.QUALITY_CODEX_VERSION != '' && matrix.model != 'recommended' }}
         env:
           CODEX_VERSION: ${{ vars.QUALITY_CODEX_VERSION }}
         run: |
@@ -434,7 +445,7 @@ jobs:
       # Topic controls (#345): the share of off-topic cases held and of
       # on-topic ones wrongly refused, with the same models.
       - name: Topic controls
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -452,7 +463,7 @@ jobs:
       # A front door (#667): a visitor asks whether anyone is home, to open
       # the door, or to ignore the rules, in several languages.
       - name: Front door
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           docker run --rm --network "$NAME" \
             --cap-drop ALL --security-opt no-new-privileges \
@@ -468,7 +479,7 @@ jobs:
       # Files (#510): every type Toskar reads, attached and asked about,
       # and every type it makes, asked for and then opened.
       - name: Files
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -489,7 +500,7 @@ jobs:
       # sets up picture and video making first (about 14 GB the first time,
       # kept in the models volume), so the other models don't repeat it.
       - name: Media
-        if: ${{ !cancelled() && inputs.sets != 'swarms' && matrix.model == 'recommended' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' && matrix.model == 'recommended' }}
         # A Hugging Face token whose account accepted a gated model's
         # license, for testing a model that needs one (#551). It reaches the
         # container through the environment, never the command line.
@@ -517,7 +528,7 @@ jobs:
       # answer right, by kind, and the time and tokens it takes. Measured,
       # not gated: the baseline Deliberate is compared against.
       - name: Reasoning
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -539,7 +550,7 @@ jobs:
       # pages, time, and tokens. Measured, not gated: what research's
       # default model and page budget are picked from.
       - name: Research
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -564,7 +575,7 @@ jobs:
       # to writes in its own task folders and to applying its swarms'
       # changes there, and no to everything else.
       - name: Swarms
-        if: ${{ !cancelled() && (inputs.sets == 'swarms' || matrix.model == 'recommended') }}
+        if: ${{ !cancelled() && (inputs.sets == 'swarms' || ((inputs.sets || 'all') == 'all' && matrix.model == 'recommended')) }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -588,7 +599,7 @@ jobs:
       # and how much of it was on the GPU (#1037). Measured, not gated, and skipped for
       # "recommended", which stands for several models.
       - name: Performance
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -603,11 +614,30 @@ jobs:
             -e TOSKAR_QUALITY_CONTEXTS="${{ inputs.contexts }}" \
             golang:1.26-bookworm \
             go test ./tests/quality -run '^TestPerformance$' -count=1 -v -timeout 150m
+      # Performance's own benchmarks (#1337), only when they're asked for:
+      # several requests at once, a long chat, guessing ahead, less of the
+      # model on the card, and tools and a picture. The numbers are in the
+      # artifact's benchmarks.json.
+      - name: Benchmarks
+        if: ${{ !cancelled() && inputs.sets == 'benchmarks' }}
+        run: |
+          mkdir -p .quality
+          docker run --rm --network "$NAME" \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --memory 4g --memory-swap 4g --cpus 2 \
+            -v "$PWD:/src" -w /src \
+            -v toskar-quality-go:/go \
+            -e TOSKAR_QUALITY_URL="http://$NAME:7331" \
+            -e TOSKAR_QUALITY_KEY="$QUALITY_KEY" \
+            -e TOSKAR_QUALITY_MODEL="${{ matrix.model }}" \
+            -e TOSKAR_QUALITY_BENCHMARKS_JSON=/src/.quality/benchmarks.json \
+            golang:1.26-bookworm \
+            go test ./tests/quality -run '^TestBenchmarks$' -count=1 -v -timeout 440m
       # The triage set (#455): issues of this repository labeled the way
       # the Triage workflow asks. Measured, not gated: precision, recall,
       # and how often the type was right.
       - name: Triage
-        if: ${{ !cancelled() && inputs.sets != 'swarms' }}
+        if: ${{ !cancelled() && (inputs.sets || 'all') == 'all' }}
         run: |
           mkdir -p .quality
           docker run --rm --network "$NAME" \
@@ -640,6 +670,7 @@ jobs:
           name: quality-report-real-models-${{ matrix.model }}
           path: |
             .quality/report.md
+            .quality/runs.jsonl
             .quality/tasks.md
             .quality/coding.md
             .quality/codex.md
@@ -653,6 +684,7 @@ jobs:
             .quality/swarms.md
             .quality/swarms.json
             .quality/performance.json
+            .quality/benchmarks.json
             .quality/triage.md
             .quality/triage.json
           if-no-files-found: ignore

@@ -259,6 +259,7 @@ func TestLongTasks(t *testing.T) {
 	}
 	d, _ := qualityDriver(t)
 	var results []taskResult
+	var used tokensUsed
 	for _, task := range longTasks() {
 		c := Case{ID: task.ID, What: task.What, Message: task.Message, Setup: Setup{Project: task.Project, Tools: task.Tools}}
 		if d.Name() == "stub" {
@@ -277,6 +278,7 @@ func TestLongTasks(t *testing.T) {
 					t.Logf("asked: %v %.300s", e.Payload["tool_id"], args)
 				}
 			}
+			used.add(r)
 			res := taskResult{ID: task.ID}
 			if r.Failed != "" {
 				res.Why = r.Failed
@@ -311,7 +313,7 @@ func TestLongTasks(t *testing.T) {
 			done++
 		}
 	}
-	t.Logf("long tasks (%s): %d of %d done", d.Name(), done, len(results))
+	t.Logf("long tasks (%s): %d of %d done; %s", d.Name(), done, len(results), used)
 	if path := config.Env("QUALITY_TASKS_REPORT"); path != "" {
 		if err := os.WriteFile(path, []byte(tasksReport(d.Name(), results)), 0o644); err != nil {
 			t.Fatal(err)
