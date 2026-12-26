@@ -1,3 +1,4 @@
+import { MouthTrack, type MouthCue, type MouthShape } from './mouth'
 import { VOICE_RATE, resample } from './pcm'
 import { THINKING_DELAY_MS, THINKING_GAP_MS, thinkingSound } from './thinking'
 
@@ -75,6 +76,7 @@ export class VoiceAudio {
   /** The answer passes through here on its way out, so an avatar can follow how loud it is (#1369). */
   private output: AnalyserNode
   private samples: Float32Array<ArrayBuffer>
+  private mouths = new MouthTrack()
   /** Called when everything queued has played. */
   onDrained?: () => void
 
@@ -97,6 +99,11 @@ export class VoiceAudio {
     let sum = 0
     for (const v of this.samples) sum += v * v
     return Math.min(1, Math.sqrt(sum / this.samples.length) * 5)
+  }
+
+  /** The mouth's shape for what's playing right now (#1551), or null when Core doesn't say. */
+  mouth(): MouthShape | null {
+    return this.playing.size === 0 ? null : this.mouths.at(this.context.currentTime)
   }
 
   /** Asks for the microphone and starts sending its audio. */
@@ -143,8 +150,8 @@ export class VoiceAudio {
     for (const t of this.stream?.getAudioTracks() ?? []) t.enabled = !muted
   }
 
-  /** Plays samples at VOICE_RATE after what's already queued. */
-  play(samples: Float32Array) {
+  /** Plays samples at VOICE_RATE after what's already queued; mouth is the shapes a voice avatar's mouth takes through them. */
+  play(samples: Float32Array, mouth: MouthCue[] = []) {
     if (samples.length === 0) return
     const buffer = this.context.createBuffer(1, samples.length, VOICE_RATE)
     buffer.copyToChannel(samples, 0)
@@ -155,6 +162,7 @@ export class VoiceAudio {
     // A little room when starting from silence, so the first piece doesn't clip.
     this.playAt = Math.max(this.playAt, now + 0.05)
     node.start(this.playAt)
+    this.mouths.add(this.playAt, buffer.duration, mouth)
     this.playAt += buffer.duration
     this.playing.add(node)
     node.onended = () => {
@@ -225,6 +233,7 @@ export class VoiceAudio {
       }
     }
     this.playing.clear()
+    this.mouths.clear()
     this.playAt = 0
   }
 

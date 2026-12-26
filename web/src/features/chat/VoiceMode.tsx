@@ -11,6 +11,7 @@ import {
   saveMicrophoneChoice,
   type MicrophoneChoice,
 } from '@/lib/voice/audio'
+import type { MouthCue } from '@/lib/voice/mouth'
 import { VoiceConnection, resolveVoiceSocketUrl, type VoiceStatus } from '@/lib/voice/realtime'
 import { readScreenshotLaunch } from '@/lib/screenshotMode'
 import { formatLocale } from '@/i18n/format'
@@ -115,9 +116,9 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
         setHeard(language ?? '')
       },
       onAnswer: setAnswer,
-      onAudio: (samples: Float32Array) => {
+      onAudio: (samples: Float32Array, mouth: MouthCue[]) => {
         audio.stopThinking()
-        audio.play(samples)
+        audio.play(samples, mouth)
       },
       onInterrupt: () => {
         audio.stopThinking()
@@ -134,7 +135,7 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
     audio.onDrained = () => conn?.played()
     // The desktop app says where the daemon is; a page in a browser is on it.
     void resolveVoiceSocketUrl().then((url) => {
-      if (!ended) conn = new VoiceConnection(handlers, undefined, url)
+      if (!ended) conn = new VoiceConnection(handlers, undefined, url, true)
     })
     audio
       .start((samples) => conn?.send(samples), readMicrophoneChoice())
@@ -185,7 +186,7 @@ export function VoiceMode({ onClose }: { onClose: () => void }) {
           {t('voiceMode.title')}
         </h2>
         {isShownAvatar(avatar) ? (
-          <VoiceAvatar character={avatar} status={status} level={() => audioRef.current?.level() ?? 0} muted={muted} />
+          <VoiceAvatar character={avatar} status={status} level={() => audioRef.current?.level() ?? 0} mouth={() => audioRef.current?.mouth() ?? null} muted={muted} />
         ) : (
           <div
             aria-hidden

@@ -3,9 +3,10 @@ import { useEffect, useRef } from 'react'
 import { api } from '@/lib/api'
 import { animate } from '@/lib/ratatoskr/loop'
 import { Rig, type MascotState } from '@/lib/ratatoskr/rig'
+import type { MouthShape } from '@/lib/voice/mouth'
 import type { VoiceStatus } from '@/lib/voice/realtime'
 import { readScreenshotLaunch } from '@/lib/screenshotMode'
-import { mouthFollower, OWN_AVATAR, ownAvatarNode, type AvatarId, type ShownAvatar } from './avatars'
+import { MOUTH_PARTS, mouthMover, mouthPart, OWN_AVATAR, ownAvatarNode, type AvatarId, type Mouth, type ShownAvatar } from './avatars'
 
 /** What the character is doing, from the conversation's status. */
 type Mood = 'idle' | 'hearing' | 'thinking' | 'speaking' | 'asleep' | 'upset'
@@ -51,6 +52,7 @@ export function VoiceAvatar({
   character,
   status,
   level = () => 0,
+  mouth = () => null,
   size = 144,
   muted = false,
 }: {
@@ -58,30 +60,40 @@ export function VoiceAvatar({
   status: VoiceStatus
   /** How loud the answer is right now, 0 to 1. */
   level?: () => number
+  /** The mouth's shape for the sound playing right now (#1551), or null to follow the loudness. */
+  mouth?: () => MouthShape | null
   size?: number
   muted?: boolean
 }) {
   const mood = moodOf(status)
   const className = ['shrink-0 transition-opacity duration-300', muted ? 'opacity-40' : ''].join(' ')
-  if (character === OWN_AVATAR) return <OwnAvatar mood={mood} level={level} size={size} className={className} />
-  if (character === 'ratatoskr') return <RatatoskrAvatar mood={mood} level={level} size={size} className={className} />
-  return <DrawnAvatar character={character} mood={mood} level={level} size={size} className={className} />
+  if (character === OWN_AVATAR) return <OwnAvatar mood={mood} level={level} mouth={mouth} size={size} className={className} />
+  if (character === 'ratatoskr') return <RatatoskrAvatar mood={mood} level={level} mouth={mouth} size={size} className={className} />
+  return <DrawnAvatar character={character} mood={mood} level={level} mouth={mouth} size={size} className={className} />
 }
 
-function RatatoskrAvatar({ mood, level, size, className }: { mood: Mood; level: () => number; size: number; className: string }) {
+function RatatoskrAvatar({ mood, level, mouth, size, className }: { mood: Mood; level: () => number; mouth: () => MouthShape | null; size: number; className: string }) {
   const ref = useRef<SVGSVGElement>(null)
   const rig = useRef<Rig | null>(null)
   const moodRef = useRef(mood)
   const levelRef = useRef(level)
+  const shapeRef = useRef(mouth)
   moodRef.current = mood
   levelRef.current = level
+  shapeRef.current = mouth
 
   useEffect(() => {
     const svg = ref.current
     if (!svg) return
     const r = new Rig(svg, MASCOT[moodRef.current], { still: wantsStill() })
-    const mouth = mouthFollower(() => levelRef.current())
-    r.talk = () => (moodRef.current === 'speaking' ? mouth() : -1)
+    const move = mouthMover(() => levelRef.current(), () => shapeRef.current())
+    let now: Mouth | null = null
+    r.talk = () => {
+      now = moodRef.current === 'speaking' ? move() : null
+      return now ? now.open : -1
+    }
+    // The loudness alone opens his mouth without widening it.
+    r.talkWidth = () => (now?.shape ? now.width : 1)
     rig.current = r
     const stop = animate(r)
     return () => {
@@ -152,16 +164,25 @@ const STILL: Record<Mood, { open: number; blink: number; lookX: number; lookY: n
   upset: { open: 0.15, blink: 0.8, lookX: 0, lookY: 1 },
 }
 
-function DrawnAvatar({ character, mood, level, size, className }: { character: Exclude<AvatarId, 'ratatoskr'>; mood: Mood; level: () => number; size: number; className: string }) {
+/** The mouth of a mood that isn't talking. */
+function stillMouth(mood: Mood): Mouth {
+  const { open } = STILL[mood]
+  return { open, width: 1 + open / 3, teeth: 0, shape: null }
+}
+
+function DrawnAvatar({ character, mood, level, mouth, size, className }: { character: Exclude<AvatarId, 'ratatoskr'>; mood: Mood; level: () => number; mouth: () => MouthShape | null; size: number; className: string }) {
   const look = LOOKS[character]
   const body = useRef<SVGGElement>(null)
   const eyeL = useRef<SVGEllipseElement>(null)
   const eyeR = useRef<SVGEllipseElement>(null)
   const mouthEl = useRef<SVGEllipseElement>(null)
+  const teethEl = useRef<SVGRectElement>(null)
   const moodRef = useRef(mood)
   const levelRef = useRef(level)
+  const shapeRef = useRef(mouth)
   moodRef.current = mood
   levelRef.current = level
+  shapeRef.current = mouth
   const still = useRef<boolean | null>(null)
   if (still.current === null) still.current = wantsStill()
   const [lx, rx, ey] = look.eyes
@@ -170,7 +191,7 @@ function DrawnAvatar({ character, mood, level, size, className }: { character: E
 
   useEffect(() => {
     if (still.current || typeof requestAnimationFrame === 'undefined') return
-    const mouth = mouthFollower(() => levelRef.current())
+    const move = mouthMover(() => levelRef.current(), () => shapeRef.current())
     let t = 0
     let last = 0
     let nextBlink = 1.5 + Math.random() * 3
@@ -212,14 +233,17 @@ function DrawnAvatar({ character, mood, level, size, className }: { character: E
         el?.setAttribute('cy', String(ey + lookY))
         el?.setAttribute('ry', String(Math.max(0.6, 5 * blink)))
       }
-      const open = m === 'speaking' ? mouth() : STILL[m].open
-      mouthEl.current?.setAttribute('ry', String(1.4 + open * 7))
-      mouthEl.current?.setAttribute('rx', String(6 + open * 2))
+      const said = m === 'speaking' ? move() : stillMouth(m)
+      const ry = 1.4 + said.open * 7
+      mouthEl.current?.setAttribute('ry', String(ry))
+      mouthEl.current?.setAttribute('rx', String(6 * said.width))
+      teethEl.current?.setAttribute('y', String(my - ry + 0.7))
+      teethEl.current?.setAttribute('opacity', String(said.teeth))
       frame = requestAnimationFrame(draw)
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [lx, rx, ey])
+  }, [lx, rx, ey, my])
 
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" focusable="false" data-avatar={character} data-avatar-mood={mood} className={className}>
@@ -231,6 +255,7 @@ function DrawnAvatar({ character, mood, level, size, className }: { character: E
         <ellipse ref={eyeL} cx={lx + s.lookX} cy={ey + s.lookY} rx={4.5} ry={Math.max(0.6, 5 * s.blink)} fill={look.eye} />
         <ellipse ref={eyeR} cx={rx + s.lookX} cy={ey + s.lookY} rx={4.5} ry={Math.max(0.6, 5 * s.blink)} fill={look.eye} />
         <ellipse ref={mouthEl} cx={mx} cy={my} rx={6 + s.open * 2} ry={1.4 + s.open * 7} fill={look.mouth} />
+        <rect ref={teethEl} x={mx - 4.6} y={my - 1} width={9.2} height={2.2} rx={1} fill="#ffffff" opacity={0} />
       </g>
     </svg>
   )
@@ -246,17 +271,20 @@ function place(el: Element | null, transform: string, origin = 'center') {
 
 /**
  * The person's own picture (#1477). Its parts named body, eye-left,
- * eye-right and mouth move as the built-in characters' do; mouth-open, when
- * there is one, shows while the mouth is open. A picture without them is
+ * eye-right and mouth move as the built-in characters' do; mouth-open,
+ * mouth-wide, mouth-round, mouth-teeth and mouth-closed, when there are
+ * any, show for their sounds (#1551). A picture without them is
  * still.
  */
-function OwnAvatar({ mood, level, size, className }: { mood: Mood; level: () => number; size: number; className: string }) {
+function OwnAvatar({ mood, level, mouth, size, className }: { mood: Mood; level: () => number; mouth: () => MouthShape | null; size: number; className: string }) {
   const { data } = useQuery({ queryKey: ['own-avatar'], queryFn: () => api.getOwnAvatar(), staleTime: 60_000 })
   const holder = useRef<HTMLDivElement>(null)
   const moodRef = useRef(mood)
   const levelRef = useRef(level)
+  const shapeRef = useRef(mouth)
   moodRef.current = mood
   levelRef.current = level
+  shapeRef.current = mouth
 
   useEffect(() => {
     const box = holder.current
@@ -268,18 +296,19 @@ function OwnAvatar({ mood, level, size, className }: { mood: Mood; level: () => 
     const body = part('body')
     const eyes = [part('eye-left'), part('eye-right')]
     const mouthEl = part('mouth')
-    const mouthOpen = part('mouth-open')
-    const pose = (open: number, blink: number, lookX: number, lookY: number, breath: number, lean: number, bob: number) => {
+    const mouths = new Map(MOUTH_PARTS.map((id) => [id, part(id)] as const).filter(([, el]) => el))
+    const pose = (at: Pick<Mouth, 'open' | 'width' | 'shape'>, blink: number, lookX: number, lookY: number, breath: number, lean: number, bob: number) => {
       place(body, `translateY(${bob}px) scale(${1 + lean + breath}, ${1 + lean - breath})`, 'center bottom')
       for (const eye of eyes) place(eye, `translate(${lookX}px, ${lookY}px) scaleY(${Math.max(0.12, blink)})`)
-      place(mouthEl, `scaleY(${1 + open * 1.6})`)
-      if (mouthOpen instanceof SVGElement) mouthOpen.style.opacity = open > 0.25 ? '1' : '0'
-      if (mouthOpen && mouthEl instanceof SVGElement) mouthEl.style.opacity = open > 0.25 ? '0' : '1'
+      place(mouthEl, `scale(${at.shape ? at.width : 1}, ${1 + at.open * 1.6})`)
+      const shown = mouthPart((id) => mouths.has(id), at)
+      for (const [id, el] of mouths) if (el instanceof SVGElement) el.style.opacity = id === shown ? '1' : '0'
+      if (mouths.size && mouthEl instanceof SVGElement) mouthEl.style.opacity = shown ? '0' : '1'
     }
     const still = STILL[moodRef.current]
-    pose(still.open, still.blink, still.lookX, still.lookY, 0, 0, 0)
+    pose(stillMouth(moodRef.current), still.blink, still.lookX, still.lookY, 0, 0, 0)
     if (wantsStill() || typeof requestAnimationFrame === 'undefined') return
-    const mouth = mouthFollower(() => levelRef.current())
+    const move = mouthMover(() => levelRef.current(), () => shapeRef.current())
     let t = 0
     let last = 0
     let nextBlink = 1.5 + Math.random() * 3
@@ -308,8 +337,7 @@ function OwnAvatar({ mood, level, size, className }: { mood: Mood; level: () => 
       }
       lookX += (STILL[m].lookX - lookX) * 0.1
       lookY += (STILL[m].lookY - lookY) * 0.1
-      const open = m === 'speaking' ? mouth() : STILL[m].open
-      pose(open, blink, lookX, lookY, breath, m === 'hearing' ? 0.04 : 0, m === 'thinking' ? Math.sin(t * 1.6) * 2 : 0)
+      pose(m === 'speaking' ? move() : stillMouth(m), blink, lookX, lookY, breath, m === 'hearing' ? 0.04 : 0, m === 'thinking' ? Math.sin(t * 1.6) * 2 : 0)
       frame = requestAnimationFrame(draw)
     }
     frame = requestAnimationFrame(draw)

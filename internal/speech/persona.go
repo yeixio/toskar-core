@@ -64,10 +64,14 @@ func speedOf(ctx context.Context) float64 {
 	return s
 }
 
-// withSpeed adds ctx's speed to a worker request when it isn't normal.
+// withSpeed adds ctx's speed to a worker request when it isn't normal, and
+// asks for the voice's sounds when ctx notes them.
 func withSpeed(ctx context.Context, req map[string]any) map[string]any {
 	if s := speedOf(ctx); s != 0 && s != 1 {
 		req["speed"] = s
+	}
+	if _, ok := ctx.Value(soundsKey{}).(*[]Sound); ok {
+		req["sounds"] = true
 	}
 	return req
 }

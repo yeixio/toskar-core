@@ -20,7 +20,8 @@ const idleTimeout = 2 * time.Minute
 // Realtime API does: one JSON event per text message, each way. It
 // returns when the client goes. The caller has already checked who's
 // asking. OpenAI's clients ask for the realtime subprotocol, which is
-// agreed to.
+// agreed to. ?mouth_shapes=1 is session.update's mouth_shapes, for an app
+// whose own code doesn't write to the socket.
 func Serve(w http.ResponseWriter, r *http.Request, parts Parts) error {
 	up := ws.HTTPUpgrader{
 		Protocol: func(p string) bool { return p == "realtime" },
@@ -39,6 +40,11 @@ func Serve(w http.ResponseWriter, r *http.Request, parts Parts) error {
 		return wsutil.WriteServerMessage(conn, ws.OpText, b)
 	})
 	defer s.Close()
+	if r.URL.Query().Get("mouth_shapes") == "1" {
+		s.mu.Lock()
+		s.cfg.MouthShapes = true
+		s.mu.Unlock()
+	}
 	for {
 		_ = conn.SetReadDeadline(time.Now().Add(idleTimeout))
 		data, op, err := wsutil.ReadClientData(conn)

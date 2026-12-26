@@ -111,6 +111,9 @@ type workerAnswer struct {
 	ID       string  `json:"id"`
 	// Device is where VoxCPM2 read: cuda (also AMD's ROCm), cpu, mps or mlx.
 	Device string `json:"device"`
+	// Sounds are the sounds a voice made, each a phonetic symbol and its
+	// seconds, 0 when the voice doesn't time them.
+	Sounds []Sound `json:"sounds"`
 }
 
 // Transcribe returns what pcm, 16-bit mono at 16 kHz, says. quality is
@@ -252,7 +255,7 @@ func (w *Worker) Speak(ctx context.Context, text, voice, language string) (pcm [
 	if err != nil {
 		return nil, 0, err
 	}
-	return decodePCM(a)
+	return decodePCM(ctx, a)
 }
 
 // speakKokoro reads text in a Kokoro voice. A failure that isn't a cancel
@@ -262,7 +265,7 @@ func (w *Worker) speakKokoro(ctx context.Context, text, voice string, asked bool
 	a, err := w.ask(ctx, envSpeech, withSpeed(ctx, map[string]any{"op": "speak", "engine": "kokoro", "text": text, "voice": voice,
 		"lang": kokoroLangs[voice[0]], "model": filepath.Join(dir, kokoroFiles[0].Name), "voices": filepath.Join(dir, kokoroFiles[1].Name)}))
 	if err == nil {
-		return decodePCM(a)
+		return decodePCM(ctx, a)
 	}
 	if ctx.Err() == nil && !asked {
 		w.mu.Lock()
@@ -272,10 +275,13 @@ func (w *Worker) speakKokoro(ctx context.Context, text, voice string, asked bool
 	return nil, 0, err
 }
 
-func decodePCM(a workerAnswer) ([]byte, int, error) {
+func decodePCM(ctx context.Context, a workerAnswer) ([]byte, int, error) {
 	pcm, err := base64.StdEncoding.DecodeString(a.PCM)
 	if err != nil {
 		return nil, 0, fmt.Errorf("speech returned something unexpected: %w", err)
+	}
+	if made, ok := ctx.Value(soundsKey{}).(*[]Sound); ok {
+		*made = a.Sounds
 	}
 	return pcm, a.Rate, nil
 }
