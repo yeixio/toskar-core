@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -74,6 +75,10 @@ func targetOf(cred Credential) (reolinkTarget, error) {
 		if !talkNameRe.MatchString(camera) {
 			return t, fmt.Errorf("%q isn't a reolink-cli camera name", camera)
 		}
+		// reolink-cli knows where a named camera is, and Toskar doesn't.
+		if err := outbound.Program(); err != nil {
+			return t, err
+		}
 		t.args = append(t.args, "--camera", camera)
 		t.name = camera
 		return t, nil
@@ -85,6 +90,9 @@ func targetOf(cred Credential) (reolinkTarget, error) {
 	}
 	if host == "" || !talkAddrRe.MatchString(host) {
 		return t, errors.New("the connection's camera address isn't one reolink-cli can reach")
+	}
+	if err := outbound.Check(host); err != nil {
+		return t, err
 	}
 	t.args = append(t.args, "--host="+net.JoinHostPort(host, reolinkPort))
 	if ch := strings.TrimSpace(cred["channel"]); ch != "" {

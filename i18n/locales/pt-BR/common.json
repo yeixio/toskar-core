@@ -188,5 +188,9 @@
     "more": "Só as primeiras 500 pastas são mostradas.",
     "cancel": "Cancelar",
     "use": "Usar esta pasta"
+  },
+  "nothingLeavesNotice": {
+    "on": "Nada sai deste computador",
+    "open": "Configurações de privacidade"
   }
 }

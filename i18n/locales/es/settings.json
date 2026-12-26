@@ -337,6 +337,24 @@
       "atRestOffLUKS": "Tu disco no está cifrado, así que cualquiera que tenga esta computadora puede leer estos archivos. En Linux, el cifrado de disco (LUKS) suele elegirse al instalar; la guía de tu distribución explica cómo añadirlo."
     }
   },
+  "nothingLeaves": {
+    "title": "Nada sale de este equipo",
+    "description": "Para trabajo médico, legal u otro trabajo confidencial. Toskar se niega a conectarse a cualquier otro equipo, pida lo que pida un chat, una herramienta o una automatización.",
+    "changed": "Último cambio: {{who}}, {{when}}.",
+    "fixed": "Se definió al desplegar Toskar, así que no se puede cambiar aquí.",
+    "while": "Mientras está activado:",
+    "effects": {
+      "web": "La búsqueda web, las páginas web, los mapas, las noticias, el navegador, la terminal y los servicios de internet no funcionan.",
+      "downloads": "No se pueden descargar modelos, voces ni actualizaciones. Consigue antes lo que necesites.",
+      "devices": "No se usan los equipos vinculados, y los teléfonos solo llegan a Toskar en tu propia red.",
+      "notifications": "No se envían correos, notificaciones push ni otras notificaciones fuera de Toskar."
+    },
+    "allowed": "Direcciones que siguen permitidas",
+    "hint": "Una por línea: un nombre, una dirección IP o un rango, como nas.local o 192.168.1.0/24. Cada conexión aparece en Lo que salió de esta computadora. Una notificación enviada allí solo dice que hay una.",
+    "save": "Guardar direcciones",
+    "saved": "Guardado.",
+    "limits": "Cubre lo que hace Toskar. No puede detener otros programas de este equipo ni un enlace que abras tú en tu navegador."
+  },
   "whatLeft": {
     "title": "Lo que salió de esta computadora",
     "description": "Toskar trabaja en esta computadora. Estas son las veces en que un chat, una automatización o una app envió algo a otro lugar: búsquedas y páginas web, consultas de mapas, descargas de modelos y voces, computadoras vinculadas, el relay de Toskar y servicios conectados. Marca recuerdos o conocimiento como “Solo esta computadora” para que los chats que los usan se queden aquí.",
@@ -362,7 +380,8 @@
       "quality_results": "Resultados de calidad",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Chat compartido"
+      "shared_chat": "Chat compartido",
+      "allowed_address": "Dirección permitida"
     },
     "kindsLower": {
       "web_search": "búsqueda web",
@@ -383,7 +402,8 @@
       "quality_results": "resultados de calidad",
       "relay": "relay",
       "terminal": "terminal",
-      "shared_chat": "chat compartido"
+      "shared_chat": "chat compartido",
+      "allowed_address": "dirección permitida"
     },
     "sources": {
       "chat": "Chat",

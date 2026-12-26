@@ -104,6 +104,30 @@ Each run records what it sent off this computer: the query of each web search, t
 
 Settings → **What left this computer** lists the records, newest first, and counts them for the last 30 days. `GET /api/v1/egress` returns the same list. The records are run records, so the retention period and **Delete run records now** apply to them.
 
+## Nothing leaves this computer
+
+For medical, legal, or other confidential work, an Admin can turn on **Nothing leaves this computer** in Settings → Privacy & security (#232). Toskar then refuses to connect to any other computer, whatever a chat, a tool, an automation, or an app using the API asks for. Everyone sees on every page that it's on. The check is in one place that every connection Toskar makes goes through, so it doesn't depend on each feature's own switch.
+
+While it's on:
+
+- Web search, page reads, places, news, the browser, connected services on the internet, and MCP sources that go online are refused. So are the terminal and `git push`, because Toskar can't see where a command connects.
+- Models, runtimes, voices, and updates aren't downloaded. Install what you need first.
+- Paired computers aren't used, access from anywhere is off, and requests from public internet addresses are refused. Phones and browsers on your own network still work.
+- Email, push, and webhook notifications aren't sent.
+
+**Addresses still allowed** lists the exceptions: names, IP addresses, and ranges such as `192.168.1.0/24`. Each time Toskar reaches one, it's listed under What left this computer as an allowed address, at most once a minute for each run. A notification sent to one says only that there is a notification. A paired computer has to be listed by its IP address. Where this computer goes online through a proxy on another computer, the proxy's address has to be listed too.
+
+A server's operator can turn it on with `TOSKAR_NOTHING_LEAVES` and `TOSKAR_ALLOWED_ADDRESSES` ([Configuration](configuration.md)). Settings then shows it but can't change it.
+
+What it doesn't cover:
+
+- Other programs on this computer, including a model server or database on `localhost` that itself connects elsewhere, and commands already running when it's turned on.
+- Links and pages you open in your own browser.
+- Devices on your network that are signed in to this Toskar: what they're shown reaches them.
+- Toskar's name on your local network, which discovery still announces when it's on.
+
+For a guarantee that doesn't depend on Toskar, also block this computer's internet access in your firewall. The switch is one safeguard. It doesn't by itself make a workplace comply with a law such as HIPAA.
+
 ## Keeping data on this computer
 
 Memories and knowledge sources can be marked **This computer only**. A turn that uses one runs on this computer, even when placement would have chosen a paired computer, and the answer's steps say so.

@@ -10,6 +10,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/events"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/runlog"
 	"github.com/yeixio/toskar-core/internal/turnopts"
 	"time"
@@ -54,7 +55,11 @@ type Registry struct {
 	cache ToolCache
 	// auditLog records every call and what became of it (Gungnir §13).
 	auditLog *AuditLog
-	mu       sync.Mutex
+	// blocked, when set, reports a tool that can't be used now whatever its
+	// switch says, such as a web tool while nothing may leave this computer
+	// (#232).
+	blocked func(id string) bool
+	mu      sync.Mutex
 }
 
 // SetAudit records every call in log.
@@ -193,6 +198,15 @@ func (r *Registry) Execute(ctx context.Context, toolID string, args map[string]a
 	toolID = Canonical(toolID)
 	t, err := r.Get(toolID)
 	if err != nil {
+		return nil, err
+	}
+	if b := r.blocker(); b != nil && b(toolID) {
+		err := outbound.Program()
+		if err == nil {
+			err = fmt.Errorf("tool %q is not available now", toolID)
+		}
+		r.record(Activity{ToolID: toolID, Status: "disabled", Error: err.Error(), At: time.Now()})
+		r.audit(ctx, toolID, RunRefused, "", activitySummary(args), time.Time{}, err, meta)
 		return nil, err
 	}
 	if r.IsDisabled(toolID) {
@@ -483,11 +497,26 @@ func activitySummary(args map[string]any) string {
 	return ""
 }
 
-func (r *Registry) IsDisabled(id string) bool {
+// SetBlocked sets what decides that a tool can't be used now.
+func (r *Registry) SetBlocked(f func(id string) bool) {
+	r.mu.Lock()
+	r.blocked = f
+	r.mu.Unlock()
+}
+
+func (r *Registry) blocker() func(id string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	return r.blocked
+}
+
+// IsDisabled reports a tool that's turned off, or can't be used now.
+func (r *Registry) IsDisabled(id string) bool {
+	r.mu.Lock()
 	_, ok := r.disabled[id]
-	return ok
+	b := r.blocked
+	r.mu.Unlock()
+	return ok || (b != nil && b(id))
 }
 
 func (r *Registry) SetEnabled(id string, enabled bool) error {
@@ -504,7 +533,21 @@ func (r *Registry) SetEnabled(id string, enabled bool) error {
 	return nil
 }
 
+// Disabled is every tool that's turned off, or can't be used now.
 func (r *Registry) Disabled() map[string]struct{} {
+	out := r.TurnedOff()
+	if b := r.blocker(); b != nil {
+		for _, def := range Catalog() {
+			if b(def.ID) {
+				out[def.ID] = struct{}{}
+			}
+		}
+	}
+	return out
+}
+
+// TurnedOff is every tool an Admin turned off.
+func (r *Registry) TurnedOff() map[string]struct{} {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	out := make(map[string]struct{}, len(r.disabled))

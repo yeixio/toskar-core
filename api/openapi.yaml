@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.188"
+  version: "1.189"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -3250,6 +3250,32 @@ paths:
           description: Overview
         "400":
           description: Invalid retention
+  /api/v1/privacy/nothing-leaves:
+    put:
+      summary: Turn "Nothing leaves this computer" on or off, and set the addresses still allowed (#232, contract 1.189)
+      description: "While it's on, Toskar connects to no other computer but the allowed ones: names, IP addresses, and ranges such as 192.168.1.0/24. What was refused fails with NOTHING_LEAVES. GET /api/v1/privacy returns it as nothing_leaves, and GET /api/v1/settings whether it's on."
+      operationId: setNothingLeaves
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on]
+              properties:
+                on: {type: boolean}
+                allowed:
+                  type: array
+                  maxItems: 200
+                  items: {type: string}
+      responses:
+        "200":
+          description: "How it's set now: on, allowed, who changed it last (by) and when (at), and fixed when the deployment set it"
+        "400":
+          description: An address that isn't one (INVALID_ADDRESS)
+        "409":
+          description: Set where Toskar is deployed (NOTHING_LEAVES_FIXED)
   /api/v1/privacy/delete-runs:
     post:
       summary: Delete run records now

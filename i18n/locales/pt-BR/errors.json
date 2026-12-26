@@ -364,5 +364,8 @@
   "PRIVATE_ITEM": "Escreva algo: um título de até {{title}} caracteres, até {{text}} caracteres de texto e até {{entries}} itens de {{entry}} caracteres.",
   "PRIVATE_FULL": "Você pode guardar {{max}} notas privadas. Exclua algumas primeiro.",
   "PRIVATE_NO_ONE": "As notas privadas são de uma pessoa que entrou como membro ou administrador.",
-  "KEY_NOT_PRIVATE": "Uma chave de API não pode acessar notas privadas. Abra-as no Toskar."
+  "KEY_NOT_PRIVATE": "Uma chave de API não pode acessar notas privadas. Abra-as no Toskar.",
+  "NOTHING_LEAVES": "\"Nada sai deste computador\" está ativado, então o Toskar não pode se conectar. Um administrador pode mudar isso em Configurações › Privacidade e segurança.",
+  "NOTHING_LEAVES_FIXED": "Isso foi definido na implantação do Toskar e não pode ser alterado nas Configurações.",
+  "INVALID_ADDRESS": "Isso não é um endereço. Escreva um nome como nas.local, um endereço IP ou um intervalo como 192.168.1.0/24."
 }

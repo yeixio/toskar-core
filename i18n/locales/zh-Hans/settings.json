@@ -312,6 +312,24 @@
       "atRestOffLUKS": "你的磁盘未加密，任何拿到这台电脑的人都能读取这些文件。在 Linux 上，磁盘加密（LUKS）通常在安装时选择；你的发行版指南会说明如何添加。"
     }
   },
+  "nothingLeaves": {
+    "title": "任何内容都不离开这台电脑",
+    "description": "适用于医疗、法律或其他机密工作。无论对话、工具或自动化要求什么，Toskar 都拒绝连接到任何其他电脑。",
+    "changed": "上次更改：{{who}}，{{when}}。",
+    "fixed": "这是在部署 Toskar 时设置的，无法在此更改。",
+    "while": "开启期间：",
+    "effects": {
+      "web": "网页搜索、网页、地图、新闻、浏览器、终端和互联网服务都无法使用。",
+      "downloads": "无法下载模型、语音和更新。请先准备好所需内容。",
+      "devices": "不会使用已配对的电脑，手机只能在你自己的网络中访问 Toskar。",
+      "notifications": "不会发送电子邮件、推送以及其他 Toskar 之外的通知。"
+    },
+    "allowed": "仍然允许的地址",
+    "hint": "每行一个：名称、IP 地址或范围，例如 nas.local 或 192.168.1.0/24。每次连接都会列在“离开这台电脑的内容”中。发往那里的通知只说明有一条通知。",
+    "save": "保存地址",
+    "saved": "已保存。",
+    "limits": "它涵盖 Toskar 所做的事，无法阻止这台电脑上的其他程序，也无法阻止你自己在浏览器中打开的链接。"
+  },
   "whatLeft": {
     "title": "离开这台电脑的内容",
     "description": "Toskar 在这台电脑上工作。以下是聊天、自动化或应用向其他地方发送内容的记录：网络搜索和网页、地图查询、模型和语音下载、已配对的电脑、Toskar 中继以及已连接的服务。将记忆或知识库标记为“仅限这台电脑”，即可让使用它们的聊天留在这里运行。",
@@ -337,7 +355,8 @@
       "quality_results": "质量结果",
       "relay": "中继",
       "terminal": "终端",
-      "shared_chat": "共享聊天"
+      "shared_chat": "共享聊天",
+      "allowed_address": "允许的地址"
     },
     "kindsLower": {
       "web_search": "网络搜索",
@@ -358,7 +377,8 @@
       "quality_results": "质量结果",
       "relay": "中继",
       "terminal": "终端",
-      "shared_chat": "共享聊天"
+      "shared_chat": "共享聊天",
+      "allowed_address": "允许的地址"
     },
     "sources": {
       "chat": "聊天",

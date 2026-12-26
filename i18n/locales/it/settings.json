@@ -337,6 +337,24 @@
       "atRestOffLUKS": "Il tuo disco non è cifrato, quindi chiunque abbia questo computer può leggere questi file. Su Linux la cifratura del disco (LUKS) si sceglie di solito durante l’installazione; la guida della tua distribuzione spiega come aggiungerla."
     }
   },
+  "nothingLeaves": {
+    "title": "Niente lascia questo computer",
+    "description": "Per lavoro medico, legale o comunque riservato. Toskar rifiuta di collegarsi a qualsiasi altro computer, qualunque cosa chieda una chat, uno strumento o un'automazione.",
+    "changed": "Ultima modifica di {{who}}, {{when}}.",
+    "fixed": "È stato impostato dove Toskar è distribuito, quindi non si può cambiare qui.",
+    "while": "Mentre è attivo:",
+    "effects": {
+      "web": "La ricerca web, le pagine web, le mappe, le notizie, il browser, il terminale e i servizi su Internet non funzionano.",
+      "downloads": "Non si possono scaricare modelli, voci e aggiornamenti. Procurati prima ciò che ti serve.",
+      "devices": "I computer abbinati non vengono usati e i telefoni raggiungono Toskar solo sulla tua rete.",
+      "notifications": "Email, notifiche push e altre notifiche fuori da Toskar non vengono inviate."
+    },
+    "allowed": "Indirizzi ancora consentiti",
+    "hint": "Uno per riga: un nome, un indirizzo IP o un intervallo, come nas.local o 192.168.1.0/24. Ogni collegamento compare in Cosa è uscito da questo computer. Una notifica inviata lì dice solo che ce n'è una.",
+    "save": "Salva indirizzi",
+    "saved": "Salvato.",
+    "limits": "Riguarda ciò che fa Toskar. Non può fermare altri programmi su questo computer, né un link che apri tu nel tuo browser."
+  },
   "whatLeft": {
     "title": "Cosa è uscito da questo computer",
     "description": "Toskar lavora su questo computer. Queste sono le volte in cui una chat, un'automazione o un'app ha inviato qualcosa altrove: ricerche e pagine web, ricerche su mappe, download di modelli e voci, computer associati, il relay di Toskar e servizi collegati. Segna ricordi o conoscenza come “Solo questo computer” per tenere qui le chat che li usano.",
@@ -362,7 +380,8 @@
       "quality_results": "Risultati di qualità",
       "relay": "Relay",
       "terminal": "Terminale",
-      "shared_chat": "Chat condivisa"
+      "shared_chat": "Chat condivisa",
+      "allowed_address": "Indirizzo consentito"
     },
     "kindsLower": {
       "web_search": "ricerca web",
@@ -383,7 +402,8 @@
       "quality_results": "risultati di qualità",
       "relay": "relay",
       "terminal": "terminale",
-      "shared_chat": "chat condivisa"
+      "shared_chat": "chat condivisa",
+      "allowed_address": "indirizzo consentito"
     },
     "sources": {
       "chat": "Chat",

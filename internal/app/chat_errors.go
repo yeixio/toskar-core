@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	modelhealth "github.com/yeixio/toskar-core/internal/models/health"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -21,6 +22,8 @@ type chatErrorRule struct {
 }
 
 var chatErrorRules = []chatErrorRule{
+	// Refused because nothing may leave this computer (#232).
+	{code: outbound.Code, test: regexp.MustCompile(`"Nothing leaves this computer" is on`)},
 	// The external server (#111): refusals for profiles and chats that keep
 	// work here, then the server's own failures, ahead of the generic rules.
 	{code: "EXTERNAL_OFFLINE_PROFILE", test: regexp.MustCompile(`(?i)doesn't use the external server`)},

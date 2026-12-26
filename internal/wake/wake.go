@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"net"
 	"strings"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Card is a network card a computer can be woken through.
@@ -48,6 +50,9 @@ func usable(hw net.HardwareAddr) bool {
 // Send broadcasts a wake packet for each card on every local network this
 // computer is on. It fails only when none could be sent.
 func Send(cards []Card) error {
+	if err := outbound.Program(); err != nil {
+		return err
+	}
 	return send(cards, broadcasts())
 }
 

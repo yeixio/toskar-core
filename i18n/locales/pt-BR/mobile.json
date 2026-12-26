@@ -1085,7 +1085,8 @@
       "quality_results": "Resultados de qualidade",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Chat compartilhado"
+      "shared_chat": "Chat compartilhado",
+      "allowed_address": "Endereço permitido"
     },
     "kindsLower": {
       "web_search": "pesquisa na web",
@@ -1105,7 +1106,8 @@
       "quality_results": "resultados de qualidade",
       "relay": "relay",
       "terminal": "terminal",
-      "shared_chat": "chat compartilhado"
+      "shared_chat": "chat compartilhado",
+      "allowed_address": "endereço permitido"
     },
     "sources": {
       "chat": "Chat",

@@ -8,10 +8,13 @@ import (
 	"context"
 	"database/sql"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Kinds of destination.
@@ -57,6 +60,9 @@ const (
 	// as curl, git clone, or npm install, with the hosts in it (#1426). The
 	// shell runs it, so what it sends can't be seen.
 	Terminal = "terminal"
+	// Allowed is an address an Admin allowed, reached while "Nothing leaves
+	// this computer" is on (#232).
+	Allowed = "allowed_address"
 	// SharedChat is a shared chat's page opened by another computer on the
 	// network (#1585); the destination is its address.
 	SharedChat = "shared_chat"
@@ -114,6 +120,9 @@ func RunFrom(ctx context.Context) Run {
 type Log struct {
 	db  *sql.DB
 	now func() time.Time
+	// reached is when each allowed address was last recorded.
+	mu      sync.Mutex
+	reached map[string]time.Time
 }
 
 // New returns a log in db.
@@ -132,6 +141,42 @@ func (l *Log) Add(ctx context.Context, kind, destination, detail string) {
 	if l == nil || l.db == nil || destination == "" {
 		return
 	}
+	// Callers record before they connect, and with the gate closed that may
+	// be refused. AddReached records what did connect (#232).
+	if outbound.On() {
+		return
+	}
+	l.add(ctx, kind, destination, detail)
+}
+
+// AddReached records an allowed address reached while nothing else may
+// leave this computer, at most once a minute for each run and address.
+func (l *Log) AddReached(ctx context.Context, host string) {
+	if l == nil || l.db == nil || host == "" {
+		return
+	}
+	key := RunFrom(ctx).ConversationID + RunFrom(ctx).TaskID + " " + host
+	l.mu.Lock()
+	now := l.now()
+	for k, at := range l.reached {
+		if now.Sub(at) >= time.Minute {
+			delete(l.reached, k)
+		}
+	}
+	_, lately := l.reached[key]
+	if !lately {
+		if l.reached == nil {
+			l.reached = map[string]time.Time{}
+		}
+		l.reached[key] = now
+	}
+	l.mu.Unlock()
+	if !lately {
+		l.add(ctx, Allowed, host, "")
+	}
+}
+
+func (l *Log) add(ctx context.Context, kind, destination, detail string) {
 	detail = strings.TrimSpace(detail)
 	if utf8.RuneCountInString(detail) > maxDetail {
 		detail = string([]rune(detail)[:maxDetail]) + "…"

@@ -102,7 +102,7 @@ func (a *App) setToolEnabled(ctx context.Context, id string, enabled bool) error
 	}
 	a.invalidateCapabilities()
 	ids := make([]string, 0)
-	for disabled := range a.Tools.Disabled() {
+	for disabled := range a.Tools.TurnedOff() {
 		ids = append(ids, disabled)
 	}
 	return a.Settings.Set(ctx, "disabled_builtin_tools", strings.Join(ids, ","))

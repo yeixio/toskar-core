@@ -16,6 +16,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Status is what a check found.
@@ -82,7 +84,7 @@ func (c *Checker) init() {
 			return conn, nil
 		}
 		c.client = &http.Client{
-			Transport: &http.Transport{DialContext: dial, TLSHandshakeTimeout: perLink, ResponseHeaderTimeout: perLink},
+			Transport: &http.Transport{DialContext: outbound.Dialer(dial), TLSHandshakeTimeout: perLink, ResponseHeaderTimeout: perLink},
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
 				if len(via) >= 5 {
 					return http.ErrUseLastResponse

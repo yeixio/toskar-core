@@ -26,6 +26,7 @@ import (
 	"sync"
 
 	"github.com/yeixio/toskar-core/internal/config"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -330,7 +331,7 @@ func (m *Manager) Env() []string {
 		"UV_PYTHON_PREFERENCE=only-managed",
 		"UV_NO_CONFIG=1",
 		"PYTHONNOUSERSITE=1",
-	}, rocmEnv(amdGPUArch())...)
+	}, append(rocmEnv(amdGPUArch()), outbound.Env()...)...)
 }
 
 func (m *Manager) runUV(ctx context.Context, uv string, progress Progress, args ...string) error {
@@ -338,6 +339,10 @@ func (m *Manager) runUV(ctx context.Context, uv string, progress Progress, args 
 }
 
 func (m *Manager) runUVEnv(ctx context.Context, uv string, progress Progress, env []string, args ...string) error {
+	// uv downloads Python and its packages by itself (#232).
+	if err := outbound.Program(); err != nil {
+		return err
+	}
 	cmd := exec.CommandContext(ctx, uv, args...)
 	cmd.Env = append(append(os.Environ(), m.Env()...), env...)
 	out, err := cmd.StdoutPipe()

@@ -1053,7 +1053,8 @@
       "quality_results": "品質結果",
       "relay": "中繼",
       "terminal": "終端機",
-      "shared_chat": "分享聊天"
+      "shared_chat": "分享聊天",
+      "allowed_address": "允許的位址"
     },
     "kindsLower": {
       "web_search": "網路搜尋",
@@ -1073,7 +1074,8 @@
       "quality_results": "品質結果",
       "relay": "中繼",
       "terminal": "終端機",
-      "shared_chat": "分享聊天"
+      "shared_chat": "分享聊天",
+      "allowed_address": "允許的位址"
     },
     "sources": {
       "chat": "聊天",

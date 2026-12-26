@@ -8,6 +8,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/events"
 	"github.com/yeixio/toskar-core/internal/gjallarhorn"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // Model crashes notify only when they repeat (Gjallarhorn §23, §29): one
@@ -100,6 +101,11 @@ func computerNotice(title, name, body string) *locale.Message {
 // healthNotice is the notification for a health event, if any.
 func (a *App) healthNotice(ctx context.Context, evt events.Event) (gjallarhorn.Request, bool) {
 	if a.health == nil {
+		return gjallarhorn.Request{}, false
+	}
+	// Paired computers can't be reached while nothing may leave this one,
+	// which isn't news (#232).
+	if evt.Type == events.NodeOffline && outbound.On() {
 		return gjallarhorn.Request{}, false
 	}
 	peerAlerts := true

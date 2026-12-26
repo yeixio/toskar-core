@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/yeixio/toskar-core/internal/clienttools"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -468,6 +469,10 @@ func New(opts Options) (*App, error) {
 	people := auth.NewPeople(db.SQL)
 	settingsRepo := repositories.NewSettingsRepo(db.SQL)
 	metricsRepo := repositories.NewMetricsRepo(db.SQL)
+	// Before anything connects (#232).
+	if err := restoreNothingLeaves(context.Background(), settingsRepo); err != nil {
+		return nil, fmt.Errorf("read whether anything may leave this computer: %w", err)
+	}
 
 	secrets := auth.NewSecretStore(cfg.DataDir)
 	identity, err := auth.LoadOrCreateIdentity(secrets, cfg.NodeID)
@@ -629,6 +634,8 @@ func New(opts Options) (*App, error) {
 	a.RunLog = runlog.NewStore(db.SQL)
 	a.Usage = usage.New(db.SQL)
 	toolReg.SetObserver(a.recordToolEgress)
+	toolReg.SetBlocked(a.toolGoesOnline)
+	a.watchReached()
 	// Model files, as they're asked for (#1415).
 	downloader.Nearby = a.nearbyFiles
 	downloader.Fetched = func(ctx context.Context, modelID, url string) { a.recordFetch(ctx, url, "model "+modelID) }
@@ -2037,7 +2044,8 @@ func (a *App) settingsView(ctx context.Context) (contracts.SettingsView, error) 
 	return contracts.SettingsView{
 		NetworkAccess: network,
 		DataDir:       cfg.DataDir, ModelsDir: cfg.ModelsDir, RuntimesDir: cfg.RuntimesDir,
-		LogsDir: cfg.LogsDir, APIHost: cfg.APIHost, APIPort: cfg.APIPort,
+		NothingLeaves: outbound.On(),
+		LogsDir:       cfg.LogsDir, APIHost: cfg.APIHost, APIPort: cfg.APIPort,
 		LANAPIEnabled: cfg.LANAPIEnabled, WebUIEnabled: cfg.WebUIEnabled,
 		RemoteAccessEnabled: cfg.RemoteAccess.Enabled, RemoteAccessPort: cfg.RemotePort(), RemoteAccessAddress: cfg.RemoteAccess.Address,
 		RemoteAccessPortMapping: !cfg.RemoteAccess.NoPortMapping,

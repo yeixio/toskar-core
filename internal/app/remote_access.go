@@ -10,6 +10,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/api"
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/config"
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/portmap"
 	"github.com/yeixio/toskar-core/internal/rendezvous"
 	"github.com/yeixio/toskar-core/pkg/contracts"
@@ -27,7 +28,8 @@ func (a *App) applyRemoteAccess() error {
 	cfg := a.Config.Get()
 	// Others on this computer see whether this one uses the relay (#602).
 	defer a.announce()
-	if !cfg.RemoteAccess.Enabled {
+	// Off too while nothing may leave this computer (#232).
+	if !cfg.RemoteAccess.Enabled || outbound.On() {
 		a.stopRelay()
 		a.portKeeper.Stop()
 		a.API.StopRemote()

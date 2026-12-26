@@ -2240,6 +2240,9 @@ func (n NetworkAccess) Anyone() bool {
 }
 
 type SettingsView struct {
+	// NothingLeaves is whether Toskar refuses to connect to any other
+	// computer but the ones an Admin allowed (#232, contract 1.189).
+	NothingLeaves bool   `json:"nothing_leaves"`
 	DataDir       string `json:"data_dir"`
 	ModelsDir     string `json:"models_dir"`
 	RuntimesDir   string `json:"runtimes_dir"`

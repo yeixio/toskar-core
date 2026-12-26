@@ -21,6 +21,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -225,6 +226,9 @@ func reolinkPin(ctx context.Context, base string) (string, error) {
 	host := u.Host
 	if u.Port() == "" {
 		host = net.JoinHostPort(u.Hostname(), "443")
+	}
+	if err := outbound.Check(host); err != nil {
+		return "", err
 	}
 	d := &tls.Dialer{Config: &tls.Config{InsecureSkipVerify: true, MinVersion: tls.VersionTLS12}} // read, then pinned
 	conn, err := d.DialContext(ctx, "tcp", host)

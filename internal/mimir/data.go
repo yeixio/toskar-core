@@ -130,7 +130,7 @@ func (s *Store) openDatabase(ctx context.Context, src Source) (*DataConn, error)
 			s.Reached(ctx, to, "asked a question of the data source "+src.Name)
 		}
 	}
-	db, err := sql.Open(driver, dsn)
+	db, err := openDB(driver, dsn)
 	if err != nil {
 		return nil, redact(err, sec)
 	}

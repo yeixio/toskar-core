@@ -19,6 +19,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/yeixio/toskar-core/internal/outbound"
 )
 
 // ErrPrivate is an address on this computer or the local network.
@@ -89,6 +91,10 @@ func (g *Guard) Lookup(ctx context.Context, host string) ([]netip.Addr, error) {
 			return nil, ErrPrivate
 		}
 		return []netip.Addr{a}, nil
+	}
+	// Before the name is looked up, so not even the name leaves (#232).
+	if err := outbound.Check(host); err != nil {
+		return nil, err
 	}
 	var r Resolver = net.DefaultResolver
 	if g.Resolver != nil {
@@ -168,6 +174,6 @@ func Control(_, address string, _ syscall.RawConn) error {
 func (g *Guard) Client(timeout time.Duration) *http.Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.Proxy = nil
-	tr.DialContext = g.DialContext
+	tr.DialContext = outbound.Dialer(g.DialContext)
 	return &http.Client{Timeout: timeout, Transport: tr}
 }

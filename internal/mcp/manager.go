@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/outbound"
 	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -53,6 +54,10 @@ var ErrUnknown = contracts.NewError("MCP_NOT_FOUND", nil, errors.New("no such to
 
 // Manager adds, runs, and removes tool sources.
 type Manager struct {
+	// hosts are the sources with tools, by id: the address of one on the
+	// web, or "" for a program (see GoesOnline).
+	hosts sync.Map
+
 	db       *sql.DB
 	secrets  SecretStore
 	registry Registry
@@ -202,6 +207,24 @@ func (m *Manager) stopIdle() {
 	}
 	m.mu.Unlock()
 	for _, c := range idle {
+		c.Close()
+	}
+}
+
+// StopPrograms stops the sources that are programs on this computer, which
+// go online without Toskar seeing it (#232).
+func (m *Manager) StopPrograms() {
+	m.mu.Lock()
+	var stop []*Client
+	for _, s := range m.servers {
+		if s.client != nil && !s.spec.Remote() {
+			stop = append(stop, s.client)
+			s.client = nil
+			s.logs.add("info", "Stopped: nothing may leave this computer.")
+		}
+	}
+	m.mu.Unlock()
+	for _, c := range stop {
 		c.Close()
 	}
 }
@@ -706,6 +729,11 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 		}
 		return c, err
 	}
+	// What a program sends can't be seen, so none runs while nothing may
+	// leave this computer (#232).
+	if err := outbound.Program(); err != nil {
+		return nil, err
+	}
 	args := make([]string, len(spec.Args))
 	for i, a := range spec.Args {
 		args[i] = expandHome(a)
@@ -997,6 +1025,26 @@ func (m *Manager) registerLocked(srv *server) {
 		m.registry.Register(&sourceTool{m: m, serverID: srv.id, name: names[def.ID], def: def})
 	}
 	tools.SetConnected("mcp:"+srv.id, defs)
+	host := ""
+	if srv.spec.Remote() {
+		if u, err := url.Parse(srv.spec.URL); err == nil {
+			host = u.Host
+		}
+	}
+	m.hosts.Store(srv.id, host)
+}
+
+// GoesOnline reports a source that can't be used while nothing may leave
+// this computer (#232): a program, whose connections Toskar can't see, or a
+// server at an address that isn't allowed. It takes no lock, since the
+// registry asks while the manager holds its own.
+func (m *Manager) GoesOnline(id string) bool {
+	host, _ := m.hosts.Load(id)
+	h, _ := host.(string)
+	if h == "" {
+		return outbound.On()
+	}
+	return outbound.Check(h) != nil
 }
 
 func (m *Manager) unregisterLocked(srv *server) {

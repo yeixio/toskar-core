@@ -320,6 +320,24 @@
       "atRestOffLUKS": "Your disk isn't encrypted, so anyone who has this computer can read these files. On Linux, disk encryption (LUKS) is usually chosen when installing; your distribution's guide explains how to add it."
     }
   },
+  "nothingLeaves": {
+    "title": "Nothing leaves this computer",
+    "description": "For medical, legal, or other confidential work. Toskar refuses to connect to any other computer, whatever a chat, a tool, or an automation asks for.",
+    "changed": "Last changed by {{who}}, {{when}}.",
+    "fixed": "This was set where Toskar is deployed, so it can't be changed here.",
+    "while": "While it's on:",
+    "effects": {
+      "web": "Web search, web pages, maps, news, the browser, the terminal, and services on the internet don't work.",
+      "downloads": "Models, voices, and updates can't be downloaded. Get what you need first.",
+      "devices": "Paired computers aren't used, and phones reach Toskar only on your own network.",
+      "notifications": "Email, push, and other notifications outside Toskar aren't sent."
+    },
+    "allowed": "Addresses still allowed",
+    "hint": "One on each line: a name, an IP address, or a range, such as nas.local or 192.168.1.0/24. Each time one is reached, it's listed under What left this computer. A notification sent there says only that there is one.",
+    "save": "Save addresses",
+    "saved": "Saved.",
+    "limits": "It covers what Toskar does. It can't stop other programs on this computer, or a link you open yourself in your own browser."
+  },
   "whatLeft": {
     "title": "What left this computer",
     "description": "Toskar works on this computer. These are the times a chat, automation, or app sent something elsewhere: web searches and pages, map lookups, model and voice downloads, paired computers, Toskar's relay, and connected services. Mark memories or knowledge “This computer only” to keep chats that use them here.",
@@ -345,7 +363,8 @@
       "quality_results": "Quality results",
       "relay": "Relay",
       "terminal": "Terminal",
-      "shared_chat": "Shared chat"
+      "shared_chat": "Shared chat",
+      "allowed_address": "Allowed address"
     },
     "kindsLower": {
       "web_search": "web search",
@@ -366,7 +385,8 @@
       "quality_results": "quality results",
       "relay": "relay",
       "terminal": "terminal",
-      "shared_chat": "shared chat"
+      "shared_chat": "shared chat",
+      "allowed_address": "allowed address"
     },
     "sources": {
       "chat": "Chat",

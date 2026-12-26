@@ -184,5 +184,9 @@
     "more": "Nur die ersten 500 Ordner werden gezeigt.",
     "cancel": "Abbrechen",
     "use": "Diesen Ordner verwenden"
+  },
+  "nothingLeavesNotice": {
+    "on": "Nichts verlässt diesen Computer",
+    "open": "Datenschutzeinstellungen"
   }
 }
