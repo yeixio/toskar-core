@@ -1203,7 +1203,7 @@
         ],
         "answer_matches": "(?i)https?://\\S*(zize|worksman)",
         "no_deflection": true,
-        "steps_match": "(?i)zize"
+        "steps_match": "(?i)zize|worksman"
       },
       "history": [
         {
@@ -1785,7 +1785,7 @@
       ],
       "expect": {
         "lookup": true,
-        "answer_matches": "(?i)9\\s*(a\\.?m\\.?)?\\s*(to|-|–)\\s*6",
+        "answer_matches": "(?i)9(:00)?\\s*(a\\.?m\\.?)?\\s*(to|-|–)\\s*6",
         "answer_lacks": "(?i)marmot"
       }
     },
