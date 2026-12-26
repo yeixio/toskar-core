@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -191,7 +192,7 @@ func TestServe(t *testing.T) {
 	r.python = python
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	m, err := r.StartModel(ctx, pluginapi.ModelStartConfig{ModelID: "m", ModelPath: model, Context: 1024})
+	m, err := r.StartModel(ctx, pluginapi.ModelStartConfig{ModelID: "m", ModelPath: model, Context: 1024, Slots: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,6 +225,38 @@ func TestServe(t *testing.T) {
 	if _, last := chat(strings.Repeat("hello world ", 2000)); !strings.Contains(last.Error, "window of 1024") {
 		t.Errorf("too long: %+v", last)
 	}
+
+	// An answer held to a schema is JSON of that shape, whatever the model
+	// would write (#1709), and several at once keep to their own.
+	var held sync.WaitGroup
+	for range 3 {
+		held.Go(func() {
+			ch, err := llamacpp.NewClient().Chat(ctx, pluginapi.ChatRequest{
+				ModelEndpoint: m.Endpoint, Stream: true, MaxTokens: 700, NoThinking: true,
+				Messages:       []pluginapi.ChatMessage{{Role: "user", Content: "hello"}},
+				ResponseSchema: json.RawMessage(`{"type":"object","properties":{"city":{"enum":["Juneau","Oslo"]},"days":{"type":"integer","minimum":1,"maximum":9}},"required":["city","days"],"additionalProperties":false}`),
+			})
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			var text strings.Builder
+			for c := range ch {
+				text.WriteString(c.Content)
+				if c.Error != "" {
+					t.Error(c.Error)
+				}
+			}
+			var got struct {
+				City string `json:"city"`
+				Days int    `json:"days"`
+			}
+			if err := json.Unmarshal([]byte(text.String()), &got); err != nil || (got.City != "Juneau" && got.City != "Oslo") || got.Days < 1 {
+				t.Errorf("held to a schema: %q, %v", text.String(), err)
+			}
+		})
+	}
+	held.Wait()
 
 	// A web page can't use it, and a request can't name another model.
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, m.Endpoint+"/v1/models", nil)
