@@ -318,6 +318,11 @@ func (d realDriver) Run(t *testing.T, c Case) Result {
 		if c.Effort != "" {
 			body["effort"] = c.Effort
 		}
+		// Models that answer first by default think only when they're asked
+		// to, so a run that compares how thinking is kept asks (#1316).
+		if v := config.Env("QUALITY_THINKING"); v != "" {
+			body["thinking"] = v
+		}
 		d.sampled(body)
 		d.do(t, http.MethodPost, "/api/v1/chat", body, nil)
 	}

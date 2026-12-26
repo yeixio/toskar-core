@@ -17,6 +17,13 @@ name: MoE bench
 # bench does whatever of that is missing, then measures. The card and most of
 # the memory have to be free: stop Toskar on the rig first.
 #
+# avalon measures only Avalon, on the cases its README has: 32k, 131k, and
+# 250k filled, held to 14 and 28 GB of memory, and quality on GSM8K and on
+# Toskar's own set. Nothing is downloaded once its model is there, and the
+# card has to be free as for bench. The memory limit is the container's; the
+# driver's own limit stays the rig's, so a computer that really has 16 or 32
+# GB is slower than this.
+#
 # clean-stock removes stock llama.cpp's model (87 GiB) and image, and keeps
 # Avalon's for more tests. clean removes both. A later prepare or bench
 # downloads what's missing again.
@@ -25,9 +32,9 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: probe (nothing downloaded), prepare (about 186 GB the first time), bench (needs Toskar stopped on the rig), clean-stock (removes stock llama.cpp's model), or clean (removes both models).
+        description: probe (nothing downloaded), prepare (about 186 GB the first time), bench (needs Toskar stopped on the rig), avalon (its long, low-memory, and quality cases, with Toskar stopped too), clean-stock (removes stock llama.cpp's model), or clean (removes both models).
         type: choice
-        options: [probe, prepare, bench, clean-stock, clean]
+        options: [probe, prepare, bench, avalon, clean-stock, clean]
         default: probe
       memory:
         description: Memory a server may use, its cached model file included.
@@ -108,7 +115,7 @@ jobs:
           echo "Free disk on the rig: $before before, $(free) after." | tee -a "$GITHUB_STEP_SUMMARY"
 
   bench:
-    if: inputs.step == 'prepare' || inputs.step == 'bench'
+    if: inputs.step == 'prepare' || inputs.step == 'bench' || inputs.step == 'avalon'
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 600
     env:
@@ -117,6 +124,9 @@ jobs:
       LLAMA_REF: ${{ inputs.llama_ref }}
       ROCM_IMAGE: rocm/dev-ubuntu-24.04:7.2.4-complete
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: ROCm can reach the card
         run: |
           if [ ! -e /dev/kfd ]; then
@@ -125,17 +135,23 @@ jobs:
           fi
 
       - name: Download the models
+        env:
+          STEP: ${{ inputs.step }}
         run: |
           # Kept in a volume: a later run downloads nothing again.
           docker volume create toskar-moe-models >/dev/null
-          docker run --rm -v toskar-moe-models:/models python:3.12-slim sh -c '
+          docker run --rm -e STEP -v toskar-moe-models:/models python:3.12-slim sh -c '
             set -e
+            if [ "$STEP" = avalon ] && [ -e /models/avalon/Qwen3.8-Flash-Next-Avalon-IQ3KS-00033-of-00033.gguf ]; then exit 0; fi
             pip install --quiet "huggingface_hub==0.36.0"
             hf download freriadoc/Qwen3.8-Flash-Next-Avalon-GGUF --local-dir /models/avalon
+            if [ "$STEP" = avalon ]; then exit 0; fi
             hf download unsloth/Qwen3.8-Flash-Next-GGUF --include "UD-IQ4_XS/*" --local-dir /models/unsloth
             du -sh /models/avalon /models/unsloth'
 
       - name: Build Avalon and llama.cpp for the card
+        env:
+          STEP: ${{ inputs.step }}
         run: |
           build() { # name repo ref
             docker build -t "toskar-moe-$1" --build-arg REPO="$2" --build-arg REF="$3" --build-arg BASE="$ROCM_IMAGE" -f - . <<'EOF'
@@ -151,10 +167,13 @@ jobs:
           EOF
           }
           build avalon https://github.com/freriadoc/Avalon "$AVALON_REF"
-          build llamacpp https://github.com/ggml-org/llama.cpp "$LLAMA_REF"
+          if [ "$STEP" != avalon ]; then
+            build llamacpp https://github.com/ggml-org/llama.cpp "$LLAMA_REF"
+          fi
+          echo "Avalon is at $(docker run --rm toskar-moe-avalon git -C /src log -1 --format='%h, %cs')." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: The card is free
-        if: inputs.step == 'bench'
+        if: inputs.step == 'bench' || inputs.step == 'avalon'
         run: |
           for d in /sys/class/drm/card*/device; do
             [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
@@ -217,6 +236,66 @@ jobs:
           measure "Avalon, IQ3_KS, MTP" toskar-moe-avalon -m "$avalon" "${common[@]}" -b 9536 -ub 9536 \
             -md "$mtp" --spec-type draft-mtp --spec-draft-n-max 2 -ubd 256 -ctkd q8_0 -ctvd q8_0
 
+      # Avalon alone (scripts/moe-bench/avalon.py): each case has a container
+      # of its own, so one that fails, as a small memory can, leaves the rest.
+      - name: Measure Avalon's cases
+        if: inputs.step == 'avalon'
+        run: |
+          set -o pipefail
+          mkdir -p .moe/gsm8k
+          for f in train test; do
+            curl -fsSL --retry 3 -o ".moe/gsm8k/$f.jsonl" "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/$f.jsonl"
+          done
+          card= most=0
+          for d in /sys/class/drm/renderD*/device; do
+            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
+            size=$(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0)
+            if [ "$size" -gt "$most" ]; then
+              most=$size card=/dev/dri/$(basename "$(dirname "$d")")
+            fi
+          done
+          [ -n "$card" ] || { echo "::error::There's no AMD graphics card."; exit 1; }
+          failed=0
+          avalon() { # memory case label, and more docker arguments
+            memory=$1 case=$2 label=$3; shift 3
+            docker run --rm --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
+              --memory "$memory" --memory-swap "$memory" \
+              -v toskar-moe-models:/models:ro -v "$PWD/scripts/moe-bench:/bench:ro" -v "$PWD/.moe/gsm8k:/gsm8k:ro" \
+              "$@" toskar-moe-avalon python3 -u /bench/avalon.py "$case" "$label" /gsm8k
+          }
+          measure() { avalon "$@" | tee -a .moe/avalon.jsonl || { echo "::warning::$3, $2 case: it failed."; failed=1; }; }
+          measure "$MEMORY" long "Avalon"
+          measure 28g memory "Avalon, held to 28 GB"
+          measure 14g memory "Avalon, held to 14 GB"
+          measure "$MEMORY" gsm8k "Avalon, MTP"
+
+          # Toskar's quality set, its answers written by Avalon.
+          net=toskar-moe-quality
+          clean() { docker rm -f "$net" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true; }
+          clean
+          trap clean EXIT
+          docker network create "$net" >/dev/null
+          avalon "$MEMORY" serve "Avalon" -d --name "$net" --network "$net"
+          docker run --rm --network "$net" --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 \
+            -v "$PWD:/src" -w /src -v toskar-quality-go:/go \
+            -e TOSKAR_QUALITY_MODEL_URL="http://$net:8080" -e TOSKAR_QUALITY_REPORT=/src/.moe/quality.md \
+            golang:1.26-bookworm sh -c "
+              for i in \$(seq 1 900); do curl -sf http://$net:8080/health >/dev/null && break; sleep 2; done
+              go test ./tests/quality -run 'TestQualitySet|TestLongTasks\$|TestCodingTasks\$' -count=1 -v -timeout 180m" |
+            tee .moe/quality.log | grep -E '^--- |quality:|tasks \(' || failed=1
+          {
+            echo "## Avalon's cases on the rig"
+            echo
+            echo '```json'
+            cat .moe/avalon.jsonl
+            echo '```'
+            echo
+            echo '```text'
+            grep -E 'quality:|tasks \(' .moe/quality.log || echo "The quality set didn't finish."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"
+
       - name: Summary
         if: always() && inputs.step == 'bench'
         run: |
@@ -235,7 +314,7 @@ jobs:
           EOF
 
       - uses: actions/upload-artifact@v7
-        if: always() && inputs.step == 'bench'
+        if: always() && (inputs.step == 'bench' || inputs.step == 'avalon')
         with:
           name: moe-bench
           path: .moe/
