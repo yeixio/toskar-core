@@ -5,7 +5,7 @@ import { ShownError, shownError } from '@/components/ui/ShownError'
 import { api } from '@/lib/api'
 import type { PrivateItem } from '@/types/api'
 import { Dialog } from './Dialog'
-import { fromLines, toLines } from './privateItems'
+import { fromLines, fromTags, toLines } from './privateItems'
 
 /** Writes a new note or checklist, or changes one. */
 export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem['kind']; onClose: () => void }) {
@@ -16,6 +16,8 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
   const before = kind === 'note' ? (old?.text ?? '') : toLines(old?.entries ?? [])
   const [title, setTitle] = useState(old?.title ?? '')
   const [body, setBody] = useState(before)
+  const oldTags = (old?.tags ?? []).join(', ')
+  const [tags, setTags] = useState(oldTags)
   const [leaving, setLeaving] = useState(false)
   const input = {
     kind,
@@ -23,6 +25,7 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
     text: kind === 'note' ? body : old?.text,
     entries: kind === 'note' ? [] : fromLines(body),
     pinned: old?.pinned ?? false,
+    tags: fromTags(tags),
   }
   const save = useMutation({
     mutationFn: () => (old ? api.updatePrivateItem(old.id, input) : api.createPrivateItem(input)),
@@ -41,7 +44,7 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
     }, 4 * 60_000)
     return () => clearInterval(every)
   }, [queryClient])
-  const changed = title !== (old?.title ?? '') || body !== before
+  const changed = title !== (old?.title ?? '') || body !== before || tags !== oldTags
   const write = (change: () => void) => {
     wrote.current = true
     setLeaving(false)
@@ -80,6 +83,19 @@ export function ItemDialog({ item, onClose }: { item: PrivateItem | PrivateItem[
             {t('fields.linesHint')}
           </p>
         ) : null}
+        <label className="block space-y-1">
+          <span className="text-sm text-ink">{t('fields.tags')}</span>
+          <input
+            dir="auto"
+            className="field w-full"
+            value={tags}
+            aria-describedby="private-tags"
+            onChange={(event) => write(() => setTags(event.target.value))}
+          />
+        </label>
+        <p id="private-tags" className="text-xs text-ink-muted">
+          {t('fields.tagsHint')}
+        </p>
         {save.error ? <ShownError {...shownError(save.error)} role="alert" /> : null}
         {leaving ? (
           <p role="alert" className="text-sm text-warning">

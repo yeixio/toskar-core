@@ -26,12 +26,14 @@ import (
 )
 
 const (
-	// MaxTitleRunes, MaxTextRunes, MaxEntries, and MaxEntryRunes cap one
-	// item, and MaxItems how many a person keeps.
+	// MaxTitleRunes, MaxTextRunes, MaxEntries, MaxEntryRunes, MaxTags, and
+	// MaxTagRunes cap one item, and MaxItems how many a person keeps.
 	MaxTitleRunes = 120
 	MaxTextRunes  = 50_000
 	MaxEntries    = 500
 	MaxEntryRunes = 500
+	MaxTags       = 10
+	MaxTagRunes   = 40
 	MaxItems      = 2000
 	// MinPassphrase is the shortest passphrase.
 	MinPassphrase = 10
@@ -49,6 +51,7 @@ var (
 	ErrPassphrase = contracts.Errorf("PRIVATE_PASSPHRASE_SHORT", map[string]any{"min": MinPassphrase}, "a passphrase needs at least %d characters", MinPassphrase)
 	ErrItem       = contracts.Errorf("PRIVATE_ITEM", map[string]any{"title": MaxTitleRunes, "text": MaxTextRunes, "entries": MaxEntries, "entry": MaxEntryRunes},
 		"an item is a note or a checklist with a title of up to %d characters, %d characters of text, and %d entries of %d characters", MaxTitleRunes, MaxTextRunes, MaxEntries, MaxEntryRunes)
+	ErrTags = contracts.Errorf("PRIVATE_TAGS", map[string]any{"tags": MaxTags, "tag": MaxTagRunes}, "an item has up to %d tags of up to %d characters", MaxTags, MaxTagRunes)
 	ErrFull = contracts.Errorf("PRIVATE_FULL", map[string]any{"max": MaxItems}, "you can keep %d private items", MaxItems)
 	// ErrNoOne is a request from no one person, who has no items.
 	ErrNoOne = contracts.NewError("PRIVATE_NO_ONE", nil, errors.New("private items belong to a person who is signed in"))
@@ -366,12 +369,13 @@ type body struct {
 	Text    string                   `json:"text,omitempty"`
 	Entries []contracts.PrivateEntry `json:"entries,omitempty"`
 	Pinned  bool                     `json:"pinned,omitempty"`
+	Tags    []string                 `json:"tags,omitempty"`
 }
 
 func about(person, id string) string { return "item:" + person + ":" + id }
 
 // List is the person's items, pinned first, then what changed last. With
-// words, only those whose title, text, or entries have every one of them.
+// words, only those whose title, text, entries, or tags have every one of them.
 // The search happens in memory: no index of the items is on disk.
 func (s *Store) List(ctx context.Context, words string) ([]contracts.PrivateItem, error) {
 	person, err := me(ctx)
@@ -417,7 +421,7 @@ func has(item contracts.PrivateItem, want []string) bool {
 	if len(want) == 0 {
 		return true
 	}
-	text := []string{item.Title, item.Text}
+	text := append([]string{item.Title, item.Text}, item.Tags...)
 	for _, e := range item.Entries {
 		text = append(text, e.Text)
 	}
@@ -443,6 +447,9 @@ func read(row interface{ Scan(...any) error }, key []byte, person string) (contr
 	item.Kind, item.Title, item.Text, item.Entries, item.Pinned = b.Kind, b.Title, b.Text, b.Entries, b.Pinned
 	if item.Entries == nil {
 		item.Entries = []contracts.PrivateEntry{}
+	}
+	if item.Tags = b.Tags; item.Tags == nil {
+		item.Tags = []string{}
 	}
 	item.CreatedAt, _ = time.Parse(time.RFC3339Nano, created)
 	item.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updated)
@@ -470,9 +477,24 @@ func (s *Store) get(ctx context.Context, key []byte, person, id string) (contrac
 	return item, err
 }
 
-// checked is an item's body, tidied, or ErrItem.
+// tidyTags are tags without a leading #, extra spaces, or repeats.
+func tidyTags(in []string) []string {
+	var out []string
+	for _, tag := range in {
+		tag = strings.Join(strings.Fields(strings.TrimLeft(strings.TrimSpace(tag), "#")), " ")
+		if tag != "" && !slices.ContainsFunc(out, func(have string) bool { return strings.EqualFold(have, tag) }) {
+			out = append(out, tag)
+		}
+	}
+	return out
+}
+
+// checked is an item's body, tidied, or ErrItem or ErrTags.
 func checked(in contracts.PrivateItemInput) (body, error) {
-	b := body{Kind: in.Kind, Title: strings.TrimSpace(in.Title), Text: strings.TrimSpace(in.Text), Pinned: in.Pinned}
+	b := body{Kind: in.Kind, Title: strings.TrimSpace(in.Title), Text: strings.TrimSpace(in.Text), Pinned: in.Pinned, Tags: tidyTags(in.Tags)}
+	if len(b.Tags) > MaxTags || slices.ContainsFunc(b.Tags, func(tag string) bool { return utf8.RuneCountInString(tag) > MaxTagRunes }) {
+		return b, ErrTags
+	}
 	for _, e := range in.Entries {
 		if e.Text = strings.TrimSpace(e.Text); e.Text != "" {
 			b.Entries = append(b.Entries, e)
@@ -532,7 +554,7 @@ func sealBody(key []byte, b body, person, id string) ([]byte, error) {
 	return seal(key, plain, about(person, id))
 }
 
-// Update replaces an item's contents.
+// Update replaces an item's contents. Without tags, it keeps those it has.
 func (s *Store) Update(ctx context.Context, id string, in contracts.PrivateItemInput) (contracts.PrivateItem, error) {
 	person, err := me(ctx)
 	if err != nil {
@@ -545,6 +567,13 @@ func (s *Store) Update(ctx context.Context, id string, in contracts.PrivateItemI
 	key, err := s.key(ctx, person)
 	if err != nil {
 		return contracts.PrivateItem{}, err
+	}
+	if in.Tags == nil {
+		old, err := s.get(ctx, key, person, id)
+		if err != nil {
+			return contracts.PrivateItem{}, err
+		}
+		b.Tags = old.Tags
 	}
 	sealed, err := sealBody(key, b, person, id)
 	if err != nil {

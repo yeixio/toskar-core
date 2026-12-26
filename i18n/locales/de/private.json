@@ -4,6 +4,7 @@
   "loading": "Private Notizen werden geladen…",
   "none": "Hier ist noch nichts. Schreibe eine Notiz oder lege eine Checkliste an, etwa zum Packen.",
   "noMatch": "Nichts gefunden.",
+  "onlyTag": "Nur anzeigen",
   "search": "Private Notizen durchsuchen",
   "newNote": "Neue Notiz",
   "newChecklist": "Neue Checkliste",
@@ -33,7 +34,9 @@
     "title": "Titel",
     "text": "Text",
     "entries": "Punkte",
-    "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt."
+    "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt.",
+    "tags": "Tags",
+    "tagsHint": "Mit Kommas trennen, zum Beispiel Reise, Haus."
   },
   "passphrase": {
     "add": "Mit Passphrase sperren",

@@ -362,6 +362,7 @@
   "PRIVATE_TOO_MANY_TRIES": "Trop d’essais incorrects. Attendez 15 minutes, puis réessayez.",
   "PRIVATE_PASSPHRASE_SHORT": "Une phrase secrète doit avoir au moins {{min}} caractères.",
   "PRIVATE_ITEM": "Écrivez quelque chose : un titre de {{title}} caractères au plus, jusqu’à {{text}} caractères de texte et jusqu’à {{entries}} éléments de {{entry}} caractères.",
+  "PRIVATE_TAGS": "Une note peut avoir jusqu’à {{tags}} étiquettes de {{tag}} caractères maximum.",
   "PRIVATE_FULL": "Vous pouvez garder {{max}} notes privées. Supprimez-en d’abord.",
   "PRIVATE_NO_ONE": "Les notes privées appartiennent à une personne connectée comme membre ou administrateur.",
   "KEY_NOT_PRIVATE": "Une clé d’API ne peut pas accéder aux notes privées. Ouvrez-les dans Toskar.",

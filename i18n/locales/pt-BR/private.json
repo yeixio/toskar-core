@@ -4,6 +4,7 @@
   "loading": "Carregando suas notas privadas…",
   "none": "Nada aqui ainda. Escreva uma nota ou faça uma lista, por exemplo do que levar na mala.",
   "noMatch": "Nada encontrado.",
+  "onlyTag": "Mostrar só",
   "search": "Buscar nas notas privadas",
   "newNote": "Nova nota",
   "newChecklist": "Nova lista",
@@ -35,7 +36,9 @@
     "title": "Título",
     "text": "Texto",
     "entries": "Itens",
-    "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita."
+    "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita.",
+    "tags": "Etiquetas",
+    "tagsHint": "Separe com vírgulas, por exemplo viagem, casa."
   },
   "passphrase": {
     "add": "Bloquear com uma frase secreta",

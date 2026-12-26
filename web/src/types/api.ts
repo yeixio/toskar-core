@@ -2452,6 +2452,8 @@ export interface PrivateItem {
   text?: string
   entries: PrivateEntry[]
   pinned: boolean
+  /** The words its person sorts it by. */
+  tags: string[]
   created_at: string
   updated_at: string
 }
@@ -2461,7 +2463,7 @@ export interface PrivateEntry {
   done: boolean
 }
 
-export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned'>
+export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned' | 'tags'>
 
 /** Whether a passphrase locks a person's private items, and whether they are locked now. */
 export interface PrivateStatus {

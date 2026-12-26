@@ -10,7 +10,7 @@ import type { PrivateItem } from '@/types/api'
 import { DeleteDialog, ItemCard } from './ItemCard'
 import { ItemDialog } from './ItemDialog'
 import { PassphraseDialog, UnlockCard } from './Passphrase'
-import { matches } from './privateItems'
+import { allTags, hasTag, matches } from './privateItems'
 import { usePrivateItems, usePrivateStatus } from './usePrivate'
 
 /**
@@ -43,6 +43,7 @@ function Items({ passphrase }: { passphrase: boolean }) {
   const queryClient = useQueryClient()
   const items = usePrivateItems(true)
   const [words, setWords] = useState('')
+  const [only, setOnly] = useState('')
   const [editing, setEditing] = useState<PrivateItem | PrivateItem['kind'] | null>(null)
   const [setting, setSetting] = useState(false)
   // The items chosen to delete; null while not choosing.
@@ -53,7 +54,10 @@ function Items({ passphrase }: { passphrase: boolean }) {
     onSuccess: (now) => queryClient.setQueryData(['private-status'], now),
   })
   const all = items.data ?? []
-  const shown = all.filter((item) => matches(item, words))
+  const tags = allTags(all)
+  // A tag whose last item lost it, or was deleted, filters nothing.
+  const tag = tags.find((one) => one.toLocaleLowerCase() === only.toLocaleLowerCase())
+  const shown = all.filter((item) => matches(item, words) && (!tag || hasTag(item, tag)))
   const toggle = (id: string) => setChosen((ids) => (ids?.includes(id) ? ids.filter((i) => i !== id) : [...(ids ?? []), id]))
 
   return (
@@ -110,6 +114,25 @@ function Items({ passphrase }: { passphrase: boolean }) {
           </>
         )}
       </div>
+      {tags.length > 0 ? (
+        <div role="group" aria-label={t('onlyTag')} className="flex flex-wrap items-center gap-2">
+          <span aria-hidden="true" className="text-sm text-ink-muted">
+            {t('onlyTag')}
+          </span>
+          {tags.map((one) => (
+            <button
+              key={one}
+              type="button"
+              dir="auto"
+              className={[one === tag ? 'btn-primary' : 'btn-secondary', 'btn-sm max-w-full break-words'].join(' ')}
+              aria-pressed={one === tag}
+              onClick={() => setOnly(one === tag ? '' : one)}
+            >
+              {one}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {lock.error ? <ShownError {...shownError(lock.error)} role="alert" /> : null}
       {items.isLoading ? <Skeleton label={t('loading')} shape="cards" /> : null}
       {items.isError && !items.data ? (

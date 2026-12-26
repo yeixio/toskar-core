@@ -1407,6 +1407,7 @@ type PrivateItem struct {
 	Text      string         `json:"text,omitempty"`
 	Entries   []PrivateEntry `json:"entries"`
 	Pinned    bool           `json:"pinned"`
+	Tags      []string       `json:"tags"`
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
 }
@@ -1424,6 +1425,9 @@ type PrivateItemInput struct {
 	Text    string         `json:"text,omitempty"`
 	Entries []PrivateEntry `json:"entries,omitempty"`
 	Pinned  bool           `json:"pinned,omitempty"`
+	// Tags are the words to sort it by. Left out, a changed item keeps the
+	// ones it has, as an app from before contract 1.203 doesn't send them.
+	Tags []string `json:"tags,omitempty"`
 }
 
 // PrivateStatus says whether a passphrase locks a person's private items,

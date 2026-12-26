@@ -12,8 +12,8 @@ vi.mock('@/lib/api', async () => {
 })
 
 const now = new Date().toISOString()
-const packing: PrivateItem = { id: 'p1', kind: 'checklist', title: 'Packing', entries: [{ text: 'tent', done: false }], pinned: false, created_at: now, updated_at: now }
-const garage: PrivateItem = { id: 'p2', kind: 'note', title: 'Garage', text: 'The code is 4417', entries: [], pinned: false, created_at: now, updated_at: now }
+const packing: PrivateItem = { id: 'p1', kind: 'checklist', title: 'Packing', entries: [{ text: 'tent', done: false }], pinned: false, tags: [], created_at: now, updated_at: now }
+const garage: PrivateItem = { id: 'p2', kind: 'note', title: 'Garage', text: 'The code is 4417', entries: [], pinned: false, tags: [], created_at: now, updated_at: now }
 
 function show(ids: string[], askDelete?: boolean) {
   render(

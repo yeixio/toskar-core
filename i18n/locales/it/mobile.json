@@ -1981,6 +1981,9 @@
       "title": "Hai perso la passphrase?",
       "code": "Anche il codice di recupero apre le tue note. Inseriscilo al posto della passphrase, poi impostane una nuova.",
       "both": "Senza nessuno dei due nessuno può aprirle, e Toskar non può aiutarti. Per eliminarle tutte e ricominciare, apri Note private in Toskar sul tuo computer."
-    }
+    },
+    "tags": "Etichette",
+    "tagsHint": "Separale con virgole, per esempio viaggio, casa.",
+    "onlyTag": "Mostra solo"
   }
 }
