@@ -12,6 +12,9 @@ name: Runner disk
 #     the shared tool cache,
 #   - the quality runner's own Docker and models to theirs
 #     (.github/scripts/quality-prune.sh: QUALITY_MODEL_DAYS 21, QUALITY_MODEL_GB 100).
+# With less than DISK_FLOOR_GB (default 100) free, the caches and models keep
+# less until there is room again. Then it lists what uses the disk
+# (.github/scripts/disk-report.sh), since most of it may be none of these.
 # Volumes other than the quality models, and running containers, are never touched.
 
 on:
@@ -38,6 +41,7 @@ jobs:
       WORK_DAYS: ${{ vars.WORK_DAYS }}
       WORK_GB: ${{ vars.WORK_GB }}
       TOOL_DAYS: ${{ vars.TOOL_CACHE_DAYS || '30' }}
+      DISK_FLOOR_GB: ${{ vars.DISK_FLOOR_GB }}
     steps:
       - uses: actions/checkout@v7
       - name: Prune Docker and the runners' checkouts
@@ -72,6 +76,9 @@ jobs:
               rm -rf "$v" "${v%/}.complete"
             fi
           done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What uses the disk
+        run: |
+          { echo '```'; .github/scripts/disk-report.sh; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # The quality runner (rootless Docker of its own) between quality runs.
   quality:
@@ -85,4 +92,8 @@ jobs:
         env:
           QUALITY_MODEL_DAYS: ${{ vars.QUALITY_MODEL_DAYS }}
           QUALITY_MODEL_GB: ${{ vars.QUALITY_MODEL_GB }}
+          DISK_FLOOR_GB: ${{ vars.DISK_FLOOR_GB }}
           BUILD_CACHE_GB: ${{ vars.BUILD_CACHE_GB }}
+      - name: What uses the disk
+        run: |
+          { echo '```'; .github/scripts/disk-report.sh; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
