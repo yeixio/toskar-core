@@ -399,7 +399,7 @@
     "afterSucceeded": "Jedes Mal, wenn sie fertig ist",
     "afterNotified": "Nur wenn sie benachrichtigt",
     "afterHint": "Sie läuft direkt nach der anderen Automation und erhält deren Ergebnis. Ein Lauf, der einer anderen folgt, kann keine Werkzeuge nutzen, die außerhalb von Toskar etwas ändern.",
-    "runsDevice": "Wenn sich ein Gerät ändert",
+    "runsDevice": "Wenn sich ein Gerät ändert oder etwas passiert",
     "device": "Gerät",
     "deviceTo": "Ändert sich zu",
     "deviceToAny": "Jede Änderung",
@@ -412,6 +412,10 @@
       "s3600": "1 Stunde"
     },
     "deviceHint": "Sie läuft, sobald sich das Gerät ändert, und erfährt, was sich geändert hat. Änderungen während der Wartezeit nach einem Lauf starten keinen weiteren, sodass ein flackernder Sensor sie nur einmal startet.",
+    "eventHint": "Sie läuft, sobald es passiert, und erfährt, was passiert ist. Was während eines Laufs oder der Wartezeit danach passiert, erfährt der nächste Lauf zusammen.",
+    "eventCantAsk": "Dieses Ereignis braucht „{{name}}“. Danach kann Toskar hier nicht fragen.",
+    "eventAny": "Beliebig",
+    "eventOnePerLine": "Eins pro Zeile",
     "cameras": "Kameras ansehen",
     "camerasHint": "Jeder Lauf beginnt mit einem Bild dieser Kameras, das ein Modell bekommt, das Bilder sehen kann. Bis zu {{count}}.",
     "position": "{{name}} drehen zu",
@@ -431,6 +435,7 @@
       "lock": "Schlösser",
       "cover": "Rollläden",
       "climate": "Klima",
+      "event": "Plugins und Werkzeugquellen",
       "other": "Sonstiges"
     },
     "needsToolModel": "Das gewählte Modell kann keine Werkzeuge nutzen. Es öffnet keine Seiten und nutzt die hier gewählten Werkzeuge nicht, sondern antwortet aus dem, was es schon weiß. Wähle ein Modell, das Werkzeuge nutzen kann, oder installiere eins.",

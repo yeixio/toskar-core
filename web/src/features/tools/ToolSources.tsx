@@ -267,6 +267,21 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
 
       {source.plugin?.sandboxed && <PluginNetwork key={source.plugin.network.join()} network={source.plugin.network} m={m} />}
 
+      {(source.events?.length ?? 0) > 0 && (
+        <div className="space-y-1">
+          <p className="label-caps">{t('sources.events')}</p>
+          <p className="text-xs text-ink-faint">{t('sources.eventsHelp')}</p>
+          <ul className="space-y-1 text-sm">
+            {source.events?.map((e) => (
+              <li key={e.name}>
+                <span className="font-mono text-xs">{e.name}</span>
+                {e.description ? <span className="text-ink-muted"> {e.description}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {source.has_prompts && <Prompts source={source} />}
       <SourceLog id={source.id} />
 

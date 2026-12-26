@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.211"
+  version: "1.212"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2526,10 +2526,10 @@ paths:
           in: query
           schema:
             type: string
-            enum: [camera, sensor, speaker, light, switch, lock, cover, climate, other]
+            enum: [camera, sensor, speaker, light, switch, lock, cover, climate, event, other]
       responses:
         "200":
-          description: "{devices: [{connector, device, name, kind, state}]}"
+          description: "{devices: [{connector, device, name, kind, state, description, input_schema}]}. An event of a plugin or other tool source is one too, of the kind event with the connector plugin; input_schema is the JSON Schema of what it asks for (#587, contract 1.212)."
         "502":
           description: The service couldn't be read (DEVICES_FAILED)
   /api/v1/dashboard:
@@ -13353,10 +13353,14 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr, plugin]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209), or for plugin a tool source''s ID and its event''s name, such as weather-station/rain.started (#587, contract 1.212)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
+            arguments:
+              type: object
+              additionalProperties: {}
+              description: What a tool source's event asks for, by its input_schema in GET /devices; 4 KB at most (#587, contract 1.212)
         cameras:
           type: array
           description: Cameras to look at as each run starts (#667). Their pictures, taken through the connected service, are shown to a model that can see. On update, an empty list stops looking.
@@ -13427,10 +13431,14 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr, plugin]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209), or for plugin a tool source''s ID and its event''s name, such as weather-station/rain.started (#587, contract 1.212)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
+            arguments:
+              type: object
+              additionalProperties: {}
+              description: What a tool source's event asks for, by its input_schema in GET /devices; 4 KB at most (#587, contract 1.212)
         cameras:
           type: array
           description: The cameras looked at as each run starts (#667)
@@ -13481,6 +13489,11 @@ components:
         last_error: {type: string, description: 'The most recent failure, including one that is waiting to retry.'}
         last_error_code: {type: string, description: 'The last error''s stable code (#588, contract 1.36), with its values in last_error_details.'}
         last_error_details:
+          type: object
+          additionalProperties: {}
+        trigger_error: {type: string, description: 'Why nothing can start it now, such as its plugin being turned off (#587, contract 1.212).'}
+        trigger_error_code: {type: string}
+        trigger_error_details:
           type: object
           additionalProperties: {}
         last_status: {type: string, description: '`last_status` and LastResult summarize the newest occurrence. List fills them.'}
@@ -14845,6 +14858,9 @@ components:
             device: {type: string}
             to: {type: string}
             cooldown_seconds: {type: integer}
+            arguments:
+              type: object
+              additionalProperties: {}
         cameras:
           type: array
           description: Looked at as each run starts (#667).
@@ -14895,6 +14911,11 @@ components:
         last_error: {type: string, description: 'The most recent failure, including one that is waiting to retry.'}
         last_error_code: {type: string, description: '`last_error_code` and LastErrorDetails are its stable code and values (#588).'}
         last_error_details:
+          type: object
+          additionalProperties: {}
+        trigger_error: {type: string, description: 'Why nothing can start it now, such as its plugin being turned off (#587, contract 1.212).'}
+        trigger_error_code: {type: string}
+        trigger_error_details:
           type: object
           additionalProperties: {}
         last_status: {type: string, description: '`last_status` and LastResult summarize the newest occurrence. List fills them.'}
@@ -15136,6 +15157,9 @@ components:
             device: {type: string}
             to: {type: string}
             cooldown_seconds: {type: integer}
+            arguments:
+              type: object
+              additionalProperties: {}
         cameras:
           type: array
           description: The cameras it looks at as each run starts, read from the request (#1341)
@@ -15610,6 +15634,15 @@ components:
         instructions: {type: string}
         has_resources: {type: boolean}
         has_prompts: {type: boolean}
+        events:
+          type: array
+          description: What it can say happened, which an automation can wait for (#587, contract 1.212).
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string}
+              description: {type: string}
         tools:
           type: array
           items:

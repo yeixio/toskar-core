@@ -37,13 +37,15 @@ export const IDEAS: Idea[] = [
 export function isRing(device: string | undefined, connector?: string): boolean {
   // Someone seen by a Frigate camera named doorbell didn't press one (#1309).
   if (connector === 'frigate') return false
+  // Nor did a plugin's event with such a name (#587).
+  if (connector === 'plugin') return false
   const d = (device ?? '').toLowerCase()
   return d.includes('doorbell') || d.includes('visitor')
 }
 
-/** Whether a device is something Sonarr, Radarr, or Lidarr did, or a new request in Seerr (#1309), which only happens: there's no state to wait for. */
+/** Whether a device is something Sonarr, Radarr, or Lidarr did, a new request in Seerr (#1309), or a plugin's event (#587), which only happens: there's no state to wait for. */
 export function isEvent(connector?: string): boolean {
-  return connector === 'sonarr' || connector === 'radarr' || connector === 'lidarr' || connector === 'seerr'
+  return connector === 'sonarr' || connector === 'radarr' || connector === 'lidarr' || connector === 'seerr' || connector === 'plugin'
 }
 
 /** Whether a device is a movie or show playing on a media server (#1309): on, paused, or off. */

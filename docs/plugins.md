@@ -1,6 +1,6 @@
 # Plugins
 
-> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built, and so is step 2, its sandbox, on Linux. The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
+> **Status: design (#587).** Step 1, [installing a plugin from a file](mcp.md#plugins-from-a-file), is built, and so are step 2, its sandbox, on Linux, and step 3, [events](mcp.md#using-them). The rest says how plugins will work, so the pieces can be built one at a time. To add your own tools, see [MCP](mcp.md#make-your-own-tool).
 
 A plugin adds tools, automation triggers, and pages to Toskar without changing Toskar. Someone installs one file, reads what it asks for, and turns it on.
 
@@ -109,9 +109,9 @@ Two limits to be honest about. The proxy sees a host's name, not what is sent to
 
 ## Triggers
 
-A server that offers the events extension lists its events, each with a name and the arguments it takes. An automation's trigger names one as it names a device today: connector `plugin:<name>`, device `<event>`. Toskar uses `events/stream` when the server has it and `events/poll` otherwise; `webhook` is for servers on the web and isn't used. It keeps the cursor each answer gives, so nothing is missed or told twice when Toskar restarts.
+Built, for any tool source and not only plugins. A server that offers the events extension lists its events, each with a name and the arguments it takes. An automation's trigger names one as it names a device: connector `plugin`, device `<name>/<event>`, with the arguments beside it. Toskar uses `events/stream` when the server has it and `events/poll` otherwise; `webhook` is for servers on the web and isn't used. It keeps the cursor each answer gives, so nothing is missed or told twice when Toskar restarts.
 
-This reuses what device triggers have: the live watch, waiting between runs, and telling the run what happened. The server stays running while an enabled automation waits on it.
+Each automation has a wait of its own, so each keeps its own place. Unlike a device's changes, events that come during a run or the wait after it aren't dropped: the next run is told of them together. The server stays running while an enabled automation waits on it.
 
 ## Pages
 
@@ -123,7 +123,7 @@ One pull request each, in this order. The first two are useful alone.
 
 1. **Install an `.mcpb`** (built): the ZIP checks, the manifest, the settings form, and the install page, listing it with the other tool sources. Until step 2 it runs with the person's own access, as every command added today does, and the install page says so.
 2. **The sandbox for servers and the network proxy,** on Linux (built) and macOS. Then that warning goes away there.
-3. **Events as triggers.**
+3. **Events as triggers** (built).
 4. **Updates, signatures, and the organization's list.**
 5. **Pages** under an answer.
 6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.

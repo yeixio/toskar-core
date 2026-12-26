@@ -423,6 +423,26 @@ describe('AutomationsPage', () => {
     expect(vi.mocked(api.createAutomation).mock.calls[0][0].trigger).toMatchObject({ kind: 'device', connector: 'jellyfin', device: 'jellyfin/playing/tv-1', to: 'paused' })
   })
 
+  it("starts when a plugin says something happened, with what the event asks for (#587)", async () => {
+    vi.mocked(api.listDevices).mockResolvedValue([
+      { connector: 'plugin', device: 'weather/rain.started', name: 'Weather: rain.started', kind: 'event', state: '', description: 'It starts to rain.', input_schema: { properties: { city: { type: 'string', title: 'City' } }, required: ['city'] } },
+    ])
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'New automation' }))
+    fireEvent.change(screen.getByPlaceholderText(/Every morning at 8:00 AM/), {
+      target: { value: 'Every morning at 8:00 AM, check this product and tell me if the price is below $500.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in the details' }))
+    expect(await screen.findByDisplayValue('Price below $500')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Runs' }), { target: { value: 'device' } })
+    expect(screen.getByText('It starts to rain.')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Changes to' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByRole('textbox', { name: 'City' }), { target: { value: 'Oslo' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create automation' }))
+    await waitFor(() => expect(api.createAutomation).toHaveBeenCalled())
+    expect(vi.mocked(api.createAutomation).mock.calls[0][0].trigger).toMatchObject({ kind: 'device', connector: 'plugin', device: 'weather/rain.started', arguments: { city: 'Oslo' } })
+  })
+
   it('greets a person at the door through a Reolink doorbell, with quiet hours (#667)', async () => {
     vi.mocked(api.listDevices).mockResolvedValue([
       { connector: 'reolink', device: 'camera', name: 'Front Door', kind: 'camera', state: 'on' },

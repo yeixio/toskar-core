@@ -381,5 +381,9 @@
   "MODEL_REPO_UNREADABLE": "Toskar 无法读取 Hugging Face 上的这个页面。请检查链接和网络连接。该模型也可能是私有的，或需要先接受其条款。",
   "LOCAL_APP_UNREACHABLE": "Toskar 无法通过该地址连接 {{service}}。请检查地址（例如 192.168.1.20:{{port}}），并确认 {{service}} 正在运行。",
   "LOCAL_APP_KEY": "{{service}} 不接受此 API 密钥。请从 {{where}} 重新复制。",
-  "LOCAL_APP_OTHER": "那是 {{other}}，不是 {{service}}。请检查地址。"
+  "LOCAL_APP_OTHER": "那是 {{other}}，不是 {{service}}。请检查地址。",
+  "EVENT_SOURCE_GONE": "它等待的插件或工具来源已被移除。",
+  "EVENT_SOURCE_OFF": "它等待的插件或工具来源已关闭。请在“设置”›“工具”中打开。",
+  "EVENT_GONE": "它等待的插件或工具来源不再提供事件 {{event}}。",
+  "EVENT_WAIT_FAILED": "Toskar 现在无法等待该事件，正在继续尝试：{{reason}}"
 }

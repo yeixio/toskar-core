@@ -167,6 +167,8 @@
     "checkAgain": "다시 확인",
     "seeLog": "로그 보기",
     "tools": "도구",
+    "events": "자동화를 시작할 수 있는 이벤트",
+    "eventsHelp": "자동화의 '실행 시점'에서 고를 수 있어요.",
     "reads": "읽기",
     "changes": "변경",
     "askFirst": "먼저 묻기",

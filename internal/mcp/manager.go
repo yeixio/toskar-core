@@ -116,6 +116,9 @@ type server struct {
 	connMu   sync.Mutex
 	client   *Client
 	lastUsed time.Time
+	// waiting counts the automations waiting for its events, which keep it
+	// running (#587).
+	waiting int
 }
 
 type serverInfo struct {
@@ -125,6 +128,8 @@ type serverInfo struct {
 	Instructions string `json:"instructions,omitempty"`
 	Resources    bool   `json:"resources,omitempty"`
 	Prompts      bool   `json:"prompts,omitempty"`
+	// Events are what it can say happened, for automations (#587).
+	Events []RemoteEvent `json:"events,omitempty"`
 }
 
 type pendingSignIn struct {
@@ -210,7 +215,7 @@ func (m *Manager) stopIdle() {
 	m.mu.Lock()
 	var idle []*Client
 	for _, s := range m.servers {
-		if s.client != nil && m.now().Sub(s.lastUsed) > m.IdleAfter {
+		if s.client != nil && s.waiting == 0 && m.now().Sub(s.lastUsed) > m.IdleAfter {
 			idle = append(idle, s.client)
 			s.client = nil
 			s.logs.add("info", "Stopped after sitting idle. It starts again when a tool is needed.")
@@ -441,13 +446,20 @@ func (m *Manager) adopt(ctx context.Context, srv *server, c *Client) error {
 			return fmt.Errorf("connected, but could not list its tools: %w", err)
 		}
 	}
+	var events []RemoteEvent
+	if c.HasEvents {
+		var err error
+		if events, err = c.ListEvents(ctx); err != nil {
+			srv.logs.add("error", "Could not list its events: "+err.Error())
+		}
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old := srv.client
 	srv.client, srv.lastUsed = c, m.now()
 	srv.tools = list
 	srv.info = serverInfo{Name: c.Server.Name, Version: c.Server.Version, Protocol: c.Version,
-		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts}
+		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts, Events: events}
 	srv.status, srv.errText, srv.checked = StatusReady, "", m.now().UTC()
 	if old != nil && old != c {
 		go old.Close()
@@ -763,7 +775,16 @@ func (m *Manager) live(ctx context.Context, srv *server) (*Client, error) {
 	srv.client, srv.lastUsed = c, m.now()
 	srv.info.Resources, srv.info.Prompts = c.HasResources, c.HasPrompts
 	srv.logs.add("info", "Started.")
+	unlisted := c.HasEvents && len(srv.info.Events) == 0
 	m.mu.Unlock()
+	if unlisted {
+		// One added before Toskar knew of events.
+		go func() {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+			defer cancel()
+			_ = m.refreshEvents(ctx, srv, c)
+		}()
+	}
 	go m.watch(srv, c)
 	return c, nil
 }

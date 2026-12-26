@@ -167,6 +167,8 @@
     "checkAgain": "再次檢查",
     "seeLog": "查看記錄",
     "tools": "工具",
+    "events": "可以啟動自動化的事件",
+    "eventsHelp": "在自動化的「執行方式」中選擇。",
     "reads": "讀取",
     "changes": "會變更內容",
     "askFirst": "先詢問",

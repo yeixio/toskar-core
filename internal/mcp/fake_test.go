@@ -49,6 +49,38 @@ type fake struct {
 	// when the transport cannot (HTTP without a stream).
 	ask    func(method string, params any) (json.RawMessage, error)
 	notify func(method string, params any)
+	// cancelled ends the streams the client cancelled, by request ID.
+	cancelled sync.Map
+}
+
+// streamEvents is an events/stream: accepts it, tells of one event, or two
+// from a cursor, and stays until cancelled.
+func (f *fake) streamEvents(m message) (any, *rpcError) {
+	var p struct {
+		Name      string         `json:"name"`
+		Arguments map[string]any `json:"arguments"`
+		Cursor    *string        `json:"cursor"`
+		MaxAgeMs  int            `json:"maxAgeMs"`
+	}
+	_ = json.Unmarshal(m.Params, &p)
+	meta := map[string]any{"io.modelcontextprotocol/subscriptionId": m.ID}
+	if p.Arguments["city"] == nil {
+		return nil, &rpcError{Code: codeInvalidParams, Message: "city is required"}
+	}
+	stop := make(chan struct{})
+	f.cancelled.Store(idKey(m.ID), stop)
+	f.notify("notifications/events/active", map[string]any{"cursor": "c0", "truncated": p.Cursor != nil && p.MaxAgeMs > 0, "heartbeatMs": 1000, "_meta": meta})
+	// Another stream's event isn't this one's.
+	f.notify("notifications/events/event", map[string]any{"eventId": "other", "name": p.Name, "timestamp": "2026-12-26T10:00:00Z", "data": map[string]any{}, "_meta": map[string]any{"io.modelcontextprotocol/subscriptionId": 9999}})
+	f.notify("notifications/events/event", map[string]any{"eventId": "e1", "name": p.Name, "timestamp": "2026-12-26T10:00:00Z", "cursor": "c1",
+		"data": map[string]any{"city": p.Arguments["city"], "token": os.Getenv("API_TOKEN")}, "_meta": meta})
+	f.notify("notifications/events/heartbeat", map[string]any{"cursor": "c2", "_meta": meta})
+	if p.Arguments["city"] == "Gone" {
+		f.notify("notifications/events/terminated", map[string]any{"error": map[string]any{"code": -32024, "message": "Access revoked"}, "_meta": meta})
+	}
+	<-stop
+	fmt.Fprintln(os.Stderr, "stream cancelled")
+	return map[string]any{"resultType": "complete", "_meta": meta}, nil
 }
 
 func (f *fake) handle(m message) (any, *rpcError) {
@@ -56,10 +88,36 @@ func (f *fake) handle(m message) (any, *rpcError) {
 	case "initialize":
 		return map[string]any{
 			"protocolVersion": ProtocolVersion,
-			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": true}, "resources": map[string]any{}, "prompts": map[string]any{}, "logging": map[string]any{}},
+			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": true}, "resources": map[string]any{}, "prompts": map[string]any{}, "logging": map[string]any{}, "extensions": map[string]any{eventsExtension: map[string]any{}}},
 			"serverInfo":      map[string]any{"name": "fake-server", "version": "1.2.3"},
 			"instructions":    "Use get_weather for weather.",
 		}, nil
+	case "events/list":
+		return map[string]any{"events": []any{
+			map[string]any{"name": "rain.started", "description": "It starts to rain.", "delivery": []string{"poll", "push", "webhook"}, "inputSchema": map[string]any{
+				"type": "object", "properties": map[string]any{"city": map[string]any{"type": "string"}}, "required": []string{"city"}}},
+			map[string]any{"name": "wind.gust", "delivery": []string{"poll"}},
+			map[string]any{"name": "web.only", "delivery": []string{"webhook"}},
+		}}, nil
+	case "events/stream":
+		return f.streamEvents(m)
+	case "events/poll":
+		var p struct {
+			Cursor *string `json:"cursor"`
+		}
+		_ = json.Unmarshal(m.Params, &p)
+		gust := func(id string) map[string]any {
+			return map[string]any{"eventId": id, "name": "wind.gust", "timestamp": "2026-12-26T10:00:00Z", "data": map[string]any{"kmh": 80}}
+		}
+		switch deref(p.Cursor) {
+		case "": // from now
+			return map[string]any{"events": []any{}, "cursor": "p1", "nextPollMs": 1}, nil
+		case "p1":
+			return map[string]any{"events": []any{gust("g1"), gust("g2")}, "cursor": "p2", "hasMore": true, "nextPollMs": 3600000}, nil
+		case "p2":
+			return map[string]any{"events": []any{gust("g3")}, "cursor": "p3", "nextPollMs": 3600000}, nil
+		}
+		return map[string]any{"events": []any{}, "cursor": "p1", "truncated": true, "nextPollMs": 1}, nil
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
@@ -214,6 +272,14 @@ func runFakeStdio(in io.Reader, out io.Writer) {
 						res, rerr := f.handle(m)
 						write(rpcResponse(m.ID, res, rerr))
 					}(m)
+				case m.Method == "notifications/cancelled":
+					var p struct {
+						RequestID json.RawMessage `json:"requestId"`
+					}
+					_ = json.Unmarshal(m.Params, &p)
+					if stop, ok := f.cancelled.LoadAndDelete(idKey(p.RequestID)); ok {
+						close(stop.(chan struct{}))
+					}
 				case m.Method == "notifications/initialized":
 					f.notify("notifications/message", map[string]any{"level": "info", "data": "ready to serve"})
 				}

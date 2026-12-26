@@ -265,6 +265,8 @@ type App struct {
 	StubError func(modelID string) string
 	// MCP runs the MCP tool sources the person added.
 	MCP *mcp.Manager
+	// events run automations when a tool source says something happened.
+	events *eventTriggers
 	// WebTools are web APIs turned into tools (#1139).
 	WebTools *webtools.Store
 	// Artifacts holds chat attachments and files the assistant produced.
@@ -670,6 +672,7 @@ func New(opts Options) (*App, error) {
 	// MCP tool sources add tools the same way. Their tool lists are kept,
 	// so none is started until a tool is needed.
 	a.MCP = mcp.NewManager(db.SQL, secrets, toolReg, version.Version, logger)
+	a.events = &eventTriggers{app: a}
 	a.MCP.Sample = a.mcpSample
 	a.MCP.PluginsDir = filepath.Join(cfg.DataDir, "plugins")
 	a.MCP.OwnPorts = func() []int { return []int{cfg.APIPort, cfg.InternalPort} }
@@ -1266,12 +1269,12 @@ func New(opts Options) (*App, error) {
 		},
 	}
 	a.API.BindAutomations(api.Dependencies{
-		ListAutomations:       a.Automations.List,
+		ListAutomations:       a.listAutomations,
 		CreateAutomation:      a.createAutomation,
 		AnimalAlerts:          a.animalAlerts,
 		Dashboard:             a.dashboard,
 		SetAnimalAlert:        a.setAnimalAlert,
-		GetAutomation:         a.Automations.History,
+		GetAutomation:         a.automationDetail,
 		ListAutomationRuns:    a.Automations.RunsPage,
 		ClearAutomationRuns:   a.clearAutomationRuns,
 		DeleteAutomationRun:   a.Automations.DeleteRun,
@@ -1867,6 +1870,14 @@ func (a *App) Start(ctx context.Context) error {
 			go func() {
 				defer a.wg.Done()
 				d.loop(ctx)
+			}()
+		}
+		// Events of plugins and other tool sources run them too (#587).
+		if a.MCP != nil && a.Automations != nil {
+			a.wg.Add(1)
+			go func() {
+				defer a.wg.Done()
+				a.events.loop(ctx)
 			}()
 		}
 	}

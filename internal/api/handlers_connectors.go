@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
+	"strings"
 
 	"github.com/gorilla/mux"
+	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/connectors"
 )
 
@@ -29,10 +32,13 @@ func (s *Server) connectorRoutes(api *mux.Router) {
 // that doesn't depend on the service; ?kind=camera narrows to one kind.
 func (s *Server) handleDevices(w http.ResponseWriter, r *http.Request) {
 	list, err := s.connectors.Devices(r.Context())
-	if err != nil {
+	events := s.toolEvents()
+	// A service that's off doesn't hide what the tool sources offer.
+	if err != nil && len(events) == 0 {
 		writeErrFrom(w, http.StatusBadGateway, "DEVICES_FAILED", err)
 		return
 	}
+	list = append(list, events...)
 	if kind := r.URL.Query().Get("kind"); kind != "" {
 		out := []connectors.Device{}
 		for _, d := range list {
@@ -43,6 +49,23 @@ func (s *Server) handleDevices(w http.ResponseWriter, r *http.Request) {
 		list = out
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"devices": list})
+}
+
+// toolEvents are the tool sources' events an automation can wait for, by
+// name (#587).
+func (s *Server) toolEvents() []connectors.Device {
+	if s.mcp == nil {
+		return nil
+	}
+	var out []connectors.Device
+	for _, e := range s.mcp.EventTypes() {
+		out = append(out, connectors.Device{Connector: automations.ConnectorPlugin, Device: e.Source + "/" + e.Name,
+			Name: e.SourceName + ": " + e.Name, Kind: connectors.KindEvent, Description: e.Description, InputSchema: e.InputSchema})
+	}
+	slices.SortFunc(out, func(a, b connectors.Device) int {
+		return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+	})
+	return out
 }
 
 func (s *Server) connectorHandler(h http.HandlerFunc) http.HandlerFunc {

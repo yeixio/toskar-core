@@ -49,10 +49,13 @@ type View struct {
 	HasResources  bool   `json:"has_resources"`
 	HasPrompts    bool   `json:"has_prompts"`
 
-	Tools     []ToolView `json:"tools"`
-	AddedAt   time.Time  `json:"added_at"`
-	CheckedAt time.Time  `json:"checked_at,omitzero"`
-	LastUsed  time.Time  `json:"last_used,omitzero"`
+	Tools []ToolView `json:"tools"`
+	// Events are what it can say happened, which an automation can wait
+	// for (#587).
+	Events    []EventView `json:"events,omitempty"`
+	AddedAt   time.Time   `json:"added_at"`
+	CheckedAt time.Time   `json:"checked_at,omitzero"`
+	LastUsed  time.Time   `json:"last_used,omitzero"`
 }
 
 // PluginView is the bundle a source was installed from.
@@ -71,6 +74,12 @@ type Variable struct {
 	Key    string `json:"key"`
 	Value  string `json:"value"`
 	Secret bool   `json:"secret"`
+}
+
+// EventView is one of a source's events.
+type EventView struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
 }
 
 // ToolView is one of a source's tools.
@@ -124,6 +133,9 @@ func (m *Manager) viewLocked(s *server) View {
 		ServerName: s.info.Name, ServerVersion: s.info.Version, Protocol: s.info.Protocol, Instructions: s.info.Instructions,
 		HasResources: s.info.Resources, HasPrompts: s.info.Prompts,
 		AddedAt: s.added, CheckedAt: s.checked, Env: []Variable{}, Headers: []Variable{}, Tools: []ToolView{},
+	}
+	for _, e := range s.info.Events {
+		v.Events = append(v.Events, EventView{Name: e.Name, Description: e.Description})
 	}
 	if p, ok := presetByID(s.spec.Preset); ok {
 		v.Description = p.Description

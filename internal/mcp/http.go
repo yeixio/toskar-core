@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -117,6 +119,7 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
+	eventHeaders(req.Header, msg)
 	t.mu.Lock()
 	first := !t.sent
 	t.sent = true
@@ -178,6 +181,29 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 		}
 	}()
 	return nil
+}
+
+// eventHeaders names the event a request is about, as the events extension
+// asks for over HTTP, so a server's own network can route it unread.
+func eventHeaders(h http.Header, msg []byte) {
+	var m struct {
+		Method string `json:"method"`
+		Params struct {
+			Name string `json:"name"`
+		} `json:"params"`
+	}
+	if !bytes.Contains(msg, []byte(`"events/`)) || json.Unmarshal(msg, &m) != nil || !strings.HasPrefix(m.Method, "events/") {
+		return
+	}
+	h.Set("Mcp-Method", m.Method)
+	name := m.Params.Name
+	if name == "" {
+		return
+	}
+	if strings.TrimSpace(name) != name || strings.HasPrefix(name, "=?base64?") || strings.ContainsFunc(name, func(r rune) bool { return r < ' ' || r > '~' }) {
+		name = "=?base64?" + base64.StdEncoding.EncodeToString([]byte(name)) + "?="
+	}
+	h.Set("Mcp-Name", name)
 }
 
 func looksLikeSSE(resp *http.Response) bool {

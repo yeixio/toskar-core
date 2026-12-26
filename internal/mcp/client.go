@@ -57,6 +57,7 @@ type Client struct {
 	nextID  atomic.Int64
 	mu      sync.Mutex
 	pending map[string]chan message
+	streams map[string]stream
 	done    chan struct{}
 	err     error
 
@@ -66,13 +67,14 @@ type Client struct {
 	HasTools     bool
 	HasResources bool
 	HasPrompts   bool
+	HasEvents    bool
 }
 
 // Connect initializes a session over t. On failure t is closed.
 func Connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string) (*Client, error) {
-	c := &Client{t: t, hooks: hooks, pending: map[string]chan message{}, done: make(chan struct{})}
+	c := &Client{t: t, hooks: hooks, pending: map[string]chan message{}, streams: map[string]stream{}, done: make(chan struct{})}
 	go c.read()
-	caps := map[string]any{"roots": map[string]any{"listChanged": false}}
+	caps := map[string]any{"roots": map[string]any{"listChanged": false}, "extensions": map[string]any{eventsExtension: struct{}{}}}
 	if hooks.Sample != nil {
 		caps["sampling"] = map[string]any{}
 	}
@@ -94,6 +96,7 @@ func Connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string
 	c.HasTools = res.Capabilities.Tools != nil
 	c.HasResources = res.Capabilities.Resources != nil
 	c.HasPrompts = res.Capabilities.Prompts != nil
+	_, c.HasEvents = res.Capabilities.Extensions[eventsExtension]
 	if v, ok := t.(interface{ SetProtocolVersion(string) }); ok {
 		v.SetProtocolVersion(res.ProtocolVersion)
 	}
@@ -327,6 +330,8 @@ func (c *Client) notification(m message) {
 		if c.hooks.ToolsChanged != nil {
 			go c.hooks.ToolsChanged()
 		}
+	case "notifications/events/active", "notifications/events/event", "notifications/events/heartbeat", "notifications/events/terminated":
+		c.eventNotification(m)
 	case "notifications/message":
 		if c.hooks.Log == nil {
 			return

@@ -169,6 +169,8 @@
     "checkAgain": "Controlla di nuovo",
     "seeLog": "Vedi il log",
     "tools": "Strumenti",
+    "events": "Può avviare automazioni",
+    "eventsHelp": "Scegline uno in “Viene eseguita” in un'automazione.",
     "reads": "legge",
     "changes": "modifica cose",
     "askFirst": "Chiedi prima",

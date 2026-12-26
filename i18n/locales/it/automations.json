@@ -399,7 +399,7 @@
     "afterSucceeded": "Ogni volta che finisce",
     "afterNotified": "Solo quando invia una notifica",
     "afterHint": "Viene eseguita subito dopo l’altra automazione, con il suo risultato. Un’esecuzione che ne segue un’altra non può usare strumenti che cambiano cose fuori da Toskar.",
-    "runsDevice": "Quando un dispositivo cambia",
+    "runsDevice": "Quando un dispositivo cambia o succede qualcosa",
     "device": "Dispositivo",
     "deviceTo": "Passa a",
     "deviceToAny": "Qualsiasi cambiamento",
@@ -412,6 +412,10 @@
       "s3600": "1 ora"
     },
     "deviceHint": "Si avvia appena il dispositivo cambia, sapendo cosa è cambiato. I cambiamenti durante l'attesa dopo un'esecuzione non ne avviano un'altra, così un sensore che sfarfalla la avvia una volta sola.",
+    "eventHint": "Si avvia appena succede, sapendo cosa è successo. Ciò che succede durante un'esecuzione o l'attesa successiva viene riferito insieme nella prossima.",
+    "eventCantAsk": "Questo evento richiede “{{name}}”, che Toskar non può chiedere qui.",
+    "eventAny": "Qualsiasi",
+    "eventOnePerLine": "Uno per riga",
     "cameras": "Guarda le telecamere",
     "camerasHint": "Ogni esecuzione inizia con un'immagine di queste telecamere, mostrata a un modello che vede le immagini. Fino a {{count}}.",
     "position": "Orienta {{name}} verso",
@@ -431,6 +435,7 @@
       "lock": "Serrature",
       "cover": "Tapparelle",
       "climate": "Clima",
+      "event": "Plugin e fonti di strumenti",
       "other": "Altro"
     },
     "needsToolModel": "Il modello scelto non può usare strumenti, quindi non aprirà pagine né userà gli strumenti scelti qui: risponde con ciò che sa già. Scegli un modello che sappia usare strumenti o installane uno.",

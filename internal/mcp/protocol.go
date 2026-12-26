@@ -75,6 +75,8 @@ type initializeResult struct {
 		Resources *struct{} `json:"resources,omitempty"`
 		Prompts   *struct{} `json:"prompts,omitempty"`
 		Logging   *struct{} `json:"logging,omitempty"`
+		// Extensions are the optional parts of MCP it has, by name.
+		Extensions map[string]json.RawMessage `json:"extensions,omitempty"`
 	} `json:"capabilities"`
 	ServerInfo   implementation `json:"serverInfo"`
 	Instructions string         `json:"instructions,omitempty"`

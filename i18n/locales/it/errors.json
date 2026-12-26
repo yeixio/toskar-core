@@ -381,5 +381,9 @@
   "MODEL_REPO_UNREADABLE": "Toskar non è riuscito a leggere questa pagina su Hugging Face. Controlla il link e la connessione a internet. Il modello potrebbe anche essere privato o chiedere di accettare prima le sue condizioni.",
   "LOCAL_APP_UNREACHABLE": "Toskar non ha raggiunto {{service}} a quell'indirizzo. Controlla l'indirizzo, ad esempio 192.168.1.20:{{port}}, e che {{service}} sia in funzione.",
   "LOCAL_APP_KEY": "{{service}} non ha accettato la chiave API. Copiala di nuovo da {{where}}.",
-  "LOCAL_APP_OTHER": "Quello è {{other}}, non {{service}}. Controlla l'indirizzo."
+  "LOCAL_APP_OTHER": "Quello è {{other}}, non {{service}}. Controlla l'indirizzo.",
+  "EVENT_SOURCE_GONE": "Il plugin o la fonte di strumenti che attende è stato rimosso.",
+  "EVENT_SOURCE_OFF": "Il plugin o la fonte di strumenti che attende è disattivato. Attivalo in Impostazioni › Strumenti.",
+  "EVENT_GONE": "Il plugin o la fonte di strumenti che attende non ha più l'evento {{event}}.",
+  "EVENT_WAIT_FAILED": "Toskar non può attendere il suo evento ora e continua a provare: {{reason}}"
 }

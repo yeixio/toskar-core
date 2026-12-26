@@ -381,5 +381,9 @@
   "MODEL_REPO_UNREADABLE": "O Toskar não conseguiu ler esta página no Hugging Face. Confira o link e sua conexão com a internet. O modelo também pode ser privado ou pedir que você aceite os termos antes.",
   "LOCAL_APP_UNREACHABLE": "O Toskar não conseguiu acessar o {{service}} nesse endereço. Confira o endereço, como 192.168.1.20:{{port}}, e se o {{service}} está em execução.",
   "LOCAL_APP_KEY": "O {{service}} não aceitou a chave de API. Copie-a de novo em {{where}}.",
-  "LOCAL_APP_OTHER": "Isso é o {{other}}, não o {{service}}. Confira o endereço."
+  "LOCAL_APP_OTHER": "Isso é o {{other}}, não o {{service}}. Confira o endereço.",
+  "EVENT_SOURCE_GONE": "O plugin ou a fonte de ferramentas que ela espera foi removido.",
+  "EVENT_SOURCE_OFF": "O plugin ou a fonte de ferramentas que ela espera está desativado. Ative em Configurações › Ferramentas.",
+  "EVENT_GONE": "O plugin ou a fonte de ferramentas que ela espera não tem mais o evento {{event}}.",
+  "EVENT_WAIT_FAILED": "O Toskar não consegue esperar o evento agora e continua tentando: {{reason}}"
 }

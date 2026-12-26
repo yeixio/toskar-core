@@ -25,7 +25,9 @@ type streamableFake struct {
 	sessions int
 	expire   bool
 	deleted  bool
-	auth     func(r *http.Request) bool
+	// streams counts the event streams the client ended.
+	streams int
+	auth    func(r *http.Request) bool
 }
 
 func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +78,31 @@ func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	if !m.isRequest() {
 		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+	if strings.HasPrefix(m.Method, "events/") && m.Method != "events/list" && (r.Header.Get("Mcp-Method") != m.Method || r.Header.Get("Mcp-Name") == "") {
+		s.t.Errorf("%s headers = %q %q", m.Method, r.Header.Get("Mcp-Method"), r.Header.Get("Mcp-Name"))
+	}
+	if m.Method == "events/stream" {
+		w.Header().Set("Content-Type", "text/event-stream")
+		f := &fake{notify: func(method string, params any) {
+			raw, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "method": method, "params": params})
+			fmt.Fprintf(w, "data: %s\n\n", raw)
+			w.(http.Flusher).Flush()
+		}}
+		context.AfterFunc(r.Context(), func() {
+			if stop, ok := f.cancelled.LoadAndDelete(idKey(m.ID)); ok {
+				close(stop.(chan struct{}))
+			}
+		})
+		if _, rerr := f.handle(m); rerr != nil {
+			raw, _ := json.Marshal(rpcResponse(m.ID, nil, rerr))
+			fmt.Fprintf(w, "data: %s\n\n", raw)
+			return
+		}
+		s.mu.Lock()
+		s.streams++
+		s.mu.Unlock()
 		return
 	}
 	res, rerr := s.f.handle(m)
