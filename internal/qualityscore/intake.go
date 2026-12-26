@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -132,6 +134,88 @@ func Check(row Row, list []ListedModel, published []Row, version int, now time.T
 	}
 	if sameDay >= MaxAutoPerDay {
 		hold("%d results already went in today", sameDay)
+	}
+	return append(why, checkSimilar(row, published)...)
+}
+
+const (
+	// similarSpeed is how many times faster or slower than the same model on
+	// the same computer a result may be: a draft that guesses ahead can
+	// double a speed, and a hot or busy computer can halve it.
+	similarSpeed = 3
+	// similarScore is how many points of 100 its score may be off.
+	similarScore = 25
+	// similarEnough is how many people's results say what's usual. One of
+	// ours is enough, since nobody else can add those.
+	similarEnough = 3
+)
+
+// checkSimilar compares a row with the published ones of the same model on the
+// same kind of computer, once there are enough (#1142). Real results land near
+// each other, and made-up ones often don't.
+func checkSimilar(row Row, published []Row) []string {
+	var ours, theirs []Row
+	for _, p := range published {
+		switch {
+		case p.Model != row.Model || p.Hardware != row.Hardware || p.Runs != row.Runs:
+		case p.Submitted:
+			theirs = append(theirs, p)
+		default:
+			ours = append(ours, p)
+		}
+	}
+	// usual is the median of what of gives for our rows, or for others' when
+	// we have none and enough people sent some.
+	usual := func(of func(Row) (float64, bool)) (float64, bool) {
+		for _, from := range []struct {
+			rows []Row
+			need int
+		}{{ours, 1}, {theirs, similarEnough}} {
+			var v []float64
+			for _, r := range from.rows {
+				if x, ok := of(r); ok {
+					v = append(v, x)
+				}
+			}
+			if len(v) >= from.need {
+				slices.Sort(v)
+				return (v[(len(v)-1)/2] + v[len(v)/2]) / 2, true
+			}
+		}
+		return 0, false
+	}
+
+	var why []string
+	speed := func(what string, of func(*Performance) float64) {
+		get := func(r Row) (float64, bool) {
+			if r.Performance == nil {
+				return 0, false
+			}
+			v := of(r.Performance)
+			return v, v > 0
+		}
+		sent, ok := get(row)
+		if !ok {
+			return
+		}
+		if mid, ok := usual(get); ok && (sent > mid*similarSpeed || sent*similarSpeed < mid) {
+			why = append(why, fmt.Sprintf("%s at %.1f tokens a second is far from the usual %.1f on this computer", what, sent, mid))
+		}
+	}
+	speed("writing", func(p *Performance) float64 { return p.TokensPerSecond })
+	speed("reading", func(p *Performance) float64 { return p.PromptTokensPerSecond })
+
+	score := func(r Row) (float64, bool) {
+		if r.MethodVersion != row.MethodVersion {
+			return 0, false
+		}
+		s, ok := Score(r.Scores)
+		return float64(s), ok
+	}
+	if sent, ok := score(row); ok {
+		if mid, ok := usual(score); ok && math.Abs(sent-mid) > similarScore {
+			why = append(why, fmt.Sprintf("a score of %.0f is far from the usual %.0f on this computer", sent, mid))
+		}
 	}
 	return why
 }
