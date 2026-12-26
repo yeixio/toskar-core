@@ -1066,5 +1066,14 @@
     "creditToskar": "Geschrieben mit Toskar. KI kann sich irren, prüfe wichtige Angaben.",
     "cut": "… Die Antwort geht im Chat weiter.",
     "fileName": "Toskar-Antwort"
+  },
+  "workPanel": {
+    "title": "Quellen und Dateien",
+    "sources": "Quellen",
+    "files": "Dateien",
+    "steps": "Schritte",
+    "noSources": "Wenn eine Antwort das Web, dein Wissen oder das Gedächtnis nutzt, stehen ihre Quellen hier.",
+    "noFiles": "Dateien, die du anhängst, und Dateien, die Toskar erstellt, stehen hier.",
+    "noSteps": "Die Schritte hinter der letzten Antwort stehen hier."
   }
 }

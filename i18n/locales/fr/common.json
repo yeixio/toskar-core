@@ -4,6 +4,7 @@
     "label": "Principal",
     "open": "Ouvrir le menu",
     "skip": "Aller au contenu",
+    "home": "Accueil",
     "dashboard": "Tableau de bord",
     "chat": "Discussion",
     "automations": "Automatisations",
@@ -192,5 +193,59 @@
   "nothingLeavesNotice": {
     "on": "Rien ne quitte cet ordinateur",
     "open": "Paramètres de confidentialité"
+  },
+  "home": {
+    "subtitle": "Ce que vous utilisez le plus, sur une seule page. Modifier la disposition change l’ordre.",
+    "editLayout": "Modifier la disposition",
+    "doneEditing": "Terminé",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "hide": "Masquer {{name}}",
+    "hideShort": "Masquer",
+    "show": "Afficher {{name}}",
+    "hidden": "Masqués",
+    "loading": "Chargement…",
+    "modules": {
+      "ask": "Demander",
+      "continue": "Reprendre",
+      "automations": "Automatisations",
+      "model": "Modèle",
+      "knowledge": "Connaissances",
+      "privacy": "Confidentialité"
+    },
+    "ask": {
+      "placeholder": "Demandez ce que vous voulez à Toskar…",
+      "start": "Démarrer le chat"
+    },
+    "continue": {
+      "empty": "Aucun chat pour l’instant.",
+      "untitled": "Chat",
+      "all": "Tous les chats"
+    },
+    "automations": {
+      "empty": "Aucune automatisation pour l’instant.",
+      "off": "Désactivée",
+      "failed": "Échec",
+      "notYet": "Pas encore exécutée",
+      "all": "Toutes les automatisations"
+    },
+    "model": {
+      "automatic": "Choisi automatiquement",
+      "installed": "Modèles installés : {{n}}",
+      "all": "Tous les modèles"
+    },
+    "knowledge": {
+      "empty": "Rien n’a encore été ajouté.",
+      "ready": "Prêt",
+      "failed": "Échec",
+      "indexing": "Lecture…",
+      "all": "Toutes les connaissances"
+    },
+    "privacy": {
+      "nothing": "Rien n’a quitté cet ordinateur ces 30 derniers jours",
+      "count": "Requêtes ayant quitté cet ordinateur ces 30 derniers jours : {{n}}",
+      "hint": "Les chats, les fichiers et les modèles fonctionnent sur vos propres ordinateurs.",
+      "see": "Voir ce qui est sorti"
+    }
   }
 }

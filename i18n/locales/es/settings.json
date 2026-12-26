@@ -20,7 +20,9 @@
     "description": "Elige claro, oscuro o el del sistema.",
     "dark": "Oscuro",
     "light": "Claro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "experimental": "Nuevo diseño (experimental)",
+    "experimentalHint": "Añade una página de inicio que puedes reordenar y, en pantallas anchas, mantiene tus chats, fuentes y archivos junto al chat. Solo en este dispositivo. Puedes desactivarlo cuando quieras."
   },
   "language": {
     "title": "Idioma",

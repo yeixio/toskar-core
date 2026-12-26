@@ -1018,5 +1018,14 @@
     "creditToskar": "透過 Toskar 撰寫。AI 可能出錯，請查證重要事實。",
     "cut": "… 回答的其餘部分在對話中。",
     "fileName": "Toskar 回答"
+  },
+  "workPanel": {
+    "title": "來源和檔案",
+    "sources": "來源",
+    "files": "檔案",
+    "steps": "步驟",
+    "noSources": "回答用到網路、你的知識或記憶時，來源會列在這裡。",
+    "noFiles": "你附加的檔案和 Toskar 產生的檔案會列在這裡。",
+    "noSteps": "最新回答背後的步驟會列在這裡。"
   }
 }

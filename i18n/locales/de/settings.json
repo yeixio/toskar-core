@@ -20,7 +20,9 @@
     "description": "Wähle hell, dunkel oder wie das System.",
     "dark": "Dunkel",
     "light": "Hell",
-    "system": "System"
+    "system": "System",
+    "experimental": "Neues Layout (experimentell)",
+    "experimentalHint": "Fügt eine Startseite hinzu, die du umordnen kannst, und zeigt auf breiten Bildschirmen deine Chats, Quellen und Dateien neben dem Chat. Nur auf diesem Gerät. Du kannst es jederzeit ausschalten."
   },
   "language": {
     "title": "Sprache",

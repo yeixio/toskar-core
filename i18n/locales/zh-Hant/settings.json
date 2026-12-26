@@ -20,7 +20,9 @@
     "description": "選擇淺色、深色或跟隨系統。",
     "dark": "深色",
     "light": "淺色",
-    "system": "系統"
+    "system": "系統",
+    "experimental": "新版面（實驗性）",
+    "experimentalHint": "加入可以重新排列的首頁，並在寬螢幕上把聊天清單、來源和檔案放在聊天旁邊。僅限此裝置。可以隨時關閉。"
   },
   "language": {
     "title": "語言",

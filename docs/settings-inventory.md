@@ -92,6 +92,7 @@ Columns:
 | Name | Where today | Category | Scope | Complexity | Default | Impact |
 | --- | --- | --- | --- | --- | --- | --- |
 | Theme | Settings › General › Appearance (this browser) | Appearance | Account (per device) | Basic | Dark | Visual |
+| New layout (experimental) | Settings › General › Appearance (this browser) | Appearance | Account (per device) | Advanced | Off | Visual |
 | Personalization (tone, length, about you) | Settings › General › Personalization | Personalization | Account | Basic | none | Behavioral |
 | Use this device's location (#1310) | Settings › General › Personalization (this browser), and Settings › Personalization in the phone app (that phone) | Personalization | Account (per device) | Basic | Off | Privacy |
 | Your account (name, sign-in, PIN) | Settings, top | Account | Account | Basic | none | Security |
@@ -222,7 +223,7 @@ A left rail on wide screens and a grouped list at 390px, with a search over sett
 | --- | --- |
 | Account | Your account, sign-in and PIN, your devices |
 | General | Language of the app and of answers |
-| Appearance | Theme |
+| Appearance | Theme, New layout (experimental) |
 | Personalization | Personalization, Memory, Suggest a better model |
 | Notifications | Notification switches, digest, destinations, and on the phone the push switch |
 | Voice | Voices, live voice, your voice |

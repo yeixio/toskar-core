@@ -20,7 +20,9 @@
     "description": "选择浅色、深色或跟随系统。",
     "dark": "深色",
     "light": "浅色",
-    "system": "跟随系统"
+    "system": "跟随系统",
+    "experimental": "新布局（实验性）",
+    "experimentalHint": "添加一个可以重新排列的主页，并在宽屏上把聊天列表、来源和文件放在聊天旁边。仅限此设备。可以随时关闭。"
   },
   "language": {
     "title": "语言",

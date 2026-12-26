@@ -1018,5 +1018,14 @@
     "creditToskar": "Toskar로 작성했습니다. AI는 틀릴 수 있으니 중요한 사실은 확인하세요.",
     "cut": "… 답변은 채팅에서 이어집니다.",
     "fileName": "Toskar 답변"
+  },
+  "workPanel": {
+    "title": "출처 및 파일",
+    "sources": "출처",
+    "files": "파일",
+    "steps": "단계",
+    "noSources": "답변이 웹, 지식 또는 메모리를 사용하면 출처가 여기에 표시됩니다.",
+    "noFiles": "첨부한 파일과 Toskar가 만든 파일이 여기에 표시됩니다.",
+    "noSteps": "최근 답변의 단계가 여기에 표시됩니다."
   }
 }

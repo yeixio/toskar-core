@@ -4,6 +4,7 @@
     "label": "主要",
     "open": "開啟選單",
     "skip": "跳至內容",
+    "home": "首頁",
     "dashboard": "儀表板",
     "chat": "聊天",
     "automations": "自動化",
@@ -184,5 +185,59 @@
   "nothingLeavesNotice": {
     "on": "任何內容都不離開這台電腦",
     "open": "隱私權設定"
+  },
+  "home": {
+    "subtitle": "把你最常用的放在同一頁。用「編輯版面」調整順序。",
+    "editLayout": "編輯版面",
+    "doneEditing": "完成",
+    "moveUp": "上移{{name}}",
+    "moveDown": "下移{{name}}",
+    "hide": "隱藏{{name}}",
+    "hideShort": "隱藏",
+    "show": "顯示{{name}}",
+    "hidden": "已隱藏",
+    "loading": "正在載入…",
+    "modules": {
+      "ask": "提問",
+      "continue": "繼續",
+      "automations": "自動化",
+      "model": "模型",
+      "knowledge": "知識",
+      "privacy": "隱私"
+    },
+    "ask": {
+      "placeholder": "向 Toskar 提任何問題…",
+      "start": "開始聊天"
+    },
+    "continue": {
+      "empty": "還沒有聊天。",
+      "untitled": "聊天",
+      "all": "所有聊天"
+    },
+    "automations": {
+      "empty": "還沒有自動化。",
+      "off": "已關閉",
+      "failed": "失敗",
+      "notYet": "尚未執行",
+      "all": "所有自動化"
+    },
+    "model": {
+      "automatic": "自動選擇",
+      "installed": "已安裝的模型：{{n}}",
+      "all": "所有模型"
+    },
+    "knowledge": {
+      "empty": "還沒有加入內容。",
+      "ready": "就緒",
+      "failed": "失敗",
+      "indexing": "正在讀取…",
+      "all": "所有知識"
+    },
+    "privacy": {
+      "nothing": "過去 30 天沒有任何內容離開這台電腦",
+      "count": "過去 30 天離開這台電腦的請求：{{n}}",
+      "hint": "聊天、檔案和模型都在你自己的電腦上執行。",
+      "see": "查看離開的內容"
+    }
   }
 }
