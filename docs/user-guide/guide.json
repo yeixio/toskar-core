@@ -1513,6 +1513,10 @@
           "text": "In the app on your phone or tablet, a chat with your computer has the same choice: tap the button beside the model to open the chat's options, and Thinking is below Effort when the chat's model thinks before it answers."
         },
         {
+          "type": "paragraph",
+          "text": "A model on the phone or tablet itself has it too. Tap the model's name, and Thinking is below the list of models once a model that can skip its thinking has loaded. Some models, such as DeepSeek R1's distills, always think, so they don't show it."
+        },
+        {
           "type": "image",
           "screen": "chat-thinking",
           "alt": "The chat options with Qwen3 8B chosen as the model, showing Thinking set to Off below Effort",
