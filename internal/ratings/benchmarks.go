@@ -67,8 +67,10 @@ type BenchmarkResult struct {
 	TokensPerSecond       float64 `json:"tokens_per_second"`
 	PromptTokensPerSecond float64 `json:"prompt_tokens_per_second,omitempty"`
 	TTFTMillis            int     `json:"ttft_ms,omitempty"`
-	Runs                  int     `json:"runs"`
-	Failures              int     `json:"failures,omitempty"`
+	// MemoryMB is the most memory the model took, in MiB.
+	MemoryMB int `json:"memory_mb,omitempty"`
+	Runs     int `json:"runs"`
+	Failures int `json:"failures,omitempty"`
 }
 
 // BenchmarkShare is what sharing a benchmark would send for one of its
@@ -150,11 +152,12 @@ func benchmarkResults(job contracts.BenchmarkJob, modelID string) (contracts.Ben
 		speed, prompt, wait float64
 		prompts, waits      int
 		runs, failures      int
+		memory              uint64
 	}
 	var setup contracts.BenchmarkFingerprint
 	got := map[BenchmarkResult]*sums{}
 	var order []BenchmarkResult
-	add := func(fingerprint, workload string, promptTokens int, speculation string, speed, prompt, wait float64, failed bool) {
+	add := func(fingerprint, workload string, promptTokens int, speculation string, speed, prompt, wait float64, memory uint64, failed bool) {
 		f, ok := job.Fingerprints[fingerprint]
 		if !ok || !slices.Contains(benchmarkBackends, f.Backend) || workload == "" {
 			return
@@ -190,6 +193,7 @@ func benchmarkResults(job contracts.BenchmarkJob, modelID string) (contracts.Ben
 			return
 		}
 		s.runs++
+		s.memory = max(s.memory, memory)
 		s.speed += speed
 		if prompt > 0 {
 			s.prompt += prompt
@@ -202,18 +206,18 @@ func benchmarkResults(job contracts.BenchmarkJob, modelID string) (contracts.Ben
 	}
 	for _, m := range job.Samples {
 		if m.ModelID == modelID && !m.Warmup {
-			add(m.Fingerprint, benchmarkWorkloads[m.WorkloadID], m.PromptTokens, "", m.EvalTokPerSec, m.PromptTokPerSec, m.TTFTMs, m.Error != "")
+			add(m.Fingerprint, benchmarkWorkloads[m.WorkloadID], m.PromptTokens, "", m.EvalTokPerSec, m.PromptTokPerSec, m.TTFTMs, m.MemoryBytes, m.Error != "")
 		}
 	}
 	for _, p := range job.Points {
 		if p.ModelID == modelID && p.Concurrency == 1 && p.Reason == "" {
-			add(p.Fingerprint, "long_prompt", max(p.MeasuredPromptTokens, p.PromptTokens), "", p.TokPerSec, p.PromptTokPerSec, p.WaitMs, p.Error != "")
+			add(p.Fingerprint, "long_prompt", max(p.MeasuredPromptTokens, p.PromptTokens), "", p.TokPerSec, p.PromptTokPerSec, p.WaitMs, p.MemoryBytes, p.Error != "")
 		}
 	}
 	for _, t := range job.Turns {
 		// The wait and reading speed depend on how much it remembered.
 		if t.ModelID == modelID && t.Reason == "" {
-			add(t.Fingerprint, "long_chat", t.PromptTokens, "", t.TokPerSec, 0, 0, t.Error != "")
+			add(t.Fingerprint, "long_chat", t.PromptTokens, "", t.TokPerSec, 0, 0, 0, t.Error != "")
 		}
 	}
 	for _, g := range job.Guesses {
@@ -225,7 +229,7 @@ func benchmarkResults(job contracts.BenchmarkJob, modelID string) (contracts.Ben
 			how = g.With
 		}
 		if slices.Contains([]string{speculationNone, "draft", "mtp", speculationChat}, how) {
-			add(g.Fingerprint, "writing", 0, how, g.TokPerSec, 0, 0, g.Error != "")
+			add(g.Fingerprint, "writing", 0, how, g.TokPerSec, 0, 0, 0, g.Error != "")
 		}
 	}
 	var out []BenchmarkResult
@@ -244,6 +248,7 @@ func benchmarkResults(job contracts.BenchmarkJob, modelID string) (contracts.Ben
 		if s.waits > 0 {
 			way.TTFTMillis = int(math.Round(s.wait / float64(s.waits)))
 		}
+		way.MemoryMB = int(s.memory >> 20)
 		way.Runs, way.Failures = s.runs, s.failures
 		out = append(out, way)
 	}

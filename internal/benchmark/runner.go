@@ -417,7 +417,7 @@ func (r *Runner) runWorkloads(
 			if err != nil {
 				warmup.Error = err.Error()
 			}
-			warmup.Backend, warmup.Device, warmup.Fingerprint = backend, device, fingerprint
+			warmup.Backend, warmup.Device, warmup.Fingerprint, warmup.MemoryBytes = backend, device, fingerprint, running.MemoryBytes()
 			r.appendSample(job.ID, warmup)
 
 			for i := 1; i <= job.Request.Runs; i++ {
@@ -432,7 +432,7 @@ func (r *Runner) runWorkloads(
 				if err != nil {
 					sample.Error = err.Error()
 				}
-				sample.Backend, sample.Device, sample.Fingerprint = backend, device, fingerprint
+				sample.Backend, sample.Device, sample.Fingerprint, sample.MemoryBytes = backend, device, fingerprint, running.MemoryBytes()
 				r.appendSample(job.ID, sample)
 			}
 		}
@@ -581,6 +581,7 @@ func summarize(samples []contracts.BenchmarkSample) []contracts.BenchmarkModelSu
 		n                         int
 		ttft, prompt, eval, total float64
 		pTps, eTps, load          float64
+		memory                    uint64
 	}
 	acc := map[key]*agg{}
 	for _, s := range samples {
@@ -600,6 +601,7 @@ func summarize(samples []contracts.BenchmarkSample) []contracts.BenchmarkModelSu
 		a.total += s.TotalMs
 		a.pTps += s.PromptTokPerSec
 		a.eTps += s.EvalTokPerSec
+		a.memory = max(a.memory, s.MemoryBytes)
 		if s.LoadMs > a.load {
 			a.load = s.LoadMs
 		}
@@ -628,6 +630,7 @@ func summarize(samples []contracts.BenchmarkSample) []contracts.BenchmarkModelSu
 			AvgPromptTokPerSec: a.pTps / n,
 			AvgEvalTokPerSec:   avgEval,
 			LoadMs:             a.load,
+			MemoryBytes:        a.memory,
 			WinnerScore:        score,
 		})
 	}

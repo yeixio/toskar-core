@@ -75,6 +75,16 @@ describe('SweepResults', () => {
     expect(cells).toEqual(['1', '—'])
   })
 
+  it('shows the memory only when the runtime says it (#964)', () => {
+    const { unmount } = render(<SweepResults job={job([point(1)])} models={models} />)
+    expect(screen.queryByRole('columnheader', { name: 'Memory' })).not.toBeInTheDocument()
+    unmount()
+    render(<SweepResults job={job([point(1, { memory_bytes: 6 * 1024 ** 3 }), point(4)])} models={models} />)
+    expect(screen.getByRole('columnheader', { name: 'Memory' })).toBeInTheDocument()
+    const cells = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => r.lastElementChild?.textContent)
+    expect(cells).toEqual(['6 GB', '—'])
+  })
+
   it('says what it was measured with in advanced mode', () => {
     useUIStore.setState({ advancedMode: true })
     render(<SweepResults job={job([point(1)])} models={models} />)

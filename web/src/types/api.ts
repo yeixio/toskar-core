@@ -2118,6 +2118,8 @@ export interface BenchmarkPoint {
   /** What the graphics cards drew, and for each token written, when they say. */
   card_watts?: number
   card_joules_per_token?: number
+  /** All the memory the model took, when its runtime says (#964, contract 1.197). */
+  memory_bytes?: number
   /** Why there are no speeds: window, load, failed, or short. */
   reason?: string
   error?: string
@@ -2190,6 +2192,8 @@ export interface BenchmarkModelSummary {
   avg_prompt_tok_per_sec: number
   avg_eval_tok_per_sec: number
   load_ms?: number
+  /** All the memory the model took, when its runtime says (#964, contract 1.197). */
+  memory_bytes?: number
   winner_score: number
 }
 
@@ -3431,6 +3435,7 @@ export interface BenchmarkSpeed {
   tokens_per_second: number
   prompt_tokens_per_second?: number
   ttft_ms?: number
+  memory_mb?: number
   runs: number
   failures?: number
 }

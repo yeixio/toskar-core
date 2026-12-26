@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/i18n/format'
+import { formatBytes } from '@/lib/format'
 import { niceTicks } from '@/lib/chartTicks'
 import { useUIStore } from '@/stores/uiStore'
 import type { BenchmarkFingerprint, BenchmarkJob, BenchmarkPoint, Model } from '@/types/api'
@@ -140,6 +141,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
     .map((id) => job.fingerprints?.[id as string])
     .filter((f): f is BenchmarkFingerprint => Boolean(f))
   const metered = points.some((p) => p.card_joules_per_token)
+  const weighed = points.some((p) => p.memory_bytes)
   const lengthName = (n: number) => t('sweep.length', { tokens: formatNumber(n) })
   return (
     <div className="space-y-3">
@@ -179,6 +181,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
               <th className="px-3 py-2 text-end font-medium">{t('sweep.reading')}</th>
               <th className="px-3 py-2 text-end font-medium">{t('sweep.wait')}</th>
               {metered ? <th className="px-3 py-2 text-end font-medium">{t('sweep.energy')}</th> : null}
+              {weighed ? <th className="px-3 py-2 text-end font-medium">{t('benchmark.memory')}</th> : null}
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -188,7 +191,7 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
                   <td className="px-3 py-2 tabular-nums text-ink">{formatNumber(p.prompt_tokens)}</td>
                   <td className="px-3 py-2 text-end tabular-nums">{formatNumber(p.concurrency)}</td>
                   {p.reason ? (
-                    <td className="px-3 py-2 text-ink-muted" colSpan={metered ? 5 : 4}>
+                    <td className="px-3 py-2 text-ink-muted" colSpan={4 + (metered ? 1 : 0) + (weighed ? 1 : 0)}>
                       {t(`sweep.reasons.${p.reason}`, { defaultValue: t('sweep.reasons.failed') })}
                       {advanced && p.error ? <span className="block text-xs text-ink-faint">{p.error}</span> : null}
                     </td>
@@ -202,6 +205,9 @@ function ModelSweep({ job, modelId, models }: { job: BenchmarkJob; modelId: stri
                         <td className="px-3 py-2 text-end tabular-nums">
                           {p.card_joules_per_token ? formatNumber(wattHours(p.card_joules_per_token), { maximumFractionDigits: 2 }) : '—'}
                         </td>
+                      ) : null}
+                      {weighed ? (
+                        <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{p.memory_bytes ? formatBytes(p.memory_bytes) : '—'}</td>
                       ) : null}
                     </>
                   )}

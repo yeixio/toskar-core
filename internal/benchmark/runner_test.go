@@ -87,7 +87,7 @@ func TestSamplesKeepTheDevice(t *testing.T) {
 	r.StopModel = func(ctx context.Context, instanceID string) error { return nil }
 	r.StartModel = func(ctx context.Context, modelID, modelPath string) (pluginapi.RunningModel, error) {
 		return pluginapi.RunningModel{ID: "i", ModelID: modelID, Endpoint: "http://127.0.0.1:9", Status: "running",
-			Acceleration: &pluginapi.Acceleration{Backend: "metal", Devices: []string{"Apple M2 Pro"}, LayersOffloaded: 29, LayersTotal: 29}}, nil
+			Acceleration: &pluginapi.Acceleration{Backend: "metal", Devices: []string{"Apple M2 Pro"}, LayersOffloaded: 29, LayersTotal: 29, GPUMemoryBytes: 5 << 30, SystemMemoryBytes: 1 << 30}}, nil
 	}
 	r.Chat = func(ctx context.Context, req pluginapi.ChatRequest) (<-chan pluginapi.ChatChunk, error) {
 		ch := make(chan pluginapi.ChatChunk, 1)
@@ -114,6 +114,9 @@ func TestSamplesKeepTheDevice(t *testing.T) {
 			if s.Backend != "metal" || s.Device != "Apple M2 Pro" {
 				t.Errorf("sample %+v", s)
 			}
+		}
+		if len(got.Summaries) != 1 || got.Summaries[0].MemoryBytes != 6<<30 {
+			t.Errorf("memory in %+v", got.Summaries)
 		}
 		return
 	}

@@ -12,6 +12,7 @@ import { SweepResults } from './SweepResults'
 import { TogetherResults } from './TogetherResults'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { api } from '@/lib/api'
+import { formatBytes } from '@/lib/format'
 import { useUIStore } from '@/stores/uiStore'
 import type {
   BenchmarkJob,
@@ -290,6 +291,9 @@ function BenchmarkResults({
                           <th className="px-3 py-2 text-end font-medium">
                             {labels.total}
                           </th>
+                          {rows.some((r) => r.memory_bytes) ? (
+                            <th className="px-3 py-2 text-end font-medium">{t('benchmark.memory')}</th>
+                          ) : null}
                           {advanced && (
                             <th className="px-3 py-2 text-end font-medium">{t('benchmark.load')}</th>
                           )}
@@ -316,6 +320,11 @@ function BenchmarkResults({
                             <td className="px-3 py-2.5 text-end tabular-nums">
                               {formatMs(row.avg_total_ms)}
                             </td>
+                            {rows.some((r) => r.memory_bytes) ? (
+                              <td className="whitespace-nowrap px-3 py-2.5 text-end tabular-nums">
+                                {row.memory_bytes ? formatBytes(row.memory_bytes) : '—'}
+                              </td>
+                            ) : null}
                             {advanced && (
                               <td className="px-3 py-2.5 text-end tabular-nums">
                                 {formatMs(row.load_ms ?? 0)}

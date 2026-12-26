@@ -227,6 +227,7 @@ func (r *Runner) sweepLength(ctx context.Context, job *contracts.BenchmarkJob, m
 		p := pointOf(rounds, min(n, running.Slots))
 		p.ModelID, p.Fingerprint, p.PromptTokens, p.Concurrency, p.Slots = modelID, fingerprint, length, n, running.Slots
 		p.CardWatts, p.CardJoulesPerToken = used.of(rounds)
+		p.MemoryBytes = running.MemoryBytes()
 		r.addPoint(job.ID, p)
 		if n == 1 {
 			r.learn(modelID, rounds)

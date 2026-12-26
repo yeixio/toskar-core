@@ -144,7 +144,8 @@
     "jobSummary": "{{models}} · {{workloads}} · {{when}}",
     "winners_one": "{{count}} gagnant",
     "winners_many": "{{count}} gagnants",
-    "winners_other": "{{count}} gagnants"
+    "winners_other": "{{count}} gagnants",
+    "memory": "Mémoire"
   },
   "live": {
     "cpu": "Processeur",
@@ -273,7 +274,7 @@
     "sharing": "Partage…",
     "shared": "Partagé : {{when}}",
     "cant": "Ces vitesses ne peuvent pas être comparées à celles des autres, il n’y a donc rien à partager.",
-    "speeds": "Vitesses",
+    "speeds": "Vitesses et mémoire",
     "exact": "Exactement ce qui est envoyé",
     "idValue": "Un identifiant aléatoire pour que vous puissiez retirer les résultats ; il n’est pas tiré de votre ordinateur",
     "never": "Jamais les questions ou les réponses, les noms de fichiers, le nom de l’ordinateur, votre nom d’utilisateur ni votre adresse réseau. Le service n’enregistre pas votre adresse IP.",

@@ -154,6 +154,18 @@ type Acceleration struct {
 	// GPUMemoryBytes is what the model, its cache, and its working memory
 	// take on the GPUs.
 	GPUMemoryBytes uint64 `json:"gpu_memory_bytes,omitempty"`
+	// SystemMemoryBytes is what they take beside the GPUs' (#964).
+	SystemMemoryBytes uint64 `json:"system_memory_bytes,omitempty"`
+}
+
+// MemoryBytes is all the memory a loaded model takes, or 0 when its runtime
+// didn't say. A runtime sets it aside when it loads the model, so it's also
+// the most the model takes while it answers.
+func (m RunningModel) MemoryBytes() uint64 {
+	if m.Acceleration == nil {
+		return 0
+	}
+	return m.Acceleration.GPUMemoryBytes + m.Acceleration.SystemMemoryBytes
 }
 
 // Runtime is the replaceable inference runtime adapter.

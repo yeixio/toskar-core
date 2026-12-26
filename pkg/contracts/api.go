@@ -1962,6 +1962,9 @@ type BenchmarkPoint struct {
 	// are 0 when no card says; the rest of the computer isn't counted.
 	CardWatts          float64 `json:"card_watts,omitempty"`
 	CardJoulesPerToken float64 `json:"card_joules_per_token,omitempty"`
+	// MemoryBytes is all the memory the model took, with a window for each
+	// slot, when its runtime says (contract 1.197, #964).
+	MemoryBytes uint64 `json:"memory_bytes,omitempty"`
 	// Reason is why there are no speeds (BenchmarkPoint* constants), and
 	// Error what the runtime said.
 	Reason string `json:"reason,omitempty"`
@@ -2149,6 +2152,9 @@ type BenchmarkSample struct {
 	// Fingerprint is the id of the setup it was measured with, in the job's
 	// Fingerprints (contract 1.167, #837).
 	Fingerprint string `json:"fingerprint,omitempty"`
+	// MemoryBytes is all the memory the model took, on the graphics card and
+	// beside it, when its runtime says (contract 1.197, #964).
+	MemoryBytes uint64 `json:"memory_bytes,omitempty"`
 }
 
 // BenchmarkModelSummary aggregates measured samples for one model × workload.
@@ -2163,6 +2169,7 @@ type BenchmarkModelSummary struct {
 	AvgPromptTokPerSec float64 `json:"avg_prompt_tok_per_sec"`
 	AvgEvalTokPerSec   float64 `json:"avg_eval_tok_per_sec"`
 	LoadMs             float64 `json:"load_ms,omitempty"`
+	MemoryBytes        uint64  `json:"memory_bytes,omitempty"`
 	WinnerScore        float64 `json:"winner_score"` // higher = better (eval tok/s weighted with TTFT)
 }
 
