@@ -205,7 +205,8 @@
     "plugin": "插件，版本 {{version}}",
     "pluginSandboxed": "插件，版本 {{version}}，在沙盒中",
     "network": "它可以访问的地址",
-    "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。"
+    "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。",
+    "updatePlugin": "要更新它，请在“添加工具 › 来自文件”中选择较新的文件。"
   },
   "add": {
     "title": "添加工具",
@@ -283,7 +284,7 @@
       "versionBy": "版本 {{version}}，作者：{{author}}",
       "version": "版本 {{version}}",
       "tools": "它列出的工具",
-      "installed": "版本 {{version}} 已安装。请先在“工具来源”中移除它，再添加这一个。",
+      "installed": "已安装版本 {{version}}。此文件会替换它，并保留其设置、你允许的内容和数据。如果无法启动，将保留版本 {{version}}。",
       "trust": "它的程序以你自己的权限在这台电脑上运行：可以读取你的文件并使用互联网。只有在信任作者时才添加。",
       "onePerLine": "每行一个。",
       "reach": {
@@ -300,7 +301,12 @@
       "settingAddress": "“{{name}}”中的地址",
       "both": "它可以把在那里读到的内容发送到允许访问的地址。",
       "asks": "它没有说明需要访问什么。允许它访问什么？",
-      "addressesHint": "每行一个，例如 api.example.com 或 192.168.1.20:8123。"
+      "addressesHint": "每行一个，例如 api.example.com 或 192.168.1.20:8123。",
+      "otherAuthor": "已安装的版本称由 {{old}} 制作，而此文件写的是 {{new}}。只有在你知道原因时才更新。",
+      "new": "新增",
+      "update": "更新 {{name}}",
+      "updating": "正在更新…",
+      "keep": "留空则保留现有的值。"
     }
   },
   "comfyui": {

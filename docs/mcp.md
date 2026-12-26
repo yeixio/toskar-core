@@ -55,7 +55,7 @@ Choose the file on **From a file**. Toskar reads it without running anything, an
 - **Settings marked as secrets** go to the secret store.
 - **Files** are in `plugins/<name>` in Toskar's data folder. **Remove** deletes them, with what the plugin kept in its `data` folder there. Backups include them.
 - **What it reached** is in What left this computer, by address. What it was refused is in its log.
-- **To update one**, remove it and add the new file.
+- **To update one**, choose the newer file the same way. The page marks what it asks for that the installed version didn't, and says when it names another author. Its settings, the tools you allowed, and its data stay. When the new version can't start, the old one does as before.
 
 Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
 

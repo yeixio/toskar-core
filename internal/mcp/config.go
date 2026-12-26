@@ -36,6 +36,8 @@ type Spec struct {
 	// hidden are the values that are secrets though nothing about them
 	// shows it, named as in Need.Key.
 	hidden map[string]bool
+	// secretSettings are what was typed into a bundle's secret settings.
+	secretSettings map[string]string
 }
 
 // Remote reports whether the server is reached by web address.
@@ -138,6 +140,8 @@ type Secrets struct {
 	Args         map[int]string    `json:"args,omitempty"`
 	ClientSecret string            `json:"client_secret,omitempty"`
 	OAuth        *OAuth            `json:"oauth,omitempty"`
+	// Settings are a bundle's secret settings as typed, for its next version.
+	Settings map[string]string `json:"settings,omitempty"`
 }
 
 // split moves secret values out of the spec. The spec keeps the key with
@@ -163,6 +167,7 @@ func split(s Spec) (Spec, Secrets) {
 		}
 	}
 	sec.ClientSecret, s.ClientSecret = s.ClientSecret, ""
+	sec.Settings, s.secretSettings = s.secretSettings, nil
 	return s, sec
 }
 
@@ -209,6 +214,9 @@ func (sec Secrets) values() []string {
 		}
 	}
 	add(sec.ClientSecret)
+	for _, v := range sec.Settings {
+		add(v)
+	}
 	if sec.OAuth != nil {
 		add(sec.OAuth.AccessToken)
 		add(sec.OAuth.RefreshToken)

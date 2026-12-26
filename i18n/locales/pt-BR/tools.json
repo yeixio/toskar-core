@@ -207,7 +207,8 @@
     "plugin": "plugin, versão {{version}}",
     "pluginSandboxed": "plugin, versão {{version}}, em uma sandbox",
     "network": "Endereços que ele pode acessar",
-    "networkHelp": "Um por linha, como api.example.com ou 192.168.1.20:8123. * é qualquer site da internet. Ao salvar, o plugin para; ele volta a iniciar quando for preciso."
+    "networkHelp": "Um por linha, como api.example.com ou 192.168.1.20:8123. * é qualquer site da internet. Ao salvar, o plugin para; ele volta a iniciar quando for preciso.",
+    "updatePlugin": "Para atualizar, escolha o arquivo mais novo em Adicionar ferramentas › De um arquivo."
   },
   "add": {
     "title": "Adicionar ferramentas",
@@ -289,7 +290,7 @@
       "versionBy": "Versão {{version}}, de {{author}}",
       "version": "Versão {{version}}",
       "tools": "Ferramentas que ele lista",
-      "installed": "A versão {{version}} já está instalada. Remova-a primeiro em Fontes de ferramentas e depois adicione esta.",
+      "installed": "A versão {{version}} está instalada. Este arquivo a substitui e mantém as configurações, o que você permitiu e os dados. Se ele não iniciar, a versão {{version}} continua.",
       "trust": "O programa dele funciona com o seu próprio acesso a este computador: pode ler seus arquivos e usar a internet. Adicione só se você confia em quem o fez.",
       "onePerLine": "Um por linha.",
       "reach": {
@@ -306,7 +307,12 @@
       "settingAddress": "O endereço em “{{name}}”",
       "both": "Ele pode enviar o que ler ali para os endereços permitidos.",
       "asks": "Ele não diz o que precisa acessar. O que ele pode acessar?",
-      "addressesHint": "Um por linha, como api.example.com ou 192.168.1.20:8123."
+      "addressesHint": "Um por linha, como api.example.com ou 192.168.1.20:8123.",
+      "otherAuthor": "A versão instalada diz que foi feita por {{old}}. Este arquivo indica {{new}}. Atualize só se souber o motivo.",
+      "new": "novo",
+      "update": "Atualizar {{name}}",
+      "updating": "Atualizando…",
+      "keep": "Deixe em branco para manter o atual."
     }
   },
   "comfyui": {

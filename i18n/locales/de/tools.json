@@ -206,7 +206,8 @@
     "plugin": "Plugin, Version {{version}}",
     "pluginSandboxed": "Plugin, Version {{version}}, in einer Sandbox",
     "network": "Adressen, die es erreichen darf",
-    "networkHelp": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123. * ist jede Website im Internet. Beim Speichern stoppt das Plugin; es startet bei Bedarf wieder."
+    "networkHelp": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123. * ist jede Website im Internet. Beim Speichern stoppt das Plugin; es startet bei Bedarf wieder.",
+    "updatePlugin": "Zum Aktualisieren wählst du die neuere Datei unter Werkzeuge hinzufügen › Aus einer Datei."
   },
   "add": {
     "title": "Werkzeuge hinzufügen",
@@ -286,7 +287,7 @@
       "versionBy": "Version {{version}}, von {{author}}",
       "version": "Version {{version}}",
       "tools": "Werkzeuge, die es nennt",
-      "installed": "Version {{version}} davon ist schon installiert. Entferne sie zuerst unter Werkzeugquellen und füge dann diese hinzu.",
+      "installed": "Version {{version}} ist installiert. Diese Datei ersetzt sie und behält ihre Einstellungen, was du erlaubt hast, und ihre Daten. Wenn sie nicht startet, bleibt Version {{version}}.",
       "trust": "Sein Programm läuft mit deinen eigenen Rechten auf diesem Computer: Es kann deine Dateien lesen und das Internet nutzen. Füge es nur hinzu, wenn du dem Hersteller vertraust.",
       "onePerLine": "Eins pro Zeile.",
       "reach": {
@@ -303,7 +304,12 @@
       "settingAddress": "Die Adresse in „{{name}}“",
       "both": "Es kann, was es dort liest, an die erlaubten Adressen senden.",
       "asks": "Es sagt nicht, was es erreichen muss. Was darf es erreichen?",
-      "addressesHint": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123."
+      "addressesHint": "Eine pro Zeile, etwa api.example.com oder 192.168.1.20:8123.",
+      "otherAuthor": "Die installierte Version nennt {{old}} als Autor, diese Datei nennt {{new}}. Aktualisiere nur, wenn du weißt, warum.",
+      "new": "neu",
+      "update": "{{name}} aktualisieren",
+      "updating": "Wird aktualisiert …",
+      "keep": "Leer lassen, um den bisherigen Wert zu behalten."
     }
   },
   "comfyui": {

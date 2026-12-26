@@ -206,7 +206,8 @@
     "plugin": "plugin, version {{version}}",
     "pluginSandboxed": "plugin, version {{version}}, in a sandbox",
     "network": "Addresses it may reach",
-    "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed."
+    "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed.",
+    "updatePlugin": "To update it, choose its newer file under Add tools › From a file."
   },
   "add": {
     "title": "Add tools",
@@ -286,7 +287,7 @@
       "versionBy": "Version {{version}}, by {{author}}",
       "version": "Version {{version}}",
       "tools": "Tools it lists",
-      "installed": "Version {{version}} of this is already installed. Remove it under Tool sources first, then add this one.",
+      "installed": "Version {{version}} is installed. This file replaces it, and keeps its settings, what you allowed, and its data. If it can't start, version {{version}} stays.",
       "trust": "Its program runs with your own access to this computer: it can read your files and use the internet. Add it only if you trust who made it.",
       "onePerLine": "One per line.",
       "reach": {
@@ -303,7 +304,12 @@
       "settingAddress": "The address in “{{name}}”",
       "both": "It can send what it reads there to the addresses it may reach.",
       "asks": "It doesn't say what it needs to reach. What may it reach?",
-      "addressesHint": "One per line, such as api.example.com or 192.168.1.20:8123."
+      "addressesHint": "One per line, such as api.example.com or 192.168.1.20:8123.",
+      "otherAuthor": "The installed version says it was made by {{old}}. This file names {{new}} instead. Update only if you know why.",
+      "new": "new",
+      "update": "Update {{name}}",
+      "updating": "Updating…",
+      "keep": "Leave it blank to keep the one you have."
     }
   },
   "comfyui": {

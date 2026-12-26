@@ -205,7 +205,8 @@
     "plugin": "外掛程式，版本 {{version}}",
     "pluginSandboxed": "外掛程式，版本 {{version}}，在沙箱中",
     "network": "它可以連線的位址",
-    "networkHelp": "每行一個，例如 api.example.com 或 192.168.1.20:8123。* 表示網際網路上的任何網站。儲存後外掛程式會停止，需要時再次啟動。"
+    "networkHelp": "每行一個，例如 api.example.com 或 192.168.1.20:8123。* 表示網際網路上的任何網站。儲存後外掛程式會停止，需要時再次啟動。",
+    "updatePlugin": "要更新它，請在「加入工具 › 來自檔案」中選擇較新的檔案。"
   },
   "add": {
     "title": "加入工具",
@@ -283,7 +284,7 @@
       "versionBy": "版本 {{version}}，作者：{{author}}",
       "version": "版本 {{version}}",
       "tools": "它列出的工具",
-      "installed": "版本 {{version}} 已安裝。請先在「工具來源」中移除它，再新增這一個。",
+      "installed": "已安裝版本 {{version}}。此檔案會取代它，並保留其設定、你允許的內容和資料。如果無法啟動，將保留版本 {{version}}。",
       "trust": "它的程式以你自己的權限在這台電腦上執行：可以讀取你的檔案並使用網際網路。只有在信任作者時才新增。",
       "onePerLine": "每行一個。",
       "reach": {
@@ -300,7 +301,12 @@
       "settingAddress": "「{{name}}」中的位址",
       "both": "它可以把在那裡讀到的內容傳送到允許連線的位址。",
       "asks": "它沒有說明需要連線到哪裡。允許它連線到哪裡？",
-      "addressesHint": "每行一個，例如 api.example.com 或 192.168.1.20:8123。"
+      "addressesHint": "每行一個，例如 api.example.com 或 192.168.1.20:8123。",
+      "otherAuthor": "已安裝的版本稱由 {{old}} 製作，而此檔案寫的是 {{new}}。只有在你知道原因時才更新。",
+      "new": "新增",
+      "update": "更新 {{name}}",
+      "updating": "正在更新…",
+      "keep": "留空則保留現有的值。"
     }
   },
   "comfyui": {

@@ -3577,7 +3577,11 @@
         },
         {
           "type": "paragraph",
-          "text": "Some plugins can also start automations, such as when it starts to rain. In the automation, under Runs, choose When a device changes or something happens, then the event. Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. To update a plugin, remove it there and add the new file. Removing it deletes its files."
+          "text": "Some plugins can also start automations, such as when it starts to rain. In the automation, under Runs, choose When a device changes or something happens, then the event. Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. Removing it there deletes its files."
+        },
+        {
+          "type": "paragraph",
+          "text": "To update a plugin, choose its newer file the same way. Toskar marks what it asks for that the installed version didn't, and says so when it names someone else as its maker. Then choose Update. Its settings, the tools you allowed, and its data stay. If the new version can't start, the old one stays."
         },
         {
           "type": "heading",
