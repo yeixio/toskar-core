@@ -25,6 +25,10 @@ llama.cpp release, started as the daemon starts it, and checks:
 - with thinking off, streamed and not, there is no thinking, the answer is
   right with no tags, and it takes fewer tokens.
 
+A question is asked up to three times until an answer passes: small models
+get the sum wrong now and then, while a release that handles thinking wrong
+does so every time.
+
 ## Measurements
 
 On the home Mac (M5 Pro, Metal), 2026-10-28, asking 17 + 25:

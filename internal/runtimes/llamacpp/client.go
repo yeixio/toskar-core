@@ -234,8 +234,9 @@ func (c *Client) readStream(resp *http.Response, ch chan<- pluginapi.ChatChunk, 
 	// its tokens.
 	finish, thoughtTokens := "", 0
 	// With thinking off, the answer can start with the </think> that ended
-	// the thinking it skipped; it's held back until it's clear.
-	lead := &closedThink{done: !noThinking}
+	// the thinking it skipped, or have one on a line of its own; what may be
+	// one is held back until it's clear.
+	lead := &closedThink{off: !noThinking}
 
 	// The first tool call, streamed in pieces: its name, then its
 	// arguments (#1099).
@@ -504,27 +505,37 @@ func reasoningTokens(resp *http.Response, thought string) int {
 // thinkEnd is how a reasoning model ends its thinking.
 const thinkEnd = "</think>"
 
-// dropClosedThink is an answer without the </think> it can start with when
-// thinking is off: llama.cpp ends the skipped thinking with it.
+// dropClosedThink is an answer without the </think> marks thinking left in
+// it when it's off: the one it can start with, as llama.cpp ends the
+// skipped thinking with it, and one on a line of its own further on, which
+// a small model that reasons in its answer anyway can write (#1409).
 func dropClosedThink(content string) string {
-	trimmed := strings.TrimLeft(content, " \t\r\n")
-	if strings.HasPrefix(trimmed, thinkEnd) {
-		return strings.TrimLeft(trimmed[len(thinkEnd):], " \t\r\n")
-	}
-	return content
+	l := &closedThink{}
+	return l.feed(content) + l.flush()
 }
 
-// closedThink drops that </think> from a streamed answer: the answer's
-// start is held back until it's clearly the tag or clearly not.
+// closedThink drops those </think> marks from a streamed answer: the
+// answer's start, and the start of each line, are held back until they're
+// clearly the tag or clearly not. A line in a code block stays.
 type closedThink struct {
+	// off leaves the answer as it is.
+	off bool
+	// pending is the answer's start, until started.
 	pending string
-	done    bool
+	started bool
+	// line is the current line's first characters, and held what of it
+	// wasn't sent yet.
+	line, held string
+	fenced     bool
 }
 
 // feed is what to send of delta now.
 func (l *closedThink) feed(delta string) string {
-	if l.done {
+	if l.off {
 		return delta
+	}
+	if l.started {
+		return l.lines(delta)
 	}
 	l.pending += delta
 	trimmed := strings.TrimLeft(l.pending, " \t\r\n")
@@ -537,20 +548,63 @@ func (l *closedThink) feed(delta string) string {
 		if rest == "" {
 			return ""
 		}
-		l.done = true
-		return rest
+		l.pending = rest
 	}
-	l.done = true
-	return l.pending
+	l.started = true
+	return l.lines(l.pending)
+}
+
+// lines is what to send of delta, once the answer has started.
+func (l *closedThink) lines(delta string) string {
+	var out strings.Builder
+	for i := 0; i < len(delta); i++ {
+		c := delta[i]
+		if c == '\n' {
+			if !l.closing() {
+				out.WriteString(l.held)
+			}
+			out.WriteByte(c)
+			if mark := strings.TrimSpace(l.line); strings.HasPrefix(mark, "```") || strings.HasPrefix(mark, "~~~") {
+				l.fenced = !l.fenced
+			}
+			l.line, l.held = "", ""
+			continue
+		}
+		if len(l.line) < 64 {
+			l.line += delta[i : i+1]
+		}
+		l.held += delta[i : i+1]
+		if start := strings.TrimSpace(l.line); l.fenced || start == "" || !strings.HasPrefix(thinkEnd, start) {
+			out.WriteString(l.held)
+			l.held = ""
+		}
+	}
+	return out.String()
+}
+
+// closing is whether the current line is only a </think>.
+func (l *closedThink) closing() bool {
+	return !l.fenced && strings.TrimSpace(l.line) == thinkEnd
 }
 
 // flush is whatever is still held back when the answer ends.
 func (l *closedThink) flush() string {
-	if l.done {
+	if l.off {
 		return ""
 	}
-	l.done = true
-	return dropClosedThink(l.pending)
+	if !l.started {
+		l.started = true
+		if trimmed := strings.TrimSpace(l.pending); trimmed == thinkEnd {
+			return ""
+		}
+		return l.pending
+	}
+	rest := l.held
+	if l.closing() {
+		rest = ""
+	}
+	l.held = ""
+	return rest
 }
 
 // reasoningEffort is one of gpt-oss's efforts, or "" for anything else.
