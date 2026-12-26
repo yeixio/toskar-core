@@ -1389,6 +1389,7 @@
         {
           "type": "steps",
           "items": [
+            "In Settings, turn on Advanced mode, on the Advanced mode & reset page. Profiles show Edit only then.",
             "Open Profiles & Orchestration, and choose Edit on the profile.",
             "Open Tools, and turn off Internet. That also ends look-ups of places and directions.",
             "Choose Save profile."
@@ -1396,7 +1397,7 @@
         },
         {
           "type": "paragraph",
-          "text": "To decide for each search instead, turn on Advanced mode in Settings. Then set Web search to Ask each time, in the same place under Per-tool permissions."
+          "text": "To decide for each search instead, leave Internet on and set Web search to Ask each time, in the same place under Per-tool permissions."
         },
         {
           "type": "paragraph",
