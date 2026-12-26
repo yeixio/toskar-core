@@ -245,7 +245,7 @@ func (c *Client) streamEvents(ctx context.Context, name string, args map[string]
 	params := eventParams(name, args, cursor)
 	params["heartbeatMs"] = eventsHeartbeat.Milliseconds()
 	slow := time.AfterFunc(2*eventsHeartbeat, cancel)
-	err := c.t.Send(ctx, mustJSON(message{JSONRPC: "2.0", ID: json.RawMessage(key), Method: "events/stream", Params: mustJSON(params)}))
+	err := c.t.Send(ctx, mustJSON(message{JSONRPC: "2.0", ID: json.RawMessage(key), Method: "events/stream", Params: c.params(params)}))
 	if !slow.Stop() {
 		return errors.New("the tool source didn't answer")
 	}
@@ -256,7 +256,7 @@ func (c *Client) streamEvents(ctx context.Context, name string, args map[string]
 	silent := time.NewTimer(quiet)
 	defer silent.Stop()
 	stop := func() {
-		_ = c.notify(context.WithoutCancel(ctx), "notifications/cancelled", map[string]any{"requestId": id, "reason": "cancelled"})
+		c.cancelled(ctx, id)
 	}
 	note := func(m message) error {
 		var n eventNote

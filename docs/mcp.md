@@ -114,6 +114,8 @@ A server on this computer starts when one of its tools is first needed. It stops
 
 Toskar looks for `npx`, `uvx`, `docker`, and other programs on `PATH`, and also in the usual install folders: Homebrew, `~/.local/bin`, nvm, Volta, Bun, and Cargo. This means a daemon started by launchd or systemd still finds them. A server gets only the environment it needs to run, such as `HOME`, `PATH`, the locale, and proxy settings, plus the variables you gave it. Anything else in Toskar's environment stays out. Stopping a server also stops the processes it started.
 
+Toskar speaks the protocol's versions from 2024-11-05 to 2026-07-28. It first asks a server which it has (`server/discover`), and shakes hands the older way (`initialize`) with one that doesn't answer that. In 2026-07-28 a server asks for its roots, or the AI, by answering a call with the question. Over HTTP the arguments a tool marks with `x-mcp-header` go in headers too, and a tool that marks them in a way that isn't allowed is left out, with a line in the log. The official SDKs offer events only in 2026-07-28, so a server needs a recent one.
+
 Remote servers use Streamable HTTP. A server that only speaks the older HTTP+SSE transport is detected and used that way. A server that forgets its session is reconnected, and the call runs again.
 
 Each card has a log with the server's own output and log messages, when it started and stopped, and why a call failed.

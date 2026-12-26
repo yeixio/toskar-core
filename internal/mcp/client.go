@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 // Transport moves JSON-RPC messages to and from one server.
@@ -50,7 +51,7 @@ type SampleMessage struct {
 // ErrClosed is returned for a call on a connection that has ended.
 var ErrClosed = errors.New("the tool source stopped")
 
-// Client is one initialized connection to a server.
+// Client is one connection to a server, ready for requests.
 type Client struct {
 	t       Transport
 	hooks   Hooks
@@ -60,6 +61,12 @@ type Client struct {
 	streams map[string]stream
 	done    chan struct{}
 	err     error
+	info    implementation
+	caps    map[string]any
+	// modern is a server that speaks ModernVersion: no handshake, and every
+	// request says who asks. logs is one that then sends its log as well.
+	modern bool
+	logs   bool
 
 	Server       implementation
 	Version      string
@@ -68,43 +75,93 @@ type Client struct {
 	HasResources bool
 	HasPrompts   bool
 	HasEvents    bool
+	// Silent is a server that said nothing when asked for its versions, so
+	// asking the next time only costs time.
+	Silent bool
 }
 
-// Connect initializes a session over t. On failure t is closed.
+// Connect starts talking to a server over t, in the newest version both
+// speak. On failure t is closed.
 func Connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string) (*Client, error) {
+	return connect(ctx, t, hooks, clientVersion, true)
+}
+
+// connect is Connect. ask is whether to ask the server for its versions
+// before shaking hands.
+func connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string, ask bool) (*Client, error) {
 	c := &Client{t: t, hooks: hooks, pending: map[string]chan message{}, streams: map[string]stream{}, done: make(chan struct{})}
-	go c.read()
-	caps := map[string]any{"roots": map[string]any{"listChanged": false}, "extensions": map[string]any{eventsExtension: struct{}{}}}
+	c.info = implementation{Name: "toskar", Title: "Toskar", Version: clientVersion}
+	c.caps = map[string]any{"roots": map[string]any{"listChanged": false}, "extensions": map[string]any{eventsExtension: struct{}{}}}
 	if hooks.Sample != nil {
-		caps["sampling"] = map[string]any{}
+		c.caps["sampling"] = map[string]any{}
 	}
-	var res initializeResult
-	err := c.call(ctx, "initialize", initializeParams{
-		ProtocolVersion: ProtocolVersion,
-		Capabilities:    caps,
-		ClientInfo:      implementation{Name: "toskar", Title: "Toskar", Version: clientVersion},
-	}, &res)
-	if err != nil {
-		t.Close()
-		return nil, err
-	}
-	if !supportedVersions[res.ProtocolVersion] {
-		t.Close()
-		return nil, fmt.Errorf("the server speaks MCP version %q, which Toskar does not support yet", res.ProtocolVersion)
-	}
-	c.Server, c.Version, c.Instructions = res.ServerInfo, res.ProtocolVersion, res.Instructions
-	c.HasTools = res.Capabilities.Tools != nil
-	c.HasResources = res.Capabilities.Resources != nil
-	c.HasPrompts = res.Capabilities.Prompts != nil
-	_, c.HasEvents = res.Capabilities.Extensions[eventsExtension]
-	if v, ok := t.(interface{ SetProtocolVersion(string) }); ok {
-		v.SetProtocolVersion(res.ProtocolVersion)
-	}
-	if err := c.notify(ctx, "notifications/initialized", nil); err != nil {
+	go c.read()
+	if err := c.open(ctx, ask); err != nil {
 		t.Close()
 		return nil, err
 	}
 	return c, nil
+}
+
+// open agrees on a version with the server.
+func (c *Client) open(ctx context.Context, ask bool) error {
+	var p probe
+	var silent bool
+	if ask {
+		c.speak(ModernVersion)
+		d, modern, quiet, err := c.discover(ctx, &p)
+		defer p.end()
+		if err != nil {
+			return err
+		}
+		if modern {
+			c.settle(ctx, d)
+			return nil
+		}
+		silent = quiet
+		if s, ok := c.t.(*streamable); ok {
+			s.reset()
+		}
+	}
+	var res initializeResult
+	err := c.call(ctx, "initialize", initializeParams{ProtocolVersion: ProtocolVersion, Capabilities: c.caps, ClientInfo: c.info}, &res)
+	var refused *rpcError
+	if silent {
+		// One that was only slow to start has answered both by now. It goes
+		// by the last it was asked, unless it refused that.
+		wait := time.Duration(0)
+		if errors.As(err, &refused) && modernCode(refused.Code) {
+			wait = probeWait
+		}
+		d, modern := p.late(ctx, wait)
+		if modern && refused != nil {
+			c.settle(ctx, d)
+			return nil
+		}
+		c.Silent = !modern
+	}
+	if err != nil {
+		return err
+	}
+	if !supportedVersions[res.ProtocolVersion] {
+		return unsupportedVersion(res.ProtocolVersion)
+	}
+	c.Server, c.Version, c.Instructions = res.ServerInfo, res.ProtocolVersion, res.Instructions
+	c.have(res.Capabilities)
+	c.speak(res.ProtocolVersion)
+	return c.notify(ctx, "notifications/initialized", nil)
+}
+
+func unsupportedVersion(v string) error {
+	return fmt.Errorf("the server speaks MCP version %q, which Toskar does not support yet", truncate(v, 100))
+}
+
+// have notes what the server offers.
+func (c *Client) have(caps serverCapabilities) {
+	c.HasTools = caps.Tools != nil
+	c.HasResources = caps.Resources != nil
+	c.HasPrompts = caps.Prompts != nil
+	_, c.HasEvents = caps.Extensions[eventsExtension]
 }
 
 // Done is closed when the connection ends.
@@ -140,7 +197,7 @@ func (c *Client) ListTools(ctx context.Context) ([]RemoteTool, error) {
 			break
 		}
 	}
-	return out, nil
+	return c.know(out), nil
 }
 
 // CallTool runs a tool. A result the server marks as an error is returned
@@ -150,7 +207,15 @@ func (c *Client) CallTool(ctx context.Context, name string, args map[string]any)
 		args = map[string]any{}
 	}
 	var res callToolResult
-	err := c.call(ctx, "tools/call", map[string]any{"name": name, "arguments": args}, &res)
+	params := map[string]any{"name": name, "arguments": args}
+	err := c.call(ctx, "tools/call", params, &res)
+	var refused *rpcError
+	if c.modern && errors.As(err, &refused) && refused.Code == codeHeaderMismatch {
+		// The tool wants other headers than the last time it was listed.
+		if _, lerr := c.ListTools(ctx); lerr == nil {
+			err = c.call(ctx, "tools/call", params, &res)
+		}
+	}
 	return res, err
 }
 
@@ -210,11 +275,6 @@ func (c *Client) GetPrompt(ctx context.Context, name string, args map[string]str
 	return strings.Join(parts, "\n\n"), nil
 }
 
-// Ping checks the server answers.
-func (c *Client) Ping(ctx context.Context) error {
-	return c.call(ctx, "ping", nil, nil)
-}
-
 func cursorParams(cursor string) any {
 	if cursor == "" {
 		return nil
@@ -222,7 +282,33 @@ func cursorParams(cursor string) any {
 	return map[string]any{"cursor": cursor}
 }
 
+// call sends a request, answers what the server asks before it replies, and
+// reads the result into out.
 func (c *Client) call(ctx context.Context, method string, params, out any) error {
+	for round := 0; ; round++ {
+		result, err := c.request(ctx, method, params)
+		if err != nil {
+			return err
+		}
+		next, err := c.more(ctx, method, params, result, round)
+		if err != nil {
+			return err
+		}
+		if next != nil {
+			params = next
+			continue
+		}
+		if out != nil && len(result) > 0 {
+			if err := json.Unmarshal(result, out); err != nil {
+				return fmt.Errorf("the server sent a reply Toskar could not read: %w", err)
+			}
+		}
+		return nil
+	}
+}
+
+// request sends one request and waits for its result.
+func (c *Client) request(ctx context.Context, method string, params any) (json.RawMessage, error) {
 	id := c.nextID.Add(1)
 	key := strconv.FormatInt(id, 10)
 	ch := make(chan message, 1)
@@ -234,33 +320,25 @@ func (c *Client) call(ctx context.Context, method string, params, out any) error
 		delete(c.pending, key)
 		c.mu.Unlock()
 	}()
-	msg := message{JSONRPC: "2.0", ID: json.RawMessage(key), Method: method}
-	if params != nil {
-		msg.Params = mustJSON(params)
-	}
+	msg := message{JSONRPC: "2.0", ID: json.RawMessage(key), Method: method, Params: c.params(params)}
 	if err := c.t.Send(ctx, mustJSON(msg)); err != nil {
-		return err
+		return nil, err
 	}
 	select {
 	case <-ctx.Done():
 		// Tell the server to stop working on it; initialize cannot be
 		// cancelled.
 		if method != "initialize" {
-			_ = c.notify(context.WithoutCancel(ctx), "notifications/cancelled", map[string]any{"requestId": id, "reason": "cancelled"})
+			c.cancelled(ctx, id)
 		}
-		return ctx.Err()
+		return nil, ctx.Err()
 	case <-c.done:
-		return c.Err()
+		return nil, c.Err()
 	case resp := <-ch:
 		if resp.Error != nil {
-			return resp.Error
+			return nil, resp.Error
 		}
-		if out != nil && len(resp.Result) > 0 {
-			if err := json.Unmarshal(resp.Result, out); err != nil {
-				return fmt.Errorf("the server sent a reply Toskar could not read: %w", err)
-			}
-		}
-		return nil
+		return resp.Result, nil
 	}
 }
 

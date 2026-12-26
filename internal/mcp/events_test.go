@@ -3,7 +3,6 @@ package mcp
 import (
 	"context"
 	"errors"
-	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
@@ -72,9 +71,15 @@ func TestEventsStream(t *testing.T) {
 	web := &streamableFake{t: t, f: &fake{}}
 	srv := httptest.NewServer(web)
 	defer srv.Close()
+	newWeb := &streamableFake{t: t, f: &fake{speaks: "modern"}}
+	newSrv := httptest.NewServer(newWeb)
+	defer newSrv.Close()
+	webs := map[string]*streamableFake{"web": web, "newest web": newWeb}
 	for name, spec := range map[string]Spec{
-		"program": fakeStdioSpec("Weather", map[string]string{"API_TOKEN": secretToken}),
-		"web":     {Name: "Weather", URL: srv.URL + "/mcp"},
+		"program":        fakeStdioSpec("Weather", map[string]string{"API_TOKEN": secretToken}),
+		"newest program": fakeStdioSpec("Weather", map[string]string{"API_TOKEN": secretToken, "MCP_FAKE_SPEAKS": "modern"}),
+		"web":            {Name: "Weather", URL: srv.URL + "/mcp"},
+		"newest web":     {Name: "Weather", URL: newSrv.URL + "/mcp"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := newHarness(t)
@@ -102,7 +107,7 @@ func TestEventsStream(t *testing.T) {
 			}
 			// The server hears that the wait is over.
 			waitFor(t, func() bool {
-				if name == "web" {
+				if web := webs[name]; web != nil {
 					web.mu.Lock()
 					defer web.mu.Unlock()
 					return web.streams == 1
@@ -208,20 +213,5 @@ func TestQuietEventStreamEnds(t *testing.T) {
 	err := waitEvent(t, h.m, "weather", "rain.started", map[string]any{"city": "Oslo"}, "", &told{}, func() bool { return false })
 	if err == nil || !strings.Contains(err.Error(), "quiet") || time.Since(start) < 2*time.Second {
 		t.Fatalf("after %s: %v", time.Since(start), err)
-	}
-}
-
-func TestEventHeaders(t *testing.T) {
-	for name, want := range map[string]string{"rain.started": "rain.started", "Régen": "=?base64?UsOpZ2Vu?=", " x": "=?base64?IHg=?="} {
-		h := http.Header{}
-		eventHeaders(h, mustJSON(map[string]any{"method": "events/poll", "params": map[string]any{"name": name}}))
-		if h.Get("Mcp-Name") != want || h.Get("Mcp-Method") != "events/poll" {
-			t.Fatalf("%q: %v", name, h)
-		}
-	}
-	h := http.Header{}
-	eventHeaders(h, mustJSON(map[string]any{"method": "tools/call", "params": map[string]any{"name": "events/x"}}))
-	if len(h) != 0 {
-		t.Fatalf("a tool call got %v", h)
 	}
 }

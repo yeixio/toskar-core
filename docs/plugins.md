@@ -12,7 +12,7 @@ A plugin adds tools, automation triggers, and pages to Toskar without changing T
 | --- | --- | --- |
 | A package with a manifest, a settings form, and translations | [MCP bundles](https://github.com/modelcontextprotocol/mcpb): a `.mcpb` file is a ZIP with a `manifest.json` | The permissions it asks for, under `_meta` |
 | Tools | MCP tools, which Toskar already runs | A sandbox around the server |
-| Triggers | The [events extension](https://modelcontextprotocol.io/seps/3415-events-extension) (`events/list`, `events/poll`, `events/stream`) | Each event as a device an automation can wait for |
+| Triggers | The [events extension](https://modelcontextprotocol.io/seps/3415-events-extension) (`events/list`, `events/poll`, `events/stream`) | Each event as a device an automation can wait for. The official SDKs offer them from protocol version 2026-07-28 on |
 | A web panel | [MCP Apps](https://github.com/modelcontextprotocol/ext-apps): a `ui://` page in a sandboxed frame | Where it is shown |
 | `init`, `pack`, `sign` | The `mcpb` command | Nothing |
 | A directory | The [MCP Registry](https://modelcontextprotocol.io/registry/about), which lists bundles with a SHA-256 | Which ones we reviewed |

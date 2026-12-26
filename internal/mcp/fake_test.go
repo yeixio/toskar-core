@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -51,6 +52,75 @@ type fake struct {
 	notify func(method string, params any)
 	// cancelled ends the streams the client cancelled, by request ID.
 	cancelled sync.Map
+	// speaks is which versions it speaks: only the older ones,
+	// "modern", or "both". It may also be an older one that stops ("stops")
+	// or says nothing ("silent") when asked before the handshake.
+	speaks string
+	// shook is set by the handshake.
+	shook atomic.Bool
+}
+
+// handle answers in the version the request is in.
+func (f *fake) handle(m message) (any, *rpcError) {
+	var p struct {
+		Meta      map[string]json.RawMessage `json:"_meta"`
+		State     string                     `json:"requestState"`
+		Responses map[string]json.RawMessage `json:"inputResponses"`
+		Name      string                     `json:"name"`
+		Wanted    map[string]bool            `json:"notifications"`
+	}
+	_ = json.Unmarshal(m.Params, &p)
+	new := f.speaks == "modern" || f.speaks == "both" && !f.shook.Load()
+	if m.Method == "initialize" {
+		if f.speaks == "modern" {
+			return nil, &rpcError{Code: codeUnsupportedVersion, Message: "Unsupported protocol version", Data: mustJSON(map[string]any{"supported": []string{ModernVersion}})}
+		}
+		f.shook.Store(true)
+	}
+	if !new || m.Method == "initialize" {
+		if f.speaks == "stops" && !f.shook.Load() {
+			fmt.Fprintln(os.Stderr, "expected initialize")
+			os.Exit(1)
+		}
+		return f.old(m)
+	}
+	var version string
+	_ = json.Unmarshal(p.Meta[metaVersion], &version)
+	if version != ModernVersion || p.Meta[metaCapabilities] == nil || p.Meta[metaClient] == nil {
+		return nil, &rpcError{Code: codeInvalidParams, Message: "missing _meta"}
+	}
+	switch {
+	case m.Method == "server/discover":
+		res, _ := f.old(message{Method: "initialize"})
+		info := res.(map[string]any)
+		return map[string]any{"resultType": "complete", "supportedVersions": []string{ModernVersion}, "capabilities": info["capabilities"], "instructions": info["instructions"],
+			"_meta": map[string]any{metaServer: info["serverInfo"]}}, nil
+	case m.Method == "subscriptions/listen":
+		if p.Wanted["toolsListChanged"] {
+			f.notify("notifications/tools/list_changed", map[string]any{"_meta": map[string]any{"io.modelcontextprotocol/subscriptionId": m.ID}})
+		}
+		select {}
+	case m.Method == "ping":
+		return nil, &rpcError{Code: codeMethodNotFound, Message: "no ping"}
+	case m.Method == "tools/call" && (p.Name == "list_roots" || p.Name == "ask_ai"):
+		// It asks by answering, and first only wants to be asked again.
+		if p.State == "" {
+			return map[string]any{"resultType": "input_required", "requestState": "again"}, nil
+		}
+		if p.State == "again" {
+			req := map[string]any{"method": "roots/list"}
+			if p.Name == "ask_ai" {
+				req = map[string]any{"method": "sampling/createMessage", "params": map[string]any{
+					"messages": []any{map[string]any{"role": "user", "content": map[string]any{"type": "text", "text": "Say hi"}}}, "maxTokens": 20}}
+			}
+			return map[string]any{"resultType": "input_required", "requestState": "asked", "inputRequests": map[string]any{"it": req}}, nil
+		}
+		f := &fake{ask: func(string, any) (json.RawMessage, error) { return p.Responses["it"], nil }}
+		return f.old(m)
+	case m.Method == "tools/call" && p.Name == "fail":
+		return map[string]any{"resultType": "input_required", "requestState": "forever"}, nil
+	}
+	return f.old(m)
 }
 
 // streamEvents is an events/stream: accepts it, tells of one event, or two
@@ -83,7 +153,7 @@ func (f *fake) streamEvents(m message) (any, *rpcError) {
 	return map[string]any{"resultType": "complete", "_meta": meta}, nil
 }
 
-func (f *fake) handle(m message) (any, *rpcError) {
+func (f *fake) old(m message) (any, *rpcError) {
 	switch m.Method {
 	case "initialize":
 		return map[string]any{
@@ -235,7 +305,10 @@ func runFakeStdio(in io.Reader, out io.Writer) {
 	pending := map[string]chan message{}
 	var pmu sync.Mutex
 	next := 0
-	f := &fake{}
+	f := &fake{speaks: os.Getenv("MCP_FAKE_SPEAKS")}
+	if wait, err := time.ParseDuration(os.Getenv("MCP_FAKE_STARTS_IN")); err == nil {
+		time.Sleep(wait)
+	}
 	f.notify = func(method string, params any) {
 		write(map[string]any{"jsonrpc": "2.0", "method": method, "params": params})
 	}
@@ -268,10 +341,18 @@ func runFakeStdio(in io.Reader, out io.Writer) {
 						ch <- m
 					}
 				case m.isRequest():
-					go func(m message) {
+					if f.speaks == "silent" && !f.shook.Load() && m.Method != "initialize" {
+						continue
+					}
+					serve := func() {
 						res, rerr := f.handle(m)
 						write(rpcResponse(m.ID, res, rerr))
-					}(m)
+					}
+					if m.Method == "server/discover" || m.Method == "initialize" {
+						serve() // in the order they came
+					} else {
+						go serve()
+					}
 				case m.Method == "notifications/cancelled":
 					var p struct {
 						RequestID json.RawMessage `json:"requestId"`

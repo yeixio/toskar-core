@@ -28,6 +28,21 @@ type streamableFake struct {
 	// streams counts the event streams the client ended.
 	streams int
 	auth    func(r *http.Request) bool
+	// answer, when set, answers a modern request instead of the fake.
+	answer func(r *http.Request, m message) (any, *rpcError)
+}
+
+// modern checks what every request from ModernVersion on must say.
+func (s *streamableFake) modern(r *http.Request, m message) {
+	var p struct {
+		Name string `json:"name"`
+		URI  string `json:"uri"`
+	}
+	_ = json.Unmarshal(m.Params, &p)
+	h := r.Header
+	if h.Get("MCP-Protocol-Version") != ModernVersion || h.Get("Mcp-Method") != m.Method || h.Get("Mcp-Name") != p.Name+p.URI || h.Get("Mcp-Session-Id") != "" || !m.isRequest() {
+		s.t.Errorf("%s (%q): headers = %v", m.Method, p.Name+p.URI, h)
+	}
 }
 
 func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +68,9 @@ func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	session := fmt.Sprintf("sess-%d", s.sessions)
-	if m.Method == "initialize" {
+	if s.f.speaks == "modern" {
+		s.modern(r, m)
+	} else if m.Method == "initialize" {
 		s.sessions++
 		session = fmt.Sprintf("sess-%d", s.sessions)
 		w.Header().Set("Mcp-Session-Id", session)
@@ -80,12 +97,9 @@ func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusAccepted)
 		return
 	}
-	if strings.HasPrefix(m.Method, "events/") && m.Method != "events/list" && (r.Header.Get("Mcp-Method") != m.Method || r.Header.Get("Mcp-Name") == "") {
-		s.t.Errorf("%s headers = %q %q", m.Method, r.Header.Get("Mcp-Method"), r.Header.Get("Mcp-Name"))
-	}
 	if m.Method == "events/stream" {
 		w.Header().Set("Content-Type", "text/event-stream")
-		f := &fake{notify: func(method string, params any) {
+		f := &fake{speaks: s.f.speaks, notify: func(method string, params any) {
 			raw, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "method": method, "params": params})
 			fmt.Fprintf(w, "data: %s\n\n", raw)
 			w.(http.Flusher).Flush()
@@ -106,7 +120,18 @@ func (s *streamableFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	res, rerr := s.f.handle(m)
+	if s.f.speaks == "modern" && s.answer != nil {
+		if v, e := s.answer(r, m); v != nil || e != nil {
+			res, rerr = v, e
+		}
+	}
 	raw, _ := json.Marshal(rpcResponse(m.ID, res, rerr))
+	if s.f.speaks == "modern" && rerr != nil && rerr.Code <= codeHeaderMismatch {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write(raw)
+		return
+	}
 	if m.Method == "tools/call" {
 		w.Header().Set("Content-Type", "text/event-stream")
 		fmt.Fprintf(w, ": keep-alive\n\nevent: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\",\"params\":{}}\n\n")

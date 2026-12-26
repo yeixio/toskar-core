@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"bytes"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -78,7 +77,8 @@ func DialHTTP(ctx context.Context, rawURL string, opts HTTPOptions, hooks Hooks,
 	if err != nil {
 		return nil, err
 	}
-	return Connect(ctx, t, hooks, clientVersion)
+	// This transport went away long before ModernVersion.
+	return connect(ctx, t, hooks, clientVersion, false)
 }
 
 // streamable is the Streamable HTTP transport: each message is a POST,
@@ -90,11 +90,13 @@ type streamable struct {
 	mu       sync.Mutex
 	session  string
 	version  string
-	err      error
-	closed   chan struct{}
-	once     sync.Once
-	readers  sync.WaitGroup
-	sent     bool
+	// headers are the arguments that go in headers too, by tool.
+	headers map[string][]headerParam
+	err     error
+	closed  chan struct{}
+	once    sync.Once
+	readers sync.WaitGroup
+	sent    bool
 }
 
 func newStreamable(u string, opts HTTPOptions) *streamable {
@@ -105,6 +107,29 @@ func (t *streamable) SetProtocolVersion(v string) {
 	t.mu.Lock()
 	t.version = v
 	t.mu.Unlock()
+}
+
+// reset forgets what was sent, to start over in an older version.
+func (t *streamable) reset() {
+	t.mu.Lock()
+	t.version, t.session, t.sent = "", "", false
+	t.mu.Unlock()
+}
+
+// modernErr reads a refusal, which from ModernVersion on says why in
+// JSON-RPC. probing is the first request, which an older server refuses in
+// any way it likes.
+func modernErr(resp *http.Response, probing bool) error {
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	resp.Body.Close()
+	var m message
+	if json.Unmarshal(body, &m) == nil && m.Error != nil {
+		return m.Error
+	}
+	if probing && resp.StatusCode != http.StatusTooManyRequests {
+		return errNotModern
+	}
+	return httpErr(resp.StatusCode, body[:min(len(body), 2048)])
 }
 
 func (t *streamable) Send(ctx context.Context, msg []byte) error {
@@ -119,8 +144,11 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
-	eventHeaders(req.Header, msg)
 	t.mu.Lock()
+	modern := t.version == ModernVersion
+	if modern {
+		requestHeaders(req.Header, msg, t.headers)
+	}
 	first := !t.sent
 	t.sent = true
 	if t.session != "" {
@@ -137,7 +165,7 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 	if err != nil {
 		return fmt.Errorf("could not reach the tool source: %w", err)
 	}
-	if sid := resp.Header.Get("Mcp-Session-Id"); sid != "" {
+	if sid := resp.Header.Get("Mcp-Session-Id"); sid != "" && !modern {
 		t.mu.Lock()
 		t.session = sid
 		t.mu.Unlock()
@@ -146,6 +174,8 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden && strings.Contains(resp.Header.Get("WWW-Authenticate"), "insufficient_scope"):
 		resp.Body.Close()
 		return authErr(resp)
+	case modern && resp.StatusCode >= 300:
+		return modernErr(resp, first)
 	case resp.StatusCode == http.StatusNotFound && !first && t.hasSession():
 		resp.Body.Close()
 		t.fail(ErrSessionExpired)
@@ -181,29 +211,6 @@ func (t *streamable) Send(ctx context.Context, msg []byte) error {
 		}
 	}()
 	return nil
-}
-
-// eventHeaders names the event a request is about, as the events extension
-// asks for over HTTP, so a server's own network can route it unread.
-func eventHeaders(h http.Header, msg []byte) {
-	var m struct {
-		Method string `json:"method"`
-		Params struct {
-			Name string `json:"name"`
-		} `json:"params"`
-	}
-	if !bytes.Contains(msg, []byte(`"events/`)) || json.Unmarshal(msg, &m) != nil || !strings.HasPrefix(m.Method, "events/") {
-		return
-	}
-	h.Set("Mcp-Method", m.Method)
-	name := m.Params.Name
-	if name == "" {
-		return
-	}
-	if strings.TrimSpace(name) != name || strings.HasPrefix(name, "=?base64?") || strings.ContainsFunc(name, func(r rune) bool { return r < ' ' || r > '~' }) {
-		name = "=?base64?" + base64.StdEncoding.EncodeToString([]byte(name)) + "?="
-	}
-	h.Set("Mcp-Name", name)
 }
 
 func looksLikeSSE(resp *http.Response) bool {
