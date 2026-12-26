@@ -419,6 +419,13 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
             ? t('add.file.versionBy', { version: bundle.version, author: bundle.author })
             : t('add.file.version', { version: bundle.version })}
         </p>
+        <p className="text-xs text-ink-faint">
+          {bundle.signature === 'signed'
+            ? t('add.file.signed', { publisher: bundle.publisher, issuer: bundle.issuer })
+            : bundle.signature === 'expired'
+              ? t('add.file.signedExpired', { publisher: bundle.publisher })
+              : t(bundle.signature === 'unknown' ? 'add.file.signedUnknown' : 'add.file.notSigned')}
+        </p>
         {bundle.description && <p className="mt-1 text-sm text-ink-muted">{bundle.description}</p>}
         {bundle.homepage && (
           <a className="text-xs text-primary hover:underline" href={bundle.homepage} target="_blank" rel="noreferrer">
@@ -441,6 +448,13 @@ function BundleSetup({ bundle, onAdded }: { bundle: MCPBundle; onAdded: (a: MCPA
       )}
       {updates && (
         <p className="rounded-md bg-info/10 px-2.5 py-2 text-xs leading-relaxed text-ink">{t('add.file.installed', { version: bundle.installed })}</p>
+      )}
+      {bundle.installed_publisher && (
+        <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">
+          {bundle.publisher
+            ? t('add.file.otherPublisher', { old: bundle.installed_publisher, new: bundle.publisher })
+            : t('add.file.noPublisher', { old: bundle.installed_publisher })}
+        </p>
       )}
       {bundle.installed_author && (
         <p className="rounded-md bg-warning/10 px-2.5 py-2 text-xs leading-relaxed text-ink">

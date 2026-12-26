@@ -206,7 +206,8 @@
     "pluginSandboxed": "插件，版本 {{version}}，在沙盒中",
     "network": "它可以访问的地址",
     "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。",
-    "updatePlugin": "要更新它，请在“添加工具 › 来自文件”中选择较新的文件。"
+    "updatePlugin": "要更新它，请在“添加工具 › 来自文件”中选择较新的文件。",
+    "pluginSigned": "由 {{publisher}} 签名。"
   },
   "add": {
     "title": "添加工具",
@@ -306,7 +307,13 @@
       "new": "新增",
       "update": "更新 {{name}}",
       "updating": "正在更新…",
-      "keep": "留空则保留现有的值。"
+      "keep": "留空则保留现有的值。",
+      "signed": "由 {{publisher}} 签名。{{issuer}} 核实了该名称。",
+      "signedExpired": "由 {{publisher}} 签名，但其证书此后已过期。",
+      "notSigned": "未签名，因此无法证明是谁制作的。",
+      "signedUnknown": "签名者无法由这台电脑核实，因此无法证明是谁制作的。",
+      "otherPublisher": "已安装的版本由 {{old}} 签名，而此文件由 {{new}} 签名。只有在你清楚原因时才更新。",
+      "noPublisher": "已安装的版本由 {{old}} 签名，而此文件不是。只有在你清楚原因时才更新。"
     }
   },
   "comfyui": {

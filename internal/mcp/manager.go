@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"crypto/x509"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -89,6 +90,9 @@ type Manager struct {
 	// OwnPorts are the ones Toskar listens on, which no plugin may reach.
 	OwnPorts func() []int
 	bundleMu sync.Mutex
+	// signRoots are the authorities that may vouch for a bundle's signer.
+	// Nil means the ones this computer trusts.
+	signRoots *x509.CertPool
 
 	mu      sync.Mutex
 	servers map[string]*server
@@ -116,6 +120,9 @@ type server struct {
 	connMu   sync.Mutex
 	client   *Client
 	lastUsed time.Time
+	// stale is set when it said its tools changed while it was still
+	// starting.
+	stale bool
 	// waiting counts the automations waiting for its events, which keep it
 	// running (#587).
 	waiting int
@@ -486,6 +493,17 @@ func (m *Manager) askAfter(srv *server, c *Client) time.Time {
 
 // watch notes when a running source stops on its own.
 func (m *Manager) watch(srv *server, c *Client) {
+	m.mu.Lock()
+	stale := srv.stale
+	srv.stale = false
+	m.mu.Unlock()
+	if stale {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			m.refreshTools(ctx, srv)
+		}()
+	}
 	<-c.Done()
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -913,6 +931,7 @@ func rootsOf(spec Spec) []Root {
 func (m *Manager) refreshTools(ctx context.Context, srv *server) {
 	m.mu.Lock()
 	c := srv.client
+	srv.stale = c == nil
 	m.mu.Unlock()
 	if c == nil {
 		return
