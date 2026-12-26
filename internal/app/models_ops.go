@@ -201,11 +201,11 @@ func (a *App) startModelLocal(ctx context.Context, modelID string) (contracts.Ru
 	}
 	// Every start is logged, with how it ended (#610).
 	if a.Logger != nil {
-		a.Logger.Info("starting model", "model", modelID)
+		a.Logger.InfoContext(ctx, "starting model", "model", modelID)
 	}
 	fail := func(err error) (contracts.RunningModelView, error) {
 		if a.Logger != nil {
-			a.Logger.Warn("model did not start", "model", modelID, "error", err)
+			a.Logger.WarnContext(ctx, "model did not start", "model", modelID, "error", err)
 		}
 		return contracts.RunningModelView{}, err
 	}
@@ -231,7 +231,7 @@ func (a *App) startModelLocal(ctx context.Context, modelID string) (contracts.Ru
 		return fail(err)
 	}
 	if a.Logger != nil {
-		a.Logger.Info("model started", "model", modelID, "instance", running.ID)
+		a.Logger.InfoContext(ctx, "model started", "model", modelID, "instance", running.ID)
 	}
 	a.trackRunning(running)
 	a.markModelUsed(modelID)

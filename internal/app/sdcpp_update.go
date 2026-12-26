@@ -57,7 +57,7 @@ func (a *App) updateImages(ctx context.Context) (bool, error) {
 		}
 	}
 	if a.Logger != nil {
-		a.Logger.Info("stable-diffusion.cpp updated", "release", rel.Name)
+		a.Logger.InfoContext(ctx, "stable-diffusion.cpp updated", "release", rel.Name)
 	}
 	return true, nil
 }

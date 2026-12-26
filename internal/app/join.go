@@ -40,7 +40,7 @@ func (a *App) newJoinAcceptor() *join.Acceptor {
 		Address:   a.bifrostAdvertiseAddr,
 		Admit:     a.admitJoining,
 		Joined: func(ctx context.Context, node join.JoiningNode, name, tokenID, source string) {
-			a.Logger.Info("computer joined", "node_id", node.ID, "name", name, "join_token_id", tokenID, "source", source)
+			a.Logger.InfoContext(ctx, "computer joined", "node_id", node.ID, "name", name, "join_token_id", tokenID, "source", source)
 			a.Bus.Publish(events.New(events.NodeJoined, map[string]any{"node_id": node.ID, "name": name, "join_token_id": tokenID, "source": source}))
 			a.Bus.Publish(events.New(events.NodePaired, map[string]any{"node_id": node.ID, "name": name}))
 			go a.Nodes.RefreshPairedLiveness(context.WithoutCancel(ctx))
@@ -121,7 +121,7 @@ func (a *App) CreateJoinToken(ctx context.Context, ttl time.Duration) (api.JoinT
 	}
 	server := a.bifrostAdvertiseAddr()
 	fp := join.Fingerprint(a.identity.PublicKey)
-	a.Logger.Info("join token created", "join_token_id", t.ID, "expires_at", t.ExpiresAt)
+	a.Logger.InfoContext(ctx, "join token created", "join_token_id", t.ID, "expires_at", t.ExpiresAt)
 	a.Bus.Publish(events.New(events.JoinTokenCreated, map[string]any{"join_token_id": t.ID, "expires_at": t.ExpiresAt}))
 	created := api.JoinTokenCreated{
 		Token: raw, Server: server, Fingerprint: fp,
@@ -146,7 +146,7 @@ func (a *App) ListJoinTokens(ctx context.Context) ([]join.Token, error) {
 func (a *App) RevokeJoinToken(ctx context.Context, id string) (join.Token, error) {
 	t, err := a.joinTokens.Revoke(ctx, strings.TrimPrefix(id, "jt_"))
 	if err == nil {
-		a.Logger.Info("join token revoked", "join_token_id", t.ID)
+		a.Logger.InfoContext(ctx, "join token revoked", "join_token_id", t.ID)
 		a.Bus.Publish(events.New(events.JoinTokenRevoked, map[string]any{"join_token_id": t.ID}))
 	}
 	return t, err
@@ -233,7 +233,7 @@ func (a *App) JoinNetwork(ctx context.Context, req api.JoinRequest) (api.JoinRes
 			return api.JoinResult{}, err
 		}
 	}
-	a.Logger.Info("joined network", "network_id", acc.NetworkID, "server", acc.Server.ID, "name", acc.Name)
+	a.Logger.InfoContext(ctx, "joined network", "network_id", acc.NetworkID, "server", acc.Server.ID, "name", acc.Name)
 	a.Bus.Publish(events.New(events.NodePaired, map[string]any{"node_id": acc.Server.ID, "name": acc.Server.Name}))
 	go a.Nodes.RefreshPairedLiveness(context.WithoutCancel(ctx))
 	result.Status, result.NetworkID, result.Node.Name = "joined", acc.NetworkID, acc.Name
@@ -385,7 +385,7 @@ func (a *App) LeaveNetwork(ctx context.Context) (api.LeaveResult, error) {
 	if err := a.Settings.Set(ctx, networkKey, ""); err != nil {
 		return res, err
 	}
-	a.Logger.Info("left network", "told", len(res.Left), "unreachable", len(res.Unreachable))
+	a.Logger.InfoContext(ctx, "left network", "told", len(res.Left), "unreachable", len(res.Unreachable))
 	a.Bus.Publish(events.New(events.NodeLeft, map[string]any{"node_id": a.Config.Get().NodeID, "self": true}))
 	return res, nil
 }
@@ -395,7 +395,7 @@ func (a *App) peerLeft(ctx context.Context, nodeID string) error {
 	if err := a.Pairing.RevokeTrust(ctx, nodeID); err != nil {
 		return err
 	}
-	a.Logger.Info("computer left the network", "node_id", nodeID)
+	a.Logger.InfoContext(ctx, "computer left the network", "node_id", nodeID)
 	a.Bus.Publish(events.New(events.NodeLeft, map[string]any{"node_id": nodeID}))
 	return nil
 }

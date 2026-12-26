@@ -126,7 +126,7 @@ func (a *App) updateKitten(ctx context.Context) (bool, error) {
 		}
 	}
 	if a.Logger != nil {
-		a.Logger.Info("kitten updated", "version", latest)
+		a.Logger.InfoContext(ctx, "kitten updated", "version", latest)
 	}
 	return true, nil
 }

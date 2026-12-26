@@ -39,7 +39,7 @@ func (e automationExecutor) ensureStructured(ctx context.Context, env *automatio
 	fixed := structured.Parse(reply, schema)
 	if !fixed.OK() {
 		if e.app.Logger != nil {
-			e.app.Logger.Info("automation result has no usable JSON", "automation", automation.Name, "issues", structured.Describe(fixed.Issues))
+			e.app.Logger.InfoContext(ctx, "automation result has no usable JSON", "automation", automation.Name, "issues", structured.Describe(fixed.Issues))
 		}
 		return text
 	}

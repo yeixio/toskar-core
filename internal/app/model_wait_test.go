@@ -25,12 +25,17 @@ const outOfMemory = "llama-server: failed to allocate buffer: out of memory"
 // times. It returns the models that were asked, in order.
 func waitTestApp(t *testing.T, failure string, fails int32) (*App, func() []string) {
 	t.Helper()
+	return waitTestAppLogging(t, slog.New(slog.NewTextHandler(io.Discard, nil)), failure, fails)
+}
+
+func waitTestAppLogging(t *testing.T, logger *slog.Logger, failure string, fails int32) (*App, func() []string) {
+	t.Helper()
 	t.Setenv("TOSKAR_STUB_INFERENCE", "1")
 	t.Setenv("TOSKAR_DISCOVERY_ENABLED", "false")
 	first := modelWaitFirst
 	modelWaitFirst = time.Millisecond
 	t.Cleanup(func() { modelWaitFirst = first })
-	a, err := New(Options{DataDir: t.TempDir(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	a, err := New(Options{DataDir: t.TempDir(), Logger: logger})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -211,7 +211,7 @@ func (a *App) backupOnce(ctx context.Context) (backup.Info, error) {
 		_ = a.Settings.Set(ctx, settingBackupLastError, err.Error())
 		_ = a.Settings.Set(ctx, settingBackupLastErrAt, now)
 		if a.Logger != nil {
-			a.Logger.Warn("backup failed", "folder", folder, "error", err)
+			a.Logger.WarnContext(ctx, "backup failed", "folder", folder, "error", err)
 		}
 		return info, err
 	}
@@ -219,10 +219,10 @@ func (a *App) backupOnce(ctx context.Context) (backup.Info, error) {
 	_ = a.Settings.Set(ctx, settingBackupLastError, "")
 	_ = a.Settings.Set(ctx, settingBackupStaleNoted, "")
 	if _, err := backup.Prune(folder, keep); err != nil && a.Logger != nil {
-		a.Logger.Warn("old backups not removed", "folder", folder, "error", err)
+		a.Logger.WarnContext(ctx, "old backups not removed", "folder", folder, "error", err)
 	}
 	if a.Logger != nil {
-		a.Logger.Info("backup written", "file", info.Path, "bytes", info.Size)
+		a.Logger.InfoContext(ctx, "backup written", "file", info.Path, "bytes", info.Size)
 	}
 	return info, nil
 }

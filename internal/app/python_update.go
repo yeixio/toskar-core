@@ -211,7 +211,7 @@ func (a *App) updatePython(ctx context.Context) (bool, error) {
 		}
 		moved = true
 		if a.Logger != nil {
-			a.Logger.Info("python packages updated", "environment", spec.Name, "requirements", next)
+			a.Logger.InfoContext(ctx, "python packages updated", "environment", spec.Name, "requirements", next)
 		}
 	}
 	if moved {

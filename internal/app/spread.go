@@ -197,7 +197,7 @@ func (a *App) spreadRoute(ctx context.Context, ref string, need int) (openai.Raw
 		}
 		route.NodeID, route.ModelID = t.Node.ID, t.ModelID
 		if a.Logger != nil {
-			a.Logger.Info("spread request placed", "profile", profile.ID, "node_id", t.Node.ID, "node", nodeDisplayName(t.Node), "model", t.ModelID, "need", need)
+			a.Logger.InfoContext(ctx, "spread request placed", "profile", profile.ID, "node_id", t.Node.ID, "node", nodeDisplayName(t.Node), "model", t.ModelID, "need", need)
 		}
 		return route, nil
 	}

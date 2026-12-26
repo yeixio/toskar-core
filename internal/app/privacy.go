@@ -71,7 +71,7 @@ func (a *App) DeleteRunRecords(ctx context.Context) (retention.Counts, error) {
 		a.Caches.ClearPrivacy(cache.Personal)
 	}
 	if err == nil && a.Logger != nil {
-		a.Logger.Info("run records deleted", "tasks", c.Tasks, "runs", c.Runs, "automation_runs", c.AutomationRuns, "egress", c.Egress)
+		a.Logger.InfoContext(ctx, "run records deleted", "tasks", c.Tasks, "runs", c.Runs, "automation_runs", c.AutomationRuns, "egress", c.Egress)
 	}
 	return c, err
 }
@@ -95,11 +95,11 @@ func (a *App) sweepRunRecords(ctx context.Context) {
 		return
 	}
 	if err != nil {
-		a.Logger.Warn("run record retention failed", "error", err)
+		a.Logger.WarnContext(ctx, "run record retention failed", "error", err)
 		return
 	}
 	if c.Tasks+c.Runs+c.AutomationRuns+c.Egress > 0 {
-		a.Logger.Info("old run records removed", "days", days, "tasks", c.Tasks, "runs", c.Runs, "automation_runs", c.AutomationRuns, "egress", c.Egress)
+		a.Logger.InfoContext(ctx, "old run records removed", "days", days, "tasks", c.Tasks, "runs", c.Runs, "automation_runs", c.AutomationRuns, "egress", c.Egress)
 	}
 }
 
@@ -114,9 +114,9 @@ func (a *App) sweepExpiredFiles(ctx context.Context) {
 		return
 	}
 	if err != nil {
-		a.Logger.Warn("expired file removal failed", "error", err)
+		a.Logger.WarnContext(ctx, "expired file removal failed", "error", err)
 	} else if n > 0 {
-		a.Logger.Info("expired files removed", "files", n)
+		a.Logger.InfoContext(ctx, "expired files removed", "files", n)
 	}
 }
 
@@ -126,7 +126,7 @@ func (a *App) keepRunRecordsTidy(ctx context.Context) {
 	go func() {
 		// Before old run records go, so their days are counted (#344).
 		if err := a.Usage.Backfill(ctx); err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("count past usage", "error", err)
+			a.Logger.WarnContext(ctx, "count past usage", "error", err)
 		}
 		a.sweepRunRecords(ctx)
 		a.sweepAccessRecord(ctx)

@@ -25,7 +25,7 @@ func (a *App) upgradeRuntimeBuilds(ctx context.Context) {
 		defer a.wg.Done()
 		done, err := a.Runtimes.UpgradeBuilds(ctx)
 		if err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("runtime build not upgraded", "error", err)
+			a.Logger.WarnContext(ctx, "runtime build not upgraded", "error", err)
 		}
 		for _, id := range done {
 			a.runtimeUpgraded(ctx, id)
@@ -33,7 +33,7 @@ func (a *App) upgradeRuntimeBuilds(ctx context.Context) {
 		if len(done) > 0 {
 			a.invalidateCapabilities()
 			if a.Logger != nil {
-				a.Logger.Info("runtime build upgraded", "runtimes", done)
+				a.Logger.InfoContext(ctx, "runtime build upgraded", "runtimes", done)
 			}
 		}
 		a.keepRuntimesUpdated(ctx)
@@ -68,7 +68,7 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		did, err := a.updatePython(ctx)
 		a.depState.end("python")
 		if err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("python packages not updated", "error", err)
+			a.Logger.WarnContext(ctx, "python packages not updated", "error", err)
 		}
 		a.noteDependency(ctx, "python", true, did, err)
 	}
@@ -76,7 +76,7 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		did, err := a.updateImages(ctx)
 		a.depState.end("sdcpp")
 		if err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("stable-diffusion.cpp not updated", "error", err)
+			a.Logger.WarnContext(ctx, "stable-diffusion.cpp not updated", "error", err)
 		}
 		a.noteDependency(ctx, "sdcpp", true, did, err)
 	}
@@ -84,7 +84,7 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 		did, err := a.updateKitten(ctx)
 		a.depState.end("kitten")
 		if err != nil && ctx.Err() == nil && a.Logger != nil {
-			a.Logger.Warn("kitten not updated", "error", err)
+			a.Logger.WarnContext(ctx, "kitten not updated", "error", err)
 		}
 		a.noteDependency(ctx, "kitten", true, did, err)
 	}
@@ -94,7 +94,7 @@ func (a *App) updateDependenciesOnce(ctx context.Context) {
 	defer a.depState.end("llamacpp")
 	done, err := a.Runtimes.UpdateReleases(ctx)
 	if err != nil && ctx.Err() == nil && a.Logger != nil {
-		a.Logger.Warn("runtime not updated", "error", err)
+		a.Logger.WarnContext(ctx, "runtime not updated", "error", err)
 	}
 	a.noteDependency(ctx, "llamacpp", true, len(done) > 0, err)
 	if len(done) > 0 {

@@ -46,7 +46,7 @@ func (a *App) Recording() bool { return a.recording.Load() }
 // AddAccess adds e to the access record.
 func (a *App) AddAccess(ctx context.Context, e access.Entry) {
 	if err := a.Access.Add(ctx, e); err != nil && a.Logger != nil {
-		a.Logger.Error("access record", "action", e.Action, "error", err)
+		a.Logger.ErrorContext(ctx, "access record", "action", e.Action, "error", err)
 	}
 }
 
@@ -95,6 +95,6 @@ func (a *App) sweepAccessRecord(ctx context.Context) {
 		_, err = a.Access.Sweep(ctx, time.Now().AddDate(0, 0, -s.KeepDays))
 	}
 	if err != nil && ctx.Err() == nil && a.Logger != nil {
-		a.Logger.Warn("access record retention failed", "error", err)
+		a.Logger.WarnContext(ctx, "access record retention failed", "error", err)
 	}
 }

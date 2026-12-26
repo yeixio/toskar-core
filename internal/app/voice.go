@@ -197,7 +197,7 @@ func (j workerJudge) TurnFinished(ctx context.Context, samples []int16) (float64
 	start := time.Now()
 	p, err := j.w.TurnFinished(ctx, voice.EncodePCM16(voice.Resample(samples, voice.SampleRate, whisperRate)))
 	if j.log != nil && !errors.Is(err, speech.ErrTurnNotReady) {
-		j.log.Info("voice turn check", "finished", p, "ms", time.Since(start).Milliseconds(), "audio_ms", len(samples)*1000/voice.SampleRate, "error", err)
+		j.log.InfoContext(ctx, "voice turn check", "finished", p, "ms", time.Since(start).Milliseconds(), "audio_ms", len(samples)*1000/voice.SampleRate, "error", err)
 	}
 	return p, err
 }

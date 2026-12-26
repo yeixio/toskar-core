@@ -473,7 +473,7 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 		thinkAfter: voice.ThinkingDelay,
 		timed: func(t doorTiming) {
 			if a.Logger != nil {
-				a.Logger.Info("answered a visitor", "automation_id", automation.ID, "model_id", modelID,
+				a.Logger.InfoContext(ctx, "answered a visitor", "automation_id", automation.ID, "model_id", modelID,
 					"heard_ms", t.Heard.Milliseconds(), "answered_ms", t.Answered.Milliseconds(),
 					"read_ms", t.Read.Milliseconds(), "said_ms", t.Said.Milliseconds())
 			}

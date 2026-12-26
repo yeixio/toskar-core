@@ -1,5 +1,5 @@
 {
-  "version": "1.198",
+  "version": "1.199",
   "types": {
     "ActivityStep": [
       "kind",
@@ -108,6 +108,7 @@
       "id",
       "node_id",
       "payload",
+      "request_id",
       "task_id",
       "timestamp",
       "type"

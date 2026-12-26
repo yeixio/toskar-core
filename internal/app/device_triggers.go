@@ -108,7 +108,7 @@ func (d *deviceTriggers) loop(ctx context.Context) {
 			var wait time.Duration
 			wait, backoff = deviceRetry(backoff, time.Since(started))
 			if d.app.Logger != nil {
-				d.app.Logger.Warn("device watch dropped", "error", err, "retry_in", wait)
+				d.app.Logger.WarnContext(ctx, "device watch dropped", "error", err, "retry_in", wait)
 			}
 			watching, retryAt = nil, time.Now().Add(wait)
 		case <-tick.C:
@@ -162,7 +162,7 @@ func (d *deviceTriggers) changed(ctx context.Context, connector string, c connec
 		}
 		_, err := d.app.AutomationRunner.RunWith(ctx, a.ID, automations.Found{Changed: true, Summary: deviceNote(c)})
 		if err != nil && !errors.Is(err, automations.ErrRunning) && d.app.Logger != nil {
-			d.app.Logger.Warn("device trigger run failed to start", "automation", a.ID, "error", err)
+			d.app.Logger.WarnContext(ctx, "device trigger run failed to start", "automation", a.ID, "error", err)
 		}
 	}
 }

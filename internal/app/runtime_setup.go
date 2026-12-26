@@ -48,7 +48,7 @@ func (a *App) ensureRuntime(ctx context.Context, modelID, path string) error {
 		return nil
 	}
 	if a.Logger != nil {
-		a.Logger.Info("setting up a runtime to start a model", "runtime", name, "model", modelID)
+		a.Logger.InfoContext(ctx, "setting up a runtime to start a model", "runtime", name, "model", modelID)
 	}
 	// The download goes on if the person leaves the page; the next Start
 	// finds it done.
@@ -57,13 +57,13 @@ func (a *App) ensureRuntime(ctx context.Context, modelID, path string) error {
 	started := time.Now()
 	if err := a.Runtimes.Install(setup, rt.ID(), runtimes.InstallOptions{}); err != nil {
 		if a.Logger != nil {
-			a.Logger.Warn("runtime setup failed", "runtime", name, "model", modelID, "error", err)
+			a.Logger.WarnContext(ctx, "runtime setup failed", "runtime", name, "model", modelID, "error", err)
 		}
 		return contracts.NewError("RUNTIME_SETUP_FAILED", map[string]any{"runtime": name, "reason": err.Error()},
 			errors.New(name+" couldn't be set up: "+err.Error()))
 	}
 	if a.Logger != nil {
-		a.Logger.Info("runtime set up", "runtime", name, "model", modelID, "seconds", int(time.Since(started).Seconds()))
+		a.Logger.InfoContext(ctx, "runtime set up", "runtime", name, "model", modelID, "seconds", int(time.Since(started).Seconds()))
 	}
 	return nil
 }

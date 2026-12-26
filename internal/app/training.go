@@ -123,7 +123,7 @@ func (a *App) localAdapters(ctx context.Context, modelID string) []pluginapi.Ada
 	}
 	list, err := a.Training.AdaptersFor(ctx, modelID)
 	if err != nil {
-		a.Logger.Warn("list adapters", "model_id", modelID, "error", err)
+		a.Logger.WarnContext(ctx, "list adapters", "model_id", modelID, "error", err)
 		return nil
 	}
 	return list

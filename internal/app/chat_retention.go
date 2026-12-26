@@ -89,7 +89,7 @@ func (a *App) chatRetentionLoop(ctx context.Context) {
 	defer ticker.Stop()
 	for {
 		if err := a.sweepOldChats(ctx, time.Now()); err != nil && ctx.Err() == nil {
-			a.Logger.Warn("chat retention", "error", err)
+			a.Logger.WarnContext(ctx, "chat retention", "error", err)
 		}
 		select {
 		case <-ctx.Done():

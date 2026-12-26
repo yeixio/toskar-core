@@ -134,7 +134,7 @@ func (a *App) SetNothingLeaves(ctx context.Context, on bool, allowed []string) (
 	}
 	a.invalidateCapabilities()
 	if a.Logger != nil {
-		a.Logger.Info("nothing leaves this computer", "on", on, "allowed", len(next.Allowed), "by", by)
+		a.Logger.InfoContext(ctx, "nothing leaves this computer", "on", on, "allowed", len(next.Allowed), "by", by)
 	}
 	return next, err
 }

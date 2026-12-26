@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.198"
+  version: "1.199"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -13888,6 +13888,7 @@ components:
         timestamp: {type: string, format: date-time}
         task_id: {type: string}
         node_id: {type: string}
+        request_id: {type: string, description: "The HTTP request the event came from: the same as that answer's X-Request-Id header and request_id in daemon.log (contract 1.199)"}
         payload:
           type: object
           additionalProperties: {}

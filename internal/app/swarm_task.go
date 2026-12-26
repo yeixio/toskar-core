@@ -82,7 +82,7 @@ func (e *chatExecEnv) mergeSplit(ctx context.Context, st *swarmState, req swarm.
 	agents []swarm.Agent, results []swarm.Result, done []int, started time.Time, t *swarm.TaskOutcome) {
 	top, folder, branch, err := ws.Add(ctx, swarm.MergedBranchName)
 	if err != nil {
-		e.app.Logger.Warn("swarm merge worktree", "swarm_id", st.rec.ID, "error", err)
+		e.app.Logger.WarnContext(ctx, "swarm merge worktree", "swarm_id", st.rec.ID, "error", err)
 		return
 	}
 	t.Branch = branch
@@ -395,12 +395,12 @@ func (a *App) pruneSwarmBranches(ctx context.Context) {
 	}
 	old, err := a.Swarms.KeptBranches(ctx, time.Now().Add(-swarmBranchDays*24*time.Hour))
 	if err != nil {
-		a.Logger.Warn("swarm branches", "error", err)
+		a.Logger.WarnContext(ctx, "swarm branches", "error", err)
 		return
 	}
 	for _, s := range old {
 		if _, err := swarm.DeleteBranches(ctx, s.Folder, s.ID); err != nil {
-			a.Logger.Warn("delete swarm branches", "swarm_id", s.ID, "error", err)
+			a.Logger.WarnContext(ctx, "delete swarm branches", "swarm_id", s.ID, "error", err)
 			continue
 		}
 		_ = a.Swarms.ForgetBranches(ctx, s.ID)

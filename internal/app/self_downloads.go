@@ -93,6 +93,6 @@ func (a *App) tellDownloaded(ctx context.Context, key, title, body string, param
 		DedupeKey:  "downloaded:" + key,
 	})
 	if err != nil && a.Logger != nil {
-		a.Logger.Warn("couldn't tell about a download", "what", key, "error", err)
+		a.Logger.WarnContext(ctx, "couldn't tell about a download", "what", key, "error", err)
 	}
 }

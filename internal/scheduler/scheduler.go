@@ -29,7 +29,7 @@ func (s *Scheduler) PlaceRole(ctx context.Context, input ScoreInput) (PlacementD
 			"node_id":  decision.NodeID,
 			"score":    decision.Score,
 			"reason":   decision.Reason,
-		}))
+		}).During(ctx))
 	}
 	return decision, nil
 }

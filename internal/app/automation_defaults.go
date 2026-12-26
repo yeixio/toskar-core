@@ -63,7 +63,7 @@ func (a *App) createAutomation(ctx context.Context, in automations.CreateInput) 
 		return automations.Automation{}, err
 	}
 	if err := a.enableBackgroundWhenScheduled(ctx); err != nil && a.Logger != nil {
-		a.Logger.Warn("could not keep the daemon running for schedules", "error", err)
+		a.Logger.WarnContext(ctx, "could not keep the daemon running for schedules", "error", err)
 	}
 	return created, nil
 }
