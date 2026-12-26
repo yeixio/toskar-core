@@ -173,6 +173,7 @@
     "events": "Kann Automationen starten",
     "eventsHelp": "Wähle eins in einer Automation unter „Läuft“.",
     "reads": "liest",
+    "pageOnly": "für seine Seite",
     "changes": "ändert Dinge",
     "askFirst": "Vorher fragen",
     "whenUsed": "Wenn die KI es nutzt",

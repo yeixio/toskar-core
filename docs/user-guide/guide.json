@@ -3581,6 +3581,10 @@
         },
         {
           "type": "paragraph",
+          "text": "Some tools answer with a page, such as a map or a form, shown under the answer on the computer. It can't see your chats or the rest of Toskar, and its tools ask before they change something. It asks before it opens a website, and what it wants to say goes in the message box for you to send or not. For an older answer, choose Show page."
+        },
+        {
+          "type": "paragraph",
           "text": "To update a plugin, choose its newer file the same way. Toskar marks what it asks for that the installed version didn't, and says so when someone else signed or made it. Then choose Update. Its settings, the tools you allowed, and its data stay. If the new version can't start, the old one stays."
         },
         {

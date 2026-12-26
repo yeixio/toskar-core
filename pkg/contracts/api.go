@@ -1290,6 +1290,36 @@ type MessageMeta struct {
 	// Private marks a question and answer about the person's private notes
 	// (#453, contract 1.188).
 	Private *PrivateRef `json:"private,omitempty"`
+	// Pages are what a plugin or tool source shows for its tools' answers,
+	// to open with GET /api/v1/conversations/{id}/pages/{page} (#587,
+	// contract 1.216).
+	Pages []AnswerPage `json:"pages,omitempty"`
+}
+
+// AnswerPage is a page a tool answered with.
+type AnswerPage struct {
+	ID string `json:"id"`
+	// Title is the tool's, and Source who the page is from.
+	Title  string `json:"title"`
+	Source string `json:"source"`
+}
+
+// ToolPage is an AnswerPage to show in a frame, with what its tool was asked
+// and answered (#587, contract 1.216).
+type ToolPage struct {
+	ID     string `json:"id"`
+	Source string `json:"source"`
+	Tool   string `json:"tool"`
+	Title  string `json:"title"`
+	// Args are the tool's arguments, and Result its answer as MCP has it.
+	Args   map[string]any `json:"args"`
+	Result map[string]any `json:"result"`
+	// Frame is the page's address, good for ten minutes. It holds code from
+	// the source, so show it only in a frame with sandbox="allow-scripts
+	// allow-forms".
+	Frame string `json:"frame"`
+	// Border is set when the page asks for a border, or for none.
+	Border *bool `json:"border,omitempty"`
 }
 
 // PrivateRef is what a chat keeps of a request about private notes: which

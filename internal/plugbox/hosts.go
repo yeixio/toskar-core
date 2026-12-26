@@ -97,6 +97,14 @@ func (h Host) matches(host string, port int) bool {
 	return h.Typed || port == 80 || port == 443
 }
 
+// May reports whether these hosts let a plugin reach an address.
+func May(hosts []Host, host string, port int) bool {
+	return reaches(hosts, host, port) != reachNone
+}
+
+// HomeName is a name only a home or office network has.
+func HomeName(name string) bool { return homeName(name) }
+
 // reach is how close to home a granted address may lead.
 type reach int
 

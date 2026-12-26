@@ -91,7 +91,9 @@ func Connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string
 func connect(ctx context.Context, t Transport, hooks Hooks, clientVersion string, ask bool) (*Client, error) {
 	c := &Client{t: t, hooks: hooks, pending: map[string]chan message{}, streams: map[string]stream{}, done: make(chan struct{})}
 	c.info = implementation{Name: "toskar", Title: "Toskar", Version: clientVersion}
-	c.caps = map[string]any{"roots": map[string]any{"listChanged": false}, "extensions": map[string]any{eventsExtension: struct{}{}}}
+	c.caps = map[string]any{"roots": map[string]any{"listChanged": false}, "extensions": map[string]any{
+		eventsExtension: struct{}{}, uiExtension: map[string]any{"mimeTypes": []string{pageMime}},
+	}}
 	if hooks.Sample != nil {
 		c.caps["sampling"] = map[string]any{}
 	}

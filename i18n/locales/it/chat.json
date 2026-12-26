@@ -1115,5 +1115,16 @@
     "creditToskar": "Scritto con Toskar. L'IA può sbagliare: verifica i fatti importanti.",
     "cut": "… La risposta continua nella chat.",
     "fileName": "Risposta di Toskar"
+  },
+  "pages": {
+    "name": "{{title}}, da {{source}}",
+    "show": "Mostra pagina",
+    "hide": "Nascondi pagina",
+    "loading": "Apertura della pagina…",
+    "gone": "Questa pagina non è più disponibile.",
+    "linkAsk": "La pagina vuole aprire un sito web:",
+    "linkOpen": "Apri",
+    "linkNo": "Non aprire",
+    "asks": "Lo chiede una pagina di {{source}}."
   }
 }

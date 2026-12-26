@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "Das Plugin oder die Werkzeugquelle, auf die gewartet wird, wurde entfernt.",
   "EVENT_SOURCE_OFF": "Das Plugin oder die Werkzeugquelle, auf die gewartet wird, ist ausgeschaltet. Schalte sie unter Einstellungen › Werkzeuge ein.",
   "EVENT_GONE": "Das Plugin oder die Werkzeugquelle, auf die gewartet wird, hat das Ereignis {{event}} nicht mehr.",
-  "EVENT_WAIT_FAILED": "Toskar kann gerade nicht auf das Ereignis warten und versucht es weiter: {{reason}}"
+  "EVENT_WAIT_FAILED": "Toskar kann gerade nicht auf das Ereignis warten und versucht es weiter: {{reason}}",
+  "TOOL_DENIED": "Dieses Werkzeug ist nicht erlaubt."
 }

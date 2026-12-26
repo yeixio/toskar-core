@@ -422,13 +422,13 @@ func TestPortalEmbedding(t *testing.T) {
 		srv.Handler().ServeHTTP(rec, r)
 		return rec
 	}
-	if csp := get("/chat", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self'" {
+	if csp := get("/chat", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self'; frame-src 'self'" {
 		t.Fatalf("the app's frame policy: %q", csp)
 	}
-	if csp := get("/p/shop", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self' https://shop.example.com" {
+	if csp := get("/p/shop", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self' https://shop.example.com; frame-src 'self'" {
 		t.Fatalf("the portal's frame policy: %q", csp)
 	}
-	if csp := get("/p/other", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self'" {
+	if csp := get("/p/other", nil).Header().Get("Content-Security-Policy"); csp != "frame-ancestors 'self'; frame-src 'self'" {
 		t.Fatalf("an unknown portal's frame policy: %q", csp)
 	}
 	if script := get("/embed.js", nil); !strings.Contains(script.Body.String(), "data-portal") || !strings.HasPrefix(script.Header().Get("Content-Type"), "text/javascript") {

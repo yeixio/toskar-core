@@ -1018,5 +1018,16 @@
     "creditToskar": "Toskar로 작성했습니다. AI는 틀릴 수 있으니 중요한 사실은 확인하세요.",
     "cut": "… 답변은 채팅에서 이어집니다.",
     "fileName": "Toskar 답변"
+  },
+  "pages": {
+    "name": "{{title}}, {{source}} 제공",
+    "show": "페이지 보기",
+    "hide": "페이지 숨기기",
+    "loading": "페이지를 여는 중…",
+    "gone": "이 페이지는 더 이상 사용할 수 없습니다.",
+    "linkAsk": "페이지에서 웹사이트를 열려고 합니다:",
+    "linkOpen": "열기",
+    "linkNo": "열지 않기",
+    "asks": "{{source}}의 페이지에서 요청했습니다."
   }
 }

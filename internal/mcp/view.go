@@ -98,6 +98,9 @@ type ToolView struct {
 	Policy  string `json:"policy"`
 	Changed bool   `json:"changed"`
 	Enabled bool   `json:"enabled"`
+	// PageOnly is a tool only the source's own page uses, and never the
+	// model (#587, contract 1.216).
+	PageOnly bool `json:"page_only,omitempty"`
 }
 
 // List returns every source.
@@ -180,7 +183,9 @@ func (m *Manager) viewLocked(s *server) View {
 	for _, k := range sortedKeys(s.spec.Headers) {
 		v.Headers = append(v.Headers, Variable{Key: k, Value: mask(sec.Headers[k]), Secret: true})
 	}
-	for _, def := range m.definitionsLocked(s) {
+	defs := m.definitionsLocked(s)
+	forModel := len(defs)
+	for i, def := range append(defs, m.pageDefinitionsLocked(s)...) {
 		remote := ""
 		for _, t := range s.tools {
 			if toolID(s.id, t.Name) == def.ID {
@@ -191,7 +196,7 @@ func (m *Manager) viewLocked(s *server) View {
 		_, changed := s.policies[remote]
 		v.Tools = append(v.Tools, ToolView{
 			ID: def.ID, Name: def.Name, Remote: remote, Description: def.Description, Risk: def.Risk,
-			Policy: def.DefaultPolicy, Changed: changed && remote != "", Enabled: !m.registry.IsDisabled(def.ID),
+			Policy: def.DefaultPolicy, Changed: changed && remote != "", Enabled: !m.registry.IsDisabled(def.ID), PageOnly: i >= forModel,
 		})
 	}
 	return v

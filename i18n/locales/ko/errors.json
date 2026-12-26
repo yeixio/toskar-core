@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "기다리는 플러그인이나 도구 소스가 제거되었어요.",
   "EVENT_SOURCE_OFF": "기다리는 플러그인이나 도구 소스가 꺼져 있어요. 설정 › 도구에서 켜세요.",
   "EVENT_GONE": "기다리는 플러그인이나 도구 소스에 {{event}} 이벤트가 더 이상 없어요.",
-  "EVENT_WAIT_FAILED": "지금은 이벤트를 기다릴 수 없어 계속 다시 시도하고 있어요: {{reason}}"
+  "EVENT_WAIT_FAILED": "지금은 이벤트를 기다릴 수 없어 계속 다시 시도하고 있어요: {{reason}}",
+  "TOOL_DENIED": "이 도구는 허용되지 않았습니다."
 }

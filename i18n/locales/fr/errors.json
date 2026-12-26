@@ -385,5 +385,6 @@
   "EVENT_SOURCE_GONE": "Le plugin ou la source d'outils attendu a été supprimé.",
   "EVENT_SOURCE_OFF": "Le plugin ou la source d'outils attendu est désactivé. Activez-le dans Paramètres › Outils.",
   "EVENT_GONE": "Le plugin ou la source d'outils attendu n'a plus l'événement {{event}}.",
-  "EVENT_WAIT_FAILED": "Toskar ne peut pas attendre son événement pour le moment et continue d'essayer : {{reason}}"
+  "EVENT_WAIT_FAILED": "Toskar ne peut pas attendre son événement pour le moment et continue d'essayer : {{reason}}",
+  "TOOL_DENIED": "Cet outil n’est pas autorisé."
 }

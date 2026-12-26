@@ -198,7 +198,8 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
                     {tool.name}{' '}
                     <span className={['status-chip', tool.risk === 'read' ? 'bg-raised text-ink-muted' : 'bg-warning/15 text-warning'].join(' ')}>
                       {tool.risk === 'read' ? t('sources.reads') : t('sources.changes')}
-                    </span>
+                    </span>{' '}
+                    {tool.page_only ? <span className="status-chip bg-raised text-ink-muted">{t('sources.pageOnly')}</span> : null}
                   </p>
                   {tool.description && <p className="line-clamp-2 text-xs text-ink-faint">{tool.description}</p>}
                 </div>
