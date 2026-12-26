@@ -44,7 +44,7 @@
     },
     {
       "topic": "bikes for heavy riders",
-      "match": "(?i)bike|bicycle|surly|zize|cycling|500 ?lb|heavy rider",
+      "match": "(?i)bike|bicycle|surly|zize|worksman|cycling|500 ?lb|heavy rider",
       "results": [
         {
           "title": "Zize Bikes | Bikes for Big Riders up to 550 lbs",
