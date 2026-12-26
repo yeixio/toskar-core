@@ -386,5 +386,8 @@
   "EVENT_SOURCE_OFF": "它等待的插件或工具来源已关闭。请在“设置”›“工具”中打开。",
   "EVENT_GONE": "它等待的插件或工具来源不再提供事件 {{event}}。",
   "EVENT_WAIT_FAILED": "Toskar 现在无法等待该事件，正在继续尝试：{{reason}}",
-  "TOOL_DENIED": "不允许使用此工具。"
+  "TOOL_DENIED": "不允许使用此工具。",
+  "PLUGIN_LIST_UNAVAILABLE": "无法从 toskar.ai 读取插件目录。请检查网络连接后重试。",
+  "PLUGIN_DOWNLOAD_FAILED": "无法从 GitHub 下载插件文件。请稍后重试。",
+  "PLUGIN_FILE_CHANGED": "GitHub 上的文件与 MCP Registry 中列出的不一致，因此 Toskar 没有保留它。作者可能已替换该文件。请明天再试，或告知作者。"
 }

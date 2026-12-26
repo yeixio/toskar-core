@@ -15,7 +15,7 @@ A plugin adds tools, automation triggers, and pages to Toskar without changing T
 | Triggers | The [events extension](https://modelcontextprotocol.io/seps/3415-events-extension) (`events/list`, `events/poll`, `events/stream`) | Each event as a device an automation can wait for. The official SDKs offer them from protocol version 2026-07-28 on |
 | A web panel | [MCP Apps](https://github.com/modelcontextprotocol/ext-apps): a `ui://` page in a sandboxed frame | Where it is shown |
 | `init`, `pack`, `sign` | The `mcpb` command | Nothing |
-| A directory | The [MCP Registry](https://modelcontextprotocol.io/registry/about), which lists bundles with a SHA-256 | Which ones we reviewed |
+| A directory | The [MCP Registry](https://modelcontextprotocol.io/registry/about), which lists bundles with a SHA-256 | A list made for Toskar once a day, and which ones we reviewed |
 
 What this buys: a bundle written for another app installs in Toskar, one written for Toskar works elsewhere, and there is no SDK or packer for us to keep up in three languages.
 
@@ -134,7 +134,7 @@ One pull request each, in this order. The first two are useful alone.
 3. **Events as triggers** (built).
 4. **Updates** (from a file: built), **signatures** (built), **and the organization's list** (built).
 5. **Pages** under an answer (built).
-6. **The directory:** the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry is in preview, so it comes last.
+6. **The directory** (built): the MCP Registry's bundles in Add tools, with the ones we reviewed marked. The registry asks apps to read it through a list someone keeps, so toskar.ai makes one every day (`plugins.json`). It has the bundles that are on a GitHub release and have a SHA-256.
 7. **A tutorial:** the weather station above, from an empty folder to installed.
 
 ## Left open

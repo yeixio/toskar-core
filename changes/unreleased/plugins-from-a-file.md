@@ -3,6 +3,9 @@
 - Add a plugin from a file: Settings › Tools › Add tools › From a file takes an
   MCP bundle (`.mcpb`), including ones made for other AI apps. Toskar shows what
   it is and the settings it asks for before any of it runs (#587).
+- Find plugins under Settings › Tools › Add tools › Directory, which lists the
+  Official MCP Registry's plugins for your computer. Toskar checks each download
+  against the registry, and shows what it asks for before any of it runs (#587).
 - A newer file updates a plugin and keeps its settings. What it asks for that the
   old one didn't is marked, and the old one stays if the new one can't start
   (#587).

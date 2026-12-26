@@ -11,6 +11,8 @@ vi.mock('@/lib/api', () => ({
     listMCPServers: vi.fn(),
     addMCPServer: vi.fn(),
     readMCPBundle: vi.fn(),
+    pluginDirectory: vi.fn(),
+    readListedPlugin: vi.fn(),
     getPluginRules: vi.fn(),
     setPluginRules: vi.fn(),
     updateMCPServer: vi.fn(),
@@ -170,6 +172,39 @@ describe('ToolSources', () => {
     await screen.findByText(/is ready with 2 tools/)
     expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '1234', round: 'true' } })
     expect(await screen.findByText('plugin, version 1.0.0')).toBeInTheDocument()
+  })
+
+  it('finds a plugin in the directory, and downloads it only when asked', async () => {
+    const notes = { name: 'io.github.bo/notes', title: 'Notes', description: 'Reads notes', version: '1.0.0' }
+    const weather = { name: 'io.github.ana/weather', title: 'Weather station', description: 'Your own', version: '1.0.0', downloads: 1200, repository: 'https://github.com/ana/weather' }
+    vi.mocked(api.pluginDirectory).mockImplementation(async (q, offset) =>
+      q ? { plugins: [weather], total: 1 } : offset ? { plugins: [weather], total: 31 } : { plugins: [notes], total: 31, stale: true },
+    )
+    vi.mocked(api.readListedPlugin).mockRejectedValueOnce(new Error('GitHub is away')).mockResolvedValue({
+      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [], sandbox: 'off', signature: 'none', folders: [], fields: [],
+    })
+    vi.mocked(api.addMCPServer).mockImplementation(async () => ({ server: server({ name: 'Weather station' }) }))
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Directory' }))
+    expect(await screen.findByText('Notes')).toBeInTheDocument()
+    expect(screen.getByText(/^Found: 31 toskar.ai couldn't be reached/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByText('Weather station')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Search plugins'), { target: { value: 'weather ' } })
+    await waitFor(() => expect(screen.queryByText('Notes')).toBeNull())
+    expect(api.pluginDirectory).toHaveBeenLastCalledWith('weather', 0)
+
+    fireEvent.click(screen.getByText('Weather station'))
+    expect(screen.getByRole('link', { name: 'Its code' })).toHaveAttribute('href', 'https://github.com/ana/weather')
+    expect(api.readListedPlugin).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    expect(await screen.findByText(/GitHub is away/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Weather station' }))
+    await screen.findByText(/is ready with 2 tools/)
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {} })
   })
 
   it('shows what a plugin in a sandbox may do, and changes it later', async () => {

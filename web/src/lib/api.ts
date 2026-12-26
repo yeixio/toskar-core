@@ -72,6 +72,7 @@ import type {
   MCPImportCandidate,
   MCPLogLine,
   MCPBundle,
+  PluginDirectory,
   PluginRules,
   MCPParsed,
   MCPPrompt,
@@ -1943,6 +1944,14 @@ export const api = {
   /** Reads a plugin's file, on the Toskar computer, without running it. */
   readMCPBundle: (file: Blob) =>
     request<MCPBundle>('/api/v1/mcp/bundles', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
+
+  /** The Official MCP Registry's plugins, 30 at a time (#587). */
+  pluginDirectory: async (q: string, offset: number) =>
+    (await request<PluginDirectory>(`/api/v1/mcp/directory?q=${encodeURIComponent(q)}&offset=${offset}`)) ?? { plugins: [], total: 0 },
+
+  /** Downloads a listed plugin and reads it. Nothing of it runs. */
+  readListedPlugin: (name: string) =>
+    request<MCPBundle>('/api/v1/mcp/directory/bundle', { method: 'POST', body: JSON.stringify({ name }) }),
 
   /** Which plugins may run on the Toskar computer. */
   getPluginRules: () => request<PluginRules>('/api/v1/mcp/plugin-rules'),

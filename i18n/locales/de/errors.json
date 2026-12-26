@@ -386,5 +386,8 @@
   "EVENT_SOURCE_OFF": "Das Plugin oder die Werkzeugquelle, auf die gewartet wird, ist ausgeschaltet. Schalte sie unter Einstellungen › Werkzeuge ein.",
   "EVENT_GONE": "Das Plugin oder die Werkzeugquelle, auf die gewartet wird, hat das Ereignis {{event}} nicht mehr.",
   "EVENT_WAIT_FAILED": "Toskar kann gerade nicht auf das Ereignis warten und versucht es weiter: {{reason}}",
-  "TOOL_DENIED": "Dieses Werkzeug ist nicht erlaubt."
+  "TOOL_DENIED": "Dieses Werkzeug ist nicht erlaubt.",
+  "PLUGIN_LIST_UNAVAILABLE": "Das Plugin-Verzeichnis konnte nicht von toskar.ai gelesen werden. Prüfe die Internetverbindung und versuche es erneut.",
+  "PLUGIN_DOWNLOAD_FAILED": "Die Datei des Plugins konnte nicht von GitHub geladen werden. Versuche es gleich noch einmal.",
+  "PLUGIN_FILE_CHANGED": "Die Datei auf GitHub ist nicht die, die in der MCP Registry steht, daher hat Toskar sie nicht behalten. Vielleicht wurde sie ersetzt. Versuche es morgen erneut oder melde es dort."
 }

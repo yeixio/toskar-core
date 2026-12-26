@@ -219,6 +219,7 @@
     "close": "Close",
     "tabs": {
       "gallery": "Gallery",
+      "directory": "Directory",
       "file": "From a file",
       "paste": "Paste",
       "apps": "From your other apps",
@@ -321,6 +322,23 @@
       "otherPublisher": "The installed version was signed by {{old}}. This file is signed by {{new}}. Update only if you know why.",
       "noPublisher": "The installed version was signed by {{old}}. This file isn't. Update only if you know why.",
       "blocked": "It isn't on the list of plugins allowed on this computer, so it can't be added. To allow this file, put its fingerprint on the list:"
+    },
+    "directory": {
+      "source": "From the Official MCP Registry, where anyone can list a plugin. Nobody at Toskar has checked them, except ones marked Reviewed.",
+      "search": "Search plugins",
+      "loading": "Loading the directory…",
+      "none": "No plugin for this computer matches.",
+      "found": "Found: {{number}}",
+      "stale": "toskar.ai couldn't be reached, so this is the list from before.",
+      "downloads": "Downloads: {{number}}",
+      "more": "Show more",
+      "reviewed": "Reviewed",
+      "back": "Back to the directory",
+      "website": "Website",
+      "code": "Its code",
+      "next": "Next, Toskar downloads its file from GitHub and shows what it asks for. Nothing of it runs yet.",
+      "downloading": "Downloading and checking the file…",
+      "download": "Download and look at it"
     }
   },
   "comfyui": {

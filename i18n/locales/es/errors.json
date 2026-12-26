@@ -386,5 +386,8 @@
   "EVENT_SOURCE_OFF": "El plugin o la fuente de herramientas que espera está desactivado. Actívalo en Configuración › Herramientas.",
   "EVENT_GONE": "El plugin o la fuente de herramientas que espera ya no tiene el evento {{event}}.",
   "EVENT_WAIT_FAILED": "Toskar no puede esperar su evento ahora y sigue intentándolo: {{reason}}",
-  "TOOL_DENIED": "Esta herramienta no está permitida."
+  "TOOL_DENIED": "Esta herramienta no está permitida.",
+  "PLUGIN_LIST_UNAVAILABLE": "No se pudo leer el directorio de plugins de toskar.ai. Revisa la conexión a internet e inténtalo de nuevo.",
+  "PLUGIN_DOWNLOAD_FAILED": "No se pudo descargar de GitHub el archivo del plugin. Inténtalo de nuevo en un momento.",
+  "PLUGIN_FILE_CHANGED": "El archivo de GitHub no es el que figura en el Registro MCP, así que Toskar no lo guardó. Puede que su autor lo haya reemplazado. Inténtalo mañana o avísale."
 }

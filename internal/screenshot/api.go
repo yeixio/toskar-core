@@ -235,6 +235,8 @@ func screenshotGET(path string) (string, bool) {
 		return `[]`, true
 	case path == "/api/v1/benchmarks/workloads":
 		return `[]`, true
+	case path == "/api/v1/mcp/directory":
+		return `{"plugins":[],"total":0}`, true
 	case path == "/api/v1/mcp/plugin-rules":
 		return `{"mode":"any","allowed":[]}`, true
 	case path == "/api/v1/mcp/share":

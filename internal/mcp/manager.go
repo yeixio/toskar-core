@@ -87,6 +87,13 @@ type Manager struct {
 	PluginsDir string
 	// BundlesOff, when set, says why bundles can't be installed here.
 	BundlesOff string
+	// DirectoryURL is where the plugin directory is read, toskar.ai when
+	// empty. DirectoryCopy is the file the last one is kept in, and Online
+	// what reads it and downloads its files.
+	DirectoryURL  string
+	DirectoryCopy string
+	Online        *http.Client
+	directory     directory
 	// OwnPorts are the ones Toskar listens on, which no plugin may reach.
 	OwnPorts func() []int
 	bundleMu sync.Mutex

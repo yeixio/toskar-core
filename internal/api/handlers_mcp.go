@@ -10,6 +10,8 @@ import (
 
 	"github.com/gorilla/mux"
 	"github.com/yeixio/toskar-core/internal/mcp"
+	"github.com/yeixio/toskar-core/internal/offline"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // BindMCP attaches the MCP tool source routes, Yggdrasil's own MCP server
@@ -40,6 +42,8 @@ func (s *Server) mcpRoutes(api *mux.Router) {
 	api.HandleFunc("/mcp/plugin-rules", s.mcpHandler(s.handlePluginRules)).Methods(http.MethodGet)
 	api.HandleFunc("/mcp/plugin-rules", s.mcpHandler(s.handleSetPluginRules)).Methods(http.MethodPut)
 	api.HandleFunc("/mcp/bundles", s.mcpHandler(s.handleReadBundle)).Methods(http.MethodPost, http.MethodOptions)
+	api.HandleFunc("/mcp/directory", s.mcpHandler(s.handlePluginDirectory)).Methods(http.MethodGet)
+	api.HandleFunc("/mcp/directory/bundle", s.mcpHandler(s.handleReadListedPlugin)).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/mcp/share", s.mcpHandler(s.handleMCPShare)).Methods(http.MethodGet, http.MethodOptions)
 }
 
@@ -299,6 +303,44 @@ func (s *Server) handleReadBundle(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusOK, got)
 	}
+}
+
+// handlePluginDirectory searches the Official MCP Registry's plugins, from
+// the list toskar.ai keeps of them (#587).
+func (s *Server) handlePluginDirectory(w http.ResponseWriter, r *http.Request) {
+	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+	v, err := s.mcp.Directory(r.Context(), r.URL.Query().Get("q"), offset)
+	if err != nil {
+		writeDirectoryErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
+}
+
+// handleReadListedPlugin downloads a plugin of the directory and says what
+// is in it, as handleReadBundle does for a file.
+func (s *Server) handleReadListedPlugin(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Name string `json:"name"`
+	}
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	got, err := s.mcp.ReadListed(r.Context(), in.Name)
+	if err != nil {
+		writeDirectoryErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, got)
+}
+
+// writeDirectoryErr answers 502 when toskar.ai or GitHub is what failed.
+func writeDirectoryErr(w http.ResponseWriter, err error) {
+	if code, _ := contracts.ErrorCode(err); code != "" || offline.Is(err) {
+		writeErrFrom(w, http.StatusBadGateway, code, err)
+		return
+	}
+	writeMCPErr(w, err)
 }
 
 // handlePluginRules says which plugins may run on this computer (#587).
