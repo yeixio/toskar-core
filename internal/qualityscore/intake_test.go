@@ -145,3 +145,47 @@ func TestAddRowsLeavesTheRestAlone(t *testing.T) {
 		t.Errorf("%v %+v", err, rows)
 	}
 }
+
+func TestCheckComparesWithTheSameComputer(t *testing.T) {
+	sets := func(quality int) map[string]Passed {
+		return map[string]Passed{"quality": {quality, 64}, "topics": {18, 22}, "files": {17, 21}, "reasoning": {30, 39}}
+	}
+	row := func(submitted bool, speed float64, quality int) Row {
+		r := goodRow()
+		p := *r.Performance
+		p.TokensPerSecond = speed
+		r.Performance, r.Scores, r.Submitted, r.Date = &p, sets(quality), submitted, "2026-11-02"
+		return r
+	}
+	ours := []Row{row(false, 20, 62)}
+	people := []Row{row(true, 19, 62), row(true, 20, 61), row(true, 900, 60)}
+	other := row(false, 200, 62)
+	other.Hardware = "AMD RX 7900 XTX, 24 GB"
+	for name, c := range map[string]struct {
+		sent      Row
+		published []Row
+		held      bool
+	}{
+		"near ours":                      {row(true, 40, 60), ours, false},
+		"far faster than ours":           {row(true, 70, 60), ours, true},
+		"far slower than ours":           {row(true, 6, 60), ours, true},
+		"near people's, one of them odd": {row(true, 22, 60), people, false},
+		"far from people's":              {row(true, 70, 60), people, true},
+		"too few people":                 {row(true, 70, 60), people[:2], false},
+		"another computer's":             {row(true, 20, 60), []Row{other}, false},
+		"scores far below ours": {func() Row {
+			r := row(true, 20, 62)
+			r.Scores = map[string]Passed{"quality": {20, 64}, "topics": {5, 22}, "files": {5, 21}, "reasoning": {8, 39}}
+			return r
+		}(), ours, true},
+	} {
+		if why := Check(c.sent, intakeList, c.published, 1, intakeNow); (len(why) > 0) != c.held {
+			t.Errorf("%s: held for %v", name, why)
+		}
+	}
+	older := row(false, 21, 10)
+	older.MethodVersion = 0
+	if why := Check(row(true, 20, 62), intakeList, []Row{older}, 1, intakeNow); len(why) != 0 {
+		t.Errorf("a score from another version was compared: %v", why)
+	}
+}
