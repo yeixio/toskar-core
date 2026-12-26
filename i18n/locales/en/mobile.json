@@ -1872,5 +1872,67 @@
       "heavy": "May run slowly",
       "unsupported": "Unsupported"
     }
+  },
+  "privateNotes": {
+    "title": "Private notes",
+    "meta": "Notes and checklists only you can read",
+    "intro": "Notes and checklists only you can read. They're encrypted on your computer, and no one else who uses it can open them, not even an Admin.",
+    "loading": "Loading your private notes…",
+    "none": "Nothing here yet. Write a note, or make a checklist such as things to pack.",
+    "noMatch": "Nothing matches.",
+    "search": "Search private notes",
+    "newNote": "New note",
+    "newChecklist": "New checklist",
+    "delete": "Delete",
+    "deleteAsk_one": "Delete {{count}} item?",
+    "deleteAsk_other": "Delete {{count}} items?",
+    "deleteForGood": "They can't be brought back.",
+    "save": "Save",
+    "edit": "Edit",
+    "editItem": "Edit {{item}}",
+    "editTitle": "Edit",
+    "discard": "Discard changes",
+    "unsaved": "This isn't saved yet.",
+    "pin": "Pin",
+    "pinned": "Pinned",
+    "pinItem": "Pin {{item}} to the top",
+    "untitled": "Untitled",
+    "changed": "Changed {{when}}",
+    "lockNow": "Lock now",
+    "open": "Open Private notes",
+    "gone": "This private note was deleted, or belongs to someone else.",
+    "fields": {
+      "title": "Title",
+      "text": "Text",
+      "entries": "Entries",
+      "linesHint": "One entry on each line. A line that starts with “x ” is checked off."
+    },
+    "passphrase": {
+      "add": "Lock with a passphrase",
+      "change": "Change passphrase",
+      "remove": "Remove passphrase",
+      "explain": "With a passphrase, not even Toskar can read your notes until you unlock them. They lock again after 15 minutes without use, and when Toskar restarts.",
+      "new_one": "Passphrase, at least {{count}} character",
+      "new_other": "Passphrase, at least {{count}} characters",
+      "again": "Passphrase again",
+      "differ": "The two passphrases aren't the same."
+    },
+    "recovery": {
+      "title": "Keep your recovery code",
+      "explain": "If you forget the passphrase, only this code opens your notes. Write it down or put it in a password manager. It isn't shown again.",
+      "kept": "I've kept the code somewhere safe",
+      "done": "Done"
+    },
+    "locked": {
+      "title": "Your private notes are locked",
+      "secret": "Passphrase or recovery code",
+      "unlock": "Unlock",
+      "lost": "I've lost it"
+    },
+    "lost": {
+      "title": "Lost your passphrase?",
+      "code": "Your recovery code opens your notes too. Enter it in place of the passphrase, then set a new one.",
+      "both": "Without either, no one can open them, and Toskar can't help. To delete them all and start over, open Private notes in Toskar on your computer."
+    }
   }
 }

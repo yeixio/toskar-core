@@ -9,6 +9,7 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/runlog"
+	"github.com/yeixio/toskar-core/internal/turnopts"
 )
 
 // "Add milk to my private packing list" is done without a model, and the
@@ -120,8 +121,12 @@ func TestPrivateNotesInChat(t *testing.T) {
 			t.Errorf("%s reached private notes", via)
 		}
 	}
-	// A phone has no card for them.
-	if got, _ := say(runlog.WithOrigin(owner, runlog.Origin{Client: "phone"}), "", "Show my private notes"); !strings.HasPrefix(got, "That's in Private notes") {
+	// A phone app from before it had a card for them says where they are.
+	phone := runlog.WithOrigin(owner, runlog.Origin{Client: "phone"})
+	if got, _ := say(phone, "", "Show my private notes"); !strings.HasPrefix(got, "That's in Private notes") {
+		t.Errorf("older phone: %q", got)
+	}
+	if got, _ := say(turnopts.WithPrivateCards(phone), "", "Show my private notes"); !strings.HasPrefix(got, "Here are your private notes") {
 		t.Errorf("phone: %q", got)
 	}
 

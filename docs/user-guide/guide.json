@@ -2273,6 +2273,14 @@
         },
         {
           "type": "heading",
+          "text": "On your phone"
+        },
+        {
+          "type": "paragraph",
+          "text": "In the phone app, connected to your computer, open Settings and choose Private notes under On your computer. You can write, check off, pin and delete notes there, and lock or unlock them. Asking in a chat with your computer shows the same cards. The notes stay on your computer: the phone reads them each time and saves no copy."
+        },
+        {
+          "type": "heading",
           "text": "Lock them with a passphrase"
         },
         {
@@ -2324,8 +2332,8 @@
               "Wait 15 minutes, then try again"
             ],
             [
-              "A phone, watch, car or TV says the note is in Private notes",
-              "They can add to your notes, but only Toskar on a computer shows them"
+              "A watch, car or TV says the note is in Private notes",
+              "They can add to your notes, but only the phone app and Toskar on a computer show them. A phone app that says so needs an update"
             ],
             [
               "An app says an API key can't reach private notes",

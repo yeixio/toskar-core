@@ -1872,5 +1872,67 @@
       "heavy": "Läuft evtl. langsam",
       "unsupported": "Nicht unterstützt"
     }
+  },
+  "privateNotes": {
+    "title": "Private Notizen",
+    "meta": "Notizen und Checklisten, die nur du lesen kannst",
+    "intro": "Notizen und Checklisten, die nur du lesen kannst. Sie sind auf deinem Computer verschlüsselt, und niemand sonst, der ihn nutzt, kann sie öffnen, auch kein Admin.",
+    "loading": "Private Notizen werden geladen…",
+    "none": "Hier ist noch nichts. Schreibe eine Notiz oder lege eine Checkliste an, etwa zum Packen.",
+    "noMatch": "Nichts gefunden.",
+    "search": "Private Notizen durchsuchen",
+    "newNote": "Neue Notiz",
+    "newChecklist": "Neue Checkliste",
+    "delete": "Löschen",
+    "deleteAsk_one": "{{count}} Eintrag löschen?",
+    "deleteAsk_other": "{{count}} Einträge löschen?",
+    "deleteForGood": "Das lässt sich nicht rückgängig machen.",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "editItem": "{{item}} bearbeiten",
+    "editTitle": "Bearbeiten",
+    "discard": "Änderungen verwerfen",
+    "unsaved": "Das ist noch nicht gespeichert.",
+    "pin": "Anheften",
+    "pinned": "Angeheftet",
+    "pinItem": "{{item}} oben anheften",
+    "untitled": "Ohne Titel",
+    "changed": "Geändert {{when}}",
+    "lockNow": "Jetzt sperren",
+    "open": "Private Notizen öffnen",
+    "gone": "Diese private Notiz wurde gelöscht oder gehört jemand anderem.",
+    "fields": {
+      "title": "Titel",
+      "text": "Text",
+      "entries": "Punkte",
+      "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt."
+    },
+    "passphrase": {
+      "add": "Mit Passphrase sperren",
+      "change": "Passphrase ändern",
+      "remove": "Passphrase entfernen",
+      "explain": "Mit einer Passphrase kann nicht einmal Toskar deine Notizen lesen, bis du sie entsperrst. Nach 15 Minuten ohne Nutzung und beim Neustart von Toskar sperren sie sich wieder.",
+      "new_one": "Passphrase, mindestens {{count}} Zeichen",
+      "new_other": "Passphrase, mindestens {{count}} Zeichen",
+      "again": "Passphrase wiederholen",
+      "differ": "Die beiden Passphrasen stimmen nicht überein."
+    },
+    "recovery": {
+      "title": "Bewahre deinen Wiederherstellungscode auf",
+      "explain": "Wenn du die Passphrase vergisst, öffnet nur dieser Code deine Notizen. Schreibe ihn auf oder lege ihn in einen Passwortmanager. Er wird nicht noch einmal angezeigt.",
+      "kept": "Ich habe den Code sicher aufbewahrt",
+      "done": "Fertig"
+    },
+    "locked": {
+      "title": "Deine privaten Notizen sind gesperrt",
+      "secret": "Passphrase oder Wiederherstellungscode",
+      "unlock": "Entsperren",
+      "lost": "Ich habe sie verloren"
+    },
+    "lost": {
+      "title": "Passphrase verloren?",
+      "code": "Auch dein Wiederherstellungscode öffnet deine Notizen. Gib ihn anstelle der Passphrase ein und lege dann eine neue fest.",
+      "both": "Ohne beides kann niemand sie öffnen, und Toskar kann nicht helfen. Um alle zu löschen und neu anzufangen, öffne Private Notizen in Toskar auf deinem Computer."
+    }
   }
 }
