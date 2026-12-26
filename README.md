@@ -348,7 +348,7 @@ The control API and the OpenAI-compatible API require a bearer token from other 
 | [Capabilities](docs/capabilities.md) | Internet, Files, Shell, Git, connected services, and MCP |
 | [Tools](docs/tools.md) | Tool registry, permissions, and which tools a turn is offered |
 | [MCP](docs/mcp.md) | Add tools from MCP servers, and use Toskar from other AI apps |
-| [Plugins](docs/plugins.md) | How plugins will work: a design, not built yet |
+| [Plugins](docs/plugins.md) | How plugins work, and why. [Build one](docs/plugin-tutorial.md): a weather station |
 | [Architecture](docs/architecture.md) | Subsystems and process layout |
 | [Glossary](docs/glossary.md) | Norse subsystem names and code paths |
 | [Design](docs/design.md) | Colors, type, components, states, keyboard patterns, and writing rules for the UI |

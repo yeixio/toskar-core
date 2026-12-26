@@ -99,7 +99,8 @@ def main() -> int:
                 ("ci gitlab log", lambda: ci_gitlab_log(runner, stubs, tmp)),
                 ("ci forgejo triage", lambda: ci_forgejo_triage(runner, stubs, tmp)),
             ]
-            cases += [("game backend", lambda: game_backend(runner)), ("game backend actions", lambda: game_actions(runner))]
+            cases += [("game backend", lambda: game_backend(runner)), ("game backend actions", lambda: game_actions(runner)),
+                      ("weather plugin", lambda: weather_plugin(core, tmp))]
             for lang, cmd in languages.items():
                 # Pairing saves device.json where it runs.
                 cwd = tmp / f"{lang}-work"
@@ -282,6 +283,51 @@ def game_backend(run: Runner) -> None:
         for path, want in (("/npc/nobody", 404), ("/npc/constructor", 404), ("/npc/mara", 400), ("/turn", 400)):
             status, body = post(path, {"player": "sam"})
             expect(status == want and "error" in json.loads(body), f"{want} from {path}", f"{status} {body.decode()}")
+
+
+def weather_plugin(core: object, tmp: Path) -> None:
+    """The tutorial's plugin (docs/plugin-tutorial.md), packed as it says and
+    added to Core: its tool, its page, and an automation started by rain."""
+    src = tmp / "weather-plugin"
+    shutil.copytree(HERE / "weather-plugin", src, ignore=shutil.ignore_patterns("node_modules", "*.mcpb"))
+    for command in (["npm", "install", "--omit=dev"], ["npx", "-y", "@anthropic-ai/mcpb@2.1.2", "pack", ".", "weather-station.mcpb"]):
+        done = subprocess.run(command, cwd=src, capture_output=True, text=True, timeout=180)
+        expect(done.returncode == 0, " ".join(command), done.stdout[-1500:] + done.stderr[-1500:])
+    station = subprocess.Popen(["node", "station.mjs"], cwd=src, env={**os.environ, "PORT": "0", "STATION_KEY": "a key"},
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        said = station.stdout.readline()  # type: ignore[union-attr]
+        found = re.search(r"http://127\.0\.0\.1:\d+", said)
+        expect(found is not None, "the station's address", said)
+        upload = urllib.request.Request(core.url + "/api/v1/mcp/bundles", (src / "weather-station.mcpb").read_bytes(),  # type: ignore[attr-defined]
+                                        {"Content-Type": "application/octet-stream"}, method="POST")
+        with urllib.request.urlopen(upload, timeout=60) as r:
+            file = json.load(r)
+        expect([f["key"] for f in file["fields"]] == ["address", "key"] and file["network"] == ["{Station address}"], "what the plugin asks for", json.dumps(file))
+        values = {"address": found[0], "key": "a key"}  # type: ignore[index]
+        plugin = core.api("POST", "/api/v1/mcp/servers", {"bundle": file["id"], "values": values})["server"]  # type: ignore[attr-defined]
+        tool = plugin["tools"][0]
+        expect(plugin["status"] == "ready" and tool["risk"] == "read", "a plugin that's ready, with a tool that reads", json.dumps(plugin))
+        now = core.api("POST", f"/api/v1/tools/{tool['id']}/test", {"args": {}})  # type: ignore[attr-defined]
+        expect("°C" in now["text"] and now["text"].endswith("dry"), "dry weather", json.dumps(now))
+        rain = core.api("POST", "/api/v1/automations", {  # type: ignore[attr-defined]
+            "name": "Rain", "prompt": "Tell me to bring in the laundry", "enabled": True,
+            "schedule": {"kind": "manual"}, "notification": {"mode": "none"},
+            "trigger": {"kind": "device", "connector": "plugin", "device": plugin["id"] + "/rain.started"}})
+        # Rain counts from when the automation listens, so it may take a second shower.
+        for _ in range(20):
+            station.stdin.write("\n")  # type: ignore[union-attr]
+            station.stdin.flush()  # type: ignore[union-attr]
+            time.sleep(3)
+            runs = core.api("GET", f"/api/v1/automations/{rain['id']}/runs")["runs"]  # type: ignore[attr-defined]
+            if runs:
+                break
+        expect(bool(runs), "a run when it rains", "no run in a minute")
+        core.api("DELETE", f"/api/v1/automations/{rain['id']}")  # type: ignore[attr-defined]
+        core.api("DELETE", f"/api/v1/mcp/servers/{plugin['id']}")  # type: ignore[attr-defined]
+    finally:
+        station.terminate()
+        station.wait(10)
 
 
 def game_actions(run: Runner) -> None:
