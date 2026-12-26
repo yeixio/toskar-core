@@ -1598,6 +1598,27 @@
     "sent": "Envoyé. Nous vérifions chaque résultat avant de l’ajouter aux résultats publics.",
     "sendFailed": "Envoi impossible. Vous pouvez l’envoyer via GitHub."
   },
+  "answerTest": {
+    "title": "Test de réponses",
+    "blurb": "Découvrez à combien de questions sur {{total}} un modèle répond juste sur cet appareil : calcul, logique, recoupement de faits et questions pièges.",
+    "what": "Les questions sont en anglais et le modèle répond sans réfléchir d’abord. Cela peut prendre un moment. Branchez l’appareil si possible et gardez Toskar ouvert. Vos discussions ne sont pas touchées et rien n’est envoyé.",
+    "noModel": "Téléchargez d’abord un modèle sur cet appareil.",
+    "test": "Tester",
+    "testModel": "Tester {{model}}",
+    "running": "{{model}} : question {{number}} sur {{total}}",
+    "score": "{{right}} sur {{total}} justes",
+    "partial": "Arrêté avant la fin : ce résultat n’est pas conservé.",
+    "kinds": {
+      "math": "Calcul",
+      "logic": "Logique",
+      "multihop": "Recoupement de faits",
+      "trick": "Questions pièges"
+    },
+    "showWrong": "Afficher les erreurs",
+    "hideWrong": "Masquer les erreurs",
+    "itsAnswer": "Sa réponse : {{answer}}",
+    "rightAnswer": "Bonne réponse : {{answer}}"
+  },
   "voice": {
     "title": "Voix",
     "intro": "La voix dans laquelle ton ordinateur lit chaque langue : en voiture, quand tu fais lire une réponse, en mode vocal et à la sonnette.",

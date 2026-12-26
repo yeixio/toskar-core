@@ -1575,6 +1575,27 @@
     "sent": "Sent. We check each result before it goes in the public results.",
     "sendFailed": "Couldn't send it. You can send it through GitHub instead."
   },
+  "answerTest": {
+    "title": "Answer test",
+    "blurb": "See how many of {{total}} questions a model on this device gets right: math, logic, putting facts together, and trick questions.",
+    "what": "The questions are in English, and the model answers without thinking first. It can take a while. Plug in if you can, and keep Toskar open. Your chats aren't touched, and nothing is sent anywhere.",
+    "noModel": "Download a model to this device first.",
+    "test": "Test",
+    "testModel": "Test {{model}}",
+    "running": "{{model}}: question {{number}} of {{total}}",
+    "score": "{{right}} of {{total}} right",
+    "partial": "Stopped early, so this score isn't kept.",
+    "kinds": {
+      "math": "Math",
+      "logic": "Logic",
+      "multihop": "Putting facts together",
+      "trick": "Trick questions"
+    },
+    "showWrong": "Show what it got wrong",
+    "hideWrong": "Hide what it got wrong",
+    "itsAnswer": "Its answer: {{answer}}",
+    "rightAnswer": "Right answer: {{answer}}"
+  },
   "voice": {
     "title": "Voices",
     "intro": "The voice your computer reads each language aloud in: in the car, when you read an answer aloud, in voice mode, and at the doorbell.",

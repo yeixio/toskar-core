@@ -6544,6 +6544,7 @@
           "items": [
             "To chat on the device, choose a model under On this device in the chat's model menu. Auto there picks the best installed one for each message.",
             "When the computer can't be reached, the error offers Chat on this device, which sends the same message to the device's model.",
+            "To compare the models on the device, open Settings and choose Test beside a model under Answer test. It asks questions with one right answer, in math, logic, putting facts together, and trick questions. Then it shows how many the model got right and which it missed. The questions are in English, it can take a while, and the last score of each model stays on the device.",
             "Nothing you write leaves the device. With Look up current information on, in Settings under Chat on this device, a question about the weather or news searches the web: only the search words leave the device, and the answer lists its sources.",
             "If a model can't load or runs out of memory, a smaller one answers instead, and the answer says so."
           ]
