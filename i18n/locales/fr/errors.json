@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "Une clé d’API ne peut pas accéder aux notes privées. Ouvrez-les dans Toskar.",
   "NOTHING_LEAVES": "« Rien ne quitte cet ordinateur » est activé, Toskar ne peut donc pas s'y connecter. Un administrateur peut le modifier dans Paramètres › Confidentialité et sécurité.",
   "NOTHING_LEAVES_FIXED": "Ce choix a été fait au déploiement de Toskar et ne peut pas être modifié dans les paramètres.",
-  "INVALID_ADDRESS": "Ce n'est pas une adresse. Écrivez un nom comme nas.local, une adresse IP ou une plage comme 192.168.1.0/24."
+  "INVALID_ADDRESS": "Ce n'est pas une adresse. Écrivez un nom comme nas.local, une adresse IP ou une plage comme 192.168.1.0/24.",
+  "BENCHMARK_SHARE_UNREACHABLE": "Le service d’évaluations est injoignable. Réessayez plus tard.",
+  "BENCHMARK_SHARE_UNSUPPORTED": "Le service d’évaluations n’accepte pas encore les tests de performances. Réessayez après sa prochaine mise à jour.",
+  "BENCHMARK_NOT_DONE": "Ce test n’est pas encore terminé, il n’y a donc rien à partager.",
+  "BENCHMARK_NOT_SHAREABLE": "Ces vitesses ne peuvent pas être comparées à celles des autres, il n’y a donc rien à partager.",
+  "BENCHMARK_NOT_SHARED": "Aucun résultat de ce modèle n’est partagé.",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

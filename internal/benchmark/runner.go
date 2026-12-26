@@ -69,6 +69,9 @@ type Runner struct {
 	// Measured, when set, gets every measured sample, so placement learns
 	// this computer's speeds from benchmarks too (#836).
 	Measured func(contracts.BenchmarkSample)
+	// Done, when set, gets each job that ran to its end, so its results can
+	// be shared when the person chose that (#964).
+	Done func(contracts.BenchmarkJob)
 	// StartSized starts a model for a sweep (#837), with a window for each
 	// of the requests it takes at once.
 	StartSized func(ctx context.Context, modelID, modelPath string, window, slots int) (pluginapi.RunningModel, error)
@@ -302,6 +305,11 @@ func (r *Runner) execute(ctx context.Context, job *contracts.BenchmarkJob, workl
 		done := time.Now().UTC()
 		j.CompletedAt = &done
 	})
+	if r.Done != nil {
+		if done, err := r.Get(job.ID); err == nil {
+			r.Done(*done)
+		}
+	}
 }
 
 func (r *Runner) benchmarkModel(

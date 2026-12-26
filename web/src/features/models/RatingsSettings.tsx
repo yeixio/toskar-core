@@ -25,10 +25,11 @@ export function RatingsSettings({ onClose }: { onClose: () => void }) {
     },
   })
   const busy = save.isPending || !settings
-  const rows: { key: 'show' | 'quality' | 'ask'; field: 'community_ratings' | 'quality_results' | 'ratings_prompts'; fallback: boolean }[] = [
+  const rows: { key: 'show' | 'quality' | 'ask' | 'benchmarks'; field: 'community_ratings' | 'quality_results' | 'ratings_prompts' | 'share_benchmarks'; fallback: boolean }[] = [
     { key: 'show', field: 'community_ratings', fallback: false },
     { key: 'quality', field: 'quality_results', fallback: true },
     { key: 'ask', field: 'ratings_prompts', fallback: true },
+    { key: 'benchmarks', field: 'share_benchmarks', fallback: false },
   ]
   return (
     <section className="card space-y-4" aria-labelledby="ratings-settings-title">

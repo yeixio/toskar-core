@@ -135,6 +135,7 @@ Settings are stored in `toskar.db`. The app's Settings page shows them, and `GET
 | `automation_digest`, `automation_digest_zone` | off | The time of day, such as `08:00`, in that IANA time zone, one digest of every automation's results goes out; `""` is off |
 | `update_check` | `true` | Look at toskar.ai once a day for a newer version, and say so in Settings. Builds that update themselves (App Store, the desktop app) don't check. |
 | `community_ratings` | `false` | Show community model ratings, downloading the public summary once a day while models are browsed |
+| `share_benchmarks` | `false` | Share each benchmark's speeds with the community when it finishes |
 | `ratings_prompts` | `true` | Ask for a rating after a model has been used a while |
 | `notification_quiet_hours` | off, 22:00–07:00 | Quiet hours, as JSON; set them in Settings → Email, push, and webhooks or with `PUT /api/v1/notifications/quiet-hours` |
 | `tool_terminal`, `tool_file_writes`, `tool_git` | `ask` | Default policy for the shell, file writes, and Git: `deny`, `ask`, `allow`, or `allow-for-session` |

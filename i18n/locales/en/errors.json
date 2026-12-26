@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "An API key can't reach private notes. Open them in Toskar.",
   "NOTHING_LEAVES": "\"Nothing leaves this computer\" is on, so Toskar can't connect to that. An Admin can change it in Settings › Privacy & security.",
   "NOTHING_LEAVES_FIXED": "This was set where Toskar is deployed, so it can't be changed in Settings.",
-  "INVALID_ADDRESS": "That isn't an address. Write a name such as nas.local, an IP address, or a range such as 192.168.1.0/24."
+  "INVALID_ADDRESS": "That isn't an address. Write a name such as nas.local, an IP address, or a range such as 192.168.1.0/24.",
+  "BENCHMARK_SHARE_UNREACHABLE": "The ratings service couldn’t be reached. Try again later.",
+  "BENCHMARK_SHARE_UNSUPPORTED": "The ratings service doesn’t take benchmarks yet. Try again after its next update.",
+  "BENCHMARK_NOT_DONE": "This benchmark isn’t done yet, so there is nothing to share.",
+  "BENCHMARK_NOT_SHAREABLE": "These speeds can’t be compared with others’, so there is nothing to share.",
+  "BENCHMARK_NOT_SHARED": "No results of this model are shared.",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

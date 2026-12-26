@@ -30,6 +30,7 @@ Columns:
 | Hugging Face token | `huggingface_token` | Models › a model behind a license | Models (contextual) | Account | Advanced | none | none | Security |
 | Show community ratings | `community_ratings` | Settings › Privacy › Community ratings | Models (contextual) | Application | Basic | Off | none | Network |
 | Quality results | `quality_results` | Settings › Privacy › Community ratings | Models › Results (contextual) | Application | Basic | On | none | Network |
+| Share benchmark results | `share_benchmarks` | Settings › Privacy › Community ratings | Models (contextual) | Application | Basic | Off | none | Network |
 | Ask me to rate models | `ratings_prompts` | Settings › Privacy › Community ratings | Models (contextual) | Application | Basic | On | none | Behavioral |
 | Check for updates | `update_check` | Settings › About | About | Application | Basic | On | none | Network |
 | Update dependencies automatically | `dependency_updates` | Settings › About | About | Application | Administrative | On | none | Network |

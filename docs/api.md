@@ -877,6 +877,15 @@ A person rates a model with 1 to 5 stars and optional reasons (`great_responses`
 - **When to ask:** `ask` is `true` for an installed, unrated model that has answered 10 times on at least 2 days, while the `ratings_prompts` setting is on (the default) and the person has not dismissed it.
 - **Community scores:** with the `community_ratings` setting on (off by default), `GET /ratings/community` downloads the public summary at most once a day, from the service or, when it cannot be reached, from [yeixio/toskar-model-data](https://github.com/yeixio/toskar-model-data), and keeps it for offline use. For each local model it returns `similar`, the narrowest published group of hardware like this computer's (`family`, then `class`, then `backend`), and `overall`. Each has `ratings`, `average`, `weighted_score` (leaning toward the average while there are few ratings), and `confidence` (`limited`, `early`, or `community`). Ratings of different quantizations, runtimes, or backends are never combined.
 
+### Shared benchmarks
+
+An Admin can share what a benchmark measured with the community (contract 1.194, #964), through the same service and random rating ID as ratings.
+- **Look first:** `GET /benchmarks/{id}/share` says, for each model of a finished benchmark, whether its speeds can be compared (`shareable`, or a `reason`) and exactly what sharing `sends`. It sends nothing. A benchmark that isn't done is a `409`.
+- **Share:** `POST /benchmarks/{id}/share` with an optional `{"model_ids": [...]}` sends that. The same model and setup shared again replaces the earlier results. With the `share_benchmarks` setting on (off by default), every benchmark is shared when it finishes.
+- **What counts:** the built-in workloads, a sweep's results with one request at a time, a long chat's writing speed, and guessing ahead on and off for new text. Results with tools or pictures, with several requests or computers at once, and with less of the model on the graphics card than fits aren't sent, since they don't say how fast the model usually is.
+- **Take back:** `GET /benchmarks/shared` lists what the community has from this computer, and `DELETE /benchmarks/shared/{model}` deletes a model's from the service.
+- **Errors:** `502 BENCHMARK_SHARE_UNREACHABLE` when the service can't be reached, and `502 BENCHMARK_SHARE_UNSUPPORTED` from one that doesn't take benchmarks. Nothing is kept as shared then.
+
 ## Profiles and orchestration
 
 A profile's `orchestration` object holds its advanced controls. Every field is optional; empty keeps the default, which follows the chat's effort.

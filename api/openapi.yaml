@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.193"
+  version: "1.194"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -1878,6 +1878,124 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BenchmarkJob"
+  /api/v1/benchmarks/shared:
+    get:
+      summary: The benchmarks shared with the community from this computer
+      description: "Newest first, each with exactly what was sent (contract 1.194, #964). Admins only."
+      operationId: listSharedBenchmarks
+      tags: [Models]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SharedBenchmark"
+  /api/v1/benchmarks/shared/{model}:
+    delete:
+      summary: Take back every shared benchmark of a model
+      description: "The ratings service deletes them (contract 1.194). Admins only."
+      operationId: withdrawSharedBenchmarks
+      tags: [Models]
+      parameters:
+        - name: model
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Taken back
+        "404":
+          description: BENCHMARK_NOT_SHARED
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: BENCHMARK_SHARE_UNREACHABLE; what wasn't taken back is still listed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/benchmarks/{id}/share:
+    get:
+      summary: What sharing a finished benchmark would send, model by model
+      description: "Sends nothing (contract 1.194, #964). Admins only."
+      operationId: previewBenchmarkShare
+      tags: [Models]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BenchmarkShare"
+        "409":
+          description: BENCHMARK_NOT_DONE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Share a finished benchmark's speeds with the community
+      description: "Sends exactly what the preview says and a random rating ID to the ratings service, and answers as the preview does. Sharing the same model and setup again replaces what was shared. The share_benchmarks setting does this for every benchmark that finishes. Admins only (contract 1.194, #964)."
+      operationId: shareBenchmark
+      tags: [Models]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model_ids:
+                  type: array
+                  description: Empty for every model whose speeds can be compared.
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Shared
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BenchmarkShare"
+        "409":
+          description: BENCHMARK_NOT_DONE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: BENCHMARK_NOT_SHAREABLE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "502":
+          description: BENCHMARK_SHARE_UNREACHABLE, or BENCHMARK_SHARE_UNSUPPORTED from a ratings service that doesn't take benchmarks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/benchmarks/{id}/cancel:
     post:
       summary: Cancel a running benchmark
@@ -12079,6 +12197,73 @@ components:
       description: "One conversation that grows message by message (contract 1.180)."
       properties:
         turns: {type: integer, minimum: 4, maximum: 100, description: "Messages the person sends; 24 when left out"}
+    BenchmarkSends:
+      type: object
+      description: "Exactly what sharing one model's benchmark sends, besides a random rating ID: numbers and fixed words, never what was asked or answered (contract 1.194, #964)."
+      required: [destination, hardware, model, results]
+      properties:
+        destination: {type: string}
+        model:
+          type: object
+          description: Which model a rating is about. Ratings of different formats, quantizations, runtimes, or backends are never combined.
+          required: [backend, format, id, quantization, runtime]
+          properties:
+            id: {type: string, description: 'The base model as a lower-case slug, the same whoever converted it'}
+            format: {type: string}
+            quantization: {type: string}
+            runtime: {type: string}
+            backend: {type: string}
+        runtime_version: {type: string}
+        hardware:
+          type: object
+          description: 'A computer''s class: never a name, serial, or address.'
+          required: [architecture, family, memory_bucket_gb, memory_type, platform, vendor]
+          properties:
+            platform: {type: string}
+            architecture: {type: string}
+            vendor: {type: string}
+            family: {type: string}
+            memory_type: {type: string}
+            memory_bucket_gb: {type: string}
+        file_sha256: {type: string, description: "The model file's public checksum"}
+        app_version: {type: string}
+        results:
+          type: array
+          items:
+            type: object
+            description: The speed at one kind of question.
+            required: [offload, prompt_band, runs, speculation, tokens_per_second, workload]
+            properties:
+              workload: {type: string, description: "coding, writing, chat, reasoning, summarization, quick, long_prompt, or long_chat"}
+              prompt_band: {type: string, description: "How much the model read: 0-8k, 8-32k, 32-128k, or 128k+"}
+              window_band: {type: string}
+              speculation: {type: string, description: "How it guessed ahead: none, draft, mtp, or chat"}
+              offload: {type: string, description: "How much of it was on the graphics card: all, some, or none"}
+              tokens_per_second: {type: number}
+              prompt_tokens_per_second: {type: number}
+              ttft_ms: {type: integer}
+              runs: {type: integer}
+              failures: {type: integer}
+    BenchmarkShare:
+      type: object
+      description: "What sharing a benchmark would send for one of its models, and whether that was done (contract 1.194)."
+      required: [model_id, model_name, shareable]
+      properties:
+        model_id: {type: string}
+        model_name: {type: string}
+        shareable: {type: boolean, description: "False when its speeds can't be compared with others'; reason says why"}
+        reason: {type: string}
+        sends: {$ref: '#/components/schemas/BenchmarkSends'}
+        shared_at: {type: string, format: date-time, description: When exactly these results were shared}
+    SharedBenchmark:
+      type: object
+      description: "A benchmark the community has from this computer (contract 1.194)."
+      required: [model_id, model_name, sent, shared_at]
+      properties:
+        model_id: {type: string}
+        model_name: {type: string}
+        sent: {$ref: '#/components/schemas/BenchmarkSends'}
+        shared_at: {type: string, format: date-time}
     BenchmarkTurn:
       type: object
       description: "One message of a long chat (contract 1.180)."

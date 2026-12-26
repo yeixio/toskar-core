@@ -310,6 +310,8 @@
     "askHint": "After you’ve used a model for a while, a chat asks how it’s working.",
     "quality": "Quality results",
     "qualityHint": "When you open Models › Results, the public quality results are read from GitHub, at most once an hour. Nothing about you is sent.",
+    "benchmarks": "Share every benchmark",
+    "benchmarksHint": "When a benchmark finishes, its speeds, the model, and what kind of computer this is are sent. Never what was asked or answered, or who you are.",
     "done": "Done",
     "moved": "Community ratings, quality results, and the ask to rate models are set on the Models page.",
     "open": "Open Models"

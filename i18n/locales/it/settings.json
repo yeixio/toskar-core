@@ -328,6 +328,8 @@
     "askHint": "Dopo che hai usato un modello per un po', una chat ti chiede come funziona.",
     "quality": "Risultati di qualità",
     "qualityHint": "Quando apri Modelli › Risultati, i risultati di qualità pubblici vengono letti da GitHub, al massimo una volta all'ora. Non viene inviato nulla su di te.",
+    "benchmarks": "Condividi ogni benchmark",
+    "benchmarksHint": "Quando un benchmark finisce, vengono inviati le sue velocità, il modello e il tipo di questo computer. Mai ciò che è stato chiesto o risposto, né chi sei.",
     "done": "Fatto",
     "moved": "Le valutazioni della community, i risultati di qualità e la richiesta di valutare i modelli si impostano nella pagina Modelli.",
     "open": "Apri Modelli"

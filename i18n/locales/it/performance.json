@@ -263,5 +263,33 @@
     "faster": "{{percent}} più veloce del più veloce da solo",
     "same": "Non più veloce del più veloce da solo",
     "hint": "Ogni computer prende la domanda successiva quando ne ha finita una. Il modello in sé non viene diviso tra i computer."
+  },
+  "share": {
+    "title": "Condividi questi risultati",
+    "description": "Aiuta gli altri a vedere quanto è veloce un modello su un computer come il loro. Non viene inviato nulla finché non scegli Condividi.",
+    "see": "Vedi cosa verrebbe inviato",
+    "hide": "Nascondi",
+    "share": "Condividi",
+    "sharing": "Condivisione…",
+    "shared": "Condiviso: {{when}}",
+    "cant": "Queste velocità non si possono confrontare con quelle degli altri, quindi non c’è nulla da condividere.",
+    "speeds": "Velocità",
+    "exact": "Esattamente ciò che viene inviato",
+    "idValue": "Un ID casuale per poter ritirare i risultati; non è ricavato dal tuo computer",
+    "never": "Mai ciò che è stato chiesto o risposto, nomi di file, nome del computer, nome utente o indirizzo di rete. Il servizio non salva il tuo indirizzo IP.",
+    "mine": "Condiviso con la comunità",
+    "mineHint": "Ritira i risultati di un modello quando vuoi. Condividendo di nuovo un modello vengono sostituiti.",
+    "takeBack": "Ritira",
+    "takeBackLabel": "Ritira i risultati di {{model}}",
+    "workloads": {
+      "coding": "Programmazione",
+      "writing": "Scrittura",
+      "chat": "Chat",
+      "reasoning": "Ragionamento",
+      "summarization": "Riassunto",
+      "quick": "Prova rapida",
+      "long_prompt": "Prompt lungo",
+      "long_chat": "Una chat lunga"
+    }
   }
 }

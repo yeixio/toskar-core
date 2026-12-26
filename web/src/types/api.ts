@@ -1297,6 +1297,8 @@ export interface SettingsView {
   quality_results?: boolean
   /** Ask for a rating after a model has been used a while. */
   ratings_prompts?: boolean
+  /** Share every benchmark's speeds with the community once it's done (#964). Off by default. */
+  share_benchmarks?: boolean
   /** Look at toskar.ai once a day for a newer version. */
   update_check?: boolean
   /** Keep llama.cpp and reolink-cli up to date by themselves (#1564, contract 1.144). Admins only. */
@@ -1856,6 +1858,8 @@ export interface SettingsPatch {
   check_links?: boolean
   problem_reports?: boolean
   ratings_prompts?: boolean
+  /** Share every benchmark's speeds with the community once it's done (#964). Off by default. */
+  share_benchmarks?: boolean
   assistant_language_mode?: AssistantLanguageMode
   assistant_language?: string
   memory_enabled?: boolean
@@ -3395,6 +3399,49 @@ export interface ModelRating {
     model: { id: string; format: string; quantization: string; runtime: string; backend: string }
     hardware: { platform: string; architecture: string; vendor: string; family: string; memory_type: string; memory_bucket_gb: string }
   }
+}
+
+/** Exactly what sharing one model's benchmark sends, besides a random rating ID (#964). */
+export interface BenchmarkSends {
+  destination: string
+  model: { id: string; format: string; quantization: string; runtime: string; backend: string }
+  runtime_version?: string
+  hardware: { platform: string; architecture: string; vendor: string; family: string; memory_type: string; memory_bucket_gb: string }
+  file_sha256?: string
+  app_version?: string
+  results: BenchmarkSpeed[]
+}
+
+/** The speed at one kind of question. */
+export interface BenchmarkSpeed {
+  workload: 'coding' | 'writing' | 'chat' | 'reasoning' | 'summarization' | 'quick' | 'long_prompt' | 'long_chat'
+  prompt_band: string
+  window_band?: string
+  speculation: string
+  offload: string
+  tokens_per_second: number
+  prompt_tokens_per_second?: number
+  ttft_ms?: number
+  runs: number
+  failures?: number
+}
+
+/** What sharing a benchmark would send for one of its models, and whether that was done. */
+export interface BenchmarkShare {
+  model_id: string
+  model_name: string
+  shareable: boolean
+  reason?: string
+  sends?: BenchmarkSends
+  shared_at?: string
+}
+
+/** A benchmark the community has from this computer. */
+export interface SharedBenchmark {
+  model_id: string
+  model_name: string
+  sent: BenchmarkSends
+  shared_at: string
 }
 
 /** How a model ran on this computer in the last 30 days. */

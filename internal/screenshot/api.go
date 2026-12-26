@@ -229,6 +229,8 @@ func screenshotGET(path string) (string, bool) {
 		return screenshotAutomationDetail, true
 	case path == "/api/v1/tools":
 		return screenshotTools, true
+	case path == "/api/v1/benchmarks/shared":
+		return `[]`, true
 	case path == "/api/v1/benchmarks":
 		return `[]`, true
 	case path == "/api/v1/benchmarks/workloads":

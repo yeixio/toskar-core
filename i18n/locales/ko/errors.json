@@ -367,5 +367,11 @@
   "KEY_NOT_PRIVATE": "API 키로는 비공개 메모를 볼 수 없어요. Toskar에서 여세요.",
   "NOTHING_LEAVES": "\"이 컴퓨터에서 아무것도 내보내지 않기\"가 켜져 있어 Toskar가 연결할 수 없습니다. 관리자가 설정의 개인정보 보호 및 보안에서 변경할 수 있습니다.",
   "NOTHING_LEAVES_FIXED": "Toskar를 배포할 때 설정되어 설정에서 변경할 수 없습니다.",
-  "INVALID_ADDRESS": "주소가 아닙니다. nas.local 같은 이름, IP 주소 또는 192.168.1.0/24 같은 범위를 입력하세요."
+  "INVALID_ADDRESS": "주소가 아닙니다. nas.local 같은 이름, IP 주소 또는 192.168.1.0/24 같은 범위를 입력하세요.",
+  "BENCHMARK_SHARE_UNREACHABLE": "평가 서비스에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+  "BENCHMARK_SHARE_UNSUPPORTED": "평가 서비스가 아직 벤치마크를 받지 않습니다. 다음 업데이트 후에 다시 시도하세요.",
+  "BENCHMARK_NOT_DONE": "이 벤치마크가 아직 끝나지 않아 공유할 내용이 없습니다.",
+  "BENCHMARK_NOT_SHAREABLE": "이 속도는 다른 사람의 결과와 비교할 수 없어 공유할 내용이 없습니다.",
+  "BENCHMARK_NOT_SHARED": "이 모델의 공유된 결과가 없습니다.",
+  "BENCHMARK_SHARE_FAILED": "{{detail}}"
 }

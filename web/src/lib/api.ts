@@ -33,6 +33,7 @@ import type {
   GenerationRun,
   BenchmarkJob,
   BenchmarkRequest,
+  BenchmarkShare,
   BenchmarkWorkload,
   HardwareInventory,
   HealthResponse,
@@ -45,6 +46,7 @@ import type {
   Connector,
   Device,
   CommunityRatings,
+  SharedBenchmark,
   EgressRecord,
   JoinToken,
   JoinTokenCreated,
@@ -1522,6 +1524,16 @@ export const api = {
 
   cancelBenchmark: (id: string) =>
     request<{ ok: boolean }>(`/api/v1/benchmarks/${id}/cancel`, { method: 'POST' }),
+
+  getBenchmarkShare: (id: string) => request<BenchmarkShare[]>(`/api/v1/benchmarks/${encodeURIComponent(id)}/share`),
+
+  shareBenchmark: (id: string) =>
+    request<BenchmarkShare[]>(`/api/v1/benchmarks/${encodeURIComponent(id)}/share`, { method: 'POST', body: '{}' }),
+
+  listSharedBenchmarks: () => request<SharedBenchmark[]>('/api/v1/benchmarks/shared'),
+
+  withdrawBenchmarks: (modelId: string) =>
+    request<void>(`/api/v1/benchmarks/shared/${encodeURIComponent(modelId)}`, { method: 'DELETE' }),
 
   getLog: (name: string, tailBytes = 262144) =>
     request<LogContent>(

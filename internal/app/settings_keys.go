@@ -41,6 +41,7 @@ var settingsPatchKeys = map[string]bool{
 	"problem_reports":            true,
 	"quality_results":            true,
 	"ratings_prompts":            true,
+	"share_benchmarks":           true,
 	"remote_access_address":      true,
 	"remote_access_enabled":      true,
 	"remote_access_port":         true,
