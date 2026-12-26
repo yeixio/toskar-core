@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Go 1.26.3 or newer (`go.mod`)
-- Node.js 22
+- Node.js 26 (`.nvmrc`, which CI reads too)
 - pnpm 9 (the root `package.json` pins `pnpm@9.15.0`)
 - Git
 
@@ -11,7 +11,7 @@ Linux package builds also need `nfpm` 2.41.3, as used by the release workflow. D
 
 ## Develop in a container
 
-A dev container ships the full toolchain (Go 1.26, Node 22, pnpm 9.15.0) so you
+A dev container ships the full toolchain (Go 1.26, Node 26, pnpm 9.15.0) so you
 can start without installing any of them locally.
 
 **VS Code** – install the
