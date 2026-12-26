@@ -1,0 +1,148 @@
+"""Avalon's own cases on the rig (#1138), run by the MoE bench workflow inside
+the image it built Avalon in. Each server is started, measured, and stopped:
+
+  long     32k filled at a 32k window, and 131k and 250k filled at 256k
+  memory   a short prompt, a 19k one, and a short one again; the workflow
+           holds the container to 14 or 28 GB for it
+  gsm8k    the first 200 problems of GSM8K's test set, as Avalon's README does
+  serve    only starts the server, for Toskar's quality set to use
+
+Usage: avalon.py CASE LABEL PROBLEMS_DIR, and one JSON object a line comes out.
+"""
+
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+MODEL = "/models/avalon/Qwen3.8-Flash-Next-Avalon-IQ3KS-00001-of-00033.gguf"
+DRAFT = "/models/avalon/MTP/mtp-Qwen3.8-Flash-Next-shared-IQ3K-IQ4NL-FR65k.gguf"
+URL = "http://127.0.0.1:8080"
+ASK = "\n\nExplain, step by step, how a hash map handles collisions, and when to choose one over a balanced tree.\n"
+
+
+def post(path: str, body: dict, timeout: int = 3600) -> dict:
+    req = urllib.request.Request(URL + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.load(res)
+
+
+def start(window: int, draft: bool, host: str = "127.0.0.1") -> subprocess.Popen:
+    args = ["/src/build/bin/llama-server", "--host", host, "--port", "8080", "-m", MODEL, "-c", str(window)]
+    args += ["-b", "9536", "-ub", "9536", "-fa", "on", "-ctk", "q8_0", "-ctv", "q4_0", "--jinja", "--parallel", "1"]
+    if draft:
+        args += ["-md", DRAFT, "--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "-ubd", "256", "-ctkd", "q8_0", "-ctvd", "q8_0"]
+    with open("/tmp/server.log", "w") as log:
+        server = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(900):
+        if server.poll() is not None:
+            break
+        try:
+            with urllib.request.urlopen(URL + "/health", timeout=5):
+                return server
+        except (urllib.error.URLError, OSError):
+            time.sleep(2)
+    server.kill()
+    print(Path("/tmp/server.log").read_text()[-4000:], file=sys.stderr)
+    sys.exit("the server didn't start")
+
+
+def stop(server: subprocess.Popen) -> None:
+    server.terminate()
+    try:
+        server.wait(60)
+    except subprocess.TimeoutExpired:
+        server.kill()
+
+
+def problems(folder: str, name: str) -> list[dict]:
+    return [json.loads(line) for line in (Path(folder) / name).read_text().splitlines() if line.strip()]
+
+
+def filler(folder: str, tokens: int) -> list[int]:
+    """Text that doesn't repeat itself, cut to a number of tokens: guessing
+    ahead would look better than it is on a page said over and over."""
+    text = "\n\n".join(p["question"] + "\n" + p["answer"] for p in problems(folder, "train.jsonl"))
+    ids = post("/tokenize", {"content": text})["tokens"]
+    if len(ids) < tokens:
+        sys.exit(f"only {len(ids)} tokens of text, not {tokens}")
+    return ids[:tokens] + post("/tokenize", {"content": ASK})["tokens"]
+
+
+def answer(label: str, case: str, prompt, n: int = 512) -> None:
+    row = {"engine": label, "case": case}
+    try:
+        t = post("/completion", {"prompt": prompt, "n_predict": n, "ignore_eos": True, "temperature": 0, "cache_prompt": False})["timings"]
+        row |= {
+            "prompt_tokens": t["prompt_n"],
+            "prompt_per_second": round(t["prompt_per_second"], 1),
+            "tokens_per_second": round(t["predicted_per_second"], 1),
+        }
+    except (urllib.error.URLError, OSError, KeyError) as err:
+        row["error"] = str(err)
+    print(json.dumps(row), flush=True)
+
+
+def long(label: str, folder: str) -> None:
+    for window, filled in ((32768, 32000), (262144, 131000), (262144, 250000)):
+        for draft in (False, True):
+            server = start(window, draft)
+            name = label + (", MTP" if draft else "")
+            answer(name, "warm-up", ASK)
+            prompt = filler(folder, filled)
+            for _ in range(2):
+                answer(name, f"{filled // 1000}k filled", prompt)
+            stop(server)
+
+
+def memory(label: str, folder: str) -> None:
+    server = start(32768, True)
+    for _ in range(2):
+        answer(label, "warm-up", ASK)
+    for _ in range(3):
+        answer(label, "short", ASK)
+    answer(label, "19k filled", filler(folder, 19000))
+    for _ in range(2):
+        answer(label, "short, after 19k", ASK)
+    stop(server)
+
+
+NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+
+def last_number(text: str) -> float | None:
+    found = NUMBER.findall(text)
+    return float(found[-1].replace(",", "")) if found else None
+
+
+def gsm8k(label: str, folder: str) -> None:
+    server = start(32768, True)
+    right, cut, asked, began = 0, 0, 0, time.time()
+    for p in problems(folder, "test.jsonl")[:200]:
+        want = last_number(p["answer"].split("####")[-1])
+        prompt = p["question"] + "\n\nWork it out, then end with a line that has only the number."
+        try:
+            choice = post(
+                "/v1/chat/completions",
+                {"messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": 4096},
+            )["choices"][0]
+        except (urllib.error.URLError, OSError, KeyError) as err:
+            print(f"a problem failed: {err}", file=sys.stderr)
+            continue
+        asked += 1
+        cut += choice.get("finish_reason") == "length"
+        right += last_number(choice["message"].get("content") or "") == want
+    stop(server)
+    print(json.dumps({"engine": label, "case": "GSM8K", "right": right, "asked": asked, "cut_off": cut, "minutes": round((time.time() - began) / 60)}))
+
+
+def serve(_label: str, _folder: str) -> None:
+    start(32768, True, "0.0.0.0").wait()
+
+
+if __name__ == "__main__":
+    {"long": long, "memory": memory, "gsm8k": gsm8k, "serve": serve}[sys.argv[1]](sys.argv[2], sys.argv[3])
