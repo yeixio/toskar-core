@@ -1930,13 +1930,13 @@
       "linesHint": "One entry on each line. A line that starts with “x ” is checked off."
     },
     "table": {
+      "columns": "Columns",
       "column": "Column {{number}}",
-      "cell": "{{column}}, row {{number}}",
+      "row": "Row {{number}}",
       "addRow": "Add a row",
       "addColumn": "Add a column",
       "removeRow": "Remove row {{number}}",
-      "removeColumn": "Remove {{column}}",
-      "hint": "The first row names the columns. You can paste cells copied from a spreadsheet."
+      "removeColumn": "Remove {{column}}"
     },
     "passphrase": {
       "add": "Lock with a passphrase",

@@ -1905,13 +1905,13 @@
       "linesHint": "每行一個項目。以「x 」開頭的行表示已完成。"
     },
     "table": {
+      "columns": "欄",
       "column": "第 {{number}} 欄",
-      "cell": "{{column}}，第 {{number}} 列",
+      "row": "第 {{number}} 列",
       "addRow": "新增一列",
       "addColumn": "新增一欄",
       "removeRow": "刪除第 {{number}} 列",
-      "removeColumn": "刪除{{column}}",
-      "hint": "第一列是各欄的名稱。可以貼上從試算表複製的儲存格。"
+      "removeColumn": "刪除{{column}}"
     },
     "passphrase": {
       "add": "用密碼片語鎖定",

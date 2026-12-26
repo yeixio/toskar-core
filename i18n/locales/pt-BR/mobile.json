@@ -1956,13 +1956,13 @@
       "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita."
     },
     "table": {
+      "columns": "Colunas",
       "column": "Coluna {{number}}",
-      "cell": "{{column}}, linha {{number}}",
+      "row": "Linha {{number}}",
       "addRow": "Adicionar uma linha",
       "addColumn": "Adicionar uma coluna",
       "removeRow": "Remover a linha {{number}}",
-      "removeColumn": "Remover {{column}}",
-      "hint": "A primeira linha dá nome às colunas. Você pode colar células copiadas de uma planilha."
+      "removeColumn": "Remover {{column}}"
     },
     "passphrase": {
       "add": "Bloquear com uma frase secreta",

@@ -1905,13 +1905,13 @@
       "linesHint": "每行一个条目。以“x ”开头的行表示已完成。"
     },
     "table": {
+      "columns": "列",
       "column": "第 {{number}} 列",
-      "cell": "{{column}}，第 {{number}} 行",
+      "row": "第 {{number}} 行",
       "addRow": "添加一行",
       "addColumn": "添加一列",
       "removeRow": "删除第 {{number}} 行",
-      "removeColumn": "删除{{column}}",
-      "hint": "第一行是各列的名称。可以粘贴从电子表格中复制的单元格。"
+      "removeColumn": "删除{{column}}"
     },
     "passphrase": {
       "add": "用密码短语锁定",

@@ -1905,13 +1905,13 @@
       "linesHint": "1 行に 1 項目ずつ書きます。「x 」で始まる行はチェック済みになります。"
     },
     "table": {
+      "columns": "列",
       "column": "列 {{number}}",
-      "cell": "{{column}}、{{number}} 行目",
+      "row": "{{number}} 行目",
       "addRow": "行を追加",
       "addColumn": "列を追加",
       "removeRow": "{{number}} 行目を削除",
-      "removeColumn": "{{column}}を削除",
-      "hint": "最初の行は列の名前です。表計算ソフトからコピーしたセルを貼り付けられます。"
+      "removeColumn": "{{column}}を削除"
     },
     "passphrase": {
       "add": "パスフレーズでロック",

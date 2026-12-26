@@ -1956,13 +1956,13 @@
       "linesHint": "Un elemento en cada línea. Una línea que empieza por «x » está marcada como hecha."
     },
     "table": {
+      "columns": "Columnas",
       "column": "Columna {{number}}",
-      "cell": "{{column}}, fila {{number}}",
+      "row": "Fila {{number}}",
       "addRow": "Agregar una fila",
       "addColumn": "Agregar una columna",
       "removeRow": "Quitar la fila {{number}}",
-      "removeColumn": "Quitar {{column}}",
-      "hint": "La primera fila da nombre a las columnas. Puedes pegar celdas copiadas de una hoja de cálculo."
+      "removeColumn": "Quitar {{column}}"
     },
     "passphrase": {
       "add": "Bloquear con una frase de contraseña",

@@ -1956,13 +1956,13 @@
       "linesHint": "Un élément par ligne. Une ligne qui commence par « x » suivi d’une espace est cochée."
     },
     "table": {
+      "columns": "Colonnes",
       "column": "Colonne {{number}}",
-      "cell": "{{column}}, ligne {{number}}",
+      "row": "Ligne {{number}}",
       "addRow": "Ajouter une ligne",
       "addColumn": "Ajouter une colonne",
       "removeRow": "Supprimer la ligne {{number}}",
-      "removeColumn": "Supprimer {{column}}",
-      "hint": "La première ligne nomme les colonnes. Vous pouvez coller des cellules copiées d’un tableur."
+      "removeColumn": "Supprimer {{column}}"
     },
     "passphrase": {
       "add": "Verrouiller avec une phrase secrète",

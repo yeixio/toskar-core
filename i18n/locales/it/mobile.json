@@ -1956,13 +1956,13 @@
       "linesHint": "Una voce per riga. Una riga che inizia con “x ” è spuntata."
     },
     "table": {
+      "columns": "Colonne",
       "column": "Colonna {{number}}",
-      "cell": "{{column}}, riga {{number}}",
+      "row": "Riga {{number}}",
       "addRow": "Aggiungi una riga",
       "addColumn": "Aggiungi una colonna",
       "removeRow": "Rimuovi la riga {{number}}",
-      "removeColumn": "Rimuovi {{column}}",
-      "hint": "La prima riga dà il nome alle colonne. Puoi incollare celle copiate da un foglio di calcolo."
+      "removeColumn": "Rimuovi {{column}}"
     },
     "passphrase": {
       "add": "Blocca con una passphrase",

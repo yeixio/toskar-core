@@ -1930,13 +1930,13 @@
       "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt."
     },
     "table": {
+      "columns": "Spalten",
       "column": "Spalte {{number}}",
-      "cell": "{{column}}, Zeile {{number}}",
+      "row": "Zeile {{number}}",
       "addRow": "Zeile hinzufügen",
       "addColumn": "Spalte hinzufügen",
       "removeRow": "Zeile {{number}} entfernen",
-      "removeColumn": "{{column}} entfernen",
-      "hint": "Die erste Zeile benennt die Spalten. Du kannst Zellen aus einer Tabellenkalkulation einfügen."
+      "removeColumn": "{{column}} entfernen"
     },
     "passphrase": {
       "add": "Mit Passphrase sperren",
