@@ -44,6 +44,14 @@
       "blank": {
         "label": "Em branco",
         "description": "Comece do zero e defina funções, ferramentas e computadores você mesmo."
+      },
+      "medical": {
+        "label": "Trabalho médico",
+        "description": "Respostas a partir dos seus documentos, para um profissional de saúde conferir. Sem web nem memórias."
+      },
+      "legal": {
+        "label": "Trabalho jurídico",
+        "description": "Respostas a partir dos seus documentos, para um advogado conferir. Sem web nem memórias."
       }
     }
   },
@@ -529,6 +537,12 @@
       "never1": "Se há alguém em casa, ou quando as pessoas entram e saem",
       "never2": "Nomes, rotinas ou planos de quem mora aqui",
       "never3": "Fechaduras, alarmes, câmeras ou outra segurança"
+    },
+    "medical": {
+      "name": "Assistente médico"
+    },
+    "legal": {
+      "name": "Assistente jurídico"
     }
   },
   "audience": {
@@ -540,5 +554,12 @@
     "programming": "Programação",
     "research": "Pesquisa",
     "custom": "Personalizado"
+  },
+  "practice": {
+    "label": "Respostas cuidadosas para",
+    "hint": "As respostas citam os documentos de onde vêm, dizem quando eles não cobrem uma pergunta e trazem um aviso como “Não é aconselhamento jurídico; verifique as citações.”",
+    "none": "Qualquer outro trabalho",
+    "medical": "Trabalho médico",
+    "legal": "Trabalho jurídico"
   }
 }

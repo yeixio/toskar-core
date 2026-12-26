@@ -7582,6 +7582,38 @@
         },
         {
           "type": "heading",
+          "text": "Medical, legal, and other regulated work"
+        },
+        {
+          "type": "paragraph",
+          "text": "Toskar has settings that help with confidential work, but no program makes a workplace comply with a law by itself. This is a place to start, not legal advice."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Turn on your disk's encryption, since Toskar doesn't encrypt its own files. Backups made in Settings › Chats & history are encrypted with your passphrase.",
+            "Install the models you need, then turn on Nothing leaves this computer in Settings › Privacy & security.",
+            "Give each person their own sign-in in Settings › People.",
+            "Turn on Sign out when unused and the Access record in Settings › Privacy & security.",
+            "Choose how long chats are kept in Settings › Chats & history.",
+            "In Profiles, choose Create profile, then Medical work or Legal work, and connect your documents to it."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Those profiles are told to name the documents an answer comes from and to say when they don't cover a question. Toskar puts a note under every answer, such as “Not legal advice; verify citations.” Answers can still be wrong, so check the source. For a profile you already have, use Careful answers for on its Topics tab."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "On the computer Toskar runs on, someone who hasn't signed in counts as the Owner. Have that computer lock its own screen."
+        },
+        {
+          "type": "paragraph",
+          "text": "The guide for regulated use in Toskar's documentation goes through HIPAA, lawyers' duties, GDPR, and others, and lists what Toskar doesn't do."
+        },
+        {
+          "type": "heading",
           "text": "Encryption"
         },
         {

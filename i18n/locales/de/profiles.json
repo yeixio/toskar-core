@@ -44,6 +44,14 @@
       "blank": {
         "label": "Leer",
         "description": "Leer beginnen und Rollen, Werkzeuge und Computer selbst festlegen."
+      },
+      "medical": {
+        "label": "Medizinische Arbeit",
+        "description": "Antworten aus deinen Dokumenten, die eine medizinische Fachkraft prüft. Ohne Web und Erinnerungen."
+      },
+      "legal": {
+        "label": "Juristische Arbeit",
+        "description": "Antworten aus deinen Dokumenten, die eine juristische Fachkraft prüft. Ohne Web und Erinnerungen."
       }
     }
   },
@@ -524,6 +532,12 @@
       "never1": "Ob jemand zu Hause ist oder wann Leute kommen und gehen",
       "never2": "Namen, Gewohnheiten oder Pläne der Bewohner",
       "never3": "Schlösser, Alarmanlagen, Kameras oder andere Sicherheitstechnik"
+    },
+    "medical": {
+      "name": "Medizinischer Assistent"
+    },
+    "legal": {
+      "name": "Juristischer Assistent"
     }
   },
   "audience": {
@@ -535,5 +549,12 @@
     "programming": "Programmieren",
     "research": "Recherche",
     "custom": "Benutzerdefiniert"
+  },
+  "practice": {
+    "label": "Sorgfältige Antworten für",
+    "hint": "Antworten nennen die Dokumente, aus denen sie stammen, sagen, wenn diese eine Frage nicht abdecken, und tragen einen Hinweis wie „Keine Rechtsberatung; Fundstellen prüfen.“",
+    "none": "Andere Arbeit",
+    "medical": "Medizinische Arbeit",
+    "legal": "Juristische Arbeit"
   }
 }

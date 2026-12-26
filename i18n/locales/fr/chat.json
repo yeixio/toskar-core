@@ -725,7 +725,10 @@
       "raceNeedsGit": "Un seul agent : une course sur une tâche a besoin d'un dossier Git, pour que chaque agent ait sa propre copie."
     },
     "comfyOff": "ComfyUI n'a pas répondu : le moteur intégré a créé ceci à la place du workflow {{workflow}}.",
-    "comfyFailed": "Le workflow {{workflow}} a échoué dans ComfyUI : le moteur intégré a créé ceci."
+    "comfyFailed": "Le workflow {{workflow}} a échoué dans ComfyUI : le moteur intégré a créé ceci.",
+    "medicalNote": "Ne remplace pas le jugement clinique.",
+    "legalNote": "Ceci n'est pas un avis juridique ; vérifiez les citations.",
+    "notInKnowledge": "Rien dans les connaissances de ce profil ne correspondait à ce message : la réponse n'en provient donc pas."
   },
   "steps": {
     "autoChose": "Auto a choisi {{model}} pour {{kind}}",

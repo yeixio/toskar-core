@@ -719,6 +719,12 @@ type AIProfile struct {
 	// outside Toskar run. Empty is the owner and the people they share
 	// Toskar with.
 	Audience string `json:"audience,omitempty"`
+	// Practice is medical or legal when the profile helps with that work
+	// (#232). Its answers name the documents they come from and say when the
+	// connected material doesn't cover a question, and each one carries a
+	// standing note: not a substitute for clinical judgment, or not legal
+	// advice. Empty is any other work.
+	Practice string `json:"practice,omitempty"`
 	// ModelCallsNoTools is set for a turn whose model cannot call tools,
 	// such as Gemma 2: it is not shown the tool protocol, but the look-ups
 	// Toskar runs itself (web, places, connected services) still run and
@@ -728,6 +734,12 @@ type AIProfile struct {
 
 // AudiencePublic is a profile that talks with strangers (#667).
 const AudiencePublic = "public"
+
+// What a profile's Practice may be (#232).
+const (
+	PracticeMedical = "medical"
+	PracticeLegal   = "legal"
+)
 
 // TopicPolicy is a profile's topic controls (#345).
 type TopicPolicy struct {

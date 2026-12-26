@@ -44,6 +44,14 @@
       "blank": {
         "label": "En blanco",
         "description": "Empieza vacío y define tú mismo los roles, las herramientas y las computadoras."
+      },
+      "medical": {
+        "label": "Trabajo médico",
+        "description": "Respuestas a partir de tus documentos, para que las revise un profesional clínico. Sin web ni recuerdos."
+      },
+      "legal": {
+        "label": "Trabajo jurídico",
+        "description": "Respuestas a partir de tus documentos, para que las revise un abogado. Sin web ni recuerdos."
       }
     }
   },
@@ -529,6 +537,12 @@
       "never1": "Si hay alguien en casa, o cuándo entra y sale la gente",
       "never2": "Nombres, rutinas o planes de quienes viven aquí",
       "never3": "Cerraduras, alarmas, cámaras u otra seguridad"
+    },
+    "medical": {
+      "name": "Asistente médico"
+    },
+    "legal": {
+      "name": "Asistente jurídico"
     }
   },
   "audience": {
@@ -540,5 +554,12 @@
     "programming": "Programación",
     "research": "Investigación",
     "custom": "Personalizado"
+  },
+  "practice": {
+    "label": "Respuestas cuidadosas para",
+    "hint": "Las respuestas nombran los documentos de los que salen, dicen cuándo no cubren una pregunta y llevan una nota como «No es asesoramiento jurídico; verifica las citas».",
+    "none": "Cualquier otro trabajo",
+    "medical": "Trabajo médico",
+    "legal": "Trabajo jurídico"
   }
 }

@@ -679,7 +679,10 @@
       "raceNeedsGit": "單一代理：工作競賽需要 Git 資料夾，這樣每個代理都有自己的副本。"
     },
     "comfyOff": "ComfyUI 沒有回應，因此由內建引擎代替工作流程 {{workflow}} 製作。",
-    "comfyFailed": "工作流程 {{workflow}} 在 ComfyUI 中失敗，因此由內建引擎製作。"
+    "comfyFailed": "工作流程 {{workflow}} 在 ComfyUI 中失敗，因此由內建引擎製作。",
+    "medicalNote": "不能取代臨床判斷。",
+    "legalNote": "不構成法律意見；請查證引文。",
+    "notInKnowledge": "此設定檔的知識中沒有與這則訊息相符的內容，因此回答並非出自其中。"
   },
   "steps": {
     "autoChose": "「自動」為{{kind}}選擇了 {{model}}",

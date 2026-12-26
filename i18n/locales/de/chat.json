@@ -702,7 +702,10 @@
       "raceNeedsGit": "Ein Agent: Ein Wettlauf bei einer Aufgabe braucht einen Git-Ordner, damit jeder Agent eine eigene Kopie hat."
     },
     "comfyOff": "ComfyUI hat nicht geantwortet, daher hat die integrierte Engine das hier statt des Workflows {{workflow}} erstellt.",
-    "comfyFailed": "Der Workflow {{workflow}} ist in ComfyUI fehlgeschlagen, daher hat die integrierte Engine das hier erstellt."
+    "comfyFailed": "Der Workflow {{workflow}} ist in ComfyUI fehlgeschlagen, daher hat die integrierte Engine das hier erstellt.",
+    "medicalNote": "Kein Ersatz für ärztliches Urteil.",
+    "legalNote": "Keine Rechtsberatung; Fundstellen prüfen.",
+    "notInKnowledge": "Im Wissen dieses Profils passte nichts zu dieser Nachricht, die Antwort stammt also nicht daraus."
   },
   "steps": {
     "autoChose": "„Automatisch“ hat {{model}} gewählt – für {{kind}}",

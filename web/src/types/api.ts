@@ -505,6 +505,8 @@ export interface AIProfile {
    * gets nothing about the owner (#667, contract 1.108).
    */
   audience?: '' | 'public'
+  /** Answers for medical or legal work show their sources and carry a standing note (#232). */
+  practice?: '' | 'medical' | 'legal'
 }
 
 /** What a profile's topic controls do with one message: the Try it panel (#345). */

@@ -679,7 +679,10 @@
       "raceNeedsGit": "单个智能体：任务竞赛需要 Git 文件夹，这样每个智能体都有自己的副本。"
     },
     "comfyOff": "ComfyUI 没有响应，因此由内置引擎代替工作流 {{workflow}} 制作。",
-    "comfyFailed": "工作流 {{workflow}} 在 ComfyUI 中失败，因此由内置引擎制作。"
+    "comfyFailed": "工作流 {{workflow}} 在 ComfyUI 中失败，因此由内置引擎制作。",
+    "medicalNote": "不能替代临床判断。",
+    "legalNote": "不构成法律意见；请核实引文。",
+    "notInKnowledge": "此配置的知识库中没有与这条消息相符的内容，因此回答并非出自其中。"
   },
   "steps": {
     "autoChose": "“自动”为{{kind}}选择了 {{model}}",
