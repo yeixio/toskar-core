@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Measure aidevgen engine against stock llama.cpp with Qwen4 35B-A3B.
 
-Runs inside the container aidevgen-bench.yml starts, which has no network.
+Runs inside the container aidevgen-bench.yml starts, which has no network, and
+on Windows straight from aidevgen-bench-windows.yml.
 Every case starts its own llama-server, answers the same prompts at
 temperature 0, and stops it. The cases run in turn, forward and then
 backward, so a computer that slows down or speeds up on the way touches them
@@ -19,6 +20,10 @@ import threading
 import time
 import urllib.error
 import urllib.request
+
+WINDOWS = sys.platform == "win32"
+if WINDOWS:
+    import aidevgen_bench_windows as windows
 
 PORT = int(os.environ.get("PORT", "8080"))
 URL = f"http://127.0.0.1:{PORT}"
@@ -65,15 +70,22 @@ def cases(device, threads, cache_mib):
             ("aidevgen, Mango, exact", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab, *exact]),
             ("aidevgen, Mango, lossy (balanced)", AIDEVGEN, ["-m", MANGO, *cpu, *theirs, *mtp, *vocab, *lossy]),
         ]
-    card = [*same, "-dev", "Vulkan0"]
+    if device == "cuda":
+        # What aidevgen's docs/usage.md gives for NVIDIA cards. Its launcher
+        # uses exact there.
+        card = [*same, "-dev", "CUDA0"]
+        theirs += ["-ot", r"blk\.40\.ffn_.*_exps=CUDA0", "-t", "1", "-tb", "8", "--poll", "0"]
+    else:
+        card = [*same, "-dev", "Vulkan0"]
+    # The -ot in theirs has to come before -cmoe.
     cache = ["-ngl", "99", "-cmoe", "--moe-cache-mib", str(cache_mib), "--moe-cache-cpu-share", "0", "-fa", "on", "-ub", "1024"]
     mtp = ["--spec-type", "draft-mtp,ngram-mod", "--spec-draft-n-max", "2", "--spec-draft-p-min", "0", "--spec-draft-n-ubatch", "32"]
     return [
         ("llama.cpp, Toskar's model as Toskar runs it", STOCK, ["-m", TOSKAR, *card]),
         ("llama.cpp, Toskar's model, expert cache", STOCK, ["-m", TOSKAR, *card, *cache, "-lm", "none"]),
-        ("llama.cpp, Cherry, expert cache, guessing ahead", STOCK, ["-m", CHERRY, *card, *cache, *theirs, *mtp]),
-        ("aidevgen, Cherry, exact", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp, *exact]),
-        ("aidevgen, Cherry, lossy (balanced)", AIDEVGEN, ["-m", CHERRY, *card, *cache, *theirs, *mtp, *lossy]),
+        ("llama.cpp, Cherry, expert cache, guessing ahead", STOCK, ["-m", CHERRY, *card, *theirs, *cache, *mtp]),
+        ("aidevgen, Cherry, exact", AIDEVGEN, ["-m", CHERRY, *card, *theirs, *cache, *mtp, *exact]),
+        ("aidevgen, Cherry, lossy (balanced)", AIDEVGEN, ["-m", CHERRY, *card, *theirs, *cache, *mtp, *lossy]),
     ]
 
 
@@ -82,12 +94,16 @@ def note(*words):
 
 
 def available_kib():
+    if WINDOWS:
+        return windows.available_kib()
     with open("/proc/meminfo") as f:
         return next(int(line.split()[1]) for line in f if line.startswith("MemAvailable"))
 
 
 def card_bytes():
-    """Memory in use on the biggest AMD card, or 0 without one."""
+    """Memory in use on the biggest AMD card, or the NVIDIA one on Windows. 0 without one."""
+    if WINDOWS:
+        return windows.card_bytes()
     cards = []
     for path in glob.glob("/sys/class/drm/card*/device/mem_info_vram_total"):
         with open(path) as total, open(path.replace("total", "used")) as used:
@@ -95,8 +111,34 @@ def card_bytes():
     return max(cards)[1] if cards else 0
 
 
+def resident_kib(pid):
+    if WINDOWS:
+        return windows.resident_kib(pid)
+    with open(f"/proc/{pid}/status") as f:
+        return next((int(line.split()[1]) for line in f if line.startswith("VmRSS")), 0)
+
+
+def busy_seconds():
+    """Processor seconds everything has used since the computer started."""
+    if WINDOWS:
+        return windows.busy_seconds()
+    with open("/proc/stat") as f:
+        user, nice, system, _, _, irq, softirq, steal = (int(x) for x in f.readline().split()[1:9])
+    return (user + nice + system + irq + softirq + steal) / os.sysconf("SC_CLK_TCK")
+
+
+def process_seconds(pid):
+    if WINDOWS:
+        return windows.process_seconds(pid)
+    with open(f"/proc/{pid}/stat") as f:
+        # The name, in parentheses, can hold spaces.
+        own = f.read().rsplit(")", 1)[1].split()
+    return (int(own[11]) + int(own[12])) / os.sysconf("SC_CLK_TCK")
+
+
 class Memory(threading.Thread):
-    """The most memory a server takes, in GiB, sampled twice a second.
+    """The most memory a server takes, in GiB, sampled twice a second,
+    or every two seconds on Windows, where each look at the card starts a program.
 
     ram is the larger of the server's own resident memory, model file pages
     included, and what the computer had less of, which counts memory the
@@ -110,11 +152,10 @@ class Memory(threading.Thread):
         self.ram = self.card = 0
 
     def run(self):
-        while not self.done.wait(0.5):
+        while not self.done.wait(2 if WINDOWS else 0.5):
             resident = 0
             try:
-                with open(f"/proc/{self.pid}/status") as f:
-                    resident = next((int(line.split()[1]) for line in f if line.startswith("VmRSS")), 0)
+                resident = resident_kib(self.pid)
             except OSError:
                 pass
             self.ram = max(self.ram, resident, self.before - available_kib())
@@ -130,21 +171,35 @@ class Others:
     """How many processor cores everything but the server keeps busy."""
 
     def __init__(self, pid):
-        self.pid, self.tick = pid, os.sysconf("SC_CLK_TCK")
+        self.pid = pid
         self.start = self.read()
 
     def read(self):
-        with open("/proc/stat") as f:
-            user, nice, system, _, _, irq, softirq, steal = (int(x) for x in f.readline().split()[1:9])
-        with open(f"/proc/{self.pid}/stat") as f:
-            # The name, in parentheses, can hold spaces.
-            own = f.read().rsplit(")", 1)[1].split()
-        return time.time(), user + nice + system + irq + softirq + steal, int(own[11]) + int(own[12])
+        return time.time(), busy_seconds(), process_seconds(self.pid)
 
     def cores(self):
-        now = self.read()
-        seconds, busy, own = (b - a for a, b in zip(self.start, now))
-        return round(max(0.0, (busy - own) / self.tick / seconds), 1)
+        seconds, busy, own = (b - a for a, b in zip(self.start, self.read()))
+        return round(max(0.0, (busy - own) / seconds), 1)
+
+
+def quiet(last_hour):
+    """Wait on Windows for ten minutes in a row with under 1.5 cores and 10% of
+    the card in use. False if they don't come in two hours, or before last_hour
+    o'clock in Juneau."""
+    windows.stay_awake()
+    calm = 0
+    for _ in range(120):
+        if time.gmtime(time.time() - 9 * 3600).tm_hour >= last_hour:
+            return False
+        before, card = busy_seconds(), []
+        for _ in range(6):
+            time.sleep(10)
+            card.append(windows.card_busy())
+        cores = (busy_seconds() - before) / 60
+        calm = calm + 1 if cores < 1.5 and sum(card) / 6 < 10 else 0
+        if calm == 10:
+            return True
+    return False
 
 
 def right(case, answer):
@@ -212,7 +267,7 @@ def run(device, round_, name, server, args):
             # starts empty.
             for prompt in PROMPTS.values():
                 ask(prompt, 300)
-            if device == "gpu" and memory.card < 2**30:
+            if device != "cpu" and memory.card < 2**30:
                 raise RuntimeError("the model isn't on the card")
             others = Others(p.pid)
             for kind, prompt in PROMPTS.items():
@@ -242,6 +297,9 @@ def run(device, round_, name, server, args):
                 note("  " + line.rstrip()[:200])
 
 
+TITLES = {"cpu": "Processor only", "gpu": "Graphics card (Vulkan)", "cuda": "NVIDIA card (CUDA)"}
+
+
 def summary(path):
     """The results as Markdown tables."""
     with open(path) as f:
@@ -250,7 +308,7 @@ def summary(path):
     for device in dict.fromkeys(r["device"] for r in rows):
         mine = [r for r in rows if r["device"] == device]
         names = dict.fromkeys(r["case"] for r in mine)
-        print(f"\n### {'Processor only' if device == 'cpu' else 'Graphics card (Vulkan)'}\n")
+        print(f"\n### {TITLES[device]}\n")
         print("| Setup | Writes, tokens/s | Each round | Reads, tokens/s | Memory, GiB | Card memory, GiB | Reasoning, right | Loads, s | Same text as llama.cpp | Other programs, busy cores |")
         print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         first = {}  # each setup's answers in its first round
@@ -284,10 +342,18 @@ def summary(path):
 if __name__ == "__main__":
     if sys.argv[1] == "summary":
         summary(sys.argv[2])
+    elif sys.argv[1] == "quiet":
+        sys.exit(0 if quiet(int(sys.argv[2])) else 3)
+    elif sys.argv[1] == "look":  # that this computer's readings work
+        print(json.dumps({"available_gib": round(available_kib() / 2**20, 1), "card_used_gib": round(card_bytes() / 2**30, 1),
+                          "own_mib": resident_kib(os.getpid()) // 1024, "own_seconds": process_seconds(os.getpid()),
+                          "busy_seconds": round(busy_seconds())}))
     else:
+        if WINDOWS:
+            windows.stay_awake()
         device, threads, cache_mib, rounds = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
         todo = cases(device, threads, cache_mib)
-        if device == "gpu":
+        if device != "cpu":
             found = subprocess.run([STOCK, "--list-devices"], capture_output=True, text=True)
             note(found.stdout + found.stderr)
         for n in range(1, rounds + 1):
