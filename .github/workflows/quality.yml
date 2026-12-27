@@ -348,6 +348,12 @@ jobs:
             -e TOSKAR_KEEP_REASONING="$KEEP_REASONING" \
             ${{ vars.QUALITY_DOCKER_FLAGS }} \
             "$NAME"
+          # The rig's own Toskar works the same card, which looks like a game
+          # to this one: it moved its models to the processor (#1337).
+          docker run --rm --network "$NAME" golang:1.26-bookworm \
+            curl -fsS --retry 30 --retry-delay 2 --retry-all-errors -o /dev/null \
+              -X PATCH -H "Authorization: Bearer $key" -H 'Content-Type: application/json' \
+              -d '{"step_aside":false}' "http://$NAME:7331/api/v1/settings"
           echo "Chat models' key/value cache: $KV_CACHE" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Reasoning kept between tool calls: $KEEP_REASONING" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$GPU" = vulkan ]; then
@@ -636,6 +642,8 @@ jobs:
             -e TOSKAR_QUALITY_BENCHMARKS_JSON=/src/.quality/benchmarks.json \
             golang:1.26-bookworm \
             go test ./tests/quality -run '^TestBenchmarks$' -count=1 -v -timeout 440m
+          # In the log too: the artifact is all that holds them otherwise.
+          cat .quality/benchmarks.json
       # The triage set (#455): issues of this repository labeled the way
       # the Triage workflow asks. Measured, not gated: precision, recall,
       # and how often the type was right.

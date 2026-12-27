@@ -37,10 +37,10 @@ func (a *App) loadingNow(modelID string) bool {
 }
 
 // keepLoaded reports a model the idle sweep must leave loaded: one being
-// loaded for a request, one another device is using (#498), or one kept
-// running (#966).
+// loaded for a request, one a benchmark is measuring, one another
+// device is using (#498), or one kept running (#966).
 func (a *App) keepLoaded(modelID string) bool {
-	if a.loadingNow(modelID) {
+	if a.loadingNow(modelID) || a.benchmarking(modelID) {
 		return true
 	}
 	if a.alwaysRunning(context.Background(), modelID) {

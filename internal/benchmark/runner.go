@@ -244,6 +244,19 @@ func (r *Runner) List() []contracts.BenchmarkJob {
 	return out
 }
 
+// Measuring reports whether a benchmark is measuring modelID now. Its
+// requests go straight to the runtime, so nothing else sees the model in use.
+func (r *Runner) Measuring(modelID string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, j := range r.jobs {
+		if j.Status == contracts.BenchmarkRunning && j.Progress.CurrentModel == modelID {
+			return true
+		}
+	}
+	return false
+}
+
 // Cancel requests cancellation of a running job.
 func (r *Runner) Cancel(id string) error {
 	r.mu.Lock()
