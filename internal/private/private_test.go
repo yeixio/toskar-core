@@ -6,6 +6,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,14 +61,14 @@ func TestItemsAreNotReadableOnDisk(t *testing.T) {
 	if _, err := s.SetPassphrase(sam, "a long passphrase"); err != nil {
 		t.Fatal(err)
 	}
-	keep(t, s, sam, contracts.PrivateItemInput{Kind: contracts.PrivateChecklist, Title: "Presents", Entries: []contracts.PrivateEntry{{Text: "telescope for Maya"}}})
+	keep(t, s, sam, contracts.PrivateItemInput{Kind: contracts.PrivateChecklist, Title: "Presents", Tags: []string{"birthdays"}, Entries: []contracts.PrivateEntry{{Text: "telescope for Maya"}}})
 	files, _ := filepath.Glob(filepath.Join(dir, "test.db*"))
 	for _, f := range files {
 		data, err := os.ReadFile(f)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, secret := range []string{"Garage", "zebra", "Presents", "telescope", "checklist", "a long passphrase"} {
+		for _, secret := range []string{"Garage", "zebra", "Presents", "telescope", "birthdays", "checklist", "a long passphrase"} {
 			if bytes.Contains(data, []byte(secret)) {
 				t.Errorf("%s has %q in it", filepath.Base(f), secret)
 			}
@@ -258,5 +261,89 @@ func TestItemsChange(t *testing.T) {
 	var left int
 	if err := s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM private_items) + (SELECT COUNT(*) FROM private_keys)`).Scan(&left); err != nil || left != 0 {
 		t.Errorf("%d rows outlive their person, %v", left, err)
+	}
+}
+
+// Tags are tidied and searched, and an app that doesn't know them keeps
+// them as they are.
+func TestTags(t *testing.T) {
+	s, _ := privateStore(t)
+	sam := as("sam")
+	in := note("Garage door", "The code changes monthly.")
+	in.Tags = []string{" #House ", "house", "", "Spring  2027"}
+	item := keep(t, s, sam, in)
+	if want := []string{"House", "Spring 2027"}; !slices.Equal(item.Tags, want) {
+		t.Fatalf("tags = %q, want %q", item.Tags, want)
+	}
+	if found, err := s.List(sam, "spring garage"); err != nil || len(found) != 1 {
+		t.Fatalf("found %+v, %v", found, err)
+	}
+	old := note("Garage door", "4417")
+	if item, _ = s.Update(sam, item.ID, old); len(item.Tags) != 2 || item.Text != "4417" {
+		t.Fatalf("an app without tags left %+v", item)
+	}
+	old.Tags = []string{}
+	if item, _ = s.Update(sam, item.ID, old); item.Tags == nil || len(item.Tags) != 0 {
+		t.Fatalf("tags = %#v, want none", item.Tags)
+	}
+	if _, err := s.Update(sam, "gone", note("a", "b")); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a missing item gave %v", err)
+	}
+	for _, tags := range [][]string{strings.Split("abcdefghijk", ""), {strings.Repeat("é", MaxTagRunes+1)}} {
+		in.Tags = tags
+		if _, err := s.Create(sam, in); !errors.Is(err, ErrTags) {
+			t.Errorf("%q: %v", tags, err)
+		}
+	}
+	in.Tags = []string{strings.Repeat("é", MaxTagRunes)}
+	keep(t, s, sam, in)
+}
+
+// A table's rows are tidied, searched, and capped, and an app that doesn't
+// know tables keeps them as they are.
+func TestTables(t *testing.T) {
+	s, _ := privateStore(t)
+	sam := as("sam")
+	in := contracts.PrivateItemInput{Kind: contracts.PrivateTable, Rows: [][]string{
+		{" Date ", "", "Work", "", ""},
+		{"Mar 4", "", "Oil\nchange", "61,200"},
+		{"", " ", ""},
+		{"Jul 19"},
+	}}
+	item := keep(t, s, sam, in)
+	want := [][]string{{"Date", "Work", ""}, {"Mar 4", "Oil change", "61,200"}, {"Jul 19", "", ""}}
+	if !reflect.DeepEqual(item.Rows, want) {
+		t.Fatalf("rows = %q, want %q", item.Rows, want)
+	}
+	if found, err := s.List(sam, "oil 61,200"); err != nil || len(found) != 1 {
+		t.Fatalf("found %+v, %v", found, err)
+	}
+	item, err := s.Update(sam, item.ID, contracts.PrivateItemInput{Kind: contracts.PrivateTable, Pinned: true})
+	if err != nil || !item.Pinned || !reflect.DeepEqual(item.Rows, want) {
+		t.Fatalf("an app without tables left %+v, %v", item, err)
+	}
+	table := func(rows, columns int, cell string) contracts.PrivateItemInput {
+		in := contracts.PrivateItemInput{Kind: contracts.PrivateTable}
+		for range rows {
+			in.Rows = append(in.Rows, slices.Repeat([]string{cell}, columns))
+		}
+		return in
+	}
+	keep(t, s, sam, table(MaxRows, 1, "x"))
+	keep(t, s, sam, table(2, MaxColumns, strings.Repeat("é", MaxCellRunes)))
+	for name, bad := range map[string]struct {
+		in   contracts.PrivateItemInput
+		want error
+	}{
+		"too many rows":        {table(MaxRows+1, 1, "x"), ErrTable},
+		"too many columns":     {table(2, MaxColumns+1, "x"), ErrTable},
+		"too long a cell":      {table(2, 2, strings.Repeat("é", MaxCellRunes+1)), ErrTable},
+		"empty":                {table(3, 3, " "), ErrItem},
+		"a table with entries": {contracts.PrivateItemInput{Kind: contracts.PrivateTable, Title: "x", Entries: []contracts.PrivateEntry{{Text: "y"}}}, ErrItem},
+		"a note with rows":     {contracts.PrivateItemInput{Kind: contracts.PrivateNote, Title: "x", Rows: [][]string{{"y"}}}, ErrItem},
+	} {
+		if _, err := s.Create(sam, bad.in); !errors.Is(err, bad.want) {
+			t.Errorf("%s: %v, want %v", name, err, bad.want)
+		}
 	}
 }

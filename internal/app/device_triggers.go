@@ -49,6 +49,9 @@ func (d *deviceTriggers) watchedDevices(ctx context.Context) (map[string][]strin
 	out := map[string][]string{}
 	for _, a := range list {
 		t := a.Trigger
+		if _, _, ok := t.PluginEvent(); ok {
+			continue // eventTriggers waits for these
+		}
 		if !slices.Contains(out[t.Connector], t.Device) {
 			out[t.Connector] = append(out[t.Connector], t.Device)
 		}
@@ -187,5 +190,10 @@ func (d *deviceTriggers) due(id string, cooldown time.Duration) bool {
 
 // deviceNote tells the run what changed.
 func deviceNote(c connectors.DeviceChange) string {
+	if c.Detail != "" {
+		service, what, _ := strings.Cut(c.Device, "/")
+		what, _, _ = strings.Cut(what, "/") // not a Jellyfin app's own ID
+		return fmt.Sprintf("From %s, %s, at %s:\n%s", service, what, c.At.Format("15:04:05"), c.Detail)
+	}
 	return fmt.Sprintf("The device %s changed from %q to %q at %s.", c.Device, c.From, c.To, c.At.Format("15:04:05"))
 }

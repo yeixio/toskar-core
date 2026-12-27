@@ -288,6 +288,14 @@ export function AutomationsPage() {
                     <StatusPill item={item} />
                   </div>
                   <p className="mt-1 text-sm text-ink-muted">{whenLabel(item, names)}</p>
+                  {item.trigger_error && (
+                    <ShownError
+                      error={item.trigger_error}
+                      code={item.trigger_error_code}
+                      details={item.trigger_error_details}
+                      className="mt-1 text-sm text-danger"
+                    />
+                  )}
                   {resultProse(item.last_result) && (
                     <p className="mt-2 line-clamp-2 text-sm text-ink">{resultProse(item.last_result)}</p>
                   )}
@@ -468,6 +476,14 @@ function Detail({
             <p className="text-ink-muted">{detail.notification.mode === 'none' ? t('detail.storedHere') : t('detail.onThisComputer')}</p>
           </div>
         </div>
+        {detail.trigger_error && (
+          <ShownError
+            error={detail.trigger_error}
+            code={detail.trigger_error_code}
+            details={detail.trigger_error_details}
+            className="mt-3 text-sm text-danger"
+          />
+        )}
         {detail.last_error && (
           <ShownError
             error={detail.last_error}

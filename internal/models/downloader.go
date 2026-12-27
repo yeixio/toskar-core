@@ -136,7 +136,16 @@ func (d *Downloader) Download(ctx context.Context, entry CatalogEntry) error {
 		}
 		done += n
 	}
-	if !installed && len(entry.Parts) > 0 {
+	if !installed && entry.isMLX() {
+		dir, n, err := d.fetchMLX(ctx, dctx, entry, need)
+		if err != nil {
+			return d.fail(ctx, entry.ID, downloadID, err)
+		}
+		finalPath = dir
+		if err := d.storage.MarkInstalled(ctx, entry.ID, finalPath, "", n); err != nil {
+			return err
+		}
+	} else if !installed && len(entry.Parts) > 0 {
 		// A split model (#1529): the later parts first, then the first,
 		// so the model counts as installed only once every part is there.
 		dir, tmp := d.storage.SplitDir(entry.ID), d.storage.SplitTempDir(entry.ID)

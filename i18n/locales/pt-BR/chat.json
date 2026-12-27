@@ -1116,6 +1116,17 @@
     "cut": "… A resposta continua no chat.",
     "fileName": "Resposta do Toskar"
   },
+  "pages": {
+    "name": "{{title}}, de {{source}}",
+    "show": "Mostrar página",
+    "hide": "Ocultar página",
+    "loading": "Abrindo a página…",
+    "gone": "Esta página não está mais disponível.",
+    "linkAsk": "A página quer abrir um site:",
+    "linkOpen": "Abrir",
+    "linkNo": "Não abrir",
+    "asks": "Uma página de {{source}} pede isto."
+  },
   "workPanel": {
     "title": "Fontes e arquivos",
     "sources": "Fontes",

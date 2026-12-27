@@ -1389,6 +1389,7 @@
         {
           "type": "steps",
           "items": [
+            "In Settings, turn on Advanced mode, on the Advanced mode & reset page. Profiles show Edit only then.",
             "Open Profiles & Orchestration, and choose Edit on the profile.",
             "Open Tools, and turn off Internet. That also ends look-ups of places and directions.",
             "Choose Save profile."
@@ -1396,7 +1397,7 @@
         },
         {
           "type": "paragraph",
-          "text": "To decide for each search instead, turn on Advanced mode in Settings. Then set Web search to Ask each time, in the same place under Per-tool permissions."
+          "text": "To decide for each search instead, leave Internet on and set Web search to Ask each time, in the same place under Per-tool permissions."
         },
         {
           "type": "paragraph",
@@ -1511,6 +1512,10 @@
         {
           "type": "paragraph",
           "text": "In the app on your phone or tablet, a chat with your computer has the same choice: tap the button beside the model to open the chat's options, and Thinking is below Effort when the chat's model thinks before it answers."
+        },
+        {
+          "type": "paragraph",
+          "text": "A model on the phone or tablet itself has it too. Tap the model's name, and Thinking is below the list of models once a model that can skip its thinking has loaded. Some models, such as DeepSeek R1's distills, always think, so they don't show it."
         },
         {
           "type": "image",
@@ -2206,9 +2211,9 @@
       "id": "private-notes",
       "title": "Private notes",
       "kind": "task",
-      "summary": "Keep notes and checklists that only you can read, encrypted on your computer, and lock them with a passphrase if you like.",
+      "summary": "Keep notes, checklists and tables that only you can read, encrypted on your computer, and lock them with a passphrase if you like.",
       "paragraphs": [
-        "This is a place for notes and checklists of your own. Toskar encrypts each one, and no one else who uses your Toskar can open them, not even an Admin or the Owner.",
+        "This is a place for notes, checklists and tables of your own. Toskar encrypts each one, and no one else who uses your Toskar can open them, not even an Admin or the Owner.",
         "They aren't memories: a model never sees them. For a list everyone can add to, use [Shared lists](#lists)."
       ],
       "blocks": [
@@ -2228,15 +2233,16 @@
           "type": "steps",
           "items": [
             "In Chat, open History and choose Private notes.",
-            "Choose New note, or New checklist and write one entry on each line.",
-            "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top."
+            "Choose New note, New checklist, or New table. A checklist has one entry on each line. A table's first row names its columns, and you can paste cells copied from a spreadsheet into it.",
+            "Under Tags, add words to sort it by if you like, such as travel or house, with commas between them. Up to 10.",
+            "Choose Save. Check entries off right on the card, and choose Pin to keep a note at the top. Once a note has a tag, choose the tag above the notes to see only those with it."
           ]
         },
         {
           "type": "image",
           "screen": "private-notes",
           "src": "docs/user-guide/images/private-notes.png",
-          "alt": "The Private notes page with a pinned checklist for a cabin trip, half checked off, and two notes, and the buttons Change passphrase and Lock now",
+          "alt": "The Private notes page with a pinned checklist for a cabin trip, half checked off, two notes and a table, and the buttons Change passphrase and Lock now",
           "caption": "Search looks through your notes in the browser, so your words are sent nowhere."
         },
         {
@@ -2260,12 +2266,20 @@
         },
         {
           "type": "paragraph",
-          "text": "The answer shows the note as a card you can check off and edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
+          "text": "The answer shows the note as a card you can check off and edit. A chat can show or delete a table, but to change what it says, choose Edit. “Delete my private cabin trip list” adds a Delete button, and nothing is deleted until you choose it. The chat keeps only which note it was: your words are replaced in its history, and the card is empty while your notes are locked."
         },
         {
           "type": "note",
           "tone": "warning",
-          "text": "This works for requests worded like these. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
+          "text": "This works for requests worded like these, with a small typo or two. If you leave out the word private, or ask in some other way, it's an ordinary message: a model reads it, and the chat keeps it."
+        },
+        {
+          "type": "heading",
+          "text": "On your phone"
+        },
+        {
+          "type": "paragraph",
+          "text": "In the phone app, connected to your computer, open Settings and choose Private notes under On your computer. You can write, tag, check off, pin and delete notes there, and lock or unlock them. Asking in a chat with your computer shows the same cards. The notes stay on your computer: the phone reads them each time and saves no copy."
         },
         {
           "type": "heading",
@@ -2320,8 +2334,8 @@
               "Wait 15 minutes, then try again"
             ],
             [
-              "A phone, watch, car or TV says the note is in Private notes",
-              "They can add to your notes, but only Toskar on a computer shows them"
+              "A watch, car or TV says the note is in Private notes",
+              "They can add to your notes, but only the phone app and Toskar on a computer show them. A phone app that says so needs an update"
             ],
             [
               "An app says an API key can't reach private notes",
@@ -2740,7 +2754,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The shelves' likes, downloads, and rankings come from Hugging Face, so opening Models asks Hugging Face for them. They show what's popular, not how well a model works with Toskar. Models marked Tested by Toskar are the ones we've tested. New starts with the latest releases from known model makers and quantizers, such as Qwen, Google, Mistral, ggml-org, bartowski and unsloth, most noticed first. Toskar reads that list from its public model data on GitHub, which a daily job refreshes from Hugging Face, so a new release shows up within a day without a Toskar update; it also stands in for a Hugging Face listing that doesn't answer. Models with their safeguards removed have their own Uncensored shelf, and each says so. Without an internet connection, only tested models are there. Results lists what our test runs have measured so far, per model, computer, and date, to sort through. It reads them from GitHub when you open it, at most once an hour; to read nothing there, turn off Quality results under Community ratings, at the top of the Models page. What left this computer lists each read, each search and store listing, and each model file downloaded. It doesn't rank them or draw conclusions, it links to how each is measured, and you can add your own. Scores from different computers or method versions aren't the same test. Details, beside a result's model, shows where it ran: its graphics card, the llama.cpp release, whether it guessed ahead and how many of its guesses it kept, and its memory. When the run measured longer context windows, such as 32K, 64K, and 128K tokens, it lists each one. For each, it shows how fast the model read and wrote, how long it took to start answering, and its memory. A window the model doesn't fit, or doesn't take, says so. Browse all models searches Hugging Face for GGUF models, the format Toskar runs. Install from there shows the download as it happens. A model that Hugging Face only has in parts, such as name-00001-of-00003.gguf, installs like any other: Toskar downloads every part into one folder and shows the size of them all. Embedding and reranker models are supporting models: they help Knowledge search and never answer chats, so the chat menus leave them out."
+          "text": "The shelves' likes, downloads, and rankings come from Hugging Face, so opening Models asks Hugging Face for them. They show what's popular, not how well a model works with Toskar. Models marked Tested by Toskar are the ones we've tested. New starts with the latest releases from known model makers and quantizers, such as Qwen, Google, Mistral, ggml-org, bartowski and unsloth, most noticed first. Toskar reads that list from its public model data on GitHub, which a daily job refreshes from Hugging Face, so a new release shows up within a day without a Toskar update; it also stands in for a Hugging Face listing that doesn't answer. Models with their safeguards removed have their own Uncensored shelf, and each says so. Without an internet connection, only tested models are there. Results lists what our test runs have measured so far, per model, computer, and date, to sort through. It reads them from GitHub when you open it, at most once an hour; to read nothing there, turn off Quality results under Community ratings, at the top of the Models page. What left this computer lists each read, each search and store listing, and each model file downloaded. It doesn't rank them or draw conclusions, it links to how each is measured, and you can add your own. Scores from different computers or method versions aren't the same test. Details, beside a result's model, shows where it ran: its graphics card, the llama.cpp release, whether it guessed ahead and how many of its guesses it kept, and its memory. When the run measured longer context windows, such as 32K, 64K, and 128K tokens, it lists each one. For each, it shows how fast the model read and wrote, how long it took to start answering, and its memory. A window the model doesn't fit, or doesn't take, says so. Browse all models searches Hugging Face for GGUF models, the format Toskar runs everywhere, and on a Mac with an M1 chip or newer for ones in Apple's MLX format too, marked MLX. Install from there shows the download as it happens. A model that Hugging Face only has in parts, such as name-00001-of-00003.gguf, installs like any other: Toskar downloads every part into one folder and shows the size of them all. Embedding and reranker models are supporting models: they help Knowledge search and never answer chats, so the chat menus leave them out."
         },
         {
           "type": "image",
@@ -2761,7 +2775,7 @@
           "items": [
             "From a file: drop a .gguf file, or give the location of one on this computer. Copy it into Toskar, or use it where it is with no copy.",
             "From another app: the models LM Studio, Hugging Face, Ollama, llama.cpp, and GPT4All already downloaded, added where they are so they take no more space. On a Mac with an M1 chip or newer that includes models in Apple's MLX format; the first one you start takes a few minutes longer, while Toskar sets up what runs them.",
-            "From a link: a GGUF file's web address, which Toskar downloads."
+            "From a link: a GGUF file's web address, which Toskar downloads. On a Mac with an M1 chip or newer, the Hugging Face page of a model in Apple's MLX format works too, and Browse all models lists them beside the others."
           ]
         },
         {
@@ -2963,8 +2977,8 @@
               "A POST to the automation's link. Its body, up to 64 KB, is given to the task as data."
             ],
             [
-              "When a device changes",
-              "A Home Assistant device, such as a door contact or a person sensor, changing, or changing to a state you choose."
+              "When a device changes or something happens",
+              "A Home Assistant device, such as a door contact or a person sensor, changing, or changing to a state you choose. Also something a plugin says happened: what happens during a run is told together in the next one."
             ],
             [
               "After another automation",
@@ -3401,6 +3415,8 @@
         "Reolink camera connects to a Reolink camera or doorbell on your network, straight through the camera, with no hub software or cloud. Connect it under Connected services with the camera's address, a user, and its password. A doorbell paired to a Home Hub uses the hub's address and its channel there, starting from 0. Toskar then finds the other cameras paired to the hub as well, each by its name in the Reolink app, so a doorbell and a driveway camera need only one connection. An automation can look at either one, start when either sees a person, and, when there is more than one, choose which camera it speaks through. An automation can then look at the camera as it runs, or start when the camera sees a person or someone rings the doorbell. It can also speak through the doorbell with Reolink's reolink-cli, which Toskar installs when you connect the camera and keeps up to date, using the connection's own address, channel and login, with nothing more to set up. Connected services shows its version, and a Fix it button if it's missing or broken. With a doorbell connected, Automations offers Answer the door, and Connected services links to it: it starts when someone rings, looks at the camera, and talks with the visitor. Describing it works too, such as \"When someone rings the doorbell, greet them and tell me who is there.\" Then an Admin's automation can choose Say the answer at the door, the voice it speaks in, and quiet hours when it only notifies. Toskar says nothing when the picture shows nobody to talk to, unless someone rang the doorbell. You're told who came and what was said at the door. Choose Talk with the visitor and Toskar greets them the moment it sees them, without looking at the picture first, so someone passing by hears the greeting too. Then it listens through the doorbell's microphone and takes turns: it finds out who came and why, up to six answers, and never says whether anyone is home or offers to open the door. It doesn't listen while it speaks, and it keeps listening for as long as the camera still sees someone at the door, however long they take to answer. When an answer takes more than a moment, soft bubbles play through the doorbell so the visitor knows they were heard, except in quiet hours; the automation's Play a thinking sound turns it off. After saying goodbye it still listens for a minute, in case the visitor has more to say. When the visit ends, you're notified with a short summary and what was said. A visitor who threatens someone, even as a joke, or says they need help makes it an urgent notification. If the camera sends no sound, the notification says to turn on its audio in the Reolink app. Hearing the doorbell needs ffmpeg on this computer as well; on a Mac, brew install ffmpeg. Toskar starts reolink-cli's gateway, at 127.0.0.1:9000, if it isn't running, and restarts it when it stops reaching the doorbell.",
         "A Reolink camera that isn't paired to your hub, or a second hub, joins the same connection: choose Add another camera under Reolink camera in Connected services. If a camera pans and tilts, an Admin can turn it there too. Open Turn, with the camera's name, to see its picture and move it with the arrows. Save position keeps where it points under a name, in the camera itself, so the Reolink app shows it as well. Follow what it sees has the camera turn by itself after a person, an animal, or a vehicle. When an automation looks at a camera with saved positions, choose one under Turn the camera to, and it points there before the picture is taken. The camera stays where it was turned.",
         "Frigate connects your Frigate cameras. Under Connected services, enter the address you open Frigate at, and a user and password if it asks you to sign in. An automation can then look at a camera as it runs, or start when Frigate sees something: a person in the driveway, a car, or anyone in one of your zones, such as the front steps. If your car is already parked, another one arriving still starts it. Animal alerts work with these cameras too. Toskar only reads from Frigate, on your network. If you replace Frigate's container and Toskar says its certificate changed, connect it again.",
+        "Sonarr and Radarr connect your TV shows and movies. Under Connected services, enter the address you open Sonarr or Radarr at and its API key, from its Settings › General. Then ask \"What's on this week in Sonarr?\", \"Is Dune downloaded in Radarr?\", or \"Search Sonarr for the missing episodes of Severance\". You can also say \"Add Dune from 2021 to Radarr\" or \"Add Severance to Sonarr, only new episodes\": it goes in the folder and quality most of your library uses. Toskar asks before it searches or adds, and it never deletes anything there. An automation can start when an episode or movie is ready, a download starts or fails, or the service reports a problem. A whole season arriving starts it once. Under Actions it may take on its own, it can also be allowed to search for what's missing. Lidarr does the same for music: ask \"What albums am I missing?\" or say \"Add Daft Punk to Lidarr, only new albums\".",
+        "Jellyfin connects your own library of movies and shows. Under Connected services, enter the address you open Jellyfin at and an API key, which you make in Jellyfin under Dashboard › API Keys. Then ask \"Do we have Dune in Jellyfin?\", \"What's new in Jellyfin?\", or \"Suggest a comedy to watch tonight\". An automation can start when something plays, on any screen or on one, such as dimming the lights when a movie starts on the living room TV, and another can bring them back when it's paused or stops. Toskar only reads from Jellyfin. Plex does the same: enter your Plex server's address and a Plex token. To get one, open any movie in Plex in your browser, choose ⋯, Get Info, then View XML, and paste the whole address of the page that opens. Toskar only reads from your own server, never from plex.tv. Seerr, and Overseerr and Jellyseerr before it, connects the same way, with the key from its Settings › General: ask \"Any new movie requests?\" or \"Approve the request for Dune in Seerr\", which asks you first, and an automation can tell you when a request comes in.",
         "A web API becomes tools without code. In Settings › Tools, Add more, Web APIs, paste the API's OpenAPI description or give its address, and pick its operations, or describe one request with an address such as https://api.example.com/orders/{id}. Each operation is a tool: one that only reads runs on its own, and one that changes data asks first. A GET reads and other calls change data, but you can mark any operation Only reads or Changes things. The key goes in a header or, for APIs that take it in the address, a query parameter. It is kept apart, never shown to the model, and each call is listed in What left this computer. An API that uses OAuth 2.0 signs in with an app you register at its provider: under Sign-in choose OAuth, and give the token address, client ID, client secret, and scopes. With the app's own token (client credentials), Toskar gets a token as you add it. With sign in in the browser, register the return address shown there with the app, then press Sign in next to the API; Toskar keeps the sign-in and renews its token on its own, and the list says when it needs signing in again. Edit changes an added API's name, address, key, and operations later, and shows its version and when it last changed. Who can use it, on a web API's Edit and on each tool server, gives its tools to Everyone, Admins only, or Admins and the people and profiles you choose; everyone else's chats don't see them.",
         "MCP servers add more tools. On Settings › Tools, the Add more tab's Add tools offers a gallery of servers, servers already set up in your other apps, pasted configuration, or a custom server. The gallery includes Gmail, Google Calendar, Google Drive, and Slack, on their own companies' servers; each needs an app you make in your own Google or Slack account, once, and its entry says how. Tool sources lists each server, its tools, its log, and a Sign in action for servers that sign in with a browser. A server you add by web address, rather than from the gallery, asks before each of its tools runs, even ones it says only read, until you allow them there. Share with paired computers, on a tool source, lets your other paired computers use its tools: the calls run on the computer that has the source, and the computer that asked keeps the approvals. Other AI apps can use Toskar too: Settings › Use Toskar in other AI apps shows what to paste into Claude Desktop, Claude Code, Cursor, VS Code, and other apps.",
         "You can make your own tool too: a short Python or TypeScript program that speaks MCP, written with the official SDK. Add it from a terminal with toskarctl tools add and the command that starts it, then try it with toskarctl tools test and the tool's id. A tool marked read-only runs without asking, and any other tool asks first. The MCP page of the docs has a complete example in both languages.",
@@ -3529,7 +3545,7 @@
           "type": "steps",
           "items": [
             "Open Settings › Tools, then Add more, then Add tools.",
-            "Choose a way in. Gallery has ready-made servers. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
+            "Choose a way in. Gallery has ready-made servers. Directory lists plugins anyone can publish. From a file takes a plugin's file. Paste takes whatever a server's instructions say. From your other apps reuses servers you set up elsewhere. Custom takes a command or a web address.",
             "Answer what it asks, such as a folder, a key, or a sign-in.",
             "Toskar connects and says what it found, such as \"ready with 14 tools: 10 that read, and 4 that change things and ask you first\"."
           ]
@@ -3537,6 +3553,66 @@
         {
           "type": "paragraph",
           "text": "Nothing is saved if the server can't be reached, and the message says what to do, such as installing Node.js. Keys and tokens are kept apart from Toskar's database and are never shown to the model. Tool sources, on the Add more tab, lists each server with its tools, its log, and a Sign in action for services that need one."
+        },
+        {
+          "type": "heading",
+          "text": "Find a plugin in the directory"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings › Tools, then Add more, then Add tools, and choose Directory.",
+            "Search by name or by what you need, such as calendar, and choose a plugin.",
+            "Choose Download and look at it. Toskar checks the file and shows what the plugin asks for.",
+            "Fill in its settings, and add it."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "When a plugin from the directory has a newer version, Admins get a notice, and its card under Tool sources says so. Choose Download and look at it there to see what the new version asks for, then Update. Its settings stay."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "The plugins come from the Official MCP Registry, where anyone can list one. Nobody at Toskar has checked them, except ones marked Reviewed. Open Its code or Website first, and add a plugin only if you trust who made it."
+        },
+        {
+          "type": "heading",
+          "text": "Add a plugin from a file"
+        },
+        {
+          "type": "paragraph",
+          "text": "Some tools come as one file, called an MCP bundle, whose name ends in .mcpb. Ones made for other AI apps, such as Claude Desktop, work in Toskar too."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Settings › Tools, then Add more, then Add tools, and choose From a file.",
+            "Choose the file. Toskar shows what it is, who it says made it, and the tools it lists. Nothing of it has run yet.",
+            "Look at what it may reach and which folders it may use. If its file doesn't say, you choose what it may reach.",
+            "Fill in its settings, such as an address or a key, and add it."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "On Linux with bubblewrap installed, a plugin runs in a sandbox: it sees only its own files, the folders you choose, and the addresses on the page. Anywhere else, its program runs with your own access to this computer, so it can read your files and use the internet. Toskar says which it is before you add it. Add one only if you trust who made it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Some plugins can also start automations, such as when it starts to rain. In the automation, under Runs, choose When a device changes or something happens, then the event. Each of its tools asks before it runs, until you allow it under Tool sources. That's also where you change the addresses a plugin in a sandbox may reach. Removing it there deletes its files."
+        },
+        {
+          "type": "paragraph",
+          "text": "Some tools answer with a page, such as a map or a form, shown under the answer on the computer. It can't see your chats or the rest of Toskar, and its tools ask before they change something. It asks before it opens a website, and what it wants to say goes in the message box for you to send or not. For an older answer, choose Show page."
+        },
+        {
+          "type": "paragraph",
+          "text": "To update a plugin, choose its newer file the same way. Toskar marks what it asks for that the installed version didn't, and says so when someone else signed or made it. Then choose Update. Its settings, the tools you allowed, and its data stay. If the new version can't start, the old one stays."
+        },
+        {
+          "type": "paragraph",
+          "text": "An organization can turn plugins off, or allow only listed publishers and files. Choose it under Which plugins may run, below your tool sources. It counts for Admins too."
         },
         {
           "type": "heading",
@@ -5638,6 +5714,10 @@
         },
         {
           "type": "paragraph",
+          "text": "Making a game? [Toskar as a game's AI](https://github.com/yeixio/toskar-core/blob/main/docs/games.md) covers characters that talk, quests, dice, and voices, with a small game server to start from. If answers repeat themselves, `frequency_penalty` and `presence_penalty`, from -2 to 2, make words already used less likely."
+        },
+        {
+          "type": "paragraph",
           "text": "`swarm:` and a profile's id has a swarm of agents answer ([Swarms](#swarms)). The answer is the swarm's, and its `reasoning_content` says what the agents did. With one model on one computer, it runs as one agent and says why. Coding agents' requests that bring their own tools are spread across the profile's computers and models instead ([Use Toskar in the terminal](#terminal))."
         },
         {
@@ -6532,6 +6612,7 @@
           "items": [
             "To chat on the device, choose a model under On this device in the chat's model menu. Auto there picks the best installed one for each message.",
             "When the computer can't be reached, the error offers Chat on this device, which sends the same message to the device's model.",
+            "To compare the models on the device, open Settings and choose Test beside a model under Answer test. It asks questions with one right answer, in math, logic, putting facts together, and trick questions. Then it shows how many the model got right and which it missed. The questions are in English, it can take a while, and the last score of each model stays on the device.",
             "Nothing you write leaves the device. With Look up current information on, in Settings under Chat on this device, a question about the weather or news searches the web: only the search words leave the device, and the answer lists its sources.",
             "If a model can't load or runs out of memory, a smaller one answers instead, and the answer says so."
           ]

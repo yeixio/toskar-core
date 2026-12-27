@@ -45,6 +45,16 @@ func (s *Storage) SplitTempDir(modelID string) string {
 	return filepath.Join(s.modelsDir, ".partial", modelID+".split")
 }
 
+// MLXDir is the folder of a downloaded model in Apple's MLX format (#1709).
+func (s *Storage) MLXDir(modelID string) string {
+	return filepath.Join(s.modelsDir, modelID+".mlx")
+}
+
+// MLXTempDir is where an MLX model's files download, until all are here.
+func (s *Storage) MLXTempDir(modelID string) string {
+	return filepath.Join(s.modelsDir, ".partial", modelID+".mlx")
+}
+
 // ProjectorPath is where a vision model's projector is kept, beside it.
 func (s *Storage) ProjectorPath(modelID string) string {
 	return filepath.Join(s.modelsDir, modelID+".mmproj.gguf")
@@ -75,9 +85,13 @@ func (s *Storage) HasDraft(modelID string) bool {
 	return err == nil && st.Mode().IsRegular()
 }
 
-// partPath is where a split model's part is, from the part's address.
-func (s *Storage) partPath(modelID, partURL string) string {
-	return filepath.Join(s.SplitDir(modelID), partName(partURL))
+// partPath is where one of a model's Parts is, from the part's address.
+func (s *Storage) partPath(e CatalogEntry, partURL string) string {
+	dir := s.SplitDir(e.ID)
+	if e.isMLX() {
+		dir = s.MLXDir(e.ID)
+	}
+	return filepath.Join(dir, partName(partURL))
 }
 
 func (s *Storage) UpsertCatalogEntry(ctx context.Context, e CatalogEntry) error {

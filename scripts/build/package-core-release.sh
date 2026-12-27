@@ -99,7 +99,9 @@ EOF
     # Intel cards, vulkaninfo to check one is usable, and lspci to name it.
     # Recommended, so apt and dnf install them by default but a server can
     # leave them out. NVIDIA's driver is the user's to install.
-    printf 'overrides:\n  deb:\n    replaces: ["yggdrasil (<< %s)"]\n    recommends: ["libvulkan1", "mesa-vulkan-drivers", "vulkan-tools", "pciutils"]\n  rpm:\n    replaces: ["yggdrasil < %s"]\n    provides: ["yggdrasil = %s"]\n    recommends: ["vulkan-loader", "mesa-vulkan-drivers", "vulkan-tools", "pciutils"]\ndeb:\n  breaks: ["yggdrasil (<< %s)"]\n' \
+    # Every llama.cpp build Toskar downloads needs libgomp, which a server or
+    # a minimal install doesn't have, so that one is required (#68).
+    printf 'overrides:\n  deb:\n    replaces: ["yggdrasil (<< %s)"]\n    depends: ["libgomp1"]\n    recommends: ["libvulkan1", "mesa-vulkan-drivers", "vulkan-tools", "pciutils"]\n  rpm:\n    replaces: ["yggdrasil < %s"]\n    provides: ["yggdrasil = %s"]\n    depends: ["libgomp.so.1()(64bit)"]\n    recommends: ["vulkan-loader", "mesa-vulkan-drivers", "vulkan-tools", "pciutils"]\ndeb:\n  breaks: ["yggdrasil (<< %s)"]\n' \
       "$PKG_VERSION" "$PKG_VERSION" "$PKG_VERSION" "$PKG_VERSION" >> "$cfg"
     cat >> "$cfg" <<EOF
 maintainer: YEIXIO LLC <hello@yeix.io>

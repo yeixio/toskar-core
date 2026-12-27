@@ -279,6 +279,8 @@ export interface BrowseModel {
   repo_id: string
   filename: string
   source_url: string
+  /** mlx for a model in Apple's MLX format; missing for a GGUF file (#1709, contract 1.201). */
+  format?: 'mlx' | string
   size_bytes?: number
   parameters?: string
   variant?: string
@@ -714,6 +716,8 @@ export interface ModelImportResult {
 export interface ModelURLPreview {
   model_id: string
   filename: string
+  /** mlx is a model in Apple's MLX format, from its repository's page (#1709, contract 1.201). */
+  format?: 'gguf' | 'mlx' | string
   /** From the repository; missing when it didn't say. */
   size_bytes?: number
   projector_bytes?: number
@@ -973,6 +977,27 @@ export interface MessageMeta {
   deliberation?: Deliberation
   /** How long a reasoning model thought first, and what it thought (#701, contract 1.43). */
   reasoning?: { ms: number; text?: string }
+  /** What plugins and tool sources show for their tools' answers (#587, contract 1.216). */
+  pages?: AnswerPage[]
+}
+
+export interface AnswerPage {
+  id: string
+  title: string
+  source: string
+}
+
+/** An AnswerPage to show, with what its tool was asked and answered. */
+export interface ToolPage {
+  id: string
+  source: string
+  tool: string
+  title: string
+  args: unknown
+  result: unknown
+  /** The page's address, good for ten minutes. */
+  frame: string
+  border?: boolean
 }
 
 export interface Deliberation {
@@ -1821,6 +1846,10 @@ export interface OrchestrationRolePayload {
 }
 
 export interface ToolRequestedPayload {
+  /** A page under an answer asked, not the answer, and who the page is from (#587). */
+  page?: string
+  page_source?: string
+  tool_name?: string
   request_id: string
   tool_id: string
   args?: Record<string, unknown>
@@ -2321,6 +2350,10 @@ export interface Automation {
   /** The last error's stable code and values (#588). */
   last_error_code?: string
   last_error_details?: Record<string, unknown>
+  /** Why nothing can start it now, such as its plugin being turned off, with its code and values (#587, contract 1.212). */
+  trigger_error?: string
+  trigger_error_code?: string
+  trigger_error_details?: Record<string, unknown>
   last_status?: AutomationRunStatus
   last_result?: string
 }
@@ -2442,12 +2475,16 @@ export interface AnimalCamera {
 /** One of a person's own encrypted notes or checklists (#453, contract 1.188). */
 export interface PrivateItem {
   id: string
-  kind: 'note' | 'checklist'
+  kind: 'note' | 'checklist' | 'table'
   title: string
   /** A note's Markdown, or a line about a checklist. */
   text?: string
   entries: PrivateEntry[]
   pinned: boolean
+  /** The words its person sorts it by. */
+  tags: string[]
+  /** A table's rows, all as long as the first, which names the columns. */
+  rows?: string[][]
   created_at: string
   updated_at: string
 }
@@ -2457,7 +2494,7 @@ export interface PrivateEntry {
   done: boolean
 }
 
-export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned'>
+export type PrivateItemInput = Pick<PrivateItem, 'kind' | 'title' | 'text' | 'entries' | 'pinned' | 'tags' | 'rows'>
 
 /** Whether a passphrase locks a person's private items, and whether they are locked now. */
 export interface PrivateStatus {
@@ -2546,8 +2583,8 @@ export interface AnimalAlerts {
   model?: { id?: string; name?: string; size_bytes?: number; state: 'ready' | 'missing' | 'downloading' | 'none' }
 }
 
-/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person. */
-export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate'
+/** A service with devices: Home Assistant, or a Reolink camera reached directly (#667), whose devices are camera, person, vehicle, animal, motion, and doorbell, or Frigate (#1309, contract 1.186), whose devices are cameras such as driveway and what it sees there, such as driveway/person, or Sonarr and Radarr (contract 1.206), whose devices are what they did, such as sonarr/ready, or Jellyfin, whose devices are what plays, jellyfin/playing and that with an app's ID, or Seerr, whose device is seerr/request (contract 1.207), or Plex, whose devices are as Jellyfin's (contract 1.208), or Lidarr, whose devices are as Sonarr's (contract 1.209). */
+export type DeviceConnector = 'homeassistant' | 'reolink' | 'frigate' | 'sonarr' | 'radarr' | 'lidarr' | 'jellyfin' | 'plex' | 'seerr' | 'plugin'
 
 /** A connected service's camera (#667): device is the camera as that service names it, such as Home Assistant's camera.driveway. */
 export interface AutomationCamera {
@@ -2723,6 +2760,8 @@ export interface AutomationTrigger {
   device?: string
   to?: string
   cooldown_seconds?: number
+  /** What a plugin's event asks for, such as a city (#587, contract 1.212). */
+  arguments?: Record<string, unknown>
 }
 
 
@@ -3217,8 +3256,11 @@ export interface Device {
   /** How the service names it, such as camera.driveway: what automations' cameras and device triggers take. */
   device: string
   name: string
-  kind: 'camera' | 'sensor' | 'speaker' | 'light' | 'switch' | 'lock' | 'cover' | 'climate' | 'other'
+  kind: 'camera' | 'sensor' | 'speaker' | 'light' | 'switch' | 'lock' | 'cover' | 'climate' | 'event' | 'other'
   state: string
+  /** What a tool source's event is, and the JSON Schema of what it asks for (#587, contract 1.212). */
+  description?: string
+  input_schema?: unknown
 }
 
 export interface Connector {
@@ -3654,6 +3696,8 @@ export interface MCPTool {
   policy: string
   changed: boolean
   enabled: boolean
+  /** Only the source's own page uses it, never the model (#587). */
+  page_only?: boolean
 }
 
 /** An MCP tool source. Secret values are never returned. */
@@ -3662,6 +3706,21 @@ export interface MCPServer {
   name: string
   description?: string
   preset?: string
+  /** Set for one installed from an MCP bundle (#587). */
+  plugin?: {
+    version: string
+    author?: string
+    /** Who signed it, when an authority vouches for the name. */
+    publisher?: string
+    /** The rules here don't let it run: they turn plugins off, or it isn't on their list. */
+    blocked?: 'off' | 'listed'
+    /** It runs in a sandbox, where network is all it may reach. */
+    sandboxed: boolean
+    network: string[]
+    /** Its name in the directory, and the version there when it's newer. */
+    listed?: string
+    newer?: string
+  }
   where: 'local' | 'remote'
   command?: string
   args?: string[]
@@ -3686,6 +3745,8 @@ export interface MCPServer {
   instructions?: string
   has_resources: boolean
   has_prompts: boolean
+  /** What it can say happened, for an automation to wait for (#587, contract 1.212). */
+  events?: { name: string; description?: string }[]
   tools: MCPTool[]
   added_at: string
   checked_at?: string
@@ -3700,7 +3761,9 @@ export interface MCPField {
   optional?: boolean
   placeholder?: string
   default?: string
-  kind?: '' | 'text' | 'folder' | 'file' | 'folders'
+  kind?: '' | 'text' | 'folder' | 'file' | 'folders' | 'number' | 'switch'
+  /** A secret that is already stored, and stays when left blank. */
+  kept?: boolean
 }
 
 /** A gallery entry: a well-known server set up with a few plain questions. */
@@ -3763,10 +3826,88 @@ export interface MCPImportCandidate {
   added: boolean
 }
 
+/** What an MCP bundle's file says about itself. Nothing of it has run (#587). */
+export interface MCPBundle {
+  id: string
+  name: string
+  version: string
+  description?: string
+  author?: string
+  homepage?: string
+  fields: MCPField[]
+  tools: { name: string; description?: string }[]
+  missing?: string
+  /** The version of it that is already here. */
+  installed?: string
+  /** unknown: signed, and nobody this computer trusts vouches for by whom. expired: the certificate has ended since. */
+  signature: 'none' | 'unknown' | 'signed' | 'expired'
+  /** The rules here don't let it be added: it isn't on their list. */
+  blocked?: 'off' | 'listed'
+  /** Who signed it, and the authority that vouches for the name. */
+  publisher?: string
+  issuer?: string
+  /** Who signed the installed version, when this file isn't signed by them. */
+  installed_publisher?: string
+  /** Who made the installed version, when it is someone else. */
+  installed_author?: string
+  /** What of network the installed one didn't ask for. */
+  new_network?: string[]
+  /** What the installed one may reach, when you choose that. */
+  reaches?: string[]
+  /** missing: this computer could have a sandbox, and lacks a program for it. */
+  sandbox: 'on' | 'missing' | 'off'
+  /** What it asks to reach: hosts, * for any site, or {Label} for a setting's address. Unset when it doesn't say. */
+  network?: string[]
+  /** The settings whose folders and files it may use. */
+  folders: { label: string; write: boolean; new?: boolean }[]
+}
+
+/** A plugin of the Official MCP Registry (#587). */
+export interface DirectoryPlugin {
+  /** Its name in the registry, such as io.github.ana/weather. */
+  name: string
+  title: string
+  description: string
+  version: string
+  published?: string
+  website?: string
+  repository?: string
+  downloads?: number
+  reviewed?: boolean
+  /** This version is installed here. */
+  installed?: boolean
+}
+
+export interface PluginDirectory {
+  plugins: DirectoryPlugin[]
+  /** How many match and run on this kind of computer. */
+  total: number
+  updated?: string
+  /** toskar.ai couldn't be reached; this is the copy kept from before. */
+  stale?: boolean
+}
+
+/** Which plugins may run on this computer (#587). They bind Admins too. */
+export interface PluginRules {
+  mode: 'any' | 'listed' | 'off'
+  /** While listed: publishers of signed plugins by name, and files by their SHA-256. */
+  allowed: string[]
+  /** Set where Toskar is deployed, so it can't be changed. */
+  fixed?: boolean
+  by?: string
+  at?: string
+}
+
 export interface MCPAddRequest {
   preset?: string
   spec?: MCPSpec
   import?: { app: string; name: string }
+  /** MCPBundle's id. */
+  bundle?: string
+  /** Lets the file replace the version of it that is installed. */
+  update?: boolean
+  /** What a bundle that doesn't say what it needs may reach. */
+  network?: string[]
   values?: Record<string, string>
   redirect_base?: string
 }
@@ -3796,6 +3937,8 @@ export interface MCPUpdate {
   keywords?: string[]
   /** Tool name to allow, ask, or default. */
   policies?: Record<string, string>
+  /** Replaces what a plugin in a sandbox may reach. */
+  network?: string[]
 }
 
 export interface MCPLogLine {

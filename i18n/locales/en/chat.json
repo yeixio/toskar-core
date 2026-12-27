@@ -1067,6 +1067,17 @@
     "cut": "… The answer goes on in the chat.",
     "fileName": "Toskar answer"
   },
+  "pages": {
+    "name": "{{title}}, from {{source}}",
+    "show": "Show page",
+    "hide": "Hide page",
+    "loading": "Opening the page…",
+    "gone": "This page isn't available anymore.",
+    "linkAsk": "The page wants to open a website:",
+    "linkOpen": "Open",
+    "linkNo": "Don't open",
+    "asks": "A page from {{source}} asks for this."
+  },
   "workPanel": {
     "title": "Sources and files",
     "sources": "Sources",

@@ -1575,6 +1575,27 @@
     "sent": "Gesendet. Wir prüfen jedes Ergebnis, bevor es in die öffentlichen Ergebnisse kommt.",
     "sendFailed": "Senden fehlgeschlagen. Du kannst es stattdessen über GitHub senden."
   },
+  "answerTest": {
+    "title": "Antworttest",
+    "blurb": "Finde heraus, wie viele von {{total}} Fragen ein Modell auf diesem Gerät richtig beantwortet: Rechnen, Logik, Fakten verbinden und Fangfragen.",
+    "what": "Die Fragen sind auf Englisch, und das Modell antwortet, ohne vorher nachzudenken. Das kann eine Weile dauern. Schließ das Gerät möglichst an und lass Toskar geöffnet. Deine Chats bleiben unberührt, und nichts wird verschickt.",
+    "noModel": "Lade zuerst ein Modell auf dieses Gerät.",
+    "test": "Testen",
+    "testModel": "{{model}} testen",
+    "running": "{{model}}: Frage {{number}} von {{total}}",
+    "score": "{{right}} von {{total}} richtig",
+    "partial": "Vorzeitig gestoppt, daher wird dieses Ergebnis nicht gespeichert.",
+    "kinds": {
+      "math": "Rechnen",
+      "logic": "Logik",
+      "multihop": "Fakten verbinden",
+      "trick": "Fangfragen"
+    },
+    "showWrong": "Falsche Antworten anzeigen",
+    "hideWrong": "Falsche Antworten ausblenden",
+    "itsAnswer": "Antwort des Modells: {{answer}}",
+    "rightAnswer": "Richtige Antwort: {{answer}}"
+  },
   "voice": {
     "title": "Stimmen",
     "intro": "Die Stimme, in der dein Computer jede Sprache vorliest: im Auto, wenn du dir eine Antwort vorlesen lässt, im Sprachmodus und an der Türklingel.",
@@ -1872,5 +1893,80 @@
       "heavy": "Läuft evtl. langsam",
       "unsupported": "Nicht unterstützt"
     }
+  },
+  "privateNotes": {
+    "title": "Private Notizen",
+    "meta": "Notizen, Checklisten und Tabellen, die nur du lesen kannst",
+    "intro": "Notizen, Checklisten und Tabellen, die nur du lesen kannst. Sie sind auf deinem Computer verschlüsselt, und niemand sonst, der ihn nutzt, kann sie öffnen, auch kein Admin.",
+    "loading": "Private Notizen werden geladen…",
+    "none": "Hier ist noch nichts. Schreibe eine Notiz oder lege eine Checkliste an, etwa zum Packen.",
+    "noMatch": "Nichts gefunden.",
+    "search": "Private Notizen durchsuchen",
+    "newNote": "Neue Notiz",
+    "newChecklist": "Neue Checkliste",
+    "newTable": "Neue Tabelle",
+    "delete": "Löschen",
+    "deleteAsk_one": "{{count}} Eintrag löschen?",
+    "deleteAsk_other": "{{count}} Einträge löschen?",
+    "deleteForGood": "Das lässt sich nicht rückgängig machen.",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "editItem": "{{item}} bearbeiten",
+    "editTitle": "Bearbeiten",
+    "discard": "Änderungen verwerfen",
+    "unsaved": "Das ist noch nicht gespeichert.",
+    "pin": "Anheften",
+    "pinned": "Angeheftet",
+    "pinItem": "{{item}} oben anheften",
+    "untitled": "Ohne Titel",
+    "changed": "Geändert {{when}}",
+    "lockNow": "Jetzt sperren",
+    "open": "Private Notizen öffnen",
+    "gone": "Diese private Notiz wurde gelöscht oder gehört jemand anderem.",
+    "fields": {
+      "title": "Titel",
+      "text": "Text",
+      "entries": "Punkte",
+      "linesHint": "Ein Punkt pro Zeile. Eine Zeile, die mit „x “ beginnt, ist abgehakt."
+    },
+    "table": {
+      "columns": "Spalten",
+      "column": "Spalte {{number}}",
+      "row": "Zeile {{number}}",
+      "addRow": "Zeile hinzufügen",
+      "addColumn": "Spalte hinzufügen",
+      "removeRow": "Zeile {{number}} entfernen",
+      "removeColumn": "{{column}} entfernen"
+    },
+    "passphrase": {
+      "add": "Mit Passphrase sperren",
+      "change": "Passphrase ändern",
+      "remove": "Passphrase entfernen",
+      "explain": "Mit einer Passphrase kann nicht einmal Toskar deine Notizen lesen, bis du sie entsperrst. Nach 15 Minuten ohne Nutzung und beim Neustart von Toskar sperren sie sich wieder.",
+      "new_one": "Passphrase, mindestens {{count}} Zeichen",
+      "new_other": "Passphrase, mindestens {{count}} Zeichen",
+      "again": "Passphrase wiederholen",
+      "differ": "Die beiden Passphrasen stimmen nicht überein."
+    },
+    "recovery": {
+      "title": "Bewahre deinen Wiederherstellungscode auf",
+      "explain": "Wenn du die Passphrase vergisst, öffnet nur dieser Code deine Notizen. Schreibe ihn auf oder lege ihn in einen Passwortmanager. Er wird nicht noch einmal angezeigt.",
+      "kept": "Ich habe den Code sicher aufbewahrt",
+      "done": "Fertig"
+    },
+    "locked": {
+      "title": "Deine privaten Notizen sind gesperrt",
+      "secret": "Passphrase oder Wiederherstellungscode",
+      "unlock": "Entsperren",
+      "lost": "Ich habe sie verloren"
+    },
+    "lost": {
+      "title": "Passphrase verloren?",
+      "code": "Auch dein Wiederherstellungscode öffnet deine Notizen. Gib ihn anstelle der Passphrase ein und lege dann eine neue fest.",
+      "both": "Ohne beides kann niemand sie öffnen, und Toskar kann nicht helfen. Um alle zu löschen und neu anzufangen, öffne Private Notizen in Toskar auf deinem Computer."
+    },
+    "tags": "Tags",
+    "tagsHint": "Mit Kommas trennen, zum Beispiel Reise, Haus.",
+    "onlyTag": "Nur anzeigen"
   }
 }

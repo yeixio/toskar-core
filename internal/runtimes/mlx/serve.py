@@ -17,7 +17,10 @@ from types import SimpleNamespace
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
+import llguidance  # noqa: E402
+import llguidance.hf  # noqa: E402
 import mlx.core as mx  # noqa: E402
+import numpy as np  # noqa: E402
 from mlx_lm import server  # noqa: E402
 
 model, port, window, slots = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
@@ -90,6 +93,11 @@ def only_this_model(self):
     self.adapter = None
     if self.stream:
         self.stream_options = {"include_usage": True}
+    answer.schema = None
+    wanted = self.body.get("response_format")
+    if isinstance(wanted, dict) and wanted.get("type") == "json_object":
+        # As llama-server takes it: any JSON object, or one of a schema.
+        answer.schema = wanted.get("schema") or {"type": "object"}
     validate(self)
 
 
@@ -119,7 +127,126 @@ def within_window(self, tokenizer, request, args):
     if n >= window:
         raise ValueError(f"the prompt is {n} tokens, and this model runs with a window of {window}")
     args.max_tokens = min(args.max_tokens, window - n)
+    args.hold = hold_to(getattr(args, "schema", None), tokenizer, request, out[0], out[3])
     return out
+
+
+# An answer held to a JSON schema: before each token, those that can't go on
+# such an answer are ruled out. Thinking comes first and isn't held, and
+# neither is a tool call when the request has tools.
+grammar_tokenizer = blank = None
+
+# Blanks are allowed between any two parts of JSON, so a model could write
+# them until the window is full. After this many tokens of them, it can't.
+MOST_BLANKS = 16
+
+
+def hold_to(schema, tokenizer, request, prompt, state):
+    global grammar_tokenizer, blank
+    if not schema:
+        return None
+    try:
+        if grammar_tokenizer is None:
+            t = llguidance.hf.from_tokenizer(
+                tokenizer._tokenizer, eos_token=sorted(tokenizer.eos_token_ids)
+            )
+            if t.decode_bytes(t.tokenize_str('{"')) != b'{"':
+                raise ValueError("its tokenizer changes the text")
+            grammar_tokenizer = t
+            blank = np.array(
+                [t.decode_bytes([n]).isspace() for n in range(t.vocab_size)]
+            )
+        grammar = llguidance.LLMatcher.grammar_from_json_schema(
+            schema,
+            # What a schema asks for beyond what this reads, Toskar checks in
+            # the answer.
+            overrides={"lenient": True},
+        )
+        matcher = llguidance.LLMatcher(grammar_tokenizer, grammar, log_level=0)
+        if matcher.is_error():
+            raise ValueError(matcher.get_error())
+    except Exception as e:
+        # As before a schema could be held to: Toskar checks the answer.
+        print("the answer isn't held to its JSON schema:", e, file=sys.stderr)
+        return None
+    # What may come before the answer, and what ends each.
+    before = []
+    if getattr(request, "tools", None) and tokenizer.has_tool_calling:
+        before.append((tokenizer.tool_call_start_tokens, None))
+    if tokenizer.has_thinking:
+        end = tokenizer.think_end_tokens
+        if state == "reasoning":
+            return Held(matcher, before, end)
+        # A prompt that ends in finished thinking has it turned off.
+        if tokenizer.rfind_think_end(prompt, start=max(0, len(prompt) - 11)) < 0:
+            before.append((tokenizer.think_start_tokens, end))
+    return Held(matcher, before)
+
+
+class Held:
+    """Rules out, in one answer's logits, the tokens its schema can't take."""
+
+    def __init__(self, matcher, before, until=None):
+        self.matcher, self.before = matcher, before
+        # Free until these tokens are written: thinking.
+        self.free, self.until = until is not None, until
+        # The rest of a marker that has begun, one token after another.
+        self.marker = []
+        self.written, self.seen = [], None
+
+    def take(self, token):
+        """One more token of the answer."""
+        self.written.append(token)
+        if self.marker:
+            self.marker.pop(0)
+        elif self.free:
+            if self.until and tuple(self.written[-len(self.until):]) == tuple(self.until):
+                self.free = False
+        elif not self.matcher.is_stopped():
+            for start, end in self.before:
+                if token == start[0]:
+                    self.marker, self.free, self.until = list(start[1:]), True, end
+                    self.before = [b for b in self.before if b[0] != start]
+                    return
+            self.before = []
+            self.matcher.consume_token(token)
+
+    def __call__(self, tokens, logits):
+        # The first call has the prompt, or the end of it, and no answer yet.
+        if self.seen is not None:
+            for token in np.array(tokens[self.seen:]).tolist():
+                self.take(token)
+        self.seen = len(tokens)
+        size = logits.shape[-1]
+        if self.marker:
+            allowed = np.zeros(size, dtype=bool)
+            allowed[self.marker[0]] = True
+        elif self.free or self.matcher.is_error():
+            return logits
+        else:
+            bits = np.frombuffer(self.matcher.compute_bitmask(), dtype=np.uint8)
+            allowed = np.unpackbits(bits, bitorder="little")[:size].astype(bool)
+            allowed = np.pad(allowed, (0, size - len(allowed)))
+            if len(self.written) >= MOST_BLANKS and all(blank[t] for t in self.written[-MOST_BLANKS:]):
+                others = allowed.copy()
+                others[: len(blank)] &= ~blank[:size]
+                allowed = others if others.any() else allowed
+            for start, _ in self.before:
+                allowed[start[0]] = True
+            if not allowed.any():
+                return logits
+        return mx.where(mx.array(allowed), logits, mx.array(-mx.inf, dtype=logits.dtype))
+
+
+processors = server._make_logits_processors
+
+
+def with_schema(args):
+    held = getattr(args, "hold", None)
+    return processors(args) + ([held] if held else [])
+
+
+server._make_logits_processors = with_schema
 
 
 # Without tools in the request, what looks like a call stays in the text:
@@ -129,6 +256,7 @@ generate = server.ResponseGenerator.generate
 
 def calls_as_text(self, request, args, *more, **kwargs):
     answer.asked = time.monotonic()
+    args.schema = answer.schema
     ctx, response = generate(self, request, args, *more, **kwargs)
     if not getattr(request, "tools", None):
         t = self.model_provider.tokenizer

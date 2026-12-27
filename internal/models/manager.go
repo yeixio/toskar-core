@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/events"
+	"github.com/yeixio/toskar-core/internal/models/hfclient"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
@@ -29,6 +30,9 @@ type Manager struct {
 	// the model file's size and SHA-256, and a vision model's projector, or
 	// nil (#191). An error leaves the install as it was asked for.
 	Resolve func(ctx context.Context, sourceURL string) (ModelFile, *ModelFile, error)
+	// ResolveMLX reads the MLX model behind a repository's page (#1709):
+	// hfclient.ErrNotMLX when it has none. Nil can't download MLX models.
+	ResolveMLX func(ctx context.Context, repoURL string) (hfclient.MLXRepo, error)
 	// FreeDisk is the space left on a folder's volume, for a download's
 	// preview (#611); nil leaves it unknown.
 	FreeDisk func(path string) (uint64, error)
@@ -220,14 +224,22 @@ var nonID = regexp.MustCompile(`[^a-z0-9-]+`)
 
 var splitSuffix = regexp.MustCompile(`-\d{5}-of-\d{5}$`)
 
+// errLink is an address that isn't a model's.
+func errLink() error {
+	return contracts.Errorf("MODEL_LINK_UNSUPPORTED", nil, "this link isn't to a .gguf file or a Hugging Face model repository")
+}
+
 // InstallFromURL registers a dynamic catalog entry and starts download.
 func (m *Manager) InstallFromURL(ctx context.Context, req contracts.InstallFromURLRequest, wait bool) (string, error) {
 	src := strings.TrimSpace(req.SourceURL)
 	if src == "" {
 		return "", fmt.Errorf("source_url required")
 	}
+	if _, _, ok := hfclient.ParseRepoURL(src); ok {
+		return m.installMLX(ctx, req, src, wait)
+	}
 	if !strings.Contains(strings.ToLower(src), ".gguf") {
-		return "", fmt.Errorf("only GGUF URLs are supported")
+		return "", errLink()
 	}
 	id := strings.TrimSpace(req.ID)
 	if id == "" {

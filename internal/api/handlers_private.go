@@ -58,7 +58,7 @@ func writePrivateErr(w http.ResponseWriter, err error) {
 		status = http.StatusTooManyRequests
 	case errors.Is(err, private.ErrFull):
 		status = http.StatusConflict
-	case errors.Is(err, private.ErrItem), errors.Is(err, private.ErrPassphrase):
+	case errors.Is(err, private.ErrItem), errors.Is(err, private.ErrTags), errors.Is(err, private.ErrTable), errors.Is(err, private.ErrPassphrase):
 		status = http.StatusBadRequest
 	}
 	writeErrFrom(w, status, "INTERNAL_ERROR", err)

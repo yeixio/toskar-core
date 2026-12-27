@@ -385,7 +385,7 @@
       "toskarFolder": "Pasta de modelos do Toskar"
     },
     "link": {
-      "description": "Um link direto para um arquivo .gguf. Um link do Hugging Face é conferido com o checksum do arquivo, e o suporte a imagens de um modelo de visão vem junto.",
+      "description": "Um link direto para um arquivo .gguf. Em um Mac com chip M1 ou mais novo, também serve a página do Hugging Face de um modelo no formato MLX da Apple. Um link do Hugging Face é conferido com o checksum do arquivo, e o suporte a imagens de um modelo de visão vem junto.",
       "url": "Link",
       "name": "Nome (opcional)",
       "check": "Verificar o link",

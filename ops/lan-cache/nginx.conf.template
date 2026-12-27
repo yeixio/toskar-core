@@ -1,10 +1,11 @@
 # A caching proxy for large downloads (compose.yaml). Each path below is one
 # source; a file is fetched from it once and then served from disk. Files
 # nobody asked for in ${CACHE_DAYS} days are removed, and the least recently
-# used go first when the cache reaches ${MAX_SIZE}.
+# used go first when the cache reaches ${MAX_SIZE}, or when the disk has less
+# than ${MIN_FREE} free.
 
 proxy_cache_path /var/cache/lan levels=1:2 keys_zone=lan:100m
-                 max_size=${MAX_SIZE} inactive=${CACHE_DAYS}d use_temp_path=off;
+                 max_size=${MAX_SIZE} min_free=${MIN_FREE} inactive=${CACHE_DAYS}d use_temp_path=off;
 
 # Hugging Face and others send downloads on to a CDN with a signed,
 # short-lived address. The cache follows the redirect itself (@follow) and

@@ -455,6 +455,10 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		// now, the turn waits and tries it again instead of answering with
 		// another model (contract 1.180). Auto has no model to wait for.
 		WaitForModel bool `json:"wait_for_model"`
+		// PrivateCards says the app shows the private items an answer
+		// names (meta.private), so the answer doesn't send the person to
+		// the computer for them (#453, contract 1.202).
+		PrivateCards bool `json:"private_cards"`
 		// ClientTools are the app's own functions for this turn, which it
 		// runs when a tool_call event asks (#1593, contract 1.147). They
 		// need stream.
@@ -568,6 +572,9 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.WaitForModel {
 		ctx = turnopts.WithWaitForModel(ctx)
+	}
+	if body.PrivateCards {
+		ctx = turnopts.WithPrivateCards(ctx)
 	}
 	if len(body.ClientTools) > 0 {
 		if !s.checkClientTools(w, r, body.ClientTools, body.Stream) {

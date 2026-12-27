@@ -152,7 +152,9 @@
     "readyRemote": "Ready · {{tools}}",
     "running": "Running · {{tools}}",
     "readyLocal": "Ready · {{tools}} · starts when needed",
-    "generic": "Something went wrong."
+    "generic": "Something went wrong.",
+    "pluginsOff": "Plugins are turned off on this computer",
+    "pluginUnlisted": "Not on the list of plugins allowed on this computer"
   },
   "sources": {
     "title": "Tool sources",
@@ -168,7 +170,10 @@
     "checkAgain": "Check again",
     "seeLog": "See the log",
     "tools": "Tools",
+    "events": "Can start automations",
+    "eventsHelp": "Choose one under Runs in an automation.",
     "reads": "reads",
+    "pageOnly": "for its page",
     "changes": "changes things",
     "askFirst": "Ask first",
     "whenUsed": "When the AI uses it",
@@ -200,7 +205,14 @@
     "address": "Address",
     "command": "Command",
     "stored": "Stored ({{value}}). Leave blank to keep it.",
-    "saveAndCheck": "Save and check"
+    "saveAndCheck": "Save and check",
+    "plugin": "plugin, version {{version}}",
+    "pluginSandboxed": "plugin, version {{version}}, in a sandbox",
+    "network": "Addresses it may reach",
+    "networkHelp": "One per line, such as api.example.com or 192.168.1.20:8123. * is any site on the internet. Saving stops the plugin; it starts again when needed.",
+    "updatePlugin": "To update it, choose its newer file under Add tools › From a file.",
+    "pluginSigned": "Signed by {{publisher}}.",
+    "pluginNewer": "Version {{version}} is out."
   },
   "add": {
     "title": "Add tools",
@@ -208,6 +220,8 @@
     "close": "Close",
     "tabs": {
       "gallery": "Gallery",
+      "directory": "Directory",
+      "file": "From a file",
       "paste": "Paste",
       "apps": "From your other apps",
       "custom": "Custom"
@@ -273,7 +287,60 @@
     "pasteBack": "Address of the page that didn't open",
     "finishSignIn": "Finish signing in",
     "finishing": "Finishing…",
-    "signedIn": "Signed in to {{name}}."
+    "signedIn": "Signed in to {{name}}.",
+    "file": {
+      "choose": "A plugin's file (.mcpb)",
+      "versionBy": "Version {{version}}, by {{author}}",
+      "version": "Version {{version}}",
+      "tools": "Tools it lists",
+      "installed": "Version {{version}} is installed. This file replaces it, and keeps its settings, what you allowed, and its data. If it can't start, version {{version}} stays.",
+      "trust": "Its program runs with your own access to this computer: it can read your files and use the internet. Add it only if you trust who made it.",
+      "onePerLine": "One per line.",
+      "reach": {
+        "none": "Nothing on the network",
+        "some": "Only these addresses",
+        "any": "Any site on the internet"
+      },
+      "sandbox": "It runs in a sandbox: it sees only its own files, the folders you choose here, and the addresses it may reach.",
+      "installBwrap": "Install bubblewrap on this computer and start Toskar again, and plugins run in a sandbox instead.",
+      "folders": "Folders and files it may use",
+      "reads": "{{name}}: it reads them",
+      "changes": "{{name}}: it reads and changes them",
+      "reaches": "What it may reach",
+      "settingAddress": "The address in “{{name}}”",
+      "both": "It can send what it reads there to the addresses it may reach.",
+      "asks": "It doesn't say what it needs to reach. What may it reach?",
+      "addressesHint": "One per line, such as api.example.com or 192.168.1.20:8123.",
+      "otherAuthor": "The installed version says it was made by {{old}}. This file names {{new}} instead. Update only if you know why.",
+      "new": "new",
+      "update": "Update {{name}}",
+      "updating": "Updating…",
+      "keep": "Leave it blank to keep the one you have.",
+      "signed": "Signed by {{publisher}}. {{issuer}} checked the name.",
+      "signedExpired": "Signed by {{publisher}}, with a certificate that has ended since.",
+      "notSigned": "Not signed, so nothing proves who made it.",
+      "signedUnknown": "It's signed by someone this computer can't check, so nothing proves who made it.",
+      "otherPublisher": "The installed version was signed by {{old}}. This file is signed by {{new}}. Update only if you know why.",
+      "noPublisher": "The installed version was signed by {{old}}. This file isn't. Update only if you know why.",
+      "blocked": "It isn't on the list of plugins allowed on this computer, so it can't be added. To allow this file, put its fingerprint on the list:"
+    },
+    "directory": {
+      "source": "From the Official MCP Registry, where anyone can list a plugin. Nobody at Toskar has checked them, except ones marked Reviewed.",
+      "search": "Search plugins",
+      "loading": "Loading the directory…",
+      "none": "No plugin for this computer matches.",
+      "found": "Found: {{number}}",
+      "stale": "toskar.ai couldn't be reached, so this is the list from before.",
+      "downloads": "Downloads: {{number}}",
+      "more": "Show more",
+      "reviewed": "Reviewed",
+      "back": "Back to the directory",
+      "website": "Website",
+      "code": "Its code",
+      "next": "Next, Toskar downloads its file from GitHub and shows what it asks for. Nothing of it runs yet.",
+      "downloading": "Downloading and checking the file…",
+      "download": "Download and look at it"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",
@@ -394,5 +461,18 @@
     "inProfile": "Anyone chatting with {{profile}}",
     "save": "Save who can use it",
     "hint": "Chats of people who don't get these tools don't see them."
+  },
+  "pluginRules": {
+    "title": "Which plugins may run",
+    "description": "For organizations. This counts for Admins too. A plugin it doesn't allow stops and stays installed. Other tool sources aren't plugins and aren't covered.",
+    "any": "Any an Admin adds",
+    "listed": "Only the ones on this list",
+    "off": "None",
+    "allowed": "Plugins on the list",
+    "hint": "One on each line: the name of a publisher, for plugins they signed, or a file's fingerprint, its SHA-256.",
+    "fixed": "This was set where Toskar is deployed, so it can't be changed here.",
+    "save": "Save",
+    "saved": "Saved.",
+    "changed": "Last changed by {{who}}, {{when}}."
   }
 }

@@ -200,7 +200,9 @@
     "answerReadyUntitled": "Your answer is ready",
     "answerReadyBody": "The model you waited for has answered. Open the chat to read it.",
     "moveAsked": "{{name}} asks to take over from this computer",
-    "moveAskedBody": "Allow it in Settings › Computers only if you started a move there."
+    "moveAskedBody": "Allow it in Settings › Computers only if you started a move there.",
+    "newerPlugin": "{{name}} {{version}} is out",
+    "newerPluginBody": "You have version {{installed}}. Tools › Add more › Tool sources shows what the new one asks for, and updates it."
   },
   "sent": {
     "times": "{{title}} ({{count}} times)",

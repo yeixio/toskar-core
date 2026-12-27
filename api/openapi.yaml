@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.200"
+  version: "1.218"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2526,10 +2526,10 @@ paths:
           in: query
           schema:
             type: string
-            enum: [camera, sensor, speaker, light, switch, lock, cover, climate, other]
+            enum: [camera, sensor, speaker, light, switch, lock, cover, climate, event, other]
       responses:
         "200":
-          description: "{devices: [{connector, device, name, kind, state}]}"
+          description: "{devices: [{connector, device, name, kind, state, description, input_schema}]}. An event of a plugin or other tool source is one too, of the kind event with the connector plugin; input_schema is the JSON Schema of what it asks for (#587, contract 1.212)."
         "502":
           description: The service couldn't be read (DEVICES_FAILED)
   /api/v1/dashboard:
@@ -2601,7 +2601,8 @@ paths:
       summary: Check a tool source connects and list its tools, then store it and add the tools
       description: >-
         Send a gallery entry ({"preset", "values"}), a spec ({"spec", "values"}), or a server from
-        another app ({"import": {"app", "name"}}). redirect_base is the address the browser uses, for a
+        another app ({"import": {"app", "name"}}), or a bundle file's id
+        ({"bundle", "values"}, contract 1.210). redirect_base is the address the browser uses, for a
         sign-in. When the service needs a sign-in, the source is stored and sign_in_url is returned.
       operationId: addMCPServer
       tags: [Tools]
@@ -2623,6 +2624,20 @@ paths:
                       type: string
                     name:
                       type: string
+                bundle:
+                  type: string
+                  description: The id POST /api/v1/mcp/bundles gave a file (contract 1.210)
+                update:
+                  type: boolean
+                  description: >-
+                    Lets the bundle replace the version of it that is installed, keeping its settings,
+                    policies, and data. The old version stays when the new one can't start (contract 1.213)
+                network:
+                  type: array
+                  items: {type: string}
+                  description: >-
+                    For a bundle in a sandbox that doesn't say what it needs to reach, what it may:
+                    hosts, * for any site on the internet, or none (contract 1.211)
                 values:
                   type: object
                   additionalProperties:
@@ -2890,6 +2905,130 @@ paths:
           description: Parsed servers
         "400":
           description: Nothing could be read
+  /api/v1/mcp/bundles:
+    post:
+      summary: Read an MCP bundle (.mcpb), without running it
+      description: >-
+        The body is the file, up to 512 MB. The answer says what it is, the settings to ask for, and
+        the id to add it with, POST /api/v1/mcp/servers. It is kept for an hour. Admin (#587, contract 1.210).
+      operationId: readMCPBundle
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "200":
+          description: What the file says about itself
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPBundle"
+        "400":
+          description: It isn't a bundle, or can't run here
+        "413":
+          description: The file is too big
+  /api/v1/mcp/directory:
+    get:
+      summary: Search the plugins of the Official MCP Registry (#587, contract 1.217)
+      description: >-
+        From the list toskar.ai makes of the registry once a day, read when this is asked and the
+        copy kept here is over 12 hours old. Only plugins with a file for this kind of computer, 30
+        at a time, reviewed and most downloaded first. Admin.
+      operationId: searchPluginDirectory
+      tags: [Tools]
+      parameters:
+        - name: q
+          in: query
+          description: Words that must all be in its name, title, or description
+          schema: {type: string}
+        - name: offset
+          in: query
+          schema: {type: integer, minimum: 0, default: 0}
+      responses:
+        "200":
+          description: One page of what matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDirectory"
+        "400":
+          description: Plugins can't be added here, or are turned off
+        "502":
+          description: toskar.ai couldn't be reached and no copy is kept, PLUGIN_LIST_UNAVAILABLE or OFFLINE
+  /api/v1/mcp/directory/bundle:
+    post:
+      summary: Download a plugin of the directory and read it, without running it
+      description: >-
+        The file comes from its maker's GitHub release, and is kept only with the SHA-256 the
+        registry lists. The answer is what POST /api/v1/mcp/bundles gives for a file, and it is
+        added the same way. Admin (#587, contract 1.217).
+      operationId: readListedPlugin
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: "Its name in the registry, such as io.github.ana/weather"}
+      responses:
+        "200":
+          description: What the file says about itself
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPBundle"
+        "400":
+          description: It isn't a bundle, or can't run here
+        "404":
+          description: The directory has no such plugin
+        "502":
+          description: >-
+            GitHub couldn't be reached, PLUGIN_DOWNLOAD_FAILED or OFFLINE, or the file isn't the one
+            listed, PLUGIN_FILE_CHANGED
+  /api/v1/mcp/plugin-rules:
+    get:
+      summary: Which plugins may run on this computer (#587, contract 1.215)
+      operationId: getPluginRules
+      tags: [Tools]
+      responses:
+        "200":
+          description: The rules now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginRules"
+    put:
+      summary: Turn plugins off, or allow only listed ones (#587, contract 1.215)
+      description: Installed plugins the rules don't allow stop at once and stay installed. Admin.
+      operationId: setPluginRules
+      tags: [Tools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {type: string, enum: [any, listed, "off"]}
+                allowed:
+                  type: array
+                  maxItems: 200
+                  items: {type: string}
+      responses:
+        "200":
+          description: The rules now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginRules"
+        "400":
+          description: Not a mode, too long a list, or set where Toskar is deployed
   /api/v1/mcp/share:
     get:
       summary: The address and command other apps use to reach Toskar's MCP server
@@ -4196,6 +4335,16 @@ paths:
                   minimum: 0
                   maximum: 1
                   description: "Drops tokens below this share of the most likely one's chance; 0 or left out, the model's own (#839, contract 1.93)"
+                frequency_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                  description: "Makes a word less likely each time the answer has used it; 0 or left out, the model's own (#454, contract 1.205)"
+                presence_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                  description: "Makes a word less likely once the answer has used it; 0 or left out, the model's own (#454, contract 1.205)"
                 max_tokens:
                   type: integer
                   minimum: 1
@@ -4565,10 +4714,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/URLPreview"
         "400":
-          description: Not a GGUF URL
+          description: Not a link to a GGUF file or an MLX model's repository, or a model this computer can't run
   /api/v1/models/install-from-url:
     post:
-      summary: Download a GGUF from a URL
+      summary: Download a GGUF from a URL, or an MLX model from its Hugging Face repository
       operationId: installModelFromURL
       tags: [Models]
       parameters:
@@ -5822,6 +5971,14 @@ paths:
                   type: number
                   minimum: 0
                   maximum: 1
+                frequency_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
+                presence_penalty:
+                  type: number
+                  minimum: -2
+                  maximum: 2
                 thinking:
                   type: string
                   enum: ["on", "off"]
@@ -5880,6 +6037,9 @@ paths:
                 wait_for_model:
                   type: boolean
                   description: "Keep the turn to model_id (contract 1.180). When it can't answer now, such as while other answers hold the graphics card, the turn waits, up to an hour, and tries it again instead of answering with another model; chat.waiting_for_model events say so. In a saved chat it goes on when the connection closes, until POST /api/v1/chat/stop. Ignored with auto."
+                private_cards:
+                  type: boolean
+                  description: "The app shows the private items an answer names in meta.private, read from /api/v1/private/items (contract 1.202, #453). Without it, an answer to a phone, car, watch or TV says they're in Toskar on the computer."
                 client_tools:
                   type: array
                   maxItems: 32
@@ -6220,6 +6380,100 @@ paths:
                 $ref: "#/components/schemas/Automation"
         "404":
           description: This person has no such chat, or it has no such draft
+  /api/v1/conversations/{id}/pages/{page}:
+    get:
+      summary: A page a tool answered with, to show in a frame
+      description: "One of a message's meta.pages (#587, contract 1.216). It holds the page's address and what its tool was asked and answered, which the page is told over MCP Apps (2026-01-26). The page is read from its source each time, so a source that's gone or can't start has none."
+      operationId: getToolPage
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The page
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ToolPage"}
+        "400":
+          description: Its source couldn't be reached, or has no such page now
+        "404":
+          description: This person's chat has no such page
+  /api/v1/conversations/{id}/pages/{page}/call:
+    post:
+      summary: Run a tool for a page
+      description: "Only a tool of the page's own source, which the source lets its pages use (#587, contract 1.216). It has the permission it has in the chat, so this may wait for tool.requested to be answered; its events carry page, page_source and tool_name. Answers as the source did, an MCP tool result."
+      operationId: callPageTool
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, description: The tool's name at its source.}
+                arguments: {type: object, additionalProperties: true}
+      responses:
+        "200":
+          description: The tool's answer
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MCPToolResult"}
+        "400":
+          description: No such tool for a page, or it failed
+        "403":
+          description: The tool isn't allowed, or a person said no (TOOL_DENIED)
+        "404":
+          description: This person's chat has no such page
+  /api/v1/conversations/{id}/pages/{page}/resource:
+    post:
+      summary: Read a resource of a page's source for it
+      operationId: readPageResource
+      tags: [Conversations]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: page, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uri]
+              properties:
+                uri: {type: string}
+      responses:
+        "200":
+          description: An MCP resource, as the source has it
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/MCPResourceResult"}
+        "400":
+          description: The source has no such resource
+        "404":
+          description: This person's chat has no such page
+  /api/v1/page-frames/{token}:
+    get:
+      summary: What a page's frame loads
+      description: "The address in a ToolPage's frame, good for ten minutes (#587, contract 1.216). Needs no key, since a frame can't send one: the address is the proof. The page is its source's code. Its Content-Security-Policy gives it an origin of its own and lets it reach only the websites its source names, never Toskar."
+      operationId: getPageFrame
+      tags: [Conversations]
+      security: []
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The page
+          content:
+            text/html:
+              schema: {type: string}
+        "404":
+          description: No such page, or its time is over
   /api/v1/conversations/{id}/browser:
     get:
       summary: What the chat's browser shows, live
@@ -7448,7 +7702,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateRecovery'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -7526,7 +7780,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
     post:
-      summary: Keep a private note or checklist (#453)
+      summary: Keep a private note, checklist, or table (#453)
       operationId: createPrivateItem
       tags: [Private items]
       requestBody:
@@ -7541,7 +7795,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateItem'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -7623,7 +7877,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/PrivateItem'}
         "400":
-          description: PRIVATE_ITEM or PRIVATE_PASSPHRASE_SHORT
+          description: PRIVATE_ITEM, PRIVATE_TAGS, or PRIVATE_TABLE
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -13298,10 +13552,14 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr, plugin]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209), or for plugin a tool source''s ID and its event''s name, such as weather-station/rain.started (#587, contract 1.212)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
+            arguments:
+              type: object
+              additionalProperties: {}
+              description: What a tool source's event asks for, by its input_schema in GET /devices; 4 KB at most (#587, contract 1.212)
         cameras:
           type: array
           description: Cameras to look at as each run starts (#667). Their pictures, taken through the connected service, are shown to a model that can see. On update, an empty list stops looking.
@@ -13372,10 +13630,14 @@ components:
             path: {type: string, description: 'A folder or file in the home folder, for folder; ~ is the home folder'}
             automation_id: {type: string, description: 'For after, the automation it runs after'}
             when: {type: string, description: 'For after, each time that one succeeds (the default) or only when it notifies', enum: [succeeded, notified]}
-            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate]}
-            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186)'}
+            connector: {type: string, description: 'For device, the connected service whose device it watches (#586)', enum: [homeassistant, reolink, frigate, sonarr, radarr, lidarr, jellyfin, plex, seerr, plugin]}
+            device: {type: string, description: 'For device, the device as that service names it, such as binary_sensor.front_door_visitor, or Frigate''s driveway/person (#1309, contract 1.186), or Sonarr''s sonarr/ready, with downloading, failed, and problem, and Radarr''s the same (#1309, contract 1.206), or Jellyfin''s jellyfin/playing, which is on, paused, or off, and the same with an app''s ID, such as jellyfin/playing/3f2a, or Seerr''s seerr/request (#1309, contract 1.207), or Plex''s plex/playing, as Jellyfin''s (#1309, contract 1.208), or Lidarr''s lidarr/ready and the rest, as Sonarr''s (#1309, contract 1.209), or for plugin a tool source''s ID and its event''s name, such as weather-station/rain.started (#587, contract 1.212)'}
             to: {type: string, description: 'For device, the state it must change to, such as on; empty runs on any change'}
             cooldown_seconds: {type: integer, description: 'For device, the seconds after a run during which changes start no other; 0 is 60'}
+            arguments:
+              type: object
+              additionalProperties: {}
+              description: What a tool source's event asks for, by its input_schema in GET /devices; 4 KB at most (#587, contract 1.212)
         cameras:
           type: array
           description: The cameras looked at as each run starts (#667)
@@ -13426,6 +13688,11 @@ components:
         last_error: {type: string, description: 'The most recent failure, including one that is waiting to retry.'}
         last_error_code: {type: string, description: 'The last error''s stable code (#588, contract 1.36), with its values in last_error_details.'}
         last_error_details:
+          type: object
+          additionalProperties: {}
+        trigger_error: {type: string, description: 'Why nothing can start it now, such as its plugin being turned off (#587, contract 1.212).'}
+        trigger_error_code: {type: string}
+        trigger_error_details:
           type: object
           additionalProperties: {}
         last_status: {type: string, description: '`last_status` and LastResult summarize the newest occurrence. List fills them.'}
@@ -14100,6 +14367,16 @@ components:
           properties:
             ms: {type: integer, format: int64, description: 'How long it thought, in milliseconds.'}
             text: {type: string, description: 'What it thought, cut at 20,000 characters; empty when the model didn''t say.'}
+        pages:
+          type: array
+          description: 'What plugins and tool sources show for their tools'' answers, to open with GET /api/v1/conversations/{id}/pages/{page} (#587, contract 1.216).'
+          items:
+            type: object
+            required: [id, title, source]
+            properties:
+              id: {type: string}
+              title: {type: string, description: 'The tool''s name, for people.'}
+              source: {type: string, description: Who the page is from.}
         private:
           type: object
           description: 'Marks a question and answer about the person''s private notes (#453, contract 1.188). A chat keeps which they were, never what they say; the question''s words aren''t kept either.'
@@ -14540,7 +14817,7 @@ components:
             installed: {type: boolean}
     BrowseModel:
       type: object
-      description: A Hugging Face browse-all hit (GGUF filtered).
+      description: A Hugging Face browse-all hit, a GGUF file or, on a Mac that runs them, a model in Apple's MLX format (#1709).
       required: [display_name, filename, id, repo_id, source_url]
       properties:
         id: {type: string}
@@ -14549,6 +14826,7 @@ components:
         repo_id: {type: string}
         filename: {type: string}
         source_url: {type: string}
+        format: {type: string, description: 'Mlx for a model in Apple''s MLX format, whose SourceURL is its repository''s page (#1709, contract 1.201); empty for a GGUF file.'}
         size_bytes: {type: integer, format: int64}
         parameters: {type: string}
         variant: {type: string}
@@ -14559,10 +14837,11 @@ components:
     URLPreview:
       type: object
       description: 'What a download from a link would bring, shown before it starts (#611): the file and its size, the free space where models are kept, and a copy of the same file another app already has, which can be used where it is instead of downloaded again.'
-      required: [filename, model_id]
+      required: [filename, format, model_id]
       properties:
         model_id: {type: string}
         filename: {type: string}
+        format: {type: string, description: 'Gguf, or mlx for a model in Apple''s MLX format, whose Filename is its repository''s name (#1709, contract 1.201).'}
         size_bytes: {type: integer, format: int64, description: 'The model file''s size, and ProjectorBytes its vision projector''s, both from the repository; 0 when it didn''t say.'}
         projector_bytes: {type: integer, format: int64}
         free_bytes: {type: integer, format: int64, description: The space left where models are kept; 0 when unknown.}
@@ -14788,6 +15067,9 @@ components:
             device: {type: string}
             to: {type: string}
             cooldown_seconds: {type: integer}
+            arguments:
+              type: object
+              additionalProperties: {}
         cameras:
           type: array
           description: Looked at as each run starts (#667).
@@ -14838,6 +15120,11 @@ components:
         last_error: {type: string, description: 'The most recent failure, including one that is waiting to retry.'}
         last_error_code: {type: string, description: '`last_error_code` and LastErrorDetails are its stable code and values (#588).'}
         last_error_details:
+          type: object
+          additionalProperties: {}
+        trigger_error: {type: string, description: 'Why nothing can start it now, such as its plugin being turned off (#587, contract 1.212).'}
+        trigger_error_code: {type: string}
+        trigger_error_details:
           type: object
           additionalProperties: {}
         last_status: {type: string, description: '`last_status` and LastResult summarize the newest occurrence. List fills them.'}
@@ -14936,15 +15223,17 @@ components:
         error_details: {type: object, additionalProperties: true}
     PrivateItem:
       type: object
-      description: "One of a person's own encrypted notes or checklists (#453, contract 1.188)."
-      required: [id, kind, title, entries, pinned, created_at, updated_at]
+      description: "One of a person's own encrypted notes, checklists, or tables (#453, contract 1.188)."
+      required: [id, kind, title, entries, pinned, tags, created_at, updated_at]
       properties:
         id: {type: string}
-        kind: {type: string, enum: [note, checklist]}
+        kind: {type: string, enum: [note, checklist, table]}
         title: {type: string}
         text: {type: string}
         entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
         pinned: {type: boolean}
+        tags: {type: array, items: {type: string}, description: "The words its person sorts it by (contract 1.203)."}
+        rows: {type: array, items: {type: array, items: {type: string}}, description: "A table's rows, all as long as the first, which names the columns (contract 1.204)."}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
     PrivateEntry:
@@ -14959,11 +15248,13 @@ components:
       description: "A private item to keep, or what one becomes."
       required: [kind]
       properties:
-        kind: {type: string, enum: [note, checklist]}
+        kind: {type: string, enum: [note, checklist, table]}
         title: {type: string}
         text: {type: string}
         entries: {type: array, items: {$ref: '#/components/schemas/PrivateEntry'}}
         pinned: {type: boolean}
+        tags: {type: array, items: {type: string}, description: "Up to 10, of up to 40 characters each. Left out, a changed item keeps its own (contract 1.203)."}
+        rows: {type: array, items: {type: array, items: {type: string}}, description: "A table's rows, the first naming the columns: up to 200, of up to 12 cells of up to 200 characters. Empty rows and columns are dropped. Left out, a changed table keeps its own (contract 1.204)."}
     PrivateStatus:
       type: object
       description: "Whether a passphrase locks a person's private items, and whether they are locked now."
@@ -15075,6 +15366,9 @@ components:
             device: {type: string}
             to: {type: string}
             cooldown_seconds: {type: integer}
+            arguments:
+              type: object
+              additionalProperties: {}
         cameras:
           type: array
           description: The cameras it looks at as each run starts, read from the request (#1341)
@@ -15432,6 +15726,142 @@ components:
         size_bytes: {type: integer, format: int64}
         modified_at: {type: string, format: date-time}
         label: {type: string}
+    PluginDirectory:
+      type: object
+      description: One page of a search in the plugin directory (#587, contract 1.217).
+      required: [plugins, total]
+      properties:
+        plugins:
+          type: array
+          items: {$ref: "#/components/schemas/DirectoryPlugin"}
+        total: {type: integer, description: How many match and run on this kind of computer}
+        updated: {type: string, description: When toskar.ai last wrote the list}
+        stale: {type: boolean, description: The list couldn't be read just now; this is the kept copy}
+    DirectoryPlugin:
+      type: object
+      description: A plugin of the Official MCP Registry (#587, contract 1.217).
+      required: [description, name, title, version]
+      properties:
+        name: {type: string, description: "Its name in the registry, which checked who owns the part before the slash"}
+        title: {type: string}
+        description: {type: string}
+        version: {type: string}
+        published: {type: string, description: "The day this version was listed, such as 2026-12-23"}
+        website: {type: string}
+        repository: {type: string}
+        downloads: {type: integer, description: "How often its files were downloaded from GitHub, when known"}
+        reviewed: {type: boolean, description: Toskar's makers looked at this version}
+        installed: {type: boolean, description: This version is installed here}
+    MCPBundle:
+      type: object
+      description: What an MCP bundle's file says about itself, before anything of it runs (#587, contract 1.210).
+      required: [fields, folders, id, name, sandbox, signature, tools, version]
+      properties:
+        id: {type: string, description: The file's SHA-256. Give it as bundle to add the file.}
+        name: {type: string}
+        version: {type: string}
+        description: {type: string}
+        author: {type: string}
+        homepage: {type: string}
+        fields:
+          type: array
+          description: The settings it asks for, in the form's order.
+          items:
+            type: object
+            required: [key, label]
+            properties:
+              key: {type: string}
+              label: {type: string}
+              help: {type: string}
+              secret: {type: boolean}
+              optional: {type: boolean}
+              placeholder: {type: string}
+              default: {type: string}
+              kind: {type: string, description: 'text, folder, file, folders (one per line), number, or switch ("true" when on).'}
+              kept: {type: boolean, description: A secret the installed version has. Left blank it stays (contract 1.213).}
+        tools:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string}
+              description: {type: string}
+        blocked: {type: string, enum: ["off", listed], description: 'The rules here don''t let it be added: listed is one that isn''t on the list. Its id is the fingerprint to list (contract 1.215).'}
+        missing: {type: string, description: 'A program it needs that is not installed, such as Node.js.'}
+        installed: {type: string, description: 'The version of it that is already here. Its settings are the fields'' defaults (contract 1.213).'}
+        signature: {type: string, enum: [none, unknown, signed, expired], description: 'What its signature amounts to: unknown is one nobody this computer trusts vouches for, and expired one whose certificate has ended since (contract 1.214).'}
+        publisher: {type: string, description: 'Who signed it, when signature is signed or expired (contract 1.214).'}
+        issuer: {type: string, description: 'The authority that vouches for publisher (contract 1.214).'}
+        installed_publisher: {type: string, description: 'Who signed the installed version, when this file isn''t signed by them (contract 1.214).'}
+        installed_author: {type: string, description: 'Who made that one, when it is someone else (contract 1.213).'}
+        new_network:
+          type: array
+          items: {type: string}
+          description: What of network the installed version didn't ask for (contract 1.213).
+        reaches:
+          type: array
+          items: {type: string}
+          description: 'What the installed version may reach, when the file doesn''t say what it needs (contract 1.213).'
+        sandbox: {type: string, enum: ["on", missing, "off"], description: 'Whether it will run in a sandbox: missing is a computer that could and lacks bubblewrap (contract 1.211).'}
+        network:
+          type: array
+          items: {type: string}
+          description: 'What it asks to reach: hosts, * for any site, or a setting''s label in braces. Left out when the file doesn''t say (contract 1.211).'
+        folders:
+          type: array
+          description: The folder and file settings it may use, by label (contract 1.211).
+          items:
+            type: object
+            required: [label, write]
+            properties:
+              label: {type: string}
+              write: {type: boolean}
+              new: {type: boolean, description: 'One the installed version didn''t use, or only read (contract 1.213).'}
+    MCPToolResult:
+      type: object
+      description: What an MCP tool answered, as the Model Context Protocol has it.
+      properties:
+        content:
+          type: array
+          items: {type: object, additionalProperties: true}
+        structuredContent: {type: object, additionalProperties: true}
+        isError: {type: boolean}
+      additionalProperties: true
+    MCPResourceResult:
+      type: object
+      description: What an MCP resource holds, as the Model Context Protocol has it.
+      required: [contents]
+      properties:
+        contents:
+          type: array
+          items: {type: object, additionalProperties: true}
+    ToolPage:
+      type: object
+      description: A page a tool answered with, to show in a frame (#587, contract 1.216).
+      required: [id, source, tool, title, args, result, frame]
+      properties:
+        id: {type: string}
+        source: {type: string}
+        tool: {type: string}
+        title: {type: string}
+        args: {type: object, additionalProperties: true, description: The tool's arguments.}
+        result: {type: object, additionalProperties: true, description: 'Its answer, an MCP tool result.'}
+        frame: {type: string, description: 'The page''s address, good for ten minutes. It holds code from the source, so show it only in a frame with sandbox="allow-scripts allow-forms".'}
+        border: {type: boolean, description: 'Whether the page asks for a border; left out when it doesn''t say.'}
+    PluginRules:
+      type: object
+      description: Which plugins, sources installed from an MCP bundle, may run on this computer. They bind Admins too (contract 1.215).
+      required: [allowed, mode]
+      properties:
+        mode: {type: string, enum: [any, listed, "off"]}
+        allowed:
+          type: array
+          items: {type: string}
+          description: 'What may run while mode is listed: publishers of signed plugins, by name, and files, by their SHA-256.'
+        fixed: {type: boolean, description: 'Set where Toskar is deployed, with TOSKAR_PLUGINS, so it can''t be changed.'}
+        by: {type: string, description: Who changed it last.}
+        at: {type: string, format: date-time}
     MCPServer:
       type: object
       description: 'What may be shown about a source: never a secret value.'
@@ -15441,6 +15871,22 @@ components:
         name: {type: string}
         description: {type: string}
         preset: {type: string}
+        plugin:
+          type: object
+          description: Set for a source installed from an MCP bundle (contract 1.210).
+          required: [network, sandboxed, version]
+          properties:
+            version: {type: string}
+            author: {type: string}
+            publisher: {type: string, description: 'Who signed it, when an authority this computer trusts vouches for the name (contract 1.214).'}
+            blocked: {type: string, enum: ["off", listed], description: 'The rules here don''t let it run: listed is one that isn''t on the list (contract 1.215).'}
+            sandboxed: {type: boolean, description: It runs in a sandbox (contract 1.211).}
+            network:
+              type: array
+              items: {type: string}
+              description: All it may reach in the sandbox (contract 1.211).
+            listed: {type: string, description: 'Its name in the directory, when it''s there (contract 1.218).'}
+            newer: {type: string, description: 'The version the directory has, when it''s later than this one. Download it with POST /api/v1/mcp/directory/bundle (contract 1.218).'}
         where: {type: string, description: '"local" for a program on this computer, "remote" for a web address.'}
         command: {type: string}
         args:
@@ -15487,6 +15933,15 @@ components:
         instructions: {type: string}
         has_resources: {type: boolean}
         has_prompts: {type: boolean}
+        events:
+          type: array
+          description: What it can say happened, which an automation can wait for (#587, contract 1.212).
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string}
+              description: {type: string}
         tools:
           type: array
           items:
@@ -15502,6 +15957,7 @@ components:
               policy: {type: string, description: Allow or ask; Changed is true when the person set it.}
               changed: {type: boolean}
               enabled: {type: boolean}
+              page_only: {type: boolean, description: 'A tool only the source''s own page uses, and never the model (#587, contract 1.216).'}
         added_at: {type: string, format: date-time}
         checked_at: {type: string, format: date-time}
         last_used: {type: string, format: date-time}

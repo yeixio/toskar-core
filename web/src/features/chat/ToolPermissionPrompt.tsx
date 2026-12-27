@@ -4,6 +4,8 @@ import { shotsDuration } from './videoShots'
 export type PendingToolPrompt = {
   requestId: string
   toolId: string
+  /** The tool's name, for one no list has, such as a page's own (#587). */
+  toolName?: string
   reason?: string
   argsSummary: string
   rawArgs?: string

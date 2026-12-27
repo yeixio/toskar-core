@@ -153,7 +153,9 @@
     "readyRemote": "Pronto · {{tools}}",
     "running": "In esecuzione · {{tools}}",
     "readyLocal": "Pronto · {{tools}} · si avvia quando serve",
-    "generic": "Qualcosa è andato storto."
+    "generic": "Qualcosa è andato storto.",
+    "pluginsOff": "I plugin sono disattivati su questo computer",
+    "pluginUnlisted": "Non è nell'elenco dei plugin consentiti su questo computer"
   },
   "sources": {
     "title": "Fonti di strumenti",
@@ -169,7 +171,10 @@
     "checkAgain": "Controlla di nuovo",
     "seeLog": "Vedi il log",
     "tools": "Strumenti",
+    "events": "Può avviare automazioni",
+    "eventsHelp": "Scegline uno in “Viene eseguita” in un'automazione.",
     "reads": "legge",
+    "pageOnly": "per la sua pagina",
     "changes": "modifica cose",
     "askFirst": "Chiedi prima",
     "whenUsed": "Quando l'IA lo usa",
@@ -201,7 +206,14 @@
     "address": "Indirizzo",
     "command": "Comando",
     "stored": "Salvato ({{value}}). Lascia vuoto per mantenerlo.",
-    "saveAndCheck": "Salva e controlla"
+    "saveAndCheck": "Salva e controlla",
+    "plugin": "plugin, versione {{version}}",
+    "pluginSandboxed": "plugin, versione {{version}}, in una sandbox",
+    "network": "Indirizzi che può raggiungere",
+    "networkHelp": "Uno per riga, come api.example.com o 192.168.1.20:8123. * indica qualsiasi sito su internet. Salvando, il plugin si ferma; riparte quando serve.",
+    "updatePlugin": "Per aggiornarlo, scegli il file più recente in Aggiungi strumenti › Da un file.",
+    "pluginSigned": "Firmato da {{publisher}}.",
+    "pluginNewer": "È uscita la versione {{version}}."
   },
   "add": {
     "title": "Aggiungi strumenti",
@@ -209,6 +221,8 @@
     "close": "Chiudi",
     "tabs": {
       "gallery": "Galleria",
+      "directory": "Elenco",
+      "file": "Da un file",
       "paste": "Incolla",
       "apps": "Dalle tue altre app",
       "custom": "Personalizzato"
@@ -276,7 +290,60 @@
     "pasteBack": "Indirizzo della pagina che non si è aperta",
     "finishSignIn": "Completa l’accesso",
     "finishing": "Completamento…",
-    "signedIn": "Accesso a {{name}} eseguito."
+    "signedIn": "Accesso a {{name}} eseguito.",
+    "file": {
+      "choose": "Il file di un plugin (.mcpb)",
+      "versionBy": "Versione {{version}}, di {{author}}",
+      "version": "Versione {{version}}",
+      "tools": "Strumenti che elenca",
+      "installed": "La versione {{version}} è installata. Questo file la sostituisce e mantiene le impostazioni, ciò che hai consentito e i dati. Se non si avvia, resta la versione {{version}}.",
+      "trust": "Il suo programma funziona con il tuo stesso accesso a questo computer: può leggere i tuoi file e usare internet. Aggiungilo solo se ti fidi di chi l'ha fatto.",
+      "onePerLine": "Uno per riga.",
+      "reach": {
+        "none": "Niente in rete",
+        "some": "Solo questi indirizzi",
+        "any": "Qualsiasi sito su internet"
+      },
+      "sandbox": "Funziona in una sandbox: vede solo i propri file, le cartelle che scegli qui e gli indirizzi consentiti.",
+      "installBwrap": "Installa bubblewrap su questo computer e riavvia Toskar: i plugin funzioneranno in una sandbox.",
+      "folders": "Cartelle e file che può usare",
+      "reads": "{{name}}: li legge",
+      "changes": "{{name}}: li legge e li modifica",
+      "reaches": "Che cosa può raggiungere",
+      "settingAddress": "L'indirizzo in “{{name}}”",
+      "both": "Può inviare ciò che legge lì agli indirizzi consentiti.",
+      "asks": "Non dice che cosa deve raggiungere. Che cosa può raggiungere?",
+      "addressesHint": "Uno per riga, come api.example.com o 192.168.1.20:8123.",
+      "otherAuthor": "La versione installata indica come autore {{old}}. Questo file indica {{new}}. Aggiorna solo se sai perché.",
+      "new": "nuovo",
+      "update": "Aggiorna {{name}}",
+      "updating": "Aggiornamento…",
+      "keep": "Lascia vuoto per mantenere quello che hai.",
+      "signed": "Firmato da {{publisher}}. {{issuer}} ha verificato il nome.",
+      "signedExpired": "Firmato da {{publisher}}, con un certificato nel frattempo scaduto.",
+      "notSigned": "Non firmato, quindi nulla prova chi l'ha creato.",
+      "signedUnknown": "È firmato da qualcuno che questo computer non può verificare, quindi nulla prova chi l'ha creato.",
+      "otherPublisher": "La versione installata era firmata da {{old}}. Questo file è firmato da {{new}}. Aggiorna solo se sai perché.",
+      "noPublisher": "La versione installata era firmata da {{old}}. Questo file non è firmato da loro. Aggiorna solo se sai perché.",
+      "blocked": "Non è nell'elenco dei plugin consentiti su questo computer, quindi non può essere aggiunto. Per consentire questo file, metti la sua impronta nell'elenco:"
+    },
+    "directory": {
+      "source": "Dal registro MCP ufficiale, dove chiunque può pubblicare un plugin. Nessuno di Toskar li ha controllati, tranne quelli contrassegnati come Controllato.",
+      "search": "Cerca plugin",
+      "loading": "Caricamento dell'elenco…",
+      "none": "Nessun plugin per questo computer corrisponde.",
+      "found": "Trovati: {{number}}",
+      "stale": "toskar.ai non è raggiungibile, quindi questo è l'elenco di prima.",
+      "downloads": "Download: {{number}}",
+      "more": "Mostra altri",
+      "reviewed": "Controllato",
+      "back": "Torna all'elenco",
+      "website": "Sito web",
+      "code": "Il suo codice",
+      "next": "Ora Toskar scarica il file da GitHub e mostra che cosa chiede. Non viene ancora eseguito nulla.",
+      "downloading": "Download e controllo del file…",
+      "download": "Scarica ed esamina"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",
@@ -399,5 +466,18 @@
     "inProfile": "Chiunque chatti con {{profile}}",
     "save": "Salva chi può usarlo",
     "hint": "Le chat di chi non ha questi strumenti non li vedono."
+  },
+  "pluginRules": {
+    "title": "Quali plugin possono funzionare",
+    "description": "Per le organizzazioni. Vale anche per gli amministratori. Un plugin non consentito si ferma e resta installato. Le altre fonti di strumenti non sono plugin e non sono incluse.",
+    "any": "Tutti quelli aggiunti da un amministratore",
+    "listed": "Solo quelli in questo elenco",
+    "off": "Nessuno",
+    "allowed": "Plugin nell'elenco",
+    "hint": "Uno per riga: il nome di un editore, per i plugin che ha firmato, o l'impronta di un file, il suo SHA-256.",
+    "fixed": "È stato impostato dove Toskar è distribuito, quindi non si può cambiare qui.",
+    "save": "Salva",
+    "saved": "Salvato.",
+    "changed": "Ultima modifica di {{who}}, {{when}}."
   }
 }

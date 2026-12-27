@@ -103,7 +103,8 @@
   ],
   "noteWord": [
     "notiz",
-    "checkliste"
+    "checkliste",
+    "tabelle"
   ],
   "note": [
     "(private notiz|privat notieren){:}{item}",
@@ -120,6 +121,6 @@
     "{the}{list} löschen"
   ],
   "all": [
-    "(zeig|zeige|öffne|lies) (mir |)meine privaten (notizen|listen|checklisten)"
+    "(zeig|zeige|öffne|lies) (mir |)meine privaten (notizen|listen|checklisten|tabellen)"
   ]
 }

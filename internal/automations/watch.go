@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -41,6 +42,9 @@ type Trigger struct {
 	Device    string `json:"device,omitempty"`
 	To        string `json:"to,omitempty"`
 	Cooldown  int    `json:"cooldown_seconds,omitempty"`
+	// Arguments are what a plugin's event asks for, such as the city whose
+	// weather it tells of (#587).
+	Arguments map[string]any `json:"arguments,omitempty"`
 }
 
 // Trigger kinds.
@@ -57,6 +61,24 @@ const (
 	// state, as it happens (#586).
 	TriggerDevice = "device"
 )
+
+// ConnectorPlugin is a device trigger's connector for a tool source's
+// events (#587). Its device is the source's ID and the event's name, such as
+// weather-station/rain.started.
+const ConnectorPlugin = "plugin"
+
+// maxEventArguments is how long an event's arguments may be, as JSON.
+const maxEventArguments = 4096
+
+// PluginEvent is the tool source and event a device trigger waits for, when
+// it waits for one.
+func (t *Trigger) PluginEvent() (source, event string, ok bool) {
+	if t == nil || t.Kind != TriggerDevice || t.Connector != ConnectorPlugin {
+		return "", "", false
+	}
+	source, event, ok = strings.Cut(t.Device, "/")
+	return source, event, ok && source != "" && event != ""
+}
 
 // DefaultDeviceCooldown and MaxDeviceCooldown bound a device trigger's
 // cooldown, in seconds.
@@ -116,6 +138,29 @@ func (t *Trigger) Validate() error {
 			// What Frigate sees in a camera or zone (#1309).
 			if !frigateDevice(t.Device, true) {
 				return errors.New("a Frigate device is a camera or zone and what it sees there, such as driveway/person")
+			}
+		case "sonarr", "radarr", "lidarr":
+			// What Sonarr, Radarr, or Lidarr did (#1309).
+			what, ok := strings.CutPrefix(t.Device, t.Connector+"/")
+			if !ok || !slices.Contains([]string{"ready", "downloading", "failed", "problem"}, what) {
+				return fmt.Errorf("a %s device is %s/ready, %s/downloading, %s/failed, or %s/problem", t.Connector, t.Connector, t.Connector, t.Connector, t.Connector)
+			}
+		case "jellyfin", "plex":
+			// Something playing, anywhere or in one app (#1309).
+			if app, ok := strings.CutPrefix(t.Device, t.Connector+"/playing"); !ok || app != "" && (len(app) < 2 || app[0] != '/' || len(app) > 301 || strings.ContainsAny(app[1:], "/?# ")) {
+				return fmt.Errorf("a device for %s is %[1]s/playing, or that and an app's ID, such as %[1]s/playing/3f2a", t.Connector)
+			}
+		case "seerr":
+			if t.Device != "seerr/request" {
+				return errors.New("the device for Seerr is seerr/request")
+			}
+		case ConnectorPlugin:
+			// Something a plugin or other tool source says happened (#587).
+			if _, _, ok := t.PluginEvent(); !ok {
+				return errors.New("a plugin's event is the tool source and the event's name, such as weather-station/rain.started")
+			}
+			if raw, err := json.Marshal(t.Arguments); err != nil || len(raw) > maxEventArguments {
+				return errors.New("what the event asks for is too long")
 			}
 		default:
 			return fmt.Errorf("unsupported device connector %q", t.Connector)

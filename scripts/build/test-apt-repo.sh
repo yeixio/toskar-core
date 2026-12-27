@@ -63,7 +63,8 @@ sleep 1
 # The user guide's own lines (install-apt in docs/user-guide/guide.json),
 # with this test's address in place of toskar.ai's and GitHub's, run as a
 # reader runs them. Only this repository, so the test doesn't depend on
-# Ubuntu's mirrors.
+# Ubuntu's mirrors: an empty libgomp1, which Toskar's package needs, stands in
+# for theirs.
 guide="$(python3 "$ROOT/scripts/guide-example.py" install-apt)"
 lines="${guide//https:\/\/toskar.ai\/apt\/toskar.asc/http://127.0.0.1:$port/toskar.asc}"
 lines="${lines//https:\/\/raw.githubusercontent.com\/yeixio\/toskar-core\/apt/http://127.0.0.1:$port}"
@@ -77,6 +78,12 @@ fi
 # shellcheck disable=SC2016 # the script runs in the container
 docker run --rm --network host -e DEBIAN_FRONTEND=noninteractive -e GUIDE_LINES="$lines" -e PACKAGE="$package" "$IMAGE" bash -euo pipefail -c '
   rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
+  if ! dpkg -s libgomp1 >/dev/null 2>&1; then
+    mkdir -p /tmp/libgomp1/DEBIAN
+    printf "Package: libgomp1\nVersion: 14\nArchitecture: %s\nMaintainer: Toskar test <apt-test@toskar.invalid>\nDescription: stand-in\n" "$(dpkg --print-architecture)" >/tmp/libgomp1/DEBIAN/control
+    dpkg-deb --build /tmp/libgomp1 /tmp/libgomp1.deb >/dev/null
+    dpkg -i /tmp/libgomp1.deb >/dev/null
+  fi
   # A reader answers yes when apt asks, and is root by way of sudo.
   echo "APT::Get::Assume-Yes \"true\";" > /etc/apt/apt.conf.d/90yes
   sudo() { "$@"; }

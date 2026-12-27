@@ -14,7 +14,7 @@ Pull requests include a checkbox for that agreement. Check it before requesting 
 
 ## Development prerequisites
 
-Go 1.26.3+, Node.js 22, and pnpm 9. Details, commands, and CI are in [docs/development.md](docs/development.md).
+Go 1.26.3+, Node.js 26, and pnpm 9. Details, commands, and CI are in [docs/development.md](docs/development.md).
 
 ## Repository setup
 

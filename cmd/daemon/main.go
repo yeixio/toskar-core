@@ -18,6 +18,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/crashes"
 	"github.com/yeixio/toskar-core/internal/instances"
 	"github.com/yeixio/toskar-core/internal/ocr"
+	"github.com/yeixio/toskar-core/internal/plugbox"
 	"github.com/yeixio/toskar-core/internal/pyenv"
 	"github.com/yeixio/toskar-core/internal/runtimes/mlx"
 	"github.com/yeixio/toskar-core/internal/training"
@@ -25,6 +26,7 @@ import (
 )
 
 func main() {
+	plugbox.Bridge()
 	if code, forwarded := forwardToCtl(os.Args[1:]); forwarded {
 		os.Exit(code)
 	}

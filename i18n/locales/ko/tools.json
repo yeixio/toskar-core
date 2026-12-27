@@ -151,7 +151,9 @@
     "readyRemote": "준비됨 · {{tools}}",
     "running": "실행 중 · {{tools}}",
     "readyLocal": "준비됨 · {{tools}} · 필요할 때 시작",
-    "generic": "문제가 발생했어요."
+    "generic": "문제가 발생했어요.",
+    "pluginsOff": "이 컴퓨터에서는 플러그인이 꺼져 있습니다",
+    "pluginUnlisted": "이 컴퓨터에서 허용된 플러그인 목록에 없습니다"
   },
   "sources": {
     "title": "도구 소스",
@@ -167,7 +169,10 @@
     "checkAgain": "다시 확인",
     "seeLog": "로그 보기",
     "tools": "도구",
+    "events": "자동화를 시작할 수 있는 이벤트",
+    "eventsHelp": "자동화의 '실행 시점'에서 고를 수 있어요.",
     "reads": "읽기",
+    "pageOnly": "페이지용",
     "changes": "변경",
     "askFirst": "먼저 묻기",
     "whenUsed": "AI가 사용할 때",
@@ -199,7 +204,14 @@
     "address": "주소",
     "command": "명령",
     "stored": "저장됨({{value}}). 유지하려면 비워 두세요.",
-    "saveAndCheck": "저장하고 확인"
+    "saveAndCheck": "저장하고 확인",
+    "plugin": "플러그인, 버전 {{version}}",
+    "pluginSandboxed": "플러그인, 버전 {{version}}, 샌드박스에서 실행",
+    "network": "연결할 수 있는 주소",
+    "networkHelp": "한 줄에 하나씩, 예: api.example.com 또는 192.168.1.20:8123. *는 인터넷의 모든 사이트예요. 저장하면 플러그인이 멈추고, 필요할 때 다시 시작돼요.",
+    "updatePlugin": "업데이트하려면 도구 추가 › 파일에서에서 새 파일을 선택하세요.",
+    "pluginSigned": "{{publisher}}이(가) 서명했습니다.",
+    "pluginNewer": "버전 {{version}}이(가) 나왔습니다."
   },
   "add": {
     "title": "도구 추가",
@@ -207,6 +219,8 @@
     "close": "닫기",
     "tabs": {
       "gallery": "갤러리",
+      "directory": "디렉터리",
+      "file": "파일에서",
       "paste": "붙여넣기",
       "apps": "다른 앱에서",
       "custom": "사용자 지정"
@@ -270,7 +284,60 @@
     "pasteBack": "열리지 않은 페이지의 주소",
     "finishSignIn": "로그인 완료",
     "finishing": "완료하는 중…",
-    "signedIn": "{{name}}에 로그인했습니다."
+    "signedIn": "{{name}}에 로그인했습니다.",
+    "file": {
+      "choose": "플러그인 파일(.mcpb)",
+      "versionBy": "버전 {{version}}, 제작자: {{author}}",
+      "version": "버전 {{version}}",
+      "tools": "포함된 도구",
+      "installed": "버전 {{version}}이(가) 설치되어 있어요. 이 파일로 바뀌고, 설정과 허용한 내용, 데이터는 그대로 남아요. 시작할 수 없으면 버전 {{version}}이(가) 그대로 유지돼요.",
+      "trust": "이 프로그램은 이 컴퓨터에서 나와 같은 권한으로 실행돼요. 내 파일을 읽고 인터넷을 사용할 수 있어요. 만든 사람을 신뢰할 때만 추가하세요.",
+      "onePerLine": "한 줄에 하나씩.",
+      "reach": {
+        "none": "네트워크 연결 안 함",
+        "some": "이 주소만",
+        "any": "인터넷의 모든 사이트"
+      },
+      "sandbox": "샌드박스에서 실행돼요. 자체 파일, 여기서 고른 폴더, 허용된 주소만 볼 수 있어요.",
+      "installBwrap": "이 컴퓨터에 bubblewrap을 설치하고 Toskar를 다시 시작하면 플러그인이 샌드박스에서 실행돼요.",
+      "folders": "사용할 수 있는 폴더와 파일",
+      "reads": "{{name}}: 읽기",
+      "changes": "{{name}}: 읽기 및 변경",
+      "reaches": "연결할 수 있는 곳",
+      "settingAddress": "“{{name}}”에 입력한 주소",
+      "both": "거기서 읽은 내용을 연결할 수 있는 주소로 보낼 수 있어요.",
+      "asks": "어디에 연결해야 하는지 나와 있지 않아요. 어디에 연결할 수 있게 할까요?",
+      "addressesHint": "한 줄에 하나씩, 예: api.example.com 또는 192.168.1.20:8123",
+      "otherAuthor": "설치된 버전은 만든 사람이 {{old}}(이)라고 하지만, 이 파일은 {{new}}(이)라고 해요. 이유를 알 때만 업데이트하세요.",
+      "new": "새로 추가",
+      "update": "{{name}} 업데이트",
+      "updating": "업데이트하는 중…",
+      "keep": "비워 두면 지금 값을 그대로 써요.",
+      "signed": "{{publisher}}이(가) 서명했습니다. {{issuer}}이(가) 이름을 확인했습니다.",
+      "signedExpired": "{{publisher}}이(가) 서명했지만, 그 뒤 인증서가 만료되었습니다.",
+      "notSigned": "서명이 없어 누가 만들었는지 증명할 수 없습니다.",
+      "signedUnknown": "이 컴퓨터가 확인할 수 없는 사람이 서명해 누가 만들었는지 증명할 수 없습니다.",
+      "otherPublisher": "설치된 버전은 {{old}}이(가) 서명했습니다. 이 파일은 {{new}}이(가) 서명했습니다. 이유를 아는 경우에만 업데이트하세요.",
+      "noPublisher": "설치된 버전은 {{old}}이(가) 서명했습니다. 이 파일은 그렇지 않습니다. 이유를 아는 경우에만 업데이트하세요.",
+      "blocked": "이 컴퓨터에서 허용된 플러그인 목록에 없어 추가할 수 없습니다. 이 파일을 허용하려면 다음 지문을 목록에 넣으세요:"
+    },
+    "directory": {
+      "source": "누구나 플러그인을 등록할 수 있는 공식 MCP Registry의 목록입니다. ‘검토됨’ 표시가 있는 것 외에는 Toskar에서 확인하지 않았습니다.",
+      "search": "플러그인 검색",
+      "loading": "디렉터리를 불러오는 중…",
+      "none": "이 컴퓨터에 맞는 플러그인이 없습니다.",
+      "found": "찾은 수: {{number}}",
+      "stale": "toskar.ai에 연결할 수 없어 이전 목록을 표시합니다.",
+      "downloads": "다운로드: {{number}}",
+      "more": "더 보기",
+      "reviewed": "검토됨",
+      "back": "디렉터리로 돌아가기",
+      "website": "웹사이트",
+      "code": "코드",
+      "next": "다음으로 Toskar가 GitHub에서 파일을 다운로드하고 무엇을 요구하는지 보여 줍니다. 아직 아무것도 실행되지 않습니다.",
+      "downloading": "파일을 다운로드하고 확인하는 중…",
+      "download": "다운로드하고 살펴보기"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",
@@ -389,5 +456,18 @@
     "inProfile": "{{profile}}과(와) 채팅하는 모든 사람",
     "save": "쓸 수 있는 사람 저장",
     "hint": "이 도구를 받지 않은 사람의 채팅에는 보이지 않습니다."
+  },
+  "pluginRules": {
+    "title": "실행할 수 있는 플러그인",
+    "description": "조직을 위한 설정이며 관리자에게도 적용됩니다. 허용되지 않은 플러그인은 멈추고 설치된 상태로 남습니다. 다른 도구 소스는 플러그인이 아니므로 해당하지 않습니다.",
+    "any": "관리자가 추가한 모든 플러그인",
+    "listed": "이 목록에 있는 것만",
+    "off": "없음",
+    "allowed": "목록에 있는 플러그인",
+    "hint": "한 줄에 하나씩: 서명된 플러그인의 게시자 이름 또는 파일의 지문(SHA-256)을 적으세요.",
+    "fixed": "Toskar를 배포한 곳에서 정한 설정이라 여기서 바꿀 수 없습니다.",
+    "save": "저장",
+    "saved": "저장했습니다.",
+    "changed": "마지막 변경: {{who}}, {{when}}."
   }
 }

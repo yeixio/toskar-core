@@ -15,6 +15,8 @@ type View struct {
 	Name        string `json:"name"`
 	Description string `json:"description,omitempty"`
 	Preset      string `json:"preset,omitempty"`
+	// Plugin is set for a source installed from an MCP bundle.
+	Plugin *PluginView `json:"plugin,omitempty"`
 	// Where is "local" for a program on this computer, "remote" for a web
 	// address.
 	Where   string     `json:"where"`
@@ -47,10 +49,32 @@ type View struct {
 	HasResources  bool   `json:"has_resources"`
 	HasPrompts    bool   `json:"has_prompts"`
 
-	Tools     []ToolView `json:"tools"`
-	AddedAt   time.Time  `json:"added_at"`
-	CheckedAt time.Time  `json:"checked_at,omitzero"`
-	LastUsed  time.Time  `json:"last_used,omitzero"`
+	Tools []ToolView `json:"tools"`
+	// Events are what it can say happened, which an automation can wait
+	// for (#587).
+	Events    []EventView `json:"events,omitempty"`
+	AddedAt   time.Time   `json:"added_at"`
+	CheckedAt time.Time   `json:"checked_at,omitzero"`
+	LastUsed  time.Time   `json:"last_used,omitzero"`
+}
+
+// PluginView is the bundle a source was installed from.
+type PluginView struct {
+	Version string `json:"version"`
+	Author  string `json:"author,omitempty"`
+	// Publisher is who signed it, when someone trusted vouches for that.
+	Publisher string `json:"publisher,omitempty"`
+	// Blocked is set when the rules here don't let it run: off, or listed
+	// for one that isn't on the list.
+	Blocked string `json:"blocked,omitempty"`
+	// Sandboxed is set for one that runs in a sandbox, where Network is
+	// all it may reach.
+	Sandboxed bool     `json:"sandboxed"`
+	Network   []string `json:"network"`
+	// Listed is its name in the directory, when it's there, and Newer the
+	// version the directory has when this one is older (contract 1.218).
+	Listed string `json:"listed,omitempty"`
+	Newer  string `json:"newer,omitempty"`
 }
 
 // Variable is an environment variable or header; secret values show only
@@ -59,6 +83,12 @@ type Variable struct {
 	Key    string `json:"key"`
 	Value  string `json:"value"`
 	Secret bool   `json:"secret"`
+}
+
+// EventView is one of a source's events.
+type EventView struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
 }
 
 // ToolView is one of a source's tools.
@@ -72,6 +102,9 @@ type ToolView struct {
 	Policy  string `json:"policy"`
 	Changed bool   `json:"changed"`
 	Enabled bool   `json:"enabled"`
+	// PageOnly is a tool only the source's own page uses, and never the
+	// model (#587, contract 1.216).
+	PageOnly bool `json:"page_only,omitempty"`
 }
 
 // List returns every source.
@@ -113,8 +146,20 @@ func (m *Manager) viewLocked(s *server) View {
 		HasResources: s.info.Resources, HasPrompts: s.info.Prompts,
 		AddedAt: s.added, CheckedAt: s.checked, Env: []Variable{}, Headers: []Variable{}, Tools: []ToolView{},
 	}
+	for _, e := range s.info.Events {
+		v.Events = append(v.Events, EventView{Name: e.Name, Description: e.Description})
+	}
 	if p, ok := presetByID(s.spec.Preset); ok {
 		v.Description = p.Description
+	}
+	if b := s.spec.Bundle; b != nil {
+		v.Description, v.Plugin = b.Description, &PluginView{Version: b.Version, Author: b.Author, Publisher: b.Publisher, Blocked: m.pluginBlockedLocked(s), Sandboxed: b.Sandboxed, Network: []string{}}
+		if b.Listed != nil {
+			v.Plugin.Listed, v.Plugin.Newer = b.Listed.Name, s.newer
+		}
+		for _, h := range b.Hosts {
+			v.Plugin.Network = append(v.Plugin.Network, h.String())
+		}
 	}
 	if s.client != nil {
 		v.LastUsed = s.lastUsed
@@ -126,7 +171,7 @@ func (m *Manager) viewLocked(s *server) View {
 	if s.spec.Remote() {
 		v.Where = "remote"
 	} else {
-		v.Missing = MissingRuntime(s.spec.Command)
+		v.Missing = MissingRuntime(m.placed(s.spec).Command)
 	}
 	v.Args = make([]string, len(s.spec.Args))
 	for i, a := range s.spec.Args {
@@ -145,7 +190,9 @@ func (m *Manager) viewLocked(s *server) View {
 	for _, k := range sortedKeys(s.spec.Headers) {
 		v.Headers = append(v.Headers, Variable{Key: k, Value: mask(sec.Headers[k]), Secret: true})
 	}
-	for _, def := range m.definitionsLocked(s) {
+	defs := m.definitionsLocked(s)
+	forModel := len(defs)
+	for i, def := range append(defs, m.pageDefinitionsLocked(s)...) {
 		remote := ""
 		for _, t := range s.tools {
 			if toolID(s.id, t.Name) == def.ID {
@@ -156,7 +203,7 @@ func (m *Manager) viewLocked(s *server) View {
 		_, changed := s.policies[remote]
 		v.Tools = append(v.Tools, ToolView{
 			ID: def.ID, Name: def.Name, Remote: remote, Description: def.Description, Risk: def.Risk,
-			Policy: def.DefaultPolicy, Changed: changed && remote != "", Enabled: !m.registry.IsDisabled(def.ID),
+			Policy: def.DefaultPolicy, Changed: changed && remote != "", Enabled: !m.registry.IsDisabled(def.ID), PageOnly: i >= forModel,
 		})
 	}
 	return v

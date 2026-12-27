@@ -44,7 +44,7 @@ const Version = "0.32.2"
 
 // Spec is the environment mlx-lm runs in.
 func Spec() pyenv.Spec {
-	return pyenv.Spec{Name: ID, Requirements: []string{"mlx-lm==" + Version, "mlx==0.33.0"}}
+	return pyenv.Spec{Name: ID, Requirements: []string{"mlx-lm==" + Version, "mlx==0.33.0", "llguidance==1.11.0"}}
 }
 
 // Supported reports whether MLX runs on this computer: Apple silicon only.

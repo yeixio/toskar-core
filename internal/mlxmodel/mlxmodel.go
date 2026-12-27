@@ -120,8 +120,8 @@ func Inspect(dir string) (Details, error) {
 	if len(shards) == 0 || c.ModelType == "" {
 		return Details{}, ErrNotMLX
 	}
-	mlx := c.Quantization != nil && c.Quantization.Bits > 0
-	d := Details{Name: name(dir), Architecture: c.ModelType, Parameters: parameters, ContextLength: c.MaxPositions, Layers: c.Layers, Template: template(dir)}
+	d, mlx := c.details()
+	d.Name, d.Parameters, d.Template = name(dir), parameters, template(dir)
 	for _, shard := range shards {
 		size, format, err := checkShard(filepath.Join(dir, shard))
 		if err != nil {
@@ -133,6 +133,14 @@ func Inspect(dir string) (Details, error) {
 	if !mlx {
 		return Details{}, ErrNotMLX
 	}
+	return d, nil
+}
+
+// details is what config.json says by itself, and whether it says the
+// weights are quantized for MLX. One that doesn't may still be MLX's: the
+// weights, or the repository, say so.
+func (c config) details() (d Details, quantized bool) {
+	d = Details{Architecture: c.ModelType, ContextLength: c.MaxPositions, Layers: c.Layers}
 	if c.Text != nil {
 		if d.ContextLength == 0 {
 			d.ContextLength = c.Text.MaxPositions
@@ -143,8 +151,39 @@ func Inspect(dir string) (Details, error) {
 	}
 	if c.Quantization != nil && c.Quantization.Bits > 0 {
 		d.Quantization = fmt.Sprintf("%dbit", c.Quantization.Bits)
+		return d, true
 	}
-	return d, nil
+	return d, false
+}
+
+// ReadConfig reads a config.json before the rest of its model is here
+// (#1709), and reports whether it says the weights are quantized for MLX.
+func ReadConfig(r io.Reader) (d Details, quantized bool, err error) {
+	var c config
+	if err := json.NewDecoder(io.LimitReader(r, maxText)).Decode(&c); err != nil {
+		return Details{}, false, fmt.Errorf("config.json: %w", err)
+	}
+	if c.ModelFile != "" {
+		return Details{}, false, ErrOwnCode
+	}
+	d, quantized = c.details()
+	return d, quantized, nil
+}
+
+// Needed reports a file of a model's repository that running it takes: its
+// settings, tokenizer, chat template, and weights. Programs, pictures, and
+// other formats' weights stay behind.
+func Needed(name string) bool {
+	if name == "" || name != filepath.Base(name) || strings.HasPrefix(name, ".") || strings.ContainsAny(name, `/\:`) {
+		return false
+	}
+	switch filepath.Ext(name) {
+	case ".safetensors":
+		return strings.HasPrefix(name, "model")
+	case ".json", ".jinja", ".txt", ".model", ".tiktoken":
+		return true
+	}
+	return false
 }
 
 // weights are the files the weights are in, and how many there are of them,

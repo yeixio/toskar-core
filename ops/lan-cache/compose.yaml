@@ -28,9 +28,11 @@ services:
     ports: ["${BIND:-0.0.0.0}:8380:8380"]
     environment:
       # Most of the disk nginx may use before it removes the least recently used files.
-      MAX_SIZE: ${MAX_SIZE:-300g}
+      MAX_SIZE: ${MAX_SIZE:-120g}
+      # It also removes them while the disk has less than this free.
+      MIN_FREE: ${MIN_FREE:-100g}
       CACHE_DAYS: ${CACHE_DAYS:-45}
-      NGINX_ENVSUBST_FILTER: "^(MAX_SIZE|CACHE_DAYS)$"
+      NGINX_ENVSUBST_FILTER: "^(MAX_SIZE|MIN_FREE|CACHE_DAYS)$"
     volumes:
       - downloads:/var/cache/lan
     healthcheck:

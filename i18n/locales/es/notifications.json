@@ -209,7 +209,9 @@
     "answerReadyUntitled": "Tu respuesta está lista",
     "answerReadyBody": "El modelo que esperabas ya respondió. Abre el chat para leer la respuesta.",
     "moveAsked": "{{name}} pide ocupar el lugar de este equipo",
-    "moveAskedBody": "Permítelo en Configuración › Computadoras solo si iniciaste allí una mudanza."
+    "moveAskedBody": "Permítelo en Configuración › Computadoras solo si iniciaste allí una mudanza.",
+    "newerPlugin": "{{name}} {{version}} ya está disponible",
+    "newerPluginBody": "Tienes la versión {{installed}}. En Herramientas › Añadir más › Fuentes de herramientas verás qué pide la nueva y podrás actualizarlo."
   },
   "sent": {
     "times": "{{title}} ({{count}} veces)",

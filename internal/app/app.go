@@ -118,6 +118,7 @@ type App struct {
 	Logger        *slog.Logger
 
 	Conversations *repositories.ConversationRepo
+	toolFrames    pageFrames
 	Settings      *repositories.SettingsRepo
 	// Portals keeps chat portals (#205).
 	Portals *portals.Store
@@ -265,6 +266,8 @@ type App struct {
 	StubError func(modelID string) string
 	// MCP runs the MCP tool sources the person added.
 	MCP *mcp.Manager
+	// events run automations when a tool source says something happened.
+	events *eventTriggers
 	// WebTools are web APIs turned into tools (#1139).
 	WebTools *webtools.Store
 	// Artifacts holds chat attachments and files the assistant produced.
@@ -659,7 +662,7 @@ func New(opts Options) (*App, error) {
 	}
 	// Connected services add tools; their credentials stay in the secrets
 	// directory and are added only when a tool runs (§32).
-	a.Connectors = connectors.NewManager(db.SQL, secrets, toolReg, connectors.GitHub{}, connectors.HomeAssistant{}, connectors.Email{}, connectors.Calendar{}, connectors.Flights{}, connectors.Reolink{}, connectors.Frigate{})
+	a.Connectors = connectors.NewManager(db.SQL, secrets, toolReg, connectors.GitHub{}, connectors.HomeAssistant{}, connectors.Email{}, connectors.Calendar{}, connectors.Flights{}, connectors.Reolink{}, connectors.Frigate{}, connectors.Sonarr, connectors.Radarr, connectors.Lidarr, connectors.Jellyfin{}, connectors.Plex{}, connectors.Seerr{})
 	// A Reolink camera's reolink-cli is Toskar's own copy, which it keeps
 	// at the version it was built with (#1559). A sandboxed app can't run
 	// what it downloads.
@@ -670,7 +673,18 @@ func New(opts Options) (*App, error) {
 	// MCP tool sources add tools the same way. Their tool lists are kept,
 	// so none is started until a tool is needed.
 	a.MCP = mcp.NewManager(db.SQL, secrets, toolReg, version.Version, logger)
+	a.events = &eventTriggers{app: a}
 	a.MCP.Sample = a.mcpSample
+	a.MCP.PluginsDir = filepath.Join(cfg.DataDir, "plugins")
+	// TOSKAR_PLUGIN_LIST_URL reads another plugin directory, such as a test
+	// copy.
+	a.MCP.DirectoryURL = config.Env("PLUGIN_LIST_URL")
+	a.MCP.DirectoryCopy = filepath.Join(cfg.DataDir, "cache", "plugins.json")
+	a.MCP.OwnPorts = func() []int { return []int{cfg.APIPort, cfg.InternalPort} }
+	if pyenv.Sandboxed() || pyenv.InContainer(cfg.DataDir) {
+		a.MCP.BundlesOff = "the Mac App Store's Toskar can't run programs from a file; the one from toskar.ai can"
+	}
+	a.usePluginRules(context.Background())
 	// Each git.push, to where it goes (#1415).
 	gittool.Pushed = a.recordPush
 	// Connecting, signing in, and npx or uvx fetching a source (#1415).
@@ -986,6 +1000,10 @@ func New(opts Options) (*App, error) {
 				a.HF = hfclient.New()
 			}
 			a.recordModelSearch(ctx, "search: "+query)
+			// On a Mac that runs Apple's MLX format, those models too (#1709).
+			if a.Models.RunsMLX() {
+				return a.HF.SearchWithMLX(ctx, query, limit)
+			}
 			return a.HF.Search(ctx, query, limit)
 		},
 		ModelStore:     a.modelStore,
@@ -1098,6 +1116,7 @@ func New(opts Options) (*App, error) {
 		StopChat:             a.StopChatFor,
 		ChatTurn:             a.ChatTurn,
 		BrowserView:          a.BrowserView,
+		ToolPages:            a,
 		TakeOverBrowser:      a.TakeOverBrowser,
 		HandBackBrowser:      a.HandBackBrowser,
 		BrowserInput:         a.BrowserInput,
@@ -1122,6 +1141,9 @@ func New(opts Options) (*App, error) {
 			return model, nil, nil
 		}
 		return model, &models.ModelFile{URL: repo.Projector.URL, SHA256: repo.Projector.SHA256, SizeBytes: repo.Projector.Size}, nil
+	}
+	modelMgr.ResolveMLX = func(ctx context.Context, repoURL string) (hfclient.MLXRepo, error) {
+		return a.HF.MLX(ctx, repoURL)
 	}
 	a.setupCaches()
 	a.Lifecycle = &lifecycle.Sweeper{
@@ -1254,12 +1276,12 @@ func New(opts Options) (*App, error) {
 		},
 	}
 	a.API.BindAutomations(api.Dependencies{
-		ListAutomations:       a.Automations.List,
+		ListAutomations:       a.listAutomations,
 		CreateAutomation:      a.createAutomation,
 		AnimalAlerts:          a.animalAlerts,
 		Dashboard:             a.dashboard,
 		SetAnimalAlert:        a.setAnimalAlert,
-		GetAutomation:         a.Automations.History,
+		GetAutomation:         a.automationDetail,
 		ListAutomationRuns:    a.Automations.RunsPage,
 		ClearAutomationRuns:   a.clearAutomationRuns,
 		DeleteAutomationRun:   a.Automations.DeleteRun,
@@ -1829,6 +1851,11 @@ func (a *App) Start(ctx context.Context) error {
 			defer a.wg.Done()
 			a.MCP.Run(ctx)
 		}()
+		a.wg.Add(1)
+		go func() {
+			defer a.wg.Done()
+			a.newerPluginsLoop(ctx)
+		}()
 	}
 	a.indexKnowledge(ctx)
 	// Admins hear once of a newer generation of an installed model (#593).
@@ -1855,6 +1882,14 @@ func (a *App) Start(ctx context.Context) error {
 			go func() {
 				defer a.wg.Done()
 				d.loop(ctx)
+			}()
+		}
+		// Events of plugins and other tool sources run them too (#587).
+		if a.MCP != nil && a.Automations != nil {
+			a.wg.Add(1)
+			go func() {
+				defer a.wg.Done()
+				a.events.loop(ctx)
 			}()
 		}
 	}

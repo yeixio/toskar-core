@@ -110,7 +110,8 @@
   ],
   "noteWord": [
     "note",
-    "checklist"
+    "checklist",
+    "table"
   ],
   "note": [
     "(private note|note privately){:}{item}",
@@ -128,7 +129,7 @@
     "(delete|remove|erase|throw away) {the}{list}"
   ],
   "all": [
-    "(show|open|list|read) (me |)my private (notes|lists|checklists)",
+    "(show|open|list|read) (me |)my private (notes|lists|checklists|tables)",
     "(what's in|what is in) my private notes"
   ]
 }

@@ -15,9 +15,11 @@ type Field struct {
 	Optional    bool   `json:"optional,omitempty"`
 	Placeholder string `json:"placeholder,omitempty"`
 	Default     string `json:"default,omitempty"`
-	// Kind says what the field is for the form: text, folder, file, or
-	// folders (one per line).
+	// Kind says what the field is for the form: text, folder, file,
+	// folders (one per line), number, or switch ("true" when on).
 	Kind string `json:"kind,omitempty"`
+	// Kept is a secret that is already stored. Left blank, it stays.
+	Kept bool `json:"kept,omitempty"`
 
 	// Where the value goes: an environment variable, a header (Format
 	// wraps it, such as "Bearer %s"), or the end of the arguments.

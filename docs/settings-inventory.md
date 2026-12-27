@@ -80,7 +80,7 @@ Columns:
 | Storage limit for models | `model_storage_limit_gb` | Settings › Storage › Storage limit | Models & AI | Application | Advanced | Unlimited | none | Data |
 | Notify when a task finishes | `notify_task_finish` | Settings › Notifications | Notifications | Account (#1391) | Basic | On | none | Behavioral |
 | Notify when a computer goes offline | `notify_peer_offline` | Settings › Notifications | Notifications | Application | Basic | On | Paired computers | Behavioral |
-| Notify about newer models | `notify_newer_models` | Settings › Notifications | Notifications | Application | Basic | On | none | Behavioral |
+| Notify about newer models and plugins | `notify_newer_models` | Settings › Notifications | Notifications | Application | Basic | On | none | Behavioral |
 | Automation digest | `automation_digest` | Settings › Notifications | Notifications | Application | Basic | Off | Automations | Behavioral |
 | Digest time zone | `automation_digest_zone` | Settings › Notifications (set from the browser) | Notifications | Application | Basic | Browser's zone | `automation_digest` | Behavioral |
 | Terminal commands | `tool_terminal` | Settings › Privacy › Tool permissions | Privacy & security | Application | Advanced | Ask | Profiles can be stricter | Security |
@@ -116,6 +116,7 @@ Columns:
 | Use Toskar in other AI apps (MCP) | API Access › Use Toskar in other AI apps | Connections | Application | Advanced | Off | Security, Network |
 | External server | Models › External server | Connections | Application | Advanced | none | Network |
 | Tools, sources, ComfyUI | Tools | Connections | Application | Advanced | Built-in tools | Behavioral, Security |
+| Which plugins may run (`plugin_rules`, or `TOSKAR_PLUGINS`) | Settings › Tools › Tool sources | Connections | Application | Administrative | Any an Admin adds | Security |
 | Turn a camera, its saved positions, and Follow what it sees (`/api/v1/cameras/move`, kept in the camera) | Settings › Tools › Connected services › Reolink camera | Connections | Per camera | Administrative | As set in the camera | Behavioral |
 | People, roles, sign-in, PINs | People | People & portals | Application | Administrative | Owner only | Security |
 | Portals | Portals | People & portals | Application | Administrative | none | Security, Network |

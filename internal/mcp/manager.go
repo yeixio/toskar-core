@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"crypto/x509"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -13,12 +14,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/yeixio/toskar-core/internal/outbound"
+	"github.com/yeixio/toskar-core/internal/plugbox"
 	"github.com/yeixio/toskar-core/internal/tools"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
@@ -79,6 +82,27 @@ type Manager struct {
 	// npx, uvx or bunx fetch (#1415). to is the service's name and host, or
 	// the package registry.
 	Reached func(ctx context.Context, download bool, to, detail string)
+	// PluginsDir is where MCP bundles are unpacked, each in a folder of its
+	// own (#587).
+	PluginsDir string
+	// BundlesOff, when set, says why bundles can't be installed here.
+	BundlesOff string
+	// DirectoryURL is where the plugin directory is read, toskar.ai when
+	// empty. DirectoryCopy is the file the last one is kept in, and Online
+	// what reads it and downloads its files.
+	DirectoryURL  string
+	DirectoryCopy string
+	Online        *http.Client
+	directory     directory
+	// OwnPorts are the ones Toskar listens on, which no plugin may reach.
+	OwnPorts func() []int
+	bundleMu sync.Mutex
+	// rules say which plugins may run. SaveRules keeps them, when set.
+	rules     PluginRules
+	SaveRules func(ctx context.Context, r PluginRules) error
+	// signRoots are the authorities that may vouch for a bundle's signer.
+	// Nil means the ones this computer trusts.
+	signRoots *x509.CertPool
 
 	mu      sync.Mutex
 	servers map[string]*server
@@ -106,6 +130,16 @@ type server struct {
 	connMu   sync.Mutex
 	client   *Client
 	lastUsed time.Time
+	// hidden are the IDs of its tools that only its page may call.
+	hidden []string
+	// stale is set when it said its tools changed while it was still
+	// starting.
+	stale bool
+	// newer is the version the directory has of a plugin that is behind it.
+	newer string
+	// waiting counts the automations waiting for its events, which keep it
+	// running (#587).
+	waiting int
 }
 
 type serverInfo struct {
@@ -115,6 +149,11 @@ type serverInfo struct {
 	Instructions string `json:"instructions,omitempty"`
 	Resources    bool   `json:"resources,omitempty"`
 	Prompts      bool   `json:"prompts,omitempty"`
+	// Events are what it can say happened, for automations (#587).
+	Events []RemoteEvent `json:"events,omitempty"`
+	// AskAfter is when to ask it again which versions of MCP it speaks, for
+	// one that stopped or said nothing when it was asked.
+	AskAfter time.Time `json:"ask_after,omitzero"`
 }
 
 type pendingSignIn struct {
@@ -191,6 +230,7 @@ func (m *Manager) Run(ctx context.Context) {
 			return
 		case <-tick.C:
 			m.stopIdle()
+			m.dropUploads(m.now().Add(-uploadKept))
 		}
 	}
 }
@@ -199,7 +239,7 @@ func (m *Manager) stopIdle() {
 	m.mu.Lock()
 	var idle []*Client
 	for _, s := range m.servers {
-		if s.client != nil && m.now().Sub(s.lastUsed) > m.IdleAfter {
+		if s.client != nil && s.waiting == 0 && m.now().Sub(s.lastUsed) > m.IdleAfter {
 			idle = append(idle, s.client)
 			s.client = nil
 			s.logs.add("info", "Stopped after sitting idle. It starts again when a tool is needed.")
@@ -245,13 +285,20 @@ func (m *Manager) closeAll() {
 }
 
 // AddRequest is one way to add a source: a gallery entry with answers, a
-// spec (from pasted text or the advanced form), or a server another app
-// on this computer has.
+// spec (from pasted text or the advanced form), a server another app on
+// this computer has, or a bundle file.
 type AddRequest struct {
-	Preset string            `json:"preset,omitempty"`
-	Spec   *Spec             `json:"spec,omitempty"`
-	Import *ImportRef        `json:"import,omitempty"`
-	Values map[string]string `json:"values,omitempty"`
+	Preset string     `json:"preset,omitempty"`
+	Spec   *Spec      `json:"spec,omitempty"`
+	Import *ImportRef `json:"import,omitempty"`
+	// Bundle is the ID ReadBundle gave a file.
+	Bundle string `json:"bundle,omitempty"`
+	// Update lets the file replace the version of it that is installed.
+	Update bool `json:"update,omitempty"`
+	// Network is what a bundle that doesn't say what it needs may reach:
+	// hosts, * for any site, or none.
+	Network *[]string         `json:"network,omitempty"`
+	Values  map[string]string `json:"values,omitempty"`
 	// RedirectBase is the address the browser reaches Yggdrasil at, for a
 	// sign-in that has to come back to it.
 	RedirectBase string `json:"redirect_base,omitempty"`
@@ -290,7 +337,10 @@ func (m *Manager) specFor(req AddRequest) (Spec, error) {
 		}
 		return Spec{}, fmt.Errorf("%s is no longer in that app's settings", req.Import.Name)
 	case req.Spec != nil:
-		return req.Spec.Fill(req.Values), nil
+		spec := req.Spec.Fill(req.Values)
+		// Only installing one says where a bundle is.
+		spec.Bundle = nil
+		return spec, nil
 	}
 	return Spec{}, errors.New("choose a gallery entry, paste a server's settings, or fill in the form")
 }
@@ -333,6 +383,9 @@ func (m *Manager) appSourceLocked(provider string) *server {
 // except a service that needs you to sign in: that is stored, and the
 // result says where to sign in.
 func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
+	if req.Bundle != "" {
+		return m.addBundle(ctx, req)
+	}
 	spec, err := m.specFor(req)
 	if err != nil {
 		return Added{}, err
@@ -354,6 +407,11 @@ func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
 		}
 		return Added{}, fmt.Errorf("still needed: %s", strings.Join(labels, ", "))
 	}
+	return m.add(ctx, spec, req.RedirectBase)
+}
+
+// add connects to a complete spec and stores it.
+func (m *Manager) add(ctx context.Context, spec Spec, redirectBase string) (Added, error) {
 	stored, sec := split(spec)
 
 	m.mu.Lock()
@@ -378,7 +436,7 @@ func (m *Manager) Add(ctx context.Context, req AddRequest) (Added, error) {
 		if err != nil {
 			return Added{}, err
 		}
-		signIn, err := m.startSignIn(ctx, srv, req.RedirectBase, authErr)
+		signIn, err := m.startSignIn(ctx, srv, redirectBase, authErr)
 		if err != nil {
 			return Added{Server: m.view(srv)}, err
 		}
@@ -414,13 +472,20 @@ func (m *Manager) adopt(ctx context.Context, srv *server, c *Client) error {
 			return fmt.Errorf("connected, but could not list its tools: %w", err)
 		}
 	}
+	var events []RemoteEvent
+	if c.HasEvents {
+		var err error
+		if events, err = c.ListEvents(ctx); err != nil {
+			srv.logs.add("error", "Could not list its events: "+err.Error())
+		}
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old := srv.client
 	srv.client, srv.lastUsed = c, m.now()
 	srv.tools = list
 	srv.info = serverInfo{Name: c.Server.Name, Version: c.Server.Version, Protocol: c.Version,
-		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts}
+		Instructions: truncate(c.Instructions, 2000), Resources: c.HasResources, Prompts: c.HasPrompts, Events: events, AskAfter: m.askAfter(srv, c)}
 	srv.status, srv.errText, srv.checked = StatusReady, "", m.now().UTC()
 	if old != nil && old != c {
 		go old.Close()
@@ -429,8 +494,30 @@ func (m *Manager) adopt(ctx context.Context, srv *server, c *Client) error {
 	return nil
 }
 
+// askAfter is when to ask a source for its versions again.
+func (m *Manager) askAfter(srv *server, c *Client) time.Time {
+	switch {
+	case c.Silent:
+		return m.now().UTC().Add(probeAgain)
+	case c.modern:
+		return time.Time{}
+	}
+	return srv.info.AskAfter
+}
+
 // watch notes when a running source stops on its own.
 func (m *Manager) watch(srv *server, c *Client) {
+	m.mu.Lock()
+	stale := srv.stale
+	srv.stale = false
+	m.mu.Unlock()
+	if stale {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			m.refreshTools(ctx, srv)
+		}()
+	}
 	<-c.Done()
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -452,6 +539,8 @@ type Update struct {
 	SharePaired   *bool             `json:"share_paired,omitempty"`
 	Keywords      *[]string         `json:"keywords,omitempty"`
 	Policies      map[string]string `json:"policies,omitempty"`
+	// Network replaces what a plugin in a sandbox may reach.
+	Network *[]string `json:"network,omitempty"`
 }
 
 // Update changes settings that need no new connection.
@@ -461,6 +550,11 @@ func (m *Manager) Update(ctx context.Context, id string, u Update) (View, error)
 	srv, ok := m.servers[id]
 	if !ok {
 		return View{}, fmt.Errorf("%w %q", ErrUnknown, id)
+	}
+	if u.Network != nil {
+		if err := srv.setNetwork(*u.Network); err != nil {
+			return View{}, err
+		}
 	}
 	if u.Name != nil && strings.TrimSpace(*u.Name) != "" {
 		srv.spec.Name = strings.TrimSpace(*u.Name)
@@ -510,6 +604,41 @@ func (m *Manager) Update(ctx context.Context, id string, u Update) (View, error)
 	return m.viewLocked(srv), nil
 }
 
+// setNetwork changes what a plugin may reach from its next start, which is
+// now if it runs. The caller holds the lock.
+func (srv *server) setNetwork(list []string) error {
+	if srv.spec.Bundle == nil || !srv.spec.Bundle.Sandboxed {
+		return errors.New("only a plugin in a sandbox has a list of addresses it may reach")
+	}
+	ref := *srv.spec.Bundle
+	old := ref.Hosts
+	ref.Hosts = nil
+	for _, raw := range list {
+		if strings.TrimSpace(raw) == "" {
+			continue
+		}
+		h, err := plugbox.ParseHost(raw, true)
+		if err != nil {
+			return err
+		}
+		// One that stays as the plugin asked for it isn't the person's.
+		asked := h
+		asked.Typed = false
+		if slices.Contains(old, asked) {
+			h = asked
+		}
+		if !slices.Contains(ref.Hosts, h) {
+			ref.Hosts = append(ref.Hosts, h)
+		}
+	}
+	srv.spec.Bundle = &ref
+	if srv.client != nil {
+		go srv.client.Close()
+		srv.client = nil
+	}
+	return nil
+}
+
 func cleanKeywords(in []string) []string {
 	var out []string
 	for _, k := range in {
@@ -531,6 +660,11 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	}
 	old, _ := m.readSecrets(id)
 	spec = spec.Fill(values)
+	// What was a secret stays one, whatever its name.
+	spec.hidden = map[string]bool{}
+	for k := range old.Env {
+		spec.hidden["env:"+k] = true
+	}
 	if spec.Env == nil {
 		spec.Env = map[string]string{}
 	}
@@ -550,12 +684,13 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	for i, a := range spec.Args {
 		if a == "" && old.Args[i] != "" {
 			spec.Args[i] = old.Args[i]
+			spec.hidden[fmt.Sprintf("arg:%d", i)] = true
 		}
 	}
 	if spec.ClientSecret == "" {
 		spec.ClientSecret = old.ClientSecret
 	}
-	spec.Preset = srv.spec.Preset
+	spec.Preset, spec.Bundle = srv.spec.Preset, srv.spec.Bundle
 	if err := spec.Validate(); err != nil {
 		return View{}, err
 	}
@@ -563,6 +698,7 @@ func (m *Manager) Replace(ctx context.Context, id string, spec Spec, values map[
 	if stored.URL == srv.spec.URL {
 		sec.OAuth = old.OAuth
 	}
+	sec.Settings = old.Settings
 	if err := m.writeSecrets(id, sec); err != nil {
 		return View{}, err
 	}
@@ -599,8 +735,13 @@ func (m *Manager) Remove(ctx context.Context, id string) error {
 	if err := m.secrets.Delete(secretName(id)); err != nil {
 		return err
 	}
-	_, err := m.db.ExecContext(ctx, `DELETE FROM mcp_servers WHERE id = ?`, id)
-	return err
+	if _, err := m.db.ExecContext(ctx, `DELETE FROM mcp_servers WHERE id = ?`, id); err != nil {
+		return err
+	}
+	if srv.spec.Bundle != nil {
+		return m.removeBundle(srv.spec.Bundle)
+	}
+	return nil
 }
 
 // Check connects again, lists the tools, and records the result.
@@ -682,14 +823,33 @@ func (m *Manager) live(ctx context.Context, srv *server) (*Client, error) {
 	m.mu.Lock()
 	srv.client, srv.lastUsed = c, m.now()
 	srv.info.Resources, srv.info.Prompts = c.HasResources, c.HasPrompts
+	if after := m.askAfter(srv, c); m.servers[srv.id] == srv && (srv.info.Protocol != c.Version || !srv.info.AskAfter.Equal(after)) {
+		srv.info.Protocol, srv.info.AskAfter = c.Version, after
+		_ = m.saveLocked(context.WithoutCancel(ctx), srv)
+	}
+	c.know(srv.tools)
 	srv.logs.add("info", "Started.")
+	unlisted := c.HasEvents && len(srv.info.Events) == 0
 	m.mu.Unlock()
+	if unlisted {
+		// One added before Toskar knew of events.
+		go func() {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+			defer cancel()
+			_ = m.refreshEvents(ctx, srv, c)
+		}()
+	}
 	go m.watch(srv, c)
 	return c, nil
 }
 
 // dial connects to a source with its secrets.
 func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
+	if b := srv.spec.Bundle; b != nil {
+		if err := m.PluginRules().err(b.Publisher, b.File); err != nil {
+			return nil, err
+		}
+	}
 	sec, _ := m.readSecrets(srv.id)
 	spec := join(srv.spec, sec)
 	hooks := Hooks{
@@ -731,18 +891,41 @@ func (m *Manager) dial(ctx context.Context, srv *server) (*Client, error) {
 	}
 	// What a program sends can't be seen, so none runs while nothing may
 	// leave this computer (#232).
-	if err := outbound.Program(); err != nil {
+	// A plugin in a sandbox goes out through Toskar, which refuses it then.
+	sandboxed := spec.Bundle != nil && spec.Bundle.Sandboxed
+	if err := outbound.Program(); err != nil && !sandboxed {
 		return nil, err
 	}
+	spec = m.placed(spec)
 	args := make([]string, len(spec.Args))
 	for i, a := range spec.Args {
 		args[i] = expandHome(a)
 	}
-	t, err := StartProcess(spec.Command, args, spec.Env, expandHome(spec.Dir), func(line string) { srv.logs.add("output", line) })
-	if err != nil {
-		return nil, err
+	start := func(ask bool) (*Client, error) {
+		var t Transport
+		var err error
+		if sandboxed {
+			t, err = m.startSandboxed(ctx, srv, spec, args)
+		} else {
+			t, err = StartProcess(spec.Command, args, spec.Env, expandHome(spec.Dir), func(line string) { srv.logs.add("output", line) })
+		}
+		if err != nil {
+			return nil, err
+		}
+		return connect(ctx, t, hooks, m.version, ask)
 	}
-	return Connect(ctx, t, hooks, m.version)
+	m.mu.Lock()
+	ask := !m.now().Before(srv.info.AskAfter)
+	m.mu.Unlock()
+	c, err := start(ask)
+	var ended *errProbeEnded
+	if errors.As(err, &ended) {
+		// Some older servers stop at any question before the handshake.
+		if c, err = start(false); err == nil {
+			c.Silent = true
+		}
+	}
+	return c, err
 }
 
 // rootsOf are the folders a source on this computer was given, such as
@@ -767,6 +950,7 @@ func rootsOf(spec Spec) []Root {
 func (m *Manager) refreshTools(ctx context.Context, srv *server) {
 	m.mu.Lock()
 	c := srv.client
+	srv.stale = c == nil
 	m.mu.Unlock()
 	if c == nil {
 		return
@@ -845,6 +1029,7 @@ func (m *Manager) Call(ctx context.Context, serverID, name string, args map[stri
 		}
 		return nil, errors.New(redact(err.Error(), secrets))
 	}
+	m.tellAnswer(ctx, srv, name, args, res, secrets)
 	out, err := resultMap(res)
 	if err != nil {
 		return nil, errors.New(redact(err.Error(), secrets))
@@ -929,6 +1114,22 @@ func (m *Manager) Logs(id string) ([]LogLine, error) {
 	return srv.logs.list(), nil
 }
 
+// pageDefinitionsLocked are the tools only a source's page may call. The
+// model isn't offered them.
+func (m *Manager) pageDefinitionsLocked(srv *server) []tools.Definition {
+	var defs []tools.Definition
+	taken := map[string]bool{}
+	for _, t := range srv.tools {
+		// Two names can make one id, and the first has it.
+		id := toolID(srv.id, t.Name)
+		if !taken[id] && !t.seenBy("model") && t.seenBy("app") {
+			defs = append(defs, m.definition(srv, t))
+		}
+		taken[id] = true
+	}
+	return defs
+}
+
 // definitions are a source's tools as the catalog lists them.
 func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 	cues := cuesFor(srv)
@@ -940,22 +1141,11 @@ func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 			continue
 		}
 		seen[id] = true
-		risk := riskOf(t)
-		policy := defaultPolicy(risk)
-		if srv.spec.Remote() && srv.spec.Preset == "" {
-			// A server on the web that isn't from the gallery says itself
-			// which tools only read, and nothing checks it. Ask before each
-			// until the person allows it (#1209); its risk still shows.
-			policy = tools.PolicyAsk
+		if t.seenBy("model") {
+			def := m.definition(srv, t)
+			def.Cues = cues
+			defs = append(defs, def)
 		}
-		if p := srv.policies[t.Name]; p != "" {
-			policy = p
-		}
-		defs = append(defs, tools.Definition{
-			ID: id, Name: displayName(t), Description: truncate(strings.TrimSpace(t.Description), 600),
-			Capability: srv.id, Source: "mcp:" + srv.id, Schema: compactSchema(t.InputSchema),
-			DefaultPolicy: policy, Risk: risk, Cues: cues, Always: srv.always,
-		})
 	}
 	if srv.info.Resources {
 		for _, r := range resourceTools {
@@ -971,6 +1161,27 @@ func (m *Manager) definitionsLocked(srv *server) []tools.Definition {
 		}
 	}
 	return defs
+}
+
+// definition is what the catalog says of one of a source's tools.
+func (m *Manager) definition(srv *server, t RemoteTool) tools.Definition {
+	risk := riskOf(t)
+	policy := defaultPolicy(risk)
+	if srv.spec.Remote() && srv.spec.Preset == "" || srv.spec.Bundle != nil {
+		// A server on the web that isn't from the gallery, or one from a
+		// bundle, says itself which tools only read, and nothing checks
+		// it. Ask before each until the person allows it (#1209, #587);
+		// its risk still shows.
+		policy = tools.PolicyAsk
+	}
+	if p := srv.policies[t.Name]; p != "" {
+		policy = p
+	}
+	return tools.Definition{
+		ID: toolID(srv.id, t.Name), Name: displayName(t), Description: truncate(strings.TrimSpace(t.Description), 600),
+		Capability: srv.id, Source: "mcp:" + srv.id, Schema: compactSchema(t.InputSchema),
+		DefaultPolicy: policy, Risk: risk, Always: srv.always,
+	}
 }
 
 // resourceTools let the model read what a source offers as resources.
@@ -1016,13 +1227,22 @@ var genericWords = map[string]bool{"all": true, "tools": true, "tool": true, "se
 // replacing what it had.
 func (m *Manager) registerLocked(srv *server) {
 	m.unregisterLocked(srv)
+	if m.pluginBlockedLocked(srv) != "" {
+		return
+	}
 	defs := m.definitionsLocked(srv)
 	names := map[string]string{}
 	for _, t := range srv.tools {
-		names[toolID(srv.id, t.Name)] = t.Name
+		if id := toolID(srv.id, t.Name); names[id] == "" {
+			names[id] = t.Name
+		}
 	}
 	for _, def := range defs {
 		m.registry.Register(&sourceTool{m: m, serverID: srv.id, name: names[def.ID], def: def})
+	}
+	for _, def := range m.pageDefinitionsLocked(srv) {
+		m.registry.Register(&sourceTool{m: m, serverID: srv.id, name: names[def.ID], def: def})
+		srv.hidden = append(srv.hidden, def.ID)
 	}
 	tools.SetConnected("mcp:"+srv.id, defs)
 	host := ""
@@ -1030,6 +1250,9 @@ func (m *Manager) registerLocked(srv *server) {
 		if u, err := url.Parse(srv.spec.URL); err == nil {
 			host = u.Host
 		}
+	} else if srv.spec.Bundle != nil && srv.spec.Bundle.Sandboxed {
+		// Its connections go through the gate one by one.
+		host = "localhost"
 	}
 	m.hosts.Store(srv.id, host)
 }
@@ -1054,6 +1277,10 @@ func (m *Manager) unregisterLocked(srv *server) {
 		}
 	}
 	tools.SetConnected("mcp:"+srv.id, nil)
+	for _, id := range srv.hidden {
+		m.registry.Unregister(id)
+	}
+	srv.hidden = nil
 }
 
 // sourceTool runs one of a source's tools through the registry.
@@ -1258,6 +1485,7 @@ var fetchers = map[string]string{
 	"bunx": "the npm registry",
 	"uvx":  "PyPI",
 	"pipx": "PyPI",
+	"uv":   "PyPI",
 }
 
 // reached tells Reached that a source went online by itself: one on the
@@ -1280,6 +1508,14 @@ func (m *Manager) reached(ctx context.Context, spec Spec, what string) {
 		return
 	}
 	if registry, ok := fetchers[filepath.Base(spec.Command)]; ok {
+		if spec.Bundle != nil && spec.Bundle.Sandboxed {
+			// Told as it connects.
+			return
+		}
+		if spec.Bundle != nil {
+			m.Reached(ctx, true, registry, "the packages "+spec.Name+" needs, when they aren't kept from before")
+			return
+		}
 		m.Reached(ctx, true, registry, spec.Command+" "+packageOf(spec.Args)+", to start "+spec.Name+"; it downloads the package when it isn't kept from before")
 	}
 }

@@ -376,7 +376,7 @@
       "toskarFolder": "Toskar's models folder"
     },
     "link": {
-      "description": "A direct link to a .gguf file. A Hugging Face link is checked against the file's checksum, and a vision model's image support comes with it.",
+      "description": "A direct link to a .gguf file. On a Mac with an M1 chip or newer, the Hugging Face page of a model in Apple's MLX format works too. A Hugging Face link is checked against the file's checksum, and a vision model's image support comes with it.",
       "url": "Link",
       "name": "Name (optional)",
       "check": "Check the link",

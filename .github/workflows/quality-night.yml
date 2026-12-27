@@ -1,0 +1,46 @@
+name: Quality night
+
+# Starts the weekly quality run (quality.yml) at night in Juneau, when nobody
+# needs the rig's card. GitHub starts this repository's schedules 4 to 10 hours
+# late, so a schedule on quality.yml itself ran in the morning, and slowed the
+# voice people were using (2026-12-21). This asks every hour instead, and goes
+# on only between midnight and 4 AM, once a week, when no other run on the rig
+# is going or waiting. It's a workflow of its own so that a start with nothing
+# to do can't push a waiting run out of the quality group.
+
+on:
+  schedule:
+    - cron: '53 0-9,23 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: quality-night
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    steps:
+      - name: Start the weekly run, if it's time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() { echo "Not now: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          workflows=repos/$GITHUB_REPOSITORY/actions/workflows
+          hour=$(date -u -d '9 hours ago' +%-H)
+          [ "$hour" -lt 4 ] || skip "it's $hour o'clock in Juneau, and this starts between midnight and 4 AM."
+          since=$(date -u -d '156 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh api "$workflows/quality.yml/runs?created=%3E$since&per_page=100" --jq '[.workflow_runs[] | select(.display_title == "Weekly quality")] | length')
+          [ "$recent" = 0 ] || skip "the weekly run started within the last week."
+          for w in quality moe-bench aidevgen-bench; do
+            for status in queued pending waiting in_progress; do
+              busy=$(gh api "$workflows/$w.yml/runs?status=$status&per_page=1" --jq .total_count)
+              [ "$busy" = 0 ] || skip "$w is $status."
+            done
+          done
+          gh api -X POST "$workflows/quality.yml/dispatches" -f ref="$GITHUB_REF_NAME" -f 'inputs[weekly]=true'
+          echo "Started the weekly quality run." | tee -a "$GITHUB_STEP_SUMMARY"

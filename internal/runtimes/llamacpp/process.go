@@ -285,6 +285,8 @@ func (r *Runtime) startModelOn(ctx context.Context, cfg pluginapi.ModelStartConf
 		}
 		if arch := unknownArchitecture(logPath); arch != "" {
 			err = &tooOldError{arch: arch, version: det.Version}
+		} else if missing := missingLibrary(logPath); missing != nil {
+			err = missing
 		}
 		return pluginapi.RunningModel{}, pluginapi.LoadFailed(err)
 	}

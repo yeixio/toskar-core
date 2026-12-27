@@ -17,8 +17,11 @@ on:
         options: [start, stop, clear]
         default: start
       max_size:
-        description: 'Most disk the downloads cache may use, such as 300g. Its least recently used files go first.'
-        default: 300g
+        description: 'Most disk the downloads cache may use, such as 120g. Its least recently used files go first.'
+        default: 120g
+      min_free:
+        description: 'Free disk to keep, such as 100g. With less, the same files go first.'
+        default: 100g
       cache_days:
         description: 'Days a file is kept after it was last asked for.'
         default: '45'
@@ -47,11 +50,13 @@ jobs:
         working-directory: ops/lan-cache
         env:
           MAX_SIZE: ${{ inputs.max_size }}
+          MIN_FREE: ${{ inputs.min_free }}
           CACHE_DAYS: ${{ inputs.cache_days }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          [[ "$MAX_SIZE" =~ ^[0-9]+[kmg]$ ]] || { echo "::error::max_size must be a number and k, m or g, such as 300g."; exit 1; }
+          [[ "$MAX_SIZE" =~ ^[0-9]+[kmg]$ ]] || { echo "::error::max_size must be a number and k, m or g, such as 120g."; exit 1; }
+          [[ "$MIN_FREE" =~ ^[0-9]+[kmg]$ ]] || { echo "::error::min_free must be a number and k, m or g, such as 100g."; exit 1; }
           [[ "$CACHE_DAYS" =~ ^[0-9]+$ ]] || { echo "::error::cache_days must be a whole number."; exit 1; }
           docker compose build --pull
           docker compose pull docker

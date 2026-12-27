@@ -1019,6 +1019,17 @@
     "cut": "… 回答的其余部分在聊天中。",
     "fileName": "Toskar 回答"
   },
+  "pages": {
+    "name": "{{title}}，来自 {{source}}",
+    "show": "显示页面",
+    "hide": "隐藏页面",
+    "loading": "正在打开页面…",
+    "gone": "此页面已不可用。",
+    "linkAsk": "该页面想打开一个网站：",
+    "linkOpen": "打开",
+    "linkNo": "不打开",
+    "asks": "来自 {{source}} 的页面请求此操作。"
+  },
   "workPanel": {
     "title": "来源和文件",
     "sources": "来源",

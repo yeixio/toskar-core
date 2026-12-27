@@ -11,6 +11,7 @@ import { answerLanguages, nameInItself } from '@/i18n/answerLanguages'
 import { currencyName, formatDate, formatLocale } from '@/i18n/format'
 import { readNumber } from './number'
 import { AutomationActions } from './AutomationActions'
+import { EventArguments } from './EventArguments'
 import { AnimalPicker } from './AnimalPicker'
 import { KITTEN_CREDIT } from '@/features/settings/voiceSamples'
 import { ModelNeeds } from '@/features/settings/ModelNeeds'
@@ -26,7 +27,7 @@ import {
   visibleTask,
   weekdayName,
 } from './parseRequest'
-import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
+import { IDEAS, availableIdeas, buildIdea, ideaDefaults, ideaReady, isEvent, isPlayer, isRing, type IdeaField, type IdeaId, type IdeaValues } from './ideas'
 import { ShownError, shownOr, type Shown } from '@/components/ui/ShownError'
 import { profileName } from '@/features/profiles/profilePresentation'
 
@@ -92,6 +93,8 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   // A device trigger's state to wait for, and the wait after a run (#586).
   const [deviceTo, setDeviceTo] = useState(initial?.trigger?.to ?? '')
   const [cooldown, setCooldown] = useState(initial?.trigger?.cooldown_seconds || 60)
+  // What a plugin's event asks for (#587).
+  const [eventArgs, setEventArgs] = useState<Record<string, unknown>>(initial?.trigger?.arguments ?? {})
   // Says each run's answer at the door, with quiet hours (#667).
   const [saying, setSaying] = useState(Boolean(initial?.say))
   const [quiet, setQuiet] = useState(Boolean(initial?.say?.quiet_from))
@@ -150,6 +153,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
     }
   }, [looking, reolinkCameras])
   const watchable = devices.filter((d) => d.kind !== 'camera')
+  const watched = watchable.find((d) => d.device === triggerURL)
   const speakers = cameras.filter((d) => d.connector === 'reolink')
   const speaker = speakers.length > 0
   // Unless chosen, it speaks through the Reolink camera it looks at.
@@ -313,12 +317,24 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   }
 
   function currentTrigger(): AutomationTrigger {
-    if (triggerKind === 'device') return { kind: 'device', connector: connectorOf(triggerURL), device: triggerURL, to: deviceTo.trim() || undefined, cooldown_seconds: cooldown }
+    if (triggerKind === 'device') return { kind: 'device', connector: connectorOf(triggerURL), device: triggerURL, to: deviceTo.trim() || undefined, cooldown_seconds: cooldown, ...(connectorOf(triggerURL) === 'plugin' && Object.keys(eventArgs).length > 0 ? { arguments: eventArgs } : {}) }
     return watchTrigger(triggerKind, triggerURL, afterWhen)
   }
 
   function connectorOf(device: string): DeviceConnector {
-    return (devices.find((d) => d.device === device)?.connector ?? 'homeassistant') as DeviceConnector
+    // One that's no longer listed, such as an old TV's app, keeps its service.
+    const saved = initial?.trigger?.device === device ? initial.trigger.connector : undefined
+    return (devices.find((d) => d.device === device)?.connector ?? saved ?? 'homeassistant') as DeviceConnector
+  }
+
+  /** Watches a device. One on a media server starts at what's usually wanted: something starts to play (#1309). */
+  function pickDevice(device: string) {
+    const [from, to] = [connectorOf(triggerURL), connectorOf(device)]
+    setTriggerURL(device)
+    if (device !== triggerURL) setEventArgs({})
+    if (isEvent(to)) setDeviceTo('')
+    else if (isPlayer(to) && !deviceTo) setDeviceTo('on')
+    else if (isPlayer(from) && !isPlayer(to)) setDeviceTo('')
   }
 
   function currentNotification(): AutomationInput['notification'] {
@@ -469,7 +485,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
               setTriggerKind(next)
               // The link, folder, or automation is the kind's own.
               if (next === 'after' && triggerKind !== 'after') setTriggerURL(others[0]?.id ?? '')
-              else if (next === 'device' && triggerKind !== 'device') setTriggerURL(watchable[0]?.device ?? '')
+              else if (next === 'device' && triggerKind !== 'device') pickDevice(watchable[0]?.device ?? '')
               else if ((triggerKind === 'after' || triggerKind === 'device') && next !== triggerKind) setTriggerURL('')
               // A webhook, a follower, or a device runs only when started; watching checks every hour to start with.
               if (next === 'webhook' || next === 'after' || next === 'device') {
@@ -493,7 +509,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
           <>
             <label className="block space-y-1 text-sm">
               <span className="text-ink-muted">{t('form.device')}</span>
-              <select className="field w-full" value={triggerURL} onChange={(event) => setTriggerURL(event.target.value)} required>
+              <select className="field w-full" value={triggerURL} onChange={(event) => pickDevice(event.target.value)} required>
                 {triggerURL && !watchable.some((d) => d.device === triggerURL) ? <option value={triggerURL}>{triggerURL}</option> : null}
                 {deviceKinds(watchable).map((kind) => (
                   <optgroup key={kind} label={t(`form.deviceKinds.${kind}`)}>
@@ -507,9 +523,10 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                   </optgroup>
                 ))}
               </select>
+              {watched?.description ? <span className="block text-xs text-ink-faint">{watched.description}</span> : null}
             </label>
-            {/* A doorbell's button has nothing sensible to type here (#1341). */}
-            {connectorOf(triggerURL) === 'reolink' && isRing(triggerURL) && !deviceTo ? null : (
+            {/* A doorbell's button (#1341), a finished download, and a new request have nothing sensible to type here. */}
+            {((connectorOf(triggerURL) === 'reolink' && isRing(triggerURL)) || isEvent(connectorOf(triggerURL))) && !deviceTo ? null : (
             <label className="block space-y-1 text-sm">
               <span className="text-ink-muted">{t('form.deviceTo')}</span>
               <input
@@ -521,7 +538,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 onChange={(event) => setDeviceTo(event.target.value)}
               />
               <datalist id="automation-device-states">
-                {deviceStates(watchable.find((d) => d.device === triggerURL)?.state).map((state) => (
+                {deviceStates(watchable.find((d) => d.device === triggerURL)).map((state) => (
                   <option key={state} value={state} />
                 ))}
               </datalist>
@@ -537,6 +554,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
                 ))}
               </select>
             </label>
+            <EventArguments key={triggerURL} schema={watched?.input_schema} values={eventArgs} onChange={setEventArgs} />
           </>
         ) : triggerKind === 'after' ? (
           <>
@@ -574,7 +592,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
         ) : null}
       </div>
       {triggerKind === 'device' ? (
-        <p className="text-xs text-ink-faint">{t('form.deviceHint')}</p>
+        <p className="text-xs text-ink-faint">{connectorOf(triggerURL) === 'plugin' ? t('form.eventHint') : t('form.deviceHint')}</p>
       ) : triggerKind === 'webhook' ? (
         <p className="text-xs text-ink-faint">{t('form.webhookHint')}</p>
       ) : triggerKind === 'after' ? (
@@ -1212,7 +1230,7 @@ function splitInterval(seconds: number): { amount: number; unit: IntervalUnit } 
 // How long a device trigger waits after a run, in seconds (#586).
 const COOLDOWNS = [15, 60, 300, 900, 3600]
 const MAX_CAMERAS = 4
-const DEVICE_KIND_ORDER: Device['kind'][] = ['sensor', 'switch', 'light', 'lock', 'cover', 'climate', 'speaker', 'other']
+const DEVICE_KIND_ORDER: Device['kind'][] = ['sensor', 'switch', 'light', 'lock', 'cover', 'climate', 'speaker', 'event', 'other']
 
 /** The kinds present, sensors first. */
 function deviceKinds(list: Device[]): Device['kind'][] {
@@ -1220,7 +1238,9 @@ function deviceKinds(list: Device[]): Device['kind'][] {
 }
 
 /** States to suggest: common ones, and the device's own now. */
-function deviceStates(current?: string): string[] {
+function deviceStates(device?: Device): string[] {
+  if (isPlayer(device?.connector)) return ['on', 'paused', 'off']
+  const current = device?.state
   const common = ['on', 'off', 'open', 'closed', 'locked', 'unlocked', 'home', 'not_home']
   return current && !common.includes(current) ? [current, ...common] : common
 }

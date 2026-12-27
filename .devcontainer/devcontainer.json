@@ -3,7 +3,7 @@
   "image": "mcr.microsoft.com/devcontainers/go:1.26-trixie",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "22",
+      "version": "26",
       "nodeGypDependencies": false
     }
   },

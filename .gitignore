@@ -66,3 +66,4 @@ quality-score-*/
 # Python bytecode
 __pycache__/
 *.pyc
+*.mcpb

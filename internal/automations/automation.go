@@ -166,6 +166,11 @@ type Automation struct {
 	// LastErrorCode and LastErrorDetails are its stable code and values (#588).
 	LastErrorCode    string         `json:"last_error_code,omitempty"`
 	LastErrorDetails map[string]any `json:"last_error_details,omitempty"`
+	// TriggerError is why nothing can start it now, such as its plugin being
+	// turned off, with its stable code and values (#587).
+	TriggerError        string         `json:"trigger_error,omitempty"`
+	TriggerErrorCode    string         `json:"trigger_error_code,omitempty"`
+	TriggerErrorDetails map[string]any `json:"trigger_error_details,omitempty"`
 	// LastStatus and LastResult summarize the newest occurrence. List fills them.
 	LastStatus RunStatus `json:"last_status,omitempty"`
 	LastResult string    `json:"last_result,omitempty"`

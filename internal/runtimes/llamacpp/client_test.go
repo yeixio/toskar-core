@@ -315,6 +315,14 @@ func TestClosedThink(t *testing.T) {
 		{[]string{"\n", "Answer"}, "\nAnswer"},
 		{[]string{"</think>"}, ""},
 		{[]string{"  ", "</thi"}, "  </thi"},
+		// One on a line of its own further on goes too (#1409).
+		{[]string{"17 + 25 is 42.\n</", "think>\n\n", "**42**"}, "17 + 25 is 42.\n\n\n**42**"},
+		{[]string{"42\n", "</think>"}, "42\n"},
+		{[]string{"42\n</think>  \r\nDone"}, "42\n\nDone"},
+		// In a sentence, or in a code block, it's the answer's own.
+		{[]string{"R1 ends with </think>\n", "</think> ends it"}, "R1 ends with </think>\n</think> ends it"},
+		{[]string{"```\n<think>\n</think>\n", "```\nSo"}, "```\n<think>\n</think>\n```\nSo"},
+		{[]string{"a\n </thinking>"}, "a\n </thinking>"},
 	} {
 		l := &closedThink{}
 		got := ""

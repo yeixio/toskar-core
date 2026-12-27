@@ -1019,6 +1019,17 @@
     "cut": "… 回答の続きはチャットにあります。",
     "fileName": "Toskar の回答"
   },
+  "pages": {
+    "name": "{{title}}（{{source}}）",
+    "show": "ページを表示",
+    "hide": "ページを隠す",
+    "loading": "ページを開いています…",
+    "gone": "このページは利用できなくなりました。",
+    "linkAsk": "ページが次のウェブサイトを開こうとしています：",
+    "linkOpen": "開く",
+    "linkNo": "開かない",
+    "asks": "{{source}} のページからの要求です。"
+  },
   "workPanel": {
     "title": "情報源とファイル",
     "sources": "情報源",

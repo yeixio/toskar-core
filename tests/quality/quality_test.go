@@ -287,6 +287,10 @@ func TestQualitySet(t *testing.T) {
 		if !c.On("core") {
 			continue
 		}
+		// TOSKAR_QUALITY_ONLY=tools runs only the cases with tools (#1316).
+		if config.Env("QUALITY_ONLY") == "tools" && len(c.Setup.Tools) == 0 {
+			continue
+		}
 		planned = append(planned, c.ID)
 		// A run that can't go on, such as one whose daemon now wants a key,
 		// stops with that reason instead of failing every case left.
@@ -308,6 +312,11 @@ func TestQualitySet(t *testing.T) {
 	sum := summarizeRuns(report, planned)
 	v := gate(sum, minPass(d.Name()), baselineSummary(t, file.Cases, planned, deflection))
 	t.Logf("quality: %s with the %s model. %s", sum.line(), d.Name(), v.note)
+	var used tokensUsed
+	for _, row := range report {
+		used.add(row.Result)
+	}
+	t.Logf("quality: %s", used)
 	if path := config.Env("QUALITY_REPORT"); path != "" {
 		md := markdownReport(d.Name(), report, sum, minPass(d.Name()), v)
 		writeReport(t, d, build, path, md)
@@ -315,6 +324,26 @@ func TestQualitySet(t *testing.T) {
 	if v.fail {
 		t.Errorf("%s %s", sum.sentence(), v.note)
 	}
+}
+
+// tokensUsed is what models read and wrote for a set's answers, to compare
+// settings by (#1316).
+type tokensUsed struct{ answers, prompt, completion int }
+
+func (u *tokensUsed) add(r Result) {
+	if r.Run == nil || len(r.Run.Models) == 0 {
+		return
+	}
+	u.answers++
+	for _, m := range r.Run.Models {
+		u.prompt += m.PromptTokens
+		u.completion += m.CompletionTokens
+	}
+}
+
+func (u tokensUsed) String() string {
+	n := max(u.answers, 1)
+	return fmt.Sprintf("%d tokens read and %d written an answer, over %d answers", u.prompt/n, u.completion/n, u.answers)
 }
 
 // qualityDriver is the model the set runs against: the stub, a served

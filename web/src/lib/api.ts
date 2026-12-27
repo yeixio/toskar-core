@@ -71,6 +71,9 @@ import type {
   MCPSignIn,
   MCPImportCandidate,
   MCPLogLine,
+  MCPBundle,
+  PluginDirectory,
+  PluginRules,
   MCPParsed,
   MCPPrompt,
   MCPServer,
@@ -200,6 +203,7 @@ import type {
   PortalUsage,
   VoicePersonaInput,
   VoicePersonas,
+  ToolPage,
 } from '@/types/api'
 import type { Upload } from '@/lib/upload'
 import { positionForMessage } from '@/lib/deviceLocation'
@@ -384,6 +388,13 @@ async function responseError(response: Response): Promise<ApiError> {
 
 function badResponse(status: number): ApiError {
   return new ApiError(status, `The service sent an answer the app couldn't read (HTTP ${status}).`, 'BAD_RESPONSE', { status })
+}
+
+/** What a page asked for, or an error when its page or source is gone. */
+async function forPage(answer: Promise<unknown>): Promise<unknown> {
+  const got = await answer
+  if (got === null) throw new Error('not found')
+  return got
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
@@ -1363,6 +1374,27 @@ export const api = {
     request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser/input`, { method: 'POST', body: JSON.stringify({ events }) }),
   closeBrowser: (id: string) => request<null>(`/api/v1/conversations/${encodeURIComponent(id)}/browser`, { method: 'DELETE' }),
 
+  /** A page a tool answered with, to show in a frame (#587). */
+  toolPage: (id: string, page: string) =>
+    request<ToolPage>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}`),
+  /** Runs one of the page's own source's tools for it; waits while the person decides. */
+  callPageTool: (id: string, page: string, name: string, args: Record<string, unknown>, signal?: AbortSignal) =>
+    forPage(
+      request<unknown>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}/call`, {
+        method: 'POST',
+        body: JSON.stringify({ name, arguments: args }),
+        signal,
+      }),
+    ),
+  readPageResource: (id: string, page: string, uri: string, signal?: AbortSignal) =>
+    forPage(
+      request<unknown>(`/api/v1/conversations/${encodeURIComponent(id)}/pages/${encodeURIComponent(page)}/resource`, {
+        method: 'POST',
+        body: JSON.stringify({ uri }),
+        signal,
+      }),
+    ),
+
   getConversationSummary: async (id: string): Promise<ConversationSummary | null> => {
     try {
       const sum = await request<ConversationSummary>(`/api/v1/conversations/${encodeURIComponent(id)}/summary`)
@@ -1908,6 +1940,23 @@ export const api = {
   /** Reads pasted settings, a web address, or a command line into servers. */
   parseMCP: async (text: string) =>
     (await request<MCPParsed[]>('/api/v1/mcp/parse', { method: 'POST', body: JSON.stringify({ text }) })) ?? [],
+
+  /** Reads a plugin's file, on the Toskar computer, without running it. */
+  readMCPBundle: (file: Blob) =>
+    request<MCPBundle>('/api/v1/mcp/bundles', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }),
+
+  /** The Official MCP Registry's plugins, 30 at a time (#587). */
+  pluginDirectory: async (q: string, offset: number) =>
+    (await request<PluginDirectory>(`/api/v1/mcp/directory?q=${encodeURIComponent(q)}&offset=${offset}`)) ?? { plugins: [], total: 0 },
+
+  /** Downloads a listed plugin and reads it. Nothing of it runs. */
+  readListedPlugin: (name: string) =>
+    request<MCPBundle>('/api/v1/mcp/directory/bundle', { method: 'POST', body: JSON.stringify({ name }) }),
+
+  /** Which plugins may run on the Toskar computer. */
+  getPluginRules: () => request<PluginRules>('/api/v1/mcp/plugin-rules'),
+  setPluginRules: (mode: PluginRules['mode'], allowed: string[]) =>
+    request<PluginRules>('/api/v1/mcp/plugin-rules', { method: 'PUT', body: JSON.stringify({ mode, allowed }) }),
 
   mcpShare: () => request<MCPShare>('/api/v1/mcp/share'),
 

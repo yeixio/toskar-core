@@ -32,6 +32,14 @@ export function specSummary(spec: Pick<MCPSpec, 'command' | 'args' | 'url'>): st
   return [spec.command, ...(spec.args ?? []).map((a) => (a === '' ? '••••' : a))].join(' ')
 }
 
+/** The lines of a text that say something. */
+export function lines(text: string): string[] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+}
+
 /** Lines of KEY=value or Name: value into a map. */
 export function linesToMap(text: string, sep: '=' | ':'): Record<string, string> {
   const out: Record<string, string> = {}
@@ -43,9 +51,9 @@ export function linesToMap(text: string, sep: '=' | ':'): Record<string, string>
   return out
 }
 
-/** Quotes an argument that has spaces, so splitArgs reads it back whole. */
+/** Quotes an argument that is blank or has spaces, so splitArgs reads it back whole. */
 export function quoteArg(a: string): string {
-  return /\s/.test(a) ? `"${a}"` : a
+  return a === '' || /\s/.test(a) ? `"${a}"` : a
 }
 
 /** Splits a command line on spaces, keeping quoted parts together. */
@@ -62,6 +70,7 @@ export type Tone = 'ok' | 'warn' | 'bad' | 'idle'
 /** What a source's status line says, in plain words. */
 export function statusOf(s: MCPServer): { text: string; tone: Tone } {
   if (s.status === 'off') return { text: i18n.t('tools:status.off'), tone: 'idle' }
+  if (s.plugin?.blocked) return { text: i18n.t(s.plugin.blocked === 'off' ? 'tools:status.pluginsOff' : 'tools:status.pluginUnlisted'), tone: 'warn' }
   if (s.status === 'sign_in') return { text: i18n.t('tools:status.signIn'), tone: 'warn' }
   if (s.status === 'error') {
     const text = s.error ? i18n.t('tools:status.needsAttentionError', { error: s.error }) : i18n.t('tools:status.needsAttention')

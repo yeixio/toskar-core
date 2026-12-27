@@ -1,0 +1,42 @@
+{
+  "manifest_version": "0.3",
+  "name": "weather-station",
+  "display_name": "Weather station",
+  "version": "1.0.0",
+  "description": "Reads your own weather station, and tells when it starts to rain.",
+  "author": { "name": "Your name" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "STATION_ADDRESS": "${user_config.address}",
+        "STATION_KEY": "${user_config.key}"
+      }
+    }
+  },
+  "tools": [{ "name": "current_weather", "description": "What the weather station measures now." }],
+  "user_config": {
+    "address": {
+      "type": "string",
+      "title": "Station address",
+      "description": "Such as http://192.168.1.50:8100",
+      "required": true
+    },
+    "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "If your station asks for one.",
+      "sensitive": true
+    }
+  },
+  "compatibility": { "runtimes": { "node": ">=22" } },
+  "_meta": {
+    "ai.toskar": {
+      "network": ["${user_config.address}"],
+      "keywords": ["weather station", "rain gauge"]
+    }
+  }
+}

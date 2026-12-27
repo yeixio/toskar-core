@@ -14,8 +14,8 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # The build runs on Node 22: its types stay on 22 until #347 moves the
-      # build to Node 26.
+      # The build runs on Node 26 (.nvmrc): its types move to a new major
+      # version when the build does.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: npm

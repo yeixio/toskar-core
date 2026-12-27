@@ -252,6 +252,8 @@ type Dependencies struct {
 	StopChat func(ctx context.Context, conversationID string) bool
 	// ChatTurn is what a chat's running turn has done so far (#1017).
 	ChatTurn func(ctx context.Context, conversationID string) (contracts.ChatTurn, error)
+	// ToolPages are the pages that tools answer with (#587).
+	ToolPages ToolPages
 	// The chat's browser: watched, taken over, used, handed back, and closed
 	// by its person (#1370).
 	BrowserView        func(ctx context.Context, conversationID string, after int64, wait time.Duration) (contracts.BrowserView, error)
@@ -512,6 +514,7 @@ func (s *Server) routes() {
 	api.HandleFunc("/conversations/{id}/messages", s.handleConversationMessages).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/turn", s.handleChatTurn).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/automation-drafts/{draft_id}", s.handleCreateDraftedAutomation).Methods(http.MethodPost)
+	s.registerPageRoutes(api)
 	api.HandleFunc("/conversations/{id}/browser", s.handleBrowserView).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/browser", s.handleCloseBrowser).Methods(http.MethodDelete)
 	api.HandleFunc("/conversations/{id}/browser/take-over", s.handleTakeOverBrowser).Methods(http.MethodPost)
@@ -931,6 +934,8 @@ var publicRoutes = map[string]bool{
 	http.MethodPost + " /api/v1/portals/{slug}/enter": true,
 	// A shared chat's link is its proof (#1585).
 	http.MethodGet + " /api/v1/shared/{token}": true,
+	// A page's frame can't send a key, so its address is the proof (#587).
+	http.MethodGet + " /api/v1/page-frames/{token}": true,
 }
 
 // unsafeMethod changes something, so a session's request must come from

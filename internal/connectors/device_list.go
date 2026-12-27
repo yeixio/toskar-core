@@ -2,6 +2,7 @@ package connectors
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"sort"
 	"strings"
@@ -17,6 +18,10 @@ type Device struct {
 	Name   string `json:"name"`
 	Kind   string `json:"kind"`
 	State  string `json:"state"`
+	// Description and InputSchema say what a tool source's event is and
+	// what it asks for (#587).
+	Description string          `json:"description,omitempty"`
+	InputSchema json.RawMessage `json:"input_schema,omitempty"`
 }
 
 // Device kinds.
@@ -30,6 +35,8 @@ const (
 	KindCover   = "cover"
 	KindClimate = "climate"
 	KindOther   = "other"
+	// KindEvent is something a tool source says happened (#587).
+	KindEvent = "event"
 )
 
 // haKinds are Home Assistant's domains by kind.
@@ -62,6 +69,26 @@ func (m *Manager) Devices(ctx context.Context) ([]Device, error) {
 				return nil, sanitizeErr(err, secretsOnly(s, cred))
 			}
 			out = append(out, cams...)
+		}
+	}
+	for _, id := range []string{"sonarr", "radarr", "lidarr", "jellyfin", "plex", "seerr"} {
+		s, err := m.service(id)
+		if err != nil {
+			continue
+		}
+		cred, err := m.credential(id)
+		if err != nil {
+			continue
+		}
+		switch s := s.(type) {
+		case arrNews:
+			out = append(out, s.devices()...)
+		case Jellyfin:
+			out = append(out, jellyfinDevices(ctx, m.client, cred)...)
+		case Plex:
+			out = append(out, plexDevices(ctx, m.client, cred)...)
+		case Seerr:
+			out = append(out, seerrDevices()...)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {

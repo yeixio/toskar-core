@@ -39,6 +39,10 @@ type Sampling struct {
 	TopK int     `json:"top_k,omitempty"`
 	MinP float64 `json:"min_p,omitempty"`
 	Seed *int64  `json:"seed,omitempty"`
+	// The penalties, from -2 to 2, make words already written less likely:
+	// more for each time (frequency), or once they're there (presence).
+	FrequencyPenalty float64 `json:"frequency_penalty,omitempty"`
+	PresencePenalty  float64 `json:"presence_penalty,omitempty"`
 }
 
 // Check says what's out of range, naming the field.
@@ -52,6 +56,10 @@ func (s Sampling) Check() error {
 		return errors.New("min_p must be between 0 and 1")
 	case s.Seed != nil && *s.Seed < 0:
 		return errors.New("seed must be 0 or more")
+	case s.FrequencyPenalty < -2 || s.FrequencyPenalty > 2:
+		return errors.New("frequency_penalty must be between -2 and 2")
+	case s.PresencePenalty < -2 || s.PresencePenalty > 2:
+		return errors.New("presence_penalty must be between -2 and 2")
 	}
 	return nil
 }
@@ -70,6 +78,12 @@ func (s Sampling) Apply(body map[string]any) {
 	}
 	if s.Seed != nil {
 		body["seed"] = *s.Seed
+	}
+	if s.FrequencyPenalty != 0 {
+		body["frequency_penalty"] = s.FrequencyPenalty
+	}
+	if s.PresencePenalty != 0 {
+		body["presence_penalty"] = s.PresencePenalty
 	}
 }
 

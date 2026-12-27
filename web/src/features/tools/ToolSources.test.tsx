@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
@@ -10,6 +10,11 @@ vi.mock('@/lib/api', () => ({
   api: {
     listMCPServers: vi.fn(),
     addMCPServer: vi.fn(),
+    readMCPBundle: vi.fn(),
+    pluginDirectory: vi.fn(),
+    readListedPlugin: vi.fn(),
+    getPluginRules: vi.fn(),
+    setPluginRules: vi.fn(),
     updateMCPServer: vi.fn(),
     checkMCPServer: vi.fn(),
     removeMCPServer: vi.fn(),
@@ -113,6 +118,7 @@ describe('ToolSources', () => {
   beforeEach(() => {
     current = []
     vi.mocked(api.listMCPServers).mockReset().mockImplementation(async () => current)
+    vi.mocked(api.getPluginRules).mockReset().mockResolvedValue({ mode: 'any', allowed: [] })
     vi.mocked(api.mcpGallery).mockReset().mockResolvedValue([folders, linearGallery])
     vi.mocked(api.mcpImportCandidates).mockReset().mockResolvedValue([])
     vi.mocked(api.addMCPServer).mockReset()
@@ -136,6 +142,216 @@ describe('ToolSources', () => {
     expect(screen.getByText(/1 that read, and 1 that change things and ask you first/)).toBeInTheDocument()
     expect(api.addMCPServer).toHaveBeenCalledWith({ preset: 'folders', values: { folders: '~/Projects' } })
     expect(await screen.findByText(/Ready · 2 tools · starts when needed/)).toBeInTheDocument()
+  })
+
+  it('adds a plugin from its file, once its settings are filled in', async () => {
+    const bundle = {
+      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [{ name: 'get_weather' }], sandbox: 'missing' as const, signature: 'none' as const, folders: [],
+      fields: [
+        { key: 'pin', label: 'PIN', secret: true },
+        { key: 'round', label: 'Round', kind: 'switch' as const, optional: true, default: 'false' },
+      ],
+    }
+    vi.mocked(api.readMCPBundle).mockResolvedValue(bundle)
+    vi.mocked(api.addMCPServer).mockImplementation(async () => {
+      current = [server({ name: 'Weather station', plugin: { version: '1.0.0', sandboxed: false, network: [] } })]
+      return { server: current[0] }
+    })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    const file = new File(['zip'], 'weather.mcpb')
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [file] } })
+    expect(await screen.findByText('Version 1.0.0, by Ana')).toBeInTheDocument()
+    expect(screen.getByText(/runs with your own access.*Install bubblewrap/)).toBeInTheDocument()
+    const add = screen.getByRole('button', { name: 'Add Weather station' })
+    expect(add).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '1234' } })
+    fireEvent.click(screen.getByLabelText('Round'))
+    fireEvent.click(add)
+    await screen.findByText(/is ready with 2 tools/)
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '1234', round: 'true' } })
+    expect(await screen.findByText('plugin, version 1.0.0')).toBeInTheDocument()
+  })
+
+  it('finds a plugin in the directory, and downloads it only when asked', async () => {
+    const notes = { name: 'io.github.bo/notes', title: 'Notes', description: 'Reads notes', version: '1.0.0' }
+    const weather = { name: 'io.github.ana/weather', title: 'Weather station', description: 'Your own', version: '1.0.0', downloads: 1200, repository: 'https://github.com/ana/weather' }
+    vi.mocked(api.pluginDirectory).mockImplementation(async (q, offset) =>
+      q ? { plugins: [weather], total: 1 } : offset ? { plugins: [weather], total: 31 } : { plugins: [notes], total: 31, stale: true },
+    )
+    vi.mocked(api.readListedPlugin).mockRejectedValueOnce(new Error('GitHub is away')).mockResolvedValue({
+      id: 'abc', name: 'Weather station', version: '1.0.0', author: 'Ana', tools: [], sandbox: 'off', signature: 'none', folders: [], fields: [],
+    })
+    vi.mocked(api.addMCPServer).mockImplementation(async () => ({ server: server({ name: 'Weather station' }) }))
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Directory' }))
+    expect(await screen.findByText('Notes')).toBeInTheDocument()
+    expect(screen.getByText(/^Found: 31 toskar.ai couldn't be reached/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByText('Weather station')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Search plugins'), { target: { value: 'weather ' } })
+    await waitFor(() => expect(screen.queryByText('Notes')).toBeNull())
+    expect(api.pluginDirectory).toHaveBeenLastCalledWith('weather', 0)
+
+    fireEvent.click(screen.getByText('Weather station'))
+    expect(screen.getByRole('link', { name: 'Its code' })).toHaveAttribute('href', 'https://github.com/ana/weather')
+    expect(api.readListedPlugin).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    expect(await screen.findByText(/GitHub is away/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Weather station' }))
+    await screen.findByText(/is ready with 2 tools/)
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {} })
+  })
+
+  it('offers a newer version of a plugin, and shows what it asks for before updating', async () => {
+    const plugin = { version: '1.0.0', sandboxed: false, network: [], listed: 'io.github.ana/weather' }
+    current = [server({ name: 'Weather station', plugin: { ...plugin, newer: '1.1.0' } })]
+    vi.mocked(api.readListedPlugin).mockResolvedValue({
+      id: 'def', name: 'Weather station', version: '1.1.0', installed: '1.0.0', author: 'Ana', tools: [], sandbox: 'off', signature: 'none', folders: [], fields: [],
+    })
+    vi.mocked(api.addMCPServer).mockImplementation(async () => {
+      current = [server({ name: 'Weather station', plugin: { ...plugin, version: '1.1.0' } })]
+      return { server: current[0] }
+    })
+    renderIt()
+    expect(await screen.findByText('Version 1.1.0 is out.')).toBeInTheDocument()
+    expect(api.readListedPlugin).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Weather station' }))
+    await waitFor(() => expect(screen.queryByText('Version 1.1.0 is out.')).toBeNull())
+    expect(api.readListedPlugin).toHaveBeenCalledWith('io.github.ana/weather')
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'def', values: {}, update: true })
+    expect(screen.getByText('plugin, version 1.1.0')).toBeInTheDocument()
+  })
+
+  it('shows what a plugin in a sandbox may do, and changes it later', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({
+      id: 'abc', name: 'Weather station', version: '1.0.0', tools: [], sandbox: 'on', signature: 'none' as const,
+      fields: [{ key: 'out', label: 'Reports', kind: 'folder', optional: true }],
+      folders: [{ label: 'Reports', write: true }], network: ['{Station address}', 'api.weather.example'],
+    })
+    vi.mocked(api.addMCPServer).mockImplementation(async () => {
+      current = [server({ name: 'Weather station', plugin: { version: '1.0.0', sandboxed: true, network: ['api.weather.example'] } })]
+      return { server: current[0] }
+    })
+    vi.mocked(api.updateMCPServer).mockImplementation(async () => current[0])
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'weather.mcpb')] } })
+    expect(await screen.findByText('Reports: it reads and changes them')).toBeInTheDocument()
+    expect(screen.getByText('The address in “Station address”')).toBeInTheDocument()
+    expect(screen.getByText('api.weather.example')).toBeInTheDocument()
+    expect(screen.queryByText(/runs with your own access/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add Weather station' }))
+    await screen.findByText(/is ready with/)
+    expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { out: '' } })
+    fireEvent.click(await screen.findByText('plugin, version 1.0.0, in a sandbox'))
+    const list = await screen.findByLabelText(/Addresses it may reach/)
+    expect(list).toHaveValue('api.weather.example')
+    fireEvent.change(list, { target: { value: 'api.weather.example\n nas.local \n' } })
+    fireEvent.click(within(list.closest('form')!).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.updateMCPServer).toHaveBeenCalledWith(expect.anything(), { network: ['api.weather.example', 'nas.local'] }))
+  })
+
+  it('asks what a plugin may reach when its file does not say', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '1', tools: [], sandbox: 'on', signature: 'none' as const, fields: [], folders: [] })
+    vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({}) })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'adder.mcpb')] } })
+    const add = await screen.findByRole('button', { name: 'Add Adder' })
+    expect(add).toBeDisabled()
+    fireEvent.click(screen.getByLabelText('Only these addresses'))
+    expect(add).toBeDisabled()
+    fireEvent.change(screen.getByLabelText(/One per line, such as/), { target: { value: 'api.example.com' } })
+    fireEvent.click(add)
+    await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {}, network: ['api.example.com'] }))
+  })
+
+  it('updates an installed plugin, marking what is new', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({
+      id: 'abc', name: 'Weather station', version: '1.1.0', author: 'Bo', installed: '1.0.0', installed_author: 'Ana', tools: [], sandbox: 'on', signature: 'none' as const,
+      fields: [
+        { key: 'pin', label: 'PIN', help: 'On the back', secret: true, kept: true },
+        { key: 'count', label: 'Readings', default: '7' },
+      ],
+      network: ['a.example', 'b.example'], new_network: ['b.example'], folders: [],
+    })
+    vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({ id: 'weather-station', name: 'Weather station' }) })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'weather.mcpb')] } })
+    expect(await screen.findByText(/Version 1.0.0 is installed/)).toBeInTheDocument()
+    expect(screen.getByText(/made by Ana. This file names Bo/)).toBeInTheDocument()
+    expect(screen.getByText('On the back. Leave it blank to keep the one you have.')).toBeInTheDocument()
+    expect(screen.getByText('b.example').closest('li')).toHaveTextContent('new')
+    expect(screen.getByText('a.example').closest('li')).not.toHaveTextContent('new')
+    fireEvent.click(screen.getByRole('button', { name: 'Update Weather station' }))
+    await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: { pin: '', count: '7' }, update: true }))
+  })
+
+  it('says who signed a plugin, and when the publisher changes', async () => {
+    const file = { id: 'abc', name: 'Adder', version: '2', author: 'Ana', installed: '1', tools: [], sandbox: 'on' as const, fields: [], folders: [], network: [] }
+    vi.mocked(api.readMCPBundle)
+      .mockResolvedValueOnce({ ...file, signature: 'signed', publisher: 'Bo Ltd', issuer: 'Test Authority', installed_publisher: 'Ana Ltd' })
+      .mockResolvedValueOnce({ ...file, id: 'abd', signature: 'unknown', installed_publisher: 'Ana Ltd' })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    const choose = () => fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'adder.mcpb')] } })
+    choose()
+    expect(await screen.findByText('Signed by Bo Ltd. Test Authority checked the name.')).toBeInTheDocument()
+    expect(screen.getByText(/was signed by Ana Ltd. This file is signed by Bo Ltd/)).toBeInTheDocument()
+    choose()
+    expect(await screen.findByText(/was signed by Ana Ltd. This file isn't/)).toBeInTheDocument()
+    expect(screen.getByText(/signed by someone this computer can't check/)).toBeInTheDocument()
+  })
+
+  it('allows only listed plugins', async () => {
+    current = [server({ name: 'Adder', plugin: { version: '1', sandboxed: true, network: [], blocked: 'listed' } })]
+    vi.mocked(api.getPluginRules).mockResolvedValue({ mode: 'any', allowed: [] })
+    vi.mocked(api.setPluginRules).mockResolvedValue({ mode: 'listed', allowed: ['Ana Ltd'], by: 'Ada', at: '2026-12-26T10:00:00Z' })
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc123', name: 'Tank', version: '2', blocked: 'listed', signature: 'none', tools: [], sandbox: 'on', fields: [], folders: [], network: [] })
+    renderIt()
+    expect(await screen.findByText('Not on the list of plugins allowed on this computer')).toBeInTheDocument()
+    const rules = await screen.findByRole('combobox', { name: 'Which plugins may run' })
+    expect(screen.queryByLabelText(/Plugins on the list/)).not.toBeInTheDocument()
+    fireEvent.change(rules, { target: { value: 'listed' } })
+    fireEvent.change(screen.getByLabelText(/Plugins on the list/), { target: { value: 'Ana Ltd\n\n' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.setPluginRules).toHaveBeenCalledWith('listed', ['Ana Ltd']))
+    expect(await screen.findByText(/Last changed by Ada/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'tank.mcpb')] } })
+    expect(await screen.findByText('abc123')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Tank' })).toBeDisabled()
+  })
+
+  it('shows rules set where Toskar is deployed, and leaves them', async () => {
+    vi.mocked(api.getPluginRules).mockResolvedValue({ mode: 'off', allowed: [], fixed: true })
+    renderIt()
+    expect(await screen.findByRole('combobox', { name: 'Which plugins may run' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+  })
+
+  it('starts an update from what the plugin may reach', async () => {
+    vi.mocked(api.readMCPBundle).mockResolvedValue({ id: 'abc', name: 'Adder', version: '2', installed: '1', tools: [], sandbox: 'on', signature: 'none' as const, fields: [], folders: [], reaches: ['nas.local:8123'] })
+    vi.mocked(api.addMCPServer).mockResolvedValue({ server: server({ id: 'adder', name: 'Adder' }) })
+    renderIt()
+    fireEvent.click(await screen.findByRole('button', { name: 'Add tools' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'From a file' }))
+    fireEvent.change(screen.getByLabelText(/A plugin's file/), { target: { files: [new File(['zip'], 'adder.mcpb')] } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Adder' }))
+    await waitFor(() => expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'abc', values: {}, network: ['nas.local:8123'], update: true }))
   })
 
   it('opens the sign-in for a service that needs one', async () => {

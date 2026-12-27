@@ -97,11 +97,24 @@ var thinkingTags = []string{"<think>", "</think>", "<|channel|>", "<|message|>"}
 // 400 to 1,300 tokens on most days, and past 2,048 on some (#1048).
 const room = 4096
 
-// tries is how many times a thinking-on answer is asked again when its
-// thinking used all of its room and never reached an answer. The check is
-// how llama.cpp parts thinking from the answer, not how well a small model
-// reasons, and a model that loops on every try still fails.
+// tries is how many times a question is asked, until an answer has no
+// problems. The check is how llama.cpp parts thinking from the answer, not
+// how well a small model reasons: R1's 1.5B distill adds 17 and 25 wrong
+// about one night in ten (#1409). A release that parts it wrong does so on
+// every try, and still fails.
 const tries = 3
+
+// until asks until an answer has no problems, or tries run out: the last
+// answer, how many times it was asked, and what's wrong with it.
+func until(ask func() reply, problems func(reply) []string) (reply, int, []string) {
+	for n := 1; ; n++ {
+		r := ask()
+		wrong := problems(r)
+		if len(wrong) == 0 || n == tries {
+			return r, n, wrong
+		}
+	}
+}
 
 func ask(ctx context.Context, endpoint, question string, stream, off bool) reply {
 	return askWith(ctx, endpoint, question, stream, off, "")
@@ -167,8 +180,29 @@ func (r reply) problems(answer string, thinking bool) []string {
 	return out
 }
 
-// TestOutOfRoom checks which answers are asked again: only thinking that
-// used all of its room with no answer, never an error or a short answer.
+// TestUntil checks that a wrong answer is asked for again, and that one
+// that's wrong every time still fails.
+func TestUntil(t *testing.T) {
+	wrong := func(r reply) []string { return r.problems("42", false) }
+	for _, c := range []struct {
+		answers []string
+		asked   int
+		wrong   int
+	}{
+		{[]string{"42"}, 1, 0},
+		{[]string{"32", "it's 42"}, 2, 0},
+		{[]string{"</think> 42", "</think> 42", "</think> 42", "42"}, tries, 1},
+	} {
+		i := 0
+		_, asked, got := until(func() reply { i++; return reply{content: c.answers[i-1]} }, wrong)
+		if asked != c.asked || i != asked || len(got) != c.wrong {
+			t.Errorf("%q: asked %d (%d) times, %q", c.answers, asked, i, got)
+		}
+	}
+}
+
+// TestOutOfRoom checks which answers say the thinking used all of its room:
+// never an error or a short answer.
 func TestOutOfRoom(t *testing.T) {
 	for _, c := range []struct {
 		r    reply
@@ -238,26 +272,42 @@ func TestThinkingFamilies(t *testing.T) {
 			}
 			defer func() { _ = rt.StopModel(context.Background(), m.ID) }()
 
-			on := ask(ctx, m.Endpoint, f.Question, true, false)
-			asked := 1
-			for ; on.outOfRoom() && asked < tries; asked++ {
-				t.Logf("%s: thinking on used all %d tokens without answering; asking again", fam.Family, room)
-				on = ask(ctx, m.Endpoint, f.Question, true, false)
-			}
-			offStream := ask(ctx, m.Endpoint, f.Question, true, true)
-			off := ask(ctx, m.Endpoint, f.Question, false, true)
-			for _, c := range []struct {
-				name     string
-				r        reply
-				thinking bool
-			}{{"thinking on", on, true}, {"thinking off, streamed", offStream, false}, {"thinking off", off, false}} {
-				for _, p := range c.r.problems(f.Answer, c.thinking) {
-					problems = append(problems, c.name+": "+p)
+			// asked is one way of asking: its answer, the cell its tokens
+			// go in, and its problems.
+			asked := func(name string, stream, off bool, more func(reply) []string) (reply, string) {
+				r, n, wrong := until(
+					func() reply { return ask(ctx, m.Endpoint, f.Question, stream, off) },
+					func(r reply) []string { return append(r.problems(f.Answer, !off), more(r)...) },
+				)
+				for _, p := range wrong {
+					problems = append(problems, name+": "+p)
 				}
+				cell := fmt.Sprintf("%d tokens", r.tokens)
+				if !off {
+					cell += fmt.Sprintf(" (%d thinking)", r.reasoned)
+				}
+				if n > 1 {
+					cell += fmt.Sprintf(", try %d", n)
+				}
+				return r, cell
 			}
-			if on.err == "" && on.reasoned == 0 {
-				problems = append(problems, "thinking on: no reasoning tokens counted")
+			on, onCell := asked("thinking on", true, false, func(r reply) []string {
+				switch {
+				case r.outOfRoom():
+					return []string{fmt.Sprintf("used all %d tokens without answering", room)}
+				case r.err == "" && r.reasoned == 0:
+					return []string{"no reasoning tokens counted"}
+				}
+				return nil
+			})
+			fewer := func(r reply) []string {
+				if r.err == "" && on.err == "" && r.tokens >= on.tokens {
+					return []string{fmt.Sprintf("took %d tokens, not fewer than thinking on's %d", r.tokens, on.tokens)}
+				}
+				return nil
 			}
+			_, streamCell := asked("thinking off, streamed", true, true, fewer)
+			_, offCell := asked("thinking off", false, true, fewer)
 			if d.Harmony {
 				// gpt-oss thinks as long as its reasoning effort says, which
 				// its chat template takes (#1140): high, at length, and low,
@@ -270,20 +320,8 @@ func TestThinkingFamilies(t *testing.T) {
 				}
 				t.Logf("%s on %s: reasoning effort low %d thinking tokens, high %d", fam.Family, tag, low.reasoned, high.reasoned)
 			}
-			for _, r := range []reply{offStream, off} {
-				if r.err == "" && on.err == "" && r.tokens >= on.tokens {
-					problems = append(problems, fmt.Sprintf("thinking off took %d tokens, not fewer than thinking on's %d", r.tokens, on.tokens))
-				}
-			}
-			if on.outOfRoom() {
-				problems = append(problems, fmt.Sprintf("thinking on: used all %d tokens without answering, %d times", room, asked))
-			}
-			onCell := fmt.Sprintf("%d tokens (%d thinking)", on.tokens, on.reasoned)
-			if asked > 1 {
-				onCell += fmt.Sprintf(", try %d", asked)
-			}
-			t.Logf("%s on %s: thinks %v; on %d tokens (%d thinking), try %d; off streamed %d, off %d", fam.Family, tag, d.Thinks, on.tokens, on.reasoned, asked, offStream.tokens, off.tokens)
-			fmt.Fprintf(&report, "| %s | %v | %s | %d tokens | %d tokens | %s |\n", fam.Family, d.Thinks, onCell, offStream.tokens, off.tokens, strings.Join(problems, "; "))
+			t.Logf("%s on %s: thinks %v; on %s; off streamed %s, off %s", fam.Family, tag, d.Thinks, onCell, streamCell, offCell)
+			fmt.Fprintf(&report, "| %s | %v | %s | %s | %s | %s |\n", fam.Family, d.Thinks, onCell, streamCell, offCell, strings.Join(problems, "; "))
 		})
 	}
 	if path := os.Getenv("TOSKAR_THINKING_REPORT"); path != "" {

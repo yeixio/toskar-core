@@ -162,3 +162,39 @@ func TestFrigateDevices(t *testing.T) {
 		t.Error("a person seen counts as a ring")
 	}
 }
+
+// A Sonarr or Radarr trigger is something that service did (#1309).
+func TestArrDevices(t *testing.T) {
+	for _, d := range []string{"sonarr/ready", "sonarr/downloading", "sonarr/failed", "sonarr/problem"} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: "sonarr", Device: d}).Validate(); err != nil {
+			t.Errorf("%s: %v", d, err)
+		}
+	}
+	for _, d := range []string{"", "ready", "radarr/ready", "sonarr/", "sonarr/deleted"} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: "sonarr", Device: d}).Validate(); err == nil {
+			t.Errorf("the trigger %q was accepted", d)
+		}
+	}
+}
+
+// A Jellyfin trigger is something playing, anywhere or in one app, and
+// Seerr's is a new request (#1309).
+func TestMediaDevices(t *testing.T) {
+	for d, want := range map[[2]string]bool{
+		{"jellyfin", "jellyfin/playing"}:            true,
+		{"jellyfin", "jellyfin/playing/TW96aWxsYQ"}: true,
+		{"plex", "plex/playing/3f2a"}:               true,
+		{"plex", "jellyfin/playing"}:                false,
+		{"lidarr", "lidarr/ready"}:                  true,
+		{"seerr", "seerr/request"}:                  true,
+		{"jellyfin", "jellyfin/playing/"}:           false,
+		{"jellyfin", "jellyfin/playing/a/b"}:        false,
+		{"jellyfin", "jellyfin/playingx"}:           false,
+		{"jellyfin", "seerr/request"}:               false,
+		{"seerr", "seerr/answer"}:                   false,
+	} {
+		if err := (&Trigger{Kind: TriggerDevice, Connector: d[0], Device: d[1]}).Validate(); (err == nil) != want {
+			t.Errorf("%v: %v", d, err)
+		}
+	}
+}

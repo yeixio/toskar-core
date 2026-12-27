@@ -1,6 +1,7 @@
 package huginn
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -210,5 +211,84 @@ func TestToolsForFlights(t *testing.T) {
 		if offered(msg) {
 			t.Errorf("%q was offered the flight look-up", msg)
 		}
+	}
+}
+
+// Sonarr is looked at for the person's own shows, and offered a search only
+// when they ask for one (#1309).
+func TestToolsForSonarr(t *testing.T) {
+	available := []string{"internet.search", "sonarr.overview", "sonarr.search"}
+	tools.SetConnected("sonarr", []tools.Definition{{ID: "sonarr.overview", Risk: tools.RiskRead}, {ID: "sonarr.search", Risk: tools.RiskWrite}})
+	t.Cleanup(func() { tools.SetConnected("sonarr", nil) })
+	for message, want := range map[string][2]bool{
+		"What's on this week in Sonarr?":                         {true, false},
+		"When is the next episode of Severance?":                 {true, false},
+		"Search Sonarr for the missing episodes of Severance":    {true, true},
+		"Which of my shows are missing episodes?":                {true, false},
+		"My laptop is slow while downloading a big file":         {false, false},
+		"Search for a good recipe with leeks":                    {false, false},
+		"What are the best movies of 2024, and who made them?":   {false, false},
+		"Find me the missing key in this JSON: {\"a\": 1, \"b\"": {false, false},
+	} {
+		got := ToolsFor(Chat, message, available)
+		if has := [2]bool{slices.Contains(got, "sonarr.overview"), slices.Contains(got, "sonarr.search")}; has != want {
+			t.Errorf("%q was offered %v", message, got)
+		}
+	}
+}
+
+// Jellyfin is looked at for what the person has or could watch, and a Seerr
+// request is answered only when they ask to (#1309).
+func TestToolsForJellyfinAndSeerr(t *testing.T) {
+	available := []string{"internet.search", "jellyfin.library", "seerr.requests", "seerr.answer"}
+	tools.SetConnected("jellyfin", []tools.Definition{{ID: "jellyfin.library", Risk: tools.RiskRead}})
+	tools.SetConnected("seerr", []tools.Definition{{ID: "seerr.requests", Risk: tools.RiskRead}, {ID: "seerr.answer", Risk: tools.RiskWrite}})
+	t.Cleanup(func() { tools.SetConnected("jellyfin", nil); tools.SetConnected("seerr", nil) })
+	for message, want := range map[string][3]bool{
+		"Do we have Dune in Jellyfin?":                   {true, false, false},
+		"Do I have any Batman movies?":                   {true, false, false},
+		"What's a good comedy to watch tonight?":         {true, false, false},
+		"What should we watch tonight?":                  {true, false, false},
+		"Any new movie requests?":                        {false, true, false},
+		"Approve the request for Dune in Seerr":          {false, true, true},
+		"Which stocks should I watch out for this year?": {false, false, false},
+		"Write a feature request for a dark mode":        {false, false, false},
+		"What are the best movies of 2024?":              {false, false, false},
+	} {
+		got := ToolsFor(Chat, message, available)
+		if has := [3]bool{slices.Contains(got, "jellyfin.library"), slices.Contains(got, "seerr.requests"), slices.Contains(got, "seerr.answer")}; has != want {
+			t.Errorf("%q was offered %v", message, got)
+		}
+	}
+}
+
+// Plex's name is part of other words, which aren't about it (#1309).
+func TestAboutPlex(t *testing.T) {
+	for message, want := range map[string]bool{
+		"What's new on Plex?":          true,
+		"Explain this complex theorem": false,
+		"Ask Perplexity":               false,
+	} {
+		if got := aboutService("plex", message); got != want {
+			t.Errorf("%q about Plex: %v", message, got)
+		}
+	}
+}
+
+// Lidarr is looked at for the person's own music (#1309).
+func TestAboutLidarr(t *testing.T) {
+	for message, want := range map[string]bool{
+		"What albums are coming out this month?": true,
+		"Any missing albums?":                    true,
+		"When is the next album by Air?":         true,
+		"What's the best way to learn guitar?":   false,
+		"Make a photo album for grandma":         false,
+	} {
+		if got := aboutService("lidarr", message); got != want {
+			t.Errorf("%q about Lidarr: %v", message, got)
+		}
+	}
+	if !asksToAct("lidarr", "Download the new Air album") || asksToAct("lidarr", "Any missing albums?") {
+		t.Error("asking to search was misread")
 	}
 }

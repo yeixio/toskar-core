@@ -103,6 +103,14 @@ func TestChooseAsset(t *testing.T) {
 	}
 }
 
+// A computer no release has a build for is told so, by its own name.
+func TestChooseAssetForAnotherPlatform(t *testing.T) {
+	r := testRuntime(t, "freebsd", "riscv64", false, release(b11429Assets...))
+	if got, err := r.chooseAsset(context.Background()); err == nil || !strings.Contains(err.Error(), "freebsd-riscv64") {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+}
+
 func TestChooseAssetFallsBackToCPUInNewestRelease(t *testing.T) {
 	// A newer release whose Vulkan build is missing (still building, say)
 	// gets its CPU build rather than an older release's Vulkan one.

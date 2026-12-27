@@ -192,7 +192,9 @@
     "answerReadyUntitled": "回答ができました",
     "answerReadyBody": "待っていたモデルが回答しました。チャットを開いてお読みください。",
     "moveAsked": "{{name}} がこのコンピュータの引き継ぎを求めています",
-    "moveAskedBody": "そちらで自分が引っ越しを始めた場合だけ、設定 › コンピュータで許可してください。"
+    "moveAskedBody": "そちらで自分が引っ越しを始めた場合だけ、設定 › コンピュータで許可してください。",
+    "newerPlugin": "{{name}} {{version}} が出ました",
+    "newerPluginBody": "今のバージョンは{{installed}}です。「ツール › 追加する › ツールソース」で、新しいバージョンが求めるものを確認して更新できます。"
   },
   "sent": {
     "times": "{{title}}（{{count}}回）",

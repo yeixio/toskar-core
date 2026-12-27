@@ -1598,6 +1598,27 @@
     "sent": "Inviato. Controlliamo ogni risultato prima di aggiungerlo ai risultati pubblici.",
     "sendFailed": "Invio non riuscito. Puoi inviarlo tramite GitHub."
   },
+  "answerTest": {
+    "title": "Test delle risposte",
+    "blurb": "Scopri a quante domande su {{total}} un modello risponde bene su questo dispositivo: matematica, logica, collegare i fatti e domande a trabocchetto.",
+    "what": "Le domande sono in inglese e il modello risponde senza ragionare prima. Può volerci un po’. Se puoi, collega il dispositivo alla corrente e tieni Toskar aperto. Le tue chat non vengono toccate e non viene inviato nulla.",
+    "noModel": "Prima scarica un modello su questo dispositivo.",
+    "test": "Prova",
+    "testModel": "Prova {{model}}",
+    "running": "{{model}}: domanda {{number}} di {{total}}",
+    "score": "{{right}} su {{total}} giuste",
+    "partial": "Interrotto prima della fine, quindi questo risultato non viene salvato.",
+    "kinds": {
+      "math": "Matematica",
+      "logic": "Logica",
+      "multihop": "Collegare i fatti",
+      "trick": "Domande a trabocchetto"
+    },
+    "showWrong": "Mostra gli errori",
+    "hideWrong": "Nascondi gli errori",
+    "itsAnswer": "La sua risposta: {{answer}}",
+    "rightAnswer": "Risposta giusta: {{answer}}"
+  },
   "voice": {
     "title": "Voci",
     "intro": "La voce in cui il tuo computer legge ogni lingua: in auto, quando ti fai leggere una risposta, nella modalità vocale e al campanello.",
@@ -1897,5 +1918,82 @@
       "heavy": "Potrebbe essere lento",
       "unsupported": "Non supportato"
     }
+  },
+  "privateNotes": {
+    "title": "Note private",
+    "meta": "Note, elenchi e tabelle che solo tu puoi leggere",
+    "intro": "Note, elenchi e tabelle che solo tu puoi leggere. Sono cifrati sul tuo computer e nessun altro che lo usa può aprirli, nemmeno un amministratore.",
+    "loading": "Caricamento delle note private…",
+    "none": "Ancora niente qui. Scrivi una nota o crea un elenco, per esempio di cose da mettere in valigia.",
+    "noMatch": "Nessun risultato.",
+    "search": "Cerca nelle note private",
+    "newNote": "Nuova nota",
+    "newChecklist": "Nuovo elenco",
+    "newTable": "Nuova tabella",
+    "delete": "Elimina",
+    "deleteAsk_one": "Eliminare {{count}} elemento?",
+    "deleteAsk_other": "Eliminare {{count}} elementi?",
+    "deleteAsk_many": "Eliminare {{count}} di elementi?",
+    "deleteForGood": "Non si potranno recuperare.",
+    "save": "Salva",
+    "edit": "Modifica",
+    "editItem": "Modifica {{item}}",
+    "editTitle": "Modifica",
+    "discard": "Scarta le modifiche",
+    "unsaved": "Non è ancora salvato.",
+    "pin": "Fissa",
+    "pinned": "Fissata",
+    "pinItem": "Fissa {{item}} in alto",
+    "untitled": "Senza titolo",
+    "changed": "Modificata {{when}}",
+    "lockNow": "Blocca ora",
+    "open": "Apri Note private",
+    "gone": "Questa nota privata è stata eliminata o è di qualcun altro.",
+    "fields": {
+      "title": "Titolo",
+      "text": "Testo",
+      "entries": "Voci",
+      "linesHint": "Una voce per riga. Una riga che inizia con “x ” è spuntata."
+    },
+    "table": {
+      "columns": "Colonne",
+      "column": "Colonna {{number}}",
+      "row": "Riga {{number}}",
+      "addRow": "Aggiungi una riga",
+      "addColumn": "Aggiungi una colonna",
+      "removeRow": "Rimuovi la riga {{number}}",
+      "removeColumn": "Rimuovi {{column}}"
+    },
+    "passphrase": {
+      "add": "Blocca con una passphrase",
+      "change": "Cambia passphrase",
+      "remove": "Rimuovi passphrase",
+      "explain": "Con una passphrase nemmeno Toskar può leggere le tue note finché non le sblocchi. Si bloccano di nuovo dopo 15 minuti senza uso e quando Toskar si riavvia.",
+      "new_one": "Passphrase, almeno {{count}} carattere",
+      "new_other": "Passphrase, almeno {{count}} caratteri",
+      "new_many": "Passphrase, almeno {{count}} di caratteri",
+      "again": "Ripeti la passphrase",
+      "differ": "Le due passphrase non sono uguali."
+    },
+    "recovery": {
+      "title": "Conserva il codice di recupero",
+      "explain": "Se dimentichi la passphrase, solo questo codice apre le tue note. Scrivilo o mettilo in un gestore di password. Non verrà mostrato di nuovo.",
+      "kept": "Ho messo il codice al sicuro",
+      "done": "Fatto"
+    },
+    "locked": {
+      "title": "Le tue note private sono bloccate",
+      "secret": "Passphrase o codice di recupero",
+      "unlock": "Sblocca",
+      "lost": "L’ho persa"
+    },
+    "lost": {
+      "title": "Hai perso la passphrase?",
+      "code": "Anche il codice di recupero apre le tue note. Inseriscilo al posto della passphrase, poi impostane una nuova.",
+      "both": "Senza nessuno dei due nessuno può aprirle, e Toskar non può aiutarti. Per eliminarle tutte e ricominciare, apri Note private in Toskar sul tuo computer."
+    },
+    "tags": "Etichette",
+    "tagsHint": "Separale con virgole, per esempio viaggio, casa.",
+    "onlyTag": "Mostra solo"
   }
 }

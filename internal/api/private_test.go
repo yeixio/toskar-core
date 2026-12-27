@@ -69,6 +69,8 @@ func TestPrivateItems(t *testing.T) {
 	var item contracts.PrivateItem
 	call(http.StatusCreated, sam, http.MethodPost, "/items", `{"kind":"checklist","title":"Packing","entries":[{"text":"tent","done":false}]}`, &item)
 	call(http.StatusBadRequest, sam, http.MethodPost, "/items", `{"kind":"recipe","title":"Soup"}`, nil)
+	call(http.StatusBadRequest, sam, http.MethodPost, "/items", `{"kind":"note","title":"Soup","tags":["`+strings.Repeat("a", 41)+`"]}`, nil)
+	call(http.StatusBadRequest, sam, http.MethodPost, "/items", `{"kind":"table","rows":[["`+strings.Repeat("a", 201)+`"]]}`, nil)
 
 	// An Admin's phone, a Visitor's, and Sam's own API key.
 	call(http.StatusNotFound, "device_ada", http.MethodGet, "/items/"+item.ID, "", nil)

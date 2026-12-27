@@ -9,11 +9,12 @@ Neither needs a config file. Both use the same tool registry, permissions, and c
 
 ## Adding tools
 
-Open **Tools → Add tools**. There are four ways in, and each ends the same way: Toskar connects, lists the tools, and says what it found ("ready with 14 tools: 10 that read, and 4 that change things and ask you first").
+Open **Tools → Add tools**. There are five ways in, and each ends the same way: Toskar connects, lists the tools, and says what it found ("ready with 14 tools: 10 that read, and 4 that change things and ask you first").
 
 | Way | What you do |
 | --- | --- |
 | Gallery | Pick an entry and answer at most one or two questions: a folder, a key, or nothing. Services such as Notion, Linear, Jira and Confluence, and Sentry open a sign-in window instead. Google's services and Slack first need [an app of your own](#google-and-slack). |
+| From a file | Choose a plugin's file, an MCP bundle. See [Plugins from a file](#plugins-from-a-file). |
 | Paste | Paste whatever a server's instructions say. That can be JSON for Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, LM Studio, or Zed, a fragment of it, one server object, a web address, a command line, or a `claude mcp add` line. Placeholders such as `<your-api-key>` or `YOUR_TOKEN_HERE` become fields to fill in. |
 | From your other apps | Servers you already set up in Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini CLI, or LM Studio on this computer. Toskar reads them from the app again when you add one, so their secrets never pass through the browser. |
 | Custom | A command to run, or a web address, with environment variables or headers. |
@@ -40,6 +41,68 @@ Nothing is stored if the server cannot be reached. The error says what to do: in
 | MCP test server | on this computer (`@modelcontextprotocol/server-everything`) | Node.js |
 
 An entry whose program is missing says so ("Needs uv") and links to the installer.
+
+### Plugins from a file
+
+An [MCP bundle](https://github.com/modelcontextprotocol/mcpb) (`.mcpb`, or the older `.dxt`) is one file with a server and the settings it asks for. Bundles made for other apps, such as Claude Desktop, work too.
+
+Choose the file on **From a file**. Toskar reads it without running anything, and shows who made it, the tools it lists, and its settings. Its author, name, and version are the file's own word. Who [signed](#who-signed-a-plugin) it is checked. Then **Add** unpacks it and starts it, and it is a tool source like any other.
+
+- **On Linux it runs in a sandbox**, made by bubblewrap (`bwrap`, from your package manager; restart Toskar after installing it). It sees the system's programs, its own files, and the folders you choose in its settings, and none of the rest of yours or Toskar's. It has no network but the addresses on the page: ones it asks for, or, when the file doesn't say, ones you choose. Change them later on the source's card.
+- **Elsewhere it runs with your own access**, as every other tool source on this computer does. It can read your files and use the internet, so add only what you trust. The page says which it is. A sandbox for macOS is [next](plugins.md#building-it). One added in a sandbox never starts without it.
+- **Every tool asks first**, even one that says it only reads, until you allow it on the source's card. Listing and reading the documents a server offers, its [resources](#using-them), doesn't ask.
+- **What it needs.** One written for Node.js needs Node.js on this computer, and one for Python needs Python or uv. The page says so before you add it.
+- **Settings marked as secrets** go to the secret store.
+- **Files** are in `plugins/<name>` in Toskar's data folder. **Remove** deletes them, with what the plugin kept in its `data` folder there. Backups include them.
+- **What it reached** is in What left this computer, by address. What it was refused is in its log.
+- **To update one**, choose the newer file the same way. The page marks what it asks for that the installed version didn't, and says when someone else signed it, or when an unsigned one names another author. Its settings, the tools you allowed, and its data stay. When the new version can't start, the old one does as before.
+
+Only an Admin can add one. The Mac App Store's Toskar can't run programs from a file, so it doesn't take bundles.
+
+#### The directory
+
+**Directory** in Add tools lists the plugins of the [Official MCP Registry](https://modelcontextprotocol.io/registry/about) that have a file for your computer, about 2,800 in December 2026. Search by name or by what it does.
+
+- **Anyone can list a plugin there.** The registry checks that the maker owns the first part of the name, such as `io.github.ana`, and not what the plugin does. **Reviewed** marks a version Toskar's makers looked at. None is marked yet.
+- **The list comes from toskar.ai**, which makes it from the registry once a day. Toskar reads it when you open the directory and its copy is over 12 hours old, and once a day while you have a plugin of it. What you search for stays on your computer. Without the internet you see the last copy.
+- **Download and look at it** fetches the file from its maker's GitHub release. Toskar keeps it only if its SHA-256 is the one the registry lists, then shows the same page as for a file you choose. Nothing of it runs until you add it. A listing often doesn't say which systems it's for, so for some you learn only here that they don't run on yours.
+- **Only bundles on GitHub releases** are listed. For another, download it yourself and use **From a file**.
+- **Updates**: while you have a plugin of the directory, Toskar reads the list once a day. When it has a newer version, Admins get one notice, and the plugin's card under **Tool sources** says so. **Download and look at it** there shows what the new version asks for, and **Update** puts it in. Nothing is downloaded or changed before that. To not have Toskar look, turn off **Notify when a newer version of an installed model or plugin is out** under Settings › Notifications.
+
+#### Who signed a plugin
+
+A signature says who made a file, not that it's safe. `mcpb sign` adds one, and Toskar checks it before showing anything:
+
+| The page says | It means |
+| --- | --- |
+| Signed by a name | An authority this computer trusts for signing programs vouches for that name. |
+| Signed, with a certificate that has ended since | The name was checked, and nothing proves the file was signed while the certificate still counted. A bundle has no trusted time in it. |
+| Signed by someone this computer can't check | Often a certificate someone made for themselves. It proves nothing, so its name isn't shown. |
+| Not signed | Most plugins today. |
+
+A file that was changed after it was signed isn't read at all. Toskar remembers who signed the installed version, and warns when an update is signed by someone else or not signed.
+
+The authorities are the computer's own: the system's certificates on Linux and Windows, and the Keychain on a Mac. A company's own authority counts once it's installed there. Linux lists authorities for websites, and one that only signs programs can be missing. Toskar doesn't ask the internet whether a certificate was withdrawn.
+
+#### Which plugins may run
+
+An organization can turn plugins off, or allow only the ones on a list, under **Which plugins may run** below the tool sources. It counts for Admins too.
+
+- **The list** has publishers and files. A publisher's name allows every plugin [signed](#who-signed-a-plugin) by them, also with a certificate that has ended since. A file's fingerprint, its SHA-256 (`sha256sum weather.mcpb`), allows that one file, signed or not. The page for a file that isn't on the list shows its fingerprint. A plugin's own name doesn't count, since any file can call itself that.
+- **A plugin that isn't allowed** stops at once, and its tools go from chats and automations. It stays installed, with its settings, and works again when it's allowed.
+- **`TOSKAR_PLUGINS`** sets this where Toskar is deployed, the same on each computer, and then nobody can change it in Settings. See [Configuration](configuration.md).
+- **It's about plugins only.** An Admin can still add the other kinds of tool sources, and one that is a command runs with your own access.
+
+#### What a plugin in a sandbox may reach
+
+An address is a name (`api.example.com`), all names under one (`*.example.com`), either with a port (`192.168.1.20:8123`), or `*` for any site on the internet.
+
+- A plugin's own list, without a port, means ports 80 and 443. One you type means any port.
+- `*` is the internet, not your home network. Neither is a public name the plugin asked for, wherever that name leads: only an address you typed, a name such as `nas.local`, or an IP address reaches your network.
+- This computer is reached only by `localhost` or its IP address, and Toskar itself never.
+- Its programs go online through a proxy in Toskar. Most follow the usual proxy settings, and Node.js does from version 22.21. One that doesn't reaches nothing.
+- **Nothing leaves this computer**, when it's on, applies to it too.
+- A plugin for `uv` may also reach `pypi.org` and `files.pythonhosted.org`, for its packages.
 
 ### Google and Slack
 
@@ -73,16 +136,29 @@ Tool source tools join the catalog as `<source>.<tool>`, such as `linear.list_is
 - **Untrusted data.** What a tool returns is data, not instructions (§58). Text in it written as chat turns, or giving orders to an AI, is left out before the model reads it, with a note where it was. After a turn reads it, a tool that changes something asks first even if it is allowed. Links in results become the answer's sources.
 - **Results.** The model sees the text, small structured data, and links. Images and audio are left out with a note, and long text is cut at 24,000 characters.
 - **Resources.** A server that offers resources gets two more read tools, `<source>.list_resources` and `<source>.read_resource`.
+- **Events.** A server with the [events extension](https://modelcontextprotocol.io/seps/3415-events-extension) can start automations. In an automation, choose **When a device changes or something happens**, then the event, and fill in what it asks for. The run is told what the event says, as data and never as instructions, so what it may do without you is what any triggered run may. The server keeps running while an automation waits. Events that come meanwhile are told together in the next run, and ones from while Toskar was off, up to a day back, once it's on again, if the server can go back. Its events are listed on its card. Toskar uses the server's stream (`events/stream`), or asks again and again (`events/poll`) when it has none. An event only a webhook delivers isn't offered.
+- **Pages.** A tool can come with a page for its answers, such as a map or a form ([MCP Apps](https://github.com/modelcontextprotocol/ext-apps)). See [Pages](#pages).
 - **Prompts.** A server's ready-made prompts are listed on its card. **Start a chat with it** fills one in and opens a chat with it ready to send.
 - **Paired computers.** **Share with paired computers** (Admins) offers a source's tools on your other paired computers, named "(on <computer>)", with `source` `peer:<computer>:<source>`. They ask each paired computer every minute what it shares, and take the tools away when it stops sharing or goes offline. A call runs on the computer that has the source, so a program or key on one computer serves them all. The computer that asked keeps the approval, the audit, and What left this computer. A tool turned off on the sharing computer isn't shared, and a tool the asking computer has of its own keeps its own.
 - **Roots.** A server on this computer is told its roots: the folders it was given. The Folders server keeps to them.
 - **Asking the AI.** A server may ask the AI to write something as part of a tool (MCP sampling). This is off until you turn on **Let it ask your AI for help**. It then uses the model Auto picks.
+
+### Pages
+
+A page shows under the answer that used its tool, in the web and desktop apps. The newest answer's opens by itself. For an older answer, choose **Show page**. It's read from its source each time, so it needs the source to be there.
+
+- **It's the source's code**, and it runs in your browser, apart from Toskar: it can't see your chats, your sign-in, or the rest of the app. It reaches only the websites its source names, which are listed under What left this computer, and never your home network.
+- **Its tools** are the ones of its own source. They have the same permissions as in the chat, so one that changes something asks first. After a no, the page can't ask for that tool again until you open it anew. A tool only the page uses is marked **for its page** on the source's card, where you can switch **Ask first** too.
+- **Links and messages.** It asks before it opens a website. What it wants to say goes in the message box, for you to send or not.
+- **Chats that aren't saved** show no pages, and deleting a chat deletes what its pages were told. An answer shows up to four.
 
 ## Running them
 
 A server on this computer starts when one of its tools is first needed. It stops after 10 minutes unused, the way models unload. Its tool list is kept, so restarting Toskar starts nothing. A server that changes its tool list while running is listed again.
 
 Toskar looks for `npx`, `uvx`, `docker`, and other programs on `PATH`, and also in the usual install folders: Homebrew, `~/.local/bin`, nvm, Volta, Bun, and Cargo. This means a daemon started by launchd or systemd still finds them. A server gets only the environment it needs to run, such as `HOME`, `PATH`, the locale, and proxy settings, plus the variables you gave it. Anything else in Toskar's environment stays out. Stopping a server also stops the processes it started.
+
+Toskar speaks the protocol's versions from 2024-11-05 to 2026-07-28. It first asks a server which it has (`server/discover`), and shakes hands the older way (`initialize`) with one that doesn't answer that. In 2026-07-28 a server asks for its roots, or the AI, by answering a call with the question. Over HTTP the arguments a tool marks with `x-mcp-header` go in headers too, and a tool that marks them in a way that isn't allowed is left out, with a line in the log. The official SDKs offer events only in 2026-07-28, so a server needs a recent one.
 
 Remote servers use Streamable HTTP. A server that only speaks the older HTTP+SSE transport is detected and used that way. A server that forgets its session is reconnected, and the call runs again.
 
@@ -94,6 +170,8 @@ A tool of your own is a small program that speaks MCP over standard input and ou
 
 - `readOnlyHint: true`: it only reads, so it runs without asking.
 - `readOnlyHint: false`: it changes something, so Toskar asks first. Add `destructiveHint: true` when the change can't be undone, such as a delete.
+
+To give a tool to others as one file with a settings form, make it a [plugin](plugin-tutorial.md).
 
 Without annotations, a name such as `get_…`, `list_…` or `search_…` reads, and any other name asks first.
 
@@ -220,8 +298,8 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | Method | Path | |
 | --- | --- | --- |
 | GET | `/api/v1/mcp/servers` | Tool sources, with status, tools, and masked values |
-| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, or `{"import": {"app", "name"}}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
-| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
+| POST | `/api/v1/mcp/servers` | Add one: `{"preset", "values"}`, `{"spec", "values"}`, `{"import": {"app", "name"}}`, or `{"bundle", "values", "network"}`. Also `redirect_base` for a sign-in. Returns `server` and, when a sign-in is needed, `sign_in_url` and `paste_back` |
+| GET, PATCH, PUT, DELETE | `/api/v1/mcp/servers/{id}` | Read; change settings (`enabled`, `allow_sampling`, `always_offer`, `share_paired`, `keywords`, `policies`, and `network`, what a plugin in a sandbox may reach); change how it is reached and check it (`{"spec", "values"}`, blank secrets kept); remove |
 | POST | `/api/v1/mcp/servers/{id}/check` | Connect again and list the tools |
 | POST | `/api/v1/mcp/servers/{id}/sign-in`, `/sign-out` | Start a sign-in (returns `url`, and `paste_back` when only this computer's own browser can finish it), or forget it |
 | POST | `/api/v1/mcp/sign-in/finish` | Finish a sign-in from the address the browser ended on (`{"address"}`, returns `name`) |
@@ -231,6 +309,9 @@ Calls to a tool source on the web are recorded under Settings → What left this
 | GET | `/api/v1/mcp/gallery` | Gallery entries, with `missing` programs and `added` sources. With `redirect_base`, the address your browser reaches Toskar at, an entry that needs an app of your own gets its `redirect_uri`; `shares_app` names a source whose app it can use |
 | GET | `/api/v1/mcp/import` | Servers in other apps on this computer, secrets hidden |
 | POST | `/api/v1/mcp/parse` | Read pasted text (`{"text"}`) into specs and what each still needs |
+| POST | `/api/v1/mcp/bundles` | Read a bundle file, sent as the body, without running it. Returns its `id` for adding it, `fields` to ask for, and `tools` |
+| GET | `/api/v1/mcp/directory` | Search the directory: `q` for words, `offset` for the next 30. Returns `plugins` and `total` |
+| POST | `/api/v1/mcp/directory/bundle` | Download a plugin of the directory (`{"name"}`), check it, and answer as `/api/v1/mcp/bundles` does |
 | GET | `/api/v1/mcp/share` | The address and command other apps use |
 | POST, DELETE | `/mcp` | Toskar's MCP server |
 | GET | `/mcp/oauth/callback` | Where a sign-in returns |

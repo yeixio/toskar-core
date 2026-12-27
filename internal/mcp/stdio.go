@@ -40,6 +40,20 @@ func StartProcess(command string, args []string, env map[string]string, dir stri
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Env = mergeEnv(os.Environ(), path, env)
+	return startCommand(cmd, command, nil, log)
+}
+
+// startCommand starts cmd, known as name. ended, when set, is called once it
+// has stopped, or couldn't start.
+func startCommand(cmd *exec.Cmd, name string, ended func(), log func(string)) (_ Transport, err error) {
+	if ended == nil {
+		ended = func() {}
+	}
+	defer func() {
+		if err != nil {
+			ended()
+		}
+	}()
 	hideWindow(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -52,7 +66,7 @@ func StartProcess(command string, args []string, env map[string]string, dir stri
 	t := &stdioTransport{cmd: cmd, stdin: stdin, incoming: make(chan []byte, 16), stderr: &tail{max: 16 << 10, log: log}, exited: make(chan struct{})}
 	cmd.Stderr = t.stderr
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("could not start %s: %w", command, err)
+		return nil, fmt.Errorf("could not start %s: %w", name, err)
 	}
 	go func() {
 		defer close(t.incoming)
@@ -72,6 +86,7 @@ func StartProcess(command string, args []string, env map[string]string, dir stri
 		}
 		t.waitErr = cmd.Wait()
 		close(t.exited)
+		ended()
 	}()
 	return t, nil
 }

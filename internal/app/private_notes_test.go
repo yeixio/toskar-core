@@ -9,6 +9,8 @@ import (
 
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/runlog"
+	"github.com/yeixio/toskar-core/internal/turnopts"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // "Add milk to my private packing list" is done without a model, and the
@@ -44,6 +46,9 @@ func TestPrivateNotesInChat(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := p.Private.Create(owner, contracts.PrivateItemInput{Kind: contracts.PrivateTable, Title: "Truck service", Rows: [][]string{{"Date"}, {"Mar 4"}}}); err != nil {
+		t.Fatal(err)
+	}
 	for _, step := range []struct{ message, want string }{
 		{first, "Made your private checklist."},
 		{"Add quokka plush to my private Zanzibar list", "Added to your private list."},
@@ -53,6 +58,9 @@ func TestPrivateNotesInChat(t *testing.T) {
 		{"What's on my private Zanzibar list?", "Here it is."},
 		{"What's on my private birthday list?", "I couldn't find a private note or list by that name. Say “Show my private notes” to see them."},
 		{"Delete my private Zanzibar list", "To delete it for good, choose Delete."},
+		{"Prviate note: the wombat is asleep", "Kept in your private notes."},
+		{"What's in my private truck service table?", "Here it is."},
+		{"Add new tires to my private truck service table", "That's a table, and I can't tell where it goes. Choose Edit to change it."},
 		{"Show my private notes", "Here are your private notes. The Private notes page has them all."},
 	} {
 		if got, asked := say(owner, c.ID, step.message); got != step.want || asked {
@@ -69,7 +77,7 @@ func TestPrivateNotesInChat(t *testing.T) {
 
 	// The chat keeps which notes they were, and none of the words.
 	messages, err := p.Conversations.ListMessages(owner, c.ID)
-	if err != nil || len(messages) != 18 {
+	if err != nil || len(messages) != 24 {
 		t.Fatalf("%d messages, %v", len(messages), err)
 	}
 	for _, m := range messages {
@@ -120,8 +128,12 @@ func TestPrivateNotesInChat(t *testing.T) {
 			t.Errorf("%s reached private notes", via)
 		}
 	}
-	// A phone has no card for them.
-	if got, _ := say(runlog.WithOrigin(owner, runlog.Origin{Client: "phone"}), "", "Show my private notes"); !strings.HasPrefix(got, "That's in Private notes") {
+	// A phone app from before it had a card for them says where they are.
+	phone := runlog.WithOrigin(owner, runlog.Origin{Client: "phone"})
+	if got, _ := say(phone, "", "Show my private notes"); !strings.HasPrefix(got, "That's in Private notes") {
+		t.Errorf("older phone: %q", got)
+	}
+	if got, _ := say(turnopts.WithPrivateCards(phone), "", "Show my private notes"); !strings.HasPrefix(got, "Here are your private notes") {
 		t.Errorf("phone: %q", got)
 	}
 

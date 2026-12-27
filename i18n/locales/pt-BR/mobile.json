@@ -1598,6 +1598,27 @@
     "sent": "Enviado. Conferimos cada resultado antes de incluí-lo nos resultados públicos.",
     "sendFailed": "Não foi possível enviar. Você pode enviar pelo GitHub."
   },
+  "answerTest": {
+    "title": "Teste de respostas",
+    "blurb": "Veja quantas de {{total}} perguntas um modelo acerta neste dispositivo: matemática, lógica, ligar fatos e pegadinhas.",
+    "what": "As perguntas são em inglês, e o modelo responde sem pensar antes. Pode demorar um pouco. Conecte o dispositivo à tomada, se puder, e deixe o Toskar aberto. Suas conversas não são afetadas e nada é enviado.",
+    "noModel": "Baixe primeiro um modelo neste dispositivo.",
+    "test": "Testar",
+    "testModel": "Testar {{model}}",
+    "running": "{{model}}: pergunta {{number}} de {{total}}",
+    "score": "{{right}} de {{total}} certas",
+    "partial": "Parou antes do fim, então este resultado não é guardado.",
+    "kinds": {
+      "math": "Matemática",
+      "logic": "Lógica",
+      "multihop": "Ligar fatos",
+      "trick": "Pegadinhas"
+    },
+    "showWrong": "Mostrar os erros",
+    "hideWrong": "Ocultar os erros",
+    "itsAnswer": "Resposta dele: {{answer}}",
+    "rightAnswer": "Resposta certa: {{answer}}"
+  },
   "voice": {
     "title": "Vozes",
     "intro": "A voz em que seu computador lê cada idioma: no carro, quando você pede para ler uma resposta, no modo de voz e na campainha.",
@@ -1897,5 +1918,82 @@
       "heavy": "Pode ficar lento",
       "unsupported": "Não compatível"
     }
+  },
+  "privateNotes": {
+    "title": "Notas privadas",
+    "meta": "Notas, listas e tabelas que só você pode ler",
+    "intro": "Notas, listas e tabelas que só você pode ler. Elas são criptografadas no seu computador, e ninguém mais que o usa pode abri-las, nem mesmo um administrador.",
+    "loading": "Carregando suas notas privadas…",
+    "none": "Nada aqui ainda. Escreva uma nota ou faça uma lista, por exemplo do que levar na mala.",
+    "noMatch": "Nada encontrado.",
+    "search": "Buscar nas notas privadas",
+    "newNote": "Nova nota",
+    "newChecklist": "Nova lista",
+    "newTable": "Nova tabela",
+    "delete": "Excluir",
+    "deleteAsk_one": "Excluir {{count}} item?",
+    "deleteAsk_other": "Excluir {{count}} itens?",
+    "deleteAsk_many": "Excluir {{count}} de itens?",
+    "deleteForGood": "Não será possível recuperar.",
+    "save": "Salvar",
+    "edit": "Editar",
+    "editItem": "Editar {{item}}",
+    "editTitle": "Editar",
+    "discard": "Descartar alterações",
+    "unsaved": "Isto ainda não foi salvo.",
+    "pin": "Fixar",
+    "pinned": "Fixada",
+    "pinItem": "Fixar {{item}} no topo",
+    "untitled": "Sem título",
+    "changed": "Alterada {{when}}",
+    "lockNow": "Bloquear agora",
+    "open": "Abrir Notas privadas",
+    "gone": "Esta nota privada foi excluída ou é de outra pessoa.",
+    "fields": {
+      "title": "Título",
+      "text": "Texto",
+      "entries": "Itens",
+      "linesHint": "Um item por linha. Uma linha que começa com “x ” está marcada como feita."
+    },
+    "table": {
+      "columns": "Colunas",
+      "column": "Coluna {{number}}",
+      "row": "Linha {{number}}",
+      "addRow": "Adicionar uma linha",
+      "addColumn": "Adicionar uma coluna",
+      "removeRow": "Remover a linha {{number}}",
+      "removeColumn": "Remover {{column}}"
+    },
+    "passphrase": {
+      "add": "Bloquear com uma frase secreta",
+      "change": "Mudar a frase secreta",
+      "remove": "Remover a frase secreta",
+      "explain": "Com uma frase secreta, nem o Toskar consegue ler suas notas até você desbloqueá-las. Elas são bloqueadas de novo após 15 minutos sem uso e quando o Toskar reinicia.",
+      "new_one": "Frase secreta, pelo menos {{count}} caractere",
+      "new_other": "Frase secreta, pelo menos {{count}} caracteres",
+      "new_many": "Frase secreta, pelo menos {{count}} de caracteres",
+      "again": "Repita a frase secreta",
+      "differ": "As duas frases secretas não são iguais."
+    },
+    "recovery": {
+      "title": "Guarde seu código de recuperação",
+      "explain": "Se você esquecer a frase secreta, só este código abre suas notas. Anote-o ou coloque-o em um gerenciador de senhas. Ele não será mostrado de novo.",
+      "kept": "Guardei o código em um lugar seguro",
+      "done": "Concluir"
+    },
+    "locked": {
+      "title": "Suas notas privadas estão bloqueadas",
+      "secret": "Frase secreta ou código de recuperação",
+      "unlock": "Desbloquear",
+      "lost": "Perdi"
+    },
+    "lost": {
+      "title": "Perdeu a frase secreta?",
+      "code": "Seu código de recuperação também abre suas notas. Digite-o no lugar da frase secreta e depois defina uma nova.",
+      "both": "Sem nenhum dos dois, ninguém consegue abri-las, e o Toskar não pode ajudar. Para excluir todas e começar de novo, abra Notas privadas no Toskar no seu computador."
+    },
+    "tags": "Etiquetas",
+    "tagsHint": "Separe com vírgulas, por exemplo viagem, casa.",
+    "onlyTag": "Mostrar só"
   }
 }

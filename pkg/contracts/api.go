@@ -597,20 +597,24 @@ type GPUSample struct {
 
 // BrowseModel is a Hugging Face browse-all hit (GGUF filtered).
 type BrowseModel struct {
-	ID          string   `json:"id"`
-	DisplayName string   `json:"display_name"`
-	Summary     string   `json:"summary,omitempty"`
-	RepoID      string   `json:"repo_id"`
-	Filename    string   `json:"filename"`
-	SourceURL   string   `json:"source_url"`
-	SizeBytes   uint64   `json:"size_bytes,omitempty"`
-	Parameters  string   `json:"parameters,omitempty"`
-	Variant     string   `json:"variant,omitempty"`
-	Downloads   int      `json:"downloads,omitempty"`
-	Tags        []string `json:"tags,omitempty"`
+	ID          string `json:"id"`
+	DisplayName string `json:"display_name"`
+	Summary     string `json:"summary,omitempty"`
+	RepoID      string `json:"repo_id"`
+	Filename    string `json:"filename"`
+	SourceURL   string `json:"source_url"`
+	// Format is mlx for a model in Apple's MLX format, whose SourceURL is
+	// its repository's page (#1709, contract 1.201); empty for a GGUF file.
+	Format     string   `json:"format,omitempty"`
+	SizeBytes  uint64   `json:"size_bytes,omitempty"`
+	Parameters string   `json:"parameters,omitempty"`
+	Variant    string   `json:"variant,omitempty"`
+	Downloads  int      `json:"downloads,omitempty"`
+	Tags       []string `json:"tags,omitempty"`
 }
 
-// InstallFromURLRequest installs a model from a direct GGUF URL (browse-all).
+// InstallFromURLRequest installs a model from a direct GGUF URL
+// (browse-all), or an MLX model from its repository's page (#1709).
 type InstallFromURLRequest struct {
 	SourceURL   string   `json:"source_url"`
 	DisplayName string   `json:"display_name,omitempty"`
@@ -1286,6 +1290,36 @@ type MessageMeta struct {
 	// Private marks a question and answer about the person's private notes
 	// (#453, contract 1.188).
 	Private *PrivateRef `json:"private,omitempty"`
+	// Pages are what a plugin or tool source shows for its tools' answers,
+	// to open with GET /api/v1/conversations/{id}/pages/{page} (#587,
+	// contract 1.216).
+	Pages []AnswerPage `json:"pages,omitempty"`
+}
+
+// AnswerPage is a page a tool answered with.
+type AnswerPage struct {
+	ID string `json:"id"`
+	// Title is the tool's, and Source who the page is from.
+	Title  string `json:"title"`
+	Source string `json:"source"`
+}
+
+// ToolPage is an AnswerPage to show in a frame, with what its tool was asked
+// and answered (#587, contract 1.216).
+type ToolPage struct {
+	ID     string `json:"id"`
+	Source string `json:"source"`
+	Tool   string `json:"tool"`
+	Title  string `json:"title"`
+	// Args are the tool's arguments, and Result its answer as MCP has it.
+	Args   map[string]any `json:"args"`
+	Result map[string]any `json:"result"`
+	// Frame is the page's address, good for ten minutes. It holds code from
+	// the source, so show it only in a frame with sandbox="allow-scripts
+	// allow-forms".
+	Frame string `json:"frame"`
+	// Border is set when the page asks for a border, or for none.
+	Border *bool `json:"border,omitempty"`
 }
 
 // PrivateRef is what a chat keeps of a request about private notes: which
@@ -1390,21 +1424,26 @@ type AutomationDraft struct {
 const (
 	PrivateNote      = "note"
 	PrivateChecklist = "checklist"
+	// PrivateTable is contract 1.204.
+	PrivateTable = "table"
 )
 
-// PrivateItem is one of a person's own encrypted notes or checklists (#453,
-// contract 1.188). Only they can read it.
+// PrivateItem is one of a person's own encrypted notes, checklists, or
+// tables (#453, contract 1.188). Only they can read it.
 type PrivateItem struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`
 	// Title may be empty; the text or the entries then speak for it.
 	Title string `json:"title"`
 	// Text is a note's Markdown, or a line about a checklist.
-	Text      string         `json:"text,omitempty"`
-	Entries   []PrivateEntry `json:"entries"`
-	Pinned    bool           `json:"pinned"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
+	Text    string         `json:"text,omitempty"`
+	Entries []PrivateEntry `json:"entries"`
+	Pinned  bool           `json:"pinned"`
+	Tags    []string       `json:"tags"`
+	// Rows are a table's, all as long as the first, which names the columns.
+	Rows      [][]string `json:"rows,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 // PrivateEntry is one line of a checklist.
@@ -1420,6 +1459,13 @@ type PrivateItemInput struct {
 	Text    string         `json:"text,omitempty"`
 	Entries []PrivateEntry `json:"entries,omitempty"`
 	Pinned  bool           `json:"pinned,omitempty"`
+	// Tags are the words to sort it by. Left out, a changed item keeps the
+	// ones it has, as an app from before contract 1.203 doesn't send them.
+	Tags []string `json:"tags,omitempty"`
+	// Rows are a table's, the first naming the columns. Left out, a changed
+	// table keeps its own, as an app from before contract 1.204 can still
+	// pin or rename one.
+	Rows [][]string `json:"rows,omitempty"`
 }
 
 // PrivateStatus says whether a passphrase locks a person's private items,

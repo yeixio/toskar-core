@@ -30,6 +30,14 @@ type Spec struct {
 	ClientSecret string `json:"client_secret,omitempty"`
 	// Keywords are words that show a message is about this server.
 	Keywords []string `json:"keywords,omitempty"`
+	// Bundle is set for a source installed from an MCP bundle.
+	Bundle *BundleRef `json:"bundle,omitempty"`
+
+	// hidden are the values that are secrets though nothing about them
+	// shows it, named as in Need.Key.
+	hidden map[string]bool
+	// secretSettings are what was typed into a bundle's secret settings.
+	secretSettings map[string]string
 }
 
 // Remote reports whether the server is reached by web address.
@@ -132,6 +140,8 @@ type Secrets struct {
 	Args         map[int]string    `json:"args,omitempty"`
 	ClientSecret string            `json:"client_secret,omitempty"`
 	OAuth        *OAuth            `json:"oauth,omitempty"`
+	// Settings are a bundle's secret settings as typed, for its next version.
+	Settings map[string]string `json:"settings,omitempty"`
 }
 
 // split moves secret values out of the spec. The spec keeps the key with
@@ -140,7 +150,7 @@ func split(s Spec) (Spec, Secrets) {
 	s = s.clone()
 	sec := Secrets{Env: map[string]string{}, Headers: map[string]string{}, Args: map[int]string{}}
 	for k, v := range s.Env {
-		if v != "" && (secretKey(k) || secretValue(v)) {
+		if v != "" && (secretKey(k) || secretValue(v) || s.hidden["env:"+k]) {
 			sec.Env[k], s.Env[k] = v, ""
 		}
 	}
@@ -152,11 +162,12 @@ func split(s Spec) (Spec, Secrets) {
 		}
 	}
 	for i, a := range s.Args {
-		if secretValue(a) {
+		if secretValue(a) || a != "" && s.hidden[fmt.Sprintf("arg:%d", i)] {
 			sec.Args[i], s.Args[i] = a, ""
 		}
 	}
 	sec.ClientSecret, s.ClientSecret = s.ClientSecret, ""
+	sec.Settings, s.secretSettings = s.secretSettings, nil
 	return s, sec
 }
 
@@ -203,6 +214,9 @@ func (sec Secrets) values() []string {
 		}
 	}
 	add(sec.ClientSecret)
+	for _, v := range sec.Settings {
+		add(v)
+	}
 	if sec.OAuth != nil {
 		add(sec.OAuth.AccessToken)
 		add(sec.OAuth.RefreshToken)

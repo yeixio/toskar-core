@@ -279,6 +279,48 @@ It adds no chat tools. Automations use it: its `camera` can be one an automation
 
 It can also speak through the camera (#667). Reolink's HTTP API has no talkback, so Toskar hands the audio to Reolink's own [reolink-cli](https://github.com/reolink/reolink-cli): Toskar installs it itself (#1559). Connecting a Reolink camera downloads reolink-cli and its `reolink-gateway` from Reolink's GitHub release for this computer, checks the archive against the SHA-256 that Reolink publishes for that version (kept in Toskar, so a replaced download isn't installed), and puts the two programs in Toskar's runtimes folder, one folder per version. Settings › Connections › Reolink camera shows which reolink-cli Toskar uses, its version, and whether its gateway runs, with **Install reolink-cli**, **Fix it** or **Update** when it's missing, broken or older. Installing it means agreeing to [Reolink's license](https://github.com/reolink/reolink-cli#license): Reolink lets installers download its unmodified release for their users, but not bundle it with a paid product, so Toskar never ships it. A newer Toskar that pins a newer reolink-cli installs it as it starts, and restarts a gateway it ran from the old one. Toskar uses a reolink-cli you installed yourself (on the `PATH`, or in `~/.local/bin`) only when it has none of its own, and only with `reolink-gateway` beside it or on the `PATH`: a reolink-cli copied without it can't reach a camera and fails with "No such file or directory". The Mac App Store build can't run programs it downloads, so there reolink-cli is installed by hand. Toskar runs it with the camera an automation speaks through, the connection's own or another on its hub with that camera's channel: `--host` at the connection's address on port 9000, Reolink's own protocol's, `--channel` and `--user` from the connection, and the password in `REOLINK_PASSWORD`, never on the command line. It goes through reolink-cli's gateway at `127.0.0.1:9000`, which Toskar starts when it isn't running. A camera you added to reolink-cli yourself can be named as `talk_camera` instead, and a gateway elsewhere as `talk_gateway`. An automation with `say` then has each run's answer read by this computer's voice (Kokoro, or Piper for the languages Kokoro doesn't speak), resampled to 16 kHz mono, made as loud as the doorbell's small speaker can play it (what's below 250 Hz left out, syllables above a quarter of full scale pressed 4 to 1, then the loudest moment raised to 90% of full scale, by at most four times), and sent with `reolink-cli … audio talk --stdin`, followed by 0.8 s of silence, since a Reolink doorbell cuts off the last moment of what it's sent. The run is told its answer is spoken, so it writes one or two short sentences, and answers `NOTHING` when the picture shows nobody to talk to; then nothing is said. Formatting is dropped and at most 400 characters are said. In `say`'s quiet hours, in the automation's time zone, nothing is said and the run notifies as it's set to. A run whose answer couldn't be said fails, so failure notices apply. What was said is listed with the run's actions as `reolink.say`, and in What left this computer.
 
+### Sonarr and Radarr
+
+**Sonarr**, for TV shows, and **Radarr**, for movies (#1309), connect with the address you open them at and the API key from their Settings › General. Without a port, Toskar tries their own, 8989 and 7878. The key can do everything there, so Toskar limits itself: it reads, starts searches, and adds titles, and never deletes or changes what is there. The key is sent only to that address, never along a redirect to another host.
+
+- **`sonarr.overview`** and **`radarr.overview`** read: what comes out in the next week (movies, the next month), what's downloading and what's stuck, what's missing, and the service's own problems. `title` looks up one show or movie instead.
+- **`sonarr.search`** and **`radarr.search`** ask first: they start the search the service's own page does, for one `title` (and a show's `season`), or for everything missing. A title that fits several is refused with their names.
+- **`sonarr.add`** and **`radarr.add`** ask first: they add a show or movie by its name, and `year` when several share it, then search for it. It goes in the root folder and quality profile most of the library has. A show's `episodes` is `all`, `new`, or `latest` for the latest season. A name that fits several is refused with their years, so nothing is guessed.
+- **Device triggers:** `sonarr/ready` (downloaded and in the library), `sonarr/downloading`, `sonarr/failed`, and `sonarr/problem`, and Radarr's the same. Toskar asks the service every 35 seconds, and holds what it finds until nothing new comes, two minutes at most, so a season starts one run that lists its episodes. What happened before Toskar connected doesn't start one.
+- **Actions:** an automation may be allowed `sonarr.search` or `radarr.search`, so one that hears of a failed download can look again.
+
+### Lidarr
+
+**Lidarr**, for music (#1309), connects as Sonarr and Radarr do. Without a port, Toskar tries its own, 8686.
+
+- **`lidarr.overview`** reads: albums that come out in the next month, what's downloading, what's missing, and Lidarr's own problems. `artist` looks up one artist instead, with their albums.
+- **`lidarr.search`** asks first: it starts a search for one `artist`, one `album` of theirs, or everything missing.
+- **`lidarr.add`** asks first: it adds an `artist` in the root folder most of the library is in, with the quality and kinds of album set for that folder. `albums` is `all`, `new`, or `latest`. A name that fits several is refused with what tells them apart.
+- **Device triggers:** `lidarr/ready` (a whole album is in the library), `lidarr/downloading`, `lidarr/failed`, and `lidarr/problem`, asked for every 35 seconds as Sonarr's are.
+- **Actions:** an automation may be allowed `lidarr.search`.
+
+### Jellyfin
+
+**Jellyfin** (#1309) connects with the address you open it at and an API key you make under its Dashboard › API Keys. Without a port, Toskar tries Jellyfin's own, 8096. Jellyfin's keys can do everything there; Toskar only reads with it.
+
+- **`jellyfin.library`** reads: what was added lately, what's playing now and where, and how much there is. `title` says whether something is in the library, and `genre` picks ten from it at random, with their length, rating, and what they're about.
+- **Device triggers:** `jellyfin/playing` for anything playing on the server, and `jellyfin/playing/<ID>` for one app, such as the living room TV's. Each is `on`, `paused`, or `off`. An app is listed once it has signed in and said it can play, and for 90 days after it was last used. Toskar asks Jellyfin every 4 seconds, and says something stopped only when it's still stopped the next time, so going on to the next episode isn't a stop. The run is told who plays what, and where. Music and photos don't count.
+
+### Plex
+
+**Plex** (#1309) connects to your own Plex Media Server with its address and a Plex token. Without a port, Toskar tries Plex's own, 32400. To get the token, open any movie in Plex in a browser, choose ⋯ › Get Info › View XML, and copy that page's whole address: Toskar takes the token at its end ([Plex's own steps](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/)). Signing out of that browser in Plex may end the token. Toskar only reads with it, and only from your server: nothing is asked of plex.tv.
+
+- **`plex.library`** reads the same things as `jellyfin.library`.
+- **Device triggers:** `plex/playing` and `plex/playing/<ID>`, as Jellyfin's. The 30 apps that joined the server last are listed.
+
+### Seerr
+
+**Seerr** (#1309), the app Overseerr and Jellyseerr became, connects with its address and the API key from its Settings › General. Without a port, Toskar tries its own, 5055. Overseerr and Jellyseerr connect the same way.
+
+- **`seerr.requests`** reads the newest 20 requests that wait for an answer: the title, who asked, and when.
+- **`seerr.answer`** asks first: it approves or declines one of them, by its `title`. A title that fits several is refused.
+- **Device trigger:** `seerr/request`, when someone asks for something that needs an answer. Toskar asks Seerr every 35 seconds. Requests from before it connected don't start one.
+
 ### Frigate
 
 **Frigate** (#1309) connects to a [Frigate](https://frigate.video) NVR on your network, with no Home Assistant or MQTT broker in between. Give the address you open Frigate at. Without a port, Toskar tries Frigate's own: 8971, which signs people in, then 5000, which doesn't. On 8971, add a user for Toskar in Frigate; the `viewer` role is enough, since Toskar only reads. A certificate Frigate made itself is pinned the first time and refused if it changes, so keep it when you recreate Frigate's container (its `/etc/letsencrypt/live/frigate` folder), or connect again after. One an authority signed, such as a reverse proxy's, is checked as usual.

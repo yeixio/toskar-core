@@ -151,7 +151,9 @@
     "readyRemote": "就緒 · {{tools}}",
     "running": "執行中 · {{tools}}",
     "readyLocal": "就緒 · {{tools}} · 需要時啟動",
-    "generic": "發生錯誤。"
+    "generic": "發生錯誤。",
+    "pluginsOff": "這台電腦已關閉外掛程式",
+    "pluginUnlisted": "不在這台電腦允許的外掛程式清單中"
   },
   "sources": {
     "title": "工具來源",
@@ -167,7 +169,10 @@
     "checkAgain": "再次檢查",
     "seeLog": "查看記錄",
     "tools": "工具",
+    "events": "可以啟動自動化的事件",
+    "eventsHelp": "在自動化的「執行方式」中選擇。",
     "reads": "讀取",
+    "pageOnly": "供其頁面使用",
     "changes": "會變更內容",
     "askFirst": "先詢問",
     "whenUsed": "AI 使用它時",
@@ -199,7 +204,14 @@
     "address": "位址",
     "command": "指令",
     "stored": "已儲存（{{value}}）。留空即可保留原值。",
-    "saveAndCheck": "儲存並檢查"
+    "saveAndCheck": "儲存並檢查",
+    "plugin": "外掛程式，版本 {{version}}",
+    "pluginSandboxed": "外掛程式，版本 {{version}}，在沙箱中",
+    "network": "它可以連線的位址",
+    "networkHelp": "每行一個，例如 api.example.com 或 192.168.1.20:8123。* 表示網際網路上的任何網站。儲存後外掛程式會停止，需要時再次啟動。",
+    "updatePlugin": "要更新它，請在「加入工具 › 來自檔案」中選擇較新的檔案。",
+    "pluginSigned": "由 {{publisher}} 簽署。",
+    "pluginNewer": "版本 {{version}} 已推出。"
   },
   "add": {
     "title": "加入工具",
@@ -207,6 +219,8 @@
     "close": "關閉",
     "tabs": {
       "gallery": "工具庫",
+      "directory": "目錄",
+      "file": "來自檔案",
       "paste": "貼上",
       "apps": "來自你的其他 App",
       "custom": "自訂"
@@ -270,7 +284,60 @@
     "pasteBack": "未能開啟的頁面的位址",
     "finishSignIn": "完成登入",
     "finishing": "正在完成…",
-    "signedIn": "已登入 {{name}}。"
+    "signedIn": "已登入 {{name}}。",
+    "file": {
+      "choose": "外掛程式檔案（.mcpb）",
+      "versionBy": "版本 {{version}}，作者：{{author}}",
+      "version": "版本 {{version}}",
+      "tools": "它列出的工具",
+      "installed": "已安裝版本 {{version}}。此檔案會取代它，並保留其設定、你允許的內容和資料。如果無法啟動，將保留版本 {{version}}。",
+      "trust": "它的程式以你自己的權限在這台電腦上執行：可以讀取你的檔案並使用網際網路。只有在信任作者時才新增。",
+      "onePerLine": "每行一個。",
+      "reach": {
+        "none": "不使用網路",
+        "some": "僅限這些位址",
+        "any": "網際網路上的任何網站"
+      },
+      "sandbox": "它在沙箱中執行：只能看到自己的檔案、你在這裡選擇的資料夾，以及允許連線的位址。",
+      "installBwrap": "在這台電腦上安裝 bubblewrap 並重新啟動 Toskar 後，外掛程式就會在沙箱中執行。",
+      "folders": "它可以使用的資料夾和檔案",
+      "reads": "{{name}}：讀取",
+      "changes": "{{name}}：讀取和變更",
+      "reaches": "它可以連線的位址",
+      "settingAddress": "「{{name}}」中的位址",
+      "both": "它可以把在那裡讀到的內容傳送到允許連線的位址。",
+      "asks": "它沒有說明需要連線到哪裡。允許它連線到哪裡？",
+      "addressesHint": "每行一個，例如 api.example.com 或 192.168.1.20:8123。",
+      "otherAuthor": "已安裝的版本稱由 {{old}} 製作，而此檔案寫的是 {{new}}。只有在你知道原因時才更新。",
+      "new": "新增",
+      "update": "更新 {{name}}",
+      "updating": "正在更新…",
+      "keep": "留空則保留現有的值。",
+      "signed": "由 {{publisher}} 簽署。{{issuer}} 核實了該名稱。",
+      "signedExpired": "由 {{publisher}} 簽署，但其憑證此後已過期。",
+      "notSigned": "未簽署，因此無法證明是誰製作的。",
+      "signedUnknown": "簽署者無法由這台電腦核實，因此無法證明是誰製作的。",
+      "otherPublisher": "已安裝的版本由 {{old}} 簽署，而此檔案由 {{new}} 簽署。只有在你清楚原因時才更新。",
+      "noPublisher": "已安裝的版本由 {{old}} 簽署，而此檔案不是。只有在你清楚原因時才更新。",
+      "blocked": "它不在這台電腦允許的外掛程式清單中，因此無法新增。要允許此檔案，請將其指紋加入清單："
+    },
+    "directory": {
+      "source": "來自官方 MCP Registry，任何人都可以在那裡發布外掛程式。除了標有「已審核」的外掛程式，Toskar 沒有檢查過它們。",
+      "search": "搜尋外掛程式",
+      "loading": "正在載入目錄…",
+      "none": "沒有適用於這台電腦的相符外掛程式。",
+      "found": "找到：{{number}}",
+      "stale": "無法連線到 toskar.ai，因此顯示的是先前的清單。",
+      "downloads": "下載次數：{{number}}",
+      "more": "顯示更多",
+      "reviewed": "已審核",
+      "back": "返回目錄",
+      "website": "網站",
+      "code": "程式碼",
+      "next": "接下來，Toskar 會從 GitHub 下載它的檔案，並顯示它需要什麼。此時不會執行其中的任何內容。",
+      "downloading": "正在下載並檢查檔案…",
+      "download": "下載並查看"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",
@@ -389,5 +456,18 @@
     "inProfile": "與 {{profile}} 聊天的任何人",
     "save": "儲存可使用的人",
     "hint": "沒有這些工具的人的聊天中不會看到它們。"
+  },
+  "pluginRules": {
+    "title": "哪些外掛程式可以執行",
+    "description": "供組織使用，對管理員同樣有效。不允許的外掛程式會停止執行，但仍保持安裝。其他工具來源不是外掛程式，不受此限制。",
+    "any": "管理員新增的任何外掛程式",
+    "listed": "僅限此清單中的外掛程式",
+    "off": "一個也不允許",
+    "allowed": "清單中的外掛程式",
+    "hint": "每行一個：發行者的名稱（適用於其簽署的外掛程式），或檔案的指紋，即其 SHA-256。",
+    "fixed": "這是在部署 Toskar 時設定的，無法在此變更。",
+    "save": "儲存",
+    "saved": "已儲存。",
+    "changed": "最後變更：{{who}}，{{when}}。"
   }
 }

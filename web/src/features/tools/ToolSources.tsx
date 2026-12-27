@@ -5,14 +5,15 @@ import { useNavigate } from 'react-router-dom'
 import { Toggle } from '@/components/ui/Toggle'
 import { api } from '@/lib/api'
 import type { MCPPrompt, MCPServer, MCPSpec, MCPUpdate } from '@/types/api'
-import { AddToolSource } from './AddToolSource'
+import { AddToolSource, BundleSetup } from './AddToolSource'
 import { FinishSignIn } from './FinishSignIn'
 import { preopenSignInWindow } from '@/lib/desktopBridge'
-import { errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
+import { lines, errorText, openSignIn, quoteArg, SOURCES_KEY, specSummary, splitArgs, statusOf, toneClass } from './mcpShared'
 import { formatDate } from '@/i18n/format'
 import { LoadError } from '@/components/ui/LoadError'
 import { ShownError, shownError } from '@/components/ui/ShownError'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { PluginRules } from './PluginRules'
 import { ToolAccessPicker } from './ToolAccessPicker'
 
 /**
@@ -79,6 +80,7 @@ export function ToolSources() {
           </li>
         ))}
       </ul>
+      <PluginRules />
     </div>
   )
 }
@@ -134,6 +136,9 @@ function SourceCard({ source }: { source: MCPServer }) {
             <span className={['h-2 w-2 shrink-0 rounded-full', toneClass[status.tone]].join(' ')} aria-hidden />
             <span className="truncate font-medium text-ink">{source.name}</span>
             <span className="text-[11px] text-ink-faint">{source.where === 'remote' ? t('sources.onWeb') : t('sources.onComputer')}</span>
+            {source.plugin && (
+              <span className="text-[11px] text-ink-faint">{t(source.plugin.sandboxed ? 'sources.pluginSandboxed' : 'sources.plugin', { version: source.plugin.version })}</span>
+            )}
           </span>
           {source.description && <span className="mt-0.5 block text-xs text-ink-muted">{source.description}</span>}
           <span className={['mt-1 block text-xs', status.tone === 'bad' ? 'text-danger' : 'text-ink-faint'].join(' ')}>
@@ -166,6 +171,9 @@ function SourceCard({ source }: { source: MCPServer }) {
         </div>
       )}
       {source.status === 'sign_in' && m.signIn.data?.paste_back && <FinishSignIn />}
+      {source.plugin?.listed && source.plugin.newer && (
+        <NewerPlugin key={source.plugin.newer} name={source.plugin.listed} version={source.plugin.newer} />
+      )}
       {m.error && <ShownError error={m.error} className="text-xs text-danger" />}
       {open && <SourceDetails source={source} m={m} onSignIn={startSignIn} />}
     </div>
@@ -193,7 +201,8 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
                     {tool.name}{' '}
                     <span className={['status-chip', tool.risk === 'read' ? 'bg-raised text-ink-muted' : 'bg-warning/15 text-warning'].join(' ')}>
                       {tool.risk === 'read' ? t('sources.reads') : t('sources.changes')}
-                    </span>
+                    </span>{' '}
+                    {tool.page_only ? <span className="status-chip bg-raised text-ink-muted">{t('sources.pageOnly')}</span> : null}
                   </p>
                   {tool.description && <p className="line-clamp-2 text-xs text-ink-faint">{tool.description}</p>}
                 </div>
@@ -262,6 +271,29 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         </form>
       </div>
 
+      {source.plugin && (
+        <p className="text-xs text-ink-faint">
+          {source.plugin.publisher && <>{t('sources.pluginSigned', { publisher: source.plugin.publisher })} </>}
+          {!source.plugin.listed && t('sources.updatePlugin')}
+        </p>
+      )}
+      {source.plugin?.sandboxed && <PluginNetwork key={source.plugin.network.join()} network={source.plugin.network} m={m} />}
+
+      {(source.events?.length ?? 0) > 0 && (
+        <div className="space-y-1">
+          <p className="label-caps">{t('sources.events')}</p>
+          <p className="text-xs text-ink-faint">{t('sources.eventsHelp')}</p>
+          <ul className="space-y-1 text-sm">
+            {source.events?.map((e) => (
+              <li key={e.name}>
+                <span className="font-mono text-xs">{e.name}</span>
+                {e.description ? <span className="text-ink-muted"> {e.description}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {source.has_prompts && <Prompts source={source} />}
       <SourceLog id={source.id} />
 
@@ -317,6 +349,55 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
         {editing && <EditSource source={source} onDone={() => setEditing(false)} />}
       </div>
     </div>
+  )
+}
+
+/** A newer version the directory has. It's downloaded, and then put in, only when asked. */
+function NewerPlugin({ name, version }: { name: string; version: string }) {
+  const { t } = useTranslation('tools')
+  const read = useMutation({ mutationFn: () => api.readListedPlugin(name) })
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-ink">
+        <span>{t('sources.pluginNewer', { version })}</span>
+        {!read.data && (
+          <button type="button" className="btn-secondary px-3 py-1.5 text-xs" disabled={read.isPending} onClick={() => read.mutate()}>
+            {t(read.isPending ? 'add.directory.downloading' : 'add.directory.download')}
+          </button>
+        )}
+      </div>
+      {read.isError && <ShownError {...shownError(read.error)} className="text-xs text-danger" />}
+      {read.data && <BundleSetup key={read.data.id} bundle={read.data} onAdded={() => read.reset()} />}
+    </div>
+  )
+}
+
+/** What a plugin in a sandbox may reach, to change. */
+function PluginNetwork({ network, m }: { network: string[]; m: Mutations }) {
+  const { t } = useTranslation('tools')
+  const [text, setText] = useState(network.join('\n'))
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        m.update.mutate({ network: lines(text) })
+      }}
+    >
+      <label className="block text-sm">
+        <span className="label-caps">{t('sources.network')}</span>
+        <textarea
+          className="field mt-1 min-h-16 w-full font-mono text-xs"
+          value={text}
+          spellCheck={false}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <span className="mt-1 block text-xs text-ink-faint">{t('sources.networkHelp')}</span>
+      </label>
+      <button type="submit" className="btn-secondary px-3 py-1.5 text-xs" disabled={m.update.isPending}>
+        {t('sources.save')}
+      </button>
+    </form>
   )
 }
 

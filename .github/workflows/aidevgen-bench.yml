@@ -23,8 +23,9 @@ name: aidevgen bench
 
 on:
   schedule:
-    # 3 AM in Juneau, after the other nightly jobs.
-    - cron: '0 12 * * *'
+    # GitHub starts this repository's schedules 4 to 10 hours late, so this
+    # asks every hour, and the due job goes on only at night in Juneau.
+    - cron: '23 0-9,23 * * *'
   workflow_dispatch:
     inputs:
       step:
@@ -67,6 +68,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           skip() { echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          hour=$(date -u -d '9 hours ago' +%-H)
+          [ "$hour" -lt 4 ] || skip "it's $hour o'clock in Juneau, and this starts between midnight and 4 AM."
           newest=$(gh api 'repos/aiddevgen-dev/aidevgen-engine/releases?per_page=20' --jq '
             [.[] | select((.draft or .prerelease) | not) | {tag: .tag_name, at: .published_at, file: (.assets[] | select(.name == "aidevgen-linux-x64.tar.gz"))}]
             | sort_by(.at) | last | "\(.tag) \(.file.digest)"')

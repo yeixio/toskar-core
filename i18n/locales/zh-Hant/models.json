@@ -367,7 +367,7 @@
       "toskarFolder": "Toskar 模型資料夾"
     },
     "link": {
-      "description": "指向 .gguf 檔案的直接連結。Hugging Face 連結會以檔案檢查碼核對，視覺模型的圖片支援也會一併加入。",
+      "description": "指向 .gguf 檔案的直接連結。在配備 M1 或更新晶片的 Mac 上，也可以使用 Apple MLX 格式模型的 Hugging Face 頁面。Hugging Face 連結會以檔案檢查碼核對，視覺模型的圖片支援也會一併加入。",
       "url": "連結",
       "name": "名稱（選填）",
       "check": "檢查連結",

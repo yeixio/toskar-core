@@ -166,15 +166,62 @@ func TestPerformance(t *testing.T) {
 	writePerformance(t, path, got)
 }
 
+// TestBenchmarks runs Performance's own benchmarks on TOSKAR_QUALITY_MODEL
+// (#1337): several requests at once, one long chat, guessing ahead on and
+// off, less and less of the model on the card, and what tools and a picture
+// add. Each is a benchmark of its own, so one that fails leaves the rest.
+// TOSKAR_QUALITY_BENCHMARKS_JSON gets the finished benchmarks.
+func TestBenchmarks(t *testing.T) {
+	path, url, model := config.Env("QUALITY_BENCHMARKS_JSON"), config.Env("QUALITY_URL"), config.Env("QUALITY_MODEL")
+	if path == "" || url == "" || model == "" || model == "recommended" {
+		t.Skip("needs TOSKAR_QUALITY_BENCHMARKS_JSON, TOSKAR_QUALITY_URL, and one TOSKAR_QUALITY_MODEL")
+	}
+	d := newRealDriver(strings.TrimRight(url, "/"))
+	d.model = model
+	d.installModel(t, model)
+	jobs := map[string]contracts.BenchmarkJob{}
+	for _, b := range []struct {
+		name string
+		req  contracts.BenchmarkRequest
+	}{
+		{"several at once", contracts.BenchmarkRequest{Sweep: &contracts.BenchmarkSweep{}}},
+		{"long chat", contracts.BenchmarkRequest{Session: &contracts.BenchmarkSession{}}},
+		{"guessing ahead", contracts.BenchmarkRequest{Guessing: true}},
+		{"less on the card", contracts.BenchmarkRequest{Offload: true}},
+		{"tools and a picture", contracts.BenchmarkRequest{Extras: true}},
+	} {
+		t.Run(b.name, func(t *testing.T) {
+			b.req.ModelIDs = []string{model}
+			job := waitBenchmark(t, d, b.req, 2*time.Hour)
+			jobs[b.name] = job
+			if job.Status != contracts.BenchmarkCompleted {
+				t.Errorf("it ended %s: %s", job.Status, job.Error)
+			}
+		})
+	}
+	data, err := json.MarshalIndent(jobs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // runBenchmark runs a workload on model and waits for it to end.
 func runBenchmark(t *testing.T, d realDriver, model, workload string, runs int) contracts.BenchmarkJob {
 	t.Helper()
+	return waitBenchmark(t, d, contracts.BenchmarkRequest{ModelIDs: []string{model}, WorkloadIDs: []string{workload}, Runs: runs}, 60*time.Minute)
+}
+
+// waitBenchmark starts a benchmark and waits for it to end.
+func waitBenchmark(t *testing.T, d realDriver, req contracts.BenchmarkRequest, limit time.Duration) contracts.BenchmarkJob {
+	t.Helper()
 	var job contracts.BenchmarkJob
-	req := contracts.BenchmarkRequest{ModelIDs: []string{model}, WorkloadIDs: []string{workload}, Runs: runs}
 	if status := d.do(t, http.MethodPost, "/api/v1/benchmarks", req, &job); status >= 300 {
 		t.Fatalf("starting the benchmark: status %d", status)
 	}
-	for deadline := time.Now().Add(60 * time.Minute); ; time.Sleep(2 * time.Second) {
+	for deadline := time.Now().Add(limit); ; time.Sleep(2 * time.Second) {
 		if time.Now().After(deadline) {
 			t.Fatalf("the benchmark didn't finish: %+v", job.Progress)
 		}

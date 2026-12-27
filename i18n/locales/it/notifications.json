@@ -209,7 +209,9 @@
     "answerReadyUntitled": "La tua risposta è pronta",
     "answerReadyBody": "Il modello che aspettavi ha risposto. Apri la chat per leggere la risposta.",
     "moveAsked": "{{name}} chiede di prendere il posto di questo computer",
-    "moveAskedBody": "Consentilo in Impostazioni › Computer solo se hai avviato tu uno spostamento da lì."
+    "moveAskedBody": "Consentilo in Impostazioni › Computer solo se hai avviato tu uno spostamento da lì.",
+    "newerPlugin": "È uscito {{name}} {{version}}",
+    "newerPluginBody": "Hai la versione {{installed}}. In Strumenti › Aggiungine altri › Fonti di strumenti vedi che cosa chiede la nuova e puoi aggiornarlo."
   },
   "sent": {
     "times": "{{title}} ({{count}} volte)",

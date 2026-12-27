@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -90,7 +91,7 @@ func retryWait(after string, try int) time.Duration {
 
 // CachePolicy is the Hub search cache's policy.
 var CachePolicy = cache.Policy{
-	Name: "model_search", Label: "Hugging Face model search", Key: "search text and result limit",
+	Name: "model_search", Label: "Hugging Face model search", Key: "format, search text, and result limit",
 	TTL: 5 * time.Minute, Invalidation: "age", Scope: "this computer", Privacy: cache.Public, MaxEntries: 100,
 }
 
@@ -108,18 +109,52 @@ func New() *Client {
 
 // Search returns GGUF-filtered models matching query.
 func (c *Client) Search(ctx context.Context, query string, limit int) ([]contracts.BrowseModel, error) {
-	if limit <= 0 || limit > 50 {
-		limit = 24
+	return c.search(ctx, query, limit, "gguf", mapRepo)
+}
+
+// SearchWithMLX is Search with the models in Apple's MLX format among the
+// results, by downloads, for a Mac that runs them (#1709).
+func (c *Client) SearchWithMLX(ctx context.Context, query string, limit int) ([]contracts.BrowseModel, error) {
+	limit = searchLimit(limit)
+	// "gguf" in the search would leave every MLX model out.
+	words := slices.DeleteFunc(strings.Fields(query), func(w string) bool { return strings.EqualFold(w, "gguf") })
+	var mlx []contracts.BrowseModel
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		// Without them, the search still answers with the GGUF models.
+		mlx, _ = c.search(ctx, strings.Join(words, " "), limit, "mlx", mapMLX)
+	}()
+	out, err := c.search(ctx, query, limit, "gguf", mapRepo)
+	<-done
+	if err != nil {
+		return nil, err
 	}
+	out = append(out, mlx...)
+	slices.SortStableFunc(out, func(a, b contracts.BrowseModel) int { return b.Downloads - a.Downloads })
+	return out[:min(len(out), limit)], nil
+}
+
+func searchLimit(limit int) int {
+	if limit <= 0 || limit > 50 {
+		return 24
+	}
+	return limit
+}
+
+// search returns the models of one format matching query, each as mapped
+// makes it; one without an address is left out.
+func (c *Client) search(ctx context.Context, query string, limit int, format string, mapped func(hfModel) contracts.BrowseModel) ([]contracts.BrowseModel, error) {
+	limit = searchLimit(limit)
 	q := strings.TrimSpace(query)
-	cacheKey := strings.ToLower(q) + "|" + fmt.Sprint(limit)
+	cacheKey := format + "|" + strings.ToLower(q) + "|" + fmt.Sprint(limit)
 	if cached, ok := c.Cache.Get(cacheKey); ok {
 		return append([]contracts.BrowseModel(nil), cached...), nil
 	}
 
 	u, _ := url.Parse(c.BaseURL + "/models")
 	vals := u.Query()
-	vals.Set("filter", "gguf")
+	vals.Set("filter", format)
 	vals.Set("sort", "downloads")
 	vals.Set("direction", "-1")
 	vals.Set("limit", fmt.Sprint(limit*2))
@@ -129,6 +164,10 @@ func (c *Client) Search(ctx context.Context, query string, limit int) ([]contrac
 	// The full listing names each repository's files, so a result has its
 	// real file and shows whether it can see pictures.
 	vals.Set("full", "true")
+	if format == "mlx" {
+		// What kind of model each is, to leave out those mlx-lm doesn't run.
+		vals.Set("config", "true")
+	}
 	u.RawQuery = vals.Encode()
 
 	resp, err := c.get(ctx, u.String())
@@ -147,7 +186,7 @@ func (c *Client) Search(ctx context.Context, query string, limit int) ([]contrac
 
 	var out []contracts.BrowseModel
 	for _, m := range raw {
-		b := mapRepo(m)
+		b := mapped(m)
 		if b.SourceURL == "" {
 			continue
 		}
@@ -168,6 +207,9 @@ type hfModel struct {
 	Tags        []string `json:"tags"`
 	PipelineTag string   `json:"pipeline_tag"`
 	Siblings    []hfFile `json:"siblings"`
+	Config      struct {
+		ModelType string `json:"model_type"`
+	} `json:"config"`
 }
 
 type hfFile struct {
@@ -191,20 +233,6 @@ func mapRepo(m hfModel) contracts.BrowseModel {
 	}
 	name := friendlyName(repo, file)
 	params := extractParams(repo + " " + file)
-	tags := []string{}
-	low := strings.ToLower(repo + " " + strings.Join(m.Tags, " "))
-	if strings.Contains(low, "code") || strings.Contains(low, "coder") {
-		tags = append(tags, "coding")
-	}
-	if hasProjector(m.Siblings) || strings.Contains(low, "vision") || strings.Contains(low, "llava") {
-		tags = append(tags, "vision")
-	}
-	if strings.Contains(low, "reason") || strings.Contains(low, "r1") || strings.Contains(low, "think") {
-		tags = append(tags, "reasoning")
-	}
-	if len(tags) == 0 {
-		tags = append(tags, "general")
-	}
 	id := sanitizeID(repo + "-" + variant)
 	return contracts.BrowseModel{
 		ID:          id,
@@ -217,8 +245,27 @@ func mapRepo(m hfModel) contracts.BrowseModel {
 		Parameters:  params,
 		Variant:     variant,
 		Downloads:   m.Downloads,
-		Tags:        tags,
+		Tags:        searchTags(repo, m.Tags, hasProjector(m.Siblings)),
 	}
+}
+
+// searchTags is what a repository's name and tags say its model is for.
+func searchTags(repo string, repoTags []string, vision bool) []string {
+	tags := []string{}
+	low := strings.ToLower(repo + " " + strings.Join(repoTags, " "))
+	if strings.Contains(low, "code") || strings.Contains(low, "coder") {
+		tags = append(tags, "coding")
+	}
+	if vision || strings.Contains(low, "vision") || strings.Contains(low, "llava") {
+		tags = append(tags, "vision")
+	}
+	if strings.Contains(low, "reason") || strings.Contains(low, "r1") || strings.Contains(low, "think") {
+		tags = append(tags, "reasoning")
+	}
+	if len(tags) == 0 {
+		tags = append(tags, "general")
+	}
+	return tags
 }
 
 // hasProjector reports a repository with a vision projector (#191).

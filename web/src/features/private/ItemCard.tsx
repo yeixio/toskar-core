@@ -118,6 +118,41 @@ export function ItemCard({
           ))}
         </ul>
       ) : null}
+      {item.rows?.length ? (
+        <div className="max-h-72 overflow-auto" tabIndex={0} role="region" aria-label={name}>
+          <table className="w-full border-collapse text-sm text-ink">
+            <thead>
+              <tr>
+                {item.rows[0].map((cell, column) => (
+                  <th key={column} scope="col" dir="auto" className="border-b border-line px-2 py-1 text-start font-medium">
+                    {cell}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {item.rows.slice(1).map((row, at) => (
+                <tr key={at}>
+                  {row.map((cell, column) => (
+                    <td key={column} dir="auto" className="border-b border-line/60 px-2 py-1 align-top">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      {item.tags.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t('fields.tags')}>
+          {item.tags.map((tag) => (
+            <li key={tag} dir="auto" className="max-w-full break-words rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {save.error ? <ShownError {...shownError(save.error)} role="alert" /> : null}
       <p className="text-xs text-ink-muted">{t('changed', { when: formatRelativeTime(item.updated_at) })}</p>
     </li>

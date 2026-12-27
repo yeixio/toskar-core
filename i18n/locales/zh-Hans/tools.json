@@ -151,7 +151,9 @@
     "readyRemote": "就绪 · {{tools}}",
     "running": "正在运行 · {{tools}}",
     "readyLocal": "就绪 · {{tools}} · 需要时启动",
-    "generic": "出了点问题。"
+    "generic": "出了点问题。",
+    "pluginsOff": "这台电脑已关闭插件",
+    "pluginUnlisted": "不在这台电脑允许的插件列表中"
   },
   "sources": {
     "title": "工具来源",
@@ -167,7 +169,10 @@
     "checkAgain": "再次检查",
     "seeLog": "查看日志",
     "tools": "工具",
+    "events": "可以启动自动化的事件",
+    "eventsHelp": "在自动化的“运行方式”中选择。",
     "reads": "读取",
+    "pageOnly": "供其页面使用",
     "changes": "更改内容",
     "askFirst": "先询问",
     "whenUsed": "AI 使用它时",
@@ -199,7 +204,14 @@
     "address": "地址",
     "command": "命令",
     "stored": "已保存（{{value}}）。留空则保持不变。",
-    "saveAndCheck": "保存并检查"
+    "saveAndCheck": "保存并检查",
+    "plugin": "插件，版本 {{version}}",
+    "pluginSandboxed": "插件，版本 {{version}}，在沙盒中",
+    "network": "它可以访问的地址",
+    "networkHelp": "每行一个，例如 api.example.com 或 192.168.1.20:8123。* 表示互联网上的任何网站。保存后插件会停止，需要时再次启动。",
+    "updatePlugin": "要更新它，请在“添加工具 › 来自文件”中选择较新的文件。",
+    "pluginSigned": "由 {{publisher}} 签名。",
+    "pluginNewer": "版本 {{version}} 已发布。"
   },
   "add": {
     "title": "添加工具",
@@ -207,6 +219,8 @@
     "close": "关闭",
     "tabs": {
       "gallery": "工具库",
+      "directory": "目录",
+      "file": "来自文件",
       "paste": "粘贴",
       "apps": "来自你的其他应用",
       "custom": "自定义"
@@ -270,7 +284,60 @@
     "pasteBack": "未能打开的页面的地址",
     "finishSignIn": "完成登录",
     "finishing": "正在完成…",
-    "signedIn": "已登录 {{name}}。"
+    "signedIn": "已登录 {{name}}。",
+    "file": {
+      "choose": "插件文件（.mcpb）",
+      "versionBy": "版本 {{version}}，作者：{{author}}",
+      "version": "版本 {{version}}",
+      "tools": "它列出的工具",
+      "installed": "已安装版本 {{version}}。此文件会替换它，并保留其设置、你允许的内容和数据。如果无法启动，将保留版本 {{version}}。",
+      "trust": "它的程序以你自己的权限在这台电脑上运行：可以读取你的文件并使用互联网。只有在信任作者时才添加。",
+      "onePerLine": "每行一个。",
+      "reach": {
+        "none": "不访问网络",
+        "some": "仅限这些地址",
+        "any": "互联网上的任何网站"
+      },
+      "sandbox": "它在沙盒中运行：只能看到自己的文件、你在这里选择的文件夹，以及允许访问的地址。",
+      "installBwrap": "在这台电脑上安装 bubblewrap 并重新启动 Toskar 后，插件就会在沙盒中运行。",
+      "folders": "它可以使用的文件夹和文件",
+      "reads": "{{name}}：读取",
+      "changes": "{{name}}：读取和更改",
+      "reaches": "它可以访问的地址",
+      "settingAddress": "“{{name}}”中的地址",
+      "both": "它可以把在那里读到的内容发送到允许访问的地址。",
+      "asks": "它没有说明需要访问什么。允许它访问什么？",
+      "addressesHint": "每行一个，例如 api.example.com 或 192.168.1.20:8123。",
+      "otherAuthor": "已安装的版本称由 {{old}} 制作，而此文件写的是 {{new}}。只有在你知道原因时才更新。",
+      "new": "新增",
+      "update": "更新 {{name}}",
+      "updating": "正在更新…",
+      "keep": "留空则保留现有的值。",
+      "signed": "由 {{publisher}} 签名。{{issuer}} 核实了该名称。",
+      "signedExpired": "由 {{publisher}} 签名，但其证书此后已过期。",
+      "notSigned": "未签名，因此无法证明是谁制作的。",
+      "signedUnknown": "签名者无法由这台电脑核实，因此无法证明是谁制作的。",
+      "otherPublisher": "已安装的版本由 {{old}} 签名，而此文件由 {{new}} 签名。只有在你清楚原因时才更新。",
+      "noPublisher": "已安装的版本由 {{old}} 签名，而此文件不是。只有在你清楚原因时才更新。",
+      "blocked": "它不在这台电脑允许的插件列表中，因此无法添加。要允许此文件，请将其指纹加入列表："
+    },
+    "directory": {
+      "source": "来自官方 MCP Registry，任何人都可以在那里发布插件。除标有“已审核”的插件外，Toskar 没有检查过它们。",
+      "search": "搜索插件",
+      "loading": "正在加载目录…",
+      "none": "没有适用于这台电脑的匹配插件。",
+      "found": "找到：{{number}}",
+      "stale": "无法连接 toskar.ai，因此显示的是之前的列表。",
+      "downloads": "下载次数：{{number}}",
+      "more": "显示更多",
+      "reviewed": "已审核",
+      "back": "返回目录",
+      "website": "网站",
+      "code": "代码",
+      "next": "接下来，Toskar 会从 GitHub 下载它的文件，并显示它需要什么。此时不会运行其中的任何内容。",
+      "downloading": "正在下载并检查文件…",
+      "download": "下载并查看"
+    }
   },
   "comfyui": {
     "title": "ComfyUI",
@@ -389,5 +456,18 @@
     "inProfile": "与 {{profile}} 聊天的任何人",
     "save": "保存可使用的人",
     "hint": "没有这些工具的人的聊天中不会看到它们。"
+  },
+  "pluginRules": {
+    "title": "哪些插件可以运行",
+    "description": "供组织使用，对管理员同样有效。不允许的插件会停止运行，但仍保持安装。其他工具来源不是插件，不受此限制。",
+    "any": "管理员添加的任何插件",
+    "listed": "仅限此列表中的插件",
+    "off": "一个也不允许",
+    "allowed": "列表中的插件",
+    "hint": "每行一个：发布者的名称（适用于其签名的插件），或文件的指纹，即其 SHA-256。",
+    "fixed": "这是在部署 Toskar 时设定的，无法在此更改。",
+    "save": "保存",
+    "saved": "已保存。",
+    "changed": "最后更改：{{who}}，{{when}}。"
   }
 }

@@ -367,7 +367,7 @@
       "toskarFolder": "Toskar のモデルフォルダ"
     },
     "link": {
-      "description": ".gguf ファイルへの直接リンクです。Hugging Face のリンクはファイルのチェックサムで確認され、ビジョンモデルの画像対応も一緒に追加されます。",
+      "description": ".gguf ファイルへの直接リンクです。M1 以降のチップを搭載した Mac では、Apple の MLX 形式のモデルの Hugging Face ページも使えます。Hugging Face のリンクはファイルのチェックサムで確認され、ビジョンモデルの画像対応も一緒に追加されます。",
       "url": "リンク",
       "name": "名前（任意）",
       "check": "リンクを確認",
