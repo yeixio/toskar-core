@@ -214,11 +214,18 @@ func (a *App) usingCard(ctx context.Context) bool {
 	}
 	generating := a.generatingNow()
 	for _, r := range running {
-		if !r.OnProcessor && (generating[r.ModelID] || a.loadingNow(r.ModelID)) {
+		if !r.OnProcessor && (generating[r.ModelID] || a.loadingNow(r.ModelID) || a.benchmarking(r.ModelID)) {
 			return true
 		}
 	}
 	return false
+}
+
+// benchmarking reports whether a benchmark is measuring modelID. It keeps its
+// model until it's done: unloading it would fail the requests being measured
+// (#1337).
+func (a *App) benchmarking(modelID string) bool {
+	return a.Benchmarks != nil && a.Benchmarks.Measuring(modelID)
 }
 
 func (a *App) generatingNow() map[string]bool {
@@ -239,7 +246,7 @@ func (a *App) settleAside(ctx context.Context) {
 	}
 	generating := a.generatingNow()
 	for _, r := range running {
-		if r.OnProcessor == aside || generating[r.ModelID] || a.loadingNow(r.ModelID) {
+		if r.OnProcessor == aside || generating[r.ModelID] || a.loadingNow(r.ModelID) || a.benchmarking(r.ModelID) {
 			continue
 		}
 		// One just handed to a request is about to write.

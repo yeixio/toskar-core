@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/yeixio/toskar-core/internal/benchmark"
 	"github.com/yeixio/toskar-core/internal/runtimes"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/telemetry"
@@ -174,6 +176,47 @@ func TestStepAsideUnloads(t *testing.T) {
 	a.wg.Wait()
 	if a.steppingAside() {
 		t.Fatal("stepped aside with the setting off")
+	}
+}
+
+// A benchmark keeps the model it measures: its own work isn't another
+// program's, and unloading the model failed what was being measured (#1337).
+func TestStepAsideWaitsForABenchmark(t *testing.T) {
+	a, _, _ := pictureApp(t, false)
+	ctx := context.Background()
+	rt := &stoppingRuntime{running: []pluginapi.RunningModel{{ID: "1", ModelID: "text-model", Status: "running"}}}
+	reg := runtimes.NewRegistry()
+	reg.Register(rt)
+	a.Runtimes = runtimes.NewManager(reg, nil, nil, nil)
+	a.othersReader = func(context.Context) (telemetry.Others, bool) { return game, true }
+
+	measuring, finish := make(chan struct{}), make(chan struct{})
+	a.Benchmarks = benchmark.NewRunner()
+	a.Benchmarks.ModelPath = func(context.Context, string) (string, error) {
+		close(measuring)
+		<-finish
+		return "", errors.New("the test is over")
+	}
+	job, err := a.Benchmarks.Start(ctx, contracts.BenchmarkRequest{ModelIDs: []string{"text-model"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-measuring
+	a.checkOthers(ctx, asideAfter)
+	if a.steppingAside() || len(rt.models()) != 1 || !a.keepLoaded("text-model") {
+		t.Fatalf("during a benchmark: aside %v, loaded %v", a.steppingAside(), rt.models())
+	}
+	close(finish)
+	for a.Benchmarks.Measuring("text-model") {
+		time.Sleep(time.Millisecond)
+	}
+	if got, err := a.Benchmarks.Get(job.ID); err != nil || got.Status != contracts.BenchmarkFailed {
+		t.Fatalf("the benchmark: %+v, %v", got, err)
+	}
+	runtimeLastUsed.Delete("text-model")
+	a.checkOthers(ctx, asideAfter)
+	if !a.steppingAside() || len(rt.models()) != 0 {
+		t.Fatalf("after it: aside %v, loaded %v", a.steppingAside(), rt.models())
 	}
 }
 
