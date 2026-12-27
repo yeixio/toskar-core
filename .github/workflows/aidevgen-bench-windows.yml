@@ -1,0 +1,269 @@
+name: aidevgen bench, Windows
+
+# The aidevgen bench (aidevgen-bench.yml) on the home Windows laptop, on its
+# processor and on its NVIDIA card through CUDA (#1738). Once a week it runs by
+# itself at night, with the laptop's own Toskar left on. It waits for a quiet
+# computer and skips the night if there isn't one.
+#
+# It's a workflow of its own because a run waits here while the laptop sleeps,
+# and the Linux rig's night runs don't start while one of the rig's waits.
+#
+# There's no container on Windows, so the programs run as the runner's user.
+# That's why their versions and checksums are fixed here instead of following
+# the newest release: a new one gets measured once it's written here.
+#
+# The models take about 106 GB, kept in the runner's tool folder until clean
+# removes them. probe downloads only Python.
+
+on:
+  schedule:
+    # GitHub starts this repository's schedules 4 to 10 hours late, so this
+    # asks every hour, and goes on only at night in Juneau.
+    - cron: '37 0-9,23 * * *'
+  workflow_dispatch:
+    inputs:
+      step:
+        description: What to do.
+        type: choice
+        options: [probe, cpu, cuda, both, clean]
+        default: probe
+      rounds:
+        description: Times each setup runs.
+        default: '2'
+      threads:
+        description: Processor threads. Empty for one for each physical core.
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  AIDEVGEN_REF: v1.2.3prod
+  AIDEVGEN_SHA256: 2380ab673d00ba704d96ea8c65d167ab60d0f8b3842313a4ce5109677c5c5b2a
+  LLAMA_REF: b13050
+  LLAMA_SHA256: b59a104a97489301c49165c86e4681a0cd43c10033614742d384a6faed21829e
+  CUDA_SHA256: 8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6
+  PYTHON_REF: 3.12.10
+  PYTHON_SHA256: 0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8
+
+jobs:
+  # Whether tonight has something to measure.
+  due:
+    if: github.event_name == 'schedule'
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() { echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          repo=repos/$GITHUB_REPOSITORY
+          hour=$(date -u -d '9 hours ago' +%-H)
+          [ "$hour" -lt 4 ] || skip "it's $hour o'clock in Juneau, and this starts between midnight and 4 AM."
+          since=$(date -u -d '156 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          measured=$(gh api "$repo/actions/artifacts?name=aidevgen-night-windows-$AIDEVGEN_REF&per_page=100" --jq "[.artifacts[] | select(.created_at > \"$since\")] | length")
+          [ "$measured" = 0 ] || skip "$AIDEVGEN_REF was measured within the last week."
+          for status in queued pending waiting in_progress; do
+            busy=$(gh api "$repo/actions/workflows/aidevgen-bench-windows.yml/runs?status=$status&per_page=100" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length")
+            [ "$busy" = 0 ] || skip "another run of this is $status."
+          done
+          echo go=yes >> "$GITHUB_OUTPUT"
+
+  bench:
+    needs: due
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.due.outputs.go == 'yes') }}
+    runs-on: [self-hosted, toskar-windows]
+    timeout-minutes: 480
+    concurrency:
+      group: aidevgen-bench-windows
+      cancel-in-progress: false
+    outputs:
+      measured: ${{ steps.measure.outcome }}
+    env:
+      STEP: ${{ inputs.step || 'both' }}
+      ROUNDS: ${{ inputs.rounds || '2' }}
+      THREADS: ${{ inputs.threads }}
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up
+        run: |
+          home="$(cygpath -m "$RUNNER_TOOL_CACHE")/toskar-aidevgen"
+          if [ "$STEP" = clean ]; then rm -rf "$home"; echo "Removed $home"; exit 0; fi
+          # A run that waited for the laptop to wake can get here in the day.
+          hour=$(date -u -d '9 hours ago' +%-H)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$hour" -ge 5 ]; then
+            echo "Not tonight: the laptop was reached at $hour o'clock." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "STEP=skip" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          mkdir -p "$home"
+          python="$home/python-$PYTHON_REF/tools/python.exe"
+          if [ ! -x "$python" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/python.zip" "https://api.nuget.org/v3-flatcontainer/python/$PYTHON_REF/python.$PYTHON_REF.nupkg"
+            echo "$PYTHON_SHA256 *$(cygpath -u "$RUNNER_TEMP")/python.zip" | sha256sum -c -
+            rm -rf "$home/python-$PYTHON_REF"
+            powershell -NoProfile -Command "Expand-Archive -Path '$(cygpath -w "$RUNNER_TEMP/python.zip")' -DestinationPath '$(cygpath -w "$home/python-$PYTHON_REF")'"
+          fi
+          { echo "BENCH_HOME=$home"; echo "PYTHON=$python"; } >> "$GITHUB_ENV"
+
+      - name: Look at the laptop
+        if: env.STEP != 'clean' && env.STEP != 'skip'
+        run: |
+          ps() { powershell -NoProfile -Command "$1" | tr -d '\r'; }
+          card() { nvidia-smi --query-gpu="$1" --format=csv,noheader,nounits | head -1 | tr -d '\r'; }
+          readings=$("$PYTHON" .github/scripts/aidevgen-bench.py look)
+          available=$(sed -E 's/.*"available_gib": ([0-9]+).*/\1/' <<< "$readings")
+          cores=$(ps '(Get-CimInstance Win32_Processor | Measure-Object -Sum NumberOfCores).Sum')
+          disk=$(df -BG --output=avail "$BENCH_HOME" | tail -1 | tr -dc 0-9)
+          free=$(card memory.free)
+          # 1 is running on the battery. A computer without one says nothing.
+          battery=$(ps '(Get-CimInstance Win32_Battery | Select-Object -First 1).BatteryStatus')
+          {
+            echo "## aidevgen $AIDEVGEN_REF against llama.cpp $LLAMA_REF, on Windows"
+            echo
+            echo "- Processor: $(ps '(Get-CimInstance Win32_Processor | Select-Object -First 1).Name'), $cores cores"
+            echo "- Memory available: $available of $(ps '[int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)') GiB"
+            echo "- Card: $(card name), $free MiB free"
+            echo "- Disk free: $disk GB"
+            echo "- Power: $([ "$battery" = 1 ] && echo battery || echo plugged in)"
+            echo "- Readings: $readings"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "THREADS=${THREADS:-$cores}" >> "$GITHUB_ENV"
+          # What aidevgen's docs/usage.md gives for NVIDIA cards.
+          echo "CACHE_MIB=$((free - 4000))" >> "$GITHUB_ENV"
+          [ "$STEP" != probe ] || exit 0
+          stop() {
+            # At night, a computer in use is a reason to skip, not a failure.
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "STEP=skip" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "::error::$1"
+            exit 1
+          }
+          [ "$battery" != 1 ] || stop "The laptop runs on its battery, which slows it down."
+          [ "$available" -ge 40 ] || stop "Only $available GiB of memory is available, and this needs 40."
+          if [ "$STEP" != cpu ] && [ "$free" -lt 12000 ]; then stop "Only $free MiB of the card is free, and this needs 12000."; fi
+          if [ ! -f "$BENCH_HOME/models/complete" ] && [ "$disk" -lt 135 ]; then stop "Only $disk GB of disk is free, and this needs 135."; fi
+
+      - name: Download the programs
+        if: contains(fromJSON('["cpu", "cuda", "both"]'), env.STEP)
+        run: |
+          fetch() { # address, checksum, folder
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/program.zip" "$1"
+            echo "$2 *$(cygpath -u "$RUNNER_TEMP")/program.zip" | sha256sum -c -
+            "$PYTHON" -m zipfile -e "$RUNNER_TEMP/program.zip" "$3"
+            rm "$RUNNER_TEMP/program.zip"
+          }
+          stock="$BENCH_HOME/llamacpp-$LLAMA_REF" theirs="$BENCH_HOME/aidevgen-$AIDEVGEN_REF"
+          releases=https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_REF
+          if [ ! -f "$stock/complete" ]; then
+            rm -rf "$BENCH_HOME"/llamacpp-*
+            fetch "$releases/llama-$LLAMA_REF-bin-win-cuda-12.4-x64.zip" "$LLAMA_SHA256" "$stock"
+            fetch "$releases/cudart-llama-bin-win-cuda-12.4-x64.zip" "$CUDA_SHA256" "$stock"
+            touch "$stock/complete"
+          fi
+          if [ ! -f "$theirs/complete" ]; then
+            rm -rf "$BENCH_HOME"/aidevgen-*
+            fetch "https://github.com/aiddevgen-dev/aidevgen-engine/releases/download/$AIDEVGEN_REF/aidevgen-windows-x64.zip" "$AIDEVGEN_SHA256" "$theirs"
+            touch "$theirs/complete"
+          fi
+          { echo "STOCK=$stock/llama-server.exe"; echo "AIDEVGEN=$theirs/llama-server.exe"; } >> "$GITHUB_ENV"
+          ls -l "$stock/llama-server.exe" "$theirs/llama-server.exe"
+
+      - name: Download the models
+        if: contains(fromJSON('["cpu", "cuda", "both"]'), env.STEP)
+        run: |
+          models="$BENCH_HOME/models"
+          mkdir -p "$models"
+          echo "MODELS=$models" >> "$GITHUB_ENV"
+          [ ! -f "$models/complete" ] || exit 0
+          "$PYTHON" -m pip install --quiet --disable-pip-version-check "huggingface_hub==0.36.0"
+          hf="$(dirname "$PYTHON")/Scripts/hf.exe"
+          "$hf" download bartowski/Qwen4-35B-A3B-GGUF Qwen4-35B-A3B-Q4_K_M.gguf \
+            --revision beca70cfdea28322e3ed11e224848936fb0ccfc6 --local-dir "$models/toskar"
+          "$hf" download aidevgen/Mango-Qwen4-35B-A3B-GGUF --include "*.gguf" \
+            --revision d91937e71a7a1b22b61b369fbfafbba5b58b2971 --local-dir "$models/mango"
+          "$hf" download aidevgen/Cherry-Qwen4-35B-A3B-GPU-GGUF --include "*.gguf" \
+            --revision 1f2e38826999ea3422848b353dc5f936f99507f3 --local-dir "$models/cherry"
+          touch "$models/complete"
+          du -sh "$models"/*
+
+      - name: Wait for a quiet computer
+        if: github.event_name == 'schedule' && env.STEP != 'skip'
+        run: |
+          if ! "$PYTHON" .github/scripts/aidevgen-bench.py quiet 5; then
+            echo "Not tonight: the laptop wasn't quiet for ten minutes in two hours, or before 5 AM." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "STEP=skip" >> "$GITHUB_ENV"
+          fi
+
+      - name: Measure
+        id: measure
+        if: contains(fromJSON('["cpu", "cuda", "both"]'), env.STEP)
+        env:
+          PORT: '7474'
+          REASONING: tests/quality/reasoning.json
+        run: |
+          mkdir -p .bench
+          export SERVER_LOG="$RUNNER_TEMP/server.log"
+          measure() { "$PYTHON" .github/scripts/aidevgen-bench.py "$1" "$THREADS" "$CACHE_MIB" "$ROUNDS" | tee -a .bench/results.jsonl; }
+          if [ "$STEP" != cuda ]; then measure cpu; fi
+          if [ "$STEP" != cpu ]; then measure cuda; fi
+          grep -q '"write"' .bench/results.jsonl || { echo "::error::No setup worked."; exit 1; }
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -s .bench/results.jsonl ] || exit 0
+          {
+            echo
+            echo "Measured $(date -u +%F): $THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
+            "$PYTHON" .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
+            echo
+            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. A setup marked noisy shared the processor with other programs, so its speeds are too low."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Its name is how the next nights know this release was measured.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.measure.outcome == 'success' }}
+        with:
+          name: ${{ github.event_name == 'schedule' && format('aidevgen-night-windows-{0}', env.AIDEVGEN_REF) || 'aidevgen-bench-windows' }}
+          path: .bench/results.jsonl
+          include-hidden-files: true
+
+  # Artifacts expire within days here, so the rows also go to a branch.
+  keep:
+    needs: bench
+    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.bench.outputs.measured == 'success' }}
+    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: aidevgen-night-windows-${{ env.AIDEVGEN_REF }}
+          path: night
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=repos/$GITHUB_REPOSITORY
+          gh api "$repo/git/ref/heads/bench-results" >/dev/null 2>&1 ||
+            gh api "$repo/git/refs" -f ref=refs/heads/bench-results -f sha="$GITHUB_SHA" >/dev/null
+          file="aidevgen/windows-laptop-$(date -u +%F)-$AIDEVGEN_REF-$GITHUB_RUN_ID.jsonl"
+          jq -n --arg message "Benchmarks: aidevgen $AIDEVGEN_REF on Windows, $(date -u +%F)" --arg content "$(base64 -w0 night/results.jsonl)" \
+            '{message: $message, content: $content, branch: "bench-results"}' |
+            gh api -X PUT "$repo/contents/$file" --input - --jq '.content.html_url' | tee -a "$GITHUB_STEP_SUMMARY"
