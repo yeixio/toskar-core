@@ -1077,5 +1077,14 @@
     "linkOpen": "Open",
     "linkNo": "Don't open",
     "asks": "A page from {{source}} asks for this."
+  },
+  "workPanel": {
+    "title": "Sources and files",
+    "sources": "Sources",
+    "files": "Files",
+    "steps": "Steps",
+    "noSources": "When an answer uses the web, your knowledge or memory, its sources are listed here.",
+    "noFiles": "Files you attach and files Toskar makes are listed here.",
+    "noSteps": "The steps behind the latest answer are listed here."
   }
 }

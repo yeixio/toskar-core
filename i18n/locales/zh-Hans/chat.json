@@ -1029,5 +1029,14 @@
     "linkOpen": "打开",
     "linkNo": "不打开",
     "asks": "来自 {{source}} 的页面请求此操作。"
+  },
+  "workPanel": {
+    "title": "来源和文件",
+    "sources": "来源",
+    "files": "文件",
+    "steps": "步骤",
+    "noSources": "回答用到网络、你的知识或记忆时，来源会列在这里。",
+    "noFiles": "你附加的文件和 Toskar 生成的文件会列在这里。",
+    "noSteps": "最新回答背后的步骤会列在这里。"
   }
 }

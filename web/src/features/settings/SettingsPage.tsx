@@ -182,6 +182,8 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
   const setAdvancedMode = useUIStore((s) => s.setAdvancedMode)
   const theme = useUIStore((s) => s.theme)
   const setTheme = useUIStore((s) => s.setTheme)
+  const experimentalLayout = useUIStore((s) => s.experimentalLayout)
+  const setExperimentalLayout = useUIStore((s) => s.setExperimentalLayout)
   const resetToDefaults = useUIStore((s) => s.resetToDefaults)
   const [confirmReset, setConfirmReset] = useState(false)
   const [deleteModels, setDeleteModels] = useState(false)
@@ -333,6 +335,14 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
               { id: 'system', label: t('appearance.system') },
             ]}
           />
+          {/* The Home board and the chat workspace, to try (see features/home and chat/ChatWorkPanel). */}
+          <div className="flex items-start justify-between gap-4 border-t border-line/50 pt-4">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">{t('appearance.experimental')}</h3>
+              <p className="mt-1 text-sm text-ink-muted">{t('appearance.experimentalHint')}</p>
+            </div>
+            <Toggle label={t('appearance.experimental')} checked={experimentalLayout} onChange={() => setExperimentalLayout(!experimentalLayout)} />
+          </div>
         </section>
         ) : null}
 

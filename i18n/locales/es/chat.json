@@ -1126,5 +1126,14 @@
     "linkOpen": "Abrir",
     "linkNo": "No abrir",
     "asks": "Lo pide una página de {{source}}."
+  },
+  "workPanel": {
+    "title": "Fuentes y archivos",
+    "sources": "Fuentes",
+    "files": "Archivos",
+    "steps": "Pasos",
+    "noSources": "Cuando una respuesta usa la web, tu conocimiento o la memoria, sus fuentes aparecen aquí.",
+    "noFiles": "Los archivos que adjuntas y los que crea Toskar aparecen aquí.",
+    "noSteps": "Los pasos de la última respuesta aparecen aquí."
   }
 }

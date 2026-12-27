@@ -20,7 +20,9 @@
     "description": "Choisissez le mode clair, sombre ou celui du système.",
     "dark": "Sombre",
     "light": "Clair",
-    "system": "Système"
+    "system": "Système",
+    "experimental": "Nouvelle disposition (expérimentale)",
+    "experimentalHint": "Ajoute une page d’accueil que vous pouvez réorganiser et, sur un écran large, garde vos chats, vos sources et vos fichiers à côté du chat. Uniquement sur cet appareil. Vous pouvez la désactiver à tout moment."
   },
   "language": {
     "title": "Langue",

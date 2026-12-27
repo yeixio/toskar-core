@@ -13,6 +13,7 @@ import { StopNotice } from '@/components/layout/StopNotice'
 // Each page's name in the window title: common:nav.<key>, and for a page of
 // Settings, its category (settings:sections.<key>).
 const pageTitles: Record<string, string> = {
+  '/home': 'nav.home',
   '/dashboard': 'nav.dashboard',
   '/chat': 'nav.chat',
   '/automations': 'nav.automations',

@@ -19,6 +19,7 @@ import { readScreenshotLaunch } from '@/lib/screenshotMode'
 import { AutomationsPage } from '@/features/automations/AutomationsPage'
 import { ApiAccessPage } from '@/features/api-access/ApiAccessPage'
 import { ChatPage } from '@/features/chat/ChatPage'
+import { HomePage } from '@/features/home/HomePage'
 import { ProjectChatPage } from '@/features/projects/ProjectChatPage'
 import { ProjectPage } from '@/features/projects/ProjectPage'
 import { DiagnosticsPage } from '@/features/diagnostics/DiagnosticsPage'
@@ -82,6 +83,13 @@ function OnboardingGate({ children }: { children: ReactNode }) {
   return <Navigate to={`/onboarding${ask}`} replace />
 }
 
+/** Toskar opens on Chat, or on Home in the experimental layout, where Home also exists. */
+function StartPage({ home = false }: { home?: boolean }) {
+  const experimental = useUIStore((s) => s.experimentalLayout)
+  if (home && experimental) return <HomePage />
+  return <Navigate to={experimental ? '/home' : '/chat'} replace />
+}
+
 /**
  * The chat portal at /p/<portal> (#205), or null. A portal's page is its
  * own small app, without the app's hosts around it, which would ask the
@@ -138,7 +146,8 @@ export function App() {
                   </OnboardingGate>
                 }
               >
-                <Route index element={<Navigate to="/chat" replace />} />
+                <Route index element={<StartPage />} />
+                <Route path="home" element={<StartPage home />} />
                 <Route path="chat" element={<ChatPage />} />
                 {/* A project's page (#1136); the projects themselves are listed in Chat's history. */}
                 <Route path="projects/:id" element={<ProjectPage />} />

@@ -4,6 +4,7 @@
     "label": "메인",
     "open": "메뉴 열기",
     "skip": "본문으로 건너뛰기",
+    "home": "홈",
     "dashboard": "대시보드",
     "chat": "채팅",
     "automations": "자동화",
@@ -184,5 +185,59 @@
   "nothingLeavesNotice": {
     "on": "이 컴퓨터에서 아무것도 내보내지 않기",
     "open": "개인정보 보호 설정"
+  },
+  "home": {
+    "subtitle": "가장 많이 쓰는 것을 한 페이지에 모았습니다. 레이아웃 편집으로 순서를 바꿀 수 있습니다.",
+    "editLayout": "레이아웃 편집",
+    "doneEditing": "완료",
+    "moveUp": "{{name}} 위로 이동",
+    "moveDown": "{{name}} 아래로 이동",
+    "hide": "{{name}} 숨기기",
+    "hideShort": "숨기기",
+    "show": "{{name}} 표시",
+    "hidden": "숨김",
+    "loading": "불러오는 중…",
+    "modules": {
+      "ask": "질문",
+      "continue": "이어서 하기",
+      "automations": "자동화",
+      "model": "모델",
+      "knowledge": "지식",
+      "privacy": "개인정보"
+    },
+    "ask": {
+      "placeholder": "Toskar에게 무엇이든 물어보세요…",
+      "start": "채팅 시작"
+    },
+    "continue": {
+      "empty": "아직 채팅이 없습니다.",
+      "untitled": "채팅",
+      "all": "모든 채팅"
+    },
+    "automations": {
+      "empty": "아직 자동화가 없습니다.",
+      "off": "꺼짐",
+      "failed": "실패",
+      "notYet": "아직 실행 안 됨",
+      "all": "모든 자동화"
+    },
+    "model": {
+      "automatic": "자동으로 선택됨",
+      "installed": "설치된 모델: {{n}}",
+      "all": "모든 모델"
+    },
+    "knowledge": {
+      "empty": "아직 추가된 것이 없습니다.",
+      "ready": "준비됨",
+      "failed": "실패",
+      "indexing": "읽는 중…",
+      "all": "모든 지식"
+    },
+    "privacy": {
+      "nothing": "지난 30일 동안 이 컴퓨터 밖으로 나간 것이 없습니다",
+      "count": "지난 30일 동안 이 컴퓨터 밖으로 나간 요청: {{n}}",
+      "hint": "채팅, 파일, 모델은 내 컴퓨터에서 실행됩니다.",
+      "see": "밖으로 나간 내용 보기"
+    }
   }
 }

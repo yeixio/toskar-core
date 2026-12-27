@@ -4,6 +4,7 @@
     "label": "Principale",
     "open": "Apri il menu",
     "skip": "Vai al contenuto",
+    "home": "Home",
     "dashboard": "Panoramica",
     "chat": "Chat",
     "automations": "Automazioni",
@@ -192,5 +193,59 @@
   "nothingLeavesNotice": {
     "on": "Niente lascia questo computer",
     "open": "Impostazioni sulla privacy"
+  },
+  "home": {
+    "subtitle": "Quello che usi di più, in una sola pagina. Modifica layout cambia l’ordine.",
+    "editLayout": "Modifica layout",
+    "doneEditing": "Fine",
+    "moveUp": "Sposta su {{name}}",
+    "moveDown": "Sposta giù {{name}}",
+    "hide": "Nascondi {{name}}",
+    "hideShort": "Nascondi",
+    "show": "Mostra {{name}}",
+    "hidden": "Nascosti",
+    "loading": "Caricamento…",
+    "modules": {
+      "ask": "Chiedi",
+      "continue": "Continua",
+      "automations": "Automazioni",
+      "model": "Modello",
+      "knowledge": "Conoscenza",
+      "privacy": "Privacy"
+    },
+    "ask": {
+      "placeholder": "Chiedi qualsiasi cosa a Toskar…",
+      "start": "Avvia chat"
+    },
+    "continue": {
+      "empty": "Ancora nessuna chat.",
+      "untitled": "Chat",
+      "all": "Tutte le chat"
+    },
+    "automations": {
+      "empty": "Ancora nessuna automazione.",
+      "off": "Disattivata",
+      "failed": "Non riuscita",
+      "notYet": "Non ancora eseguita",
+      "all": "Tutte le automazioni"
+    },
+    "model": {
+      "automatic": "Scelto automaticamente",
+      "installed": "Modelli installati: {{n}}",
+      "all": "Tutti i modelli"
+    },
+    "knowledge": {
+      "empty": "Ancora niente aggiunto.",
+      "ready": "Pronto",
+      "failed": "Non riuscito",
+      "indexing": "Lettura…",
+      "all": "Tutta la conoscenza"
+    },
+    "privacy": {
+      "nothing": "Niente ha lasciato questo computer negli ultimi 30 giorni",
+      "count": "Richieste che hanno lasciato questo computer negli ultimi 30 giorni: {{n}}",
+      "hint": "Chat, file e modelli funzionano sui tuoi computer.",
+      "see": "Vedi cosa è uscito"
+    }
   }
 }

@@ -4,6 +4,7 @@
     "label": "Haupt",
     "open": "Menü öffnen",
     "skip": "Zum Inhalt springen",
+    "home": "Start",
     "dashboard": "Übersicht",
     "chat": "Chat",
     "automations": "Automationen",
@@ -188,5 +189,59 @@
   "nothingLeavesNotice": {
     "on": "Nichts verlässt diesen Computer",
     "open": "Datenschutzeinstellungen"
+  },
+  "home": {
+    "subtitle": "Was du am meisten nutzt, auf einer Seite. Mit „Anordnung bearbeiten“ änderst du die Reihenfolge.",
+    "editLayout": "Anordnung bearbeiten",
+    "doneEditing": "Fertig",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "hide": "{{name}} ausblenden",
+    "hideShort": "Ausblenden",
+    "show": "{{name}} einblenden",
+    "hidden": "Ausgeblendet",
+    "loading": "Wird geladen…",
+    "modules": {
+      "ask": "Fragen",
+      "continue": "Weitermachen",
+      "automations": "Automationen",
+      "model": "Modell",
+      "knowledge": "Wissen",
+      "privacy": "Datenschutz"
+    },
+    "ask": {
+      "placeholder": "Frag Toskar etwas…",
+      "start": "Chat starten"
+    },
+    "continue": {
+      "empty": "Noch keine Chats.",
+      "untitled": "Chat",
+      "all": "Alle Chats"
+    },
+    "automations": {
+      "empty": "Noch keine Automationen.",
+      "off": "Aus",
+      "failed": "Fehlgeschlagen",
+      "notYet": "Noch nicht gelaufen",
+      "all": "Alle Automationen"
+    },
+    "model": {
+      "automatic": "Automatisch gewählt",
+      "installed": "Installierte Modelle: {{n}}",
+      "all": "Alle Modelle"
+    },
+    "knowledge": {
+      "empty": "Noch nichts hinzugefügt.",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen",
+      "indexing": "Wird gelesen…",
+      "all": "Gesamtes Wissen"
+    },
+    "privacy": {
+      "nothing": "In den letzten 30 Tagen hat nichts diesen Computer verlassen",
+      "count": "Anfragen, die diesen Computer in den letzten 30 Tagen verlassen haben: {{n}}",
+      "hint": "Chats, Dateien und Modelle laufen auf deinen eigenen Computern.",
+      "see": "Ansehen, was den Computer verlassen hat"
+    }
   }
 }

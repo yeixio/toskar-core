@@ -36,7 +36,7 @@ const links = () => within(screen.getByRole('navigation')).getAllByRole('link').
 
 describe('Sidebar', () => {
   beforeEach(() => {
-    useUIStore.setState({ advancedMode: false })
+    useUIStore.setState({ advancedMode: false, experimentalLayout: false })
   })
 
   it('lists the Dashboard and the six places people work in, with Settings last (#1374, #344)', () => {
@@ -111,5 +111,16 @@ describe('Sidebar QA regressions', () => {
     await within(footer).findByText('1 failed')
     expect(within(footer).queryByText('Automatic')).not.toBeInTheDocument()
     expect(within(footer).queryByText('Ready')).not.toBeInTheDocument()
+  })
+
+  it('the experimental layout puts Home where the Dashboard was', async () => {
+    renderAt('/chat')
+    expect(links()).not.toContain('/home')
+    expect(links()).toContain('/dashboard')
+    useUIStore.getState().setExperimentalLayout(true)
+    await waitFor(() => expect(links()[0]).toBe('/home'))
+    expect(links()).not.toContain('/dashboard')
+    // A workspace starts with the chats beside the chat.
+    expect(useUIStore.getState().chatHistoryPinned).toBe(true)
   })
 })

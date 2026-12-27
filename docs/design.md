@@ -125,6 +125,15 @@ Sections (h2)               ← cards or groups
 
 The window title follows the page ("Models · Toskar"); `AppLayout` sets it from the sidebar label. New pages add their path to `pageTitles` there and to `realms.ts`.
 
+### The experimental layout
+
+Settings › Appearance has **New layout (experimental)**, off by default and kept per device. It tries two ideas without changing the layout everyone else sees:
+
+- **Home** (`features/home`): a board of modules (Ask, Continue, Automations, Model, Knowledge, Privacy), each a glance at one part of Toskar and a link into it. Edit layout reorders and hides them with buttons, so it works from the keyboard and at phone width. Home takes the Dashboard's place in the sidebar and links to it, which keeps the sidebar at seven places.
+- **Chat as a workspace** (`features/chat/ChatWorkPanel`): the chats stay pinned beside the chat, and from 1280px a panel on the end side gathers the whole chat's sources and files and the latest answer's steps.
+
+A new module or panel tab follows the same rules as any page: the four states below, the roles of the page it opens, and text in the catalog.
+
 ## States
 
 Every view that loads data has four states, decided in this order:

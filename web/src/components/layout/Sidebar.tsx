@@ -8,6 +8,7 @@ import { useRole } from '@/lib/role'
 import { realms } from '@/lib/realms'
 import { displayVersion } from '@/lib/appVersion'
 import { YggdrasilMark } from '@/components/ui/YggdrasilMark'
+import { useUIStore } from '@/stores/uiStore'
 import { NotificationBell } from './NotificationBell'
 
 // Primary navigation (#1374, docs/settings-inventory.md section 6.1): the
@@ -17,6 +18,9 @@ import { NotificationBell } from './NotificationBell'
 // Members their automations and the news, Admins and the Owner everything
 // (#203). Labels are keys in the common namespace.
 const primaryNav = [
+  // The experimental layout's Home (see features/home); it holds the
+  // Dashboard's link, so the list stays at seven places.
+  { to: '/home', label: 'nav.home', experimental: true },
   { to: '/dashboard', label: 'nav.dashboard', admin: true },
   { to: '/chat', label: 'nav.chat' },
   { to: '/automations', label: 'nav.automations', member: true },
@@ -58,7 +62,8 @@ function NavItem({ to, label }: { to: string; label: string }) {
         ['nav-link', isActive || alsoActive ? 'nav-link-active' : ''].filter(Boolean).join(' ')
       }
     >
-      {realm ? <Rune id={realm.rune} className="nav-rune h-4 w-2.5" /> : null}
+      {/* Home, in the experimental layout, has no realm yet; its label still lines up. */}
+      {realm ? <Rune id={realm.rune} className="nav-rune h-4 w-2.5" /> : <span className="h-4 w-2.5 shrink-0" aria-hidden />}
       {label}
     </NavLink>
   )
@@ -72,6 +77,7 @@ export function Sidebar({ open = false, ref }: { open?: boolean; ref?: Ref<HTMLD
   const { role, atLeast } = useRole()
   const member = role === undefined || atLeast('member')
   const admin = role === undefined || atLeast('admin')
+  const experimental = useUIStore((s) => s.experimentalLayout)
   const healthQuery = useQuery({
     queryKey: ['health'],
     queryFn: async () => {
@@ -197,6 +203,7 @@ export function Sidebar({ open = false, ref }: { open?: boolean; ref?: Ref<HTMLD
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           <div className="flex flex-col gap-0.5">
             {primaryNav
+              .filter((item) => ('experimental' in item ? experimental : !(experimental && item.to === '/dashboard')))
               .filter((item) => ('admin' in item ? admin : 'member' in item ? member : true))
               .map(({ to, label }) => (
                 <NavItem key={to} to={to} label={t(label)} />

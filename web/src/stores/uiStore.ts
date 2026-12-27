@@ -12,6 +12,10 @@ const defaultUIState = {
   chatHistoryPinned: false,
   pinnedConversationIds: [] as string[],
   lastChat: null as LastChat | null,
+  experimentalLayout: false,
+  workPanelOpen: true,
+  homeOrder: [] as string[],
+  homeHidden: [] as string[],
 }
 
 /** The chat that was open on the Chat page, and when it was last there. */
@@ -29,6 +33,16 @@ interface UIState {
   /** Reopened when Chat is opened again soon after (see chat/resume.ts). */
   lastChat: LastChat | null
   setLastChat: (chat: LastChat | null) => void
+  /** The experimental layout: a Home board, and Chat as a workspace. This device only. */
+  experimentalLayout: boolean
+  setExperimentalLayout: (enabled: boolean) => void
+  /** The workspace's panel beside a chat, with its sources, files and steps. */
+  workPanelOpen: boolean
+  setWorkPanelOpen: (open: boolean) => void
+  /** Home's modules in the person's order, and the ones they hid; a module in neither keeps its usual place. */
+  homeOrder: string[]
+  homeHidden: string[]
+  setHomeLayout: (order: string[], hidden: string[]) => void
   setAdvancedMode: (enabled: boolean) => void
   setTheme: (theme: ThemePreference) => void
   setOnboardingComplete: (complete: boolean) => void
@@ -72,6 +86,11 @@ export const useUIStore = create<UIState>()(
       setOnboardingComplete: (complete) => set({ onboardingComplete: complete }),
       setChatHistoryPinned: (pinned) => set({ chatHistoryPinned: pinned }),
       setLastChat: (chat) => set({ lastChat: chat }),
+      // A workspace starts with the chats beside the chat; Pin still turns that off.
+      setExperimentalLayout: (enabled) =>
+        set((state) => ({ experimentalLayout: enabled, chatHistoryPinned: enabled ? true : state.chatHistoryPinned })),
+      setWorkPanelOpen: (open) => set({ workPanelOpen: open }),
+      setHomeLayout: (order, hidden) => set({ homeOrder: order, homeHidden: hidden }),
       togglePinnedConversation: (id) =>
         set((state) => {
           const has = state.pinnedConversationIds.includes(id)

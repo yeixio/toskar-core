@@ -17,9 +17,9 @@ function hostOf(url: string): string {
 }
 
 /** One chip: a web page, a file, or a knowledge source with its passages. */
-type SourceItem = { kind: string; label: string; url?: string; artifactId?: string; passages: Citation[] }
+export type SourceItem = { kind: string; label: string; url?: string; artifactId?: string; passages: Citation[] }
 
-function groupSources(sources: Citation[]): SourceItem[] {
+export function groupSources(sources: Citation[]): SourceItem[] {
   const out: SourceItem[] = []
   for (const s of sources) {
     if (s.kind === 'memory') {
@@ -49,7 +49,7 @@ function groupSources(sources: Citation[]): SourceItem[] {
 const chipClass =
   'inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border border-line/70 bg-surface px-2.5 py-1 text-xs text-ink-muted transition hover:border-primary/50 hover:text-ink'
 
-function SourceChip({ item, index }: { item: SourceItem; index: number }) {
+export function SourceChip({ item, index }: { item: SourceItem; index: number }) {
   const { t } = useTranslation('chat')
   const [open, setOpen] = useState(false)
   const badge = (
