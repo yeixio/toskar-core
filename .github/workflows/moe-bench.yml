@@ -127,6 +127,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Our rig cut its power twice when it overheated. This records its heat and
+      # memory, and stops the work before that. A ref from before the script was
+      # added has none.
+      - name: Watch the computer's heat and memory
+        run: "[ ! -x .github/scripts/rig-watch.sh ] || .github/scripts/rig-watch.sh start"
+        env:
+          RIG_WATCH_STOP: ancestor=toskar-moe-avalon ancestor=toskar-moe-llamacpp name=toskar-moe-
       - name: ROCm can reach the card
         run: |
           if [ ! -e /dev/kfd ]; then
@@ -312,6 +319,10 @@ jobs:
               long = next((r for r in rows if r["engine"] == engine and r["case"] == "long"), {})
               print(f"| {engine} | {statistics.median(short) if short else '-'} ({', '.join(map(str, short))}) | {long.get('prompt_per_second', '-')} | {long.get('tokens_per_second', '-')} |")
           EOF
+
+      - name: The computer's heat and memory
+        if: always()
+        run: "[ ! -x .github/scripts/rig-watch.sh ] || .github/scripts/rig-watch.sh stop"
 
       - uses: actions/upload-artifact@v7
         if: always() && (inputs.step == 'bench' || inputs.step == 'avalon')

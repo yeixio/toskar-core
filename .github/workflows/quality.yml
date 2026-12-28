@@ -304,6 +304,13 @@ jobs:
         run: '"$GITHUB_WORKSPACE/.github/scripts/lan-cache.sh"'
         env:
           CI_LAN_CACHE: ${{ vars.CI_LAN_CACHE }}
+      # Our rig cut its power twice when it overheated. This records its heat and
+      # memory, and stops the work before that. A ref from before the script was
+      # added has none.
+      - name: Watch the computer's heat and memory
+        run: "[ ! -x .github/scripts/rig-watch.sh ] || .github/scripts/rig-watch.sh start"
+        env:
+          RIG_WATCH_STOP: name=toskar-quality-
       - name: Note the network counters
         run: scripts/ci-traffic.sh start
       - name: Build the daemon
@@ -664,6 +671,9 @@ jobs:
             -e TOSKAR_QUALITY_TRIAGE_JSON=/src/.quality/triage.json \
             golang:1.26-bookworm \
             go test ./tests/quality -run 'TestTriage' -count=1 -v -timeout 60m
+      - name: The computer's heat and memory
+        if: always()
+        run: "[ ! -x .github/scripts/rig-watch.sh ] || .github/scripts/rig-watch.sh stop"
       - name: Network use
         if: always()
         run: scripts/ci-traffic.sh report

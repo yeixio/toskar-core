@@ -115,6 +115,8 @@ jobs:
           python3 scripts/changelog.py check
       - name: Apt source migration
         run: python3 scripts/test_apt_signed_source.py
+      - name: Rig heat watch
+        run: scripts/test-rig-watch.sh
       - name: Translation checks
         run: |
           python3 scripts/test_i18n.py
