@@ -8,6 +8,8 @@ name: Runner disk
 #     BUILD_CACHE_DAYS 7, BUILD_CACHE_GB 20, IMAGE_HOURS 48),
 #   - each runner's checkouts to a budget (.github/scripts/runner-work-prune.sh:
 #     WORK_DAYS 14, WORK_GB 15),
+#   - each runner's Go build cache to what a build used lately
+#     (.github/scripts/go-cache-prune.sh: GO_CACHE_HOURS 24),
 #   - tool versions no job has used for TOOL_CACHE_DAYS (default 30) out of
 #     the shared tool cache,
 #   - the quality runner's own Docker and models to theirs
@@ -40,11 +42,12 @@ jobs:
       IMAGE_HOURS: ${{ vars.IMAGE_HOURS }}
       WORK_DAYS: ${{ vars.WORK_DAYS }}
       WORK_GB: ${{ vars.WORK_GB }}
+      GO_CACHE_HOURS: ${{ vars.GO_CACHE_HOURS }}
       TOOL_DAYS: ${{ vars.TOOL_CACHE_DAYS || '30' }}
       DISK_FLOOR_GB: ${{ vars.DISK_FLOOR_GB }}
     steps:
       - uses: actions/checkout@v7
-      - name: Prune Docker and the runners' checkouts
+      - name: Prune Docker, the runners' checkouts and Go caches
         run: |
           {
             echo "## Runner disk on $(hostname)"
@@ -54,6 +57,7 @@ jobs:
             echo '```'
             .github/scripts/docker-budget.sh
             .github/scripts/runner-work-prune.sh
+            .github/scripts/go-cache-prune.sh
             echo '```'
             echo
             echo "After: $(df -h / | awk 'NR==2 {print $4 " free of " $2}')"
