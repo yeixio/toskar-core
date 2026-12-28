@@ -3600,7 +3600,7 @@
         {
           "type": "note",
           "tone": "warning",
-          "text": "On Linux with bubblewrap installed, a plugin runs in a sandbox: it sees only its own files, the folders you choose, and the addresses on the page. Anywhere else, its program runs with your own access to this computer, so it can read your files and use the internet. Toskar says which it is before you add it. Add one only if you trust who made it."
+          "text": "On Linux with bubblewrap installed, a plugin runs in a sandbox: it sees only its own files, the folders you choose, and the addresses on the page. Anywhere else, its program runs with your own access to this computer, so it can read your files and use the internet. Toskar says which it is before you add it. Add one only if you trust who made it. What the page says about the plugin and its settings is in your language, when the plugin's maker translated it."
         },
         {
           "type": "paragraph",
