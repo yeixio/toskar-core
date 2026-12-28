@@ -34,6 +34,8 @@ llama.cpp, which runs the models, is downloaded the first time a model starts. O
 
 On an NVIDIA card, a model bigger than the card runs faster on llama.cpp's CUDA build, so Toskar downloads that too (about 700 MB) the first time you start one, and uses it for those models from their next start. See [Runtimes](runtimes.md#the-cuda-build-for-models-bigger-than-an-nvidia-card).
 
+[Measured speeds](measured-speeds.md) has what one graphics card does with several people at once, a long chat, and a model that only partly fits.
+
 Image and video generation (stable-diffusion.cpp; models and what each needs in [Image and video models](media-models.md)) choose their build the same way, with the same check: Metal on a Mac, Vulkan on Linux and Windows when a GPU has a Vulkan driver, and the CPU build otherwise. The Vulkan builds are 30–37 MB, so they're used rather than the CUDA (about 900 MB on Windows) and ROCm (200–280 MB) builds.
 - **Falling back:** a Vulkan build that can't start on the GPU, such as when no device is found or the driver won't load, is replaced by the CPU build, which makes the picture or clip. The computer keeps the CPU build after that. Other errors, such as running out of memory, don't switch builds.
 - **Switching:** the Tools page says which build makes them, with **Use the GPU build** or **Use the CPU build** to switch. Images and video share the program, so switching changes both.
