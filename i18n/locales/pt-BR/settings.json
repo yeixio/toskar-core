@@ -106,8 +106,10 @@
     "kept": "Cada item é usado só em perguntas que precisam dele. A localização deste dispositivo vai com cada mensagem para o seu próprio computador e não é guardada.",
     "device": "Usar a localização deste dispositivo",
     "deviceHint": "Para lugares próximos, clima e rotas, começar de onde este dispositivo está agora. Seu navegador pergunta antes.",
+    "deviceHintApp": "Para lugares próximos, clima e rotas, começar de onde este dispositivo está agora. Seu computador pode perguntar antes.",
     "deviceAsking": "Perguntando ao dispositivo…",
     "deviceDenied": "Seu navegador não permitiu. Permita a localização para esta página nas configurações do navegador e tente de novo.",
+    "deviceDeniedApp": "Seu computador não permitiu. Permita que o Toskar Pro use sua localização nas configurações de privacidade do computador e tente de novo.",
     "deviceFailed": "Este dispositivo não conseguiu dizer onde está. Tente de novo em instantes.",
     "deviceUsing": "Usando onde este dispositivo está, com precisão de cerca de {{meters}} m.",
     "deviceUnavailable": "Este navegador não consegue dizer onde está. Digite sua localização acima."

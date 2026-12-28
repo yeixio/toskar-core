@@ -106,8 +106,10 @@
     "kept": "Each is used only for questions that need it. This device's location goes with each message to your own computer and isn't kept.",
     "device": "Use this device's location",
     "deviceHint": "For nearby places, weather, and directions, start from where this device is now. Your browser asks first.",
+    "deviceHintApp": "For nearby places, weather, and directions, start from where this device is now. Your computer may ask first.",
     "deviceAsking": "Asking this device…",
     "deviceDenied": "Your browser didn't allow it. Allow location for this page in your browser's settings, then try again.",
+    "deviceDeniedApp": "Your computer didn't allow it. Allow Toskar Pro to use your location in the computer's privacy settings, then try again.",
     "deviceFailed": "This device couldn't say where it is. Try again in a moment.",
     "deviceUsing": "Using where this device is, within about {{meters}} m.",
     "deviceUnavailable": "This browser can't say where it is. Type your location above instead."

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deviceLocationOn, locate, positionForMessage, resetDeviceLocation, setDeviceLocationOn } from './deviceLocation'
+import { deviceLocationOn, locate, LocationProblem, positionForMessage, resetDeviceLocation, setDeviceLocationOn } from './deviceLocation'
 
 describe('Use this device\'s location (#1310)', () => {
   let calls = 0
@@ -36,5 +36,36 @@ describe('Use this device\'s location (#1310)', () => {
     expect(calls).toBe(2)
     setDeviceLocationOn(false)
     expect(positionForMessage()).toBeUndefined()
+  })
+
+  describe('in the desktop app (#1431)', () => {
+    const shell = (DeviceLocation: () => Promise<unknown>) => {
+      Object.assign(window, { go: { main: { App: { DeviceLocation } } } })
+    }
+    afterEach(() => {
+      Reflect.deleteProperty(window, 'go')
+    })
+
+    it('asks the shell, not the web view', async () => {
+      shell(() => Promise.resolve({ latitude: 1.5, longitude: -2, accuracy_m: 80 }))
+      setDeviceLocationOn(true)
+      await locate()
+      expect(positionForMessage()).toEqual({ latitude: 1.5, longitude: -2, accuracy_m: 80 })
+      expect(calls).toBe(0)
+    })
+
+    it('says why there is none, as Wails gives the reason', async () => {
+      shell(() => Promise.reject('denied'))
+      await expect(locate()).rejects.toEqual(new LocationProblem('denied'))
+      shell(() => Promise.reject('failed'))
+      await expect(locate()).rejects.toMatchObject({ why: 'failed' })
+      expect(calls).toBe(0)
+    })
+
+    it('asks the web view where the shell cannot say', async () => {
+      shell(() => Promise.reject('unsupported'))
+      expect(await locate()).toMatchObject({ latitude: 58.3019 })
+      expect(calls).toBe(1)
+    })
   })
 })

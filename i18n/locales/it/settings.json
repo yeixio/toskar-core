@@ -106,8 +106,10 @@
     "kept": "Ogni dato si usa solo per le domande che ne hanno bisogno. La posizione di questo dispositivo va con ogni messaggio al tuo computer e non viene conservata.",
     "device": "Usa la posizione di questo dispositivo",
     "deviceHint": "Per luoghi vicini, meteo e indicazioni, parti da dove si trova ora questo dispositivo. Il browser chiede prima.",
+    "deviceHintApp": "Per luoghi vicini, meteo e indicazioni, parti da dove si trova ora questo dispositivo. Il computer potrebbe chiedere prima.",
     "deviceAsking": "Chiedo al dispositivo…",
     "deviceDenied": "Il browser non l'ha consentito. Consenti la posizione per questa pagina nelle impostazioni del browser e riprova.",
+    "deviceDeniedApp": "Il computer non l'ha consentito. Consenti a Toskar Pro di usare la tua posizione nelle impostazioni sulla privacy del computer e riprova.",
     "deviceFailed": "Questo dispositivo non ha potuto dire dove si trova. Riprova tra un attimo.",
     "deviceUsing": "Usa dove si trova questo dispositivo, con una precisione di circa {{meters}} m.",
     "deviceUnavailable": "Questo browser non può dire dove si trova. Scrivi la tua posizione qui sopra."
