@@ -5,6 +5,9 @@ name: aidevgen bench, Windows
 # itself at night, with the laptop's own Toskar left on. It waits for a quiet
 # computer and skips the night if there isn't one.
 #
+# Its other jobs run on GitHub's computers, so the laptop doesn't wait for the
+# Linux rig when that is off.
+#
 # It's a workflow of its own because a run waits here while the laptop sleeps,
 # and the Linux rig's night runs don't start while one of the rig's waits.
 #
@@ -50,7 +53,7 @@ jobs:
   # Whether tonight has something to measure.
   due:
     if: github.event_name == 'schedule'
-    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       actions: read
@@ -248,7 +251,7 @@ jobs:
   keep:
     needs: bench
     if: ${{ !cancelled() && github.event_name == 'schedule' && needs.bench.outputs.measured == 'success' }}
-    runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
