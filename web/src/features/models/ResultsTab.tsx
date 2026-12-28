@@ -227,7 +227,8 @@ function AreaDetails({ row, results }: { row: QualityResult; results: QualityRes
   const { t } = useTranslation('models')
   const often = oftenMissed(row, results)
   return (
-    <div className="space-y-1 text-sm text-ink-muted">
+    // The table is wider than most windows: this stays in view and wraps.
+    <div className="sticky start-3 max-w-[min(48rem,calc(100vw-4rem))] space-y-1 text-sm text-ink-muted">
       <p className="font-medium text-ink">{t('results.areasTitle')}</p>
       <dl className="flex flex-wrap gap-x-6 gap-y-1">
         {AREAS.map((area) => {
