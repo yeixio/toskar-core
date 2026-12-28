@@ -50,6 +50,11 @@ type Options struct {
 	// other model stands in for it when it can't answer (#871). The same
 	// model on another computer still may.
 	ExactModel bool
+	// AnswerCheckOnly has a profile that enforces its topic check the
+	// answer alone, not the message before it as well: for someone waiting
+	// at a door, where each check is another few seconds. Nothing off topic
+	// is said either way.
+	AnswerCheckOnly bool
 }
 
 type key struct{}

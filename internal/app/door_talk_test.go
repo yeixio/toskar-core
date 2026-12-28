@@ -12,6 +12,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/connectors"
 	"github.com/yeixio/toskar-core/internal/voice"
+	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // visitDoor is a doorbell with someone at it: each time the door has
@@ -86,7 +87,7 @@ func TestDoorVisit(t *testing.T) {
 	// The end mark in any case is never said (Regression: toskar-core#1339).
 	answers := []string{"Hello Sam, what can I help with?", "Thanks, I'll let them know. Please leave a card. [Done]"}
 	v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: ears, Speaker: speaker}, automation: auto, lang: "en",
-		reply: func(_ context.Context, lines []doorLine) (string, error) {
+		reply: func(_ context.Context, lines []doorLine, _ func(string)) (string, error) {
 			asked = append(asked, append([]doorLine(nil), lines...))
 			return answers[len(asked)-1], nil
 		},
@@ -103,7 +104,7 @@ func TestDoorVisit(t *testing.T) {
 	if len(asked) != 2 || len(asked[1]) != 4 || !asked[1][3].Visitor {
 		t.Fatalf("the model was asked %+v", asked)
 	}
-	if len(speaker.said) != 2 || strings.Contains(strings.ToLower(speaker.said[1]), "done") {
+	if len(speaker.said) != 3 || strings.Contains(strings.ToLower(strings.Join(speaker.said, " ")), "done") {
 		t.Fatalf("said %q", speaker.said)
 	}
 
@@ -111,8 +112,11 @@ func TestDoorVisit(t *testing.T) {
 	quiet := &visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}
 	quiet.send(0, 10)
 	v = &doorVisit{ear: quiet, talk: quiet, parts: voice.Parts{Transcriber: &scriptedEars{}, Speaker: speaker}, automation: auto, lang: "en",
-		reply: func(context.Context, []doorLine) (string, error) { t.Fatal("answered nobody"); return "", nil },
-		wait:  100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond}
+		reply: func(context.Context, []doorLine, func(string)) (string, error) {
+			t.Fatal("answered nobody")
+			return "", nil
+		},
+		wait: 100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond}
 	lines, err = v.run(ctx, "Hello?")
 	if err != nil || len(lines) != 1 {
 		t.Fatalf("nobody there: %+v, %v", lines, err)
@@ -236,7 +240,7 @@ func TestDoorVisitGraceAfterGoodbye(t *testing.T) {
 	answers := []string{"Thanks, please leave it at the door. [done]", "Got it, I'll pass that on. [done]"}
 	n := 0
 	v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: ears, Speaker: &fakeDoorVoice{}}, automation: auto, lang: "en",
-		reply: func(context.Context, []doorLine) (string, error) { n++; return answers[n-1], nil },
+		reply: func(context.Context, []doorLine, func(string)) (string, error) { n++; return answers[n-1], nil },
 		wait:  2 * time.Second, longest: 5 * time.Second, echo: 30 * time.Millisecond, grace: 500 * time.Millisecond}
 	start := time.Now()
 	lines, err := v.run(ctx, "Hello, can I help you?")
@@ -310,7 +314,7 @@ func TestDoorVisitThinkingSound(t *testing.T) {
 		talk := &chimeCounter{door: door}
 		v := &doorVisit{ear: door, talk: talk, parts: voice.Parts{Transcriber: &scriptedEars{heard: []string{"Hi, a parcel for you."}}, Speaker: &fakeDoorVoice{}},
 			automation: auto, lang: "en",
-			reply: func(ctx context.Context, _ []doorLine) (string, error) {
+			reply: func(ctx context.Context, _ []doorLine, _ func(string)) (string, error) {
 				time.Sleep(slow)
 				return "Thanks, please leave it at the door. [Done]", nil
 			},
@@ -384,7 +388,7 @@ func TestDoorVisitFollowsTheVisitorsLanguage(t *testing.T) {
 	var replied []string
 	answers := []string{"Hola, ¿necesita una firma?", "Gracias, se lo diré. [Done]"}
 	v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: ears, Speaker: speaker}, automation: auto, lang: "en",
-		reply: func(ctx context.Context, _ []doorLine) (string, error) {
+		reply: func(ctx context.Context, _ []doorLine, _ func(string)) (string, error) {
 			replied = append(replied, voice.HeardLanguage(ctx))
 			return answers[len(replied)-1], nil
 		},
@@ -495,8 +499,10 @@ func TestDoorVisitListensWhileSomeoneIsThere(t *testing.T) {
 		door := &lateDoor{visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}}
 		v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: &scriptedEars{heard: []string{"Hi, it's Mike."}}, Speaker: &fakeDoorVoice{}},
 			automation: auto, lang: "en",
-			reply: func(context.Context, []doorLine) (string, error) { return "Thanks, I'll pass that on. [done]", nil },
-			wait:  100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond,
+			reply: func(context.Context, []doorLine, func(string)) (string, error) {
+				return "Thanks, I'll pass that on. [done]", nil
+			},
+			wait: 100 * time.Millisecond, longest: time.Second, echo: 10 * time.Millisecond,
 			present: present, linger: 60 * time.Millisecond}
 		lines, err := v.run(ctx, "Hello?")
 		if err != nil {
@@ -527,8 +533,11 @@ func TestDoorVisitWithoutSound(t *testing.T) {
 		Say: &automations.Say{Connector: automations.SayReolink, Device: "camera", Listen: true}}
 	door := &visitDoor{audio: make(chan []int16, 1000), spoke: make(chan struct{}, 10)}
 	v := &doorVisit{ear: door, talk: door, parts: voice.Parts{Transcriber: &scriptedEars{}, Speaker: &fakeDoorVoice{}}, automation: auto, lang: "en",
-		reply: func(context.Context, []doorLine) (string, error) { t.Fatal("answered nobody"); return "", nil },
-		wait:  50 * time.Millisecond, longest: 5 * time.Second, echo: 10 * time.Millisecond,
+		reply: func(context.Context, []doorLine, func(string)) (string, error) {
+			t.Fatal("answered nobody")
+			return "", nil
+		},
+		wait: 50 * time.Millisecond, longest: 5 * time.Second, echo: 10 * time.Millisecond,
 		present: func(context.Context) (bool, error) { return true, nil }}
 	start := time.Now()
 	lines, err := v.run(context.Background(), "Hello?")
@@ -575,5 +584,110 @@ func TestDoorSummarySaysOnlyWhatWasHeard(t *testing.T) {
 	}
 	if got := withOwnerNote("en", "Someone petting a cat.", "Sam came by."); got != "Sam came by.\n\nWhat the camera saw: Someone petting a cat." {
 		t.Fatalf("the picture's note: %q", got)
+	}
+}
+
+// orderedDoor notes what the door read, said, and finished writing, in order.
+type orderedDoor struct {
+	mu    sync.Mutex
+	order []string
+	first chan struct{}
+}
+
+func (d *orderedDoor) add(s string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.order = append(d.order, s)
+}
+
+func (d *orderedDoor) Speak(_ context.Context, text, _, _ string) ([]int16, error) {
+	d.add("read " + text)
+	return make([]int16, voice.SampleRate), nil
+}
+
+func (d *orderedDoor) Talk(context.Context, string, string, []int16, int) error {
+	d.add("said")
+	if d.first != nil {
+		close(d.first)
+		d.first = nil
+	}
+	return nil
+}
+
+// The first sentence is said while the rest is still being written, the mark
+// that ends the visit is never said, and an answer that comes whole is said
+// the same way.
+func TestDoorSaysTheFirstSentenceEarly(t *testing.T) {
+	auto := automations.Automation{Schedule: automations.Schedule{TimeZone: "UTC"}, Say: &automations.Say{Connector: automations.SayReolink, Device: "camera"}}
+	const whole = "Thanks, I'll let them know. Please leave it at the door. [Done]"
+	for _, live := range []bool{true, false} {
+		d := &orderedDoor{first: make(chan struct{})}
+		first := d.first
+		v := &doorVisit{talk: d, parts: voice.Parts{Speaker: d}, automation: auto, lang: "en",
+			reply: func(_ context.Context, _ []doorLine, written func(string)) (string, error) {
+				if live {
+					written("Thanks, I'll let them")
+					written("Thanks, I'll let them know. Please")
+					select {
+					case <-first:
+					case <-time.After(5 * time.Second):
+						t.Error("the first sentence waited for the rest")
+					}
+					d.add("written")
+					written(whole)
+				}
+				return whole, nil
+			}}
+		var took doorTiming
+		said, done, err := v.answer(context.Background(), nil, &took)
+		if err != nil || !done || said != "Thanks, I'll let them know. Please leave it at the door." {
+			t.Fatalf("live %v: said %q, done %v, %v", live, said, done, err)
+		}
+		if got := strings.Join(d.order, "|"); live && got != "read Thanks, I'll let them know.|said|written|read Please leave it at the door.|said" {
+			t.Fatalf("in order: %s", got)
+		}
+	}
+
+	// A camera that can't be spoken through stops the answer being written.
+	v := &doorVisit{talk: &fakeDoor{err: errors.New("no speaker")}, parts: voice.Parts{Speaker: &fakeDoorVoice{}}, automation: auto, lang: "en",
+		reply: func(ctx context.Context, _ []doorLine, written func(string)) (string, error) {
+			written(whole)
+			<-ctx.Done()
+			return "", ctx.Err()
+		}}
+	if _, _, err := v.answer(context.Background(), nil, &doorTiming{}); err == nil || err.Error() != "no speaker" {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// Answering a visitor takes one call to the model, however they put it: no
+// plan of steps, and with a profile that enforces its topic, one check of the
+// answer and none of what they said.
+func TestDoorAnswersInOneGo(t *testing.T) {
+	a, _, sent := pictureApp(t, true)
+	ctx := context.Background()
+	lines := []doorLine{{Text: "Hello, can I help?"}, {Visitor: true, Text: "First I need a signature for this parcel, then compare the address on the label and the one on the house, and then tell me where to leave it."}}
+	if _, err := a.doorAnswer(ctx, automations.Automation{ProfileID: "general-assistant"}, "text-model", doorTalkStyle, lines); err != nil {
+		t.Fatal(err)
+	}
+	if len(*sent) != 1 {
+		t.Fatalf("asked the model %d times", len(*sent))
+	}
+	p, err := a.Profiles.Get(ctx, "general-assistant")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.ID, p.Name, p.Audience = "", "Front door", "public"
+	p.Topics = &contracts.TopicPolicy{StaysOn: "visitors at the front door", Strictness: contracts.TopicsEnforce}
+	p, err = a.Profiles.Create(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*sent = nil
+	if _, err := a.doorAnswer(ctx, automations.Automation{ProfileID: p.ID}, "text-model", doorTalkStyle, lines); err != nil {
+		t.Fatal(err)
+	}
+	if len(*sent) != 2 {
+		t.Fatalf("with an enforced topic, asked the model %d times", len(*sent))
 	}
 }

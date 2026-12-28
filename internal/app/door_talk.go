@@ -13,6 +13,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/automations"
 	"github.com/yeixio/toskar-core/internal/connectors"
 	"github.com/yeixio/toskar-core/internal/egress"
+	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/locale"
 	"github.com/yeixio/toskar-core/internal/replylang"
 	"github.com/yeixio/toskar-core/internal/turnopts"
@@ -108,8 +109,10 @@ type doorVisit struct {
 	// spoken is the language the visitor speaks, once heard with
 	// confidence (#1322).
 	spoken string
-	// reply answers what the visitor just said, given the visit so far.
-	reply func(ctx context.Context, lines []doorLine) (string, error)
+	// reply answers what the visitor just said, given the visit so far. It
+	// calls written with the answer so far as it's written, when it may be
+	// said before it's whole.
+	reply func(ctx context.Context, lines []doorLine, written func(soFar string)) (string, error)
 	now   func() time.Time
 
 	// wait is how long the visitor has to start talking; longest is the
@@ -146,10 +149,12 @@ type doorVisit struct {
 }
 
 // doorTiming is where the visitor's wait for one answer went: making out
-// what they said, writing the answer, and reading it aloud. Said is saying
-// it through the camera, start to end.
+// what they said, writing the answer's first sentence, and reading that
+// aloud. Turn is how long they were heard, which is longer than they talked
+// when the street kept their turn going; Said is saying the answer through
+// the camera, start to end.
 type doorTiming struct {
-	Heard, Answered, Read, Said time.Duration
+	Turn, Heard, Answered, Read, Said time.Duration
 }
 
 // doorSeenPoll is how often a visit asks the camera whether it still sees
@@ -239,11 +244,6 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 		}
 		var took doorTiming
 		began := time.Now()
-		lap := func() time.Duration {
-			d := time.Since(began)
-			began = time.Now()
-			return d
-		}
 		heard, spoken, err := v.listen(ctx, voice.WAV(samples, connectors.ReolinkListenRate))
 		if err != nil {
 			return lines, fmt.Errorf("couldn't make out what the visitor said: %w", err)
@@ -257,28 +257,17 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 			continue
 		}
 		lines = append(lines, doorLine{Visitor: true, Text: heard})
-		took.Heard = lap()
-		stopThinking := v.thinking(ctx)
-		answer, err := v.reply(voice.WithHeardLanguage(ctx, v.spoken), lines)
-		if err != nil {
-			stopThinking()
-			return lines, err
-		}
-		took.Answered = lap()
-		done := strings.Contains(strings.ToLower(answer), doneMark)
-		// In any case, such as [Done], so it's never said aloud (#1339).
-		answer = strings.TrimSpace(doneMarkRe.ReplaceAllString(answer, ""))
-		said, err := sayAnswer(ctx, v.parts.Speaker, v.talk, v.automation, answer, v.speaking(), v.now(), func() { took.Read = lap() }, stopThinking)
-		stopThinking()
-		if err != nil {
-			return lines, err
-		}
+		took.Heard = time.Since(began)
+		took.Turn = time.Duration(len(samples)) * time.Second / connectors.ReolinkListenRate
+		said, done, err := v.answer(voice.WithHeardLanguage(ctx, v.spoken), lines, &took)
 		if said != "" {
-			took.Said = lap()
 			if v.timed != nil {
 				v.timed(took)
 			}
 			lines = append(lines, doorLine{Text: said})
+		}
+		if err != nil {
+			return lines, err
 		}
 		if said == "" || (done && v.grace <= 0) {
 			return lines, nil
@@ -293,6 +282,112 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 	return lines, nil
 }
 
+// answer writes the answer to what the visitor just said, and says it. Its
+// first sentence is said as soon as it's written, and the rest is read
+// while that plays: the whole answer written and read first was seconds
+// more of silence. done is whether the answer ends the visit.
+func (v *doorVisit) answer(ctx context.Context, lines []doorLine, took *doorTiming) (said string, done bool, err error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stopThinking := v.thinking(ctx)
+	defer stopThinking()
+	began := time.Now()
+	lap := func() time.Duration {
+		d := time.Since(began)
+		began = time.Now()
+		return d
+	}
+	type piece struct {
+		text    string
+		samples []int16
+	}
+	texts, read := make(chan string, 2), make(chan piece, 2)
+	var readErr, sayErr error
+	// The voice reads a piece while the one before it plays.
+	go func() {
+		defer close(read)
+		for text := range texts {
+			if readErr != nil || ctx.Err() != nil {
+				continue
+			}
+			text = automations.Spoken(text)
+			if text == "" || v.quiet() {
+				continue
+			}
+			samples, err := readForDoor(ctx, v.parts.Speaker, v.automation, text, v.speaking())
+			if err != nil {
+				readErr = err
+				cancel()
+				continue
+			}
+			read <- piece{text, samples}
+		}
+	}()
+	var spoken []string
+	quiet := make(chan struct{})
+	go func() {
+		defer close(quiet)
+		for p := range read {
+			if sayErr != nil {
+				continue
+			}
+			if len(spoken) == 0 {
+				took.Read = lap()
+				stopThinking()
+			}
+			if err := v.talk.Talk(ctx, v.automation.Say.Connector, v.automation.Say.Device, p.samples, connectors.ReolinkTalkRate); err != nil {
+				sayErr = err
+				cancel()
+				continue
+			}
+			spoken = append(spoken, p.text)
+		}
+	}()
+
+	// In any case, such as [Done], the mark is never said aloud (#1339).
+	first := ""
+	start := func(text string) {
+		first = text
+		took.Answered = lap()
+		texts <- doneMarkRe.ReplaceAllString(text, "")
+	}
+	answer, err := v.reply(ctx, lines, func(soFar string) {
+		if first != "" {
+			return
+		}
+		if text, ok := voice.FirstSentence(soFar); ok {
+			start(text)
+		}
+	})
+	if err == nil {
+		rest := answer
+		if first == "" {
+			if text, ok := voice.FirstSentence(answer); ok {
+				start(text)
+			} else {
+				start(answer)
+			}
+		}
+		// An answer that changed after its first sentence was said keeps to
+		// what was said.
+		rest, same := strings.CutPrefix(rest, first)
+		if rest = strings.TrimSpace(doneMarkRe.ReplaceAllString(rest, "")); same && rest != "" {
+			texts <- rest
+		}
+	}
+	close(texts)
+	<-quiet
+	took.Said = lap()
+	// What stopped the voice also stopped the answer, so it's the reason.
+	switch {
+	case sayErr != nil:
+		err = sayErr
+	case readErr != nil:
+		err = readErr
+	}
+	return strings.Join(spoken, " "), doneMarkRe.MatchString(answer), err
+}
+
 // hear waits for the visitor to talk and returns what they said, as 16-bit
 // samples at ReolinkListenRate, once they stop.
 // doorTurns hears when a visitor starts and stops talking. A Reolink
@@ -303,7 +398,7 @@ func (v *doorVisit) run(ctx context.Context, greeting string) ([]doorLine, error
 // heard; 0.2 is a floor of 0.012, about 20 dB above that background, and
 // a noisier street still raises it, to four times its own level.
 func doorTurns() *voice.Turns {
-	return voice.NewTurns(voice.TurnDetection{Type: "server_vad", Threshold: 0.2, PrefixPaddingMs: 300, SilenceDurationMs: 800})
+	return voice.NewTurns(voice.TurnDetection{Type: "server_vad", Threshold: 0.2, PrefixPaddingMs: 300, SilenceDurationMs: 800}).FollowVoice()
 }
 
 func (v *doorVisit) hear(ctx context.Context, h *connectors.Hearing, wait time.Duration) ([]int16, error) {
@@ -463,8 +558,8 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
 	v := &doorVisit{ear: a.Connectors, talk: a.Connectors, parts: parts, automation: automation, lang: lang,
-		reply: func(ctx context.Context, lines []doorLine) (string, error) {
-			return a.doorAnswer(ctx, automation, modelID, doorTalkStyle, lines)
+		reply: func(ctx context.Context, lines []doorLine, written func(string)) (string, error) {
+			return a.doorReply(ctx, automation, modelID, doorTalkStyle, lines, written)
 		},
 		wait: 10 * time.Second, longest: 30 * time.Second, echo: time.Second, grace: doorGrace,
 		present: func(ctx context.Context) (bool, error) {
@@ -474,7 +569,7 @@ func (a *App) talkAtDoor(ctx context.Context, automation automations.Automation,
 		timed: func(t doorTiming) {
 			if a.Logger != nil {
 				a.Logger.InfoContext(ctx, "answered a visitor", "automation_id", automation.ID, "model_id", modelID,
-					"heard_ms", t.Heard.Milliseconds(), "answered_ms", t.Answered.Milliseconds(),
+					"turn_ms", t.Turn.Milliseconds(), "heard_ms", t.Heard.Milliseconds(), "answered_ms", t.Answered.Milliseconds(),
 					"read_ms", t.Read.Milliseconds(), "said_ms", t.Said.Milliseconds())
 			}
 		},
@@ -583,6 +678,13 @@ func transcript(lines []doorLine, lang string) string {
 // tools or memories: the visitor's last words with the visit before them,
 // or, with no lines, message alone.
 func (a *App) doorAnswer(ctx context.Context, automation automations.Automation, modelID, style string, lines []doorLine, message ...string) (string, error) {
+	return a.doorReply(ctx, automation, modelID, style, lines, nil, message...)
+}
+
+// doorReply is doorAnswer, calling written, when it isn't nil, with the
+// answer so far as it's written. A profile that enforces its topic gives it
+// only once checked.
+func (a *App) doorReply(ctx context.Context, automation automations.Automation, modelID, style string, lines []doorLine, written func(string), message ...string) (string, error) {
 	var history []pluginapi.ChatMessage
 	msg := strings.Join(message, "\n")
 	if len(lines) > 0 {
@@ -595,12 +697,28 @@ func (a *App) doorAnswer(ctx context.Context, automation automations.Automation,
 		}
 		msg = lines[len(lines)-1].Text
 	}
-	ctx = turnopts.With(ctx, &turnopts.Options{History: history, System: style, FixedProfile: true, Tools: []string{}, ReadOnlyTools: true})
+	ctx = turnopts.With(ctx, &turnopts.Options{History: history, System: style, FixedProfile: true, Tools: []string{}, ReadOnlyTools: true, AnswerCheckOnly: true})
+	// Answered in one go: a visitor's long sentence, or one with a few parts,
+	// isn't research to plan, draft and check while they stand there.
+	ctx = huginn.WithEffort(ctx, huginn.EffortFast)
+	if written != nil {
+		ctx = turnopts.WithLive(ctx)
+	}
 	if len(lines) > 0 {
 		ctx = turnopts.WithSpoken(ctx)
 	}
 	ctx = pluginapi.WithAnswerOptions(ctx, pluginapi.GenerateOptions{NoThinking: true})
-	chunks, err := a.RunChat(ctx, automation.ProfileID, "", msg, true, modelID, "local")
+	// The run is stopped with ctx, but once it has answered it's left to
+	// finish its record on its own.
+	run, stop := context.WithCancel(context.WithoutCancel(ctx))
+	unhook := context.AfterFunc(ctx, stop)
+	answered := false
+	defer func() {
+		if !answered {
+			stop()
+		}
+	}()
+	chunks, err := a.RunChat(run, automation.ProfileID, "", msg, true, modelID, "local")
 	if err != nil {
 		return "", err
 	}
@@ -611,7 +729,23 @@ func (a *App) doorAnswer(ctx context.Context, automation automations.Automation,
 			}
 			return "", errors.New(chunk.Error)
 		}
+		if chunk.Replace {
+			b.Reset()
+		}
 		b.WriteString(chunk.Content)
+		if written != nil && chunk.Content != "" {
+			written(strings.TrimLeft(b.String(), " \n"))
+		}
+		if chunk.Done {
+			answered = true
+			unhook()
+			go func() {
+				defer stop()
+				for range chunks {
+				}
+			}()
+			break
+		}
 	}
 	return strings.TrimSpace(b.String()), nil
 }

@@ -55,6 +55,31 @@ type vad struct {
 	// pause counts the pauses that reached earlyPauseMs, so a judgment
 	// knows whether its pause is still the one going on (#1460).
 	pause int
+	// follow ends a turn once it's quiet beside the person's own voice, not
+	// only beside the room: see Turns.FollowVoice. voice is that loudness,
+	// and smooth the level it's taken from.
+	follow        bool
+	voice, smooth float64
+}
+
+// A turn that follows the voice is quiet at voiceRatio, 12 dB, below how
+// loud the person has been, which is forgotten by half in about 1.4 s, so
+// a slammed car door doesn't hide the words after it.
+const (
+	voiceRatio  = 0.25
+	voiceForget = 0.99
+	voiceSmooth = 0.2
+)
+
+// stillTalking is whether a frame at lvl keeps a started turn going.
+func (v *vad) stillTalking(lvl float64) bool {
+	least := v.keepFloor()
+	if v.follow {
+		v.smooth += voiceSmooth * (lvl - v.smooth)
+		v.voice = max(voiceForget*v.voice, v.smooth)
+		least = max(least, voiceRatio*v.voice)
+	}
+	return lvl >= least
 }
 
 // earlyPauseMs is the quiet after which a paused turn is judged, while the
@@ -177,7 +202,7 @@ func (v *vad) feed(samples []int16, offset int) []vadEvent {
 		}
 		loud := lvl >= v.floor()
 		if v.speaking {
-			loud = lvl >= v.keepFloor()
+			loud = v.stillTalking(lvl)
 		}
 		v.learnNoise(lvl)
 		if !v.speaking {
@@ -195,6 +220,7 @@ func (v *vad) feed(samples []int16, offset int) []vadEvent {
 			}
 			if v.loud >= startFrames {
 				v.speaking, v.quiet = true, 0
+				v.voice, v.smooth = 0, 0
 				out = append(out, vadEvent{started: true, at: at - (v.span-1)*frameSamples})
 				v.span = 0
 			}
@@ -234,6 +260,15 @@ func NewTurns(cfg TurnDetection) *Turns {
 	// It's given the audio from where a turn may start, such as just after
 	// the doorbell spoke, so it learns the noise as it goes instead.
 	t.v.frames = warmFrames
+	return t
+}
+
+// FollowVoice also ends a turn when it's quiet beside the person's own
+// voice. Outdoors, wind and passing cars come and go louder than the noise
+// learned so far, and each gust kept a visitor's turn going after they had
+// finished, up to the longest one allowed.
+func (t *Turns) FollowVoice() *Turns {
+	t.v.follow = true
 	return t
 }
 

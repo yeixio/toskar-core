@@ -169,7 +169,7 @@ func TestDoorVisitTiming(t *testing.T) {
 	var mu sync.Mutex
 	var took []doorTiming
 	v := &doorVisit{ear: door, talk: door, automation: auto, lang: "en",
-		reply: func(context.Context, []doorLine) (string, error) {
+		reply: func(context.Context, []doorLine, func(string)) (string, error) {
 			time.Sleep(60 * time.Millisecond)
 			return "Thanks, I'll tell them. [done]", nil
 		},

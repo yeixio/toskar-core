@@ -600,3 +600,52 @@ func TestSessionKeepsATurnThatWentOnWhileJudged(t *testing.T) {
 		t.Errorf("transcribed %d ms, want both parts of the turn", d)
 	}
 }
+
+// Outdoors, gusts louder than the noise learned so far kept a visitor's turn
+// going long after they had finished. A turn that follows the voice ends
+// anyway, and still doesn't end at a softer word.
+func TestTurnsFollowVoice(t *testing.T) {
+	sine := func(seconds, amp float64) []int16 {
+		out := make([]int16, int(seconds*SampleRate))
+		for i := range out {
+			out[i] = int16(amp * 32767 * math.Sin(2*math.Pi*180*float64(i)/SampleRate))
+		}
+		return out
+	}
+	cfg := TurnDetection{Type: "server_vad", Threshold: 0.2, SilenceDurationMs: 800}
+	// Two seconds of speech with a soft word in it, then gusts.
+	audio := append(append(append(sine(0.5, 0.001), sine(1.2, 0.09)...), sine(0.3, 0.04)...), sine(0.5, 0.09)...)
+	words := len(audio)
+	for range 40 {
+		audio = append(append(audio, sine(0.4, 0.004)...), sine(0.2, 0.014)...)
+	}
+	stopped := func(turns *Turns) float64 {
+		for i := 0; i < len(audio); i += 480 {
+			if _, stop := turns.Feed(audio[i:min(i+480, len(audio))]); stop {
+				return float64(i-words) / SampleRate
+			}
+		}
+		return math.Inf(1)
+	}
+	if before := stopped(NewTurns(cfg)); before < 5 {
+		t.Fatalf("the gusts don't hold a turn: it ended after %.1f s", before)
+	}
+	if after := stopped(NewTurns(cfg).FollowVoice()); after < 0.7 || after > 1.5 {
+		t.Fatalf("the turn ended %.1f s after the words", after)
+	}
+}
+
+func TestFirstSentence(t *testing.T) {
+	for text, want := range map[string]string{
+		"Thanks for coming by today":                 "",
+		"Thanks for coming by today.":                "", // may go on, as in 3.5
+		"Thanks for coming by today. What":           "Thanks for coming by today.",
+		"Hi Sam! Nice":                               "",
+		"Hi Sam! What brings you by today? I'll let": "Hi Sam! What brings you by today?",
+	} {
+		got, ok := FirstSentence(text)
+		if got != want || ok != (want != "") {
+			t.Errorf("%q: %q, %v", text, got, ok)
+		}
+	}
+}
