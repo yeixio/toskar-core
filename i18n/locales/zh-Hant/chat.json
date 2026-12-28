@@ -965,7 +965,11 @@
     "loading": "正在載入聊天…",
     "gone": "這個聊天已不再分享。",
     "failed": "無法載入這個聊天。",
-    "readOnly": "來自 Toskar 的分享。唯讀。"
+    "readOnly": "來自 Toskar 的分享。唯讀。",
+    "lasts": "連結有效期限",
+    "untilStopped": "直到你停止分享",
+    "until": "有效至 {{when}}",
+    "days_other": "{{count}} 天"
   },
   "researchSources": {
     "both": "網路和知識",

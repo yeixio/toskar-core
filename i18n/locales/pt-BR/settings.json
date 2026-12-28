@@ -321,7 +321,14 @@
     "keepConfirm_many": "Excluir os chats de todos {{count}} dias após o último uso?",
     "keepConfirmDetail": "Chats fixados e chats em projetos também são excluídos, com seus arquivos. A exclusão começa em um dia, então você ainda pode mudar de ideia.",
     "keepTurnOn": "Excluir automaticamente",
-    "keepFrom": "A exclusão começa em {{when}}."
+    "keepFrom": "A exclusão começa em {{when}}.",
+    "shared": {
+      "title": "Chats que você compartilha",
+      "hint": "Cada um tem um link que qualquer pessoa na sua rede pode abrir para ler. Compartilhe um chat pelo menu dele no Histórico.",
+      "none": "Você não está compartilhando nenhum chat.",
+      "stopLabel": "Parar de compartilhar “{{title}}”",
+      "copyLabel": "Copiar o link de “{{title}}”"
+    }
   },
   "ratings": {
     "title": "Avaliações da comunidade",

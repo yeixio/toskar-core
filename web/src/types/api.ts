@@ -4414,10 +4414,18 @@ export interface ChatShare {
   token?: string
   path?: string
   created_at?: string
+  /** When the link stops by itself (contract 1.221); none lasts until it's switched off. */
+  expires_at?: string
   /** The link others on the network open. */
   url?: string
   /** False while this computer answers only itself. */
   reachable: boolean
+}
+
+/** One of the person's chats that is shared now (#1824, contract 1.221). */
+export interface SharedChatLink extends ChatShare {
+  conversation_id: string
+  title: string
 }
 
 /** What a share link shows (#1585). */

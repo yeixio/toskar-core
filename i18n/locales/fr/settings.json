@@ -321,7 +321,14 @@
     "keepConfirm_many": "Supprimer les discussions de tout le monde {{count}} jours après leur dernière utilisation ?",
     "keepConfirmDetail": "Les discussions épinglées et celles des projets sont aussi supprimées, avec leurs fichiers. La suppression commence dans un jour : vous pouvez encore changer d'avis.",
     "keepTurnOn": "Supprimer automatiquement",
-    "keepFrom": "La suppression commence le {{when}}."
+    "keepFrom": "La suppression commence le {{when}}.",
+    "shared": {
+      "title": "Chats que vous partagez",
+      "hint": "Chacun a un lien que toute personne sur votre réseau peut ouvrir pour le lire. Partagez un chat depuis son menu dans l'historique.",
+      "none": "Vous ne partagez aucun chat.",
+      "stopLabel": "Arrêter le partage de « {{title}} »",
+      "copyLabel": "Copier le lien vers « {{title}} »"
+    }
   },
   "ratings": {
     "title": "Notes de la communauté",

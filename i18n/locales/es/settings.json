@@ -321,7 +321,14 @@
     "keepConfirm_many": "¿Eliminar los chats de todos {{count}} días después de su último uso?",
     "keepConfirmDetail": "También se eliminan los chats fijados y los de proyectos, con sus archivos. Empieza dentro de un día, así que aún puedes cambiar de opinión.",
     "keepTurnOn": "Eliminarlos automáticamente",
-    "keepFrom": "La eliminación empieza el {{when}}."
+    "keepFrom": "La eliminación empieza el {{when}}.",
+    "shared": {
+      "title": "Chats que compartes",
+      "hint": "Cada uno tiene un enlace que cualquiera en tu red puede abrir para leerlo. Comparte un chat desde su menú en el Historial.",
+      "none": "No compartes ningún chat.",
+      "stopLabel": "Dejar de compartir «{{title}}»",
+      "copyLabel": "Copiar el enlace a «{{title}}»"
+    }
   },
   "ratings": {
     "title": "Valoraciones de la comunidad",

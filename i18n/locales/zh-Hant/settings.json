@@ -294,7 +294,14 @@
     "keepConfirm_other": "要在最後一次使用 {{count}} 天後刪除所有人的對話嗎？",
     "keepConfirmDetail": "已釘選的對話和專案中的對話也會連同檔案一起刪除。刪除將在一天後開始，因此你仍可改變主意。",
     "keepTurnOn": "自動刪除",
-    "keepFrom": "刪除將於 {{when}} 開始。"
+    "keepFrom": "刪除將於 {{when}} 開始。",
+    "shared": {
+      "title": "你正在分享的聊天",
+      "hint": "每個聊天都有一個連結，你網路中的任何人都能開啟閱讀。可在歷史記錄中聊天的選單裡分享。",
+      "none": "你沒有分享任何聊天。",
+      "stopLabel": "停止分享「{{title}}」",
+      "copyLabel": "複製「{{title}}」的連結"
+    }
   },
   "ratings": {
     "title": "社群評分",

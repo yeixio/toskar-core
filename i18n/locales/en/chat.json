@@ -1013,7 +1013,12 @@
     "loading": "Loading the chat…",
     "gone": "This chat isn't shared any more.",
     "failed": "The chat couldn't be loaded.",
-    "readOnly": "Shared from Toskar. Read only."
+    "readOnly": "Shared from Toskar. Read only.",
+    "lasts": "How long the link works",
+    "untilStopped": "Until you stop sharing",
+    "until": "Until {{when}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   },
   "researchSources": {
     "both": "Web and knowledge",

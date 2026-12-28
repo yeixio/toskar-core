@@ -138,7 +138,7 @@ func TestNothingLeavesClosesSharedChats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	share, err := a.ShareChat(ctx, c.ID)
+	share, err := a.ShareChat(ctx, c.ID, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

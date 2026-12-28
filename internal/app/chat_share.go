@@ -9,20 +9,23 @@ import (
 	"github.com/yeixio/toskar-core/internal/auth"
 	"github.com/yeixio/toskar-core/internal/egress"
 	"github.com/yeixio/toskar-core/internal/outbound"
+	"github.com/yeixio/toskar-core/internal/store/repositories"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
 // Sharing a chat (#1585): a read-only page at /s/<token> that anyone on the
-// home network with the link can open, until it's switched off. Members
+// home network with the link can open, until it's switched off or its time
+// is up (#1824). Members
 // and Visitors share only when an Admin allows it (share_chats), and each
 // opening from another computer is recorded in what left this computer.
 
-// ShareChat gives the person's chat a share link, or the one it has.
-func (a *App) ShareChat(ctx context.Context, conversationID string) (contracts.ChatShare, error) {
+// ShareChat gives the person's chat a share link, or the one it has; days,
+// when given, is how long it lasts from now, 0 until it's switched off.
+func (a *App) ShareChat(ctx context.Context, conversationID string, days *int) (contracts.ChatShare, error) {
 	if !a.personCapabilities(ctx).Allows(auth.CapShareChats) {
 		return contracts.ChatShare{}, a.capabilityOff(ctx, auth.CapShareChats)
 	}
-	return a.Conversations.Share(ctx, conversationID)
+	return a.Conversations.Share(ctx, conversationID, days)
 }
 
 // ChatShareOf is the person's chat's share link, empty when it isn't shared.
@@ -31,6 +34,11 @@ func (a *App) ChatShareOf(ctx context.Context, conversationID string) (contracts
 		return contracts.ChatShare{}, err
 	}
 	return a.Conversations.ShareOf(ctx, conversationID)
+}
+
+// SharedChats are the person's chats that are shared now.
+func (a *App) SharedChats(ctx context.Context) ([]contracts.SharedChatLink, error) {
+	return a.Conversations.Shares(ctx)
 }
 
 // StopSharingChat switches the person's chat's link off.
@@ -57,6 +65,10 @@ func (a *App) SharedChat(ctx context.Context, token string, r *http.Request) (co
 	}
 	// Read as the person who shared it; nothing else of theirs is shown.
 	as := auth.WithPrincipal(ctx, auth.Principal{Person: auth.Person{ID: personID}})
+	// An Admin who turned sharing off for them closed their links too.
+	if !a.personCapabilities(as).Allows(auth.CapShareChats) {
+		return contracts.SharedChat{}, repositories.ErrNoShare
+	}
 	out, err := a.readChat(as, conversationID)
 	if err != nil {
 		return contracts.SharedChat{}, err

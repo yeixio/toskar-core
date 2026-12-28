@@ -294,7 +294,14 @@
     "keepConfirm_other": "要在最后一次使用 {{count}} 天后删除所有人的聊天吗？",
     "keepConfirmDetail": "已置顶的聊天和项目中的聊天也会连同文件一起删除。删除将在一天后开始，因此你仍可改变主意。",
     "keepTurnOn": "自动删除",
-    "keepFrom": "删除将于 {{when}} 开始。"
+    "keepFrom": "删除将于 {{when}} 开始。",
+    "shared": {
+      "title": "你正在共享的聊天",
+      "hint": "每个聊天都有一个链接，你网络中的任何人都能打开阅读。可在历史记录中聊天的菜单里共享。",
+      "none": "你没有共享任何聊天。",
+      "stopLabel": "停止共享“{{title}}”",
+      "copyLabel": "复制“{{title}}”的链接"
+    }
   },
   "ratings": {
     "title": "社区评分",

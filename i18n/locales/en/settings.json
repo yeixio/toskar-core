@@ -303,7 +303,14 @@
     "keepConfirm_other": "Delete everyone's chats {{count}} days after their last use?",
     "keepConfirmDetail": "Pinned chats and chats in projects go too, with their files. Deleting begins in a day, so you can still change your mind.",
     "keepTurnOn": "Delete them automatically",
-    "keepFrom": "Deleting begins {{when}}."
+    "keepFrom": "Deleting begins {{when}}.",
+    "shared": {
+      "title": "Chats you're sharing",
+      "hint": "Each has a link that anyone on your network can open to read it. Share a chat from its menu in History.",
+      "none": "You aren't sharing any chats.",
+      "stopLabel": "Stop sharing “{{title}}”",
+      "copyLabel": "Copy the link to “{{title}}”"
+    }
   },
   "ratings": {
     "title": "Community ratings",

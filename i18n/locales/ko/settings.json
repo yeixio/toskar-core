@@ -294,7 +294,14 @@
     "keepConfirm_other": "모든 사람의 채팅을 마지막 사용 {{count}}일 후에 삭제할까요?",
     "keepConfirmDetail": "고정한 채팅과 프로젝트의 채팅도 파일과 함께 삭제됩니다. 삭제는 하루 뒤에 시작되므로 아직 바꿀 수 있습니다.",
     "keepTurnOn": "자동으로 삭제",
-    "keepFrom": "삭제 시작: {{when}}"
+    "keepFrom": "삭제 시작: {{when}}",
+    "shared": {
+      "title": "공유 중인 채팅",
+      "hint": "각 채팅에는 네트워크의 누구나 열어 읽을 수 있는 링크가 있습니다. 기록의 채팅 메뉴에서 공유할 수 있습니다.",
+      "none": "공유 중인 채팅이 없습니다.",
+      "stopLabel": "“{{title}}” 공유 중지",
+      "copyLabel": "“{{title}}” 링크 복사"
+    }
   },
   "ratings": {
     "title": "커뮤니티 평가",

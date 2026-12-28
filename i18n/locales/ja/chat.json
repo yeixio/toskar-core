@@ -965,7 +965,11 @@
     "loading": "チャットを読み込み中…",
     "gone": "このチャットはもう共有されていません。",
     "failed": "チャットを読み込めませんでした。",
-    "readOnly": "Toskar から共有。閲覧のみ。"
+    "readOnly": "Toskar から共有。閲覧のみ。",
+    "lasts": "リンクの有効期間",
+    "untilStopped": "共有をやめるまで",
+    "until": "{{when}} まで",
+    "days_other": "{{count}} 日"
   },
   "researchSources": {
     "both": "Web とナレッジ",
