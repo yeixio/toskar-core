@@ -80,7 +80,7 @@ func bundleHarness(t *testing.T) *harness {
 func TestBundleInstallsAndGoes(t *testing.T) {
 	h := bundleHarness(t)
 	ctx := context.Background()
-	b, err := h.m.ReadBundle(fakeBundle(t, nil))
+	b, err := h.m.ReadBundle(fakeBundle(t, nil), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestBundleInstallsAndGoes(t *testing.T) {
 		t.Fatalf("after a change: %v %s", err, stored)
 	}
 
-	again, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) { m["version"] = "1.1.0" }))
+	again, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) { m["version"] = "1.1.0" }), "")
 	if err != nil || again.Installed != "1.0.0" {
 		t.Fatalf("read again = %+v, %v", again, err)
 	}
@@ -183,7 +183,7 @@ func TestBundleThatCannotStartLeavesNothing(t *testing.T) {
 	b, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) {
 		m["server"] = map[string]any{"type": "binary", "entry_point": "server/gone"}
 		delete(m, "user_config")
-	}))
+	}), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,7 +235,7 @@ func TestBundleRefused(t *testing.T) {
 		}), "operating system"},
 		"newer Toskar": {with(func(m map[string]any) { m["compatibility"] = map[string]any{"toskar": ">=99.0.0"} }), "99.0.0"},
 	} {
-		if _, err := h.m.ReadBundle(c.file); err == nil || !strings.Contains(err.Error(), c.says) {
+		if _, err := h.m.ReadBundle(c.file, ""); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -253,7 +253,7 @@ func TestBundleRefused(t *testing.T) {
 		t.Fatalf("added = %+v, %v", added.Server, err)
 	}
 	h.m.BundlesOff = "not here"
-	if _, err := h.m.ReadBundle(with(nil)); err == nil || err.Error() != "not here" {
+	if _, err := h.m.ReadBundle(with(nil), ""); err == nil || err.Error() != "not here" {
 		t.Fatalf("where bundles are off: %v", err)
 	}
 }
@@ -300,7 +300,7 @@ func TestBundleInSandbox(t *testing.T) {
 			"out": {"type": "directory", "title": "Writes"}
 		}`)
 	}
-	b, err := h.m.ReadBundle(fakeBundle(t, says))
+	b, err := h.m.ReadBundle(fakeBundle(t, says), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -349,7 +349,7 @@ func TestBundleInSandbox(t *testing.T) {
 	}
 
 	// One that says nothing gets nothing until a person chooses.
-	silent, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) { m["name"] = "other"; delete(m, "_meta"); delete(m, "user_config") }))
+	silent, err := h.m.ReadBundle(fakeBundle(t, func(m map[string]any) { m["name"] = "other"; delete(m, "_meta"); delete(m, "user_config") }), "")
 	if err != nil || silent.Network != nil {
 		t.Fatalf("silent = %+v, %v", silent, err)
 	}

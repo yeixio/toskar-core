@@ -223,7 +223,7 @@ describe('ToolSources', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Download and look at it' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Update Weather station' }))
     await waitFor(() => expect(screen.queryByText('Version 1.1.0 is out.')).toBeNull())
-    expect(api.readListedPlugin).toHaveBeenCalledWith('io.github.ana/weather')
+    expect(api.readListedPlugin).toHaveBeenCalledWith('io.github.ana/weather', 'en')
     expect(api.addMCPServer).toHaveBeenCalledWith({ bundle: 'def', values: {}, update: true })
     expect(screen.getByText('plugin, version 1.1.0')).toBeInTheDocument()
   })

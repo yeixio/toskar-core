@@ -354,8 +354,8 @@ function SourceDetails({ source, m, onSignIn }: { source: MCPServer; m: Mutation
 
 /** A newer version the directory has. It's downloaded, and then put in, only when asked. */
 function NewerPlugin({ name, version }: { name: string; version: string }) {
-  const { t } = useTranslation('tools')
-  const read = useMutation({ mutationFn: () => api.readListedPlugin(name) })
+  const { t, i18n } = useTranslation('tools')
+  const read = useMutation({ mutationFn: () => api.readListedPlugin(name, i18n.language) })
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm text-ink">

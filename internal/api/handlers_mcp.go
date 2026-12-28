@@ -293,7 +293,7 @@ func (s *Server) handleMCPParse(w http.ResponseWriter, r *http.Request) {
 // handleReadBundle takes an MCP bundle (.mcpb) and says what is in it,
 // without running anything. Adding it is POST /mcp/servers with its id (#587).
 func (s *Server) handleReadBundle(w http.ResponseWriter, r *http.Request) {
-	got, err := s.mcp.ReadBundle(http.MaxBytesReader(w, r.Body, mcp.MaxBundle))
+	got, err := s.mcp.ReadBundle(http.MaxBytesReader(w, r.Body, mcp.MaxBundle), r.URL.Query().Get("lang"))
 	var big *http.MaxBytesError
 	switch {
 	case errors.As(err, &big):
@@ -326,7 +326,7 @@ func (s *Server) handleReadListedPlugin(w http.ResponseWriter, r *http.Request) 
 	if !decodeBody(w, r, &in) {
 		return
 	}
-	got, err := s.mcp.ReadListed(r.Context(), in.Name)
+	got, err := s.mcp.ReadListed(r.Context(), in.Name, r.URL.Query().Get("lang"))
 	if err != nil {
 		writeDirectoryErr(w, err)
 		return

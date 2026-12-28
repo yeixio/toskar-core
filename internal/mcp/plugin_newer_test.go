@@ -31,7 +31,7 @@ func TestNewerPluginIsFoundAndUpdated(t *testing.T) {
 	h.m.now = func() time.Time { return now }
 
 	// It came from a file, and nobody opened the directory: toskar.ai isn't asked.
-	b, err := h.m.ReadBundle(bytes.NewReader(file))
+	b, err := h.m.ReadBundle(bytes.NewReader(file), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestNewerPluginIsFoundAndUpdated(t *testing.T) {
 		t.Errorf("its card: %+v", p)
 	}
 
-	if b, err = h.m.ReadListed(ctx, "io.github.ana/weather"); err != nil {
+	if b, err = h.m.ReadListed(ctx, "io.github.ana/weather", ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Update: true}); err != nil {
@@ -85,7 +85,7 @@ func TestNewerPluginIsFoundAndUpdated(t *testing.T) {
 
 	// Ahead of the list, with a file the list doesn't have yet.
 	later := fakeBundle(t, func(m map[string]any) { m["version"] = "1.3.0" }).Bytes()
-	if b, err = h.m.ReadBundle(bytes.NewReader(later)); err != nil {
+	if b, err = h.m.ReadBundle(bytes.NewReader(later), ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := h.m.Add(ctx, AddRequest{Bundle: b.ID, Update: true}); err != nil {

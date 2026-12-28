@@ -150,8 +150,9 @@ type bundleManifest struct {
 		EntryPoint string        `json:"entry_point"`
 		Config     *bundleConfig `json:"mcp_config"`
 	} `json:"server"`
-	Tools         []BundleTool   `json:"tools"`
-	UserConfig    bundleSettings `json:"user_config"`
+	Localization  bundleLanguages `json:"localization"`
+	Tools         []BundleTool    `json:"tools"`
+	UserConfig    bundleSettings  `json:"user_config"`
 	Compatibility struct {
 		Toskar    string   `json:"toskar"`
 		Platforms []string `json:"platforms"`
@@ -721,8 +722,9 @@ func unpackFile(f *zip.File, to string, perm os.FileMode, left int64) (int64, er
 }
 
 // ReadBundle keeps a bundle file and says what is in it. Nothing of it is
-// unpacked or run. It waits an hour to be installed.
-func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
+// unpacked or run. It waits an hour to be installed. What it says is in lang,
+// such as pt-BR, when the file has a translation near it.
+func (m *Manager) ReadBundle(r io.Reader, lang string) (Bundle, error) {
 	if m.BundlesOff != "" {
 		return Bundle{}, errors.New(m.BundlesOff)
 	}
@@ -752,24 +754,25 @@ func (m *Manager) ReadBundle(r io.Reader) (Bundle, error) {
 	if err != nil {
 		return Bundle{}, err
 	}
+	shown := b.in(z, lang)
 	z.Close()
 	id := hex.EncodeToString(sum.Sum(nil))
 	if err := os.Rename(tmp.Name(), filepath.Join(uploads, id)); err != nil {
 		return Bundle{}, err
 	}
-	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: b.Description, Author: b.Author.Name, Signature: b.signed.State, Publisher: b.signed.Publisher, Issuer: b.signed.Issuer, Blocked: rules.blocks(b.signed.Publisher, id), Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: b.asks(), Sandbox: sandboxHere()}
+	out := Bundle{ID: id, Name: b.title(), Version: b.Version, Description: shown.Description, Author: b.Author.Name, Signature: b.signed.State, Publisher: b.signed.Publisher, Issuer: b.signed.Issuer, Blocked: rules.blocks(b.signed.Publisher, id), Fields: []Field{}, Tools: []BundleTool{}, Folders: []BundleFolder{}, Network: shown.asks(), Sandbox: sandboxHere()}
 	for _, page := range []string{b.Homepage, b.Documentation} {
 		if out.Homepage == "" && strings.HasPrefix(page, "https://") {
 			out.Homepage = page
 		}
 	}
-	for _, s := range b.UserConfig {
+	for _, s := range shown.UserConfig {
 		out.Fields = append(out.Fields, s.field())
 		if s.path() {
 			out.Folders = append(out.Folders, BundleFolder{Label: s.label(), Write: b.writes(s.key)})
 		}
 	}
-	out.Tools = append(out.Tools, b.Tools...)
+	out.Tools = append(out.Tools, shown.Tools...)
 	if c := b.config().Command; !inBundle(c) && (c != "python" || MissingRuntime("python3") != "") {
 		out.Missing = MissingRuntime(c)
 	}

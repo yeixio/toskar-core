@@ -52,9 +52,10 @@ func (m *Manager) compare(out *Bundle, b *bundleManifest, id string, ref BundleR
 	}
 	if asks := b.asks(); asks != nil {
 		before := was.asks()
-		for _, n := range *asks {
+		for i, n := range *asks {
 			if before == nil || !slices.Contains(*before, n) {
-				out.NewNetwork = append(out.NewNetwork, n)
+				// As the person reads it, which has translated labels in it.
+				out.NewNetwork = append(out.NewNetwork, (*out.Network)[i])
 			}
 		}
 	} else {

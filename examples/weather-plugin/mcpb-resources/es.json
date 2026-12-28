@@ -1,0 +1,19 @@
+{
+  "description": "Lee tu propia estación meteorológica y avisa cuando empieza a llover.",
+  "tools": [
+    {
+      "name": "current_weather",
+      "description": "Lo que mide la estación meteorológica ahora."
+    }
+  ],
+  "user_config": {
+    "address": {
+      "title": "Dirección de la estación",
+      "description": "Por ejemplo, http://192.168.1.50:8100"
+    },
+    "key": {
+      "title": "Clave",
+      "description": "Si tu estación pide una."
+    }
+  }
+}
