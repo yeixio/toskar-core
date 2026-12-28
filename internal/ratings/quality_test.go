@@ -13,7 +13,7 @@ func TestQualityResults(t *testing.T) {
 	calls := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
-		_, _ = w.Write([]byte(`{"schema":1,"method":"m","suites":{"quality":"q"},"results":[{"model":"a","name":"A","date":"2026-11-02","hardware":"h","method_version":1,"scores":{"quality":{"passed":5,"of":6}},"seconds_per_question":1.5}]}`))
+		_, _ = w.Write([]byte(`{"schema":1,"method":"m","suites":{"quality":"q"},"results":[{"model":"a","name":"A","date":"2026-11-02","hardware":"h","method_version":1,"scores":{"quality":{"passed":5,"of":6}},"seconds_per_question":1.5,"areas":{"math":{"passed":9,"of":12}},"performance":{"llama_cpp":"b12383","devices":["Card"],"system_memory_bytes":5,"contexts":[{"context":32768,"runs":"full"}]}}]}`))
 	}))
 	defer srv.Close()
 	c := &Client{QualityURL: srv.URL, HTTP: srv.Client()}
@@ -23,6 +23,11 @@ func TestQualityResults(t *testing.T) {
 	}
 	if !got.Live || got.Method != "m" || len(got.Results) != 1 || got.Results[0].Scores["quality"].Passed != 5 || got.Results[0].MethodVersion != 1 {
 		t.Fatalf("%+v", got)
+	}
+	// What the page shows under Details comes through too (#1825).
+	row := got.Results[0]
+	if row.Areas["math"].Of != 12 || row.Performance == nil || row.Performance.LlamaCpp != "b12383" || len(row.Performance.Devices) != 1 || row.Performance.SystemMemoryBytes != 5 || len(row.Performance.Contexts) != 1 {
+		t.Errorf("dropped some of the row: %+v", row)
 	}
 	if _, err := c.QualityResults(context.Background()); err != nil || calls != 1 {
 		t.Fatalf("not kept: %d calls, %v", calls, err)

@@ -470,6 +470,9 @@ func markdownReport(driver string, rows []reportRow, sum summary, min float64, v
 	fmt.Fprintf(&b, "# Chat quality: core, %s model\n\n", driver)
 	fmt.Fprintf(&b, "%s; at least %.0f%% must pass. %s\n\n", sum.sentence(), min*100, v.note)
 	sum.details(&b)
+	if line := areaLine(rows); line != "" {
+		fmt.Fprintf(&b, "By area: %s.\n\n", line)
+	}
 	sorted := slices.Clone(rows)
 	slices.SortStableFunc(sorted, func(a, b reportRow) int { return len(b.Failures) - len(a.Failures) })
 	for _, row := range sorted {

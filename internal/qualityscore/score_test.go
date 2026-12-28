@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -100,11 +101,11 @@ func TestPublishAddsWeeklyRows(t *testing.T) {
 		}
 	}
 	gemma := fmt.Sprintf(onCard, "gemma-2-9b-q4")
-	write("gemma-2-9b-q4", "report.md", gemma+"60 of 64 cases passed (94%, 95% interval 85–98%).\n")
+	write("gemma-2-9b-q4", "report.md", gemma+"60 of 64 cases passed (94%, 95% interval 85–98%).\n\nBy area: lookup 31 of 34, direct 14 of 15, new 1 of 1.\n")
 	write("gemma-2-9b-q4", "topics.md", gemma+"20 of 22 cases passed (91%).\n")
 	write("gemma-2-9b-q4", "files.md", gemma+"20 of 21 cases passed (95%).\n")
 	write("gemma-2-9b-q4", "media.md", gemma+"22 of 23 cases passed.\n")
-	write("gemma-2-9b-q4", "reasoning.md", gemma+"32 of 39 right (82%), 1.0 s and 388 tokens a question on average.\n")
+	write("gemma-2-9b-q4", "reasoning.md", gemma+"32 of 39 right (82%), 1.0 s and 388 tokens a question on average.\n\n| Kind | Right |\n| math | 9 of 12 | 75% |\n| all | 32 of 39 | 82% |\n")
 	write("gemma-2-9b-q4", "triage.md", gemma+"type right on 26 of 30, precision 62%.\n")
 	write("gemma-2-9b-q4", PerformanceFile, `{"model":"gemma-2-9b-q4","os":"linux","runs":"partial","prompt_tokens":4000,"prompt_tokens_per_second":900.5,"tokens_per_second":50.5,"first_token_ms":4400,"effective_tokens_per_second":21.5,"gpu_layers":43,"gpu_layers_total":43,"quantization":"Q4_K_M"}`)
 	// Reports for this model, and figures for another, are no row.
@@ -176,6 +177,9 @@ func TestPublishAddsWeeklyRows(t *testing.T) {
 	no := got.Results[2]
 	if no.Model != "too-big" || no.Runs != RunsNo || no.Why != "out_of_memory" || no.Hardware != "AMD RX 7900 XTX, 24 GB" || len(no.Scores) != 0 || no.Performance != nil {
 		t.Errorf("a model that doesn't run: %+v", no)
+	}
+	if want := (map[string]Passed{"lookup": {31, 34}, "direct": {14, 15}, "math": {9, 12}}); !reflect.DeepEqual(row.Areas, want) {
+		t.Errorf("areas %v, want %v", row.Areas, want)
 	}
 	if row.OS != "Linux" {
 		t.Errorf("os %q", row.OS)

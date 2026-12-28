@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.219"
+  version: "1.220"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -14763,6 +14763,15 @@ components:
         source: {type: string, description: "Where the run can be read"}
         scores:
           type: object
+          additionalProperties:
+            type: object
+            required: [passed, of]
+            properties:
+              passed: {type: integer}
+              of: {type: integer}
+        areas:
+          type: object
+          description: "How many cases it passed of each thing the Quality and Reasoning sets ask for: lookup, direct, memory, making, honest, math, logic, multihop, and trick. Rows from before have none (contract 1.220)"
           additionalProperties:
             type: object
             required: [passed, of]

@@ -14,6 +14,10 @@ and `setup`: knowledge files, tool policies, and `project`, files for a folder t
 `platforms` it runs on (`core`, `phone`, or both; core when absent), and
 `expect`:
 
+`areas.json` says what each case is about, for the report's "By area" line and
+the public results (#1825). Put a new case in one. It isn't part of the
+scored set, so changing it needs no new quality version.
+
 | Check | Meaning |
 | --- | --- |
 | `effort` | The run's effort, such as `Fast` |

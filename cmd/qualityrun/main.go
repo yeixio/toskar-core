@@ -487,6 +487,7 @@ func readSet(row *qualityscore.Row, set qualityscore.Set, report, model string) 
 	if score, ok := qualityscore.ScoreOf(set.Name, string(raw)); ok {
 		row.Scores[set.Name] = score
 	}
+	row.AddAreas(set.Name, string(raw))
 	if set.Name == "reasoning" {
 		row.SecondsPerQuestion = qualityscore.SecondsPerQuestion(string(raw))
 	}
