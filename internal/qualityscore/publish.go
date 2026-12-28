@@ -66,6 +66,10 @@ func Publish(reports, resultsPath string, version int, names map[string]string, 
 			return err
 		}
 		log(line)
+		if down := Dropped(row, results.Results); down != "" {
+			// GitHub shows a line like this on the run's page, not only in its log.
+			log("::warning title=A model scored lower::" + down)
+		}
 		added += ",\n    " + line
 	}
 	if added == "" {
@@ -78,6 +82,39 @@ func Publish(reports, resultsPath string, version int, names map[string]string, 
 	}
 	out := string(raw[:end]) + added + string(raw[end:])
 	return os.WriteFile(resultsPath, []byte(out), 0o644)
+}
+
+// dropPoints is how far a model's score may fall between two runs before the
+// second says so (#1825). Runs of one model differ by a few points on their own.
+const dropPoints = 10
+
+// Dropped says in words that row's score is more than dropPoints below the
+// one before it, or "" when it isn't: the same model's latest row on the same
+// hardware, scored the same way. A fall like that is more often Toskar's or
+// llama.cpp's doing than the model's, whose file hasn't changed.
+func Dropped(row Row, published []Row) string {
+	score, ok := Score(row.Scores)
+	if !ok {
+		return ""
+	}
+	var before *Row
+	for i := range published {
+		p := &published[i]
+		if p.Model != row.Model || p.Hardware != row.Hardware || p.MethodVersion != row.MethodVersion || p.Source == row.Source {
+			continue
+		}
+		if _, ok := Score(p.Scores); ok && (before == nil || p.Date >= before.Date) {
+			before = p
+		}
+	}
+	if before == nil {
+		return ""
+	}
+	was, _ := Score(before.Scores)
+	if was-score <= dropPoints {
+		return ""
+	}
+	return fmt.Sprintf("%s scored %d on %s, down from %d on %s (%s).", row.Name, score, row.Hardware, was, before.Date, before.Source)
 }
 
 // weeklyRow is a model's row, without what its folder doesn't say, or why it has none.
