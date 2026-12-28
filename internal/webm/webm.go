@@ -322,7 +322,30 @@ func (c *Clip) LastFrame() (image.Image, error) {
 	if err != nil {
 		return nil, fmt.Errorf("webm: last frame: %w", err)
 	}
-	return img, nil
+	return rgb(img), nil
+}
+
+// rgb gives a decoded frame its true colors. VP8 keeps black at 16 and white
+// at 235, but Go reads any YCbCr picture as a JPEG, with black at 0 and white
+// at 255, so a frame used as it comes looks faded, more with every part a
+// clip is continued by.
+func rgb(src *image.YCbCr) *image.NRGBA {
+	b := src.Bounds()
+	dst := image.NewNRGBA(b)
+	clamp := func(v int32) uint8 { return uint8(min(max((v+1<<15)>>16, 0), 255)) }
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			yi, ci, di := src.YOffset(x, y), src.COffset(x, y), dst.PixOffset(x, y)
+			// BT.601, in 16.16 fixed point.
+			l := 76309 * (int32(src.Y[yi]) - 16)
+			cb, cr := int32(src.Cb[ci])-128, int32(src.Cr[ci])-128
+			dst.Pix[di] = clamp(l + 104597*cr)
+			dst.Pix[di+1] = clamp(l - 25675*cb - 53279*cr)
+			dst.Pix[di+2] = clamp(l + 132201*cb)
+			dst.Pix[di+3] = 255
+		}
+	}
+	return dst
 }
 
 // step is the time between frames, from the clip's own spacing.
