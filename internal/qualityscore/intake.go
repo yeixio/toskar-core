@@ -109,7 +109,7 @@ func Check(row Row, list []ListedModel, published []Row, version int, now time.T
 		if !regexp.MustCompile(`^[a-z_]{1,40}$`).MatchString(row.Why) {
 			hold("it says the model doesn't run, without a reason we know")
 		}
-		if len(row.Scores) > 0 || row.Performance != nil {
+		if len(row.Scores) > 0 || len(row.Areas) > 0 || row.Performance != nil {
 			hold("it says the model doesn't run, and has figures")
 		}
 	case RunsFull, RunsPartial, RunsCPU:
@@ -119,6 +119,7 @@ func Check(row Row, list []ListedModel, published []Row, version int, now time.T
 			why = append(why, checkPerformance(row)...)
 		}
 		why = append(why, checkScores(row.Scores)...)
+		why = append(why, checkAreas(row)...)
 	default:
 		hold("it doesn't say how the model ran")
 	}
@@ -149,6 +150,36 @@ const (
 	// ours is enough, since nobody else can add those.
 	similarEnough = 3
 )
+
+// checkAreas looks for areas we don't have, and ones that don't add up to their
+// set's score. A row can have none: older versions didn't count them.
+func checkAreas(row Row) []string {
+	var why []string
+	known := 0
+	for set, areas := range Areas {
+		var sum Passed
+		for _, area := range areas {
+			a, ok := row.Areas[area]
+			if !ok {
+				continue
+			}
+			known++
+			if a.Passed < 0 || a.Passed > a.Of {
+				why = append(why, fmt.Sprintf("%s has %d of %d", area, a.Passed, a.Of))
+			}
+			sum.Passed += a.Passed
+			sum.Of += a.Of
+		}
+		if sum.Of > 0 && sum != row.Scores[set] {
+			why = append(why, fmt.Sprintf("its %s areas add up to %d of %d, and not to the set's score", set, sum.Passed, sum.Of))
+		}
+	}
+	if known != len(row.Areas) {
+		why = append(why, "it has areas we don't")
+	}
+	slices.Sort(why)
+	return why
+}
 
 // checkSimilar compares a row with the published ones of the same model on the
 // same kind of computer, once there are enough (#1142). Real results land near

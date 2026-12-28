@@ -50,15 +50,18 @@ type QualityScore struct {
 
 // QualityResult is one model, on one computer, on one date, as measured.
 type QualityResult struct {
-	Model              string                  `json:"model"`
-	Name               string                  `json:"name"`
-	Date               string                  `json:"date"`
-	Hardware           string                  `json:"hardware"`
-	MethodVersion      int                     `json:"method_version"`
-	Submitted          bool                    `json:"submitted,omitempty"`
-	SubmittedBy        string                  `json:"submitted_by,omitempty"`
-	Source             string                  `json:"source,omitempty"`
-	Scores             map[string]QualityScore `json:"scores"`
+	Model         string                  `json:"model"`
+	Name          string                  `json:"name"`
+	Date          string                  `json:"date"`
+	Hardware      string                  `json:"hardware"`
+	MethodVersion int                     `json:"method_version"`
+	Submitted     bool                    `json:"submitted,omitempty"`
+	SubmittedBy   string                  `json:"submitted_by,omitempty"`
+	Source        string                  `json:"source,omitempty"`
+	Scores        map[string]QualityScore `json:"scores"`
+	// Areas are how many cases it passed of each thing the Quality and
+	// Reasoning sets ask for, such as lookup or math (#1825, contract 1.220).
+	Areas              map[string]QualityScore `json:"areas,omitempty"`
 	SecondsPerQuestion float64                 `json:"seconds_per_question,omitempty"`
 	// Runs is how the model ran on that computer: full, partial, cpu, or no, when
 	// the row has no scores; Why says why it's short of full (contract 1.82).
@@ -82,6 +85,32 @@ type QualityPerformance struct {
 	GPUMemoryBytes           uint64  `json:"gpu_memory_bytes,omitempty"`
 	ContextWindow            int     `json:"context_window,omitempty"`
 	Quantization             string  `json:"quantization,omitempty"`
+	// What it ran on in more detail, and the same model at longer windows
+	// (contracts 1.89 to 1.91). They were dropped here until 1.220.
+	LlamaCpp          string                      `json:"llama_cpp,omitempty"`
+	Speculation       string                      `json:"speculation,omitempty"`
+	DraftAccepted     float64                     `json:"draft_accepted,omitempty"`
+	Devices           []string                    `json:"devices,omitempty"`
+	SystemMemoryBytes uint64                      `json:"system_memory_bytes,omitempty"`
+	Contexts          []QualityContextPerformance `json:"contexts,omitempty"`
+}
+
+// QualityContextPerformance is a model with its window set to Context tokens
+// and a prompt filling about three quarters of it (#1066). Runs is no, with
+// Why, at a size it doesn't take or that doesn't fit.
+type QualityContextPerformance struct {
+	Context                  int     `json:"context"`
+	Runs                     string  `json:"runs"`
+	Why                      string  `json:"why,omitempty"`
+	PromptTokens             int     `json:"prompt_tokens,omitempty"`
+	PromptTokensPerSecond    float64 `json:"prompt_tokens_per_second,omitempty"`
+	TokensPerSecond          float64 `json:"tokens_per_second,omitempty"`
+	FirstTokenMs             float64 `json:"first_token_ms,omitempty"`
+	EffectiveTokensPerSecond float64 `json:"effective_tokens_per_second,omitempty"`
+	GPULayers                int     `json:"gpu_layers,omitempty"`
+	GPULayersTotal           int     `json:"gpu_layers_total,omitempty"`
+	GPUMemoryBytes           uint64  `json:"gpu_memory_bytes,omitempty"`
+	SystemMemoryBytes        uint64  `json:"system_memory_bytes,omitempty"`
 }
 
 // QualityResults are Toskar's public quality results (#593). They draw no

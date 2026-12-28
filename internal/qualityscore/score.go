@@ -9,6 +9,7 @@ import (
 	"math"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 )
 
@@ -35,19 +36,21 @@ type Passed struct {
 
 // Row is one model on one computer on one date, as quality/results.json holds it.
 type Row struct {
-	Model              string            `json:"model"`
-	Name               string            `json:"name"`
-	Date               string            `json:"date"`
-	Hardware           string            `json:"hardware"`
-	OS                 string            `json:"os,omitempty"`
-	MethodVersion      int               `json:"method_version"`
-	Submitted          bool              `json:"submitted,omitempty"`
-	SubmittedBy        string            `json:"submitted_by,omitempty"`
-	OffList            bool              `json:"off_list,omitempty"`
-	Source             string            `json:"source,omitempty"`
-	Runs               string            `json:"runs,omitempty"`
-	Why                string            `json:"why,omitempty"`
-	Scores             map[string]Passed `json:"scores"`
+	Model         string            `json:"model"`
+	Name          string            `json:"name"`
+	Date          string            `json:"date"`
+	Hardware      string            `json:"hardware"`
+	OS            string            `json:"os,omitempty"`
+	MethodVersion int               `json:"method_version"`
+	Submitted     bool              `json:"submitted,omitempty"`
+	SubmittedBy   string            `json:"submitted_by,omitempty"`
+	OffList       bool              `json:"off_list,omitempty"`
+	Source        string            `json:"source,omitempty"`
+	Runs          string            `json:"runs,omitempty"`
+	Why           string            `json:"why,omitempty"`
+	Scores        map[string]Passed `json:"scores"`
+	// Areas are the Quality and Reasoning sets' cases by what they're about (#1825).
+	Areas              map[string]Passed `json:"areas,omitempty"`
 	SecondsPerQuestion float64           `json:"seconds_per_question,omitempty"`
 	Performance        *Performance      `json:"performance,omitempty"`
 }
@@ -203,6 +206,60 @@ func SecondsPerQuestion(report string) float64 {
 	}
 	seconds, _ := strconv.ParseFloat(found[1], 64)
 	return seconds
+}
+
+// Areas are what the cases of two sets are about, by set: tests/quality's
+// areas.json for Quality, and the kinds in reasoning.json. The other two sets
+// are about one thing each.
+var Areas = map[string][]string{
+	"quality":   {"lookup", "direct", "memory", "making", "honest"},
+	"reasoning": {"math", "logic", "multihop", "trick"},
+}
+
+var (
+	areasSentence = regexp.MustCompile(`(?m)^By area: (.+)\.$`)
+	areaCount     = regexp.MustCompile(`(\w+) (\d+) of (\d+)`)
+	kindLine      = regexp.MustCompile(`(?m)^\| (\w+) \| (\d+) of (\d+) \|`)
+)
+
+// AreasOf reads how a set went by what its cases are about, and nothing for a
+// set that isn't split, or a report from before it was.
+func AreasOf(set, report string) map[string]Passed {
+	var found [][]string
+	switch set {
+	case "quality":
+		if line := areasSentence.FindStringSubmatch(report); line != nil {
+			found = areaCount.FindAllStringSubmatch(line[1], -1)
+		}
+	case "reasoning":
+		found = kindLine.FindAllStringSubmatch(report, -1)
+	}
+	var out map[string]Passed
+	for _, m := range found {
+		if !slices.Contains(Areas[set], m[1]) {
+			continue
+		}
+		passed, _ := strconv.Atoi(m[2])
+		of, _ := strconv.Atoi(m[3])
+		if of == 0 {
+			continue
+		}
+		if out == nil {
+			out = map[string]Passed{}
+		}
+		out[m[1]] = Passed{Passed: passed, Of: of}
+	}
+	return out
+}
+
+// AddAreas puts what a set's report says about its areas in the row.
+func (r *Row) AddAreas(set, report string) {
+	for name, passed := range AreasOf(set, report) {
+		if r.Areas == nil {
+			r.Areas = map[string]Passed{}
+		}
+		r.Areas[name] = passed
+	}
 }
 
 // Tested is what a report says it ran on.

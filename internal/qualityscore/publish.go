@@ -114,6 +114,7 @@ func weeklyRow(model, folder string) (Row, string) {
 		if score, ok := ScoreOf(set.Name, string(raw)); ok {
 			row.Scores[set.Name] = score
 		}
+		row.AddAreas(set.Name, string(raw))
 		if set.Name == "reasoning" {
 			row.SecondsPerQuestion = SecondsPerQuestion(string(raw))
 		}

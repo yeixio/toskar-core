@@ -169,4 +169,32 @@ describe('ResultsTab', () => {
     fireEvent.click(toggle)
     expect(screen.queryByRole('table', { name: 'Longer context windows' })).not.toBeInTheDocument()
   })
+
+  // What a model is good and bad at (#1825): the areas of a run, and the ones
+  // it missed twice in two runs in a row.
+  it('says what a model got right, and what it often misses', async () => {
+    const run = (date: string, lookup: number, math: number, method_version = 2) => ({
+      model: 'q',
+      name: date,
+      date,
+      hardware: 'Rig',
+      method_version,
+      scores: { quality: { passed: 60, of: 64 } },
+      areas: { lookup: { passed: lookup, of: 34 }, math: { passed: math, of: 12 } },
+    })
+    vi.mocked(api.getQualityResults).mockResolvedValue({
+      live: true,
+      results: [run('2026-12-01', 20, 1, 1), run('2026-12-08', 30, 12), run('2026-12-15', 31, 9)],
+    })
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Details for 2026-12-15' }))
+    expect(screen.getByText('Math').closest('div')).toHaveTextContent('9 of 12')
+    expect(screen.getByText(/^Often misses/)).toHaveTextContent('Often misses: Looking things up. It missed')
+
+    // The run before it has none before it with the same method.
+    fireEvent.click(screen.getByRole('button', { name: 'Details for 2026-12-15' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Details for 2026-12-08' }))
+    expect(screen.getByText('30 of 34')).toBeInTheDocument()
+    expect(screen.queryByText(/^Often misses/)).not.toBeInTheDocument()
+  })
 })

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDate, formatDecimal, formatPercent } from '@/i18n/format'
+import { formatDate, formatDecimal, formatList, formatPercent } from '@/i18n/format'
 import { api } from '@/lib/api'
 import { formatBytes } from '@/lib/format'
-import { compareAlphabetical, overallScore } from './resultsSort'
+import { AREAS, compareAlphabetical, oftenMissed, overallScore } from './resultsSort'
 import type { QualityPerformance, QualityResult } from '@/types/api'
 
 /** A set's name, when this build has one; a new set still shows, by its key. */
@@ -139,7 +139,8 @@ export function ResultsTab() {
           <tbody>
             {rows.map((r) => {
               const key = `${r.model}-${r.hardware}-${r.date}`
-              const details = hasDetails(r.performance)
+              const areas = AREAS.some((area) => r.areas?.[area])
+              const details = areas || hasDetails(r.performance)
               const shown = details && open.has(key)
               return (
                 <Fragment key={key}>
@@ -196,10 +197,11 @@ export function ResultsTab() {
                       ) : null}
                     </td>
                   </tr>
-                  {shown && r.performance ? (
+                  {shown ? (
                     <tr className="border-b border-line last:border-0">
-                      <td colSpan={10 + suites.length} className="px-3 pb-3">
-                        <RunDetails performance={r.performance} />
+                      <td colSpan={10 + suites.length} className="space-y-3 px-3 pb-3">
+                        {areas ? <AreaDetails row={r} results={results} /> : null}
+                        {r.performance ? <RunDetails performance={r.performance} /> : null}
                       </td>
                     </tr>
                   ) : null}
@@ -217,6 +219,29 @@ export function ResultsTab() {
 function hasDetails(p?: QualityPerformance): boolean {
   return Boolean(
     p && (p.llama_cpp || p.speculation || p.devices?.length || p.system_memory_bytes || p.gpu_memory_bytes || p.contexts?.length),
+  )
+}
+
+/** How a model did at each thing the sets ask for, and what it often misses (#1825). */
+function AreaDetails({ row, results }: { row: QualityResult; results: QualityResult[] }) {
+  const { t } = useTranslation('models')
+  const often = oftenMissed(row, results)
+  return (
+    <div className="space-y-1 text-sm text-ink-muted">
+      <p className="font-medium text-ink">{t('results.areasTitle')}</p>
+      <dl className="flex flex-wrap gap-x-6 gap-y-1">
+        {AREAS.map((area) => {
+          const score = row.areas?.[area]
+          return score ? (
+            <div key={area} className="flex gap-2">
+              <dt>{t(`results.areas.${area}`)}</dt>
+              <dd className="tabular-nums text-ink">{t('results.score', { passed: score.passed, of: score.of })}</dd>
+            </div>
+          ) : null
+        })}
+      </dl>
+      {often.length ? <p>{t('results.oftenMisses', { areas: formatList(often.map((area) => t(`results.areas.${area}`))) })}</p> : null}
+    </div>
   )
 }
 

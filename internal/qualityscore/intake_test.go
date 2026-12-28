@@ -32,6 +32,20 @@ func TestCheckPassesRealResults(t *testing.T) {
 	if why := Check(full, intakeList, nil, 1, intakeNow); len(why) != 0 {
 		t.Errorf("a computer's real result: %v", why)
 	}
+	full.Areas = map[string]Passed{"lookup": {33, 34}, "direct": {29, 30}, "math": {10, 12}, "logic": {20, 27}}
+	if why := Check(full, intakeList, nil, 1, intakeNow); len(why) != 0 {
+		t.Errorf("a computer's real result with areas: %v", why)
+	}
+	for name, areas := range map[string]map[string]Passed{
+		"don't add up": {"lookup": {33, 34}},
+		"not ours":     {"Buy my crypto": {1, 1}},
+		"impossible":   {"lookup": {62, 34}, "direct": {0, 30}},
+	} {
+		full.Areas = areas
+		if why := Check(full, intakeList, nil, 1, intakeNow); len(why) == 0 {
+			t.Errorf("areas that are %s passed", name)
+		}
+	}
 	no := Row{Model: "qwen2.5-3b-q4", Name: "Qwen 2.5 3B", Date: "2026-11-03", Hardware: "Pixel 6, 8 GB", OS: "Android 16", MethodVersion: 1, Runs: RunsNo, Why: "out_of_memory"}
 	if why := Check(no, intakeList, nil, 1, intakeNow); len(why) != 0 {
 		t.Errorf("a model that doesn't run: %v", why)

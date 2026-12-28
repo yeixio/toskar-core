@@ -346,13 +346,21 @@ export interface QualityResult {
   submitted?: boolean
   submitted_by?: string
   source?: string
-  scores: Record<string, { passed: number; of: number }>
+  scores: Record<string, QualityScore>
+  /** The Quality and Reasoning sets' cases by what they ask for, such as lookup or math (contract 1.220). */
+  areas?: Record<string, QualityScore>
   seconds_per_question?: number
   /** How it ran on that computer; a row that says no has no scores (contract 1.82). */
   runs?: 'full' | 'partial' | 'cpu' | 'no'
   why?: string
   /** How it ran on that computer, for rows measured that way (contract 1.81). */
   performance?: QualityPerformance
+}
+
+/** How many of a set's cases, or of an area's, a model passed. */
+export interface QualityScore {
+  passed: number
+  of: number
 }
 
 export interface QualityPerformance {
