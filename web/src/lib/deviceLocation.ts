@@ -5,6 +5,8 @@
 // as the person chose there. The computer uses it for that message only
 // and keeps none of it.
 
+import { desktopLocation } from './desktopBridge'
+
 export interface DevicePosition {
   latitude: number
   longitude: number
@@ -46,26 +48,54 @@ export function canLocate(): boolean {
   return typeof navigator !== 'undefined' && !!navigator.geolocation
 }
 
-/**
- * Asks the device where it is. The browser asks the person first, the
- * first time or each time. A town's precision is plenty, so it doesn't
- * ask for GPS.
- */
-export function locate(): Promise<DevicePosition> {
-  if (!canLocate()) return Promise.reject(new Error('unavailable'))
-  asking ??= new Promise<DevicePosition>((resolve, reject) => {
+/** Why there's no position: the person or the system said no, or the device doesn't know. */
+export class LocationProblem extends Error {
+  readonly why: 'denied' | 'failed'
+  constructor(why: 'denied' | 'failed') {
+    super(why)
+    this.why = why
+  }
+}
+
+/** Asks the web view or browser. A town's precision is plenty, so it doesn't ask for GPS. */
+function fromBrowser(): Promise<DevicePosition> {
+  return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      (p) => {
-        const position = { latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy_m: Math.round(p.coords.accuracy) }
-        last = { position, at: Date.now() }
-        resolve(position)
-      },
-      (err) => reject(err),
+      ({ coords }) =>
+        resolve({ latitude: coords.latitude, longitude: coords.longitude, accuracy_m: Math.round(coords.accuracy) }),
+      // 1 is GeolocationPositionError.PERMISSION_DENIED.
+      (err) => reject(new LocationProblem(err.code === 1 ? 'denied' : 'failed')),
       { enableHighAccuracy: false, maximumAge: freshMs, timeout: 10_000 },
     )
-  }).finally(() => {
-    asking = null
   })
+}
+
+/** Asks the desktop app's shell, which can on a Mac (#1431), and otherwise the browser. */
+function fromDevice(): Promise<DevicePosition> {
+  const shell = desktopLocation()
+  if (!shell) return fromBrowser()
+  return shell.catch((err: unknown) => {
+    // Wails rejects with the Go error's text.
+    const reason = err instanceof Error ? err.message : String(err)
+    if (reason === 'unsupported') return fromBrowser()
+    throw new LocationProblem(reason === 'denied' ? 'denied' : 'failed')
+  })
+}
+
+/**
+ * Asks the device where it is. The browser or the system asks the person
+ * first, the first time or each time. Fails with a LocationProblem.
+ */
+export function locate(): Promise<DevicePosition> {
+  if (!canLocate()) return Promise.reject(new LocationProblem('failed'))
+  asking ??= fromDevice()
+    .then((position) => {
+      last = { position, at: Date.now() }
+      return position
+    })
+    .finally(() => {
+      asking = null
+    })
   return asking
 }
 

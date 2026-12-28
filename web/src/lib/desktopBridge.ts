@@ -18,6 +18,8 @@ type WailsApp = {
   FreshInstall?: () => Promise<boolean>
   /** Present when the shell passes the daemon's events on as Wails events. */
   HasEventRelay?: () => Promise<boolean>
+  /** Where this computer is, asked of the system (#1431). Fails with 'denied', 'failed', or 'unsupported', where the web view can answer itself. */
+  DeviceLocation?: () => Promise<{ latitude: number; longitude: number; accuracy_m?: number }>
   /** Asks where to save, then streams a daemon file there. Resolves to the saved path, or '' if cancelled. */
   SaveDownload?: (name: string, apiPath: string) => Promise<string>
   /** Asks where to save, then writes base64 bytes there. Resolves to the saved path, or '' if cancelled. */
@@ -109,6 +111,16 @@ export async function desktopFreshInstall(): Promise<boolean> {
     // An older shell doesn't say.
     return false
   }
+}
+
+/**
+ * Asks the desktop shell where this computer is (#1431), which it can say on
+ * a Mac. Undefined in a browser or an older shell. The promise fails with the
+ * shell's reason: 'denied', 'failed', or 'unsupported', where the web view
+ * can answer itself.
+ */
+export function desktopLocation(): Promise<{ latitude: number; longitude: number; accuracy_m?: number }> | undefined {
+  return wailsGoApp()?.DeviceLocation?.()
 }
 
 export function isDesktopShell(): boolean {

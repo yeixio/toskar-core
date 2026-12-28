@@ -106,8 +106,10 @@
     "kept": "Alles wird nur für Fragen verwendet, die es brauchen. Der Standort dieses Geräts geht mit jeder Nachricht an deinen eigenen Computer und wird nicht gespeichert.",
     "device": "Standort dieses Geräts verwenden",
     "deviceHint": "Bei Orten in der Nähe, Wetter und Wegbeschreibungen dort beginnen, wo dieses Gerät gerade ist. Dein Browser fragt zuerst.",
+    "deviceHintApp": "Bei Orten in der Nähe, Wetter und Wegbeschreibungen dort beginnen, wo dieses Gerät gerade ist. Dein Computer fragt eventuell zuerst.",
     "deviceAsking": "Gerät wird gefragt…",
     "deviceDenied": "Dein Browser hat es nicht erlaubt. Erlaube den Standort für diese Seite in den Browser-Einstellungen und versuche es noch einmal.",
+    "deviceDeniedApp": "Dein Computer hat es nicht erlaubt. Erlaube Toskar Pro in den Datenschutz-Einstellungen des Computers, deinen Standort zu nutzen, und versuche es noch einmal.",
     "deviceFailed": "Dieses Gerät konnte nicht sagen, wo es ist. Versuche es gleich noch einmal.",
     "deviceUsing": "Verwendet, wo dieses Gerät ist, auf etwa {{meters}} m genau.",
     "deviceUnavailable": "Dieser Browser kann nicht sagen, wo er ist. Gib deinen Standort stattdessen oben ein."

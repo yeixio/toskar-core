@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { canLocate, deviceLocationOn, locate, setDeviceLocationOn, type DevicePosition } from '@/lib/deviceLocation'
+import { canLocate, deviceLocationOn, locate, LocationProblem, setDeviceLocationOn, type DevicePosition } from '@/lib/deviceLocation'
+import { isDesktopShell } from '@/lib/desktopBridge'
 import type { PersonalStyle } from '@/types/api'
 import { languages } from '@/i18n/languages'
 
 /**
  * Use this device's location (#1310): a switch kept on this device. The
- * browser asks the person before saying where it is, once or each time.
+ * browser, or the system in the desktop app, asks the person before saying
+ * where it is, once or each time.
  */
 export function DeviceLocationSwitch() {
   const { t } = useTranslation('settings')
+  const desktop = isDesktopShell()
   const [on, setOn] = useState(deviceLocationOn)
   const [position, setPosition] = useState<DevicePosition | null>(null)
   const [problem, setProblem] = useState<'denied' | 'failed' | null>(null)
@@ -31,10 +34,10 @@ export function DeviceLocationSwitch() {
         setOn(true)
         setPosition(p)
       })
-      .catch((err: { code?: number }) => {
+      .catch((err: unknown) => {
         setDeviceLocationOn(false)
         setOn(false)
-        setProblem(err?.code === 1 ? 'denied' : 'failed')
+        setProblem(err instanceof LocationProblem ? err.why : 'failed')
       })
       .finally(() => setAsking(false))
   }
@@ -45,14 +48,16 @@ export function DeviceLocationSwitch() {
         <input type="checkbox" className="mt-0.5" checked={on} disabled={asking} onChange={(e) => turn(e.target.checked)} />
         <span>
           <span className="font-medium">{t('context.device')}</span>
-          <span className="block text-xs text-ink-muted">{t('context.deviceHint')}</span>
+          <span className="block text-xs text-ink-muted">{desktop ? t('context.deviceHintApp') : t('context.deviceHint')}</span>
         </span>
       </label>
       <p className="mt-1 ps-6 text-xs text-ink-faint" role="status">
         {asking
           ? t('context.deviceAsking')
           : problem === 'denied'
-            ? t('context.deviceDenied')
+            ? desktop
+              ? t('context.deviceDeniedApp')
+              : t('context.deviceDenied')
             : problem === 'failed'
               ? t('context.deviceFailed')
               : on && position?.accuracy_m

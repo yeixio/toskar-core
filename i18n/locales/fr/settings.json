@@ -106,8 +106,10 @@
     "kept": "Chaque élément ne sert qu'aux questions qui en ont besoin. La position de cet appareil part avec chaque message vers votre propre ordinateur et n'est pas conservée.",
     "device": "Utiliser la position de cet appareil",
     "deviceHint": "Pour les lieux proches, la météo et les itinéraires, partir de l'endroit où se trouve cet appareil. Votre navigateur demande d'abord.",
+    "deviceHintApp": "Pour les lieux proches, la météo et les itinéraires, partir de l'endroit où se trouve cet appareil. Votre ordinateur peut demander d'abord.",
     "deviceAsking": "Demande à l'appareil…",
     "deviceDenied": "Votre navigateur ne l'a pas autorisé. Autorisez la position pour cette page dans les réglages du navigateur, puis réessayez.",
+    "deviceDeniedApp": "Votre ordinateur ne l'a pas autorisé. Autorisez Toskar Pro à utiliser votre position dans les réglages de confidentialité de l'ordinateur, puis réessayez.",
     "deviceFailed": "Cet appareil n'a pas pu dire où il se trouve. Réessayez dans un instant.",
     "deviceUsing": "Utilise la position de cet appareil, à environ {{meters}} m près.",
     "deviceUnavailable": "Ce navigateur ne peut pas dire où il se trouve. Saisissez plutôt votre position ci-dessus."
