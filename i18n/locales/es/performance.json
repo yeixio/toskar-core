@@ -255,6 +255,23 @@
     "next": "Primera palabra, mensaje siguiente",
     "hint": "El mensaje siguiente es más rápido porque el modelo recuerda lo que ha leído. Un chat nuevo con las mismas herramientas también suele serlo."
   },
+  "answers": {
+    "title": "Respuestas correctas",
+    "description": "Cuántas de {{n}} preguntas acierta cada modelo: matemáticas, lógica, relacionar datos y preguntas con trampa. Sin herramientas y sin pensar antes.",
+    "score": "{{right}} de {{total}} correctas",
+    "kinds": {
+      "math": "Matemáticas",
+      "logic": "Lógica",
+      "multihop": "Relacionar datos",
+      "trick": "Preguntas con trampa"
+    },
+    "showWrong": "Mostrar los fallos",
+    "hideWrong": "Ocultar los fallos",
+    "itsAnswer": "Su respuesta: {{answer}}",
+    "rightAnswer": "Respuesta correcta: {{answer}}",
+    "noAnswer": "No dio una respuesta final",
+    "hint": "Las preguntas están en inglés. Una o dos preguntas de diferencia entre modelos significan poco."
+  },
   "together": {
     "title": "Varios ordenadores juntos",
     "description": "Cada ordenador que tiene el modelo responde preguntas por su cuenta y después todos se reparten un montón. Los ordenadores vinculados también cargan el modelo y están ocupados mientras tanto.",

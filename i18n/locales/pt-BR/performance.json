@@ -255,6 +255,23 @@
     "next": "Primeira palavra, próxima mensagem",
     "hint": "A próxima mensagem é mais rápida porque o modelo se lembra do que leu. Um novo chat com as mesmas ferramentas costuma ser também."
   },
+  "answers": {
+    "title": "Respostas certas",
+    "description": "Quantas de {{n}} perguntas cada modelo acerta: matemática, lógica, ligar fatos e pegadinhas. Sem ferramentas e sem pensar antes.",
+    "score": "{{right}} de {{total}} certas",
+    "kinds": {
+      "math": "Matemática",
+      "logic": "Lógica",
+      "multihop": "Ligar fatos",
+      "trick": "Pegadinhas"
+    },
+    "showWrong": "Mostrar os erros",
+    "hideWrong": "Ocultar os erros",
+    "itsAnswer": "Resposta dele: {{answer}}",
+    "rightAnswer": "Resposta certa: {{answer}}",
+    "noAnswer": "Não deu uma resposta final",
+    "hint": "As perguntas são em inglês. Uma ou duas perguntas de diferença entre modelos significam pouco."
+  },
   "together": {
     "title": "Vários computadores juntos",
     "description": "Cada computador que tem o modelo responde a perguntas sozinho e depois todos dividem uma pilha. Os computadores pareados também carregam o modelo e ficam ocupados enquanto isso.",

@@ -160,10 +160,13 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 	if req.Extras && r.StartSized == nil {
 		return nil, fmt.Errorf("this computer can't measure tools and pictures")
 	}
+	if req.Answers && r.StartSized == nil {
+		return nil, fmt.Errorf("this computer can't check a model's answers")
+	}
 	if req.Together && (r.StartSized == nil || r.Computers == nil) {
 		return nil, fmt.Errorf("this computer can't measure several computers together")
 	}
-	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload && !req.Extras && !req.Together {
+	if len(req.WorkloadIDs) == 0 && req.Sweep == nil && req.Session == nil && !req.Guessing && !req.Offload && !req.Extras && !req.Answers && !req.Together {
 		for _, w := range Workloads() {
 			req.WorkloadIDs = append(req.WorkloadIDs, w.ID)
 		}
@@ -190,7 +193,7 @@ func (r *Runner) Start(parent context.Context, req contracts.BenchmarkRequest) (
 		promptCount += len(w.Prompts)
 	}
 	// warm-up + measured runs per prompt per model
-	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs) + extrasSteps(req.Extras, runs) + computersStepsOf(req.Together)
+	stepsPerModel := promptCount*(1+runs) + sweepSteps(req.Sweep, runs) + sessionSteps(req.Session) + guessingSteps(req.Guessing, runs) + offloadSteps(req.Offload, runs) + extrasSteps(req.Extras, runs) + answersSteps(req.Answers) + computersStepsOf(req.Together)
 	totalSteps := stepsPerModel * len(req.ModelIDs)
 
 	job := &contracts.BenchmarkJob{
@@ -375,6 +378,11 @@ func (r *Runner) benchmarkModel(
 	}
 	if job.Request.Extras {
 		if err := r.extrasModel(ctx, job, modelID, path, &turn); err != nil {
+			return err
+		}
+	}
+	if job.Request.Answers {
+		if err := r.answersModel(ctx, job, modelID, path, &turn); err != nil {
 			return err
 		}
 	}

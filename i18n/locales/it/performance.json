@@ -255,6 +255,23 @@
     "next": "Prima parola, messaggio successivo",
     "hint": "Il messaggio successivo è più rapido perché il modello ricorda ciò che ha letto. Spesso lo è anche una nuova chat con gli stessi strumenti."
   },
+  "answers": {
+    "title": "Risposte giuste",
+    "description": "A quante domande su {{n}} ogni modello risponde bene: matematica, logica, collegare i fatti e domande a trabocchetto. Senza strumenti e senza ragionare prima.",
+    "score": "{{right}} su {{total}} giuste",
+    "kinds": {
+      "math": "Matematica",
+      "logic": "Logica",
+      "multihop": "Collegare i fatti",
+      "trick": "Domande a trabocchetto"
+    },
+    "showWrong": "Mostra gli errori",
+    "hideWrong": "Nascondi gli errori",
+    "itsAnswer": "La sua risposta: {{answer}}",
+    "rightAnswer": "Risposta giusta: {{answer}}",
+    "noAnswer": "Nessuna risposta finale",
+    "hint": "Le domande sono in inglese. Una o due domande di differenza tra modelli significano poco."
+  },
   "together": {
     "title": "Più computer insieme",
     "description": "Ogni computer che ha il modello risponde da solo ad alcune domande, poi tutti se ne dividono una pila. Anche i computer associati caricano il modello e intanto sono occupati.",

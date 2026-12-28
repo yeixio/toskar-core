@@ -2044,6 +2044,8 @@ export interface BenchmarkRequest {
   offload?: boolean
   /** Also measure what tools, and a picture, add to a question (#1337). */
   extras?: boolean
+  /** Also count how many questions each model gets right (#1819). */
+  answers?: boolean
   /** This computer and the paired ones with the model, alone and together (#1337). */
   together?: boolean
 }
@@ -2074,6 +2076,21 @@ export interface BenchmarkExtra {
   next_wait_ms: number
   tok_per_sec: number
   /** Why there are no speeds: no_tools, no_pictures, or as for BenchmarkPoint. */
+  reason?: string
+  error?: string
+}
+
+/** How many questions with one right answer a model got right (#1819). */
+export interface BenchmarkAnswers {
+  model_id: string
+  fingerprint?: string
+  right: number
+  of: number
+  kinds?: { kind: string; right: number; of: number }[]
+  /** The ones it got wrong; answer is empty when it never got to one. */
+  wrong?: { question: string; answer: string; solution: string }[]
+  seconds: number
+  /** Why there is no count: load or failed. */
   reason?: string
   error?: string
 }
@@ -2243,6 +2260,7 @@ export interface BenchmarkJob {
   guesses?: BenchmarkGuess[]
   offloads?: BenchmarkOffload[]
   extras?: BenchmarkExtra[]
+  answers?: BenchmarkAnswers[]
   together?: BenchmarkTogether[]
   fingerprints?: Record<string, BenchmarkFingerprint>
   error?: string

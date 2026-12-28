@@ -246,6 +246,23 @@
     "next": "First word, next message",
     "hint": "The next message is quicker because the model remembers what it has read. A new chat with the same tools often is too."
   },
+  "answers": {
+    "title": "Right answers",
+    "description": "How many of {{n}} questions each model gets right: math, logic, putting facts together, and trick questions. No tools, and no thinking first.",
+    "score": "{{right}} of {{total}} right",
+    "kinds": {
+      "math": "Math",
+      "logic": "Logic",
+      "multihop": "Putting facts together",
+      "trick": "Trick questions"
+    },
+    "showWrong": "Show what it got wrong",
+    "hideWrong": "Hide what it got wrong",
+    "itsAnswer": "Its answer: {{answer}}",
+    "rightAnswer": "Right answer: {{answer}}",
+    "noAnswer": "It gave no final answer",
+    "hint": "The questions are in English. A difference of a question or two between models means little."
+  },
   "together": {
     "title": "Several computers together",
     "description": "Each computer that has the model answers questions alone, then all of them share a pile. Paired computers load the model too, and are busy meanwhile.",
