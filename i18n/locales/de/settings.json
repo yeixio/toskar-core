@@ -303,7 +303,14 @@
     "keepConfirm_other": "Alle Chats aller Personen {{count}} Tage nach der letzten Nutzung löschen?",
     "keepConfirmDetail": "Auch angeheftete Chats und Chats in Projekten werden gelöscht, samt ihren Dateien. Das Löschen beginnt in einem Tag, du kannst es dir also noch anders überlegen.",
     "keepTurnOn": "Automatisch löschen",
-    "keepFrom": "Das Löschen beginnt am {{when}}."
+    "keepFrom": "Das Löschen beginnt am {{when}}.",
+    "shared": {
+      "title": "Chats, die du teilst",
+      "hint": "Jeder hat einen Link, den alle in deinem Netzwerk öffnen können, um ihn zu lesen. Teile einen Chat über sein Menü im Verlauf.",
+      "none": "Du teilst gerade keine Chats.",
+      "stopLabel": "„{{title}}“ nicht mehr teilen",
+      "copyLabel": "Link zu „{{title}}“ kopieren"
+    }
   },
   "ratings": {
     "title": "Community-Bewertungen",

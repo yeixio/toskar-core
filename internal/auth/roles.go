@@ -77,6 +77,7 @@ var visitorRoutes = map[string]bool{
 	"GET /api/v1/conversations/{id}/share":                  true,
 	"POST /api/v1/conversations/{id}/share":                 true,
 	"DELETE /api/v1/conversations/{id}/share":               true,
+	"GET /api/v1/shared":                                    true,
 	// Each person brings their own history from another assistant (#1578).
 	"GET /api/v1/imports/chats":              true,
 	"POST /api/v1/imports/chats":             true,

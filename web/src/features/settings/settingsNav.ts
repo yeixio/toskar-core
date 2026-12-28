@@ -59,7 +59,7 @@ export const settingsNav: SettingsNavGroup[] = [
           },
         ],
       },
-      { items: [{ path: 'history', label: 'sections.history', keywords: ['history.saveChats', 'history.saveTasks', 'history.compactAt', 'backup.title'] }] },
+      { items: [{ path: 'history', label: 'sections.history', keywords: ['history.saveChats', 'history.saveTasks', 'history.compactAt', 'history.shared.title', 'backup.title'] }] },
       {
         label: 'sections.networkDevices',
         items: [

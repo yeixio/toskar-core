@@ -165,6 +165,7 @@ import type {
   MemorySuggestions,
   ChatMatch,
   ChatShare,
+  SharedChatLink,
   FolderList,
   SharedChat,
   BackupStatus,
@@ -1441,7 +1442,10 @@ export const api = {
 
   listFolders: (path: string) => request<FolderList>(`/api/v1/folders${path ? `?path=${encodeURIComponent(path)}` : ''}`),
   getChatShare: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`),
-  shareChat: (id: string) => request<ChatShare>(`/api/v1/conversations/${id}/share`, { method: 'POST' }),
+  /** Share a chat, or change how many days its link lasts from now; 0 is until it's switched off. */
+  shareChat: (id: string, days: number) =>
+    request<ChatShare>(`/api/v1/conversations/${id}/share`, { method: 'POST', body: JSON.stringify({ days }) }),
+  getSharedChats: () => request<SharedChatLink[]>('/api/v1/shared'),
   stopSharingChat: (id: string) => request<null>(`/api/v1/conversations/${id}/share`, { method: 'DELETE' }),
   getSharedChat: (token: string) => request<SharedChat>(`/api/v1/shared/${encodeURIComponent(token)}`),
   searchConversations: (q: string) => request<ChatMatch[]>(`/api/v1/conversations/search?q=${encodeURIComponent(q)}`),

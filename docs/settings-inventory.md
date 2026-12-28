@@ -105,6 +105,7 @@ Columns:
 | What left this computer | Settings › Privacy | Privacy & security | Application | Basic | none | none (record) |
 | Access record (#232) | Settings › Privacy | Privacy & security | Application | Basic | Off, kept 6 years | Data, Security |
 | Chat cleanup (delete old chats) | Settings › Privacy › History | Chats & history | Application | Basic | Keep | Data, destructive |
+| Chats you're sharing (open links, each with Stop sharing; #1824) | Settings › History | Chats & history | Account | Basic | none | Data |
 | Export all chats (JSON download) | Settings › History | Chats & history | Account | Basic | none | Data |
 | Backup (folder, schedule, keep, passphrase; `backup_*` settings, passphrase in the secrets folder) | Settings › History › Backup | Chats & history | Application | Administrative | Off, keep 7, data folder's backups | Data, Security |
 | Move Toskar to this computer (`/api/v1/move`) | Settings › Computers, once two computers are paired | Computers | Application | Administrative | None | A paired computer whose Admin allows it | Data, Security |

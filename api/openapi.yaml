@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.220"
+  version: "1.221"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -6253,6 +6253,14 @@ paths:
       tags: [Conversations]
       parameters:
         - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                days: {type: integer, minimum: 0, maximum: 365, description: "How many days from now the link lasts, also one the chat already has; 0 is until it's switched off (contract 1.221). Without it, a new link has no end and an existing one keeps its own."}
       responses:
         "200":
           description: The share link
@@ -6302,6 +6310,19 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
+  /api/v1/shared:
+    get:
+      summary: "The caller's chats that are shared now, newest first (#1824, contract 1.221)"
+      operationId: listSharedChats
+      tags: [Conversations]
+      responses:
+        "200":
+          description: The shared chats
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/SharedChatLink"}
   /api/v1/shared/{token}:
     get:
       summary: "A shared chat's page, for anyone on the network with the link (#1585)"
@@ -6318,7 +6339,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/SharedChat"}
         "404":
-          description: No such link, or it was switched off
+          description: No such link, it was switched off, or its time is up
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
@@ -12744,8 +12765,18 @@ components:
         token: {type: string}
         path: {type: string, description: "Where it opens on this computer, such as /s/<token>"}
         created_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time, description: "When the link stops by itself (contract 1.221); missing on one that lasts until it's switched off"}
         url: {type: string, description: "The link others on the network open, such as http://192.168.1.20:7331/s/<token>"}
         reachable: {type: boolean, description: "False while this computer answers only itself, so the link opens nowhere else yet"}
+    SharedChatLink:
+      description: "A chat that is shared now (#1824, contract 1.221)."
+      allOf:
+        - $ref: "#/components/schemas/ChatShare"
+        - type: object
+          required: [conversation_id, title]
+          properties:
+            conversation_id: {type: string}
+            title: {type: string}
     SharedChat:
       type: object
       description: What a share link shows.

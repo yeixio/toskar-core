@@ -893,11 +893,22 @@ type ChatShare struct {
 	Token     string    `json:"token,omitempty"`
 	Path      string    `json:"path,omitempty"`
 	CreatedAt time.Time `json:"created_at,omitzero"`
+	// ExpiresAt is when the link stops by itself (#1824, contract 1.221);
+	// none is a link that lasts until it's switched off.
+	ExpiresAt time.Time `json:"expires_at,omitzero"`
 	// URL is the link others on the network open, such as
 	// http://192.168.1.20:7331/s/<token>; Reachable is false while this
 	// computer answers only itself, so the link opens nowhere else yet.
 	URL       string `json:"url,omitempty"`
 	Reachable bool   `json:"reachable"`
+}
+
+// SharedChatLink is one of the person's chats that is shared now (#1824,
+// contract 1.221).
+type SharedChatLink struct {
+	ConversationID string `json:"conversation_id"`
+	Title          string `json:"title"`
+	ChatShare
 }
 
 // SharedChat is what a share link shows: the chat's title and its

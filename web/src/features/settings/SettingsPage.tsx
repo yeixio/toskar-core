@@ -28,6 +28,7 @@ import { ChatCleanup } from './ChatCleanup'
 import { ChatImport } from './ChatImport'
 import { Backup } from './Backup'
 import { ChatExportAll } from './ChatExportAll'
+import { SharedChats } from './SharedChats'
 import { YourAccount } from '@/features/people/YourAccount'
 import { YourDevices } from './YourDevices'
 import { useRole } from '@/lib/role'
@@ -868,6 +869,7 @@ export function SettingsPage({ section }: { section?: SettingsSection } = {}) {
                 </select>
               </label>
               {admin && settings?.chat_keep_days !== undefined ? <ChatKeep days={settings.chat_keep_days} from={settings.chat_keep_from} /> : null}
+              <SharedChats />
               <ChatCleanup />
               <ChatImport />
               <ChatExportAll />

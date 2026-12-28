@@ -1062,7 +1062,13 @@
     "loading": "Cargando el chat…",
     "gone": "Este chat ya no se comparte.",
     "failed": "No se pudo cargar el chat.",
-    "readOnly": "Compartido desde Toskar. Solo lectura."
+    "readOnly": "Compartido desde Toskar. Solo lectura.",
+    "lasts": "Cuánto tiempo funciona el enlace",
+    "untilStopped": "Hasta que dejes de compartir",
+    "until": "Hasta el {{when}}",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "days_many": "{{count}} días"
   },
   "researchSources": {
     "both": "Web y conocimiento",

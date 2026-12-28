@@ -2,16 +2,23 @@ package api
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 
 	"github.com/gorilla/mux"
 	"github.com/yeixio/toskar-core/pkg/contracts"
 )
 
+// maxShareDays is the longest a link may last, unless it has no end.
+const maxShareDays = 365
+
 // ChatSharer shares chats as read-only pages on the home network (#1585).
 type ChatSharer struct {
-	Share  func(ctx context.Context, conversationID string) (contracts.ChatShare, error)
+	Share  func(ctx context.Context, conversationID string, days *int) (contracts.ChatShare, error)
 	Get    func(ctx context.Context, conversationID string) (contracts.ChatShare, error)
+	List   func(ctx context.Context) ([]contracts.SharedChatLink, error)
 	Stop   func(ctx context.Context, conversationID string) error
 	Shared func(ctx context.Context, token string, r *http.Request) (contracts.SharedChat, error)
 }
@@ -20,6 +27,7 @@ func (s *Server) chatShareRoutes(api *mux.Router) {
 	api.HandleFunc("/conversations/{id}/share", s.handleGetChatShare).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/conversations/{id}/share", s.handleShareChat).Methods(http.MethodPost)
 	api.HandleFunc("/conversations/{id}/share", s.handleStopSharingChat).Methods(http.MethodDelete)
+	api.HandleFunc("/shared", s.handleSharedChats).Methods(http.MethodGet, http.MethodOptions)
 	api.HandleFunc("/shared/{token}", s.handleSharedChat).Methods(http.MethodGet, http.MethodOptions)
 }
 
@@ -77,12 +85,41 @@ func (s *Server) handleShareChat(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	share, err := c.Share(r.Context(), mux.Vars(r)["id"])
+	var in struct {
+		Days *int `json:"days"`
+	}
+	// The apps before 1.221 send no body, for a link without an end.
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&in); err != nil && !errors.Is(err, io.EOF) {
+		writeErr(w, http.StatusBadRequest, "INVALID_JSON", "invalid body", nil)
+		return
+	}
+	if in.Days != nil && (*in.Days < 0 || *in.Days > maxShareDays) {
+		writeErr(w, http.StatusBadRequest, "INVALID_BODY", "days must be 0 to 365", nil)
+		return
+	}
+	share, err := c.Share(r.Context(), mux.Vars(r)["id"], in.Days)
 	if err != nil {
 		shareErr(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, s.withShareURL(share))
+}
+
+// handleSharedChats lists the caller's chats that are shared now.
+func (s *Server) handleSharedChats(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.chatSharer(w)
+	if !ok {
+		return
+	}
+	links, err := c.List(r.Context())
+	if err != nil {
+		shareErr(w, err)
+		return
+	}
+	for i := range links {
+		links[i].ChatShare = s.withShareURL(links[i].ChatShare)
+	}
+	writeJSON(w, http.StatusOK, links)
 }
 
 func (s *Server) handleStopSharingChat(w http.ResponseWriter, r *http.Request) {

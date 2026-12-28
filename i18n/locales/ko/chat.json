@@ -965,7 +965,11 @@
     "loading": "채팅을 불러오는 중…",
     "gone": "이 채팅은 더 이상 공유되지 않습니다.",
     "failed": "채팅을 불러올 수 없습니다.",
-    "readOnly": "Toskar에서 공유됨. 읽기 전용."
+    "readOnly": "Toskar에서 공유됨. 읽기 전용.",
+    "lasts": "링크 유효 기간",
+    "untilStopped": "공유를 중지할 때까지",
+    "until": "{{when}}까지",
+    "days_other": "{{count}}일"
   },
   "researchSources": {
     "both": "웹과 지식",

@@ -1062,7 +1062,13 @@
     "loading": "Caricamento della chat…",
     "gone": "Questa chat non è più condivisa.",
     "failed": "Non è stato possibile caricare la chat.",
-    "readOnly": "Condivisa da Toskar. Sola lettura."
+    "readOnly": "Condivisa da Toskar. Sola lettura.",
+    "lasts": "Per quanto tempo funziona il link",
+    "untilStopped": "Finché non smetti di condividere",
+    "until": "Fino al {{when}}",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni",
+    "days_many": "{{count}} giorni"
   },
   "researchSources": {
     "both": "Web e conoscenze",

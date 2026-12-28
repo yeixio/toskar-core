@@ -965,7 +965,11 @@
     "loading": "正在加载聊天…",
     "gone": "这个聊天已不再共享。",
     "failed": "无法加载这个聊天。",
-    "readOnly": "来自 Toskar 的共享。只读。"
+    "readOnly": "来自 Toskar 的共享。只读。",
+    "lasts": "链接有效期",
+    "untilStopped": "直到你停止共享",
+    "until": "有效至 {{when}}",
+    "days_other": "{{count}} 天"
   },
   "researchSources": {
     "both": "网络和知识",

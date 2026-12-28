@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReadOnlyMessages } from './ReadOnlyMessages'
 import i18n, { resolveLanguage, systemLanguages } from '@/i18n'
-import { api, ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
 
 /**
  * A shared chat at /s/<token> (#1585): read only, for anyone on the home
@@ -19,11 +19,12 @@ export function SharedChatPage({ token }: { token: string }) {
   useEffect(() => {
     if (chat.data?.title) document.title = chat.data.title
   }, [chat.data?.title])
-  const gone = chat.error instanceof ApiError && chat.error.status === 404
+  // api.ts answers null for a 404: the link was switched off, or its time is up.
+  const gone = chat.data === null
   return (
     <main className="mx-auto min-h-screen max-w-3xl space-y-6 bg-canvas px-4 py-8 text-ink">
       {chat.isLoading ? <p className="text-sm text-ink-muted">{t('share.loading')}</p> : null}
-      {chat.error ? <p className="text-sm text-ink-muted">{gone ? t('share.gone') : t('share.failed')}</p> : null}
+      {chat.error || gone ? <p className="text-sm text-ink-muted">{gone ? t('share.gone') : t('share.failed')}</p> : null}
       {chat.data ? (
         <>
           <header className="space-y-1 border-b border-line pb-3">
