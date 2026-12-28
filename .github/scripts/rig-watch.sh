@@ -23,8 +23,9 @@ EVERY="${RIG_WATCH_SECONDS:-2}"
 # A desktop processor holds itself at 95 or below by slowing down, and cuts the
 # power at about 115. Above 100, slowing down no longer helps.
 TOO_HOT="${RIG_WATCH_TOO_HOT:-100}"
-# Without work, a processor whose cooler runs is far below this.
-HOT_AT_START="${RIG_WATCH_HOT_AT_START:-85}"
+# Without work, a processor whose cooler runs is far below this. Our rig holds
+# itself at 85, which another job may have it at just then, so it is above that.
+HOT_AT_START="${RIG_WATCH_HOT_AT_START:-90}"
 ROOT="${RIG_WATCH_ROOT:-}" # a stand-in for /proc and /sys, for the test
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
