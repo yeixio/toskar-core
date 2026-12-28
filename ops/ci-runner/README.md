@@ -72,3 +72,15 @@ sudo sh -c 'rm -rf /home/gh-ci/runner-*/go/pkg/mod'
 To go back, delete the two lines from each `.env` and restart the runners.
 
 A job that runs the hook shows a "Set up runner" step with its output.
+
+## The runners on their own drive
+
+On linux-rig `/home/gh-ci` is a bind mount of `/data/gh-ci`, on a drive of its
+own since 2026-12-27. Paths stay the same, and the runner services wait for the
+mount. Runner disk reports both drives.
+
+## The Mac
+
+The Mac's runner is on someone's own computer. `runner-disk-mac.yml` keeps its
+checkouts to 15 GB and drops Xcode build files unused for 14 days, once a day
+when the Mac is awake. It touches nothing else.

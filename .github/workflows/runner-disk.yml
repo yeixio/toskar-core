@@ -49,10 +49,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Prune Docker, the runners' checkouts and Go caches
         run: |
+          # Docker is on the main drive; the runners may be on another (/data).
+          drives() { df -h / "$GITHUB_WORKSPACE" | awk 'NR>1 && !seen[$1]++ {printf "%s%s free of %s", (n++ ? ", " : ""), $4, $2}'; }
           {
             echo "## Runner disk on $(hostname)"
             echo
-            echo "Before: $(df -h / | awk 'NR==2 {print $4 " free of " $2}')"
+            echo "Before: $(drives)"
             echo
             echo '```'
             .github/scripts/docker-budget.sh
@@ -60,11 +62,11 @@ jobs:
             .github/scripts/go-cache-prune.sh
             echo '```'
             echo
-            echo "After: $(df -h / | awk 'NR==2 {print $4 " free of " $2}')"
+            echo "After: $(drives)"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          used="$(df --output=pcent / | tail -1 | tr -dc 0-9)"
+          used="$(df --output=pcent / "$GITHUB_WORKSPACE" | tr -dc '0-9\n' | sort -n | tail -1)"
           if [ "$used" -ge 85 ]; then
-            echo "::warning title=Runner disk::$(hostname)'s disk is ${used}% full after pruning."
+            echo "::warning title=Runner disk::a disk on $(hostname) is ${used}% full after pruning."
           fi
       # The runners share one tool cache (RUNNER_TOOL_CACHE in each runner's
       # .env). A tool version no job has read for TOOL_CACHE_DAYS days goes;

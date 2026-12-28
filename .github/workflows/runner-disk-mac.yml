@@ -1,0 +1,54 @@
+name: Runner disk (Mac)
+
+# Each day, keeps the Mac runner's checkouts and Xcode's build files to a
+# budget (.github/scripts/mac-disk.sh: MAC_WORK_DAYS 14, MAC_WORK_GB 15,
+# MAC_DERIVED_DAYS 14). It is apart from Runner disk because the Mac may be
+# asleep, and a job waiting for it would hold up the next day's Linux clean-up.
+
+on:
+  schedule:
+    - cron: '47 11 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only say what would be removed
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-disk-mac
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    if: vars.CI_LAN_CACHE != ''
+    runs-on: [self-hosted, toskar-mac]
+    timeout-minutes: 30
+    env:
+      MAC_WORK_DAYS: ${{ vars.MAC_WORK_DAYS }}
+      MAC_WORK_GB: ${{ vars.MAC_WORK_GB }}
+      MAC_DERIVED_DAYS: ${{ vars.MAC_DERIVED_DAYS }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prune checkouts and Xcode build files
+        run: |
+          disk() { df -h "$GITHUB_WORKSPACE" | awk 'NR==2 {print $4 " free of " $2}'; }
+          {
+            echo "## Runner disk on the Mac"
+            echo
+            echo "Before: $(disk)"
+            echo
+            echo '```'
+            .github/scripts/mac-disk.sh
+            echo '```'
+            echo
+            echo "After: $(disk)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          used="$(df -P "$GITHUB_WORKSPACE" | awk 'NR==2 {print int($5)}')"
+          if [ "$used" -ge 90 ]; then
+            echo "::warning title=Runner disk::The Mac's disk is ${used}% full after pruning."
+          fi
