@@ -41,4 +41,34 @@ done
 sudo systemctl restart 'actions.runner.*'
 ```
 
+## One Go cache for all the runners
+
+Each runner's service has a home folder of its own, so each filled its own Go
+build cache (28 to 35 GB each) and module cache (3 GB). Go lets many
+builds share both at once. Run this once, when no job is running; it stops if
+one is:
+
+```sh
+sudo sh -eu <<'EOF'
+if pgrep -f Runner.Worker >/dev/null; then echo "A job is running. Try again later."; exit 1; fi
+sudo -u gh-ci mkdir -p /home/gh-ci/go-build /home/gh-ci/go-mod
+for env in /home/gh-ci/runner-*/.env; do
+  grep -q '^GOCACHE=' "$env" && continue
+  printf '\nGOCACHE=/home/gh-ci/go-build\nGOMODCACHE=/home/gh-ci/go-mod\n' >> "$env"
+done
+systemctl restart 'actions.runner.*'
+EOF
+```
+
+The first builds after it are slower while the shared cache fills. The daily
+Runner disk workflow keeps the shared build cache to what the last day used,
+and empties the old ones within a day or so. Once a Go job has passed, remove
+the old module caches:
+
+```sh
+sudo sh -c 'rm -rf /home/gh-ci/runner-*/go/pkg/mod'
+```
+
+To go back, delete the two lines from each `.env` and restart the runners.
+
 A job that runs the hook shows a "Set up runner" step with its output.

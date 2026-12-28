@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Drops entries no build has used lately from each home runner's Go build
-# cache. Go itself only drops what five days left unused, and each runner has
-# a cache of its own: the one measured on linux-rig held 33G of that
-# runner's 52G (2026-12-27).
+# Drops entries no build has used lately from the home runners' Go build
+# caches: the one they share (ops/ci-runner/README.md), and each runner's own
+# from before that. Go itself only drops what five days left unused, and each
+# runner's own on linux-rig had reached 28-35G (2026-12-27).
 #
 #   GO_CACHE_HOURS  an entry unused this long goes (default 24; 0 turns this off)
 #
@@ -19,7 +19,7 @@ if ! [[ "$hours" =~ ^(0|[1-9][0-9]{0,4})$ ]] || [ "$hours" = 1 ]; then
 fi
 [ "$hours" != 0 ] || exit 0
 
-for cache in "$root"/runner-*/.cache/go-build; do
+for cache in "$root"/go-build "$root"/runner-*/.cache/go-build; do
   [ -d "$cache" ] || continue
   before="$(du -sh "$cache" 2>/dev/null | cut -f1 || true)"
   # Only Go's entries: folders 00 to ff. Builds elsewhere may add or drop
