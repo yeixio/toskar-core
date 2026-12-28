@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.218"
+  version: "1.219"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -12420,6 +12420,7 @@ components:
         guessing: {type: boolean, description: "Also measure each model with guessing ahead (speculative decoding) on and off (contract 1.181). As with a sweep, no workload_ids means none."}
         offload: {type: boolean, description: "Also measure each model with less and less of it on the graphics card (contract 1.182). As with a sweep, no workload_ids means none."}
         extras: {type: boolean, description: "Also measure what Toskar's tools, and a picture, add to a question (contract 1.183). As with a sweep, no workload_ids means none."}
+        answers: {type: boolean, description: "Also count how many questions with one right answer each model gets right (contract 1.219). As with a sweep, no workload_ids means none."}
         together: {type: boolean, description: "Also measure this computer and the paired ones that have the model, each alone and all together (contract 1.185). As with a sweep, no workload_ids means none."}
     BenchmarkComputer:
       type: object
@@ -12460,6 +12461,42 @@ components:
         tok_per_sec: {type: number, description: "What the answers were written at"}
         reason: {type: string, description: "Why there are no speeds: `no_tools` (the model can't call tools), `no_pictures` (it can't see pictures), `window`, `load`, `failed`, or `short`"}
         error: {type: string}
+    BenchmarkAnswers:
+      type: object
+      description: "How many questions with one right answer a model got right, without tools (contract 1.219)."
+      required: [model_id, right, of, seconds]
+      properties:
+        model_id: {type: string}
+        fingerprint: {type: string, description: "The setup it was measured with, in the job's fingerprints"}
+        right: {type: integer}
+        of: {type: integer, description: "How many it was asked; 0 when it wasn't measured"}
+        kinds:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkAnswerKind"
+        wrong:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkWrongAnswer"
+        seconds: {type: number, description: "How long all the answers took"}
+        reason: {type: string, description: "Why there is no count: `load` or `failed`"}
+        error: {type: string}
+    BenchmarkAnswerKind:
+      type: object
+      description: "The count for one kind of question (contract 1.219)."
+      required: [kind, right, of]
+      properties:
+        kind: {type: string, description: "`math`, `logic`, `multihop` (putting facts together), or `trick`"}
+        right: {type: integer}
+        of: {type: integer}
+    BenchmarkWrongAnswer:
+      type: object
+      description: "A question a model got wrong (contract 1.219)."
+      required: [question, answer, solution]
+      properties:
+        question: {type: string}
+        answer: {type: string, description: "Its final answer; empty when it never got to one"}
+        solution: {type: string, description: "The right answer"}
     BenchmarkOffload:
       type: object
       description: "A model's speed with part of it on the graphics card and the rest on the processor (contract 1.182)."
@@ -12668,6 +12705,11 @@ components:
           items:
             $ref: "#/components/schemas/BenchmarkExtra"
           description: "The speeds with tools and pictures (contract 1.183)"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenchmarkAnswers"
+          description: "How many questions each model got right (contract 1.219)"
         together:
           type: array
           items:

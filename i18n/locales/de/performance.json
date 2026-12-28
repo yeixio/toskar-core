@@ -246,6 +246,23 @@
     "next": "Erstes Wort, nächste Nachricht",
     "hint": "Die nächste Nachricht geht schneller, weil sich das Modell merkt, was es gelesen hat. Bei einem neuen Chat mit denselben Werkzeugen ist das oft auch so."
   },
+  "answers": {
+    "title": "Richtige Antworten",
+    "description": "Wie viele von {{n}} Fragen jedes Modell richtig beantwortet: Rechnen, Logik, Fakten verbinden und Fangfragen. Ohne Werkzeuge und ohne vorher nachzudenken.",
+    "score": "{{right}} von {{total}} richtig",
+    "kinds": {
+      "math": "Rechnen",
+      "logic": "Logik",
+      "multihop": "Fakten verbinden",
+      "trick": "Fangfragen"
+    },
+    "showWrong": "Falsche Antworten anzeigen",
+    "hideWrong": "Falsche Antworten ausblenden",
+    "itsAnswer": "Antwort des Modells: {{answer}}",
+    "rightAnswer": "Richtige Antwort: {{answer}}",
+    "noAnswer": "Keine endgültige Antwort",
+    "hint": "Die Fragen sind auf Englisch. Ein Unterschied von ein oder zwei Fragen zwischen Modellen sagt wenig aus."
+  },
   "together": {
     "title": "Mehrere Computer zusammen",
     "description": "Jeder Computer mit dem Modell beantwortet Fragen erst allein, dann teilen sich alle einen Stapel. Auch gekoppelte Computer laden das Modell und sind so lange beschäftigt.",

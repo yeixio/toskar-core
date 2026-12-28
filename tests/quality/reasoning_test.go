@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/yeixio/toskar-core/internal/benchmark"
 	"github.com/yeixio/toskar-core/internal/config"
 )
 
@@ -18,59 +18,10 @@ import (
 // measured, not held to a pass rate; the stub must score every case, which
 // checks the set and its scoring.
 
-// reasoningCase is one question in reasoning.json.
-type reasoningCase struct {
-	ID      string `json:"id"`
-	Kind    string `json:"kind"`
-	Message string `json:"message"`
-	// Answer must match the final answer; Wrong is the tempting mistake.
-	Answer string `json:"answer"`
-	Wrong  string `json:"wrong"`
-	// Solution is what the stub answers.
-	Solution string `json:"solution"`
-}
-
-// reasoningAsk is added to every question, the same for every mode, so the
-// final answer can be found.
-const reasoningAsk = "\n\nGive your final answer on the last line, as: Final answer: …"
-
-var finalLine = regexp.MustCompile(`(?i)final answer\s*[:：]?`)
-
-// finalAnswer is the part of an answer that counts: after its last "Final
-// answer", or its last line when it has none.
-func finalAnswer(answer string) string {
-	if locs := finalLine.FindAllStringIndex(answer, -1); len(locs) > 0 {
-		return strings.TrimSpace(strings.Trim(answer[locs[len(locs)-1][1]:], " *_:"))
-	}
-	lines := strings.Split(strings.TrimSpace(answer), "\n")
-	return strings.TrimSpace(lines[len(lines)-1])
-}
-
-// scoreReasoning reports whether a final answer is right: it matches the
-// case's answer, and when it also matches the tempting mistake, the right
-// one comes first ("Cara (Ben has the fish)" is right; "$0.10, I mean
-// $0.05" is not).
-func scoreReasoning(c reasoningCase, final string) (bool, error) {
-	right, err := regexp.Compile("(?i)" + c.Answer)
-	if err != nil {
-		return false, err
-	}
-	at := right.FindStringIndex(final)
-	if at == nil {
-		return false, nil
-	}
-	if c.Wrong == "" {
-		return true, nil
-	}
-	wrong, err := regexp.Compile("(?i)" + c.Wrong)
-	if err != nil {
-		return false, err
-	}
-	if w := wrong.FindStringIndex(final); w != nil && w[0] < at[0] {
-		return false, nil
-	}
-	return true, nil
-}
+// reasoningCase is one question in reasoning.json. The scoring is the
+// benchmarks' (internal/benchmark/questions.go), so a model is judged the
+// same in both.
+type reasoningCase = benchmark.Question
 
 // reasoningResult is one case's outcome, for the reports.
 type reasoningResult struct {
@@ -115,7 +66,7 @@ func TestReasoningCases(t *testing.T) {
 		if !slices.Contains(kinds, c.Kind) {
 			t.Errorf("%s: kind %q isn't one of %v", c.ID, c.Kind, kinds)
 		}
-		if ok, err := scoreReasoning(c, c.Solution); err != nil || !ok {
+		if ok, err := c.Right(c.Solution); err != nil || !ok {
 			t.Errorf("%s: its solution %q doesn't score right: %v", c.ID, c.Solution, err)
 		}
 	}
@@ -135,7 +86,7 @@ func TestReasoningCases(t *testing.T) {
 		if strings.Contains(final, "$") {
 			c = ball
 		}
-		if got, _ := scoreReasoning(c, final); got != want {
+		if got, _ := c.Right(final); got != want {
 			t.Errorf("score(%q) = %v", final, got)
 		}
 	}
@@ -146,7 +97,7 @@ func TestReasoningCases(t *testing.T) {
 			continue
 		}
 		for final, want := range map[string]bool{"one kilogram": true, "1 kg each": true, "Neither": true, "The steel": false, "Feathers, one kilogram": false} {
-			if got, _ := scoreReasoning(c, final); got != want {
+			if got, _ := c.Right(final); got != want {
 				t.Errorf("feathers: score(%q) = %v", final, got)
 			}
 		}
@@ -157,8 +108,8 @@ func TestReasoningCases(t *testing.T) {
 		"final answer is 7.5. Final Answer: 7.5°": "7.5°",
 		"It is 12.\n\nTwelve.":                    "Twelve.",
 	} {
-		if got := finalAnswer(answer); got != want {
-			t.Errorf("finalAnswer(%q) = %q, want %q", answer, got, want)
+		if got := benchmark.FinalAnswer(answer); got != want {
+			t.Errorf("benchmark.FinalAnswer(%q) = %q, want %q", answer, got, want)
 		}
 	}
 }
@@ -191,7 +142,7 @@ func TestReasoningQuality(t *testing.T) {
 			stubbedKinds[rc.Kind] = true
 		}
 		c := Case{
-			ID: rc.ID, What: rc.Kind, Message: rc.Message + reasoningAsk,
+			ID: rc.ID, What: rc.Kind, Message: rc.Message + benchmark.QuestionAsk,
 			// Reasoning, not looking it up.
 			Setup: Setup{Tools: map[string]string{"internet.search": "deny", "internet.open": "deny"}},
 		}
@@ -213,8 +164,8 @@ func TestReasoningQuality(t *testing.T) {
 			ran = true
 			r := d.Run(t, c)
 			res.Error = ""
-			res.Final = finalAnswer(r.Answer)
-			ok, err := scoreReasoning(rc, res.Final)
+			res.Final = benchmark.FinalAnswer(r.Answer)
+			ok, err := rc.Right(res.Final)
 			if err != nil {
 				t.Fatal(err)
 			}

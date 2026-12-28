@@ -255,6 +255,23 @@
     "next": "Premier mot, message suivant",
     "hint": "Le message suivant est plus rapide parce que le modèle se souvient de ce qu’il a lu. Un nouveau chat avec les mêmes outils l’est souvent aussi."
   },
+  "answers": {
+    "title": "Réponses justes",
+    "description": "À combien de questions sur {{n}} chaque modèle répond juste : calcul, logique, recoupement de faits et questions pièges. Sans outils et sans réfléchir d’abord.",
+    "score": "{{right}} sur {{total}} justes",
+    "kinds": {
+      "math": "Calcul",
+      "logic": "Logique",
+      "multihop": "Recoupement de faits",
+      "trick": "Questions pièges"
+    },
+    "showWrong": "Afficher les erreurs",
+    "hideWrong": "Masquer les erreurs",
+    "itsAnswer": "Sa réponse : {{answer}}",
+    "rightAnswer": "Bonne réponse : {{answer}}",
+    "noAnswer": "Pas de réponse finale",
+    "hint": "Les questions sont en anglais. Une ou deux questions d’écart entre modèles ne veulent pas dire grand-chose."
+  },
   "together": {
     "title": "Plusieurs ordinateurs ensemble",
     "description": "Chaque ordinateur qui a le modèle répond seul à des questions, puis tous se partagent une pile. Les ordinateurs associés chargent aussi le modèle et sont occupés pendant ce temps.",

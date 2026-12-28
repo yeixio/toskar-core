@@ -8435,6 +8435,14 @@
         },
         {
           "type": "heading",
+          "text": "Which model gives more right answers?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose Right answers under Choose workloads. Each model answers 39 questions that have one right answer: math, logic, putting facts together, and trick questions. The result says how many it got right, and Show what it got wrong lists the others beside the right answers. The questions are in English and use no tools, so a model that does well here can still be worse at looking things up or at another language. A question or two between two models means little."
+        },
+        {
+          "type": "heading",
           "text": "Are two computers faster than one?"
         },
         {

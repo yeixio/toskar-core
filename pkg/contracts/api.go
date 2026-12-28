@@ -1899,6 +1899,10 @@ type BenchmarkRequest struct {
 	// question (contract 1.183, #1337). As with a sweep, no workload_ids
 	// means none.
 	Extras bool `json:"extras,omitempty"`
+	// Answers also counts how many questions with one right answer each
+	// model gets right (contract 1.219, #1819). As with a sweep, no
+	// workload_ids means none.
+	Answers bool `json:"answers,omitempty"`
 	// Together also measures this computer and the paired ones that have the
 	// model, each alone and all together (contract 1.185, #1337). As with a
 	// sweep, no workload_ids means none.
@@ -2090,6 +2094,40 @@ type BenchmarkExtra struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// BenchmarkAnswers is how many questions with one right answer a model got
+// right, without tools (contract 1.219, #1819).
+type BenchmarkAnswers struct {
+	ModelID     string `json:"model_id"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	Right       int    `json:"right"`
+	Of          int    `json:"of"`
+	// Kinds are the counts for each kind of question.
+	Kinds []BenchmarkAnswerKind `json:"kinds,omitempty"`
+	// Wrong are the ones it got wrong.
+	Wrong []BenchmarkWrongAnswer `json:"wrong,omitempty"`
+	// Seconds is how long all the answers took.
+	Seconds float64 `json:"seconds"`
+	// Reason and Error are as for BenchmarkPoint.
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+// BenchmarkAnswerKind is a BenchmarkAnswers' count for one kind of question:
+// math, logic, multihop, or trick.
+type BenchmarkAnswerKind struct {
+	Kind  string `json:"kind"`
+	Right int    `json:"right"`
+	Of    int    `json:"of"`
+}
+
+// BenchmarkWrongAnswer is a question a model got wrong. Answer is empty when
+// it never got to one.
+type BenchmarkWrongAnswer struct {
+	Question string `json:"question"`
+	Answer   string `json:"answer"`
+	Solution string `json:"solution"`
+}
+
 // BenchmarkComputer is one computer of a BenchmarkTogether.
 type BenchmarkComputer struct {
 	NodeID   string `json:"node_id"`
@@ -2247,6 +2285,9 @@ type BenchmarkJob struct {
 	Offloads []BenchmarkOffload `json:"offloads,omitempty"`
 	// Extras are the speeds with tools and pictures (contract 1.183, #1337).
 	Extras []BenchmarkExtra `json:"extras,omitempty"`
+	// Answers are how many questions each model got right (contract 1.219,
+	// #1819).
+	Answers []BenchmarkAnswers `json:"answers,omitempty"`
 	// Together are the speeds of each computer alone, and of all together
 	// (contract 1.185, #1337).
 	Together    []BenchmarkTogether `json:"together,omitempty"`
