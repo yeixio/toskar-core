@@ -67,8 +67,8 @@ describe('sharing a chat on the network (#1585)', () => {
     expect(screen.getByText('old town')).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).toBeNull()
     unmount()
-    const { ApiError } = await vi.importActual<typeof import('@/lib/api')>('@/lib/api')
-    vi.mocked(api.getSharedChat).mockRejectedValueOnce(new ApiError(404, 'shared chat not found', 'NOT_FOUND'))
+    // What api.ts answers for a 404.
+    vi.mocked(api.getSharedChat).mockResolvedValueOnce(null)
     wrap(<SharedChatPage token="abcdefghijklmnopqrstuvwx" />)
     expect(await screen.findByText("This chat isn't shared any more.")).toBeInTheDocument()
   })
