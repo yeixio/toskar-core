@@ -8,7 +8,7 @@ name: Runner disk
 #     BUILD_CACHE_DAYS 7, BUILD_CACHE_GB 20, IMAGE_HOURS 48),
 #   - each runner's checkouts to a budget (.github/scripts/runner-work-prune.sh:
 #     WORK_DAYS 14, WORK_GB 15),
-#   - each runner's Go build cache to what a build used lately
+#   - the runners' Go build caches to what a build used lately
 #     (.github/scripts/go-cache-prune.sh: GO_CACHE_HOURS 24),
 #   - tool versions no job has used for TOOL_CACHE_DAYS (default 30) out of
 #     the shared tool cache,
