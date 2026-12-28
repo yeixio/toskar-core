@@ -64,6 +64,35 @@ func TestLastFrame(t *testing.T) {
 	}
 }
 
+// sdcpp.webm is from stable-diffusion.cpp's own video writer (master-956), the
+// one video.generate runs: every frame stands on its own, so a clip can be
+// continued, cut anywhere, and reversed. Its last frame has four stripes whose
+// colors are known.
+func TestStableDiffusionClip(t *testing.T) {
+	c := load(t, "sdcpp.webm")
+	if len(c.Frames) != 9 {
+		t.Fatalf("%d frames", len(c.Frames))
+	}
+	for i, f := range c.Frames {
+		if !f.Keyframe {
+			t.Errorf("frame %d isn't a keyframe", i)
+		}
+	}
+	img, err := c.LastFrame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range [][3]int{{0, 0, 0}, {255, 255, 255}, {250, 240, 20}, {200, 30, 40}} {
+		r, g, b, _ := img.At(16*i+8, 24).RGBA()
+		for k, got := range []int{int(r >> 8), int(g >> 8), int(b >> 8)} {
+			if d := got - want[k]; d < -6 || d > 6 {
+				t.Errorf("stripe %d is %d %d %d, want %v", i, r>>8, g>>8, b>>8, want)
+				break
+			}
+		}
+	}
+}
+
 func TestJoin(t *testing.T) {
 	a, b := load(t, "a.webm"), load(t, "b.webm")
 	for _, continued := range []bool{false, true} {
