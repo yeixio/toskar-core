@@ -17,6 +17,7 @@
       }
     }
   },
+  "localization": { "resources": "mcpb-resources/${locale}.json", "default_locale": "en-US" },
   "tools": [{ "name": "current_weather", "description": "What the weather station measures now." }],
   "user_config": {
     "address": {

@@ -137,7 +137,7 @@ func TestDirectoryPluginInstalls(t *testing.T) {
 	reached := []string{}
 	h.m.Reached = func(_ context.Context, _ bool, to, detail string) { reached = append(reached, to+": "+detail) }
 
-	if _, err := h.m.ReadListed(ctx, "io.github.ana/nothing"); !errors.Is(err, ErrUnknown) {
+	if _, err := h.m.ReadListed(ctx, "io.github.ana/nothing", ""); !errors.Is(err, ErrUnknown) {
 		t.Errorf("one that isn't listed: %v", err)
 	}
 	for body, code := range map[string]string{"another file": "PLUGIN_FILE_CHANGED", "": "PLUGIN_DOWNLOAD_FAILED"} {
@@ -145,7 +145,7 @@ func TestDirectoryPluginInstalls(t *testing.T) {
 		if body == "" {
 			delete(net.pages, weatherFile)
 		}
-		_, err := h.m.ReadListed(ctx, "io.github.ana/weather")
+		_, err := h.m.ReadListed(ctx, "io.github.ana/weather", "")
 		if got, _ := contracts.ErrorCode(err); got != code {
 			t.Errorf("%q: %v, want %s", body, err, code)
 		}
@@ -155,7 +155,7 @@ func TestDirectoryPluginInstalls(t *testing.T) {
 	}
 
 	net.pages[weatherFile] = file
-	b, err := h.m.ReadListed(ctx, "io.github.ana/weather")
+	b, err := h.m.ReadListed(ctx, "io.github.ana/weather", "")
 	if err != nil {
 		t.Fatal(err)
 	}

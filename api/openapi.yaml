@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.221"
+  version: "1.222"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -2913,6 +2913,8 @@ paths:
         the id to add it with, POST /api/v1/mcp/servers. It is kept for an hour. Admin (#587, contract 1.210).
       operationId: readMCPBundle
       tags: [Tools]
+      parameters:
+        - {name: lang, in: query, required: false, schema: {type: string}, description: "The language to describe it in, such as pt-BR, when the file has a translation near it (contract 1.222)"}
       requestBody:
         required: true
         content:
@@ -2966,6 +2968,8 @@ paths:
         added the same way. Admin (#587, contract 1.217).
       operationId: readListedPlugin
       tags: [Tools]
+      parameters:
+        - {name: lang, in: query, required: false, schema: {type: string}, description: "The language to describe it in, such as pt-BR, when the file has a translation near it (contract 1.222)"}
       requestBody:
         required: true
         content:

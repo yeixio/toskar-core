@@ -361,8 +361,8 @@ function MissingRuntime({ name }: { name: string }) {
 
 /** A plugin in a file: what it says about itself first, then its settings. */
 function FileTab({ onAdded }: { onAdded: (a: MCPAdded) => void }) {
-  const { t } = useTranslation('tools')
-  const read = useMutation({ mutationFn: (file: File) => api.readMCPBundle(file) })
+  const { t, i18n } = useTranslation('tools')
+  const read = useMutation({ mutationFn: (file: File) => api.readMCPBundle(file, i18n.language) })
   return (
     <div className="space-y-3">
       <label className="block text-sm">

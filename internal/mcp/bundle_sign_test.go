@@ -161,7 +161,7 @@ func TestSignedBundles(t *testing.T) {
 		"not a signature": {bytes.NewBuffer(append(append(bytes.Clone(plain), signHeader+"\x03\x00\x00\x00abc"...), signFooter...)),
 			SignedUnknown, ""},
 	} {
-		b, err := h.m.ReadBundle(c.file)
+		b, err := h.m.ReadBundle(c.file, "")
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 		} else if b.Signature != c.state || b.Publisher != c.publisher || (b.Issuer == "Test Authority") != (c.publisher != "") {
@@ -171,12 +171,12 @@ func TestSignedBundles(t *testing.T) {
 
 	changed := signBundle(t, plain, ana, nil).Bytes()
 	changed[bytes.Index(changed, []byte("server/run"))-20]++
-	if _, err := h.m.ReadBundle(bytes.NewReader(changed)); !errors.Is(err, errBundleChanged) {
+	if _, err := h.m.ReadBundle(bytes.NewReader(changed), ""); !errors.Is(err, errBundleChanged) {
 		t.Errorf("a changed file: %v", err)
 	}
 	// Another's signature over the same file isn't Ana's.
 	forged := signBundle(t, plain, &signer{ana.cert, newSigner(t, "Bo", root, nil).key}, nil)
-	if _, err := h.m.ReadBundle(forged); !errors.Is(err, errBundleChanged) {
+	if _, err := h.m.ReadBundle(forged, ""); !errors.Is(err, errBundleChanged) {
 		t.Errorf("a forged signature: %v", err)
 	}
 }
@@ -192,7 +192,7 @@ func TestSignedBundleHidesNoSecondZIP(t *testing.T) {
 	if z, err := zip.NewReader(bytes.NewReader(file.Bytes()), int64(file.Len())); err != nil || len(z.File) == 0 {
 		t.Fatalf("the hidden ZIP isn't found by a plain reader, so this tests nothing: %v", err)
 	}
-	b, err := h.m.ReadBundle(file)
+	b, err := h.m.ReadBundle(file, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -211,7 +211,7 @@ func TestUpdateFromAnotherPublisher(t *testing.T) {
 	version := func(v, author string) []byte {
 		return fakeBundle(t, func(m map[string]any) { m["version"], m["author"] = v, author }).Bytes()
 	}
-	b, err := h.m.ReadBundle(signBundle(t, version("1.0.0", "Ana"), ana, nil))
+	b, err := h.m.ReadBundle(signBundle(t, version("1.0.0", "Ana"), ana, nil), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,7 +223,7 @@ func TestUpdateFromAnotherPublisher(t *testing.T) {
 		t.Fatalf("plugin = %+v", p)
 	}
 	read := func(f *bytes.Buffer) string {
-		b, err := h.m.ReadBundle(f)
+		b, err := h.m.ReadBundle(f, "")
 		if err != nil {
 			t.Fatal(err)
 		}

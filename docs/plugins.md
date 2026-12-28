@@ -65,7 +65,7 @@ An ordinary `manifest.json`, version 0.3 or later, with Toskar's part under `_me
 - **`keywords`** are words that show a message is about the plugin, as for any [tool source](mcp.md#using-them).
 - **`compatibility.toskar`** is the oldest Toskar it works with. Events and Apps are found the way MCP finds them, when the server starts, so no contract version of ours is needed.
 
-`sensitive` values go in Core's secret store. Translations use the manifest's own `localization`.
+`sensitive` values go in Core's secret store. Translations use the manifest's own `localization`: the page for a plugin's file shows its description, settings, and tools in the reader's language, or the nearest one it has. Its name stays the same everywhere.
 
 A bundle without `_meta["ai.toskar"]` still installs. Toskar can't tell what it needs, so the page says "It doesn't say what it needs", and an Admin chooses: no network, chosen hosts, or any.
 

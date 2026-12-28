@@ -197,7 +197,7 @@ func (m *Manager) installedFiles() map[string]bool {
 
 // ReadListed downloads a plugin of the list and reads it, as ReadBundle does
 // a file the person chose. Nothing of it runs.
-func (m *Manager) ReadListed(ctx context.Context, name string) (Bundle, error) {
+func (m *Manager) ReadListed(ctx context.Context, name, lang string) (Bundle, error) {
 	list, _, err := m.pluginList(ctx)
 	if err != nil {
 		return Bundle{}, err
@@ -221,7 +221,7 @@ func (m *Manager) ReadListed(ctx context.Context, name string) (Bundle, error) {
 	}
 	defer body.Close()
 	in := &checkedReader{r: io.LimitReader(body, MaxBundle+1), sum: sha256.New(), want: file.SHA256}
-	got, err := m.ReadBundle(in)
+	got, err := m.ReadBundle(in, lang)
 	if in.err != nil {
 		return Bundle{}, notReached(in.err, contracts.Errorf("PLUGIN_DOWNLOAD_FAILED", nil, "the plugin's file couldn't be downloaded from GitHub: %w", in.err))
 	}

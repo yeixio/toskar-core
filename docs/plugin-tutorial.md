@@ -73,6 +73,14 @@ Toskar's own part is under `_meta`, where other apps ignore it:
 - **`keywords`** are words that show a message is about the plugin, so its tools are offered then.
 - To write files, ask for a folder with a setting of the type `directory`, and list it under `folders` with `"write": true`. Without that a sandboxed plugin can write only to its home folder, which is a `data` folder of its own.
 
+**Other languages.** `localization` names a file for each language, which has only the words to change:
+
+```json
+"localization": { "resources": "mcpb-resources/${locale}.json", "default_locale": "en-US" }
+```
+
+[es.json](../examples/weather-plugin/mcpb-resources/es.json) has the plugin's description, its settings' titles and descriptions, and what its tools do, in Spanish. Someone in Mexico gets it too, since it's the nearest. What the file leaves out is shown as in `manifest.json`.
+
 On Linux with bubblewrap the plugin runs in that sandbox. On a Mac or Windows it doesn't yet, and nothing there stops it from reaching more than it lists. So try it once on Linux before you share it.
 
 ## 4. Start an automation when it rains

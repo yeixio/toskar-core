@@ -20,7 +20,7 @@ func TestUpdateBundle(t *testing.T) {
 	ctx := context.Background()
 	read := func(change func(m map[string]any)) Bundle {
 		t.Helper()
-		b, err := h.m.ReadBundle(fakeBundle(t, change))
+		b, err := h.m.ReadBundle(fakeBundle(t, change), "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -124,14 +124,14 @@ func TestUpdateSaysWhatIsNew(t *testing.T) {
 			m["_meta"] = map[string]any{"ai.toskar": map[string]any{"network": network, "folders": []any{map[string]any{"setting": "folders", "write": write}}}}
 		}
 	}
-	b, err := h.m.ReadBundle(fakeBundle(t, asks("1.0.0", []string{"a.example"}, false)))
+	b, err := h.m.ReadBundle(fakeBundle(t, asks("1.0.0", []string{"a.example"}, false)), "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := h.m.Add(context.Background(), AddRequest{Bundle: b.ID, Values: map[string]string{"pin": "x", "folders": t.TempDir()}}); err != nil {
 		t.Fatal(err)
 	}
-	b, err = h.m.ReadBundle(fakeBundle(t, asks("2.0.0", []string{"a.example", "b.example"}, true)))
+	b, err = h.m.ReadBundle(fakeBundle(t, asks("2.0.0", []string{"a.example", "b.example"}, true)), "")
 	if err != nil {
 		t.Fatal(err)
 	}

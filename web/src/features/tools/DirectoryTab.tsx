@@ -109,8 +109,8 @@ function Listed({
   setup: (bundle: MCPBundle) => ReactNode
   onBack: () => void
 }) {
-  const { t } = useTranslation('tools')
-  const read = useMutation({ mutationFn: () => api.readListedPlugin(plugin.name) })
+  const { t, i18n } = useTranslation('tools')
+  const read = useMutation({ mutationFn: () => api.readListedPlugin(plugin.name, i18n.language) })
   return (
     <div className="space-y-3">
       <div>

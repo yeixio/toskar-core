@@ -48,13 +48,13 @@ func TestPluginRules(t *testing.T) {
 	signed := signBundle(t, plain, newSigner(t, "Ana Ltd", root, nil), nil).Bytes()
 
 	set(PluginsOff)
-	if _, err := h.m.ReadBundle(bytes.NewReader(plain)); err == nil || !strings.Contains(err.Error(), "turned off") {
+	if _, err := h.m.ReadBundle(bytes.NewReader(plain), ""); err == nil || !strings.Contains(err.Error(), "turned off") {
 		t.Errorf("read while off: %v", err)
 	}
 
 	// Its own name and author, which anyone can claim, don't count.
 	set(PluginsListed, "ana ltd", "Weather station", "Weather-Station", "Ana")
-	b, err := h.m.ReadBundle(bytes.NewReader(plain))
+	b, err := h.m.ReadBundle(bytes.NewReader(plain), "")
 	if err != nil || b.Blocked != PluginsListed {
 		t.Fatalf("unlisted: %+v, %v", b, err)
 	}
@@ -62,7 +62,7 @@ func TestPluginRules(t *testing.T) {
 	if _, err := h.m.Add(ctx, add); err == nil || !strings.Contains(err.Error(), b.ID) {
 		t.Errorf("added an unlisted one: %v", err)
 	}
-	if b, err := h.m.ReadBundle(bytes.NewReader(signed)); err != nil || b.Blocked != "" {
+	if b, err := h.m.ReadBundle(bytes.NewReader(signed), ""); err != nil || b.Blocked != "" {
 		t.Errorf("listed by its publisher: %+v, %v", b.Blocked, err)
 	}
 	set(PluginsListed, "sha256:"+b.ID)
