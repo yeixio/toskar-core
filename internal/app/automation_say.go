@@ -86,15 +86,10 @@ func sayAnswer(ctx context.Context, sp voice.Speaker, talk doorTalker, automatio
 	if automation.Say.Quiet(now, doorZone(automation)) {
 		return "", nil
 	}
-	samples, err := sp.Speak(ctx, text, automation.Say.Voice, language)
-	if err != nil && automation.Say.Voice != "" && ctx.Err() == nil {
-		// The voice chosen for the door can't read now: the language's own does.
-		samples, err = sp.Speak(ctx, text, "", language)
-	}
+	samples, err := readForDoor(ctx, sp, automation, text, language)
 	if err != nil {
-		return "", fmt.Errorf("couldn't read the answer aloud: %w", err)
+		return "", err
 	}
-	samples = voice.Resample(samples, voice.SampleRate, connectors.ReolinkTalkRate)
 	// The words are ready: anything playing meanwhile, such as the thinking
 	// sound, stops first.
 	for _, f := range ready {
@@ -104,6 +99,20 @@ func sayAnswer(ctx context.Context, sp voice.Speaker, talk doorTalker, automatio
 		return "", err
 	}
 	return text, nil
+}
+
+// readForDoor reads text in the automation's voice, at the rate a door's
+// speaker plays.
+func readForDoor(ctx context.Context, sp voice.Speaker, automation automations.Automation, text, language string) ([]int16, error) {
+	samples, err := sp.Speak(ctx, text, automation.Say.Voice, language)
+	if err != nil && automation.Say.Voice != "" && ctx.Err() == nil {
+		// The voice chosen for the door can't read now: the language's own does.
+		samples, err = sp.Speak(ctx, text, "", language)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("couldn't read the answer aloud: %w", err)
+	}
+	return voice.Resample(samples, voice.SampleRate, connectors.ReolinkTalkRate), nil
 }
 
 // warmDoorVoice readies the voice, and for a conversation the listening,

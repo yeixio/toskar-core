@@ -311,7 +311,7 @@ func (e *chatExecEnv) aboutSubject(ctx context.Context, message string) bool {
 // enforces its topic. An off-topic message gets the set reply, which it
 // returns with true, and the full answer never runs.
 func (e *chatExecEnv) holdOffTopic(ctx context.Context, message string) (string, bool) {
-	if !enforcing(e.profile.Topics) {
+	if !enforcing(e.profile.Topics) || (e.opts != nil && e.opts.AnswerCheckOnly) {
 		return "", false
 	}
 	run := runlog.From(ctx)

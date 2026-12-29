@@ -360,6 +360,27 @@ func (s *Session) answerLanguage(first, asked string) string {
 	return lang
 }
 
+// firstLength is the least a first sentence said on its own is, in letters:
+// a shorter one, such as "Hi Sam!", is said with the next.
+const firstLength = 20
+
+// FirstSentence is the start of an answer still being written that can be
+// said already: its first whole sentence, or its first few when they're
+// short. ok is false until there is one with more after it.
+func FirstSentence(text string) (first string, ok bool) {
+	at := 0
+	for {
+		n := sentenceEnd(text[at:])
+		if n < 0 {
+			return "", false
+		}
+		at += n
+		if len([]rune(strings.TrimSpace(text[:at]))) >= firstLength {
+			return text[:at], true
+		}
+	}
+}
+
 // Sentences cuts text into the pieces a voice speaks one at a time: each
 // sentence, and a long one at a comma or a space, as answers are spoken.
 func Sentences(text string) []string {
