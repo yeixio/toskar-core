@@ -23,8 +23,8 @@ name: aidevgen bench
 
 on:
   schedule:
-    # GitHub starts this repository's schedules 4 to 10 hours late, so this
-    # asks every hour, and the due job goes on only at night in Juneau.
+    # GitHub starts this repository's schedules hours late and drops many, so
+    # this asks every hour, and a start in the evening waits for midnight.
     - cron: '23 0-9,23 * * *'
   workflow_dispatch:
     inputs:
@@ -50,10 +50,42 @@ env:
   VOLUME: toskar-aidevgen-models
 
 jobs:
+  # Waits for the night on one of GitHub's computers, not on the rig. One start
+  # waits; a later one leaves it to that.
+  night:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      go: ${{ steps.wait.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: wait
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skip() { echo "Not tonight: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          repo=repos/$GITHUB_REPOSITORY
+          since=$(date -u -d '156 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          measured=$(gh api "$repo/actions/artifacts?per_page=100" --jq "[.artifacts[] | select((.name | startswith(\"aidevgen-night-\")) and (.name | contains(\"windows\") | not) and .created_at > \"$since\")] | length")
+          [ "$measured" = 0 ] || skip "the rig was measured within the last week."
+          for status in queued pending waiting in_progress; do
+            busy=$(gh api "$repo/actions/workflows/aidevgen-bench.yml/runs?status=$status&per_page=100" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length")
+            [ "$busy" = 0 ] || skip "another run of this is $status."
+          done
+          why=$(.github/scripts/wait-for-night.sh) || skip "$why"
+          echo go=yes >> "$GITHUB_OUTPUT"
+
   # Whether tonight has something to measure. It joins no concurrency group, so
   # a night with nothing to do can't push a waiting quality run out.
   due:
-    if: github.event_name == 'schedule'
+    needs: night
+    if: needs.night.outputs.go == 'yes'
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
