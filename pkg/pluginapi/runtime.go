@@ -222,8 +222,9 @@ type ChatMessage struct {
 	// OpenAI form, content parts: the text, then each image (#191).
 	Images []string `json:"-"`
 	// Reasoning is an assistant message's thinking, sent as
-	// reasoning_content for a chat template that renders it: a reasoning
-	// model's earlier tool steps in the same turn (#841).
+	// reasoning_content for a chat template that renders it, such as one a
+	// program sent through the API. Toskar's own turns don't send a tool
+	// step's thinking back: it was measured and didn't help (#1316).
 	Reasoning string `json:"-"`
 }
 

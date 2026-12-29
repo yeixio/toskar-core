@@ -85,7 +85,7 @@ Quality runs every week on our own computers, and each run adds its scores to th
 Some changes are tried on the quality set before they're on for everyone. Run the set again with the setting, on the same computer and models, and compare the rows.
 
 - The long tasks with Codex (#1116): the same three tasks done by OpenAI's Codex CLI against the same model through Toskar, reported beside Toskar's own as "Long tasks with Codex". It shows whether a task Toskar misses is the model's limit or Toskar's.
-- `TOSKAR_KEEP_REASONING=field` or `inline` (#841), the `keep_reasoning` choice of a run started by hand: a reasoning model keeps its thinking between tool calls in one answer. Set `sets` to `tools` and `thinking` to `on`: that runs only the cases with tools, the long tasks, and the coding tasks, each three times, and asks the model to think, which Qwen models otherwise don't. Compare what passed, and the tokens read and written an answer, against a run with it off.
+- A run started by hand with `sets` set to `tools` and `thinking` to `on` runs only the cases with tools, the long tasks, and the coding tasks, `repeats` times each, and asks the model to think, which Qwen models otherwise don't.
 
 ### Picking models from the results
 
@@ -109,6 +109,19 @@ Models that finish most of the coding set are tagged `code-agent`. Once any mode
 | Qwen 2.5 14B | 2 of 8 |
 
 Qwen 4 35B-A3B missed one only because the set then counted adding a test to the existing test file as changing it. The set now checks that the existing tests stay. That gave Qwen 4 35B-A3B the `code-agent` tag. Qwen 2.5 14B finishes long tasks but not code changes, so it keeps only `tasks`.
+
+### Keeping a model's reasoning between tool calls
+
+A reasoning model thinks before each tool call, and Toskar doesn't send that thinking back with the next step, so the model plans again each time. We measured whether sending it back helps (#1316), on the rig on 2026-12-28, with thinking on and every case three times:
+
+| Model | Reasoning | Tool cases that finished | Long tasks | Coding tasks | Time for the tool cases |
+|---|---|---|---|---|---|
+| Qwen 3.5 9B | Not kept | 111 of 111 | 5 of 9 | 11 of 24 | 1 h 42 min |
+| Qwen 3.5 9B | Kept, as text before the call | 102 of 111 | 4 of 9 | 13 of 24 | 4 h 16 min |
+| GPT-OSS 20B | Not kept | 111 of 111 | 9 of 9 | 10 of 24 | 17 min |
+| GPT-OSS 20B | Kept, as `reasoning_content` | 111 of 111 | 9 of 9 | 8 of 24 | 35 min |
+
+It didn't help either model, and both took at least twice as long. The nine Qwen cases that didn't finish ran past their 10 minutes. So Toskar doesn't keep it, and the setting that turned it on for a comparison, `TOSKAR_KEEP_REASONING`, is gone. The runs were 52343551403, 52403797839, 52444103715, and 52449400650.
 
 ## What we know is weak
 
