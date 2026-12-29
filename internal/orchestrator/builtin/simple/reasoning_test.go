@@ -2,8 +2,10 @@ package simple
 
 import (
 	"context"
+	"strings"
 	"testing"
 
+	"github.com/yeixio/toskar-core/pkg/contracts"
 	"github.com/yeixio/toskar-core/pkg/pluginapi"
 )
 
@@ -60,5 +62,48 @@ func TestReasoningIsShownNotAnswered(t *testing.T) {
 	plain := &scriptedEnv{replies: []string{"hi"}}
 	if text, _, _ := generate(context.Background(), plain, "primary", nil, true); text != "hi" {
 		t.Fatalf("plain = %q", text)
+	}
+}
+
+// planningEnv is a reasoning model that thinks before each step.
+type planningEnv struct{ scriptedEnv }
+
+func (e *planningEnv) Generate(ctx context.Context, role string, messages []pluginapi.ChatMessage) (<-chan pluginapi.ChatChunk, error) {
+	inner, err := e.scriptedEnv.Generate(ctx, role, messages)
+	if err != nil {
+		return nil, err
+	}
+	ch := make(chan pluginapi.ChatChunk, 8)
+	ch <- pluginapi.ChatChunk{Reasoning: "My secret plan."}
+	for c := range inner {
+		ch <- c
+	}
+	close(ch)
+	return ch, nil
+}
+
+// A tool step's thinking doesn't go back to the model with the step: on the
+// quality set it helped no model and took at least twice as long (#1316).
+func TestAStepsThinkingIsNotSentBack(t *testing.T) {
+	env := &planningEnv{scriptedEnv{replies: []string{
+		`{"tool_call":{"id":"internet.search","args":{"query":"Juneau weather"}}}`,
+		"It is 48 F and cloudy in Juneau.",
+	}}}
+	events, err := New().Run(context.Background(), contracts.Task{Prompt: "weather"}, contracts.AIProfile{
+		Roles: []contracts.ModelRole{{Role: "assistant", ModelID: "m"}},
+		Tools: []contracts.ToolPolicy{{ToolID: "internet.search", Policy: "ask"}},
+	}, env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range events {
+	}
+	if len(env.seen) < 2 {
+		t.Fatalf("asked %d times", len(env.seen))
+	}
+	for _, m := range env.seen[1] {
+		if m.Reasoning != "" || strings.Contains(m.Content, "secret plan") {
+			t.Fatalf("sent back %+v", m)
+		}
 	}
 }
