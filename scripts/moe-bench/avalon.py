@@ -1,6 +1,7 @@
 """Avalon's own cases on the rig (#1138), run by the MoE bench workflow inside
 the image it built Avalon in. Each server is started, measured, and stopped:
 
+  check    fails, with what the server said, when it's too slow to measure
   long     32k filled at a 32k window, and 131k and 250k filled at 256k
   memory   a short prompt, a 19k one, and a short one again; the workflow
            holds the container to 14 or 28 GB for it
@@ -25,7 +26,7 @@ URL = "http://127.0.0.1:8080"
 ASK = "\n\nExplain, step by step, how a hash map handles collisions, and when to choose one over a balanced tree.\n"
 
 
-def post(path: str, body: dict, timeout: int = 3600) -> dict:
+def post(path: str, body: dict, timeout: int = 900) -> dict:
     req = urllib.request.Request(URL + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as res:
         return json.load(res)
@@ -59,6 +60,22 @@ def stop(server: subprocess.Popen) -> None:
         server.kill()
 
 
+# Its README has 49 with little memory, and the rig measured 72 and up. Below it, the server isn't using
+# the card, or its expert cache.
+TOO_SLOW = 20
+TELLING = re.compile(r"rocm|hip|device|offload|expert|buffer size|error|fail|warn", re.IGNORECASE)
+
+
+def check(label: str, _folder: str) -> None:
+    server = start(32768, True)
+    speeds = [answer(label, "check", ASK, 128) for _ in range(3)]
+    stop(server)
+    said = [line[:300] for line in Path("/tmp/server.log").read_text(errors="replace").splitlines() if TELLING.search(line)]
+    print("\n".join(said[:80]), file=sys.stderr)
+    if max(speeds) < TOO_SLOW:
+        sys.exit(f"{max(speeds)} tokens a second at best, and it takes {TOO_SLOW} to be worth measuring")
+
+
 def problems(folder: str, name: str) -> list[dict]:
     return [json.loads(line) for line in (Path(folder) / name).read_text().splitlines() if line.strip()]
 
@@ -73,7 +90,7 @@ def filler(folder: str, tokens: int) -> list[int]:
     return ids[:tokens] + post("/tokenize", {"content": ASK})["tokens"]
 
 
-def answer(label: str, case: str, prompt, n: int = 512) -> None:
+def answer(label: str, case: str, prompt, n: int = 512) -> float:
     row = {"engine": label, "case": case}
     try:
         t = post("/completion", {"prompt": prompt, "n_predict": n, "ignore_eos": True, "temperature": 0, "cache_prompt": False})["timings"]
@@ -85,6 +102,7 @@ def answer(label: str, case: str, prompt, n: int = 512) -> None:
     except (urllib.error.URLError, OSError, KeyError) as err:
         row["error"] = str(err)
     print(json.dumps(row), flush=True)
+    return row.get("tokens_per_second", 0.0)
 
 
 def long(label: str, folder: str) -> None:
@@ -145,4 +163,4 @@ def serve(_label: str, _folder: str) -> None:
 
 
 if __name__ == "__main__":
-    {"long": long, "memory": memory, "gsm8k": gsm8k, "serve": serve}[sys.argv[1]](sys.argv[2], sys.argv[3])
+    {"check": check, "long": long, "memory": memory, "gsm8k": gsm8k, "serve": serve}[sys.argv[1]](sys.argv[2], sys.argv[3])
