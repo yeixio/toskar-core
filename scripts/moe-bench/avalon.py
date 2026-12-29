@@ -70,7 +70,7 @@ def check(label: str, _folder: str) -> None:
     server = start(32768, True)
     speeds = [answer(label, "check", ASK, 128) for _ in range(3)]
     stop(server)
-    said = [line[:300] for line in Path("/tmp/server.log").read_text(errors="replace").splitlines() if TELLING.search(line)]
+    said = [line[:300] for line in Path("/tmp/server.log").read_text(errors="replace").splitlines() if TELLING.search(line) and "host avail" not in line]
     print("\n".join(said[:80]), file=sys.stderr)
     if max(speeds) < TOO_SLOW:
         sys.exit(f"{max(speeds)} tokens a second at best, and it takes {TOO_SLOW} to be worth measuring")

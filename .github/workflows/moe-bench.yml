@@ -61,6 +61,9 @@ jobs:
     runs-on: [self-hosted, toskar-models]
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Look at the rig
         run: |
           {
@@ -92,26 +95,18 @@ jobs:
         run: |
           for c in $(docker ps -q --filter ancestor=toskar-moe-avalon; docker ps -q --filter label=toskar-moe); do
             docker ps --filter "id=$c" --format '{{.Image}} {{.Status}}'
-            docker exec "$c" sh -c 'grep -iE "rocm|hip|hsa|device|offload|expert|buffer size|error|fail|warn" /tmp/server.log | cut -c1-240 | head -60' || true
+            docker exec "$c" sh -c 'grep -iE "rocm|hip|hsa|device|offload|expert|buffer size|error|fail|warn" /tmp/server.log | grep -v "host avail" | cut -c1-240 | head -60' || true
             docker stop "$c"
           done
 
       # Lists the cards and loads nothing, so Toskar can keep running.
-      - name: The cards that Avalon finds
+      - name: The card that Avalon uses
         run: |
           docker image inspect toskar-moe-avalon >/dev/null 2>&1 || { echo "Avalon isn't built here yet."; exit 0; }
-          look() { # what it is given, and docker's arguments
-            echo "== $1"; shift
-            timeout 60 docker run --rm --init --label toskar-moe --device /dev/kfd --security-opt seccomp=unconfined "$@" \
-              toskar-moe-avalon /src/build/bin/llama-server --list-devices 2>&1 | cut -c1-240 | tail -15 || true
-          }
-          both=()
-          for d in /sys/class/drm/renderD*/device; do
-            node=/dev/dri/$(basename "$(dirname "$d")")
-            both+=(--device "$node")
-            look "$node, $(($(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0) / 1048576)) MiB" --device "$node"
-          done
-          look "all of them" "${both[@]}"
+          read -ra card <<< "$(scripts/moe-bench/card.sh toskar-moe-avalon)"
+          [ "${#card[@]}" -gt 0 ] || exit 1
+          docker run --rm --init --label toskar-moe "${card[@]}" --security-opt seccomp=unconfined \
+            toskar-moe-avalon /src/build/bin/llama-server --list-devices 2>&1 | cut -c1-240 | tail -15
 
   clean:
     if: inputs.step == 'clean' || inputs.step == 'clean-stock'
@@ -210,18 +205,8 @@ jobs:
         if: inputs.step == 'bench'
         run: |
           mkdir -p .moe
-          # The processor has a graphics chip of its own, so the servers get
-          # only the render node of the AMD card with the most memory.
-          card= most=0
-          for d in /sys/class/drm/renderD*/device; do
-            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
-            size=$(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0)
-            if [ "$size" -gt "$most" ]; then
-              most=$size card=/dev/dri/$(basename "$(dirname "$d")")
-            fi
-          done
-          [ -n "$card" ] || { echo "::error::There's no AMD graphics card."; exit 1; }
-          echo "Measuring on $card, with $((most / 1073741824)) GiB." | tee -a "$GITHUB_STEP_SUMMARY"
+          read -ra card <<< "$(scripts/moe-bench/card.sh toskar-moe-avalon)"
+          [ "${#card[@]}" -gt 0 ] || exit 1
           # One server at a time, on the same card and memory: three answers
           # of 512 tokens, greedy, to a short prompt, and the speeds with a
           # long one. The files are bigger than the memory, so the first
@@ -229,7 +214,7 @@ jobs:
           # four answers come first and are marked warm-up.
           measure() { # label image args...
             label=$1 image=$2; shift 2
-            docker run --rm --init --label toskar-moe --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
+            docker run --rm --init --label toskar-moe "${card[@]}" --security-opt seccomp=unconfined \
               --memory "$MEMORY" --memory-swap "$MEMORY" -v toskar-moe-models:/models:ro \
               -e LABEL="$label" "$image" bash -c '
                 /src/build/bin/llama-server --host 127.0.0.1 --port 8080 "$@" > /tmp/server.log 2>&1 &
@@ -270,19 +255,12 @@ jobs:
           for f in train test; do
             curl -fsSL --retry 3 -o ".moe/gsm8k/$f.jsonl" "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/$f.jsonl"
           done
-          card= most=0
-          for d in /sys/class/drm/renderD*/device; do
-            [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
-            size=$(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0)
-            if [ "$size" -gt "$most" ]; then
-              most=$size card=/dev/dri/$(basename "$(dirname "$d")")
-            fi
-          done
-          [ -n "$card" ] || { echo "::error::There's no AMD graphics card."; exit 1; }
+          read -ra card <<< "$(scripts/moe-bench/card.sh toskar-moe-avalon)"
+          [ "${#card[@]}" -gt 0 ] || exit 1
           failed=0
           avalon() { # memory case label, and more docker arguments
             memory=$1 case=$2 label=$3; shift 3
-            docker run --rm --init --label toskar-moe --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
+            docker run --rm --init --label toskar-moe "${card[@]}" --security-opt seccomp=unconfined \
               --memory "$memory" --memory-swap "$memory" \
               -v toskar-moe-models:/models:ro -v "$PWD/scripts/moe-bench:/bench:ro" -v "$PWD/.moe/gsm8k:/gsm8k:ro" \
               "$@" toskar-moe-avalon python3 -u /bench/avalon.py "$case" "$label" /gsm8k
@@ -290,9 +268,9 @@ jobs:
           measure() { avalon "$@" | tee -a .moe/avalon.jsonl || { echo "::warning::$3, $2 case: it failed."; failed=1; }; }
 
           # A slow server would take the rig's whole night and measure nothing:
-          # on 2026-12-29 a newer Avalon wrote 3 tokens a second here, where the
-          # one of 2026-12-24 wrote 130. So its speed comes first, and that
-          # version when the newest is slow.
+          # on 2026-12-29 it had no card, and wrote 3 tokens a second where it had
+          # written 130. So its speed comes first, and the version that was fast
+          # then when the newest is slow.
           if ! avalon "$MEMORY" check "Avalon, MTP"; then
             echo "::warning::Avalon at $AVALON_REF is slow on this card, so this measures the version from before 2026-12-24."
             scripts/moe-bench/build.sh avalon https://github.com/freriadoc/Avalon "$AVALON_REF" 2026-12-24T17:00:00Z
