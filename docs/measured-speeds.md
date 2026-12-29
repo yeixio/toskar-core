@@ -1,6 +1,6 @@
 # Measured speeds
 
-What Toskar's own benchmarks (Settings › Performance) measured on one of our computers. They are for judging what a card like this one can do, and for comparing with your own: run the same tests on yours. [Quality](quality.md) says how often models are right, and [Image and video models](media-models.md) has the times for pictures and clips.
+What Toskar's own benchmarks (Settings › Performance), and one engine Toskar doesn't include, measured on one of our computers. They are for judging what a card like this one can do, and for comparing with your own: run the same tests on yours. [Quality](quality.md) says how often models are right, and [Image and video models](media-models.md) has the times for pictures and clips.
 
 ## Qwen3.5 9B on an RX 7900 XTX
 
@@ -59,3 +59,25 @@ The first quarter that leaves the card costs most of the speed. A smaller model 
 - **Guessing ahead:** a model that can see pictures, as this one can, doesn't guess ahead yet.
 - **Several computers together.**
 - **Other programs,** such as Ollama or LM Studio.
+
+## A model four times bigger than the card: Qwen3.8-Flash-Next with Avalon
+
+[Avalon](https://github.com/freriadoc/Avalon) (MIT) is a version of llama.cpp made for one model, Qwen3.8-Flash-Next (125B, 91 GB on disk). The model has hundreds of experts and uses 10 of them for each token. Avalon keeps the busiest ones on the card, more in memory, and reads the rest from the drive. **Toskar doesn't include it** (what comes next is in [#1839](https://github.com/yeixio/toskar-core/issues/1839)).
+
+Measured on 2026-12-29 (Avalon 1f5093d9f, ROCm 7.2.4) on the computer above, with 60 GB of memory and an NVMe drive. The server could use 48 GB. Answers are 512 tokens, and prompts are read at the speed under "Reads".
+
+| Case | Writes | With its draft model | Reads | Avalon's own numbers (RX 7900 XT) |
+| --- | --- | --- | --- | --- |
+| 32k tokens in the chat | 62 and 63 tokens/s | 96 and 121 | 2,300 to 3,200 tokens/s | 62, and 88 with the draft |
+| 131k | 64 and 68 | 111 and 91 | 2,100 to 3,100 | 61, and 88 |
+| 250k | 56 and 61 | 91 and 90 | 1,100 to 2,400 | 57, and 81 |
+| Short, held to 28 GB of memory | | 95 to 111 | | about 88 with 32 GB |
+| Short, held to 14 GB of memory | | 44 to 58 | | about 49 with 16 GB |
+
+- Its claims hold on our card, which is a step up from theirs.
+- With 28 GB of memory it's about as fast as with 48 once it's warm. With 14 GB it's about half as fast.
+- On GSM8K's first 200 math problems it got 196 right (98%).
+- On Toskar's [quality set](quality.md) it got 69 of 72 cases right (96%), 3 of 3 long tasks, and 6 of 8 coding tasks. The set's other 5 cases need more than a model server.
+- **It wasn't stable.** With 48 GB allowed, the server was killed twice in those 15 minutes, most likely for using more memory than that. The test started it again and asked the question once more.
+- In a container, ROCm finds no card unless the container gets the device of every AMD graphics chip, the processor's own included. Without a card, Avalon wrote 2 to 5 tokens a second.
+- A memory limit on the server isn't the same as a computer with that much memory, where the system and the driver need some too.
