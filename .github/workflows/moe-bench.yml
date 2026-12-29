@@ -20,9 +20,10 @@ name: MoE bench
 # avalon measures only Avalon, on the cases its README has: 32k, 131k, and
 # 250k filled, held to 14 and 28 GB of memory, and quality on GSM8K and on
 # Toskar's own set. Nothing is downloaded once its model is there, and the
-# card has to be free as for bench. The memory limit is the container's; the
-# driver's own limit stays the rig's, so a computer that really has 16 or 32
-# GB is slower than this.
+# card has to be free as for bench. It checks Avalon's speed first, tries an
+# older version when the newest is slow, and stops when both are. The memory
+# limit is the container's; the driver's own limit stays the rig's, so a
+# computer that really has 16 or 32 GB is slower than this.
 #
 # clean-stock removes stock llama.cpp's model (87 GiB) and image, and keeps
 # Avalon's for more tests. clean removes both. A later prepare or bench
@@ -133,7 +134,7 @@ jobs:
       - name: Watch the computer's heat and memory
         run: "[ ! -x .github/scripts/rig-watch.sh ] || .github/scripts/rig-watch.sh start"
         env:
-          RIG_WATCH_STOP: ancestor=toskar-moe-avalon ancestor=toskar-moe-llamacpp name=toskar-moe-
+          RIG_WATCH_STOP: label=toskar-moe
       - name: ROCm can reach the card
         run: |
           if [ ! -e /dev/kfd ]; then
@@ -159,25 +160,12 @@ jobs:
       - name: Build Avalon and llama.cpp for the card
         env:
           STEP: ${{ inputs.step }}
+          BASE: ${{ env.ROCM_IMAGE }}
         run: |
-          build() { # name repo ref
-            docker build -t "toskar-moe-$1" --build-arg REPO="$2" --build-arg REF="$3" --build-arg BASE="$ROCM_IMAGE" -f - . <<'EOF'
-          ARG BASE
-          FROM ${BASE}
-          ARG REPO
-          ARG REF
-          RUN apt-get update && apt-get install -y --no-install-recommends cmake git curl && rm -rf /var/lib/apt/lists/*
-          RUN git clone --filter=blob:none "$REPO" /src && cd /src && git checkout "$REF" && \
-              cmake -B build -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx1100 -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_C_COMPILER=/opt/rocm/bin/amdclang -DCMAKE_CXX_COMPILER=/opt/rocm/bin/amdclang++ && \
-              cmake --build build -j"$(nproc)" --target llama-server
-          EOF
-          }
-          build avalon https://github.com/freriadoc/Avalon "$AVALON_REF"
+          scripts/moe-bench/build.sh avalon https://github.com/freriadoc/Avalon "$AVALON_REF"
           if [ "$STEP" != avalon ]; then
-            build llamacpp https://github.com/ggml-org/llama.cpp "$LLAMA_REF"
+            scripts/moe-bench/build.sh llamacpp https://github.com/ggml-org/llama.cpp "$LLAMA_REF"
           fi
-          echo "Avalon is at $(docker run --rm toskar-moe-avalon git -C /src log -1 --format='%h, %cs')." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: The card is free
         if: inputs.step == 'bench' || inputs.step == 'avalon'
@@ -214,7 +202,7 @@ jobs:
           # four answers come first and are marked warm-up.
           measure() { # label image args...
             label=$1 image=$2; shift 2
-            docker run --rm --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
+            docker run --rm --init --label toskar-moe --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
               --memory "$MEMORY" --memory-swap "$MEMORY" -v toskar-moe-models:/models:ro \
               -e LABEL="$label" "$image" bash -c '
                 /src/build/bin/llama-server --host 127.0.0.1 --port 8080 "$@" > /tmp/server.log 2>&1 &
@@ -247,6 +235,8 @@ jobs:
       # of its own, so one that fails, as a small memory can, leaves the rest.
       - name: Measure Avalon's cases
         if: inputs.step == 'avalon'
+        env:
+          BASE: ${{ env.ROCM_IMAGE }}
         run: |
           set -o pipefail
           mkdir -p .moe/gsm8k
@@ -265,16 +255,30 @@ jobs:
           failed=0
           avalon() { # memory case label, and more docker arguments
             memory=$1 case=$2 label=$3; shift 3
-            docker run --rm --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
+            docker run --rm --init --label toskar-moe --device /dev/kfd --device "$card" --security-opt seccomp=unconfined \
               --memory "$memory" --memory-swap "$memory" \
               -v toskar-moe-models:/models:ro -v "$PWD/scripts/moe-bench:/bench:ro" -v "$PWD/.moe/gsm8k:/gsm8k:ro" \
               "$@" toskar-moe-avalon python3 -u /bench/avalon.py "$case" "$label" /gsm8k
           }
           measure() { avalon "$@" | tee -a .moe/avalon.jsonl || { echo "::warning::$3, $2 case: it failed."; failed=1; }; }
-          measure "$MEMORY" long "Avalon"
+
+          # A slow server would take the rig's whole night and measure nothing:
+          # on 2026-12-29 a newer Avalon wrote 3 tokens a second here, where the
+          # one of 2026-12-24 wrote 130. So its speed comes first, and that
+          # version when the newest is slow.
+          if ! avalon "$MEMORY" check "Avalon, MTP"; then
+            echo "::warning::Avalon at $AVALON_REF is slow on this card, so this measures the version from before 2026-12-24."
+            scripts/moe-bench/build.sh avalon https://github.com/freriadoc/Avalon "$AVALON_REF" 2026-12-24T17:00:00Z
+            if ! avalon "$MEMORY" check "Avalon, MTP, before 2026-12-24"; then
+              echo "::error::That version is slow too, so nothing was measured. The server's own words are above."
+              exit 1
+            fi
+          fi
+
           measure 28g memory "Avalon, held to 28 GB"
           measure 14g memory "Avalon, held to 14 GB"
           measure "$MEMORY" gsm8k "Avalon, MTP"
+          measure "$MEMORY" long "Avalon"
 
           # Toskar's quality set, its answers written by Avalon.
           net=toskar-moe-quality
@@ -283,7 +287,7 @@ jobs:
           trap clean EXIT
           docker network create "$net" >/dev/null
           avalon "$MEMORY" serve "Avalon" -d --name "$net" --network "$net"
-          docker run --rm --network "$net" --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 \
+          docker run --rm --label toskar-moe --network "$net" --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 \
             -v "$PWD:/src" -w /src -v toskar-quality-go:/go \
             -e TOSKAR_QUALITY_MODEL_URL="http://$net:8080" -e TOSKAR_QUALITY_REPORT=/src/.moe/quality.md \
             golang:1.26-bookworm sh -c "
@@ -319,6 +323,11 @@ jobs:
               long = next((r for r in rows if r["engine"] == engine and r["case"] == "long"), {})
               print(f"| {engine} | {statistics.median(short) if short else '-'} ({', '.join(map(str, short))}) | {long.get('prompt_per_second', '-')} | {long.get('tokens_per_second', '-')} |")
           EOF
+
+      # A cancelled run stops docker's command, and can leave its container.
+      - name: Stop what's still running
+        if: always()
+        run: docker ps -q --filter label=toskar-moe | xargs -r docker stop
 
       - name: The computer's heat and memory
         if: always()
