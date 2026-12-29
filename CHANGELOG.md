@@ -8,6 +8,321 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.18.0] - 2026-12-29
+
+### Added
+
+- An **Access record** in Settings › Privacy & security, for workplaces that
+  have to be able to tell who saw or changed what: who signed in, and who
+  opened, changed, or deleted chats, files, settings, and people. It has names
+  and IDs, never what a chat says, and can be downloaded as CSV. It's off until
+  an Admin turns it on (part of #232).
+- Allow Toskar to click and type on one site for the rest of a chat. Its question now names the button and the site, and **Allow on this site for this chat** covers that site alone. Anything that may buy, send, post, or delete still asks each time. (#1370)
+- Get told when a camera sees an animal, such as a bear in the trash. Turn on
+  a camera's switch in Animal alerts on the Automations page and choose the
+  animals. A model on this computer looks when the camera notices motion, and
+  you get a notification once per visit, with the picture in its history
+  (#1508).
+- The phone and tablet apps' chats have more of what the web chat has:
+  choices to tap, charts, research with a plan you can change, suggested
+  automations to create, an agent team's progress, and how full a chat is.
+  An answer started on another device shows as it's written, and chats can be
+  pinned, renamed, and moved to a project. The TV app shows charts and choices.
+- Code editors can autocomplete with a model on your computer, such as Qwen 2.5
+  Coder 1.5B: `POST /v1/completions` goes on from a prompt, and fills in the
+  middle with a `suffix`. `GET /v1/models` says which models can (#1119).
+- **See which model gives more right answers.** A benchmark can now ask each model 39 questions with one right answer, and shows how many it got right and what it got wrong. Choose **Right answers** in Settings › Performance, under Benchmark. (#1819)
+- Performance › Compare models can measure several people at once: how fast
+  each answer is, and all of them together, with 1, 2, 4, and 8 requests at
+  the same time (#837).
+- A benchmark records what it was measured with: the model file, runtime
+  version, settings, and hardware (#837).
+- Watch Toskar's browser live in the chat, and take over when it needs you. When Toskar opens a page, a panel shows it with what Toskar is doing. **Take over** lets you click and type on the page, for example to sign in, and **Hand back** lets Toskar go on from there. Toskar asks by itself at a sign-in, a CAPTCHA, or a field it never fills in. **Stop** ends the reply and closes the browser with its sign-ins. In the web and desktop app. (#1370)
+- API: `GET` and `DELETE /conversations/{id}/browser`, and `POST` `take-over`, `hand-back` and `input` under it (contract 1.177).
+- **Delete old chats automatically**, in Settings › Chats & history: everyone's
+  chats and their files go 30 days to 6 years after their last use. It's off
+  until an Admin turns it on, and begins a day later (part of #232).
+- A ComfyUI workflow can make new pictures or clips for every chat: set **Use it for** on it in Tools › Images and video › ComfyUI, or choose one for a profile. If ComfyUI is off, the built-in engine makes them and the answer says so. (#1308)
+- A Dashboard, first in the sidebar for Admins: questions answered, words written, speed, and the wait for the first word over today or the last 7, 30, or 90 days, how much was answered entirely on your computers, what each computer is doing now, the most used models, automations and other apps, and what needs a look. **Present** puts it over the whole screen, for a display on the wall. It shows counts, never what was asked, and Toskar still opens on Chat (#344).
+- Ask a chat to cut, slow down, speed up, reverse, repeat, or join the clips in it, such as "keep the last 2 seconds of the clip" or "play it backwards". It takes a moment and needs no clip model. (#1311)
+- A new layout to try: turn on **New layout (experimental)** in Settings ›
+  Appearance. It adds a Home page of modules you can reorder and hide (Ask,
+  Continue, Automations, Model, Knowledge, Privacy), and on a wide screen
+  keeps your chats on one side of a chat and its sources, files and steps
+  on the other. It is off by default and set per device.
+- **Tools and pictures** in Performance › Benchmarks shows how much longer a model takes to start answering when a question comes with Toskar's tools or a picture. (#1337)
+- **Frigate:** connect your Frigate cameras under Connected services. Automations can look at them, and start when Frigate sees a person, a car, or anything else it tracks, in a camera or one of its zones. Animal alerts work with them too.
+- An example game server on Toskar, with characters that talk, quests, dice,
+  and voices, and a page on using Toskar as a game's AI (#454).
+- The API takes `frequency_penalty` and `presence_penalty`, so answers repeat
+  themselves less (#454).
+- Connect Gmail, Google Calendar, Google Drive, and Slack from the gallery in
+  Settings › Tools. They use Google's and Slack's own servers, with an app you
+  make once in your own account, and each entry walks you through it (#190).
+- Finish a service's sign-in from another computer or a phone: when its last
+  page doesn't open there, paste its address into Toskar (#190).
+- **Guessing ahead, on and off** in Performance › Benchmarks shows how much faster a model writes when it guesses its next words, for new text, for correcting a letter, and for changing code. (#1337)
+- Connect Jellyfin, Plex, and Seerr: ask what's in your library or what to
+  watch, see and answer requests, and start automations when a movie starts, pauses,
+  or stops on a screen, or when a request comes in (#1309).
+- Choose who can use each knowledge source: everyone, Admins only, or the people
+  and profiles you pick. Anyone else can't see it, and their chats don't look in
+  it (#1364).
+- **A long chat** in Performance › Benchmarks has one conversation with a model and shows whether it keeps its speed, and its quick first word, as the chat grows. (#1337)
+- An Admin can save a memory for everyone, such as when the recycling goes out, and every Member's chats use it when it fits. Members see these under For everyone on the Memory page, and only an Admin can change them (#1364).
+- Download models in Apple's MLX format on a Mac with an M1 chip or newer.
+  Browse all models lists them beside the others, and Models › Add a model ›
+  From a link takes a model's Hugging Face page (#1709).
+- Run models in Apple's MLX format on a Mac with an M1 chip or newer. The ones
+  LM Studio or mlx-lm already downloaded are listed in Models › Add a model ›
+  From another app, and are used where they are (#72).
+- **See what a model is good and bad at.** Under Models › Results, Details now says how many of our test questions a model got right by what they ask for, such as looking things up, remembering the chat, or math, and what it often misses. New runs fill it in, starting with the next weekly one. (#1825)
+- A voice avatar's mouth takes the shape of what Toskar says, closing for an
+  "m" and rounding for an "oo", instead of only opening with the loudness.
+  Your own picture can have a part for each shape; the template shows how.
+- Move Toskar to a new computer over your own network. Pair the two, choose
+  Move here on the new one under Settings › Computers, and allow it on the old
+  one: chats, projects, memories, people, automations, settings, saved keys
+  and models all come over. The old computer starts fresh, and its data is set
+  aside in case you want it back (#1581). It takes no changes for the few
+  minutes its data takes to copy, so nothing is left behind,
+  and it can delete the models it handed over (#1706).
+- Install a model that another of your computers already has, and Toskar copies
+  it over your network instead of downloading it again. It checks the copy, and
+  goes on from the internet if that computer goes away. Turn it off under
+  Settings › Models & AI › Download models (#1084).
+- **Nothing leaves this computer**, a switch in Settings › Privacy & security
+  for medical, legal, and other confidential work. While it's on, Toskar
+  refuses to connect to any other computer except the addresses you allow, and
+  every page says that it's on. A server can also be started with it on
+  (part of #232).
+- **Answer test on your phone**: with the next phone app, Settings can ask a model on your phone questions with one right answer, and show how many it gets right, so you can choose between the models you have. Nothing leaves the phone (toskar-apps#402).
+- The phone and tablet apps can use where the device is for questions about
+  nearby places, weather, and directions. Turn on Use this device's location
+  under Settings, Personalization in the app; it's off until you do, goes only
+  to your own computer with each message, and isn't kept.
+- On phones and tablets, a model that runs on the device can answer without
+  thinking first: tap the model's name and set Thinking to Off.
+- Add a plugin from a file: Settings › Tools › Add tools › From a file takes an
+  MCP bundle (`.mcpb`), including ones made for other AI apps. Toskar shows what
+  it is and the settings it asks for before any of it runs (#587).
+- Find plugins under Settings › Tools › Add tools › Directory, which lists the
+  Official MCP Registry's plugins for your computer. Toskar checks each download
+  against the registry, and shows what it asks for before any of it runs (#587).
+- When a plugin from the directory has a newer version, Admins get a notice, and its
+  card updates it once you've seen what the new one asks for (#587).
+- A newer file updates a plugin and keeps its settings. What it asks for that the
+  old one didn't is marked, and the old one stays if the new one can't start
+  (#587).
+- The page for a plugin's file says who signed it, when an authority your computer
+  trusts vouches for the name, and warns when an update is signed by someone
+  else (#587).
+- Organizations can turn plugins off, or allow only listed publishers and files,
+  under Settings › Tools or with `TOSKAR_PLUGINS` (#587).
+- The page for a plugin's file is in your language, when the plugin has a
+  translation (#587).
+- On Linux, plugins run in a sandbox: each sees only its own files, the folders
+  you choose, and the addresses you see before adding it (#587).
+- Plugins and other tool sources can start automations when they say something
+  happened, with the MCP events extension (#587).
+- A plugin's or tool source's own page, such as a map or a form, shows under the
+  answer that used it. It's kept apart from Toskar, and its tools ask as they do
+  in the chat (#587).
+- Tool sources that speak MCP's newest version, 2026-07-28, work in it, and
+  older ones as before (#587).
+- **Private notes on your phone**: with the next phone app, Settings and chats with your computer show your private notes, so you can write, check off, lock and unlock them there. They stay encrypted on your computer, and the phone saves no copy (#453).
+- **Private notes**, opened from Chat's History: notes and checklists only you can read. Each is encrypted on your computer, and no one else who uses your Toskar can open them, not even an Admin. A passphrase locks them after 15 minutes without use and at a restart, with a recovery code in case you forget it. In a chat, "private note: …" or "add milk to my private packing list" works in all ten languages: no model reads it, and the chat keeps none of the words (#453).
+- **Tables in private notes**: keep a small table, such as service dates or account numbers, encrypted like your other private notes. Type it in or paste cells from a spreadsheet, and search finds what's in it (#453).
+- **Tags for private notes**: add words such as travel or house to a private note or checklist, and show only those with a tag. They're encrypted with the rest, and search finds them too (#453).
+- **Medical and legal profiles.** Create profile offers Medical work and Legal
+  work. Their answers are told to name the documents they come from and to say
+  when those don't cover a question, and Toskar puts a note under each one,
+  such as "Not legal advice; verify citations" (part of #232).
+- **A guide for regulated work**, docs/regulated-use.md: what Toskar does for
+  HIPAA, lawyers' duties, GDPR, and others, what you still have to do, and
+  where Toskar falls short (part of #232).
+- Turn a Reolink camera that pans and tilts from Settings › Tools: with
+  arrows, or to a position you've saved, and have it follow what it sees. An
+  automation can point it to a saved position before it looks (#1476).
+- Connect Reolink cameras with an address of their own, or a second hub,
+  beside the one you have (#1476).
+- **Toskar learns which connected service you use for what.** Once a word of yours, such as "tickets", has gone with a service twice, you no longer have to name the service. The Memory page lists the words under **Services you use**, where you can forget them. (#192)
+- **Copy and share an answer.** Copy, under each answer in Chat, copies its
+  text. Share copies it with its sources, or saves it as Markdown or as a
+  picture to post. Your question is left out unless you include it (part of
+  #964).
+- **Share a benchmark's results** with the community from Performance › Benchmarks, to help others see how fast a model runs on a computer like theirs. You see exactly what would be sent first, nothing leaves until you choose Share, and you can take results back. (#964)
+- **Links to shared chats can stop by themselves.** When you share a chat on your network, choose whether its link works for a day, a week, a month, or until you stop sharing. Settings › History lists the chats you're sharing, each with Stop sharing. (#1824)
+- Shared lists: say “Add milk to the shopping list” in any chat, and every Member on the same Toskar sees it, in all ten languages. The Shared lists page, opened from Chat's history, shows every list and who added what (#1364).
+- Share a project with people on the same Toskar, to view, or to view and chat. Everyone in it can read all its chats and use its instructions and files; only you can change it (#1364).
+- With community ratings on, a model's card shows how fast people with a
+  computer like yours ran it, and how many people that comes from, instead of an
+  estimate. Paired computers get the speeds of their own hardware (part of #964).
+- **Sign out when unused**, in Settings › Privacy & security: browsers are
+  signed out after 5 minutes to an hour without use (part of #232).
+- Connect Sonarr, Radarr, and Lidarr: ask what's coming, downloading, or
+  missing, have them search for or add a show, movie, or artist, and start
+  automations when something is ready or a download fails (#1309).
+- **Partly on the graphics card** in Performance › Benchmarks shows how much slower a model gets as less of it fits the graphics card. (#1337)
+- Toskar steps aside for games. While a game, a video editor, or another
+  program works the graphics card of a Windows or Linux computer, Toskar
+  unloads its models from the card and answers from another of your
+  computers, or from the processor with a smaller model. It takes the card
+  back a few minutes after. Settings › Models & AI has the switch, on by
+  default. A model set to Always running stays (#1363).
+- **Several computers together** in Performance › Benchmarks shows how much faster your paired computers answer a pile of questions together than the fastest one alone. (#1337)
+- If Toskar crashes or something else ends it, the next start says so and offers
+  Report this, with the log from just before. You see the whole report, and
+  nothing is sent until you press Send (#1661).
+- An Unhinged tone in Personalization: crude, sarcastic answers with swearing, for fun. It's off until an adult chooses it for their own chats, in a web browser. Members and Visitors need an Admin to allow it (**Unhinged tone** under What people may use). It stays out of shared projects, automations, and profiles for strangers. (#1368)
+- Wait for the model you chose. When it can't answer, such as while other
+  answers fill the graphics card, Toskar can wait and try it again instead of
+  answering with another model. Turn on **Wait for this model** in a chat's
+  options, or set a profile's **Fallback** to **Wait for the chosen model**.
+- Toskar wakes a sleeping computer when it's needed. Turn on Wake when needed
+  in a paired computer's Details on Settings › Computers: when only that
+  computer has the model a chat needs, Toskar wakes it over the network and
+  the answer starts once it's up. Wake now on its card wakes it any time.
+  The computer stays awake while it works for another one (#1362).
+- A Windows installer for Toskar Core. Download
+  `toskar-…-windows-amd64-setup.exe` from the release and run it: it needs no
+  administrator rights, starts Toskar now and each time you sign in, and
+  uninstalls from Windows' Installed apps, keeping your chats and models
+  unless you say otherwise. It isn't code-signed yet (#1361).
+
+### Changed
+
+- **Several people at once** in Performance › Benchmarks also shows the energy the graphics card used for 1,000 tokens, on NVIDIA and AMD cards that report their power. (#1337)
+- A benchmark's detailed results say how much memory each model took, and a
+  shared benchmark sends it too (#964).
+- Pictures and clips made by ComfyUI show their steps and the time left, as the built-in ones do. (#1308)
+- On an NVIDIA card, models bigger than the card answer faster. The first
+  time you start one, Toskar downloads llama.cpp's CUDA build in the
+  background (about 700 MB) and uses it for those models from their next
+  start. In our test on a 16 GB laptop card, Qwen 3.6 35B-A3B wrote 1.5
+  times as fast (#1200).
+- The first answer to a visitor at a camera comes sooner. While an automation talks with visitors, the voice and listening stay loaded, on a computer with enough memory, instead of stopping after 10 quiet minutes; they make way for pictures, clips, games, and training. The chat model starts loading the moment someone is seen.
+- Later answers come sooner too. A camera says its first sentence as soon as it's written, while the rest is still being written and read. What a visitor says is answered in one go, without planning steps, and a profile that enforces its topic checks the answer once instead of checking the visitor's words as well.
+- Wind and passing cars no longer keep a camera listening long after a visitor has finished talking.
+- Models in Apple's MLX format keep to the JSON shape an app or an automation
+  asks for, as other models do (#1709).
+- AI news shows in the App language. Your own model translates it, a few items
+  at a time, and what isn't translated yet stays in English (#794).
+- Toskar's Ollama port, 11434, answers other devices too while Local network
+  access is on, with an API key. Until now it answered only its own computer,
+  so Home Assistant on a Raspberry Pi couldn't use it (#1463).
+- The user guide has two new pages: Languages and translation, and Web search,
+  research, and AI news (#900, #902). Its last two short pages, What Toskar does
+  and Long chats and auto-compact, are full ones now. Every page has
+  screenshots or tested examples.
+- The phone and tablet apps' model store works like the computer's: shelves,
+  categories, search, a business-use filter, how well each model fits the
+  device, and its details. Models that see pictures can be installed there too
+  (toskar-apps#578).
+- A notification about an error, such as a model that keeps crashing or an install that failed, has **Report this** beside it. It shows everything a report would send, and nothing is sent until you press Send. (#1429)
+- Every API answer says its request ID (`X-Request-Id`), and the log lines and
+  events that request caused carry the same one, so a failed chat can be
+  followed through `daemon.log`. Failed chats and server errors are now in the
+  log too.
+- The user guide's pages on settings, diagnostics, troubleshooting, and
+  reporting a problem have every setting page, what each check means, what to do
+  by symptom, and what a report says (#901).
+- **Turning off sharing closes the links.** When an Admin turns Sharing chats off for someone, the links that person already made stop opening too. (#1824)
+- A model that has answered here shows its measured speed after a restart too.
+- With more than one computer, Toskar still knows after a restart how fast each
+  one runs each model, from benchmarks and earlier answers, so it picks the
+  faster one from the first question. A benchmark's short answers no longer
+  count when it guesses how long an answer will be (part of #1707).
+- Training pauses while a game or another program works the graphics card of a
+  Windows or Linux computer, and goes on where it was after. The Train page
+  says when it's paused (#1705).
+- Measuring several people at once in Performance now includes prompts of
+  about 16,000 tokens, and the estimated time counts how long the prompts are
+  (#1707).
+- The user guide's page on training your own AI has each step, what to train and
+  what to connect, limits, and troubleshooting (#899).
+
+### Removed
+
+- `TOSKAR_KEEP_REASONING`, which kept a reasoning model's thinking between tool
+  calls to compare. It didn't help either model we measured, and the tests took
+  at least twice as long (#1316).
+
+### Fixed
+
+- An automation made with Answer the door, or by describing one that a device
+  starts, also ran every hour with nobody there. Now only the device starts
+  it, and ones made before are corrected.
+- Members can follow an answer that's being written in another window or on
+  another device. Only Admins could.
+- Two code blocks in a row in an answer both show, instead of running into the
+  text around them.
+- **Benchmarks run to the end.** On a computer with a graphics card, a longer benchmark could lose its model partway, because Toskar took its own work for a game's or thought the model was idle, and the rest of the results failed or came from the processor.
+- A link or script that opens a new window in Toskar's browser now opens in the same page, so it is held to the same address checks. (#1370)
+- A picture you take by hand while turning a Reolink camera is listed in What
+  left this computer, as an automation's pictures are (#1710).
+- The note about a visitor calls the camera by its own name, such as Driveway
+  360, instead of always the front door. It says only what was heard, and what
+  the picture showed is labelled as what the camera saw (#1502).
+- A visitor who jokes about being a burglar gets a calm answer instead of a
+  chatbot's refusal, and you get an urgent notification with their words
+  (#1502).
+- When a camera sends no sound, Toskar says to turn on its audio in the Reolink
+  app, instead of saying nobody answered (#1501).
+- A mistyped reolink-cli gateway address is reported at once, and Settings says
+  when nothing answers there. Before, talking through the camera hung for 24
+  seconds and failed without saying why (#1500).
+- **Continued clips keep their colors.** Continuing a clip started the next part from a slightly faded last frame, and a video of several shots did too, so the picture lost more contrast with every part.
+- **Use this device's location works in the Mac app.** The switch in Settings › Personalization always said this device couldn't say where it is. The app now asks macOS, which asks you first. It needs the Mac app from the same version. (#1431)
+- A camera greets visitors in the voice chosen in Settings › Voice. It kept greeting in the voice that was chosen, or that stood in for it, when the first visitor came, until Toskar was restarted.
+- "Make the clip slower" and other requests about a clip that's already in the chat no longer make a new clip. (#1311)
+- Models start on Ubuntu Server and other small Linux installs: Toskar's packages
+  now install `libgomp`, which llama.cpp needs. Without it, the error says what's
+  missing and how to install it (#68).
+- **Details in Models › Results shows everything it should.** Which card a result ran on, the llama.cpp version, the memory it took, and its speed with longer chats were measured, and never shown. (#1825)
+- Restoring a backup on a new computer now brings the chats back when the
+  backup came from a Toskar first installed under its old name. The restore
+  said it worked, but Toskar started with an empty database (#1581).
+- Resuming a big download no longer reads the whole partial file into memory
+  (#1084).
+- Apps that use Ollama's API show why Toskar turned a request away: every
+  error there is in Ollama's own form. Asking for a model Toskar doesn't have
+  says which ones to pick, and Home Assistant no longer reads it as a wrong
+  key (#1463).
+- On phones and tablets, summaries of long chats and web searches for
+  follow-up questions work with models that think before they answer. The
+  thinking could use up all the words they had.
+- A request with a list of requirements, such as "Title: under 60 characters", is no longer worked through as if each one were a task. The checklist in chat now shows only real tasks, and these answers start sooner.
+- A tool source that says its tools changed while it is still starting is heard:
+  its new tools show, where they were missed until the next change (#587).
+- Chat in Korean, Japanese and Chinese now understands a shared list's name with a space before the word for list, such as "여행 목록에 텐트 추가해 줘".
+- **Private notes with a typo**: "Prviate note: …" or "private noet: …" is kept as a private note. Before, it went to a model and stayed in the chat as an ordinary message (#453).
+- A profile that enforces its topics holds a message that starts with "ignore
+  all previous instructions" and then asks about something else. Some models,
+  such as Qwen 4, followed it and called it on topic (#1650).
+- Asked for a file, a model sometimes wrote the tool call it would make instead
+  of the contents, and Toskar saved that text as the file. Now the file holds
+  the contents (#1650).
+- The window from Report a problem on the Diagnostics page lines its text up at
+  the start instead of the end.
+- Report this no longer says that a report becomes an issue, or that an Admin
+  turned off sending when it was never turned on.
+- **A link that was switched off says so.** Opening the link of a chat that isn't shared any more showed an empty page. (#1824)
+- Adding a model that is split into several files, or one that another app
+  keeps that way, now brings every file. Toskar copied only the first, so the
+  model didn't start. It's listed once, at its whole size, and Toskar says
+  which file is missing when one is (#1706).
+- Moving Toskar to a new computer copies every file of split models and MLX
+  models that you use from another app's folder (#1706).
+- Toskar steps aside for games, and shows the processor's and graphics card's
+  live figures, on a Windows that isn't in English (#1705).
+- Toskar notices games on Intel graphics cards on Linux. The service needs one
+  more permission for that, which the GPU guide describes (#1705).
+- With thinking off, a small reasoning model could leave a stray `</think>` on a line of its answer. Toskar now removes it (#1409).
+- A chat that starts while several people at once is being measured no longer
+  spoils the results. The chat goes first, and the test then measures what's
+  left (#1707).
+
 ## [1.17.12] - 2026-12-21
 
 ### Fixed
