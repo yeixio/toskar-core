@@ -244,7 +244,16 @@ func TestBox(t *testing.T) {
 	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "from the other") }))
 	defer other.Close()
 
+	// Sockets go to a folder of this test's own: another package's tests, run
+	// at the same time, make theirs in the shared one. It isn't t.TempDir,
+	// whose path can be too long for a socket.
+	sockets, err := os.MkdirTemp("", "box-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockets) })
 	home := t.TempDir()
+	t.Setenv("TMPDIR", sockets)
 	at := func(rel, body string) string {
 		p := filepath.Join(home, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -305,7 +314,7 @@ func TestBox(t *testing.T) {
 			t.Errorf("%s: %q, want %q", c.does, got, c.want)
 		}
 	}
-	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "toskar-plugin-*")); len(left) > 0 {
+	if left, _ := filepath.Glob(filepath.Join(sockets, "toskar-plugin-*")); len(left) > 0 {
 		t.Errorf("sockets stayed: %v", left)
 	}
 }

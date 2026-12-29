@@ -6,18 +6,23 @@ the image it built Avalon in. Each server is started, measured, and stopped:
   memory   a short prompt, a 19k one, and a short one again; the workflow
            holds the container to 14 or 28 GB for it
   gsm8k    the first 200 problems of GSM8K's test set, as Avalon's README does
-  serve    only starts the server, for Toskar's quality set to use
+  serve    answers for Toskar's quality set on port 8080, and starts the
+           server again when it dies, so one crash doesn't fail every case
+           after it. What the server said goes to AVALON_OUT
 
 Usage: avalon.py CASE LABEL PROBLEMS_DIR, and one JSON object a line comes out.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MODEL = "/models/avalon/Qwen3.8-Flash-Next-Avalon-IQ3KS-00001-of-00033.gguf"
@@ -32,23 +37,23 @@ def post(path: str, body: dict, timeout: int = 900) -> dict:
         return json.load(res)
 
 
-def start(window: int, draft: bool, host: str = "127.0.0.1") -> subprocess.Popen:
-    args = ["/src/build/bin/llama-server", "--host", host, "--port", "8080", "-m", MODEL, "-c", str(window)]
+def start(window: int, draft: bool, port: int = 8080, log_file: str = "/tmp/server.log") -> subprocess.Popen:
+    args = ["/src/build/bin/llama-server", "--host", "127.0.0.1", "--port", str(port), "-m", MODEL, "-c", str(window)]
     args += ["-b", "9536", "-ub", "9536", "-fa", "on", "-ctk", "q8_0", "-ctv", "q4_0", "--jinja", "--parallel", "1"]
     if draft:
         args += ["-md", DRAFT, "--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "-ubd", "256", "-ctkd", "q8_0", "-ctvd", "q8_0"]
-    with open("/tmp/server.log", "w") as log:
+    with open(log_file, "w") as log:
         server = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
     for _ in range(900):
         if server.poll() is not None:
             break
         try:
-            with urllib.request.urlopen(URL + "/health", timeout=5):
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5):
                 return server
         except (urllib.error.URLError, OSError):
             time.sleep(2)
     server.kill()
-    print(Path("/tmp/server.log").read_text()[-4000:], file=sys.stderr)
+    print(Path(log_file).read_text(errors="replace")[-4000:], file=sys.stderr)
     sys.exit("the server didn't start")
 
 
@@ -159,7 +164,52 @@ def gsm8k(label: str, folder: str) -> None:
 
 
 def serve(_label: str, _folder: str) -> None:
-    start(32768, True, "0.0.0.0").wait()
+    lock = threading.Lock()
+    runs = 0
+    server = None
+
+    def running() -> None:
+        """The server, started for the first time or after it died."""
+        nonlocal runs, server
+        with lock:
+            if server is not None:
+                try:
+                    code = server.wait(3)  # a dying one can take a moment
+                except subprocess.TimeoutExpired:
+                    return
+                print(f"the server died with {code}, crash {runs}", flush=True)
+            runs += 1
+            server = start(32768, True, 8081, os.path.join(os.environ.get("AVALON_OUT", "/tmp"), f"server-{runs}.log"))
+
+    class Relay(BaseHTTPRequestHandler):
+        def relay(self) -> None:
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) or None
+            for attempt in (1, 2):
+                req = urllib.request.Request(f"http://127.0.0.1:8081{self.path}", body, {"Content-Type": "application/json"}, method=self.command)
+                try:
+                    with urllib.request.urlopen(req, timeout=900) as res:
+                        code, kind, answer = res.status, res.headers.get("Content-Type", ""), res.read()
+                except urllib.error.HTTPError as err:
+                    code, kind, answer = err.code, "application/json", err.read()
+                except OSError as err:
+                    code, kind, answer = 502, "text/plain", str(err).encode()
+                    if attempt == 1:
+                        running()
+                        continue
+                break
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(answer)))
+            self.end_headers()
+            self.wfile.write(answer)
+
+        do_GET = do_POST = relay
+
+        def log_message(self, *_args) -> None:
+            pass
+
+    running()
+    ThreadingHTTPServer(("0.0.0.0", 8080), Relay).serve_forever()
 
 
 if __name__ == "__main__":

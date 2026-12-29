@@ -40,6 +40,10 @@ on:
       memory:
         description: Memory a server may use, its cached model file included.
         default: 48g
+      quality_only:
+        description: With avalon, only its speed check and Toskar's quality set.
+        type: boolean
+        default: false
       avalon_ref:
         description: Avalon's branch, tag, or commit.
         default: main
@@ -249,6 +253,7 @@ jobs:
         if: inputs.step == 'avalon'
         env:
           BASE: ${{ env.ROCM_IMAGE }}
+          QUALITY_ONLY: ${{ inputs.quality_only }}
         run: |
           set -o pipefail
           mkdir -p .moe/gsm8k
@@ -280,18 +285,22 @@ jobs:
             fi
           fi
 
-          measure 28g memory "Avalon, held to 28 GB"
-          measure 14g memory "Avalon, held to 14 GB"
-          measure "$MEMORY" gsm8k "Avalon, MTP"
-          measure "$MEMORY" long "Avalon"
+          if [ "$QUALITY_ONLY" != true ]; then
+            measure 28g memory "Avalon, held to 28 GB"
+            measure 14g memory "Avalon, held to 14 GB"
+            measure "$MEMORY" gsm8k "Avalon, MTP"
+            measure "$MEMORY" long "Avalon"
+          fi
 
           # Toskar's quality set, its answers written by Avalon.
           net=toskar-moe-quality
+          mkdir -p .moe/server
+          touch .moe/avalon.jsonl # with quality_only it has nothing
           clean() { docker rm -f "$net" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true; }
           clean
           trap clean EXIT
           docker network create "$net" >/dev/null
-          avalon "$MEMORY" serve "Avalon" -d --name "$net" --network "$net"
+          avalon "$MEMORY" serve "Avalon" -d --name "$net" --network "$net" -v "$PWD/.moe/server:/out" -e AVALON_OUT=/out
           docker run --rm --label toskar-moe --network "$net" --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 \
             -v "$PWD:/src" -w /src -v toskar-quality-go:/go \
             -e TOSKAR_QUALITY_MODEL_URL="http://$net:8080" -e TOSKAR_QUALITY_REPORT=/src/.moe/quality.md \
@@ -299,6 +308,11 @@ jobs:
               for i in \$(seq 1 900); do curl -sf http://$net:8080/health >/dev/null && break; sleep 2; done
               go test ./tests/quality -run 'TestQualitySet|TestLongTasks\$|TestCodingTasks\$' -count=1 -v -timeout 180m" |
             tee .moe/quality.log | grep -E '^--- |quality:|tasks \(' || failed=1
+          docker logs "$net" 2>&1 | grep "the server died" | tee .moe/crashes.txt || true
+          for log in $(ls .moe/server/*.log | head -3); do
+            echo "== the end of $(basename "$log")"
+            grep -v "host avail" "$log" | tail -25 | cut -c1-300
+          done
           {
             echo "## Avalon's cases on the rig"
             echo
@@ -308,6 +322,7 @@ jobs:
             echo
             echo '```text'
             grep -E 'quality:|tasks \(' .moe/quality.log || echo "The quality set didn't finish."
+            cat .moe/crashes.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$failed"
