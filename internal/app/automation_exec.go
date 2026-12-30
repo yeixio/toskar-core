@@ -155,6 +155,7 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 		},
 		granted: automation.Tools,
 		actions: automation.Actions,
+		speaks:  automation.Say != nil,
 	}
 	// What a trigger delivered, a page, posts, files, or a webhook's body,
 	// was written by someone else, so the run treats it as data, as chat
@@ -375,6 +376,8 @@ type automationEnv struct {
 	// fromTrigger is a run started by what a trigger delivered: a page,
 	// posts, files, or a webhook's body, written by someone else (#204).
 	fromTrigger bool
+	// speaks is a run that talks at a door, which has its own instructions.
+	speaks bool
 	// sources fingerprints what the run's read-only tools returned (#204).
 	sources sourceRecorder
 
@@ -391,8 +394,16 @@ func (e *automationEnv) ReferenceMaterial(ctx context.Context, prompt string) st
 }
 
 func (e *automationEnv) TurnInstructions(ctx context.Context, prompt string) string {
-	return e.base.TurnInstructions(ctx, prompt)
+	if e.speaks {
+		return e.base.TurnInstructions(ctx, prompt)
+	}
+	return strings.TrimSpace(e.base.TurnInstructions(ctx, prompt) + "\n\n" + runInstruction)
 }
+
+// runInstruction tells the model it is the automation's run, since a task
+// can still say when it runs: "Every day at 9, tell me a fun fact" got an
+// answer about setting up a schedule.
+const runInstruction = "This is a run of an automation the person already set up. When it runs and how they're notified are taken care of, even if the task mentions them. Do the task now, once, and reply with only its result. Don't set up, offer, or talk about a schedule, a reminder, or a notification."
 
 // TurnImages are the pictures the run is shown: its cameras' (#667).
 func (e *automationEnv) TurnImages() []string {

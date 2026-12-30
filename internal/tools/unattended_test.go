@@ -79,3 +79,19 @@ func TestForUnattendedOffersOnlyWhatMayRun(t *testing.T) {
 		t.Fatalf("approved prompt = %s", prompt)
 	}
 }
+
+// A run is the scheduled task: it never drafts another, even when approved.
+func TestRunsCantSchedule(t *testing.T) {
+	profile := contracts.AIProfile{Tools: []contracts.ToolPolicy{
+		{ToolID: "automations.schedule", Policy: PolicyAllow},
+		{ToolID: "internet.search", Policy: PolicyAllow},
+	}}
+	for _, granted := range [][]string{nil, {"automations.schedule"}} {
+		if _, err := UnattendedPolicy(profile, granted, "automations.schedule"); err == nil || errors.Is(err, ErrNeedsApproval) {
+			t.Fatalf("granted %v: %v", granted, err)
+		}
+		if prompt := PromptFor(ForUnattended(profile, granted, nil)); strings.Contains(prompt, "automations.schedule") {
+			t.Fatalf("a run was offered the schedule tool: %s", prompt)
+		}
+	}
+}

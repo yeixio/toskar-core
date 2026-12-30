@@ -63,6 +63,7 @@ func ParseRequest(text string, now time.Time, timeZone, lang string) (ParsedRequ
 	if err != nil {
 		return ParsedRequest{}, ErrRequestTimeZone
 	}
+	original = withoutOwnZone(original, now, loc)
 	normalized := normalizeRequest(original)
 	// The language's words first, then English's. The first that finds a
 	// schedule is the language the request is written in.
@@ -103,6 +104,22 @@ func ParseRequest(text string, now time.Time, timeZone, lang string) (ParsedRequ
 		}, nil
 	}
 	return ParsedRequest{}, ErrRequestWhen
+}
+
+// withoutOwnZone drops the person's own time zone after a time, "9 AM AKST",
+// which says nothing new and kept the schedule in the task and the name.
+// Another zone stays.
+func withoutOwnZone(text string, now time.Time, loc *time.Location) string {
+	year := now.In(loc).Year()
+	for _, month := range []time.Month{time.January, time.July} {
+		zone, _ := time.Date(year, month, 1, 12, 0, 0, 0, loc).Zone()
+		if zone == "" || !unicode.IsLetter(rune(zone[0])) {
+			continue // a zone without letters, such as -03
+		}
+		after := regexp.MustCompile(`(\d|(?i:[ap]\.?m\.?))\s+\(?` + regexp.QuoteMeta(zone) + `\b\)?`)
+		text = after.ReplaceAllString(text, "$1")
+	}
+	return text
 }
 
 type scheduleFound struct {

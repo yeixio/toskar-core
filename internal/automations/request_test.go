@@ -379,3 +379,24 @@ func TestIdeaRequestsInEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+// A chat's model writes the person's time zone after the time. It isn't part
+// of the task or the name; another zone stays.
+func TestRequestDropsThePersonsOwnTimeZone(t *testing.T) {
+	for _, text := range []string{
+		"Every day at 9 AM AKST, tell me one fun fact about Alaska",
+		"Every day at 9:00 AKDT, tell me one fun fact about Alaska",
+		"Every day at 9 AM (AKST), tell me one fun fact about Alaska",
+	} {
+		parsed, err := ParseRequest(text, requestNow, "America/Juneau", "en")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if parsed.Prompt != "Tell me one fun fact about Alaska." || strings.Contains(parsed.Name, "AK") || parsed.Schedule.Hour != 9 {
+			t.Errorf("%q read as task %q, name %q, hour %d", text, parsed.Prompt, parsed.Name, parsed.Schedule.Hour)
+		}
+	}
+	if parsed := mustParse(t, "Every day at 9 AM AKST, tell me one fun fact", "en"); !strings.Contains(parsed.Prompt, "AKST") {
+		t.Errorf("another zone was dropped: %q", parsed.Prompt)
+	}
+}
