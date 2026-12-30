@@ -13,6 +13,12 @@ name: aidevgen bench
 # until clean removes it. Turn Toskar's model off first: it holds the memory
 # and the card this needs, and the run stops if there isn't enough.
 #
+# The profiles steps run every profile of aidevgen's own launcher (exact to
+# turbo_plus) with the settings it picks: on the processor, on the card through
+# Vulkan, and on the card through ROCm with their package for it, which nobody
+# had tried on a card. look downloads the programs only, and shows what the
+# launcher and ROCm make of the rig. It can run with Toskar on.
+#
 # Don't start this while another run waits in the quality group: GitHub keeps
 # one waiting run there and cancels the one before it.
 #
@@ -31,7 +37,7 @@ on:
       step:
         description: What to do.
         type: choice
-        options: [probe, cpu, gpu, both, clean]
+        options: [probe, look, cpu, gpu, both, profiles-cpu, profiles-gpu, profiles-rocm, profiles, clean]
         default: probe
       rounds:
         description: Times each setup runs.
@@ -122,7 +128,7 @@ jobs:
     needs: due
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.due.outputs.go == 'yes') }}
     runs-on: [self-hosted, toskar-models]
-    timeout-minutes: 360
+    timeout-minutes: 600
     concurrency:
       group: quality
       cancel-in-progress: false
@@ -133,8 +139,12 @@ jobs:
       ROUNDS: ${{ inputs.rounds || '2' }}
       THREADS: ${{ inputs.threads }}
       LLAMA_REF: ${{ inputs.llama_ref || 'b13050' }}
-      AIDEVGEN_REF: ${{ needs.due.outputs.ref || 'v1.2.3prod' }}
-      AIDEVGEN_SHA256: ${{ needs.due.outputs.sha256 || '6cd57402fc7ecea1f4641da61584943d1f62e057720b0e0ce2ab8d8c1a1e6802' }}
+      AIDEVGEN_REF: ${{ needs.due.outputs.ref || 'v1.2.7' }}
+      AIDEVGEN_SHA256: ${{ needs.due.outputs.sha256 || 'c13c4e0b918d25bd8bd83a9e0b2ad79d1c868f7de2f0ac8117f4276d0aec75fd' }}
+      # Their build for ROCm, of v1.2.7, and AMD's image with the ROCm it needs.
+      ROCM_PACKAGE: v1.2.7/aidevgen-1.2.7-linux-x64-rocm-PREVIEW.tar.gz
+      ROCM_SHA256: 13d8c08a985713f04db38bd050bfd6f17e995982dffdff39fc2ef0a52bffe6c4
+      ROCM_IMAGE: rocm/dev-ubuntu-24.04:10.0.0-full
       NAME: toskar-aidevgen-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
@@ -194,7 +204,15 @@ jobs:
           # aidevgen's launcher uses 60% of the card's free memory.
           echo "CACHE_MIB=$((free * 6 / 10))" >> "$GITHUB_ENV"
           echo "CARD=$card" >> "$GITHUB_ENV"
-          [ "$STEP" != probe ] || exit 0
+          # ROCm goes before Vulkan, whose driver can keep memory afterwards.
+          case "$STEP" in
+            both) parts="cpu gpu" ;;
+            profiles) parts="cpu rocm gpu" ;;
+            look) parts="rocm gpu" ;;
+            *) parts=${STEP#profiles-} ;;
+          esac
+          echo "PARTS=$parts" >> "$GITHUB_ENV"
+          [ "$STEP" != probe ] && [ "$STEP" != look ] || exit 0
           stop() {
             # At night, a computer in use is a reason to skip, not a failure.
             if [ "$GITHUB_EVENT_NAME" = schedule ]; then
@@ -207,15 +225,15 @@ jobs:
           }
           # The processor's setups take up to 36 GiB. The card's need some more.
           need=44
-          [ "$STEP" != cpu ] || need=38
+          [ "$parts" != cpu ] || need=38
           # After a big run on a card, its driver can keep many GiB that count
           # as used: "echo 3 > /proc/sys/vm/drop_caches" as root frees them.
           [ "$available" -ge "$need" ] || stop "Only $available GiB of memory is available, and this needs $need. Turn Toskar's model off first. If it's off, the graphics driver may be holding memory (see the workflow's comment here)."
-          if [ "$STEP" != cpu ] && [ "$free" -lt 20000 ]; then stop "Only $free MiB of the card is free, and this needs 20000. Turn Toskar's model off first."; fi
+          if [ "$parts" != cpu ] && [ "$free" -lt 20000 ]; then stop "Only $free MiB of the card is free, and this needs 20000. Turn Toskar's model off first."; fi
           if ! docker volume inspect "$VOLUME" >/dev/null 2>&1 && [ "$disk" -lt 160 ]; then stop "Only $disk GB of disk is free, and this needs 160."; fi
 
       - name: Build the image
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
+        if: env.PARTS != '' && env.STEP != 'probe' && env.STEP != 'skip'
         run: |
           docker build -t "$NAME" --build-arg LLAMA_REF --build-arg AIDEVGEN_REF --build-arg AIDEVGEN_SHA256 - <<'DOCKERFILE'
           FROM debian:trixie-slim
@@ -232,39 +250,97 @@ jobs:
            && mkdir /opt/aidevgen && tar xzf /tmp/a.tgz -C /opt/aidevgen --strip-components=1 --no-same-owner \
            && rm -f /tmp/a.tgz /opt/aidevgen/libcu* /opt/aidevgen/libggml-cuda.so
           DOCKERFILE
+          case " $PARTS " in *" rocm "*) ;; *) exit 0 ;; esac
+          # Their package brings none of AMD's files. The ones it asks for are
+          # looked up in AMD's image, and the build stops if one is missing.
+          docker build -t "$NAME-rocm" --build-arg BASE="$ROCM_IMAGE" --build-arg ROCM_PACKAGE --build-arg ROCM_SHA256 - <<'DOCKERFILE'
+          ARG BASE
+          FROM ${BASE}
+          RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 libgomp1 \
+           && rm -rf /var/lib/apt/lists/*
+          ARG ROCM_PACKAGE
+          ARG ROCM_SHA256
+          RUN curl -fsSL --retry 3 -o /tmp/a.tgz "https://github.com/aiddevgen-dev/aidevgen-engine/releases/download/$ROCM_PACKAGE" \
+           && echo "$ROCM_SHA256  /tmp/a.tgz" | sha256sum -c - \
+           && mkdir -p /opt/aidevgen /src/build/bin && tar xzf /tmp/a.tgz -C /opt/aidevgen --no-same-owner && rm /tmp/a.tgz \
+           && ln -s /opt/aidevgen/llama-server /src/build/bin/llama-server
+          RUN missing() { ldd /opt/aidevgen/libggml-hip.so | awk '/not found/ {print $1}' | sort -u; }; \
+              for _ in 1 2 3 4; do \
+                for lib in $(missing); do find /opt/ -name "$lib" -printf '%h\n' -quit; done | sort -u >> /etc/ld.so.conf.d/aidevgen.conf; \
+                ldconfig; \
+              done; \
+              cat /etc/ld.so.conf.d/aidevgen.conf; [ -z "$(missing)" ] || { echo "ROCm's image lacks: $(missing)"; exit 1; }
+          DOCKERFILE
 
       - name: Download the models
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
+        if: env.PARTS != '' && !contains(fromJSON('["probe", "look", "skip"]'), env.STEP)
         run: |
           docker volume create "$VOLUME" >/dev/null
-          docker run --rm -e STEP -v "$VOLUME":/models python:3.12-slim sh -c '
+          docker run --rm -e PARTS -v "$VOLUME":/models python:3.12-slim sh -c '
             set -e
             pip install --quiet "huggingface_hub==0.36.0"
             hf download bartowski/Qwen4-35B-A3B-GGUF Qwen4-35B-A3B-Q4_K_M.gguf \
               --revision beca70cfdea28322e3ed11e224848936fb0ccfc6 --local-dir /models/toskar
-            [ "$STEP" = gpu ] || hf download aidevgen/Mango-Qwen4-35B-A3B-GGUF --include "*.gguf" \
+            case " $PARTS " in *" cpu "*) ;; *) false ;; esac && hf download aidevgen/Mango-Qwen4-35B-A3B-GGUF --include "*.gguf" \
               --revision d91937e71a7a1b22b61b369fbfafbba5b58b2971 --local-dir /models/mango
-            [ "$STEP" = cpu ] || hf download aidevgen/Cherry-Qwen4-35B-A3B-GPU-GGUF --include "*.gguf" \
+            [ "$PARTS" = cpu ] || hf download aidevgen/Cherry-Qwen4-35B-A3B-GPU-GGUF --include "*.gguf" \
               --revision 1f2e38826999ea3422848b353dc5f936f99507f3 --local-dir /models/cherry
             du -sh /models/*'
 
+      # Without a memory limit, so that the launcher sees all of the rig's.
+      - name: What the launcher and ROCm make of the rig
+        if: env.STEP == 'look' || startsWith(env.STEP, 'profiles')
+        run: |
+          choices() { # name, docker arguments...
+            echo; echo "### $1"; shift
+            echo '```'
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+              -v "$VOLUME":/models:ro -v "$PWD/.github/scripts/aidevgen-bench.py:/bench.py:ro" "$@" 2>&1 | tail -150
+            echo '```'
+          }
+          {
+            choices "aidevgen --dothemath" --device "/dev/dri/$CARD" "$NAME" python3 /bench.py choices --details
+            case " $PARTS " in
+              *" rocm "*)
+                if rocm=$(scripts/moe-bench/card.sh "$NAME-rocm"); then
+                  echo "ROCM_CARD=$rocm" >> "$GITHUB_ENV"
+                  # shellcheck disable=SC2086
+                  choices "llama-server --list-devices, ROCm" $rocm --security-opt seccomp=unconfined "$NAME-rocm" /opt/aidevgen/llama-server --list-devices
+                  # shellcheck disable=SC2086
+                  choices "aidevgen --dothemath, ROCm" $rocm --security-opt seccomp=unconfined "$NAME-rocm" python3 /bench.py choices --library rocm
+                else
+                  echo; echo "The ROCm package finds no card."
+                fi ;;
+            esac
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Measure
         id: measure
-        if: contains(fromJSON('["cpu", "gpu", "both"]'), env.STEP)
+        if: env.PARTS != '' && !contains(fromJSON('["probe", "look", "skip"]'), env.STEP)
         run: |
+          set -o pipefail
           mkdir -p .bench
-          measure() { # device, docker arguments...
-            device=$1; shift
+          mode=; case "$STEP" in profiles*) mode=profiles ;; esac
+          measure() { # device, image, docker arguments...
+            device=$1 image=$2; shift 2
             docker run --rm --name "$NAME" --network none --cap-drop ALL --security-opt no-new-privileges \
               --memory 48g --memory-swap 48g --oom-score-adj 1000 --pids-limit 4096 \
               -v "$VOLUME":/models:ro -v "$PWD/.github/scripts/aidevgen-bench.py:/bench.py:ro" \
               -v "$PWD/tests/quality/reasoning.json:/reasoning.json:ro" "$@" \
-              "$NAME" python3 /bench.py "$device" "$THREADS" "$CACHE_MIB" "$ROUNDS" | tee -a .bench/results.jsonl
+              "$image" python3 /bench.py "$device" "$THREADS" "$CACHE_MIB" "$ROUNDS" $mode | tee -a .bench/results.jsonl
           }
-          if [ "$STEP" != gpu ]; then measure cpu; fi
-          # Only the card itself: the processor has graphics of its own, which
-          # Vulkan can list first.
-          if [ "$STEP" != cpu ]; then measure gpu --device "/dev/dri/$CARD"; fi
+          failed=
+          for part in $PARTS; do
+            case "$part" in
+              cpu) measure cpu "$NAME" ;;
+              # Only the card itself: the processor has graphics of its own,
+              # which Vulkan can list first.
+              gpu) measure gpu "$NAME" --device "/dev/dri/$CARD" ;;
+              # shellcheck disable=SC2086
+              rocm) [ -n "$ROCM_CARD" ] && measure rocm "$NAME-rocm" $ROCM_CARD --security-opt seccomp=unconfined ;;
+            esac || failed="$failed $part"
+          done
+          [ -z "$failed" ] || { echo "::error::Not measured:$failed"; exit 1; }
 
       - name: Summary
         if: always()
@@ -275,7 +351,7 @@ jobs:
             echo "Measured $(date -u +%F): $THREADS threads, an expert cache of $CACHE_MIB MiB, $ROUNDS rounds, four 300-token answers at temperature 0 in each, and the reasoning set once."
             python3 .github/scripts/aidevgen-bench.py summary .bench/results.jsonl
             echo
-            echo "Exact keeps the model's answers. Lossy is aidevgen's balanced profile, which runs 5 of the model's 8 experts for each token. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise. A setup marked noisy shared the processor with other programs, so its speeds are too low."
+            echo "The model has 8 experts for each token. Aidevgen's exact and exact_fast use all of them, high 6, balanced 5, fast 4, faster 3, and turbo and turbo_plus 2. Its authors say the last four haven't passed their quality check. Memory is the most used at once, the model's file included. Thinking is off, and the reasoning set has only a few dozen questions, so a difference of a few is noise. A setup marked noisy shared the processor with other programs, so its speeds are too low."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
@@ -299,12 +375,12 @@ jobs:
         if: always()
         run: |
           docker rm -f "$NAME" >/dev/null 2>&1 || true
-          docker image rm "$NAME" >/dev/null 2>&1 || true
+          docker image rm "$NAME" "$NAME-rocm" >/dev/null 2>&1 || true
 
   # Artifacts expire within days here, so the rows also go to a branch.
   keep:
     needs: [due, bench]
-    if: github.event_name == 'schedule' && needs.bench.outputs.measured == 'success'
+    if: ${{ !cancelled() && (needs.bench.outputs.measured == 'success' && github.event_name == 'schedule' || contains(fromJSON('["success", "failure"]'), needs.bench.outputs.measured) && startsWith(inputs.step, 'profiles')) }}
     runs-on: ${{ fromJSON(vars.TRUSTED_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
@@ -312,16 +388,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: aidevgen-night-${{ needs.due.outputs.ref }}
+          name: ${{ github.event_name == 'schedule' && format('aidevgen-night-{0}', needs.due.outputs.ref) || 'aidevgen-bench' }}
           path: night
       - env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ needs.due.outputs.ref }}
+          REF: ${{ needs.due.outputs.ref || 'v1.2.7' }}
+          PART: ${{ inputs.step || 'cpu' }}
         run: |
           repo=repos/$GITHUB_REPOSITORY
           gh api "$repo/git/ref/heads/bench-results" >/dev/null 2>&1 ||
             gh api "$repo/git/refs" -f ref=refs/heads/bench-results -f sha="$GITHUB_SHA" >/dev/null
-          file="aidevgen/linux-rig-cpu-$(date -u +%F)-$REF-$GITHUB_RUN_ID.jsonl"
-          jq -n --arg message "Benchmarks: aidevgen $REF, $(date -u +%F)" --arg content "$(base64 -w0 night/results.jsonl)" \
-            '{message: $message, content: $content, branch: "bench-results"}' |
+          file="aidevgen/linux-rig-$PART-$(date -u +%F)-$REF-$GITHUB_RUN_ID.jsonl"
+          jq -n --arg message "Benchmarks: aidevgen $REF, $(date -u +%F)" --rawfile rows night/results.jsonl \
+            '{message: $message, content: ($rows | @base64), branch: "bench-results"}' |
             gh api -X PUT "$repo/contents/$file" --input - --jq '.content.html_url' | tee -a "$GITHUB_STEP_SUMMARY"
