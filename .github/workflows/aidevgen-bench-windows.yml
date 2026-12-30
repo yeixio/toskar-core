@@ -41,8 +41,8 @@ permissions:
   contents: read
 
 env:
-  AIDEVGEN_REF: v1.2.3prod
-  AIDEVGEN_SHA256: 2380ab673d00ba704d96ea8c65d167ab60d0f8b3842313a4ce5109677c5c5b2a
+  AIDEVGEN_REF: v1.2.7
+  AIDEVGEN_SHA256: 9dcfabda1d1bbd3e6dc9e0d38c6629386b01494081d5e5d9cac2f0c71e53eb71
   LLAMA_REF: b13050
   LLAMA_SHA256: b59a104a97489301c49165c86e4681a0cd43c10033614742d384a6faed21829e
   CUDA_SHA256: 8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6
@@ -270,6 +270,6 @@ jobs:
           gh api "$repo/git/ref/heads/bench-results" >/dev/null 2>&1 ||
             gh api "$repo/git/refs" -f ref=refs/heads/bench-results -f sha="$GITHUB_SHA" >/dev/null
           file="aidevgen/windows-laptop-$(date -u +%F)-$AIDEVGEN_REF-$GITHUB_RUN_ID.jsonl"
-          jq -n --arg message "Benchmarks: aidevgen $AIDEVGEN_REF on Windows, $(date -u +%F)" --arg content "$(base64 -w0 night/results.jsonl)" \
-            '{message: $message, content: $content, branch: "bench-results"}' |
+          jq -n --arg message "Benchmarks: aidevgen $AIDEVGEN_REF on Windows, $(date -u +%F)" --rawfile rows night/results.jsonl \
+            '{message: $message, content: ($rows | @base64), branch: "bench-results"}' |
             gh api -X PUT "$repo/contents/$file" --input - --jq '.content.html_url' | tee -a "$GITHUB_STEP_SUMMARY"

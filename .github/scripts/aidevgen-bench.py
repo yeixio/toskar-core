@@ -9,11 +9,15 @@ backward, so a computer that slows down or speeds up on the way touches them
 all. In the first round each also answers the
 reasoning set (tests/quality/reasoning.json), scored as reasoning_test.go
 scores it. Results go to stdout as JSON lines, and everything else to stderr.
+
+With "profiles" at the end, aidevgen's own launcher starts its engine, once
+with each of its profiles, and its settings are the launcher's choice.
 """
 import glob
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -36,7 +40,19 @@ REASONING = os.environ.get("REASONING", "/reasoning.json")
 TOSKAR = f"{MODELS}/toskar/Qwen4-35B-A3B-Q4_K_M.gguf"
 MANGO = f"{MODELS}/mango/Mango-Qwen4-35B-A3B-00001-of-00002.gguf"
 CHERRY = f"{MODELS}/cherry/Cherry-Qwen4-35B-A3B-00001-of-00002.gguf"
+LAUNCHER = os.path.join(os.path.dirname(AIDEVGEN), "aidevgen")
+LAUNCHER_LOG = os.path.join(os.path.dirname(AIDEVGEN), "aidevgen-log.txt")
 HEAD = "mtphead-Qwen4-35B-A3B-Q5_K.gguf"  # each model's repository has its own
+
+# From the one that changes nothing to the fastest. Its authors say the last
+# four haven't passed their quality check.
+PROFILES = ["exact", "exact_fast", "high", "balanced", "fast", "faster", "turbo", "turbo_plus"]
+# Where the launcher looks for its models: their repository and commit there.
+CACHE = "/tmp/hf"
+PUBLISHED = {
+    MANGO: ("Mango-Qwen4-35B-A3B-GGUF", "d91937e71a7a1b22b61b369fbfafbba5b58b2971"),
+    CHERRY: ("Cherry-Qwen4-35B-A3B-GPU-GGUF", "1f2e38826999ea3422848b353dc5f936f99507f3"),
+}
 
 PROMPTS = {
     "chat": "A customer's order arrived two weeks late and one item was broken. Write a reply that apologizes, explains the next steps, and offers a refund or a replacement.",
@@ -87,6 +103,63 @@ def cases(device, threads, cache_mib):
         ("aidevgen, Cherry, exact", AIDEVGEN, ["-m", CHERRY, *card, *theirs, *cache, *mtp, *exact]),
         ("aidevgen, Cherry, lossy (balanced)", AIDEVGEN, ["-m", CHERRY, *card, *theirs, *cache, *mtp, *lossy]),
     ]
+
+
+def profile_cases(device, threads, cache_mib):
+    """Every profile through the launcher, after stock llama.cpp with the same
+    file, except on ROCm, where only aidevgen has a build."""
+    stock = [] if device == "rocm" else [c for c in cases(device, threads, cache_mib) if c[1] == STOCK and "expert cache" != c[0].split(", ")[-1]]
+    model, where = ("mango", "cpu") if device == "cpu" else ("cherry", "gpu")
+    library = ["--library", device] if device == "rocm" else []
+    return stock + [
+        (f"aidevgen, {model.title()}, {p}", LAUNCHER, ["--model", model, "--where", where, "--profile", p, *library, "--chat-store", "off"])
+        for p in PROFILES
+    ]
+
+
+def link_models():
+    """Lay the models out as Hugging Face's downloads are, without copying them."""
+    for path, (name, commit) in PUBLISHED.items():
+        repo = f"{CACHE}/hub/models--aidevgen--{name}"
+        if os.path.isdir(repo) or not os.path.isfile(path):
+            continue
+        os.makedirs(f"{repo}/refs")
+        os.makedirs(f"{repo}/snapshots/{commit}")
+        with open(f"{repo}/refs/main", "w") as f:
+            f.write(commit)
+        for file in glob.glob(os.path.join(os.path.dirname(path), "*.gguf")):
+            os.symlink(file, f"{repo}/snapshots/{commit}/{os.path.basename(file)}")
+    os.environ["HF_HOME"] = CACHE
+
+
+def engine_pid(pid):
+    """The llama-server the launcher started."""
+    for path in glob.glob("/proc/[0-9]*/stat"):
+        try:
+            with open(path) as f:
+                name, rest = f.read().split("(", 1)[1].rsplit(")", 1)
+        except OSError:
+            continue
+        if name == "llama-server" and int(rest.split()[1]) == pid:
+            return int(path.split("/")[2])
+    raise RuntimeError("the launcher's llama-server wasn't found")
+
+
+def launched():
+    """What the launcher says it started: where, and its settings."""
+    for _ in range(30):  # its word comes just after the server's
+        with open(LOG) as f:
+            events = [json.loads(line) for line in f if line.startswith("{") and line.endswith("}\n")]
+        ready = next((e for e in events if e["event"] == "ready"), None)
+        if ready:
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError("the launcher didn't say it was ready")
+    setup = [e["setup"] for e in events if "setup" in e][-1]
+    return {k: ready.get(k) for k in ("model", "where", "profile", "context", "chat_bits")} | {
+        "retries": sum(e["event"] == "retry" for e in events), "command": setup.get("command"), "gave_up": setup.get("gave_up"),
+        "cards": next((e["pc"].get("cards") for e in events if "pc" in e), None)}
 
 
 def note(*words):
@@ -252,9 +325,14 @@ def wait(server, seconds):
 def run(device, round_, name, server, args):
     note(f"== {device}, round {round_}: {name}")
     row = {"device": device, "round": round_, "case": name}
+    launcher = server == LAUNCHER
+    where = ["--json", "--no-browser"] if launcher else ["--host", "127.0.0.1"]
+    logs = [LOG, LAUNCHER_LOG] if launcher else [LOG]
+    if launcher and os.path.exists(LAUNCHER_LOG):
+        os.remove(LAUNCHER_LOG)
     memory = Memory()
     with open(LOG, "w") as log:
-        p = subprocess.Popen([server, *args, "--host", "127.0.0.1", "--port", str(PORT)], stdout=log, stderr=log)
+        p = subprocess.Popen([server, *args, *where, "--port", str(PORT)], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=not WINDOWS)
         memory.pid = p.pid
         memory.start()
         try:
@@ -262,6 +340,10 @@ def run(device, round_, name, server, args):
             if not wait(p, 1200):
                 raise RuntimeError("the server didn't start")
             row["load_seconds"] = round(time.time() - started, 1)
+            pid = p.pid
+            if launcher:
+                pid = memory.pid = engine_pid(p.pid)
+                print(json.dumps({**row, "prompt": "setup", **launched()}), flush=True)
             # Unmeasured answers first: a model bigger than the memory at hand
             # is still being read from disk for a while, and the expert cache
             # starts empty.
@@ -269,7 +351,7 @@ def run(device, round_, name, server, args):
                 ask(prompt, 300)
             if device != "cpu" and memory.card < 2**30:
                 raise RuntimeError("the model isn't on the card")
-            others = Others(p.pid)
+            others = Others(pid)
             for kind, prompt in PROMPTS.items():
                 text, t = ask(prompt, 300)
                 print(json.dumps({**row, "prompt": kind, "tokens": t["predicted_n"], "write": t["predicted_per_second"], "text": text}), flush=True)
@@ -280,8 +362,9 @@ def run(device, round_, name, server, args):
                 print(json.dumps({**row, "prompt": "reasoning", **reasoning()}), flush=True)
         except Exception as e:  # one case failing leaves the others to run
             note(f"failed: {e}")
-            with open(LOG) as f:
-                note("".join(f.readlines()[-40:]))
+            for path in filter(os.path.exists, logs):
+                with open(path, errors="replace") as f:
+                    note("".join(f.readlines()[-40:]))
             print(json.dumps({**row, "failed": str(e)}), flush=True)
         finally:
             memory.done.set()
@@ -291,13 +374,20 @@ def run(device, round_, name, server, args):
             except subprocess.TimeoutExpired:
                 p.kill()
                 p.wait()
-    with open(LOG) as f:
-        for line in f:
+            if launcher:
+                try:  # an engine it may have left
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+    for path in filter(os.path.exists, logs):
+        with open(path, errors="replace") as f:
+            lines = f.readlines()
+        for line in lines:
             if any(w in line for w in ("expert cache", "MoE cache", "buffer size", "offloaded", "AIDEV_", "acceptance")):
                 note("  " + line.rstrip()[:200])
 
 
-TITLES = {"cpu": "Processor only", "gpu": "Graphics card (Vulkan)", "cuda": "NVIDIA card (CUDA)"}
+TITLES = {"cpu": "Processor only", "gpu": "Graphics card (Vulkan)", "cuda": "NVIDIA card (CUDA)", "rocm": "Graphics card (ROCm)"}
 
 
 def summary(path):
@@ -330,7 +420,10 @@ def summary(path):
             # Stock llama.cpp with the same model file.
             stock = next((n for n in first if n.startswith("llama.cpp") and name.startswith("aidevgen") and name.split(", ")[1] in n), None)
             same = f"{sum(first[stock].get(k) == v for k, v in first[name].items())} of {len(first[name])}" if stock else "-"
-            failed = " (a round failed)" if any("failed" in r for r in of) else ""
+            # Where the launcher ran it, when that isn't where it was told to.
+            place = next((r["where"] for r in of if r.get("prompt") == "setup"), None)
+            moved = f" (ran on: {place})" if place and place != ("cpu" if device == "cpu" else "gpu") else ""
+            failed = moved + " (a round failed)" if any("failed" in r for r in of) else moved
             busy = max((r["others"] for r in used), default=0)
             noisy = " (noisy)" if busy > 1.5 else ""
             print(f"| {name}{failed}{noisy} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
@@ -344,6 +437,9 @@ if __name__ == "__main__":
         summary(sys.argv[2])
     elif sys.argv[1] == "quiet":
         sys.exit(0 if quiet(int(sys.argv[2])) else 3)
+    elif sys.argv[1] == "choices":  # what the launcher says of this computer
+        link_models()
+        print(subprocess.run([LAUNCHER, "--dothemath", *sys.argv[2:]], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout)
     elif sys.argv[1] == "look":  # that this computer's readings work
         print(json.dumps({"available_gib": round(available_kib() / 2**20, 1), "card_used_gib": round(card_bytes() / 2**30, 1),
                           "own_mib": resident_kib(os.getpid()) // 1024, "own_seconds": process_seconds(os.getpid()),
@@ -352,9 +448,12 @@ if __name__ == "__main__":
         if WINDOWS:
             windows.stay_awake()
         device, threads, cache_mib, rounds = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-        todo = cases(device, threads, cache_mib)
+        profiles = sys.argv[5:] == ["profiles"]
+        if profiles:
+            link_models()
+        todo = (profile_cases if profiles else cases)(device, threads, cache_mib)
         if device != "cpu":
-            found = subprocess.run([STOCK, "--list-devices"], capture_output=True, text=True)
+            found = subprocess.run([AIDEVGEN if device == "rocm" else STOCK, "--list-devices"], capture_output=True, text=True)
             note(found.stdout + found.stderr)
         for n in range(1, rounds + 1):
             for case in todo if n % 2 else reversed(todo):
