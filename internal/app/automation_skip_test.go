@@ -133,3 +133,19 @@ func TestTriggerRunsTakeOnlyTheirActions(t *testing.T) {
 		t.Fatalf("note = %q", actionsNote(porch))
 	}
 }
+
+// A run is told it is the automation's run, so a task that still says when
+// it runs isn't scheduled again. One that talks at a door has its own words.
+func TestRunKnowsItIsTheRun(t *testing.T) {
+	a, _ := memoryApp(t)
+	ctx := context.Background()
+	env := &automationEnv{base: &chatExecEnv{app: a, ctx: ctx, trace: &turnTrace{}}}
+	task := "Every day at 9 AM, tell me one fun fact about Alaska."
+	if got := env.TurnInstructions(ctx, task); !strings.HasSuffix(got, runInstruction) {
+		t.Fatalf("instructions = %q", got)
+	}
+	env.speaks = true
+	if got := env.TurnInstructions(ctx, task); strings.Contains(got, runInstruction) {
+		t.Fatalf("a door's run got them too: %q", got)
+	}
+}

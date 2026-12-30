@@ -1245,7 +1245,7 @@ func New(opts Options) (*App, error) {
 	a.API.BindRatings(a.Ratings)
 	a.identity = identity
 	if client := newPushClient(a); client != nil {
-		a.Notifications.SetPush(&pushSender{store: a.Push, client: client})
+		a.Notifications.SetPush(&pushSender{store: a.Push, client: client, logger: a.Logger})
 		a.API.BindPush(a.Push, client)
 	}
 	a.joinTokens = &join.Tokens{DB: db.SQL}

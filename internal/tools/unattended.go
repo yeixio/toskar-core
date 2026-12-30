@@ -13,6 +13,9 @@ import (
 // permissions because no one answered (spec §59).
 var ErrNeedsApproval = contracts.NewError("NEEDS_APPROVAL", nil, errors.New("needs your approval for this automation"))
 
+// scheduleToolID drafts an automation in a chat, for a person to confirm.
+const scheduleToolID = "automations.schedule"
+
 // UnattendedPolicy is the policy a scheduled run may use for one tool.
 //
 // The profile stays the ceiling: Deny is never lifted. A tool approved when
@@ -27,7 +30,10 @@ func UnattendedPolicy(profile contracts.AIProfile, granted []string, toolID stri
 		return "", fmt.Errorf("tool id is required")
 	}
 	def, ok := Lookup(toolID)
-	if !ok {
+	// A run is the scheduled task itself. Offered the tool that drafts one,
+	// a model tried to schedule "Every day at 9, tell me a fun fact" again
+	// instead of telling it.
+	if !ok || toolID == scheduleToolID {
 		return "", fmt.Errorf("tool %q is not allowed for unattended execution", toolID)
 	}
 	policy := strings.ToLower(strings.TrimSpace(PolicyForProfile(profile, toolID)))

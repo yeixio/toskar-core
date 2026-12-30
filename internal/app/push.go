@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/url"
 	"os"
 	"sync"
@@ -17,6 +18,7 @@ import (
 type pushSender struct {
 	store  *push.Store
 	client *push.Client
+	logger *slog.Logger
 
 	// delivered is which devices took which notification, so a retry goes
 	// only to the ones that didn't (#1267); kept a day, past the outbox's
@@ -85,6 +87,14 @@ func (p *pushSender) Host() string {
 	return u.Host
 }
 
+// warn logs one device's failure. When another device took the notification,
+// the delivery counts as done, so the log is the only place that says so.
+func (p *pushSender) warn(ctx context.Context, what string, r push.Registration, err error) {
+	if p.logger != nil {
+		p.logger.WarnContext(ctx, what, "platform", r.Platform, "key_id", r.KeyID, "error", err)
+	}
+}
+
 // SendToPerson sends to each of the person's devices that hasn't taken this
 // notification yet. A device that failed for a passing reason makes it an
 // error, so the outbox tries again, and the retry skips the devices that
@@ -111,8 +121,10 @@ func (p *pushSender) SendToPerson(ctx context.Context, personID string, m gjalla
 			p.tookNow(m.NotificationID, r.KeyID)
 		case errors.Is(err, push.ErrGone):
 			_ = p.store.Remove(ctx, r.KeyID)
+			p.warn(ctx, "a device no longer takes notifications, so it has to turn them on again", r, err)
 		default:
 			last = err
+			p.warn(ctx, "a device didn't take a notification", r, err)
 		}
 	}
 	if last == nil {

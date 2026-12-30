@@ -1,14 +1,17 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -58,11 +61,15 @@ func TestPushRetriesOnlyTheDevicesThatMissedIt(t *testing.T) {
 	}))
 	defer relay.Close()
 	_, priv, _ := ed25519.GenerateKey(rand.Reader)
-	p := &pushSender{store: regs, client: &push.Client{Relay: relay.URL, Key: priv}}
+	var log bytes.Buffer
+	p := &pushSender{store: regs, client: &push.Client{Relay: relay.URL, Key: priv}, logger: slog.New(slog.NewTextHandler(&log, nil))}
 	m := gjallarhorn.PushMessage{Title: "Back in stock", NotificationID: "n1"}
 
 	if _, err := p.SendToPerson(ctx, "sam", m); err == nil {
 		t.Fatal("the iPad missed it, and that wasn't an error, so it would never be retried")
+	}
+	if out := log.String(); !strings.Contains(out, "key_id=ipad") || strings.Contains(out, "key_id=iphone") || strings.Contains(out, "h-ipad") {
+		t.Fatalf("the log should name the iPad only, without its handle: %s", out)
 	}
 	mu.Lock()
 	ipadDown = false
