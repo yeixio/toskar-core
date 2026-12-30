@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.18.1] - 2026-12-30
+
+### Fixed
+
+- **An automation made in chat does its task.** Asked to "tell me one fun fact every day at 9 AM", its run could answer that it couldn't set up the schedule, instead of telling the fact. A run now knows it is the scheduled run, and can't schedule another. Your own time zone after the time, such as "9 AM AKST", no longer ends up in the automation's name and task.
+- **Missing notifications on one device show in the log.** When one phone took a notification and another couldn't, nothing said so.
+
 ## [1.18.0] - 2026-12-29
 
 ### Added
