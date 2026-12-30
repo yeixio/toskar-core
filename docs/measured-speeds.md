@@ -78,6 +78,6 @@ Measured on 2026-12-29 (Avalon 1f5093d9f, ROCm 7.2.4) on the computer above, wit
 - With 28 GB of memory it's about as fast as with 48 once it's warm. With 14 GB it's about half as fast.
 - On GSM8K's first 200 math problems it got 196 right (98%).
 - On Toskar's [quality set](quality.md) it got 69 of 72 cases right (96%), 3 of 3 long tasks, and 6 of 8 coding tasks. The set's other 5 cases need more than a model server.
-- **It wasn't stable.** With 48 GB allowed, the server was killed twice in those 15 minutes, most likely for using more memory than that. The test started it again and asked the question once more.
+- **It wasn't stable.** It went over the 48 GB it was allowed, and the system killed it: once as this set began in an earlier run, then twice in those 15 minutes. The test started it again and asked the question once more.
 - In a container, ROCm finds no card unless the container gets the device of every AMD graphics chip, the processor's own included. Without a card, Avalon wrote 2 to 5 tokens a second.
 - A memory limit on the server isn't the same as a computer with that much memory, where the system and the driver need some too.

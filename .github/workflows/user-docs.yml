@@ -27,18 +27,22 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        # The checks only compare the pull request's merge commit with its
+        # first parent, the base branch. All of the history brings every
+        # branch, apt's packages too, and took over 5 minutes on a runner
+        # that didn't have it (#1844).
         with:
-          fetch-depth: 0
+          fetch-depth: 2
       - name: A feature ships its page
         env:
-          BASE: origin/${{ github.base_ref }}
+          BASE: HEAD^1
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: python3 scripts/check-user-guide.py pr --base "$BASE"
       # A reminder, not a failure (#450).
       - name: Whoever reported it is thanked
         if: ${{ !cancelled() }}
         env:
-          BASE: origin/${{ github.base_ref }}
+          BASE: HEAD^1
           PR_BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/changelog.py reporters --base "$BASE"
