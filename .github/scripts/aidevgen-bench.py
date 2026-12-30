@@ -6,7 +6,8 @@ on Windows straight from aidevgen-bench-windows.yml.
 Every case starts its own llama-server, answers the same prompts at
 temperature 0, and stops it. The cases run in turn, forward and then
 backward, so a computer that slows down or speeds up on the way touches them
-all. In the first round each also answers the
+all. A setup that other programs disturbed in every round gets up to two more.
+In the first round each also answers the
 reasoning set (tests/quality/reasoning.json), scored as reasoning_test.go
 scores it. Results go to stdout as JSON lines, and everything else to stderr.
 
@@ -160,6 +161,9 @@ def launched():
     return {k: ready.get(k) for k in ("model", "where", "profile", "context", "chat_bits")} | {
         "retries": sum(e["event"] == "retry" for e in events), "command": setup.get("command"), "gave_up": setup.get("gave_up"),
         "cards": next((e["pc"].get("cards") for e in events if "pc" in e), None)}
+
+
+NOISY = 1.5  # busy cores of other programs, above which a round doesn't count
 
 
 def note(*words):
@@ -323,6 +327,8 @@ def wait(server, seconds):
 
 
 def run(device, round_, name, server, args):
+    """Measure one case once. True if it failed or other programs disturbed it."""
+    noisy = True
     note(f"== {device}, round {round_}: {name}")
     row = {"device": device, "round": round_, "case": name}
     launcher = server == LAUNCHER
@@ -357,7 +363,9 @@ def run(device, round_, name, server, args):
                 print(json.dumps({**row, "prompt": kind, "tokens": t["predicted_n"], "write": t["predicted_per_second"], "text": text}), flush=True)
             _, t = ask(LONG, 16)
             print(json.dumps({**row, "prompt": "long", "tokens": t["prompt_n"], "read": t["prompt_per_second"]}), flush=True)
-            print(json.dumps({**row, "prompt": "memory", **memory.result(), "others": others.cores()}), flush=True)
+            busy = others.cores()
+            noisy = busy > NOISY
+            print(json.dumps({**row, "prompt": "memory", **memory.result(), "others": busy}), flush=True)
             if round_ == 1:
                 print(json.dumps({**row, "prompt": "reasoning", **reasoning()}), flush=True)
         except Exception as e:  # one case failing leaves the others to run
@@ -385,6 +393,7 @@ def run(device, round_, name, server, args):
         for line in lines:
             if any(w in line for w in ("expert cache", "MoE cache", "buffer size", "offloaded", "AIDEV_", "acceptance")):
                 note("  " + line.rstrip()[:200])
+    return noisy
 
 
 TITLES = {"cpu": "Processor only", "gpu": "Graphics card (Vulkan)", "cuda": "NVIDIA card (CUDA)", "rocm": "Graphics card (ROCm)"}
@@ -407,6 +416,10 @@ def summary(path):
                 first.setdefault(r["case"], {}).setdefault(r["prompt"], r["text"])
         for name in names:
             of = [r for r in mine if r["case"] == name]
+            # Speeds come from the quiet rounds, if there are any.
+            loud = {r["round"] for r in of if r.get("others", 0) > NOISY}
+            if {r["round"] for r in of if "others" in r} - loud:
+                of = [r for r in of if r["round"] not in loud or "right" in r]
             good = [r for r in of if "write" in r]
             if not good:
                 print(f"| {name} | failed | | | | | | | | |")
@@ -425,7 +438,7 @@ def summary(path):
             moved = f" (ran on: {place})" if place and place != ("cpu" if device == "cpu" else "gpu") else ""
             failed = moved + " (a round failed)" if any("failed" in r for r in of) else moved
             busy = max((r["others"] for r in used), default=0)
-            noisy = " (noisy)" if busy > 1.5 else ""
+            noisy = " (noisy)" if busy > NOISY else ""
             print(f"| {name}{failed}{noisy} | {mean([r['write'] for r in good]):.1f} | {', '.join(f'{mean(v):.1f}' for v in rounds.values())} "
                   f"| {f'{mean(reads):.0f}' if reads else '-'} | {max((r['ram_gib'] for r in used), default=0):.1f} "
                   f"| {max((r['card_gib'] for r in used), default=0):.1f} | {score} | {mean([r['load_seconds'] for r in good]):.0f} | {same} "
@@ -455,6 +468,10 @@ if __name__ == "__main__":
         if device != "cpu":
             found = subprocess.run([AIDEVGEN if device == "rocm" else STOCK, "--list-devices"], capture_output=True, text=True)
             note(found.stdout + found.stderr)
-        for n in range(1, rounds + 1):
-            for case in todo if n % 2 else reversed(todo):
-                run(device, n, *case)
+        loud = {case[0]: True for case in todo}
+        for n in range(1, rounds + 3):
+            if n > rounds:
+                todo = [case for case in todo if loud[case[0]]]
+            for case in todo if n % 2 else todo[::-1]:
+                noisy = run(device, n, *case)
+                loud[case[0]] = loud[case[0]] and noisy
