@@ -72,6 +72,10 @@ func TestWantedAndGaveWay(t *testing.T) {
 	if v, _ := w.Wanted(ctx, "Hello.", "", "en-US"); v != chosen {
 		t.Fatalf("the chosen voice: %q", v)
 	}
+	// Names alone don't say their language, and still get the chosen voice.
+	if v, _ := w.Wanted(ctx, "Stars Sam Rockwell, Scarlett Johansson, Tom Waits.", "", ""); v != chosen {
+		t.Fatalf("a sentence of names: %q", v)
+	}
 	if v, _ := w.Wanted(ctx, "Hello.", "af_heart", "en"); v != "af_heart" {
 		t.Fatalf("a voice asked for: %q", v)
 	}
