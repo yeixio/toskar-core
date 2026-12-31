@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Rune } from '@/components/ui/Realm'
+import { RecordingDot } from '@/features/notes/RecordingDot'
 import { api } from '@/lib/api'
 import { useRole } from '@/lib/role'
 import { realms } from '@/lib/realms'
@@ -12,17 +13,18 @@ import { useUIStore } from '@/stores/uiStore'
 import { NotificationBell } from './NotificationBell'
 
 // Primary navigation (#1374, docs/settings-inventory.md section 6.1): the
-// six places people work in, as ChatGPT and Claude have them, and above them
+// seven places people work in, Notes among them, and above them
 // the Dashboard (#344), while Toskar still opens on Chat. What sets up or
 // runs the computer is in Settings, at the foot. Visitors see Chat,
 // Members their automations and the news, Admins and the Owner everything
 // (#203). Labels are keys in the common namespace.
 const primaryNav = [
   // The experimental layout's Home (see features/home); it holds the
-  // Dashboard's link, so the list stays at seven places.
+  // Dashboard's link, so the list stays at eight places.
   { to: '/home', label: 'nav.home', experimental: true },
   { to: '/dashboard', label: 'nav.dashboard', admin: true },
   { to: '/chat', label: 'nav.chat' },
+  { to: '/notes', label: 'nav.notes', member: true },
   { to: '/automations', label: 'nav.automations', member: true },
   { to: '/knowledge', label: 'nav.knowledge', admin: true },
   { to: '/profiles', label: 'nav.profiles', admin: true },
@@ -65,6 +67,7 @@ function NavItem({ to, label }: { to: string; label: string }) {
       {/* Home, in the experimental layout, has no realm yet; its label still lines up. */}
       {realm ? <Rune id={realm.rune} className="nav-rune h-4 w-2.5" /> : <span className="h-4 w-2.5 shrink-0" aria-hidden />}
       {label}
+      {to === '/notes' ? <RecordingDot /> : null}
     </NavLink>
   )
 }

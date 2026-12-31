@@ -391,5 +391,15 @@
   "TOOL_DENIED": "不允许使用此工具。",
   "PLUGIN_LIST_UNAVAILABLE": "无法从 toskar.ai 读取插件目录。请检查网络连接后重试。",
   "PLUGIN_DOWNLOAD_FAILED": "无法从 GitHub 下载插件文件。请稍后重试。",
-  "PLUGIN_FILE_CHANGED": "GitHub 上的文件与 MCP Registry 中列出的不一致，因此 Toskar 没有保留它。作者可能已替换该文件。请明天再试，或告知作者。"
+  "PLUGIN_FILE_CHANGED": "GitHub 上的文件与 MCP Registry 中列出的不一致，因此 Toskar 没有保留它。作者可能已替换该文件。请明天再试，或告知作者。",
+  "NOTE_NOT_FOUND": "这条笔记已被删除。",
+  "NOTE_TOO_LONG": "太长了。笔记标题最多 {{title}} 个字符，正文最多 {{text}} 个字符。",
+  "NOTE_FULL": "最多可以保存 {{max}} 条笔记。请先删除一些。",
+  "NOTE_BUSY": "这条笔记还在处理中。请等它完成。",
+  "NOTE_RECORDED": "这条笔记已有录音。请新建一条笔记。",
+  "NOTE_EMPTY": "这条笔记还没有内容。",
+  "NOTE_SILENT": "录音里没有听到任何话。请检查是否用了正确的麦克风。",
+  "NOTE_NOT_AUDIO": "这不是录音。请使用 MP3、M4A 或 WAV 等音频文件。",
+  "NOTE_NO_SUMMARY": "模型没有写出可用的总结。请重试，或在“模型”中选择更大的主模型。",
+  "NOTE_FAILED": "无法完成这条笔记。请重试。"
 }

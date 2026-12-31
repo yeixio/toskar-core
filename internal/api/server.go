@@ -397,6 +397,7 @@ type Server struct {
 	knowledge   KnowledgeService
 	projects    ProjectService
 	lists       *lists.Store
+	notes       NoteService
 	private     *private.Store
 	swarms      SwarmService
 	memory      *muninn.Store
@@ -597,6 +598,7 @@ func (s *Server) routes() {
 	s.meaningsRoutes(api)
 	s.projectRoutes(api)
 	s.listRoutes(api)
+	s.noteRoutes(api)
 	s.privateRoutes(api)
 	s.swarmRoutes(api)
 	s.memoryRoutes(api)

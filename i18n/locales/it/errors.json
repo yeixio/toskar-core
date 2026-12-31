@@ -391,5 +391,15 @@
   "TOOL_DENIED": "Questo strumento non è consentito.",
   "PLUGIN_LIST_UNAVAILABLE": "Non è stato possibile leggere l'elenco dei plugin da toskar.ai. Controlla la connessione a Internet e riprova.",
   "PLUGIN_DOWNLOAD_FAILED": "Non è stato possibile scaricare il file del plugin da GitHub. Riprova tra poco.",
-  "PLUGIN_FILE_CHANGED": "Il file su GitHub non è quello indicato nel registro MCP, quindi Toskar non l'ha tenuto. Forse chi l'ha creato l'ha sostituito. Riprova domani o avvisalo."
+  "PLUGIN_FILE_CHANGED": "Il file su GitHub non è quello indicato nel registro MCP, quindi Toskar non l'ha tenuto. Forse chi l'ha creato l'ha sostituito. Riprova domani o avvisalo.",
+  "NOTE_NOT_FOUND": "Quella nota è stata eliminata.",
+  "NOTE_TOO_LONG": "È troppo lungo. Una nota contiene un titolo fino a {{title}} caratteri e fino a {{text}} caratteri di testo.",
+  "NOTE_FULL": "Puoi tenere {{max}} note. Eliminane prima qualcuna.",
+  "NOTE_BUSY": "Questa nota è ancora in lavorazione. Aspetta che finisca.",
+  "NOTE_RECORDED": "Questa nota ha già una registrazione. Inizia un’altra nota.",
+  "NOTE_EMPTY": "In questa nota non c’è ancora nulla.",
+  "NOTE_SILENT": "Nella registrazione non si sente nessuna parola. Controlla che sia stato usato il microfono giusto.",
+  "NOTE_NOT_AUDIO": "Non è una registrazione. Usa un file audio come MP3, M4A o WAV.",
+  "NOTE_NO_SUMMARY": "Il modello non ha scritto un riassunto utilizzabile. Riprova o scegli un modello principale più grande in Modelli.",
+  "NOTE_FAILED": "Non è stato possibile completare la nota. Riprova."
 }

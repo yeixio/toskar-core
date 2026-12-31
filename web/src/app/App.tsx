@@ -38,6 +38,8 @@ import { KnowledgePage } from '@/features/knowledge/KnowledgePage'
 import { MemoryPage } from '@/features/memory/MemoryPage'
 import { ListsPage } from '@/features/lists/ListsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { NotePage } from '@/features/notes/NotePage'
+import { NotesPage } from '@/features/notes/NotesPage'
 import { NewsPage } from '@/features/news/NewsPage'
 import { TrainPage } from '@/features/train/TrainPage'
 import { InvitePage } from '@/features/people/InvitePage'
@@ -162,6 +164,8 @@ export function App() {
                 <Route path="models" element={<RequireRole min="admin"><ModelsPage /></RequireRole>} />
                 <Route path="models/train" element={<RequireRole min="admin"><TrainPage /></RequireRole>} />
                 <Route path="knowledge" element={<RequireRole min="admin"><KnowledgePage /></RequireRole>} />
+                <Route path="notes" element={<RequireRole min="member"><NotesPage /></RequireRole>} />
+                <Route path="notes/:id" element={<RequireRole min="member"><NotePage /></RequireRole>} />
                 <Route path="news" element={<RequireRole min="member"><NewsPage /></RequireRole>} />
                 <Route path="profiles" element={<RequireRole min="admin"><ProfilesPage /></RequireRole>} />
                 {/* Settings' categories (#1374, #1321, docs/settings-inventory.md). */}

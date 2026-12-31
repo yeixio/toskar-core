@@ -121,6 +121,9 @@ type Transcript struct {
 	Duration float64   `json:"duration"`
 	Text     string    `json:"text"`
 	Segments []Segment `json:"segments"`
+	// Next is where the part after this one starts, in seconds, and 0 after
+	// the last (TranscribePart).
+	Next float64 `json:"next,omitempty"`
 }
 
 // ensure is the speech environment's Python, installed the first time.
@@ -228,6 +231,13 @@ func lastLine(stderr string, err error) string {
 // default) or accurate; language is an ISO code such as "de", or empty to
 // detect it.
 func (e *Engine) Transcribe(ctx context.Context, name string, audio []byte, quality, language string) (Transcript, error) {
+	return e.TranscribePart(ctx, name, audio, quality, language, 0, 0)
+}
+
+// TranscribePart is Transcribe for about length seconds of a long
+// recording, from start. Other speech work gets its turn between parts. A
+// length of 0 is the whole recording at once.
+func (e *Engine) TranscribePart(ctx context.Context, name string, audio []byte, quality, language string, start, length float64) (Transcript, error) {
 	if len(audio) > maxAudioBytes {
 		return Transcript{}, fmt.Errorf("%s is larger than %d MB", name, maxAudioBytes>>20)
 	}
@@ -241,10 +251,12 @@ func (e *Engine) Transcribe(ctx context.Context, name string, audio []byte, qual
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.beforeWhisper(ctx, model)
+	cfg := map[string]any{"model": model, "models_dir": filepath.Join(e.Dir, "whisper"), "language": language}
+	if length > 0 {
+		cfg["start"], cfg["length"] = start, length
+	}
 	var t Transcript
-	err := e.run(ctx, transcribeScript,
-		map[string]any{"model": model, "models_dir": filepath.Join(e.Dir, "whisper"), "language": language},
-		map[string][]byte{"audio" + strings.ToLower(filepath.Ext(name)): audio}, &t)
+	err := e.run(ctx, transcribeScript, cfg, map[string][]byte{"audio" + strings.ToLower(filepath.Ext(name)): audio}, &t)
 	return t, err
 }
 

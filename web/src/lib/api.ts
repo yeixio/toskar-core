@@ -196,6 +196,8 @@ import type {
   ProjectChatView,
   ProjectInput,
   ProjectMember,
+  Note,
+  NotePatch,
   SharedList,
   SharedListItem,
   PrivateItem,
@@ -752,6 +754,11 @@ export type AnywhereSubscription = {
   relay?: string
   /** What the checkout charges for each plan, from billing; missing until billing answers (#1257). */
   prices?: Partial<Record<'monthly' | 'yearly', { amount: number; currency: string }>>
+}
+
+/** What a request answers, for one that always has a body. */
+async function answered<T>(answer: Promise<T | null>): Promise<T> {
+  return (await answer) as T
 }
 
 export const api = {
@@ -1321,6 +1328,20 @@ export const api = {
     request<PrivateItem>(`/api/v1/private/items/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(item) }),
   deletePrivateItems: (ids: string[]) =>
     request<{ deleted: number }>('/api/v1/private/items/delete', { method: 'POST', body: JSON.stringify({ ids }) }),
+  /** The person's own notes, newest first; query finds words in them (contract 1.223). */
+  listNotes: async (query = '') => (await request<Note[]>(`/api/v1/notes${query ? `?q=${encodeURIComponent(query)}` : ''}`)) ?? [],
+  getNote: (id: string) => answered(request<Note>(`/api/v1/notes/${encodeURIComponent(id)}`)),
+  createNote: () => answered(request<Note>('/api/v1/notes', { method: 'POST', body: '{}' })),
+  updateNote: (id: string, patch: NotePatch) =>
+    answered(request<Note>(`/api/v1/notes/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) })),
+  deleteNote: (id: string) => request<null>(`/api/v1/notes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** Gives a note its recording, an uploaded file, and starts writing it out. */
+  recordNote: (id: string, artifactId: string) =>
+    answered(request<Note>(`/api/v1/notes/${encodeURIComponent(id)}/recording`, { method: 'POST', body: JSON.stringify({ artifact_id: artifactId }) })),
+  deleteNoteRecording: (id: string) => answered(request<Note>(`/api/v1/notes/${encodeURIComponent(id)}/recording`, { method: 'DELETE' })),
+  summarizeNote: (id: string) => answered(request<Note>(`/api/v1/notes/${encodeURIComponent(id)}/summarize`, { method: 'POST' })),
+  /** Starts a chat that has read the note. */
+  chatAboutNote: (id: string) => answered(request<Conversation>(`/api/v1/notes/${encodeURIComponent(id)}/chat`, { method: 'POST' })),
   /** The lists every Member shares, such as the shopping list (#1364). */
   listSharedLists: async () => (await request<SharedList[]>('/api/v1/lists')) ?? [],
   createSharedList: (name: string) => request<SharedList>('/api/v1/lists', { method: 'POST', body: JSON.stringify({ name }) }),

@@ -20,6 +20,7 @@ const pageTitles: Record<string, string> = {
   '/models': 'nav.models',
   '/models/train': 'nav.train',
   '/knowledge': 'nav.knowledge',
+  '/notes': 'nav.notes',
   '/news': 'nav.news',
   '/profiles': 'nav.profiles',
   '/settings': 'nav.settings',
@@ -28,6 +29,7 @@ const pageTitles: Record<string, string> = {
 function pageTitle(pathname: string): string | undefined {
   const settingsPage = /^\/settings\/([a-z-]+)$/.exec(pathname)
   if (settingsPage) return `settings:sections.${settingsPage[1]}`
+  if (pathname.startsWith('/notes/')) return pageTitles['/notes']
   return pageTitles[pathname]
 }
 

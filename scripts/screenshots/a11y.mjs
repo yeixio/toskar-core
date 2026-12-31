@@ -26,6 +26,8 @@ const allPages = [
   '/knowledge',
   '/memory',
   '/lists',
+  '/notes',
+  '/notes/note-launch',
   '/private',
   '/nodes',
   '/performance',

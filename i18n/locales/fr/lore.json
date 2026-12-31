@@ -99,6 +99,11 @@
       "meaning": "Huginn, le corbeau de la pensée d’Odin, rapporte les nouvelles du monde de l’IA.",
       "story": "Chaque matin, Huginn et Muninn survolent le monde et reviennent raconter à Odin ce qu’ils ont vu. Huginn est la pensée ; Muninn, la mémoire.",
       "rune": "Dagaz, la rune du jour"
+    },
+    "notes": {
+      "meaning": "Saga est la déesse de ce qui se raconte. Notes garde ce qui a été dit.",
+      "story": "Saga vit à Sökkvabekk, où murmurent des vagues fraîches. Chaque jour, Odin et elle s’y assoient et boivent dans des coupes d’or.",
+      "rune": "Perthro, la rune de ce qui est caché et raconté"
     }
   }
 }

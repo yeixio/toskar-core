@@ -391,5 +391,15 @@
   "TOOL_DENIED": "不允許使用此工具。",
   "PLUGIN_LIST_UNAVAILABLE": "無法從 toskar.ai 讀取外掛程式目錄。請檢查網路連線後再試一次。",
   "PLUGIN_DOWNLOAD_FAILED": "無法從 GitHub 下載外掛程式檔案。請稍後再試一次。",
-  "PLUGIN_FILE_CHANGED": "GitHub 上的檔案與 MCP Registry 列出的不同，因此 Toskar 沒有保留它。作者可能已更換檔案。請明天再試，或告知作者。"
+  "PLUGIN_FILE_CHANGED": "GitHub 上的檔案與 MCP Registry 列出的不同，因此 Toskar 沒有保留它。作者可能已更換檔案。請明天再試，或告知作者。",
+  "NOTE_NOT_FOUND": "這則筆記已被刪除。",
+  "NOTE_TOO_LONG": "太長了。筆記標題最多 {{title}} 個字元，內文最多 {{text}} 個字元。",
+  "NOTE_FULL": "最多可以保存 {{max}} 則筆記。請先刪除一些。",
+  "NOTE_BUSY": "這則筆記還在處理中。請等它完成。",
+  "NOTE_RECORDED": "這則筆記已有錄音。請新增一則筆記。",
+  "NOTE_EMPTY": "這則筆記還沒有內容。",
+  "NOTE_SILENT": "錄音裡沒有聽到任何話。請檢查是否用了正確的麥克風。",
+  "NOTE_NOT_AUDIO": "這不是錄音。請使用 MP3、M4A 或 WAV 等音訊檔。",
+  "NOTE_NO_SUMMARY": "模型沒有寫出可用的摘要。請重試，或在「模型」中選擇更大的主要模型。",
+  "NOTE_FAILED": "無法完成這則筆記。請重試。"
 }

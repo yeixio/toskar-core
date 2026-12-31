@@ -148,6 +148,17 @@ var memberRoutes = map[string]bool{
 	"PUT /api/v1/private/items/{id}":    true,
 	"DELETE /api/v1/private/items/{id}": true,
 
+	// One's own notes and recordings.
+	"GET /api/v1/notes":                   true,
+	"POST /api/v1/notes":                  true,
+	"GET /api/v1/notes/{id}":              true,
+	"PATCH /api/v1/notes/{id}":            true,
+	"DELETE /api/v1/notes/{id}":           true,
+	"POST /api/v1/notes/{id}/recording":   true,
+	"DELETE /api/v1/notes/{id}/recording": true,
+	"POST /api/v1/notes/{id}/summarize":   true,
+	"POST /api/v1/notes/{id}/chat":        true,
+
 	// The lists every Member shares, such as the shopping list (#1364).
 	"GET /api/v1/lists":                      true,
 	"POST /api/v1/lists":                     true,

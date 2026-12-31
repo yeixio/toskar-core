@@ -256,7 +256,7 @@ export class VoiceAudio {
  * from the speakers, from sounding like the person talking over it. A
  * chosen microphone that's gone falls back to the default.
  */
-async function openMicrophone(choice: MicrophoneChoice): Promise<MediaStream> {
+export async function openMicrophone(choice: MicrophoneChoice): Promise<MediaStream> {
   const audio: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: choice.autoGain, channelCount: 1 }
   if (choice.deviceId) {
     try {

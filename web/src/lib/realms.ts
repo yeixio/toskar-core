@@ -24,6 +24,7 @@ export type RuneId =
   | 'wunjo'
   | 'dagaz'
   | 'sowilo'
+  | 'perthro'
 
 export interface Realm {
   /**
@@ -82,6 +83,14 @@ export const realms: Record<string, Realm> = {
     id: 'memory',
     norse: 'Muninn',
     rune: 'othala',
+    accent: 'text-muninn',
+  },
+  // Notes: Saga, the goddess of what is told, and Perthro, a rune whose old
+  // poem has people talking and laughing together in the hall.
+  '/notes': {
+    id: 'notes',
+    norse: 'Saga',
+    rune: 'perthro',
     accent: 'text-muninn',
   },
   // AI news (#750): Huginn, Odin's raven of thought, who flies over the
@@ -182,5 +191,6 @@ export const runePaths: Record<RuneId, string> = {
   isa: 'M5 1v14',
   wunjo: 'M3 15V1l5 3.5L3 8',
   dagaz: 'M1 2v12M9 2v12M1 2l8 12M9 2 1 14',
+  perthro: 'M2.5 15V1l3 3.5L8 1M2.5 15l3-3.5L8 15',
   sowilo: 'M7.5 1 2.5 6.5l5 3-5 5.5',
 }

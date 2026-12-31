@@ -80,6 +80,8 @@ export const KNOWN_EVENT_TYPES = [
   'memory.deleted',
   'chat.summarized',
   'notification.created',
+  // A note was written out or summarized further.
+  'note.changed',
   'work.waiting',
   // A swarm's agents at work (#1135).
   'swarm.started',

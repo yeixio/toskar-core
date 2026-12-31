@@ -61,6 +61,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/muninn"
 	"github.com/yeixio/toskar-core/internal/news"
 	"github.com/yeixio/toskar-core/internal/nodes"
+	"github.com/yeixio/toskar-core/internal/notes"
 	"github.com/yeixio/toskar-core/internal/ocr"
 	"github.com/yeixio/toskar-core/internal/orchestrator"
 	"github.com/yeixio/toskar-core/internal/orchestrator/builtin/simple"
@@ -156,6 +157,10 @@ type App struct {
 	Projects *projects.Service
 	// Lists are the lists everyone shares, such as the shopping list (#1364).
 	Lists *lists.Store
+	// Notes are each person's notes and recordings, summarized here.
+	Notes *notes.Store
+	// noteAdded wakes noteLoop.
+	noteAdded chan struct{}
 	// Private are each person's own encrypted notes and checklists (#453).
 	Private *private.Store
 	// Swarms are several agents working at once, each in a chat (#1135).
@@ -1394,6 +1399,9 @@ func New(opts Options) (*App, error) {
 	a.API.BindProjects(a.Projects)
 	a.Lists = lists.NewStore(db.SQL)
 	a.API.BindLists(a.Lists)
+	a.Notes = notes.NewStore(db.SQL)
+	a.noteAdded = make(chan struct{}, 1)
+	a.API.BindNotes(&noteService{app: a})
 	a.Private = private.NewStore(db.SQL, secrets)
 	a.API.BindPrivate(a.Private)
 	a.Swarms = swarm.NewStore(db.SQL)
@@ -1684,6 +1692,13 @@ func (a *App) Start(ctx context.Context) error {
 		go func() {
 			defer a.wg.Done()
 			a.Updates.Run(ctx)
+		}()
+	}
+	if a.Notes != nil {
+		a.wg.Add(1)
+		go func() {
+			defer a.wg.Done()
+			a.noteLoop(ctx)
 		}()
 	}
 	// The outside check of access from anywhere (#546).

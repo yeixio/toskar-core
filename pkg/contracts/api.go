@@ -1103,6 +1103,68 @@ const (
 	ProjectChatting = "chat"
 )
 
+// A note's status while its recording is written out and summarized.
+const (
+	NoteWaiting      = "waiting"
+	NoteTranscribing = "transcribing"
+	NoteSummarizing  = "summarizing"
+	NoteFailed       = "failed"
+)
+
+// Note is something a person typed or recorded, with the transcript,
+// summary, key points, and action items a model on their own computers
+// wrote (contract 1.223).
+type Note struct {
+	ID string `json:"id"`
+	// Title is the person's, or the model's until they write one. It can be
+	// empty.
+	Title string `json:"title"`
+	// Text is what the person typed. A list of notes has only its start.
+	Text string `json:"text"`
+	// Summary, KeyPoints, and ActionItems are what the model wrote.
+	Summary     string           `json:"summary"`
+	KeyPoints   []string         `json:"key_points"`
+	ActionItems []NoteActionItem `json:"action_items"`
+	// Transcript is what the recording says. A list of notes leaves it out.
+	Transcript []NoteParagraph `json:"transcript,omitempty"`
+	// RecordingID is the recording's file, for /artifacts/{id}/content, and
+	// empty without one.
+	RecordingID string `json:"recording_id,omitempty"`
+	// Seconds is how long the recording is, once that's known.
+	Seconds float64 `json:"seconds,omitempty"`
+	// Language is the one spoken in the recording, such as en.
+	Language string `json:"language,omitempty"`
+	// Status is empty when nothing is being done, or waiting, transcribing,
+	// summarizing, or failed.
+	Status string `json:"status"`
+	// Progress is how much of the recording is written out, 0 to 1.
+	Progress float64 `json:"progress,omitempty"`
+	// Error is why the last try failed. What was done before it is kept.
+	Error     *ErrorBody `json:"error,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+// NoteParagraph is part of a transcript, and where in the recording it
+// starts, in seconds.
+type NoteParagraph struct {
+	Start float64 `json:"start"`
+	Text  string  `json:"text"`
+}
+
+// NoteActionItem is something a note says is to be done.
+type NoteActionItem struct {
+	Text string `json:"text"`
+	Done bool   `json:"done"`
+}
+
+// NotePatch changes what's given of a note.
+type NotePatch struct {
+	Title       *string           `json:"title,omitempty"`
+	Text        *string           `json:"text,omitempty"`
+	ActionItems *[]NoteActionItem `json:"action_items,omitempty"`
+}
+
 // SharedList is a list every Member can read and change, such as the
 // shopping list (contract 1.175, #1364).
 type SharedList struct {
