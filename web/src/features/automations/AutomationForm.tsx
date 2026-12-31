@@ -75,7 +75,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
   const [testing, setTesting] = useState(false)
   const installed = models.filter((model) => model.installed && canChat(model))
   const [profileID, setProfileID] = useState(initial?.profile_id || profiles.find((p) => p.id === 'general-assistant')?.id || profiles[0]?.id || '')
-  const [modelID, setModelID] = useState(initial?.model_id || installed[0]?.id || '')
+  const [modelID, setModelID] = useState(initial?.model_id || (installed.length > 0 ? 'auto' : ''))
   const [responseLanguage, setResponseLanguage] = useState(initial?.response_language || 'account')
   const [schedule, setSchedule] = useState<AutomationSchedule>(initial?.schedule ?? { kind: 'daily', time_zone: zone, hour: 8, minute: 0 })
   const [mode, setMode] = useState(initial?.notification.mode ?? 'always')
@@ -251,8 +251,7 @@ export function AutomationForm({ profiles, models, tools, others = [], initial, 
 
   useEffect(() => {
     if (modelID) return
-    const first = models.find((model) => model.installed && canChat(model))
-    if (first) setModelID(first.id)
+    if (models.some((model) => model.installed && canChat(model))) setModelID('auto')
   }, [models, modelID])
 
   useEffect(() => {

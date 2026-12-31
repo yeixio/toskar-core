@@ -16,6 +16,7 @@ import (
 	"github.com/yeixio/toskar-core/internal/gjallarhorn"
 	"github.com/yeixio/toskar-core/internal/huginn"
 	"github.com/yeixio/toskar-core/internal/locale"
+	"github.com/yeixio/toskar-core/internal/profiles"
 	"github.com/yeixio/toskar-core/internal/runlog"
 	"github.com/yeixio/toskar-core/internal/share"
 	"github.com/yeixio/toskar-core/internal/tools"
@@ -59,6 +60,32 @@ func (e automationExecutor) Execute(ctx context.Context, automation automations.
 	return result, err
 }
 
+// automationAutoModel is the model an automation on Auto runs with, picked as
+// a chat on Auto picks it: its profile's main model, or else the main model
+// chats use, and Auto's own choice only when neither is set. The main model is
+// kept loaded, so a visitor at the door doesn't wait for another to load.
+func (a *App) automationAutoModel(ctx context.Context, automation automations.Automation, profile profiles.Profile) (string, error) {
+	lang := a.replyLanguage(ctx, "", automation.Prompt, automation.ResponseLanguage).Tag
+	message, data := automation.Prompt, a.turnHasData(ctx, "", profile)
+	if automation.Say != nil && automation.Say.Listen {
+		// Someone is waiting for a sentence or two, whatever the task says.
+		message, data = "", false
+	}
+	if id, _, ok := a.profileRoleModel(ctx, lang, profile, message, data); ok {
+		return id, nil
+	}
+	if usual, err := a.Profiles.Get(ctx, a.defaultProfileID(ctx)); err == nil {
+		if id, _, ok := a.profileRoleModel(ctx, lang, usual, message, data); ok {
+			return id, nil
+		}
+	}
+	choice, err := a.chooseAuto(ctx, message, data, lang)
+	if err != nil {
+		return "", err
+	}
+	return choice.Model.ID, nil
+}
+
 func (e automationExecutor) execute(ctx context.Context, automation automations.Automation) (automations.Execution, error) {
 	if e.app == nil || e.app.Profiles == nil || e.app.OrchRegistry == nil {
 		return automations.Execution{}, fmt.Errorf("automation executor is not configured")
@@ -90,12 +117,10 @@ func (e automationExecutor) execute(ctx context.Context, automation automations.
 	// connected knowledge, relevant memories, and Huginn's effort budget.
 	modelID := automation.ModelID
 	if modelID == huginn.AutoModelID {
-		lang := e.app.replyLanguage(ctx, "", automation.Prompt, automation.ResponseLanguage).Tag
-		choice, err := e.app.chooseAuto(ctx, automation.Prompt, e.app.turnHasData(ctx, "", profile), lang)
+		modelID, err = e.app.automationAutoModel(ctx, automation, profile)
 		if err != nil {
 			return automations.Execution{}, err
 		}
-		modelID = choice.Model.ID
 	}
 	// A visitor is greeted the moment they're seen, and talked with, when
 	// the automation talks with them: Mike chose that over waiting about

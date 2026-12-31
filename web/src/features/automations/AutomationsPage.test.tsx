@@ -343,7 +343,7 @@ describe('AutomationsPage', () => {
     // The computer adds the price instruction when it runs; the page sends the task (#204).
     expect(body.prompt).not.toContain('{"price"')
     expect(body.profile_id).toBe('general-assistant')
-    expect(body.model_id).toBe('gemma-4-e4b')
+    expect(body.model_id).toBe('auto')
     // Results follow the assistant language unless the automation says otherwise (§22).
     expect(body.response_language).toBe('account')
   })
