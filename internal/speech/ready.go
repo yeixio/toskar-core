@@ -51,7 +51,9 @@ func (w *Worker) chosen(text, language string) string {
 		language, _ = replylang.Detect(text)
 	}
 	if language == "" {
-		return ""
+		// A sentence of only names or titles doesn't say its language;
+		// it's read as English, as the automatic voice would.
+		language = "en"
 	}
 	base, _, _ := strings.Cut(strings.ToLower(language), "-")
 	return w.Choice(base)
