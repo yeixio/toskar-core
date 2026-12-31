@@ -391,5 +391,15 @@
   "TOOL_DENIED": "This tool isn't allowed.",
   "PLUGIN_LIST_UNAVAILABLE": "The plugin directory couldn't be read from toskar.ai. Check the internet connection and try again.",
   "PLUGIN_DOWNLOAD_FAILED": "The plugin's file couldn't be downloaded from GitHub. Try again in a moment.",
-  "PLUGIN_FILE_CHANGED": "The file on GitHub isn't the one the MCP Registry lists, so Toskar didn't keep it. Its maker may have replaced it. Try again tomorrow, or tell them."
+  "PLUGIN_FILE_CHANGED": "The file on GitHub isn't the one the MCP Registry lists, so Toskar didn't keep it. Its maker may have replaced it. Try again tomorrow, or tell them.",
+  "NOTE_NOT_FOUND": "That note was deleted.",
+  "NOTE_TOO_LONG": "That's too long. A note holds a title of up to {{title}} characters and up to {{text}} characters of text.",
+  "NOTE_FULL": "You can keep {{max}} notes. Delete some first.",
+  "NOTE_BUSY": "This note is still being worked on. Wait until it's done.",
+  "NOTE_RECORDED": "This note already has a recording. Start another note.",
+  "NOTE_EMPTY": "There's nothing in this note yet.",
+  "NOTE_SILENT": "No words were heard in the recording. Check that the right microphone was used.",
+  "NOTE_NOT_AUDIO": "That isn't a recording. Use an audio file such as MP3, M4A, or WAV.",
+  "NOTE_NO_SUMMARY": "The model didn't write a usable summary. Try again, or choose a larger main model in Models.",
+  "NOTE_FAILED": "The note couldn't be finished. Try again."
 }

@@ -25,6 +25,7 @@ i18n/
                             "add milk to the shopping list" (format: lists/README.md)
     memory.json             the Memory page
     projects.json           a project's page, and making one
+    notes.json              the Notes page, and how a chat about a note begins
     lists.json              the Shared lists page, and what chat says about a list
     models.json             the Models page and what Chat says about a model
     computers.json          the Computers page

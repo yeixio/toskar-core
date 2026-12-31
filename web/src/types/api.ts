@@ -836,6 +836,40 @@ export interface SharedListItem {
   updated_at: string
 }
 
+/** What a person recorded or typed, and what a model made of it (contract 1.223). */
+export interface Note {
+  id: string
+  title: string
+  /** What the person typed; a list of notes has only its start. */
+  text: string
+  summary: string
+  key_points: string[]
+  action_items: NoteActionItem[]
+  /** A list of notes leaves it out. */
+  transcript?: { start: number; text: string }[]
+  /** The recording's file. */
+  recording_id?: string
+  seconds?: number
+  language?: string
+  status: '' | 'waiting' | 'transcribing' | 'summarizing' | 'failed'
+  /** How much of the recording is written out, 0 to 1. */
+  progress?: number
+  error?: { code: string; message: string; details?: Record<string, unknown> }
+  created_at: string
+  updated_at: string
+}
+
+export interface NoteActionItem {
+  text: string
+  done: boolean
+}
+
+export interface NotePatch {
+  title?: string
+  text?: string
+  action_items?: NoteActionItem[]
+}
+
 /** A list every Member can read and change (#1364). */
 export interface SharedList {
   id: string

@@ -2208,6 +2208,126 @@
       ]
     },
     {
+      "id": "notes",
+      "title": "Notes",
+      "kind": "task",
+      "summary": "Record a meeting, a lecture or a thought, or type it, and Toskar writes out what was said and sums it up on your own computers.",
+      "paragraphs": [
+        "A note has the recording, a transcript of what was said, a short summary, the key points, and a list of what to do. You can search all of it, check off what's done, and ask questions about it in a chat.",
+        "The model reads these notes to sum them up. For notes no model ever sees, use [Private notes](#private-notes)."
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What you need",
+          "items": [
+            "A Member or Admin account ([People](#people)). On a Toskar you use alone, that's you.",
+            "A chat model for the summary. [Install](#install) says which one fits your computer.",
+            "Speech recognition for recordings. Toskar installs it by itself the first time, so the first recording takes longer."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Record a note"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Notes and choose Record. Allow the microphone if your browser asks.",
+            "Tell the people around you that you're recording. In many places you need their permission.",
+            "Type under My notes while you listen, if you like. What you write there helps the summary.",
+            "Choose Stop and summarize. You can leave the page, and the note finishes by itself."
+          ]
+        },
+        {
+          "type": "image",
+          "screen": "notes",
+          "src": "docs/user-guide/images/notes.png",
+          "alt": "A note called Catalog launch planning with its summary, three key points, and a to-do list with one of two items checked off",
+          "caption": "Check things off as you do them. They stay checked if you summarize the note again."
+        },
+        {
+          "type": "paragraph",
+          "text": "A recording can be up to 100 minutes. While it runs you can use other pages of Toskar, and a red dot beside Notes shows it's still going. Closing the browser tab ends it."
+        },
+        {
+          "type": "heading",
+          "text": "Use a recording you already have"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose Upload a recording and pick an audio file of up to 25 MB, such as MP3, M4A or WAV. An hour of speech fits easily as MP3 or M4A."
+        },
+        {
+          "type": "heading",
+          "text": "Type a note"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose Write a note, type or paste the text, and choose Summarize. The text is saved as you type, and stays as you wrote it."
+        },
+        {
+          "type": "heading",
+          "text": "Ask about a note"
+        },
+        {
+          "type": "paragraph",
+          "text": "Ask about this note starts a chat that has read it. Try “What did we decide about the budget?” or “Write a follow-up email to the team.” Copy puts the whole note on the clipboard to paste somewhere else."
+        },
+        {
+          "type": "heading",
+          "text": "On your phone"
+        },
+        {
+          "type": "paragraph",
+          "text": "In the phone app, connected to your computer, tap the page icon at the top of Chat, or open Settings and choose Notes under On your computer. You can record, read, check things off and ask about a note there. While you record, the app says whether you can lock the screen or should keep Toskar open. Your computer does the writing and the summary, and keeps the notes."
+        },
+        {
+          "type": "heading",
+          "text": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What you see",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "A browser records only on this computer or over https",
+              "Open Toskar on the computer itself, record in the phone app, or upload a recording"
+            ],
+            [
+              "The recording isn't saved yet",
+              "Check that Toskar is running, then choose Try again. Download the recording keeps a copy in the meantime"
+            ],
+            [
+              "No words were heard in the recording",
+              "The wrong microphone may have been used. Play the recording to check"
+            ],
+            [
+              "The model didn't write a usable summary",
+              "Choose Try again, or choose a larger main model in [Models](#models). The transcript is kept"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "text": "A transcript can have mistakes, most often in names, and doesn't say who spoke. Play a part from its time to check it."
+        },
+        {
+          "type": "related",
+          "sections": [
+            "private-notes",
+            "lists",
+            "voice",
+            "privacy"
+          ]
+        }
+      ]
+    },
+    {
       "id": "private-notes",
       "title": "Private notes",
       "kind": "task",

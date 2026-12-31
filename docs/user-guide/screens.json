@@ -1587,6 +1587,11 @@
       ]
     },
     {
+      "id": "notes",
+      "path": "/notes/note-launch",
+      "readyText": "Sam: book the photographer"
+    },
+    {
       "id": "private-notes",
       "path": "/private",
       "readyText": "Garage door"

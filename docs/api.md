@@ -343,6 +343,18 @@ Uploads send `text`, or `content_base64` for binary files such as `.xlsx` and `.
 | PATCH, DELETE | `/lists/{id}/items/{item}` | Reword an item (`text`), check it off or put it back (`done`), or remove it for good |
 | DELETE | `/lists/{id}/done` | Remove every checked-off item for good |
 
+Notes (contract 1.223), each person's own, for Members and up; another person's reads as `404 NOTE_NOT_FOUND`:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET, POST | `/notes` | The caller's notes, newest first, without transcripts and with only the start of `text`; `?q=` finds words in them. Or start one, with an optional `title` and `text` (`NOTE_FULL`) |
+| GET, PATCH, DELETE | `/notes/{id}` | One note with its `transcript`; change `title`, `text`, or `action_items`; or delete it with its recording. A title the person wrote, and what they checked off, stay when it's summarized again |
+| POST, DELETE | `/notes/{id}/recording` | Give the note its recording, `{"artifact_id"}` of an audio file added with `POST /artifacts` and no `conversation_id` (`NOTE_NOT_AUDIO`, `NOTE_RECORDED`), or delete the recording and keep the words. It is kept past the week other files outside chats have |
+| POST | `/notes/{id}/summarize` | Summarize, again or after an error: it goes on with what's left to do (`NOTE_EMPTY`, `NOTE_BUSY`) |
+| POST | `/notes/{id}/chat` | Start a chat that begins with the note, and answer it |
+
+A note's `status` goes from `waiting` to `transcribing`, with `progress` from 0 to 1, and `summarizing`, then empty, or `failed` with an `error`. One note is worked on at a time, a recording ten minutes at a time, behind chats that are answering, and it goes on after a restart. A `note.changed` event has `note_id`.
+
 A project shared with the caller has `access` and `owner_name`, and a shared one lists its `members`. Only its maker changes it (`403 PROJECT_OWNER_ONLY`), its `folder` isn't told to anyone else, and one shared to `view` starts no chats (`403 PROJECT_VIEW_ONLY`). A chat stays its own person's: nobody else in the project can add to it, change it, or delete it. Each person's memory of the project is their own.
 
 Visitors and up use their own projects (contract 1.87, #1136); another person's reads as `404 PROJECT_NOT_FOUND` unless it's shared with them. A phone's key lists them (`GET /projects`, `GET /projects/{id}`) and starts chats in them; a portal's guests have none.

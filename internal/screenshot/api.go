@@ -173,6 +173,11 @@ func screenshotGET(path string) (string, bool) {
 	// Who it can be shared with (#1364).
 	case path == "/api/v1/projects/proj-house/members", path == "/api/v1/projects/proj-shop/members":
 		return `[{"person_id":"person-maya","name":"Maya","access":""},{"person_id":"person-sam","name":"Sam","access":""}]`, true
+	// Notes, and one opened.
+	case path == "/api/v1/notes":
+		return `[` + screenshotNote(false) + `,` + screenshotNotes + `]`, true
+	case path == "/api/v1/notes/note-launch":
+		return screenshotNote(true), true
 	// The shared lists (#1364).
 	case path == "/api/v1/lists":
 		return screenshotLists, true
@@ -1179,6 +1184,27 @@ const screenshotVoices = `{
       {"id": "kitten:ja:hana", "name": "Hana", "engine": "kitten"}]}
   ]
 }`
+
+// screenshotNote is a recorded meeting's note, with its transcript when full.
+func screenshotNote(full bool) string {
+	transcript := ""
+	if full {
+		transcript = `,"transcript":[
+      {"start":0,"text":"Thanks for joining. Let's settle the launch date first, then who does what."},
+      {"start":41,"text":"The printer needs the final files by Friday the 9th, so the 20th is the earliest we can ship."},
+      {"start":96,"text":"I'll send them the files on Thursday. Sam, can you book the photographer?"},
+      {"start":133,"text":"Sure, I'll book her for next week. We should also cut the video, it's over budget."}]`
+	}
+	return `{"id":"note-launch","title":"Catalog launch planning","text":"Printer: 555-0142","summary":"The team chose October 20 to launch the fall catalog, the earliest date the printer allows. The video was dropped to stay within budget.",
+    "key_points":["The printer needs final files by Friday, October 9","The launch is on October 20","The video is cut because it's over budget"],
+    "action_items":[{"text":"Send the final files to the printer on Thursday","done":true},{"text":"Sam: book the photographer for next week","done":false}],
+    "seconds":1694,"language":"en","status":"","created_at":"2026-09-21T16:00:00Z","updated_at":"2026-09-21T16:40:00Z"` + transcript + `}`
+}
+
+// screenshotNotes are the other notes: one being written out, and one typed.
+const screenshotNotes = `
+  {"id":"note-lecture","title":"","text":"","summary":"","key_points":[],"action_items":[],"seconds":3120,"status":"transcribing","progress":0.4,"created_at":"2026-09-21T14:00:00Z","updated_at":"2026-09-21T15:00:00Z"},
+  {"id":"note-typed","title":"Questions for the accountant","text":"Can the van be written off this year?","summary":"Three questions to ask about this year's taxes.","key_points":[],"action_items":[],"status":"","created_at":"2026-09-19T17:00:00Z","updated_at":"2026-09-19T17:00:00Z"}`
 
 // screenshotLists is the shared lists: the shopping list, and one more.
 const screenshotLists = `[

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.222"
+  version: "1.223"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -29,6 +29,8 @@ tags:
     description: "Chats kept together with their instructions, files, folder, default profile and model, and memory."
   - name: Lists
     description: "Lists every Member shares, such as the shopping list."
+  - name: Notes
+    description: "A person's notes and recordings, written out and summarized by the models on their own computers."
   - name: Private items
     description: "A person's own encrypted notes and checklists, which no one else can read."
   - name: Swarms
@@ -7938,6 +7940,269 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/notes:
+    get:
+      summary: The person's notes, newest first
+      description: Without their transcripts, and with only the start of what was typed (contract 1.223). A note.changed event, with note_id, says one was written out or summarized further.
+      operationId: listNotes
+      tags: [Notes]
+      parameters:
+        - {name: q, in: query, required: false, schema: {type: string}, description: Only notes with these words in their title, text, summary, or transcript}
+      responses:
+        "200":
+          description: Notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Note'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    post:
+      summary: Start a note
+      operationId: createNote
+      tags: [Notes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string, description: Up to 200 characters. Left empty, the model writes one.}
+                text: {type: string, description: What the person typed}
+      responses:
+        "201":
+          description: The note
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "400":
+          description: NOTE_TOO_LONG
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: NOTE_FULL
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/notes/{id}:
+    get:
+      summary: One note, with its transcript
+      operationId: getNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    patch:
+      summary: Change a note
+      description: Changes what is given. A title the person wrote is kept when the note is summarized again.
+      operationId: updateNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotePatch'
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "400":
+          description: NOTE_TOO_LONG
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Delete a note and its recording
+      operationId: deleteNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/notes/{id}/recording:
+    post:
+      summary: Give a note its recording
+      description: The computer writes it out and summarizes it in the background, and goes on after a restart. The recording is kept until the person deletes it.
+      operationId: recordNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [artifact_id]
+              properties:
+                artifact_id: {type: string, description: An audio file added with POST /artifacts and no conversation_id}
+      responses:
+        "202":
+          description: The note, waiting to be written out
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "400":
+          description: NOTE_NOT_AUDIO
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND, or FILE_NOT_FOUND for the file
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: NOTE_RECORDED when it has a recording already
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      summary: Delete the recording and keep the note
+      operationId: deleteNoteRecording
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: NOTE_BUSY while it is being written out
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/notes/{id}/summarize:
+    post:
+      summary: Summarize a note, or try again
+      description: Goes on with what is left to do, such as writing out the rest of the recording, or summarizes again.
+      operationId: summarizeNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "202":
+          description: The note, waiting
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Note'}
+        "400":
+          description: NOTE_EMPTY
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "409":
+          description: NOTE_BUSY
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/v1/notes/{id}/chat:
+    post:
+      summary: Start a chat about a note
+      operationId: chatAboutNote
+      tags: [Notes]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "201":
+          description: The chat, which begins with the note
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Conversation'}
+        "400":
+          description: NOTE_EMPTY
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "403":
+          description: ROLE_REQUIRED for a Visitor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        "404":
+          description: NOTE_NOT_FOUND
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /api/v1/lists:
     get:
       summary: The shared lists
@@ -13036,6 +13301,47 @@ components:
           type: array
           description: Who the project is shared with. Everyone in a shared project reads all its chats.
           items: {$ref: "#/components/schemas/ProjectMember"}
+    Note:
+      type: object
+      description: What a person recorded or typed, and what a model made of it (contract 1.223).
+      required: [action_items, created_at, id, key_points, status, summary, text, title, updated_at]
+      properties:
+        id: {type: string}
+        title: {type: string, description: "The person's, or the model's until they write one. It can be empty."}
+        text: {type: string, description: What the person typed. A list of notes has only its start.}
+        summary: {type: string}
+        key_points: {type: array, items: {type: string}}
+        action_items: {type: array, items: {$ref: '#/components/schemas/NoteActionItem'}}
+        transcript: {type: array, description: What the recording says. A list of notes leaves it out., items: {$ref: '#/components/schemas/NoteParagraph'}}
+        recording_id: {type: string, description: "The recording's file, for /artifacts/{id}/content"}
+        seconds: {type: number, description: "How long the recording is, once that's known"}
+        language: {type: string, description: "The language spoken in it, such as en"}
+        status: {type: string, enum: ["", waiting, transcribing, summarizing, failed], description: Empty when nothing is being done}
+        progress: {type: number, description: "How much of the recording is written out, 0 to 1"}
+        error: {$ref: '#/components/schemas/ErrorBody'}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    NoteParagraph:
+      type: object
+      description: Part of a transcript.
+      required: [start, text]
+      properties:
+        start: {type: number, description: "Where in the recording it starts, in seconds"}
+        text: {type: string}
+    NoteActionItem:
+      type: object
+      description: Something a note says is to be done.
+      required: [done, text]
+      properties:
+        text: {type: string}
+        done: {type: boolean}
+    NotePatch:
+      type: object
+      description: Changes what is given of a note.
+      properties:
+        title: {type: string}
+        text: {type: string}
+        action_items: {type: array, items: {$ref: '#/components/schemas/NoteActionItem'}}
     SharedList:
       type: object
       description: 'A list every Member can read and change (contract 1.175, #1364).'

@@ -21,37 +21,47 @@ var errNoTranscription = contracts.NewError("SPEECH_UNAVAILABLE", map[string]any
 // transcribeRecording answers an attached recording's text, its language,
 // and its length.
 func (a *App) transcribeRecording(ctx context.Context, artifactID, language string) (api.Transcription, error) {
+	args := map[string]any{"file": artifactID}
+	if lang := strings.ToLower(strings.TrimSpace(language)); lang != "" {
+		args["language"] = lang
+	}
+	out, err := a.runTranscription(ctx, args)
+	if err != nil {
+		return api.Transcription{}, err
+	}
+	spoken, _ := out["language"].(string)
+	seconds, _ := out["duration_seconds"].(float64)
+	return api.Transcription{Text: strings.TrimSpace(asString(out["text"])), Language: spoken, DurationSeconds: seconds}, nil
+}
+
+// runTranscription runs speech.transcribe with args, and gives why it can't
+// a code.
+func (a *App) runTranscription(ctx context.Context, args map[string]any) (map[string]any, error) {
 	if a.Tools == nil {
-		return api.Transcription{}, errNoTranscription
+		return nil, errNoTranscription
 	}
 	t, err := a.Tools.Get("speech.transcribe")
 	if err != nil {
-		return api.Transcription{}, errNoTranscription
+		return nil, errNoTranscription
 	}
 	if av, ok := t.(interface{ Available() (bool, string) }); ok {
 		if ready, why := av.Available(); !ready {
 			if why == "" {
-				return api.Transcription{}, errNoTranscription
+				return nil, errNoTranscription
 			}
-			return api.Transcription{}, contracts.NewError("SPEECH_UNAVAILABLE", map[string]any{"detail": why}, errors.New(why))
+			return nil, contracts.NewError("SPEECH_UNAVAILABLE", map[string]any{"detail": why}, errors.New(why))
 		}
-	}
-	args := map[string]any{"file": artifactID}
-	if lang := strings.ToLower(strings.TrimSpace(language)); lang != "" {
-		args["language"] = lang
 	}
 	out, err := t.Execute(ctx, args)
 	if err != nil {
 		// A coded error, such as SPEECH_SETUP_FAILED when speech couldn't be
 		// installed, keeps its code and its plain text in every language.
 		if code, _ := contracts.ErrorCode(err); code != "" {
-			return api.Transcription{}, err
+			return nil, err
 		}
-		return api.Transcription{}, contracts.NewError("SPEECH_FAILED", map[string]any{"detail": err.Error()}, err)
+		return nil, contracts.NewError("SPEECH_FAILED", map[string]any{"detail": err.Error()}, err)
 	}
-	spoken, _ := out["language"].(string)
-	seconds, _ := out["duration_seconds"].(float64)
-	return api.Transcription{Text: strings.TrimSpace(asString(out["text"])), Language: spoken, DurationSeconds: seconds}, nil
+	return out, nil
 }
 
 func asString(v any) string {

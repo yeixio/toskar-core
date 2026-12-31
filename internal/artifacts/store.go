@@ -305,6 +305,13 @@ func (s *Store) Attach(ctx context.Context, id, conversationID string) error {
 	return err
 }
 
+// Keep keeps an unfiled file until it's deleted, such as a note's
+// recording.
+func (s *Store) Keep(ctx context.Context, id string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE artifacts SET expires_at = NULL WHERE id = ? AND person_id = ?`, id, auth.PersonID(ctx))
+	return err
+}
+
 // RemoveExpired removes files whose time is up, with their records, and
 // returns how many (#191).
 func (s *Store) RemoveExpired(ctx context.Context) (int, error) {

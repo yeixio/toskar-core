@@ -391,5 +391,15 @@
   "TOOL_DENIED": "Dieses Werkzeug ist nicht erlaubt.",
   "PLUGIN_LIST_UNAVAILABLE": "Das Plugin-Verzeichnis konnte nicht von toskar.ai gelesen werden. Prüfe die Internetverbindung und versuche es erneut.",
   "PLUGIN_DOWNLOAD_FAILED": "Die Datei des Plugins konnte nicht von GitHub geladen werden. Versuche es gleich noch einmal.",
-  "PLUGIN_FILE_CHANGED": "Die Datei auf GitHub ist nicht die, die in der MCP Registry steht, daher hat Toskar sie nicht behalten. Vielleicht wurde sie ersetzt. Versuche es morgen erneut oder melde es dort."
+  "PLUGIN_FILE_CHANGED": "Die Datei auf GitHub ist nicht die, die in der MCP Registry steht, daher hat Toskar sie nicht behalten. Vielleicht wurde sie ersetzt. Versuche es morgen erneut oder melde es dort.",
+  "NOTE_NOT_FOUND": "Diese Notiz wurde gelöscht.",
+  "NOTE_TOO_LONG": "Das ist zu lang. Eine Notiz fasst einen Titel mit bis zu {{title}} Zeichen und bis zu {{text}} Zeichen Text.",
+  "NOTE_FULL": "Du kannst {{max}} Notizen behalten. Lösche zuerst einige.",
+  "NOTE_BUSY": "An dieser Notiz wird noch gearbeitet. Warte, bis es fertig ist.",
+  "NOTE_RECORDED": "Diese Notiz hat schon eine Aufnahme. Beginne eine neue Notiz.",
+  "NOTE_EMPTY": "In dieser Notiz steht noch nichts.",
+  "NOTE_SILENT": "In der Aufnahme war nichts zu verstehen. Prüfe, ob das richtige Mikrofon verwendet wurde.",
+  "NOTE_NOT_AUDIO": "Das ist keine Aufnahme. Verwende eine Audiodatei wie MP3, M4A oder WAV.",
+  "NOTE_NO_SUMMARY": "Das Modell hat keine brauchbare Zusammenfassung geschrieben. Versuche es erneut, oder wähle unter Modelle ein größeres Hauptmodell.",
+  "NOTE_FAILED": "Die Notiz konnte nicht fertiggestellt werden. Versuche es erneut."
 }

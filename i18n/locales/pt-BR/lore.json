@@ -99,6 +99,11 @@
       "meaning": "Huginn, o corvo do pensamento de Odin, traz as notícias do mundo da IA.",
       "story": "Toda manhã Huginn e Muninn sobrevoam o mundo e voltam para contar a Odin o que viram. Huginn é o pensamento; Muninn, a memória.",
       "rune": "Dagaz, a runa do dia"
+    },
+    "notes": {
+      "meaning": "Saga é a deusa do que se conta. Notas guarda o que foi dito.",
+      "story": "Saga vive em Sökkvabekk, onde ondas frescas murmuram acima. Todos os dias ela e Odin sentam-se ali e bebem em taças de ouro.",
+      "rune": "Perthro, a runa do que está oculto e do que se conta"
     }
   }
 }

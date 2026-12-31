@@ -50,7 +50,10 @@ func (t *TranscribeTool) Run(ctx context.Context, job remotetools.Job) (remoteto
 	f := job.Files[0]
 	quality, _ := job.Args["quality"].(string)
 	language, _ := job.Args["language"].(string)
-	tr, err := t.Engine.Transcribe(ctx, f.Name, f.Data, quality, strings.ToLower(strings.TrimSpace(language)))
+	// A long recording is asked for a part at a time, such as a note's.
+	start, _ := job.Args["start"].(float64)
+	length, _ := job.Args["length"].(float64)
+	tr, err := t.Engine.TranscribePart(ctx, f.Name, f.Data, quality, strings.ToLower(strings.TrimSpace(language)), start, length)
 	if err != nil {
 		return remotetools.Output{}, err
 	}
@@ -64,6 +67,9 @@ func (t *TranscribeTool) Run(ctx context.Context, job remotetools.Job) (remoteto
 		out["truncated"] = true
 	} else {
 		out["segments"] = tr.Segments
+	}
+	if tr.Next > 0 {
+		out["next"] = tr.Next
 	}
 	return remotetools.Output{Result: out}, nil
 }

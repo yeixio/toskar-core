@@ -41,7 +41,7 @@ describe('Sidebar', () => {
 
   it('lists the Dashboard and the six places people work in, with Settings last (#1374, #344)', () => {
     renderAt('/chat')
-    expect(links()).toEqual(['/dashboard', '/chat', '/automations', '/knowledge', '/profiles', '/models', '/news', '/settings'])
+    expect(links()).toEqual(['/dashboard', '/chat', '/notes', '/automations', '/knowledge', '/profiles', '/models', '/news', '/settings'])
     expect(screen.queryByRole('link', { name: /Computers|Diagnostics|API Access/ })).not.toBeInTheDocument()
   })
 
@@ -57,7 +57,7 @@ describe('Sidebar', () => {
     const person = { id: 'sam', name: 'Sam', created_at: '', sign_in: true }
     vi.mocked(api.getMe).mockResolvedValueOnce({ person: { ...person, role: 'member' }, via: 'session' })
     const { unmount } = renderAt('/chat')
-    await waitFor(() => expect(links()).toEqual(['/chat', '/automations', '/news', '/settings']))
+    await waitFor(() => expect(links()).toEqual(['/chat', '/notes', '/automations', '/news', '/settings']))
     unmount()
 
     vi.mocked(api.getMe).mockResolvedValueOnce({ person: { ...person, role: 'visitor' }, via: 'session' })
@@ -84,7 +84,7 @@ describe('Sidebar QA regressions', () => {
     const person = { id: 'sam', name: 'Sam', created_at: '', sign_in: true }
     vi.mocked(api.getMe).mockResolvedValueOnce({ person: { ...person, role: 'member' }, via: 'session' })
     renderAt('/chat')
-    await waitFor(() => expect(links()).toEqual(['/chat', '/automations', '/news', '/settings']))
+    await waitFor(() => expect(links()).toEqual(['/chat', '/notes', '/automations', '/news', '/settings']))
     const footer = screen.getByText('Status').closest('footer')!
     expect(within(footer).queryByText('Knowledge')).not.toBeInTheDocument()
   })

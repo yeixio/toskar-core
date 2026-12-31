@@ -13,11 +13,11 @@ var ErrTransferToSelf = errors.New("their data can't be given to the person bein
 
 // ownedTables hold rows that belong to a person (person_id), which a
 // removal gives to someone else.
-var ownedTables = []string{"conversations", "memories", "automations", "artifacts", "notifications", "topic_attempts", "projects"}
+var ownedTables = []string{"conversations", "memories", "automations", "artifacts", "notifications", "topic_attempts", "projects", "notes"}
 
 // RemovePerson removes a person (#592): their keys and devices are revoked,
 // their own settings removed, and their chats, memories, automations,
-// files, and notifications deleted, or given to transferTo when it's set.
+// notes, files, and notifications deleted, or given to transferTo when it's set.
 // Their sessions and sign-in links go with them. The caller checks who
 // may remove whom.
 func (a *App) RemovePerson(ctx context.Context, id, transferTo string) error {
@@ -88,6 +88,11 @@ func (a *App) RemovePerson(ctx context.Context, id, transferTo string) error {
 		if a.Artifacts != nil {
 			if err := a.Artifacts.DeleteAll(theirs); err != nil {
 				return fmt.Errorf("delete files: %w", err)
+			}
+		}
+		if a.Notes != nil {
+			if err := a.Notes.DeleteAll(theirs); err != nil {
+				return fmt.Errorf("delete notes: %w", err)
 			}
 		}
 		if a.Muninn != nil {

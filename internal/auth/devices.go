@@ -366,6 +366,16 @@ var deviceRoutes = map[string]bool{
 	"PATCH /api/v1/lists/{id}/items/{item}":  true,
 	"DELETE /api/v1/lists/{id}/items/{item}": true,
 	"DELETE /api/v1/lists/{id}/done":         true,
+	// One's own notes: recording, reading, and asking about them.
+	"GET /api/v1/notes":                   true,
+	"POST /api/v1/notes":                  true,
+	"GET /api/v1/notes/{id}":              true,
+	"PATCH /api/v1/notes/{id}":            true,
+	"DELETE /api/v1/notes/{id}":           true,
+	"POST /api/v1/notes/{id}/recording":   true,
+	"DELETE /api/v1/notes/{id}/recording": true,
+	"POST /api/v1/notes/{id}/summarize":   true,
+	"POST /api/v1/notes/{id}/chat":        true,
 	// Swarms (#1135): start a question swarm, and read and stop its lanes;
 	// deleting one is on the computer. The person's role still applies.
 	"GET /api/v1/swarms":            true,
