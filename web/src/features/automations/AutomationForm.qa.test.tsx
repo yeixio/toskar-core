@@ -34,4 +34,10 @@ describe('AutomationForm QA regressions', () => {
     fireEvent.change(model, { target: { value: 'qwen-7b' } })
     expect(screen.queryByText(/can't use tools/)).not.toBeInTheDocument()
   })
+
+  // Preselecting the first model tied new automations to it, slow or not.
+  it('starts a new automation on Auto', () => {
+    renderForm([small, capable])
+    expect(screen.getByRole('combobox', { name: 'Model' })).toHaveValue('auto')
+  })
 })
