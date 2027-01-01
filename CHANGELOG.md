@@ -8,6 +8,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Thi
 
 Changes waiting for the next release are in [changes/unreleased/](changes/unreleased/), one file per pull request. `scripts/changelog.py preview` shows them together, and `scripts/changelog.py release <version>` writes them here when the release is cut.
 
+## [1.18.2] - 2027-01-01
+
+### Added
+
+- Notes, a new page: record a meeting, a lecture or a thought, upload a
+  recording, or type, and Toskar writes out what was said and gives you a
+  title, a summary, the key points and what to do, all on your own computers.
+  Search your notes, play a recording from any line, and ask about a note in
+  a chat.
+
+### Changed
+
+- A new automation starts on Auto instead of the first model in the list.
+
+### Fixed
+
+- Automations set to Auto use your main model, as chats do. Talking with a
+  visitor at a camera no longer waits for a second, slower model to load.
+- Read-aloud keeps the voice you chose for a sentence of only names or
+  titles, instead of switching to the automatic voice partway through an
+  answer.
+
 ## [1.18.1] - 2026-12-30
 
 ### Fixed
