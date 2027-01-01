@@ -53,7 +53,8 @@ func (t *TranscribeTool) Run(ctx context.Context, job remotetools.Job) (remoteto
 	// A long recording is asked for a part at a time, such as a note's.
 	start, _ := job.Args["start"].(float64)
 	length, _ := job.Args["length"].(float64)
-	tr, err := t.Engine.TranscribePart(ctx, f.Name, f.Data, quality, strings.ToLower(strings.TrimSpace(language)), start, length)
+	words, _ := job.Args["words"].(bool)
+	tr, err := t.Engine.TranscribePart(ctx, f.Name, f.Data, quality, strings.ToLower(strings.TrimSpace(language)), start, length, words)
 	if err != nil {
 		return remotetools.Output{}, err
 	}

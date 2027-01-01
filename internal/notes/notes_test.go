@@ -95,10 +95,10 @@ func TestRecordingGoesOnWhereItStopped(t *testing.T) {
 	var starts []float64
 	fail, asked := true, ""
 	w := &Worker{Store: s,
-		Transcribe: func(_ context.Context, rec, language string, start float64) (Part, error) {
+		Transcribe: func(_ context.Context, rec, language string, start float64, words bool) (Part, error) {
 			starts = append(starts, start)
 			if start == 0 {
-				return Part{Paragraphs: []contracts.NoteParagraph{{Start: 1, Text: "Let's launch."}}, Language: "en", Seconds: 900, Next: 600}, nil
+				return Part{Segments: []Segment{{Start: 1, Text: "Let's launch."}}, Language: "en", Seconds: 900, Next: 600}, nil
 			}
 			if language != "en" || rec != "rec" {
 				t.Errorf("second part of %q in %q", rec, language)
@@ -106,7 +106,7 @@ func TestRecordingGoesOnWhereItStopped(t *testing.T) {
 			if fail {
 				return Part{}, contracts.NewError("SPEECH_FAILED", map[string]any{"detail": "no"}, errors.New("no"))
 			}
-			return Part{Paragraphs: []contracts.NoteParagraph{{Start: 601, Text: "In May."}}, Language: "en", Seconds: 900}, nil
+			return Part{Segments: []Segment{{Start: 601, Text: "In May."}}, Language: "en", Seconds: 900}, nil
 		},
 		Model: func(context.Context, string) (Model, error) {
 			return Model{Window: 8192, Generate: func(_ context.Context, m []pluginapi.ChatMessage) (string, error) {
@@ -166,7 +166,7 @@ func TestSilentAndEmptyNotes(t *testing.T) {
 	if err := s.Record(kim, n.ID, "rec"); err != nil {
 		t.Fatal(err)
 	}
-	w := &Worker{Store: s, Transcribe: func(context.Context, string, string, float64) (Part, error) { return Part{Seconds: 5}, nil }}
+	w := &Worker{Store: s, Transcribe: func(context.Context, string, string, float64, bool) (Part, error) { return Part{Seconds: 5}, nil }}
 	if err := w.Run(kim, n.ID); !errors.Is(err, ErrSilent) {
 		t.Fatalf("silent: %v", err)
 	}
@@ -214,14 +214,14 @@ func TestLongNoteIsReadInParts(t *testing.T) {
 			return "Sure!", nil
 		}
 		return "```json\n" + reply + "\n```", nil
-	}}, n)
+	}}, n, defaultLabel)
 	if err != nil || d.Title != "Launch plan" || d.ActionItems[0].Text != "Kim: book the room" {
 		t.Fatalf("%+v %v", d, err)
 	}
 	if calls < 5 || read < 400 || !strings.Contains(last, "Notes on each part") {
 		t.Fatalf("%d calls read %d paragraphs, last:\n%s", calls, read, last)
 	}
-	_, err = Summarize(context.Background(), Model{Window: 8192, Generate: func(context.Context, []pluginapi.ChatMessage) (string, error) { return "no", nil }}, contracts.Note{Text: "x"})
+	_, err = Summarize(context.Background(), Model{Window: 8192, Generate: func(context.Context, []pluginapi.ChatMessage) (string, error) { return "no", nil }}, contracts.Note{Text: "x"}, defaultLabel)
 	if code, _ := contracts.ErrorCode(err); code != "NOTE_NO_SUMMARY" {
 		t.Fatalf("unreadable: %v", err)
 	}
@@ -236,16 +236,16 @@ func TestSplitCutsALineThatIsTooLong(t *testing.T) {
 }
 
 func TestGroup(t *testing.T) {
-	got := Group([]Segment{{0, 2, " Hello."}, {2, 4, "How are you?"}, {10, 12, "After a pause."}, {12, 13, " "}})
+	got := Group([]Segment{{Start: 0, End: 2, Text: " Hello."}, {Start: 2, End: 4, Text: "How are you?"}, {Start: 10, End: 12, Text: "After a pause."}, {Start: 12, End: 13, Text: " "}})
 	if len(got) != 2 || got[0].Text != "Hello. How are you?" || got[1].Start != 10 {
 		t.Fatalf("%+v", got)
 	}
-	if got := Group([]Segment{{0, 2, "こんにちは。"}, {2, 4, "元気？"}}); got[0].Text != "こんにちは。元気？" {
+	if got := Group([]Segment{{Start: 0, End: 2, Text: "こんにちは。"}, {Start: 2, End: 4, Text: "元気？"}}); got[0].Text != "こんにちは。元気？" {
 		t.Fatalf("%+v", got)
 	}
 	var long []Segment
 	for i := range 40 {
-		long = append(long, Segment{float64(i), float64(i + 1), "This is a sentence of some length."})
+		long = append(long, Segment{Start: float64(i), End: float64(i + 1), Text: "This is a sentence of some length."})
 	}
 	if got := Group(long); len(got) < 3 {
 		t.Fatalf("%d paragraphs", len(got))
@@ -255,14 +255,14 @@ func TestGroup(t *testing.T) {
 func TestForChat(t *testing.T) {
 	label := func(key string) string { return key }
 	n := contracts.Note{Title: "T", Summary: "S", ActionItems: []contracts.NoteActionItem{{Text: "do", Done: true}}, Transcript: []contracts.NoteParagraph{{Text: "said"}}}
-	if m, file := ForChat(n, label); m != "# T\n\n**summary**\n\nS\n\n**actionItems**\n\n- [x] do\n\n**transcript**\n\nsaid" || file != "" {
+	if m, file := ForChat(n, label, defaultLabel); m != "# T\n\n**summary**\n\nS\n\n**actionItems**\n\n- [x] do\n\n**transcript**\n\nsaid" || file != "" {
 		t.Fatalf("%q %q", m, file)
 	}
 	n.Transcript[0].Text = strings.Repeat("a", 7000)
-	if m, file := ForChat(n, label); strings.Contains(m, "transcript") || len(file) != 7000 {
+	if m, file := ForChat(n, label, defaultLabel); strings.Contains(m, "transcript") || len(file) != 7000 {
 		t.Fatalf("%q, a file of %d", m, len(file))
 	}
-	if m, _ := ForChat(contracts.Note{Title: "T"}, label); m != "" {
+	if m, _ := ForChat(contracts.Note{Title: "T"}, label, defaultLabel); m != "" {
 		t.Fatalf("empty: %q", m)
 	}
 }

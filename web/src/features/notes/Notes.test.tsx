@@ -245,6 +245,21 @@ describe('NotePage', () => {
     await waitFor(() => expect(calls).toEqual(['save Call Kim', 'summarize']))
   })
 
+  it('says who spoke, and saves a name when its field is left', async () => {
+    const spoken = { ...full, transcript: [{ start: 0, text: 'Hello.', speaker: 1 }, { start: 4, text: 'Hi.', speaker: 2 }], speakers: ['', ''] }
+    vi.mocked(api.getNote).mockResolvedValue(spoken)
+    vi.mocked(api.updateNote).mockResolvedValue({ ...spoken, speakers: ['', 'Sam'], summary: 'Sam agreed.' })
+    open('/notes/n1')
+    expect(await screen.findByText('Speaker 2')).toBeInTheDocument()
+    const field = screen.getByRole('textbox', { name: 'Speaker 2' })
+    fireEvent.change(field, { target: { value: 'Sam ' } })
+    expect(api.updateNote).not.toHaveBeenCalled()
+    fireEvent.blur(field)
+    expect(await screen.findByText('Sam agreed.')).toBeInTheDocument()
+    expect(api.updateNote).toHaveBeenCalledWith('n1', { speakers: ['', 'Sam'] })
+    expect(screen.getByText('Sam')).toBeInTheDocument()
+  })
+
   it('opens a chat about the note', async () => {
     vi.mocked(api.getNote).mockResolvedValue(full)
     vi.mocked(api.chatAboutNote).mockResolvedValue({ id: 'c9' } as never)
@@ -267,4 +282,5 @@ it('writes a note as Markdown', () => {
   expect(noteMarkdown(full, (k) => k)).toBe(
     '# Budget meeting\n\nThe budget was agreed.\n\n## keyPoints\n\n- Travel is cut\n\n## actionItems\n\n- [ ] Send the plan\n- [x] Book the room\n\n## text\n\nAsk Sam\n\n## transcript\n\nSo, the budget.\n',
   )
+  expect(noteMarkdown({ ...full, speakers: ['', 'Sam'], transcript: [{ start: 0, text: 'Hi.', speaker: 2 }] }, (k) => k)).toContain('Sam: Hi.')
 })

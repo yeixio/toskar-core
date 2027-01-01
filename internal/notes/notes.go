@@ -45,6 +45,9 @@ var (
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
+	// Label is what the speaker numbered n is called until the person names
+	// them, in the App language.
+	Label func(ctx context.Context, n int) string
 }
 
 // NewStore returns a store of notes.
@@ -52,20 +55,28 @@ func NewStore(db *sql.DB) *Store { return &Store{db: db, now: time.Now} }
 
 func (s *Store) stamp() string { return s.now().UTC().Format("2006-01-02T15:04:05.000000Z") }
 
+// label is Label for the person in ctx.
+func (s *Store) label(ctx context.Context) func(int) string {
+	if s.Label == nil {
+		return defaultLabel
+	}
+	return func(n int) string { return s.Label(ctx, n) }
+}
+
 func parseTime(v string) time.Time {
 	t, _ := time.Parse(time.RFC3339Nano, v)
 	return t
 }
 
-const columns = `id, title, text, recording_id, seconds, language, transcript, heard_to, summary, key_points, action_items, status, error, created_at, updated_at`
+const columns = `id, title, text, recording_id, seconds, language, transcript, heard_to, summary, key_points, action_items, status, error, created_at, updated_at, speakers`
 
 // scan reads a note, and how far its recording is written out.
 func scan(row interface{ Scan(...any) error }) (contracts.Note, float64, error) {
 	var n contracts.Note
 	var heard float64
-	var transcript, points, items, failure, created, updated string
+	var transcript, points, items, failure, created, updated, speakers string
 	if err := row.Scan(&n.ID, &n.Title, &n.Text, &n.RecordingID, &n.Seconds, &n.Language, &transcript, &heard,
-		&n.Summary, &points, &items, &n.Status, &failure, &created, &updated); err != nil {
+		&n.Summary, &points, &items, &n.Status, &failure, &created, &updated, &speakers); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			err = ErrNotFound
 		}
@@ -74,6 +85,7 @@ func scan(row interface{ Scan(...any) error }) (contracts.Note, float64, error) 
 	_ = json.Unmarshal([]byte(transcript), &n.Transcript)
 	_ = json.Unmarshal([]byte(points), &n.KeyPoints)
 	_ = json.Unmarshal([]byte(items), &n.ActionItems)
+	_ = json.Unmarshal([]byte(speakers), &n.Speakers)
 	if n.KeyPoints == nil {
 		n.KeyPoints = []string{}
 	}
@@ -103,7 +115,7 @@ var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 func (s *Store) List(ctx context.Context, query string) ([]contracts.Note, error) {
 	where, args := `person_id = ?`, []any{auth.PersonID(ctx)}
 	for _, word := range strings.Fields(query) {
-		where += ` AND (title || ' ' || text || ' ' || summary || ' ' || key_points || ' ' || action_items || ' ' || transcript) LIKE ? ESCAPE '\'`
+		where += ` AND (title || ' ' || text || ' ' || summary || ' ' || key_points || ' ' || action_items || ' ' || transcript || ' ' || speakers) LIKE ? ESCAPE '\'`
 		args = append(args, "%"+likeEscaper.Replace(word)+"%")
 	}
 	rows, err := s.db.QueryContext(ctx, `SELECT `+columns+` FROM notes WHERE `+where+` ORDER BY updated_at DESC, id`, args...)
@@ -111,12 +123,13 @@ func (s *Store) List(ctx context.Context, query string) ([]contracts.Note, error
 		return nil, err
 	}
 	defer rows.Close()
-	out := []contracts.Note{}
+	out, label := []contracts.Note{}, s.label(ctx)
 	for rows.Next() {
 		n, _, err := scan(rows)
 		if err != nil {
 			return nil, err
 		}
+		eachText(&n, func(text string) string { return withNames(text, n.Speakers, label) })
 		n.Transcript = nil
 		if utf8.RuneCountInString(n.Text) > previewRunes {
 			n.Text = string([]rune(n.Text)[:previewRunes]) + "…"
@@ -133,7 +146,10 @@ func (s *Store) Get(ctx context.Context, id string) (contracts.Note, error) {
 }
 
 func (s *Store) read(ctx context.Context, id string) (contracts.Note, float64, error) {
-	return scan(s.db.QueryRowContext(ctx, `SELECT `+columns+` FROM notes WHERE id = ? AND person_id = ?`, id, auth.PersonID(ctx)))
+	n, heard, err := scan(s.db.QueryRowContext(ctx, `SELECT `+columns+` FROM notes WHERE id = ? AND person_id = ?`, id, auth.PersonID(ctx)))
+	label := s.label(ctx)
+	eachText(&n, func(text string) string { return withNames(text, n.Speakers, label) })
+	return n, heard, err
 }
 
 func check(title, text string) error {
@@ -187,6 +203,20 @@ func (s *Store) set(ctx context.Context, id, columns, where string, args ...any)
 // Update changes what patch gives.
 func (s *Store) Update(ctx context.Context, id string, patch contracts.NotePatch) (contracts.Note, error) {
 	columns, args := []string{}, []any{}
+	n, err := s.Get(ctx, id)
+	if err != nil {
+		return contracts.Note{}, err
+	}
+	if patch.Speakers != nil {
+		names := make([]string, len(n.Speakers))
+		for i := range min(len(names), len(*patch.Speakers)) {
+			names[i] = oneLine((*patch.Speakers)[i])
+			if utf8.RuneCountInString(names[i]) > MaxNameRunes {
+				return contracts.Note{}, ErrTooLong
+			}
+		}
+		columns, args = append(columns, `speakers = ?`), append(args, asJSON(names))
+	}
 	if patch.Title != nil {
 		title := oneLine(*patch.Title)
 		if err := check(title, ""); err != nil {
@@ -211,6 +241,9 @@ func (s *Store) Update(ctx context.Context, id string, patch contracts.NotePatch
 			}
 			items = append(items, it)
 		}
+		for i := range items {
+			items[i].Text = withMarks(items[i].Text, n.Speakers, s.label(ctx))
+		}
 		columns, args = append(columns, `action_items = ?`), append(args, asJSON(items))
 	}
 	if len(columns) > 0 {
@@ -220,6 +253,21 @@ func (s *Store) Update(ctx context.Context, id string, patch contracts.NotePatch
 		}
 	}
 	return s.Get(ctx, id)
+}
+
+// turns is who speaks when in a note's recording, and whether that was
+// looked for.
+func (s *Store) turns(ctx context.Context, id string) ([]Turn, bool, error) {
+	var raw string
+	if err := s.db.QueryRowContext(ctx, `SELECT turns FROM notes WHERE id = ? AND person_id = ?`, id, auth.PersonID(ctx)).Scan(&raw); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			err = ErrNotFound
+		}
+		return nil, false, err
+	}
+	var out []Turn
+	_ = json.Unmarshal([]byte(raw), &out)
+	return out, raw != "", nil
 }
 
 // Delete removes a note and answers what it was, so its recording can go

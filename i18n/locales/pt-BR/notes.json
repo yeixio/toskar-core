@@ -54,5 +54,8 @@
   "cancel": "Cancelar",
   "saved": "Salvo",
   "micBlocked": "O Toskar não consegue usar o microfone. Permita-o para esta página nas configurações do navegador ou do sistema.",
-  "micInsecure": "O navegador só grava neste computador ou por https. Grave no app Toskar ou envie uma gravação."
+  "micInsecure": "O navegador só grava neste computador ou por https. Grave no app Toskar ou envie uma gravação.",
+  "speaker": "Voz {{number}}",
+  "speakers": "Quem falou",
+  "speakersHint": "Dê um nome a cada voz e o resumo vai usá-lo. As vozes são diferenciadas pelo som, então confira quem disse o quê antes de confiar nisso. Se uma pessoa aparecer duas vezes, dê o mesmo nome às duas."
 }

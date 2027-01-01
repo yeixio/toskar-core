@@ -54,5 +54,8 @@
   "cancel": "取消",
   "saved": "已保存",
   "micBlocked": "Toskar 无法使用麦克风。请在浏览器或系统设置中允许此页面使用。",
-  "micInsecure": "浏览器只能在这台电脑上或通过 https 录音。请改用 Toskar 应用录音，或上传录音。"
+  "micInsecure": "浏览器只能在这台电脑上或通过 https 录音。请改用 Toskar 应用录音，或上传录音。",
+  "speaker": "说话人 {{number}}",
+  "speakers": "谁说的",
+  "speakersHint": "给每个声音取个名字，摘要里就会用上。声音是按听起来的样子区分的，所以在依据它之前，请核对谁说了什么。如果同一个人出现两次，给两个取相同的名字。"
 }

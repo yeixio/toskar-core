@@ -2213,7 +2213,7 @@
       "kind": "task",
       "summary": "Record a meeting, a lecture or a thought, or type it, and Toskar writes out what was said and sums it up on your own computers.",
       "paragraphs": [
-        "A note has the recording, a transcript of what was said, a short summary, the key points, and a list of what to do. You can search all of it, check off what's done, and ask questions about it in a chat.",
+        "A note has the recording, a transcript of what was said, a short summary, the key points, and a list of what to do. When several people speak, the transcript shows who said what. You can search all of it, check off what's done, and ask questions about it in a chat.",
         "The model reads these notes to sum them up. For notes no model ever sees, use [Private notes](#private-notes)."
       ],
       "blocks": [
@@ -2252,11 +2252,27 @@
         },
         {
           "type": "heading",
+          "text": "Name who spoke"
+        },
+        {
+          "type": "paragraph",
+          "text": "When a recording has more than one voice, each part of the transcript says who speaks: Speaker 1, Speaker 2, and so on. Under Who spoke, type their names, and the transcript, the summary and the list of what to do use them. Toskar doesn't recognize anyone: it only tells the voices in one recording apart, on your own computer, and keeps nothing about a voice. It works best with a few people near the microphone. People talking at once, or far away, get mixed up more often. If one person shows up twice, give both the same name."
+        },
+        {
+          "type": "heading",
           "text": "Use a recording you already have"
         },
         {
           "type": "paragraph",
           "text": "Choose Upload a recording and pick an audio file of up to 25 MB, such as MP3, M4A or WAV. An hour of speech fits easily as MP3 or M4A."
+        },
+        {
+          "type": "heading",
+          "text": "Make a note of a phone call"
+        },
+        {
+          "type": "paragraph",
+          "text": "A phone doesn't let other apps record a call, so record it with the phone itself. In Apple's Phone app, tap More during the call, then Call Recording. The recording goes to Apple's own Notes app, where you can save or share its audio. Google's Phone app records calls too on many recent phones, and has a Share button. Share the recording to Toskar, or save it and choose Upload a recording. Call recording isn't offered in every country, and both built-in recorders tell the other person. In many places you need their permission."
         },
         {
           "type": "heading",
@@ -2314,7 +2330,7 @@
         {
           "type": "note",
           "tone": "warning",
-          "text": "A transcript can have mistakes, most often in names, and doesn't say who spoke. Play a part from its time to check it."
+          "text": "A transcript can have mistakes, most often in names, and can mix up who spoke. Play a part from its time to check it."
         },
         {
           "type": "related",

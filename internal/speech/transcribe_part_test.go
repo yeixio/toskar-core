@@ -30,7 +30,7 @@ func TestTranscribeInParts(t *testing.T) {
 from types import SimpleNamespace as NS
 class WhisperModel:
     def __init__(self, *a, **k): pass
-    def transcribe(self, audio, language=None, vad_filter=True):
+    def transcribe(self, audio, language=None, vad_filter=True, **more):
         return [NS(start=1.0, end=2.0, text=" %d samples " % len(audio))], NS(language="en", duration=0)
 `,
 		"audio.py": `

@@ -2025,6 +2025,10 @@
     "micDenied": "Toskar can't use the microphone. Allow it in Settings to record a note.",
     "locked": "Recording goes on with the screen locked.",
     "needsUpdate": "Update Toskar on your computer to use notes.",
-    "interrupted": "Something else took the microphone, so the recording is paused."
+    "interrupted": "Something else took the microphone, so the recording is paused.",
+    "speaker": "Speaker {{number}}",
+    "speakers": "Who spoke",
+    "speakersHint": "Give each voice a name, and the summary uses it. Voices are told apart by how they sound, so check who said what before you rely on it. If one person shows up twice, give both the same name.",
+    "connectFirst": "Connect to a computer that runs Toskar to make a note of this recording."
   }
 }

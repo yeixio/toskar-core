@@ -54,5 +54,8 @@
   "cancel": "Annulla",
   "saved": "Salvato",
   "micBlocked": "Toskar non può usare il microfono. Consentilo per questa pagina nelle impostazioni del browser o del sistema.",
-  "micInsecure": "Un browser registra solo su questo computer o tramite https. Registra nell’app Toskar oppure carica una registrazione."
+  "micInsecure": "Un browser registra solo su questo computer o tramite https. Registra nell’app Toskar oppure carica una registrazione.",
+  "speaker": "Voce {{number}}",
+  "speakers": "Chi ha parlato",
+  "speakersHint": "Dai un nome a ogni voce e il riepilogo lo userà. Le voci vengono distinte da come suonano, quindi controlla chi ha detto cosa prima di farci affidamento. Se una persona compare due volte, dai lo stesso nome a entrambe."
 }

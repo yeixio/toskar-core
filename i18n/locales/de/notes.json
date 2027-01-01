@@ -54,5 +54,8 @@
   "cancel": "Abbrechen",
   "saved": "Gespeichert",
   "micBlocked": "Toskar kann das Mikrofon nicht verwenden. Erlaube es für diese Seite in den Browser- oder Systemeinstellungen.",
-  "micInsecure": "Ein Browser nimmt nur auf diesem Computer oder über https auf. Nimm stattdessen in der Toskar-App auf, oder lade eine Aufnahme hoch."
+  "micInsecure": "Ein Browser nimmt nur auf diesem Computer oder über https auf. Nimm stattdessen in der Toskar-App auf, oder lade eine Aufnahme hoch.",
+  "speaker": "Stimme {{number}}",
+  "speakers": "Wer gesprochen hat",
+  "speakersHint": "Gib jeder Stimme einen Namen, dann verwendet ihn die Zusammenfassung. Stimmen werden nach ihrem Klang unterschieden. Prüfe also, wer was gesagt hat, bevor du dich darauf verlässt. Taucht eine Person zweimal auf, gib beiden denselben Namen."
 }

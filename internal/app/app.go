@@ -1400,6 +1400,7 @@ func New(opts Options) (*App, error) {
 	a.Lists = lists.NewStore(db.SQL)
 	a.API.BindLists(a.Lists)
 	a.Notes = notes.NewStore(db.SQL)
+	a.Notes.Label = a.speakerLabel
 	a.noteAdded = make(chan struct{}, 1)
 	a.API.BindNotes(&noteService{app: a})
 	a.Private = private.NewStore(db.SQL, secrets)
