@@ -147,7 +147,7 @@ func TestSpeakersFromRecordingToNames(t *testing.T) {
 	if err := w.Run(kim, id); err != nil {
 		t.Fatal(err)
 	}
-	if n = must(s.Get(kim, id))(t); n.Speakers != nil && len(n.Speakers) != 0 || n.Transcript[0].Speaker != 0 || strings.Contains(asked, "who says it") {
+	if n = must(s.Get(kim, id))(t); len(n.Speakers) != 0 || n.Transcript[0].Speaker != 0 || strings.Contains(asked, "who says it") {
 		raw, _ := json.Marshal(n)
 		t.Fatalf("without speakers: %s", raw)
 	}
