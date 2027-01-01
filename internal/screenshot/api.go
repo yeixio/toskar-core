@@ -1190,10 +1190,10 @@ func screenshotNote(full bool) string {
 	transcript := ""
 	if full {
 		transcript = `,"transcript":[
-      {"start":0,"text":"Thanks for joining. Let's settle the launch date first, then who does what."},
-      {"start":41,"text":"The printer needs the final files by Friday the 9th, so the 20th is the earliest we can ship."},
-      {"start":96,"text":"I'll send them the files on Thursday. Sam, can you book the photographer?"},
-      {"start":133,"text":"Sure, I'll book her for next week. We should also cut the video, it's over budget."}]`
+      {"start":0,"speaker":1,"text":"Thanks for joining. Let's settle the launch date first, then who does what."},
+      {"start":41,"speaker":2,"text":"The printer needs the final files by Friday the 9th, so the 20th is the earliest we can ship."},
+      {"start":96,"speaker":1,"text":"I'll send them the files on Thursday. Sam, can you book the photographer?"},
+      {"start":133,"speaker":3,"text":"Sure, I'll book her for next week. We should also cut the video, it's over budget."}],"speakers":["Maya","","Sam"]`
 	}
 	return `{"id":"note-launch","title":"Catalog launch planning","text":"Printer: 555-0142","summary":"The team chose October 20 to launch the fall catalog, the earliest date the printer allows. The video was dropped to stay within budget.",
     "key_points":["The printer needs final files by Friday, October 9","The launch is on October 20","The video is cut because it's over budget"],

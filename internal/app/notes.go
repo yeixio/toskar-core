@@ -111,7 +111,8 @@ func (s *noteService) Chat(ctx context.Context, id string) (contracts.Conversati
 		return contracts.Conversation{}, err
 	}
 	lang := a.appLanguage(ctx)
-	text, transcript := notes.ForChat(n, func(key string) string { return locale.T(lang, "notes:"+key, nil) })
+	text, transcript := notes.ForChat(n, func(key string) string { return locale.T(lang, "notes:"+key, nil) },
+		func(k int) string { return a.speakerLabel(ctx, k) })
 	if text == "" {
 		return contracts.Conversation{}, notes.ErrEmpty
 	}
@@ -177,7 +178,7 @@ func (a *App) nextNote(ctx context.Context) bool {
 		}
 		mine = auth.AsPerson(ctx, person)
 	}
-	w := &notes.Worker{Store: a.Notes, Transcribe: a.transcribeNotePart, Model: a.noteModel, Changed: a.noteChanged}
+	w := &notes.Worker{Store: a.Notes, Transcribe: a.transcribeNotePart, Speakers: a.noteSpeakers, Model: a.noteModel, Changed: a.noteChanged}
 	if err := w.Run(mine, id); err != nil && ctx.Err() == nil {
 		a.Logger.WarnContext(ctx, "note not finished", "note_id", id, "error", err)
 		// One that couldn't even be marked failed isn't tried over and over.
@@ -196,7 +197,7 @@ func (a *App) noteChanged(ctx context.Context, id string) {
 // transcribeNotePart writes out one part of a recording with
 // speech.transcribe, on this computer or a paired one that has it, after
 // any chat that's answering.
-func (a *App) transcribeNotePart(ctx context.Context, recordingID, language string, start float64) (notes.Part, error) {
+func (a *App) transcribeNotePart(ctx context.Context, recordingID, language string, start float64, words bool) (notes.Part, error) {
 	work, err := a.enterWork(ctx, share.Automation, "note", nil)
 	if err != nil {
 		return notes.Part{}, err
@@ -204,7 +205,11 @@ func (a *App) transcribeNotePart(ctx context.Context, recordingID, language stri
 	if work != nil {
 		defer work.Done()
 	}
-	out, err := a.runTranscription(ctx, map[string]any{"file": recordingID, "language": language, "quality": "accurate", "start": start, "length": notePartSeconds})
+	args := map[string]any{"file": recordingID, "language": language, "quality": "accurate", "start": start, "length": notePartSeconds}
+	if words {
+		args["words"] = true
+	}
+	out, err := a.runTranscription(ctx, args)
 	if err != nil {
 		return notes.Part{}, err
 	}
@@ -227,7 +232,34 @@ func (a *App) transcribeNotePart(ctx context.Context, recordingID, language stri
 		// A paired computer on an older Toskar gives a long one as text only.
 		said.Segments = []notes.Segment{{Start: start, Text: said.Text}}
 	}
-	return notes.Part{Paragraphs: notes.Group(said.Segments), Language: said.Language, Seconds: said.Seconds, Next: said.Next}, nil
+	return notes.Part{Segments: said.Segments, Language: said.Language, Seconds: said.Seconds, Next: said.Next}, nil
+}
+
+// speakerLabel is what the speaker of a recording numbered n is called until
+// they're named.
+func (a *App) speakerLabel(ctx context.Context, n int) string {
+	return locale.T(a.appLanguage(ctx), "notes:speaker", map[string]any{"number": n})
+}
+
+// noteSpeakers finds who speaks when in a recording, on this computer. A
+// note is as good as before without it, so what goes wrong is only logged.
+func (a *App) noteSpeakers(ctx context.Context, recordingID string) ([]notes.Turn, error) {
+	art, data, err := a.Artifacts.Read(ctx, recordingID)
+	if err != nil {
+		return nil, err
+	}
+	found, err := a.Speech.Speakers(ctx, art.Name, data)
+	if err != nil {
+		if ctx.Err() == nil {
+			a.Logger.WarnContext(ctx, "a note's speakers weren't told apart", "error", err)
+		}
+		return nil, err
+	}
+	turns := make([]notes.Turn, 0, len(found))
+	for _, t := range found {
+		turns = append(turns, notes.Turn(t))
+	}
+	return turns, nil
 }
 
 // noteTime is how long one answer of a model for a note may take.

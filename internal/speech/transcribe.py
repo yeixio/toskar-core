@@ -5,7 +5,9 @@ Reads a JSON config path from argv[1]: {"audio", "model", "models_dir",
 seconds. Prints one JSON object: {"language", "duration", "text",
 "segments": [{"start", "end", "text"}]}. With "length", "next" is where the
 following part starts, left out after the last one; times are always from
-the recording's start, and "duration" is all of it.
+the recording's start, and "duration" is all of it. With "words", each
+segment has "words", a list like "segments" whose texts keep the space before
+them.
 """
 import json
 import sys
@@ -51,9 +53,13 @@ if not isinstance(audio, str) and len(audio) == 0:
     pass
 else:
     model = WhisperModel(cfg["model"], device="cpu", compute_type="int8", download_root=cfg["models_dir"])
-    segments, info = model.transcribe(audio, language=cfg.get("language") or None, vad_filter=True)
+    more = {"word_timestamps": True} if cfg.get("words") else {}
+    segments, info = model.transcribe(audio, language=cfg.get("language") or None, vad_filter=True, **more)
     for s in segments:
-        out.append({"start": round(offset + s.start, 2), "end": round(offset + s.end, 2), "text": s.text.strip()})
+        segment = {"start": round(offset + s.start, 2), "end": round(offset + s.end, 2), "text": s.text.strip()}
+        if more:
+            segment["words"] = [{"start": round(offset + w.start, 2), "end": round(offset + w.end, 2), "text": w.word} for w in s.words or []]
+        out.append(segment)
     language = info.language
     if total is None:
         total = info.duration

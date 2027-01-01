@@ -1999,6 +1999,10 @@
     "micDenied": "Toskar 無法使用麥克風。請在設定中允許，以錄製筆記。",
     "locked": "鎖定螢幕後錄音仍會繼續。",
     "needsUpdate": "請更新電腦上的 Toskar 以使用筆記。",
-    "interrupted": "麥克風被其他 App 占用，錄音已暫停。"
+    "interrupted": "麥克風被其他 App 占用，錄音已暫停。",
+    "speaker": "說話者 {{number}}",
+    "speakers": "誰說的",
+    "speakersHint": "為每個聲音取個名字，摘要裡就會用上。聲音是依聽起來的樣子區分的，所以在依據它之前，請核對誰說了什麼。如果同一個人出現兩次，請給兩個取相同的名字。",
+    "connectFirst": "請連線到執行 Toskar 的電腦，把這段錄音做成筆記。"
   }
 }

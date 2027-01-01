@@ -2052,6 +2052,10 @@
     "micDenied": "O Toskar não consegue usar o microfone. Permita-o nos Ajustes para gravar uma nota.",
     "locked": "A gravação continua com a tela bloqueada.",
     "needsUpdate": "Atualize o Toskar no seu computador para usar as notas.",
-    "interrupted": "Outra coisa usou o microfone, então a gravação está pausada."
+    "interrupted": "Outra coisa usou o microfone, então a gravação está pausada.",
+    "speaker": "Voz {{number}}",
+    "speakers": "Quem falou",
+    "speakersHint": "Dê um nome a cada voz e o resumo vai usá-lo. As vozes são diferenciadas pelo som, então confira quem disse o quê antes de confiar nisso. Se uma pessoa aparecer duas vezes, dê o mesmo nome às duas.",
+    "connectFirst": "Conecte-se a um computador com o Toskar para transformar esta gravação em uma nota."
   }
 }

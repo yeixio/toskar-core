@@ -2025,6 +2025,10 @@
     "micDenied": "Toskar kann das Mikrofon nicht verwenden. Erlaube es in den Einstellungen, um eine Notiz aufzunehmen.",
     "locked": "Die Aufnahme läuft auch bei gesperrtem Bildschirm weiter.",
     "needsUpdate": "Aktualisiere Toskar auf deinem Computer, um Notizen zu verwenden.",
-    "interrupted": "Etwas anderes hat das Mikrofon übernommen, daher ist die Aufnahme pausiert."
+    "interrupted": "Etwas anderes hat das Mikrofon übernommen, daher ist die Aufnahme pausiert.",
+    "speaker": "Stimme {{number}}",
+    "speakers": "Wer gesprochen hat",
+    "speakersHint": "Gib jeder Stimme einen Namen, dann verwendet ihn die Zusammenfassung. Stimmen werden nach ihrem Klang unterschieden. Prüfe also, wer was gesagt hat, bevor du dich darauf verlässt. Taucht eine Person zweimal auf, gib beiden denselben Namen.",
+    "connectFirst": "Verbinde dich mit einem Computer, auf dem Toskar läuft, um aus dieser Aufnahme eine Notiz zu machen."
   }
 }

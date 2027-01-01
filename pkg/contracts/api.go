@@ -1127,6 +1127,10 @@ type Note struct {
 	ActionItems []NoteActionItem `json:"action_items"`
 	// Transcript is what the recording says. A list of notes leaves it out.
 	Transcript []NoteParagraph `json:"transcript,omitempty"`
+	// Speakers are the names of the people heard in the recording, in the
+	// order they're first heard. One is empty until the person names them,
+	// and there are none unless several were told apart (1.224).
+	Speakers []string `json:"speakers,omitempty"`
 	// RecordingID is the recording's file, for /artifacts/{id}/content, and
 	// empty without one.
 	RecordingID string `json:"recording_id,omitempty"`
@@ -1150,6 +1154,9 @@ type Note struct {
 type NoteParagraph struct {
 	Start float64 `json:"start"`
 	Text  string  `json:"text"`
+	// Speaker is who says it, a place in the note's Speakers counted from
+	// 1, and 0 when that isn't known (1.224).
+	Speaker int `json:"speaker,omitempty"`
 }
 
 // NoteActionItem is something a note says is to be done.
@@ -1163,6 +1170,9 @@ type NotePatch struct {
 	Title       *string           `json:"title,omitempty"`
 	Text        *string           `json:"text,omitempty"`
 	ActionItems *[]NoteActionItem `json:"action_items,omitempty"`
+	// Speakers names the people heard, in the order of Note.Speakers. Their
+	// names change in the summary, key points, and action items too (1.224).
+	Speakers *[]string `json:"speakers,omitempty"`
 }
 
 // SharedList is a list every Member can read and change, such as the

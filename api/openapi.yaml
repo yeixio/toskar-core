@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Toskar Control Plane API
-  version: "1.223"
+  version: "1.224"
   description: >-
     Local AI control plane API for Toskar, its OpenAI-compatible routes, and its MCP server.
     On the default loopback bind no key is needed. When the daemon listens on any other address,
@@ -13313,6 +13313,7 @@ components:
         key_points: {type: array, items: {type: string}}
         action_items: {type: array, items: {$ref: '#/components/schemas/NoteActionItem'}}
         transcript: {type: array, description: What the recording says. A list of notes leaves it out., items: {$ref: '#/components/schemas/NoteParagraph'}}
+        speakers: {type: array, description: 'The names of the people heard in the recording, in the order they are first heard. One is empty until the person names them, and there are none unless several were told apart (1.224).', items: {type: string}}
         recording_id: {type: string, description: "The recording's file, for /artifacts/{id}/content"}
         seconds: {type: number, description: "How long the recording is, once that's known"}
         language: {type: string, description: "The language spoken in it, such as en"}
@@ -13328,6 +13329,7 @@ components:
       properties:
         start: {type: number, description: "Where in the recording it starts, in seconds"}
         text: {type: string}
+        speaker: {type: integer, description: "Who says it, a place in the note's speakers counted from 1, left out when that isn't known (1.224)"}
     NoteActionItem:
       type: object
       description: Something a note says is to be done.
@@ -13342,6 +13344,7 @@ components:
         title: {type: string}
         text: {type: string}
         action_items: {type: array, items: {$ref: '#/components/schemas/NoteActionItem'}}
+        speakers: {type: array, description: 'Names for the people heard, in the order of the note''s speakers. They change in the summary, key points, and action items too (1.224).', items: {type: string}}
     SharedList:
       type: object
       description: 'A list every Member can read and change (contract 1.175, #1364).'

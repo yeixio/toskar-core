@@ -54,5 +54,8 @@
   "cancel": "Cancel",
   "saved": "Saved",
   "micBlocked": "Toskar can't use the microphone. Allow it for this page in your browser or system settings.",
-  "micInsecure": "A browser records only on this computer or over https. Record in the Toskar app instead, or upload a recording."
+  "micInsecure": "A browser records only on this computer or over https. Record in the Toskar app instead, or upload a recording.",
+  "speaker": "Speaker {{number}}",
+  "speakers": "Who spoke",
+  "speakersHint": "Give each voice a name, and the summary uses it. Voices are told apart by how they sound, so check who said what before you rely on it. If one person shows up twice, give both the same name."
 }

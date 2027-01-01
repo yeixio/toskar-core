@@ -17,8 +17,8 @@ import (
 
 // Part is one part of a transcript.
 type Part struct {
-	Paragraphs []contracts.NoteParagraph
-	Language   string
+	Segments []Segment
+	Language string
 	// Seconds is how long the whole recording is.
 	Seconds float64
 	// Next is where the part after this one starts, and 0 after the last.
@@ -29,7 +29,11 @@ type Part struct {
 type Worker struct {
 	Store *Store
 	// Transcribe writes out the part of a recording that starts at start.
-	Transcribe func(ctx context.Context, recordingID, language string, start float64) (Part, error)
+	// With words, its segments say when each word is said.
+	Transcribe func(ctx context.Context, recordingID, language string, start float64, words bool) (Part, error)
+	// Speakers finds who speaks when in a recording. None, or an error, is
+	// a transcript that doesn't say who.
+	Speakers func(ctx context.Context, recordingID string) ([]Turn, error)
 	// Model is what summarizes text.
 	Model func(ctx context.Context, text string) (Model, error)
 	// Changed is told each time the note is saved.
@@ -86,13 +90,18 @@ func (w *Worker) run(ctx context.Context, id string) error {
 		if err := w.save(ctx, id, `status = ?`, contracts.NoteTranscribing); err != nil {
 			return err
 		}
+		turns, err := w.turns(ctx, id, n.RecordingID, heard)
+		if err != nil {
+			return err
+		}
 		for {
-			part, err := w.Transcribe(ctx, n.RecordingID, n.Language, heard)
+			part, err := w.Transcribe(ctx, n.RecordingID, n.Language, heard, speakerCount(turns) > 1)
 			if err != nil {
 				return err
 			}
-			n.Transcript = append(n.Transcript, part.Paragraphs...)
-			if n.Language == "" && len(part.Paragraphs) > 0 {
+			said := Group(Speak(part.Segments, turns))
+			n.Transcript = append(n.Transcript, said...)
+			if n.Language == "" && len(said) > 0 {
 				n.Language = part.Language
 			}
 			if part.Seconds > 0 {
@@ -121,11 +130,12 @@ func (w *Worker) run(ctx context.Context, id string) error {
 	if err := w.save(ctx, id, `status = ?`, contracts.NoteSummarizing); err != nil {
 		return err
 	}
-	model, err := w.Model(ctx, n.Text+"\n"+Plain(n.Transcript))
+	label := w.Store.label(ctx)
+	model, err := w.Model(ctx, n.Text+"\n"+strings.Join(lines(n, label), "\n"))
 	if err != nil {
 		return err
 	}
-	d, err := Summarize(ctx, model, n)
+	d, err := Summarize(ctx, model, n, label)
 	if err != nil {
 		return err
 	}
@@ -139,8 +149,28 @@ func (w *Worker) run(ctx context.Context, id string) error {
 			}
 		}
 	}
+	// Kept with a mark for each speaker, so they can be named later.
+	made := contracts.Note{Summary: d.Summary, KeyPoints: d.KeyPoints, ActionItems: d.ActionItems}
+	eachText(&made, func(text string) string { return withMarks(text, n.Speakers, label) })
 	return w.save(ctx, id, `title = CASE WHEN title = '' THEN ? ELSE title END, summary = ?, key_points = ?, action_items = ?, status = '', error = '', updated_at = ?`,
-		d.Title, d.Summary, asJSON(d.KeyPoints), asJSON(d.ActionItems), w.Store.stamp())
+		d.Title, made.Summary, asJSON(made.KeyPoints), asJSON(made.ActionItems), w.Store.stamp())
+}
+
+// turns is who speaks when in a note's recording, which is looked for once,
+// before any of it is written out.
+func (w *Worker) turns(ctx context.Context, id, recordingID string, heard float64) ([]Turn, error) {
+	turns, looked, err := w.Store.turns(ctx, id)
+	if err != nil || looked || heard > 0 || w.Speakers == nil {
+		return turns, err
+	}
+	turns, err = w.Speakers(ctx, recordingID)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	if err != nil || speakerCount(turns) < 2 {
+		turns = []Turn{}
+	}
+	return turns, w.save(ctx, id, `turns = ?, speakers = ?`, asJSON(turns), asJSON(make([]string, speakerCount(turns))))
 }
 
 // paragraphs is ps, or an empty list rather than null.
@@ -160,10 +190,14 @@ type Segment struct {
 	Start float64 `json:"start"`
 	End   float64 `json:"end"`
 	Text  string  `json:"text"`
+	// Words are its words, each with the space before it, when known.
+	Words []Segment `json:"words,omitempty"`
+	// Speaker is who says it, from 1, and 0 when that isn't known (Speak).
+	Speaker int `json:"-"`
 }
 
-// Group joins phrases into paragraphs to read: a new one starts after a
-// long pause, or once one is long enough.
+// Group joins phrases into paragraphs to read: a new one starts when
+// somebody else speaks, after a long pause, or once one is long enough.
 func Group(segments []Segment) []contracts.NoteParagraph {
 	var out []contracts.NoteParagraph
 	end := 0.0
@@ -177,7 +211,7 @@ func Group(segments []Segment) []contracts.NoteParagraph {
 			size := utf8.RuneCountInString(last.Text)
 			final, _ := utf8.DecodeLastRuneInString(last.Text)
 			full := size >= 2*paragraphRunes || size >= paragraphRunes && strings.ContainsRune(".!?。！？…", final)
-			if !full && s.Start-end < 4 {
+			if !full && s.Start-end < 4 && s.Speaker == last.Speaker {
 				space := " "
 				if first, _ := utf8.DecodeRuneInString(text); unspaced(final) && unspaced(first) {
 					space = ""
@@ -187,7 +221,7 @@ func Group(segments []Segment) []contracts.NoteParagraph {
 				continue
 			}
 		}
-		out = append(out, contracts.NoteParagraph{Start: s.Start, Text: text})
+		out = append(out, contracts.NoteParagraph{Start: s.Start, Text: text, Speaker: s.Speaker})
 		end = s.End
 	}
 	return out
@@ -196,15 +230,6 @@ func Group(segments []Segment) []contracts.NoteParagraph {
 // unspaced reports a character of a script written without spaces.
 func unspaced(r rune) bool {
 	return unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana) || strings.ContainsRune("。！？、，", r)
-}
-
-// Plain is a transcript as text.
-func Plain(ps []contracts.NoteParagraph) string {
-	lines := make([]string, 0, len(ps))
-	for _, p := range ps {
-		lines = append(lines, p.Text)
-	}
-	return strings.Join(lines, "\n")
 }
 
 // Digest is what a model makes of a note.
@@ -235,16 +260,19 @@ const ask = `Reply with only this JSON:
  "key_points": ["the most important points, decisions, and facts, one sentence each, up to 10"],
  "action_items": ["each thing someone said they or somebody else will do, with who and by when if that was said; an empty list when there are none"]}`
 
+// whoSaid explains a transcript that says who speaks.
+const whoSaid = `Each line of the transcript begins with who says it. Write every name exactly as it is there, also one that is only a number, and don't guess who somebody is. When someone says they will do something, the action item begins with the name their line begins with.
+
+`
+
 // Summarize makes a digest of a note. One longer than the model can read at
 // once is read in parts, and the parts' digests are made into one.
-func Summarize(ctx context.Context, m Model, n contracts.Note) (Digest, error) {
+// label is what a speaker without a name is called.
+func Summarize(ctx context.Context, m Model, n contracts.Note, label func(n int) string) (Digest, error) {
 	budget := min(int(float64(m.Window-ReplyTokens-700)*0.85), maxPartTokens)
 	budget = max(budget, 500)
 	typed := strings.TrimSpace(n.Text)
-	var lines []string
-	for _, p := range n.Transcript {
-		lines = append(lines, p.Text)
-	}
+	lines := lines(n, label)
 	// What the person typed says what matters to them, so it goes with every
 	// part of the transcript while it's short enough.
 	beside := ""
@@ -259,6 +287,10 @@ func Summarize(ctx context.Context, m Model, n contracts.Note) (Digest, error) {
 	what := "transcript"
 	if len(lines) == 0 {
 		what, lines = "note", strings.Split(typed, "\n")
+	}
+	if len(n.Speakers) > 1 {
+		beside += whoSaid
+		budget -= contextusage.Estimate(whoSaid)
 	}
 	parts := split(lines, budget)
 	if len(parts) == 1 {
@@ -400,7 +432,7 @@ const chatRunes = 6000
 // ForChat is a note as the first message of a chat about it, and its
 // transcript when that's too long to be in the message. label is the
 // heading for a key, such as summary, in the App language.
-func ForChat(n contracts.Note, label func(key string) string) (message, transcript string) {
+func ForChat(n contracts.Note, label func(key string) string, speaker func(n int) string) (message, transcript string) {
 	var parts []string
 	add := func(key, body string) {
 		if body = strings.TrimSpace(body); body != "" {
@@ -422,11 +454,7 @@ func ForChat(n contracts.Note, label func(key string) string) (message, transcri
 	}
 	add("keyPoints", strings.Join(points, "\n"))
 	add("actionItems", strings.Join(todo, "\n"))
-	said := make([]string, 0, len(n.Transcript))
-	for _, p := range n.Transcript {
-		said = append(said, p.Text)
-	}
-	whole := strings.Join(said, "\n\n")
+	whole := strings.Join(lines(n, speaker), "\n\n")
 	if utf8.RuneCountInString(whole) > chatRunes || utf8.RuneCountInString(n.Text) > chatRunes {
 		transcript = strings.TrimSpace(n.Text + "\n\n" + whole)
 	} else {

@@ -12,7 +12,7 @@ import { copyText } from '@/lib/shareAnswer'
 import { formatElapsed } from '@/lib/elapsed'
 import { useDialog } from '@/lib/useDialog'
 import type { Note, NotePatch } from '@/types/api'
-import { noteMarkdown, useNoteEvents, working } from './notes'
+import { noteMarkdown, speakerName, useNoteEvents, working } from './notes'
 import {
   canRecord,
   discardRecording,
@@ -318,6 +318,7 @@ function NoteView({ note }: { note: Note }) {
       {note.transcript?.length ? (
         <section className="space-y-2" aria-label={t('transcript')}>
           <h2 className="label-caps">{t('transcript')}</h2>
+          {note.speakers?.length ? <Speakers note={note} onNamed={update} /> : null}
           <ol className="space-y-3">
             {note.transcript.map((p, i) => (
               <li key={i} className="flex items-start gap-3">
@@ -341,6 +342,9 @@ function NoteView({ note }: { note: Note }) {
                   </span>
                 )}
                 <p dir="auto" className="min-w-0 break-words text-[15px] leading-relaxed text-ink">
+                  {speakerName(note, p.speaker, t) ? (
+                    <strong className="block text-sm font-semibold text-ink-muted">{speakerName(note, p.speaker, t)}</strong>
+                  ) : null}
                   {p.text}
                 </p>
               </li>
@@ -392,6 +396,52 @@ function NoteView({ note }: { note: Note }) {
         />
       ) : null}
     </article>
+  )
+}
+
+/** Names for the voices in the recording, each saved when its field is left. */
+function Speakers({ note, onNamed }: { note: Note; onNamed: (note: Note) => void }) {
+  const { t } = useTranslation('notes')
+  const names = note.speakers ?? []
+  const [typed, setTyped] = useState<Record<number, string>>({})
+  const name = useMutation({
+    mutationFn: (speakers: string[]) => api.updateNote(note.id, { speakers }),
+    onSuccess: (next) => {
+      setTyped({})
+      onNamed(next)
+    },
+  })
+  const save = () => {
+    const next = names.map((had, i) => (typed[i] ?? had).trim())
+    if (next.some((n, i) => n !== names[i])) name.mutate(next)
+  }
+  return (
+    <fieldset className="card space-y-2">
+      <legend className="sr-only">{t('speakers')}</legend>
+      <p className="text-sm font-medium text-ink" aria-hidden>
+        {t('speakers')}
+      </p>
+      <p className="text-sm text-ink-muted">{t('speakersHint')}</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {names.map((had, i) => (
+          <input
+            key={i}
+            dir="auto"
+            className="field w-full"
+            value={typed[i] ?? had}
+            maxLength={60}
+            placeholder={t('speaker', { number: i + 1 })}
+            aria-label={t('speaker', { number: i + 1 })}
+            onChange={(event) => setTyped((all) => ({ ...all, [i]: event.target.value }))}
+            onBlur={save}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            }}
+          />
+        ))}
+      </div>
+      {name.error ? <ShownError {...shownError(name.error)} role="alert" /> : null}
+    </fieldset>
   )
 }
 

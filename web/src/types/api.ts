@@ -846,7 +846,9 @@ export interface Note {
   key_points: string[]
   action_items: NoteActionItem[]
   /** A list of notes leaves it out. */
-  transcript?: { start: number; text: string }[]
+  transcript?: { start: number; text: string; speaker?: number }[]
+  /** Names for the people heard, '' until given, in the order a paragraph's speaker counts from 1 (1.224). */
+  speakers?: string[]
   /** The recording's file. */
   recording_id?: string
   seconds?: number
@@ -868,6 +870,7 @@ export interface NotePatch {
   title?: string
   text?: string
   action_items?: NoteActionItem[]
+  speakers?: string[]
 }
 
 /** A list every Member can read and change (#1364). */

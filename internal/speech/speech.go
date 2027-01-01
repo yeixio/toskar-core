@@ -113,6 +113,9 @@ type Segment struct {
 	Start float64 `json:"start"`
 	End   float64 `json:"end"`
 	Text  string  `json:"text"`
+	// Words are its words, each with the space before it, when they were
+	// asked for.
+	Words []Segment `json:"words,omitempty"`
 }
 
 // Transcript is what an audio file says.
@@ -146,6 +149,11 @@ func (e *Engine) run(ctx context.Context, script []byte, cfg map[string]any, fil
 	if err != nil {
 		return err
 	}
+	return e.runWith(ctx, py, runLimit, script, cfg, files, out)
+}
+
+// runWith is run in another Python environment, for at most limit.
+func (e *Engine) runWith(ctx context.Context, py string, limit time.Duration, script []byte, cfg map[string]any, files map[string][]byte, out any) error {
 	if err := os.MkdirAll(filepath.Join(e.Dir, "jobs"), 0o700); err != nil {
 		return err
 	}
@@ -175,7 +183,7 @@ func (e *Engine) run(ctx context.Context, script []byte, cfg map[string]any, fil
 	if err := os.WriteFile(scriptPath, script, 0o600); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, runLimit)
+	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, py, "-u", scriptPath, cfgPath)
 	cmd.Dir = job
@@ -188,7 +196,7 @@ func (e *Engine) run(ctx context.Context, script []byte, cfg map[string]any, fil
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
-			return fmt.Errorf("speech took longer than %d minutes and was stopped", int(runLimit.Minutes()))
+			return fmt.Errorf("speech took longer than %d minutes and was stopped", int(limit.Minutes()))
 		}
 		return fmt.Errorf("speech failed: %s", lastLine(stderr.String(), err))
 	}
@@ -231,13 +239,14 @@ func lastLine(stderr string, err error) string {
 // default) or accurate; language is an ISO code such as "de", or empty to
 // detect it.
 func (e *Engine) Transcribe(ctx context.Context, name string, audio []byte, quality, language string) (Transcript, error) {
-	return e.TranscribePart(ctx, name, audio, quality, language, 0, 0)
+	return e.TranscribePart(ctx, name, audio, quality, language, 0, 0, false)
 }
 
 // TranscribePart is Transcribe for about length seconds of a long
 // recording, from start. Other speech work gets its turn between parts. A
-// length of 0 is the whole recording at once.
-func (e *Engine) TranscribePart(ctx context.Context, name string, audio []byte, quality, language string, start, length float64) (Transcript, error) {
+// length of 0 is the whole recording at once. With words, each segment says
+// when each of its words is said.
+func (e *Engine) TranscribePart(ctx context.Context, name string, audio []byte, quality, language string, start, length float64, words bool) (Transcript, error) {
 	if len(audio) > maxAudioBytes {
 		return Transcript{}, fmt.Errorf("%s is larger than %d MB", name, maxAudioBytes>>20)
 	}
@@ -254,6 +263,9 @@ func (e *Engine) TranscribePart(ctx context.Context, name string, audio []byte, 
 	cfg := map[string]any{"model": model, "models_dir": filepath.Join(e.Dir, "whisper"), "language": language}
 	if length > 0 {
 		cfg["start"], cfg["length"] = start, length
+	}
+	if words {
+		cfg["words"] = true
 	}
 	var t Transcript
 	err := e.run(ctx, transcribeScript, cfg, map[string][]byte{"audio" + strings.ToLower(filepath.Ext(name)): audio}, &t)
